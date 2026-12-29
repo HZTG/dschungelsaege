@@ -13,6 +13,8 @@ const NEUES_S := 3 * 3600         # Runde 209: ab so viel Pause drei Dinge zum A
 const NOCHNIE := preload("res://nochnie.gd")
 const TAG_AB_S := 6 * 3600        # Update 213: ab so viel Pause und an einem neuen Tag erzählt das Fenster auch von den Helfern
 const TAKT := 5.0
+const ANTEIL_JE := 40              # Update 214: von je so vielen Bäumen der anderen bekommt man einen Axt-Splitter, wenn man wiederkommt
+const ANTEIL_MAX := 12
 ## Kleine Ziele: Menge in Zone 0, wächst mit der Zone. Gezählt wird ab dem Morgen (zaehlen, aus main.prog_event)
 const KLEIN := {"baeume": 60.0, "holz": 120.0, "affen": 4.0, "geld": 0.0, "special": 1.0}
 const BILD := {"baeume": "tool0", "holz": "st_holzlager", "affen": "affe", "geld": "item_gold", "special": "st_gbaum", "zone": "t_zone", "baum": "tool0", "eck": "x_lichtung", "besuch": "x_lichtung",
@@ -358,7 +360,26 @@ func heute_fertig() -> void:
 
 func zahlen(nm: String) -> Dictionary:
 	var s: Dictionary = main.stats.get(nm, {})
-	return {"b": int(s.get("baeume", 0)), "h": int(s.get("holz", 0)), "z": int(main.unlocked_zone), "l": int(main.prog.get("lvl", 0)) + 1, "m": fk.momente.liste().size()}
+	return {"b": int(s.get("baeume", 0)), "h": int(s.get("holz", 0)), "z": int(main.unlocked_zone), "l": int(main.prog.get("lvl", 0)) + 1, "m": fk.momente.liste().size(), "w": int(main.tool_level), "f": _andere(nm)}
+
+
+## Bäume von allen anderen: beim nächsten Besuch sieht man, was sie allein geschafft haben
+func _andere(nm: String) -> Dictionary:
+	var d := {}
+	for n in main.stats:
+		if n != nm and not str(n).begins_with("_") and int(main.stats[n].get("baeume", 0)) > 0:
+			d[n] = int(main.stats[n].baeume)
+	return d
+
+
+## Was die anderen seit e gefällt haben: [[Name, Bäume]], die Fleißigsten zuerst
+func _ohne_dich(nm: String, e: Dictionary) -> Array:
+	if not e.get("f") is Dictionary:   # Stand von früher
+		return []
+	var jetzt := _andere(nm)
+	var l: Array = jetzt.keys().map(func(n): return [n, jetzt[n] - int(e.f.get(n, 0))]).filter(func(x): return x[1] > 0)
+	l.sort_custom(func(x, y): return x[1] > y[1])
+	return l
 
 
 ## Host: jemand ist da. War er schon einmal hier, bekommt er seinen Rückblick.
@@ -367,8 +388,12 @@ func _willkommen(peer: int, nm: String) -> void:
 	var alt: Dictionary = buch.get(nm, {})
 	if not alt.is_empty():
 		var weg := int(Time.get_unix_time_from_system()) - int(alt.get("t", 0))
+		var ohne := _ohne_dich(nm, alt.get("e", {}))
+		var anteil := clampi(int(ohne.reduce(func(s, x): return s + x[1], 0) / ANTEIL_JE), 0, ANTEIL_MAX)
 		if weg > PAUSE_S:
-			zuletzt.rpc_id(peer, _tag_gruss(weg).merged({"weg": weg, "a": alt.get("a", {}), "e": alt.get("e", {}), "jetzt": zahlen(nm), "neu": NOCHNIE.wahl(main) if weg >= NEUES_S else []}))
+			if anteil > 0:
+				main._give(peer, "splitter", anteil)
+			zuletzt.rpc_id(peer, _tag_gruss(weg).merged({"weg": weg, "a": alt.get("a", {}), "e": alt.get("e", {}), "jetzt": zahlen(nm), "ohne": ohne.slice(0, 3), "anteil": anteil, "punkte": main.pstat_free(peer), "neu": NOCHNIE.wahl(main) if weg >= NEUES_S else []}))
 	buch[nm] = {"t": int(Time.get_unix_time_from_system()), "a": zahlen(nm), "e": zahlen(nm)}
 
 
@@ -428,11 +453,10 @@ func fill() -> void:
 		t.append(tr("Ihr habt Zone %d geöffnet." % int(e.z)))
 	if int(e.get("l", 0)) > int(a.get("l", 0)):
 		t.append(tr("Euer Level stieg auf %d." % int(e.l)))
-	if int(j.get("b", 0)) == int(e.get("b", 0)) and int(j.get("z", 0)) > int(e.get("z", 0)):
-		t.append(tr("Deine Freunde sind inzwischen in Zone %d." % int(j.z)))
 	if t.is_empty():
 		t.append(tr("Letztes Mal hast du dich nur ein bisschen umgeschaut."))
 	_empfang_kachel(ob, tr("Du warst %s weg.") % dauer_text(weg), t[0] if not mehr else "\n".join(t))
+	_ohne_kachel(ob, e, j)
 	var z: Dictionary = main.hud2.quests.naechstes()
 	g.kachel(ob, z.icon, g.GOLD, tr("Als Nächstes:") + " " + tr(z.titel), tr(z.text), [["Los geht's!", true, _los]], "card", -1, true)
 	if not mehr:
@@ -453,6 +477,24 @@ func fill() -> void:
 		for l in LUMI:
 			g.kachel(r, l[0], g.GOLD, l[1], l[2], [])
 	heute_kachel(ob)
+
+
+## Update 214: das haben die anderen allein geschafft, und das hast du davon
+func _ohne_kachel(ob: Control, e: Dictionary, j: Dictionary) -> void:
+	var l: Array = gruss.get("ohne", [])
+	if l.is_empty():
+		return
+	var g: Node = main.guistil
+	var t: Array = l.map(func(x): return tr("%s hat %d Bäume gefällt.") % [g.roh(str(x[0])), int(x[1])])
+	if int(j.get("z", 0)) > int(e.get("z", 0)):
+		t.append(tr("Zone %d ist jetzt offen, auch für dich.") % int(j.z))
+	if int(j.get("w", 0)) > int(e.get("w", 0)):
+		t.append(tr("Alle hacken jetzt mit besserem Werkzeug: %s.") % tr(main.TOOL_TIERS[main.tool_tier()].name))
+	if int(j.get("l", 0)) > int(e.get("l", 0)) and int(gruss.get("punkte", 0)) > 0:
+		t.append(tr("Euer Level ist %d. Punkte zum Verteilen: %d.") % [int(j.l), int(gruss.punkte)])
+	if int(gruss.get("anteil", 0)) > 0:
+		t.append(tr("Dein Anteil: %d Axt-Splitter für die Schmiede.") % int(gruss.anteil))
+	g.kachel(ob, "st_gbaum", g.GOLD, "Das ist ohne dich passiert", "\n".join(t), [], "card_max", -1, true)
 
 
 func _los() -> void:
@@ -586,7 +628,12 @@ func _nochnie(ob: Control) -> void:
 			fk.wegvogel.zeig(ort)]] if ort != Vector3.INF else [])
 
 
-func heute_kachel(ob: Control) -> void:
+## Was die Ziele bringen. Im Fenster Ziele steht der Satz oben unter dem Titel (main.gd _fill_overlay), sonst unter den Kacheln
+func lohn_satz() -> String:
+	return tr("Jedes Ziel bringt %s Geld, drei eine Goldene Frucht, alle noch %s Geld." % [main.fmt(lohn()), main.fmt(lohn(LOHN_ALLE))])
+
+
+func heute_kachel(ob: Control, satz := true) -> void:
 	var g: Node = main.guistil
 	if ziele().is_empty():
 		g.leiste(ob, "Ziel für heute")
@@ -598,7 +645,8 @@ func heute_kachel(ob: Control) -> void:
 		var gut := geschafft(z)
 		var k: PanelContainer = g.kachel(r, BILD.get(z[0], "f_pokal"), g.GOLD, ("✓ " if gut else "") + ziel_text(z), "", [], "card_max" if gut else "card")
 		g.balken(g.spalte(k), fortschritt(z)[0], fortschritt(z)[1], stand_text(z))
-	g.hinweis(ob, tr("Jedes Ziel bringt sofort %s Geld." % main.fmt(lohn())) + " " + tr("Nach drei Zielen bekommt jeder eine Goldene Frucht, nach allen gibt es noch %s Geld dazu." % main.fmt(lohn(LOHN_ALLE))))
+	if satz:
+		g.hinweis(ob, lohn_satz())
 
 
 # ---------------------------------------------------------------- 100 Prozent

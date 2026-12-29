@@ -14,6 +14,10 @@ const ZEILEN := [540.0, 700.0, 860.0, 1080.0]  # ... aber nie mehr Zeilen als so
 const RUHE := 60.0
 const RUHE_MAX := 960.0
 const STUFE_RUHE := 300.0                      # eine ganze Grafik-Stufe höher
+const LEISE := 30                              # Runde 214: so viele Bilder, wenn gerade niemand das Handy berührt (Menü, Fenster, Pause): kühler und länger Akku
+const LEISE_AB := 1.5                          # Sekunden nach dem letzten Finger, bis ein Fenster ausgeblättert hat
+const PAUSE_AB := 45.0                         # so lange im Spiel nichts berührt: nur zugeschaut
+const HAELT := 0.93                            # darunter wechseln auf 120 Hz kurze und lange Bilder: das sieht man als Ruckeln
 const NAMEN := ["Automatisch (empfohlen)", "Flüssig", "Ausgewogen", "Schön"]
 const NAH := 28.0                              # bis hierher wird Laub vor der Kamera durchsichtig (laub.gdshader)
 const SCHATTEN_WEIT := [16.0, 13.0]            # Runde 208: Blöcke dahinter werfen keinen Schatten (im Wald ein Viertel der Zeit), die zweite Zahl, wenn es trotzdem zu langsam ist
@@ -28,17 +32,25 @@ var zeit := 0.0
 var bilder := 0
 var ruhig := 0.0
 var gesagt := false
+var gang := 0             # Update 213: gleichmäßiger Takt, 0 = keiner. 44 Bilder zeigt eine 120er-Anzeige mal kurz, mal lang: das ruckelt. 40 stehen alle gleich lang
+var gang_vor := 0         # der Takt vor der Band
+var knapp := 0            # so viele Messungen hintereinander knapp daneben
+var leise := false
+var still_s := 0.0        # seit dem letzten Finger
+var schirm_hz := 0.0      # nur für die Prüfung, sonst fragt er die Anzeige
+var band := false
 var warte := RUHE
 var seit_hoch := INF
 var gebremst: Array = []  # [Knoten, Zeit seit dem letzten Mal]
 var bild_nr := 0
+var probe := 0            # nur Messung (handymess.gd): 1 = drosseln wie bis Update 213, 2 = wie jetzt
 var fern: Array = []      # [Laub, Rinde] ohne discard
 var saum := preload("res://waldsaum.gd").new()
 
 
 ## Start-Werte, wenn noch nichts gespeichert ist oder nur etwas von vor Runde 201
 func start_werte() -> Dictionary:
-	return {"quality": 0, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "view": 100.0, "fps": 60, "schaerfe": 100.0, "pixel": 0}
+	return {"quality": 0, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "view": 100.0, "fps": 60, "schaerfe": 100.0, "pixel": 0, "takt": 0}
 
 
 func auto_name() -> int:
@@ -51,6 +63,8 @@ func waehlen(i: int) -> void:
 	main.cfg.spar = 0
 	warte = RUHE
 	ruhig = 0.0
+	seit_hoch = INF
+	_takt(0)
 	if i > 0:  # bei "Automatisch" bleibt die Stufe und passt sich von dort an
 		main.cfg.quality = i - 1
 	main._apply_settings()
@@ -63,6 +77,13 @@ func tick(delta: float, aktiv: bool) -> void:
 	if not aktiv:
 		_neu(-2.0)
 		return
+	var jetzt_band: bool = main.funktionen != null and main.funktionen.bandheld.ruhe.an
+	if jetzt_band != band:  # die Bühne ist viel leichter als der Wald: dort neu messen, danach auch
+		band = jetzt_band
+		if band:
+			gang_vor = gang
+		_takt(0 if band else gang_vor, false)
+		_neu(-1.0)
 	t += delta
 	if t < 0.0:
 		return
@@ -75,11 +96,100 @@ func tick(delta: float, aktiv: bool) -> void:
 	_neu(0.0)
 	seit_hoch += dauer
 	var grenze := float(mini(int(main.cfg.fps), 60) if int(main.cfg.fps) > 0 else 60)
-	if fps < grenze * 0.85:
-		_runter(fps < grenze * 0.5)
+	if gang > 0:
+		grenze = minf(grenze, gang)
+	var gleich := not _takte().is_empty()
+	if fps < grenze * (HAELT if gleich else 0.85):
+		knapp += 1
+		if knapp > 1 or fps < grenze * 0.85:
+			_runter(fps < grenze * 0.5, fps)
 	elif fps >= grenze * 0.95:
+		knapp = 0
 		ruhig += dauer
+		if gang > 0 and gang < 60:
+			if int(main.cfg.spar) > 0 and gang > LEISE:
+				_hoch()
+			else:
+				_takt_hoch()
+			return
+		if gang == 0 and int(main.cfg.fps) > 60 and fps < int(main.cfg.fps) * 0.9:
+			_takt(_takt_fuer(fps, INF))
 		_hoch()
+
+
+## Die Takte, die die Anzeige gleichmäßig zeigen kann, der schnellste zuerst
+func _takte() -> Array:
+	var hz := schirm_hz if schirm_hz > 0.0 else DisplayServer.screen_get_refresh_rate()
+	if hz < 85.0:  # auf 60 Hz wäre der nächste Takt 30, das ist zu wenig
+		return []
+	return [2, 3, 4].map(func(k): return roundi(hz / k)).filter(func(n): return n >= 30 and n <= 60)
+
+
+## Der schnellste Takt unter "unter", der hier zu halten ist (0 = keiner)
+func _takt_fuer(fps: float, unter: float) -> int:
+	for n in _takte():
+		if n <= fps * 1.1 and n < unter:
+			return n
+	return 0
+
+
+func _takt(n: int, merken := true) -> void:
+	knapp = 0
+	if merken:
+		main.cfg.takt = n  # Runde 214: beim nächsten Mal gleich im richtigen Takt anfangen
+	if n == gang:
+		return
+	gang = n
+	stellen()
+
+
+## vom letzten Mal, wenn diese Anzeige den Takt kann
+func gemerkt() -> void:
+	gang = int(main.cfg.takt) if int(main.cfg.takt) in _takte() else 0
+
+
+func stellen() -> void:
+	Engine.max_fps = main._fps_grenze(DisplayServer.screen_get_refresh_rate())
+	Engine.physics_ticks_per_second = physik()
+
+
+## Rechen-Schritte je Sekunde. Mehr als Bilder sieht niemand (player.weich gleicht aus), und 60 Schritte auf 40 Bilder hieß: mal einer, mal zwei je Bild
+func physik() -> int:
+	if leise or main.funktionen and main.funktionen.bandheld.ruhe.an:
+		return 30
+	return gang if gang > 0 else 60
+
+
+## Jedes Bild, auch im Hauptmenü. Ohne Finger auf dem Bild genügen in Menü und Fenstern 30 Bilder, im Spiel nach einer Weile auch
+func sparen(delta: float) -> void:
+	var beruehrt: bool = Input.is_anything_pressed() or main.touch and not main.touch.finger.is_empty()
+	still_s = 0.0 if beruehrt else still_s + delta
+	var neu := still_s > (LEISE_AB if not main.in_game or main.overlay_kind != "" else PAUSE_AB) and not _spannend()
+	if neu != leise:
+		leise = neu
+		stellen()
+		_neu(-1.0)
+
+
+## Hier zählt jedes Bild, auch wenn gerade kein Finger da ist: Laden, Messen, Musik machen, Filmszene, Mitfahren, von allein weiterhacken
+func _spannend() -> bool:
+	if is_instance_valid(main.menues.lade_ebene) or main.komfort.handytest.laeuft or main.komfort.ruckel.an:
+		return true
+	if not main.in_game or main.overlay_kind != "":
+		return false
+	var lp: Node = main.local_player
+	return lp == null or lp.weiter or lp._faehrt_mit() or not lp._playing()
+
+
+func _takt_hoch() -> void:
+	if ruhig < maxf(warte, STUFE_RUHE if gang > LEISE else 0.0):  # Runde 214: jeder Versuch ist ein Wechsel, den man sieht, und heizt
+		return
+	ruhig = 0.0
+	seit_hoch = 0.0
+	var alle := _takte()
+	var i := alle.find(gang)
+	_takt(alle[i - 1] if i > 0 else 0)
+	_neu(-1.0)
 
 
 func _neu(ab: float) -> void:
@@ -88,18 +198,27 @@ func _neu(ab: float) -> void:
 	bilder = 0
 
 
-func _runter(viel: bool) -> void:
+func _runter(viel: bool, fps: float) -> void:
 	ruhig = 0.0
 	if seit_hoch < warte:  # der letzte Versuch nach oben war zu viel
 		warte = minf(warte * 4.0, RUHE_MAX)
 	seit_hoch = INF
+	var n := _takt_fuer(fps, gang if gang > 0 else 60)
+	if n > LEISE:  # Runde 214: erst ein gleichmäßiger Takt, dann erst weniger Bild. Das hält das Handy auch kühler
+		_takt(n)
+		_neu(-1.0)
+		return
 	if main.cfg.auto_q and int(main.cfg.quality) > 0:
 		if int(main.cfg.auto_q_hoch) == 1:
 			main.cfg.auto_q_hoch = 2
 		_setze(0 if viel else maxi(0, int(main.cfg.quality) - 1), 0)
+		return
 	elif int(main.cfg.spar) < AUFL.size() - 1:
 		_setze(int(main.cfg.quality), mini(int(main.cfg.spar) + (2 if viel else 1), AUFL.size() - 1))
-	elif viel and not main.cfg.auto_q and not gesagt:
+		return
+	elif n > 0:
+		_takt(n)
+	if viel and not main.cfg.auto_q and not gesagt:
 		gesagt = true
 		main.notify_local("Es ruckelt? Stell die Grafik in den Einstellungen auf Automatisch.")
 
@@ -116,6 +235,7 @@ func _hoch() -> void:
 
 
 func _setze(q: int, spar: int) -> void:
+	knapp = 0
 	ruhig = 0.0
 	_neu(-1.0)
 	var alt: int = int(main.cfg.quality)
@@ -168,27 +288,54 @@ const NEBENBEI := ["meinbaum", "ecken", "dorf", "wettbewerb", "leben", "camptier
 ## Runde 210: das gibt es nur im Camp. Wer allein spielt und weit weg im Wald steht, sieht davon nichts: zehnmal je Sekunde genügt
 const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck", "museum", "flohmarkt", "stammkunden"]
 const CAMP_WEIT := 130.0
+## Runde 214: wessen Ort (node) weit weg oder hinter der Kamera liegt, der rechnet nur jedes vierte Bild
+const HINTEN := 30.0      # so weit hört man die Taverne nicht mehr
+const FERN := 60.0
 
 
 var gesucht := false
+var fern_t := 0.0
+
+
+func _fern_pruefen(delta: float) -> void:
+	fern_t -= delta
+	var cam: Camera3D = main.get_viewport().get_camera_3d()
+	if fern_t > 0.0 or cam == null:
+		return
+	fern_t = 0.2
+	for g: Array in gebremst:
+		var ort = g[0].get("node") if is_instance_valid(g[0]) else null
+		g[3] = is_instance_valid(ort) and ort is Node3D and ort.is_inside_tree() and selten(cam.global_transform, ort.global_position)
+
+
+static func selten(cam: Transform3D, ort: Vector3) -> bool:
+	var weg := ort - cam.origin
+	return weg.length() > FERN or weg.length() > HINTEN and weg.dot(-cam.basis.z) < 0.0
 
 
 func takten(delta: float) -> void:
+	if probe != 1:
+		_fern_pruefen(delta)
 	if not gesucht:
 		gesucht = true
 		for n: Node in main.find_children("*", "", true, false):
-			if n.get_script() and n.is_processing() and (n.get_script() as Script).resource_path.get_file().get_basename() in NEBENBEI:
+			var datei: String = (n.get_script() as Script).resource_path.get_file().get_basename() if n.get_script() and n.is_processing() else ""
+			if datei in NEBENBEI:
 				n.set_process(false)
-				gebremst.append([n, 0.0, (n.get_script() as Script).resource_path.get_file().get_basename() in NUR_CAMP])
+				gebremst.append([n, 0.0, datei in NUR_CAMP, false, 0])  # hinten: selten dran, Messung
 	var jedes := 1 if int(main.cfg.quality) > 0 and int(main.cfg.spar) == 0 else (3 if int(main.cfg.spar) >= 3 else 2)
 	var weg: bool = main.players_node.get_child_count() == 1 and main.local_player != null and main._dist_c(main.local_player.global_position) > CAMP_WEIT
 	bild_nr += 1
 	for i in gebremst.size():
 		var g: Array = gebremst[i]
 		g[1] += delta
-		if g[1] >= 0.1 if weg and g[2] else (i + bild_nr) % jedes == 0:
+		var n := 4 if g[3] and jedes > 1 else jedes
+		if g[1] >= 0.1 if weg and g[2] else (i + bild_nr) % n == 0:
 			if is_instance_valid(g[0]) and g[0].can_process():
+				var ab := Time.get_ticks_usec() if probe > 0 else 0
 				g[0]._process(g[1])
+				if probe > 0:
+					g[4] += Time.get_ticks_usec() - ab
 			g[1] = 0.0
 
 
@@ -341,6 +488,35 @@ func selbsttest() -> Array:
 	waehlen(3)
 	if main.cfg.auto_q or lauf.call(0.05, 20.0) != [2, 3] or auto_name() != 3 or lauf.call(1.0 / 60.0, 3000.0) != [2, 0]:
 		f.append("handytempo: selbst gewählt bleibt nicht")
+	gang = 0
+	schirm_hz = 120.0
+	waehlen(3)
+	lauf.call(1.0 / 44.0, 20.0)
+	var takt := [gang, main._fps_grenze(120.0)]
+	lauf.call(1.0 / 40.0, 200.0)
+	takt.append(gang)
+	for i in 40 * 130:  # nach fünf ruhigen Minuten versucht er es schneller ...
+		if gang == 40:
+			tick(1.0 / 40.0, true)
+	takt.append(gang)
+	lauf.call(1.0 / 44.0, 9.0)   # ... und geht zurück, wenn es nicht reicht
+	takt.append(gang)
+	takt.append(int(main.cfg.spar))
+	lauf.call(1.0 / 39.0, 30.0)  # hält ihn: nichts ändert sich
+	takt.append(int(main.cfg.spar))
+	lauf.call(1.0 / 28.0, 16.0)  # erst weniger Bild, dann der langsamere Takt
+	takt.append_array([gang, int(main.cfg.spar), physik()])
+	leise = true
+	takt.append_array([main._fps_grenze(120.0), physik()])
+	leise = false
+	gang = 0
+	main.cfg.takt = 40
+	gemerkt()
+	takt.append(gang)
+	if takt != [40, 40, 40, 60, 40, 0, 0, 30, 3, 30, 30, 30, 40]:
+		f.append("handytempo: Takt %s" % [takt])
+	schirm_hz = 0.0
+	gang = 0
 	main.cfg.merge(alt, true)
 	warte = RUHE
 	_neu(-8.0)
@@ -351,6 +527,9 @@ func selbsttest() -> Array:
 	for form in main.baum_mesh.keys():
 		if not form.ends_with("Weit") and (not main.baum_mesh.has(form + "Weit") or main.baum_mesh[form + "Weit"] == null):
 			f.append("handytempo: keine Form für die Ferne: " + form)
+	var blick := Transform3D.IDENTITY  # schaut nach -Z
+	if [Vector3(0, 0, -50), Vector3(0, 0, 20), Vector3(0, 0, 40), Vector3(0, 0, -70)].map(func(p): return selten(blick, p)) != [false, false, true, true]:
+		f.append("handytempo: Fernes falsch eingeteilt")
 	if not _stoffe().is_empty() and not (main.leaf_shader.shader.code.contains("#ifndef FERN") and main.leaf_shader.shader.code.contains("#define HANDY")):
 		f.append("handytempo: Laub ohne FERN-Schalter")
 	return f

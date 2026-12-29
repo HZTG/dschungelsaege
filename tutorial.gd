@@ -127,7 +127,7 @@ const BUCH := [
 	[["Bauen [B]", "Du hast den Hammer. Zeig auf eine Plattform oder Wand und bau weiter. Bau dir ein Zelt!"],
 	 ["Fließbänder", "Im Bau-Modus: Anfang klicken, Ende klicken. Ein Trichter vorne schluckt Rucksack und Schubkarre."],
 	 ["Talente", "Es gibt einen Talent-Baum. Hinschauen zeigt die Karte, [E] lernt."],
-	 ["Es ruckelt?", "Stell in den Einstellungen die Grafik eine Stufe runter. Am Handy nimmst du Automatisch. Der Handy-Test darunter findet in 40 Sekunden, was bremst."],
+	 ["Es ruckelt?", "Stell in den Einstellungen die Grafik eine Stufe runter. Am Handy nimmst du Automatisch. Der Handy-Test darunter findet in 50 Sekunden, was bremst."],
 	 ["Karte [M]", "25 Zonen. Die braunen Trampelpfade führen vom Camp nach außen. Reinzoomen zeigt jedes Gebäude."],
 	 ["Mega-Baum", "Er steht hinter Zone 25 am Ende vom Waldweg (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
@@ -191,12 +191,13 @@ const HANDY_SCHRITTE := [
 ]
 const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läufst du. Zieh weit über den Kreis hinaus, dann rennst du."],
 	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm. Langsam wischen zielt genau, schnell wischen dreht weit. Wisch-Tempo und Knopf-Größe stellst du in den Einstellungen ein."],
-	["Axt-Knopf", "Der große Knopf rechts. Tipp ihn kurz an, dann hackst du weiter, bis der Baum fällt oder du weggehst. Du kannst ihn auch halten und dabei wischen."],
+	["Axt-Knopf", "Der große Knopf rechts. Tipp ihn einmal an, dann hackst du von allein weiter, auch am nächsten Baum. Aufhören: weggehen, oder den Knopf lange halten und loslassen."],
 	["Benutzen-Knopf", "Er wird groß und hell, wenn vor dir etwas ist. Dann steht drauf, was er tut: Reden, Kaufen, Aufheben."],
 	["Drei Ansichten", "Der Knopf oben rechts wechselt: von hinten, durch deine Augen, von oben. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst. Deine Wahl bleibt gemerkt."],
 	["Leiste unten", "Tipp eine Sache an, dann hast du sie in der Hand. Noch mal antippen benutzt sie. Die Bilder darüber sind deine Fähigkeiten."],
 	["Tafel", "[Tafel] zeigt Preise, Helfer, Affen-Kurier und den Heimweg."],
-	["Mehr", "Unter [Mehr] liegen Rucksack, Bauen, Kamera, Runen, Team und alles andere. [Zurück] schließt jedes Fenster."],
+	["Rucksack", "Der Knopf unten links neben der Leiste. Ein roter Punkt heißt: Da ist etwas Neues drin."],
+	["Mehr", "Unter [Mehr] liegen Bauen, Kamera, Runen, Team und alles andere. [Zurück] schließt jedes Fenster."],
 	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
 ## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei

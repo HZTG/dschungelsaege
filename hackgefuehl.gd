@@ -189,6 +189,7 @@ var vorrat := {}            # Art -> [Emitter...]
 var naechst := {}
 var spaene: MultiMesh
 var spaene_i := 0
+var spaene_mi: MultiMeshInstance3D
 
 
 func _stoff() -> StandardMaterial3D:
@@ -304,7 +305,9 @@ func _splitter_bauen() -> void:
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.custom_aabb = AABB(Vector3.ONE * -5000.0, Vector3.ONE * 10000.0)
+	mi.visible = false  # Runde 215: bis zum ersten Hieb nichts zu zeichnen
 	main.add_child(mi)
+	spaene_mi = mi
 
 
 func _puste(art: String, pos: Vector3, c: Color, dir: Vector3) -> CPUParticles3D:
@@ -334,6 +337,7 @@ func splitter(pos: Vector3, aus: Vector3, rinde: Color, innen: Color, gross: boo
 func _spaene_legen(baum: int, aus: Vector3, c: Color, n: int) -> void:
 	var tp: Vector3 = main.tree_pos(baum)
 	var r: float = main.tree_r(baum)
+	spaene_mi.visible = true
 	for k in n:
 		var d := aus.rotated(Vector3.UP, randf_range(-1.1, 1.1))
 		var b := Basis.from_euler(Vector3(randf_range(-0.3, 0.3), randf() * TAU, randf_range(-0.3, 0.3))).scaled(Vector3.ONE * randf_range(0.7, 1.3))
@@ -898,6 +902,8 @@ func selbsttest() -> Array:
 	probe.main = main
 	if probe.leiter(3, 8) > 1.4 or probe.leiter(4, 8) < 1.9 or probe.leiter(4, 0) != 1.0:
 		f.append("hacken: Leiter")
+	if TON.saege_laut(true, true, true, 0.0) != [-60.0, -60.0, -11.0] or TON.saege_laut(false, false, false, 0.0).max() > -60.0 or not (TON.saege_dreh(0.0) < 0.85 and TON.saege_dreh(1.0) > 1.05):
+		f.append("hacken: Kettensäge")
 	probe.free()
 	var wald := preload("res://waldmusik.gd").new()
 	wald.main = main

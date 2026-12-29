@@ -65,6 +65,7 @@ func _meide(z: int) -> Array:
 	var meiden: Array = sp._meiden(z) + [[zl.ort(z).p, 5.0], [fk.musikanten.pos(z), 5.0]]
 	for q in zl.ort(z).d + [zl.ort(z).z]:
 		meiden.append([q, 1.5])
+	meiden.append([main.draussen.wald.riesen.ort(z), 5.0])  # Runde 215: Detlef stand mitten bei Herrn Schnorchel
 	if z == 1:  # Update 214: ein paar Orte vom Camp (Aussichtsturm) ragen bis in Zone 1
 		for k in LAGER.PLAN:
 			meiden.append([LAGER.ort(k), Vector2(LAGER.PLAN[k][3], LAGER.PLAN[k][4]).length() * 0.5])

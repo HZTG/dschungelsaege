@@ -176,6 +176,11 @@ const PLAN := {
 	"SchneckenRennen": [48.0, 312.0, 180.0, 8.4, 5.0, "Schneckenrennen", "spass"],
 	"TukanPost": [-4.0, 244.0, -90.0, 2.0, 1.2, "Tukan-Post", "spass"],
 	"FotoRaetsel": [9.0, 244.0, 0.0, 2.0, 1.2, "Foto-Rätsel", "spass"],
+	"ErfinderBuehne": [-56.0, 247.1, 0.0, 6.0, 5.0, "Erfinder-Bühne", "wohnen"],  # Runde 215
+	"EichelHaus": [-12.5, 262.0, -90.0, 2.0, 2.0, "Pumpels Eichel", "wohnen"],  # Runde 215: erst nach dem Nussfest
+	"Eisdiele": [61.0, 244.0, 0.0, 2.8, 2.0, "Eisdiele", "spass"],  # Runde 215
+	"Traubogen": [-49.0, 225.0, 90.0, 6.0, 4.8, "Traubogen", "wohnen"],  # Runde 215
+	"Detektei": [-30.0, 210.0, 0.0, 6.0, 4.8, "Detektei", "wohnen"],  # Runde 215
 	"KapiKarren": [-12.0, 258.0, 180.0, 1.8, 3.8, "Kapi-Karren", "wohnen"],
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
@@ -231,10 +236,20 @@ const BAU := {
 	"BauOst": [66.0, 276.6, 0.0, 3.2, 1.9],
 	"BauGasse": [53.5, 304.6, 0.0, 3.2, 1.9],
 }
+## Runde 215: acht runde Steinplätze für eigene Sachen (schmuckplatz.gd), gut zu sehen vom Weg aus: [x, z, Drehung, Breite, Tiefe]
+const SCHMUCK := {
+	"SchmuckFeuerNord": [-8.0, 257.0, -90.0, 2.7, 2.5],
+	"SchmuckNordtor": [6.4, 204.4, 0.0, 2.7, 2.5],
+	"SchmuckSued": [-14.0, 337.0, -101.0, 2.7, 2.5],
+	"SchmuckSpass": [38.4, 214.0, -22.0, 2.7, 2.5],
+	"SchmuckWohnen": [-61.0, 235.5, -150.0, 2.7, 2.5],
+	"SchmuckHandwerk": [57.2, 304.6, 24.0, 2.7, 2.5],
+	"SchmuckHandel": [-60.5, 304.5, -24.0, 2.7, 2.5],
+	"SchmuckOsttor": [66.5, 265.0, 150.0, 2.7, 2.5],
+}
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
 	[-36.0, 216.0, -90.0, 6.0, 5.0],
-	[-56.0, 247.1, 0.0, 6.0, 5.0],
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {
@@ -402,6 +417,9 @@ func flaeche(p: Vector3, ausser := "", rand := 0.0) -> String:
 	for k in BAU:
 		if k != ausser and _drin(BAU[k], p, rand):
 			return k
+	for k in SCHMUCK:
+		if k != ausser and _drin(SCHMUCK[k], p, rand):
+			return k
 	return ""
 
 
@@ -453,7 +471,7 @@ static func kreis_mitten() -> PackedVector2Array:
 
 ## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.
 static func davor(p: Vector3) -> bool:
-	for e in PLAN.values() + BAU.values():
+	for e in PLAN.values() + BAU.values() + SCHMUCK.values():
 		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
 		var vorn := -float(e[4]) * 0.5 - l.y
 		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):

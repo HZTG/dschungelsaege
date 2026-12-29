@@ -10,6 +10,14 @@ const SLOTS := ["ob", "ho", "sc", "ja", "um", "hl"]
 ## Kamera je Reiter: [Abstand, Höhe, wohin]. Beim Gesicht ganz nah
 const BLICK := [[1.75, 1.72, 1.66], [4.3, 1.35, 1.0], [4.0, 1.3, 0.98], [2.4, 1.85, 1.6], [4.0, 1.3, 0.98]]
 
+## Runde 215: ein Satz zu jedem lustigen Stück (Reihenfolge wie in lookliste ab NEU215)
+const LUSTIG := {"ob": ["Mit Flügeln! Zum Fliegen reicht es nicht, zum Eierlegen auch nicht.", "Endlich sieht man, was in dir steckt.", "Kein Training nötig. Hinten ist ein Reißverschluss."],
+	"ho": ["Für Pirouetten im Unterholz.", "Eigentlich zieht man noch etwas drüber. Eigentlich."],
+	"sc": ["Watschelt wie von allein.", "Mit Krallen. Bitte nicht im Bett tragen.", "Größe 72. Vorsicht auf Treppen!"],
+	"ja": ["Falls der Fluss heute mal zu dir kommt. Sie heißt Gudrun."],
+	"um": ["Aus der Raupe ist doch noch etwas geworden.", "Im Gras sieht man nur die Flosse. Hoffentlich.", "Aus zwei Bohnendosen. Hebt fast ab."],
+	"hl": ["Schmuck und Proviant in einem.", "Sehr elegant. Sehr, sehr, sehr lang."]}
+
 var main: Node
 var look: Node
 var tab := 0
@@ -44,9 +52,9 @@ func fill() -> void:
 	h.add_theme_constant_override("separation", 14)
 	main.overlay_body.add_child(h)
 	var hoch := clampf(main.ui_root.size.y / g.groesse() - (215.0 if g.breitbild() else 330.0), 300.0, 760.0) - knapp
-	var links := VBoxContainer.new()
+	var links: BoxContainer = HBoxContainer.new() if g.breitbild() else VBoxContainer.new()  # Handy: die Knöpfe stehen neben der Figur, darunter wären sie zu klein für den Finger
 	links.add_theme_constant_override("separation", 8)
-	links.custom_minimum_size = Vector2(306 if g.breitbild() else 330, hoch)
+	links.custom_minimum_size = Vector2(470 if g.breitbild() else 330, hoch)
 	h.add_child(links)
 	_links(links)
 	liste = ScrollContainer.new()
@@ -119,7 +127,7 @@ func setze(neu_: Dictionary) -> void:
 
 # ---------------------------------------------------------------- Links: Figur, Zufall, Plätze
 
-func _links(v: VBoxContainer) -> void:
+func _links(v: BoxContainer) -> void:
 	var g: Node = main.guistil
 	if not look.headless:
 		if not is_instance_valid(bild):
@@ -128,9 +136,13 @@ func _links(v: VBoxContainer) -> void:
 			bild.get_parent().remove_child(bild)
 		var rahmen: PanelContainer = main._card(v)
 		rahmen.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		rahmen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rahmen.add_child(bild)
 		_figur_neu()
 		_blick()
+	var quer := v is HBoxContainer
+	if quer:
+		v = _spalte(v, 104.0 if not probe.has("stueck") else 190.0)
 	if probe.has("stueck"):
 		var k: String = probe.stueck[0]
 		var i: int = probe.stueck[1]
@@ -145,7 +157,7 @@ func _links(v: VBoxContainer) -> void:
 			main._fill_overlay())
 		weg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return
-	var r := _zeile(v)
+	var r: Node = v if quer else _zeile(v)
 	_klein(r, "Zufall", true, func():
 		vorher = _alles()
 		main.play_sfx("wuerfel", null, -8.0, 1.0)
@@ -155,13 +167,15 @@ func _links(v: VBoxContainer) -> void:
 		vorher = {}
 		setze(w))
 	var plaetze := _plaetze()
-	var r2 := _zeile(v)
+	var r2: Node = v if quer else _zeile(v)
 	var mb := _klein(r2, "Wohin?" if merkt else "Merken", true, func():
 		merkt = not merkt
 		main._fill_overlay())
 	mb.tooltip_text = "Merkt sich, was du gerade anhast. Wähle danach 1, 2 oder 3."
 	mb.theme_type_variation = "AnKnopf" if merkt else ""
 	mb.custom_minimum_size.x = 104
+	if quer:
+		r2 = _spalte(v.get_parent(), 96.0)
 	for i in PLAETZE:
 		var da: bool = not (plaetze[i] as Dictionary).is_empty()
 		var b := _klein(r2, str(i + 1), da or merkt, func():
@@ -221,7 +235,7 @@ func _bild_bauen() -> void:
 	figur = {}
 	bild = SubViewportContainer.new()
 	bild.stretch = true
-	bild.custom_minimum_size = Vector2(240, 150)
+	bild.custom_minimum_size = Vector2(200, 150)
 	bild.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bild.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	bild.gui_input.connect(_ziehen)
@@ -281,10 +295,20 @@ func _blick() -> void:
 	var gr: float = float(BAU.koerper(look.aussehen(look.ich(), 0, null, probe.get("werte", {}))).g)
 	if tab == 1:
 		gr = 1.0   # beim Körper bleibt die Kamera stehen, sonst sieht man die Größe nicht
+	kam.keep_aspect = Camera3D.KEEP_WIDTH if tab == 0 and main.guistil.breitbild() else Camera3D.KEEP_HEIGHT  # Handy: das Bild ist schmal, sonst fehlen die Ohren
 	kam.look_at_from_position(Vector3(0, b[1] * gr, b[0] * gr), Vector3(0, b[2] * gr, 0))
 
 
 # ---------------------------------------------------------------- Bausteine
+
+func _spalte(v: Node, breit: float) -> VBoxContainer:
+	var s := VBoxContainer.new()
+	s.add_theme_constant_override("separation", 8)
+	s.alignment = BoxContainer.ALIGNMENT_CENTER
+	s.custom_minimum_size.x = breit
+	v.add_child(s)
+	return s
+
 
 func _zeile(v: Node) -> HBoxContainer:
 	var r := HBoxContainer.new()
@@ -297,7 +321,7 @@ func _klein(r: Node, text: String, an: bool, cb: Callable) -> Button:
 	var b: Button = main._btn(r, text, an, cb)
 	b.custom_minimum_size = Vector2(0, 40)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.set_meta("finger", 58.0)
+	b.set_meta("finger", main.FINGER_ENG)
 	b.add_theme_font_size_override("font_size", 17)
 	b.clip_text = true
 	return b
@@ -321,7 +345,7 @@ func _blaettern(v: Node, titel: String, namen: Array, jetzt: int, cb: Callable) 
 	var pfeil := func(t: String, dazu: int):
 		var b: Button = main._btn(r, t, n > 1, func(): cb.call(posmod(jetzt + dazu, n)))
 		b.custom_minimum_size = Vector2(50, 46)
-		b.set_meta("finger", 62.0)
+		b.set_meta("finger", main.FINGER_ENG)
 	pfeil.call("◀", -1)
 	var m := VBoxContainer.new()
 	m.add_theme_constant_override("separation", -2)
@@ -332,8 +356,7 @@ func _blaettern(v: Node, titel: String, namen: Array, jetzt: int, cb: Callable) 
 		var l: Label = main._lbl(m, z[1], z[2])
 		l.text = z[0]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.clip_text = true
-		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # langer Name: zwei Zeilen statt abgeschnitten
 	pfeil.call("▶", 1)
 
 
@@ -348,7 +371,7 @@ func _farben(v: Node, titel: String, farben: Array, k: String, erste := Color.TR
 	for i in farben.size():
 		var b: Button = main._btn(f, "", true, func(): setze({k: i}))
 		b.custom_minimum_size = Vector2(42, 38)
-		b.set_meta("finger", 59.0)
+		b.set_meta("finger", main.FINGER_ENG)
 		b.tooltip_text = farben[i][0]
 		var c: Color = erste if i == 0 and erste.a > 0.0 else farben[i][1]
 		if i == jetzt:
@@ -432,7 +455,7 @@ func _regler(v: Node, z: Array) -> void:
 	s.custom_minimum_size = Vector2(160, 30)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.set_meta("finger", 62.0)
+	s.set_meta("finger", main.FINGER_ENG)
 	r.add_child(s)
 	var l2: Label = main._lbl(r, 15, main.INK)
 	l2.text = z[3]
@@ -461,7 +484,7 @@ func _kleidung(v: Node) -> void:
 		b.theme_type_variation = "TabButton"
 		b.toggle_mode = true
 		b.button_pressed = k == slot
-		b.set_meta("finger", 66.0)
+		b.set_meta("finger", main.FINGER_ENG)
 		b.add_theme_font_size_override("font_size", 16)
 	var st: Array = L.STUECKE[slot]
 	var ra := _raster(v, 3)
@@ -507,6 +530,27 @@ func woher(k: String, i: int) -> String:
 			"f":
 				return "Hängt in einem Baum"
 	return ""
+
+
+## Runde 215: die lustigen Stücke am Affen-Flohmarkt (flohmarkt.gd), mit Bild. Anprobieren öffnet "Mein Look" mit der Figur
+func laden(body: Node) -> void:
+	var g: Node = main.guistil
+	var r: GridContainer = g.raster(body)
+	for k in L.NEU215:
+		for i in range(L.NEU215[k], L.STUECKE[k].size()):
+			var frei: bool = look.stueck_frei(look.ich(), k, i)
+			var an: bool = wert(k) == i
+			var kn := [["Ausziehen" if an else "Anziehen", true, func():
+				setze({k: 0 if an else i})
+				main.overlay_auffrischen()]]
+			if not frei:
+				kn = [["Kaufen", true, func(): look.req_kauf.rpc_id(1, k, i), look.stueck_preis(k, i)], ["Anprobieren", true, func():
+					slot = k
+					tab = REITER.find("Kleidung")
+					main.open_overlay("look")
+					probe = {"stueck": [k, i], "werte": {k: i}}   # erst danach: beim Aufmachen ist nichts anprobiert
+					main._fill_overlay()]]
+			g.kachel(r, main.icon_tex("kl_%s%d" % [{"hl": "ha"}.get(k, k), i]), g.GOLD, L.STUECKE[k][i][0], tr(LUSTIG[k][i - int(L.NEU215[k])]), kn, "card_max" if frei else "card")
 
 
 func _haare(v: Node) -> void:

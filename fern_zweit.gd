@@ -71,12 +71,16 @@ func _hin(m: Node, l: Vector3) -> void:
 
 
 func _gleich(m: Node, was: String) -> void:
-	host_stand = {}
-	frage.rpc_id(1)
-	for i in 40:
-		if not host_stand.is_empty():
+	for v in 4:  # das Geld kommt nur ab und zu herüber: kurz warten, nochmal fragen
+		host_stand = {}
+		frage.rpc_id(1)
+		for i in 40:
+			if not host_stand.is_empty():
+				break
+			await _warte(0.25)
+		if _stand() == host_stand:
 			break
-		await _warte(0.25)
+		await _warte(1.0)
 	_pruef(_stand() == host_stand and m.entdeckt(), "%s: Gast %s, Host %s" % [was, _stand(), host_stand])
 
 

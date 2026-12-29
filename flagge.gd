@@ -363,7 +363,7 @@ func fill() -> void:
 		kr.alignment = BoxContainer.ALIGNMENT_CENTER
 	g.knopf(kr, "Hissen!", true, func():
 		req_hissen.rpc_id(1, true)
-		main.open_overlay(""))
+		main.open_overlay("")).theme_type_variation = "LosKnopf"
 	g.knopf(kr, "Altes Wappen zeigen", hat(), func():
 		req_hissen.rpc_id(1, false)
 		main.open_overlay("wappen"))
