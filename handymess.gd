@@ -627,7 +627,12 @@ func _puls() -> void:
 	main.day_time = 0.45
 	print("MESSPULS Helfer %d, Knoten %d" % [main.worker_vis.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 	await _roh("camp ohne Drosseln", ab, mitte)
-	for stufe in [1, 2]:
+	for stufe in [1, 2, 1, 2]:
+		for g in main.tempo.gebremst:
+			g[0].set_process(true)
+		main.tempo.gebremst.clear()
+		for f in main.tempo.funken:
+			f.process_mode = Node.PROCESS_MODE_INHERIT
 		main.tempo.probe = stufe
 		main.tempo.gesucht = false
 		main._pose(ab, mitte, 0.0)
@@ -653,10 +658,12 @@ func _puls() -> void:
 			g[0]._process(0.025)
 		einzeln[(g[0].get_script() as Script).resource_path.get_file() + str(g[3])] = (Time.get_ticks_usec() - tz) / 120
 	print("MESSPULS Nebensachen %d us=%d %s" % [einzeln.size(), einzeln.values().reduce(func(x, y): return x + y, 0), _oben(einzeln, 110)])
-	var tz := Time.get_ticks_usec()
-	for i in 240:
-		main.tempo.takten(0.025)
-	print("MESSPULS takten je Bild %d us" % ((Time.get_ticks_usec() - tz) / 240))
+	for q in [2, 0, 2, 0]:
+		main.cfg.quality = q
+		var tz := Time.get_ticks_usec()
+		for i in 240:
+			main.tempo.takten(0.025)
+		print("MESSPULS takten %s je Bild %d us" % ["gedrosselt" if q == 0 else "jedes Bild", (Time.get_ticks_usec() - tz) / 240])
 	var teile := {}
 	for n: Node in [main] + main.find_children("*", "", true, false):
 		if n.get_script() and n.is_physics_processing() and n.has_method("_physics_process"):
