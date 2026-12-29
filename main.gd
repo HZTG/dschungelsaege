@@ -220,10 +220,10 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			col = mix(col, rs, step(0.14, fract(lauf)) * frei);
 		}
 	}
-	if (schnee > 0.0 && d < 100.0) {
-		float weg_s = lm.r + welle * 0.6;
+	if (schnee > 0.0 && d < 210.0) {  // Runde 217: bis in Zone 3, nach außen nur noch Flecken, die Waldwege bleiben frei
+		float weg_s = max(lm.r + welle * 0.6, dirt * step(camp_r, d));
 		float hof_s = lm.g + welle;
-		float liegt = schnee * smoothstep(98.0, 84.0, d + noise(pp * 0.3) * 12.0) * (1.0 - step(0.44, weg_s));
+		float liegt = schnee * (1.0 - step(0.44, weg_s)) * step(smoothstep(120.0, 205.0, d), noise(pp * 0.16 + 3.0) * 0.75 + noise(pp * 0.9) * 0.25);
 		liegt *= mix(1.0, 0.85 * step(0.3, noise(pp * 1.3)), step(0.5, hof_s));  // vor den Türen nur ein Hauch
 		vec3 decke = mix(vec3(0.6, 0.71, 0.9), vec3(0.84, 0.9, 0.98), floor(n * 5.0) / 5.0 + 0.2);
 		decke = mix(decke, vec3(0.95, 0.97, 1.0), step(0.2, weg_s));  // der Wall vom Schaufeln
@@ -16213,11 +16213,15 @@ var fish_spot := Vector3.ZERO
 var fish_mark: Label3D
 
 
-func fish_start() -> void:
+var fish_gast: Node             # Runde 217: wer sonst angeln lässt (eisangeln.gd), null = der Angelteich
+
+
+func fish_start(wo := Vector3.INF, gast: Node = null) -> void:
 	if local_player == null or fish_state != "":
 		return
 	var tp: Vector3 = station_pos.teich
-	fish_spot = tp + Vector3(randf_range(-2.2, 2.2), 0.14, randf_range(-2.5, 0.8))
+	fish_gast = gast
+	fish_spot = wo if gast else funktionen.eis.loch() if funktionen and funktionen.eis.teich_zu() else tp + Vector3(randf_range(-2.2, 2.2), 0.14, randf_range(-2.5, 0.8))
 	if fish_rod == null:
 		fish_rod = Node3D.new()
 		add_child(fish_rod)
@@ -16268,10 +16272,13 @@ func fish_pull() -> void:
 		"cast", "wait":
 			fish_stop("Zu früh gezogen! Der Fisch ist weg. Warte auf das rote !")
 		"bite":
-			req_fish.rpc_id(1)
+			if fish_gast:
+				fish_gast.gezogen(fish_bob.global_position)
+			else:
+				req_fish.rpc_id(1)
+				_fish_jump(fish_bob.global_position)
 			chips(fish_bob.global_position, Color(0.6, 0.85, 1.0), 18)
 			play_sfx("spritz", fish_bob.global_position, 4.0, 1.0)
-			_fish_jump(fish_bob.global_position)
 			fish_stop("")
 
 
@@ -19968,12 +19975,19 @@ func footstep(pos: Vector3, speed: float) -> void:
 		kind = "holz" if f.z > -1857.0 else "schnee"
 	elif f.distance_to(INSELN[3].pos) < INSELN[3].r:
 		kind = "schnee"
+	elif funktionen and funktionen.eis and funktionen.eis.boden(pos) == "eis":   # Runde 217: die Kufen kratzen leise
+		play_sfx("step_sand", null, -22.0, randf_range(1.5, 1.8))
+		return
+	elif pos.x < -3500.0 and funktionen and funktionen.eis and funktionen.eis.boden(pos) == "schnee":
+		kind = "schnee"
 	elif pos.y > 0.25:
 		kind = "holz"
 	elif f.distance_to(INSELN[2].pos) < INSELN[2].r:
 		kind = "stein"
 	elif LP.auf_strasse(f) or (absf(f.z - CENTER.z) < 2.8 and absf(f.x - CENTER.x) < 82.0):
 		kind = "erde"
+	elif funktionen and funktionen.eis and funktionen.eis.boden(pos) == "schnee":
+		kind = "schnee"
 	elif zn in BODEN_ART:
 		kind = BODEN_ART[zn]
 	play_sfx("step_" + kind, null, -16.0 + minf(speed, 10.0) * 0.4, randf_range(0.85, 1.15))

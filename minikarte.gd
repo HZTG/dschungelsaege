@@ -131,7 +131,7 @@ func _winterinsel(o: Node, auf: Callable, c: Vector2, rin: float, sc: float) -> 
 func wo(p: Vector3) -> String:
 	if main.funktionen and (main.funktionen.kopfhoehle.innen(p) or main.funktionen.sockenland.innen(p) or main.funktionen.riesentraum.innen(p)):
 		return "hoehle"
-	if main.funktionen and main.funktionen.kullertal.innen(p):
+	if main.funktionen and (main.funktionen.kullertal.innen(p) or main.funktionen.wintertal.innen(p)):
 		return "tal"
 	if p.x > 3900.0 and p.z < -2600.0:  # Update 216: die drei kleinen Höhlen (fern_loch.gd)
 		return "raum"
@@ -285,7 +285,7 @@ func _malen() -> void:
 		"grotte":
 			_grotte(auf, c, rin, m.cave_of(pos))
 		"hoehle", "tal":
-			for k in (m.funktionen.kullertal if ort == "tal" else m.funktionen.sockenland if m.funktionen.sockenland.innen(pos) else m.funktionen.riesentraum if m.funktionen.riesentraum.innen(pos) else m.funktionen.kopfhoehle).karte_innen():
+			for k in (m.funktionen.wintertal if m.funktionen.wintertal.innen(pos) else m.funktionen.kullertal if ort == "tal" else m.funktionen.sockenland if m.funktionen.sockenland.innen(pos) else m.funktionen.riesentraum if m.funktionen.riesentraum.innen(pos) else m.funktionen.kopfhoehle).karte_innen():
 				var q: Vector2 = auf.call(k[0])
 				if q.distance_to(c) + k[1] * sc < rin:
 					karte.draw_circle(q, k[1] * sc, k[2])

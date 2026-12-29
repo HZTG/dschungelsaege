@@ -101,7 +101,12 @@ func wandelt() -> bool:
 
 ## Hört und sieht man den Regen hier? 0..1
 func nass() -> float:
-	return regen if im_freien else 0.0
+	return regen if im_freien and not flocken() else 0.0
+
+
+## Runde 217: im Winter vom Camp schneit es, statt zu regnen
+func flocken() -> bool:
+	return main.funktionen.campjahr.jahreszeit() == 3
 
 
 func _process(delta: float) -> void:
@@ -146,6 +151,7 @@ func _zeigen() -> void:
 	if not soll:
 		return
 	stoff.set_shader_parameter("regen", regen)
+	stoff.set_shader_parameter("flocken", float(flocken()))
 	stoff.set_shader_parameter("wind", wind)
 	stoff.set_shader_parameter("richtung", richtung)
 	stoff.set_shader_parameter("hell", main.licht_hell * (1.0 - 0.45 * dunkel))
