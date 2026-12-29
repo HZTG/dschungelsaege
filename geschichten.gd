@@ -622,7 +622,7 @@ func fill_bild() -> void:
 	v.add_child(tr)
 	g.absatz(v, BILD_TEXT[k], 19)
 	var dug: bool = k in main.prog.get("schaetze", [])
-	g.kachel(body, "item_karte", main.guistil.GOLD, "Schon ausgegraben" if dug else "Hier liegt noch etwas", "Den Schatz habt ihr schon." if dug else "Folge dem bunten Vogel und grab beim X.", [], "card_off" if dug else "card_max")
+	g.kachel(body, "item_karte", main.guistil.GOLD, "Schon ausgegraben" if dug else "Hier liegt noch etwas", "Den Schatz habt ihr schon." if dug else "Folge den Pfeilen am Boden und grab beim X.", [], "card_off" if dug else "card_max")
 	if not dug:
 		main.funktionen.wegvogel.zeig(schatz_pos(k))
 

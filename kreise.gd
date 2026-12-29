@@ -11,6 +11,10 @@ const LKW_VOR := Vector3(0, 0, 5.9)   # so weit liegt der Kreis vor dem Laster
 const FARBE := {"geld": Color(0.35, 0.95, 0.35), "lager": Color(0.35, 0.7, 1.0), "gold": Color(1.0, 0.8, 0.25), "bau": Color(1.0, 0.58, 0.22)}
 const PFEILE := 9
 const PFEIL_AB := 1.9
+const WEG_S := 9.0         # so lange zeigen die Pfeile zum großen Ziel
+const STEHT_S := 4.0       # so lange herumgestanden: noch einmal zeigen
+const FALSCH_M := 10.0     # so weit in die falsche Richtung: noch einmal zeigen
+const RING_WEIT := 45.0
 const PFEIL_WEG := 7.0     # näher am Kreis braucht man keine Pfeile mehr
 const SCHEIBE := "shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
@@ -34,6 +38,18 @@ void fragment() {
 	ALBEDO = c * puls;
 	ALPHA = max(rinde * mix(0.65, 0.95, wach), mix(0.16, 0.5, wach) * mix(0.55, 1.0, ringe) + fuell * 0.3);
 }"
+## Ring um das Ziel: innen leer, damit man sieht, was darin steht
+const ZIELRING := "shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 farbe : source_color = vec4(1.0, 0.8, 0.25, 1.0);
+void fragment() {
+	float r = length(UV * 2.0 - 1.0);
+	float puls = 0.5 + 0.5 * sin(TIME * 4.0);
+	float band = smoothstep(0.70, 0.76, r) * (1.0 - smoothstep(0.94, 0.99, r));
+	float welle = smoothstep(0.08, 0.0, abs(r - 0.70 * fract(TIME * 0.6))) * 0.35;
+	ALBEDO = farbe.rgb * (1.0 + 0.35 * puls);
+	ALPHA = max(band * (0.7 + 0.25 * puls), welle);
+}"
 const SCHEIN := "shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabled;
 uniform vec4 farbe : source_color = vec4(0.4, 0.9, 0.4, 1.0);
@@ -54,6 +70,9 @@ var acc := 0.0
 var pfeile: MultiMeshInstance3D
 var pf_mat: StandardMaterial3D
 var pf_t := 0.0
+var weg := {"ziel": Vector3(1e9, 0, 0), "t": 0.0, "nah": 0.0, "ort": Vector3.ZERO, "steht": 0.0}
+var ring: Node3D
+var ring_ort := Vector3.INF
 var hinweis_ab := 0
 
 
@@ -275,17 +294,23 @@ func lager() -> Vector3:
 	return main._flat(main.station_pos.get("truhe", main.FIRE_POS))
 
 
-## Rucksack voll: Pfeile laufen am Boden zum nächsten Verkaufs-Kreis, oder zum Holzlager, wenn dort nur noch Holz für das Sparziel fehlt
+## Rucksack voll: Pfeile laufen am Boden zum nächsten Verkaufs-Kreis, oder zum Holzlager, wenn dort nur noch Holz für das Sparziel fehlt.
+## Sonst zu dem, was gerade dran ist (raten.weg_ziel). Runde 217: ein leuchtender Ring am Boden zeigt, wo genau
 func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 	var ziel := Vector3.INF
+	var frei: bool = draussen and main.overlay_kind == ""
 	var wahl: bool = main.funktionen and main.funktionen.campmitte and not main.funktionen.campmitte.wunsch.is_empty()  # selbst gewählt geht vor
-	if draussen and not wahl and main.carry.get(main._my_id(), 0) >= main.bag_cap() and main.overlay_kind == "":
+	if frei and not wahl and main.carry.get(main._my_id(), 0) >= main.bag_cap():
 		ziel = main.raten.holz_weg()
 		if ziel == Vector3.INF:
 			ziel = verkauf(p)
-	var gold: bool = ziel == Vector3.INF and draussen and main.overlay_kind == ""
-	if gold:  # Update 155: im Camp zur empfohlenen Verbesserung, sobald das Geld reicht
+	var gold: bool = ziel == Vector3.INF and frei
+	if gold:  # Update 155: zur empfohlenen Verbesserung, sobald das Geld reicht
 		ziel = main.raten.weg_ziel(p)
+	var lumi: bool = gold and main.raten.lernt_noch() and main.tutor.ziel != Vector3.INF
+	if gold and ziel != Vector3.INF and not lumi and not wahl and not _zeigt_noch(p, ziel, delta):
+		ziel = Vector3.INF
+	_ring(p, ziel if gold and (lumi or ziel.distance_to(p) < RING_WEIT) else Vector3.INF)
 	var an := ziel != Vector3.INF and ziel.distance_to(p) > PFEIL_WEG
 	if pfeile == null:
 		if not an:
@@ -296,6 +321,8 @@ func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 		return
 	pf_mat.albedo_color = Color(1.0, 0.8, 0.25) if gold else Color(0.6, 1.0, 0.45)
 	pf_t = fmod(pf_t + delta * 1.6, 1.0)
+	if p.distance_to(LP.MITTE) < LP.AUSSEN_R and ziel.distance_to(LP.MITTE) < LP.AUSSEN_R:  # im Camp über die Straßen, nicht durch Häuser
+		ziel = main.funktionen.campmitte.ecke(p, ziel)
 	var dir := (ziel - p).normalized()
 	var weit := ziel.distance_to(p) - R
 	var b := Basis.looking_at(dir)
@@ -305,6 +332,46 @@ func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 		q.y = main._ground_y(q, 0.0) + 0.09
 		var gr := clampf(minf(i + pf_t, PFEILE - i - pf_t), 0.0, 1.0) if ab < weit else 0.0
 		pfeile.multimesh.set_instance_transform(i, Transform3D(b.scaled(Vector3.ONE * maxf(gr, 0.001)), q))
+
+
+## Der Weg zum großen Ziel soll nicht nerven: Er kommt bei einem neuen Ziel, dann wieder, wenn man stehen bleibt oder falsch läuft.
+## Wer richtig unterwegs ist, braucht ihn nicht.
+func _zeigt_noch(p: Vector3, ziel: Vector3, delta: float) -> bool:
+	var ab := ziel.distance_to(p)
+	if ziel.distance_to(weg.ziel) > 12.0:
+		weg = {"ziel": ziel, "t": WEG_S, "nah": ab, "ort": p, "steht": 0.0}
+	weg.nah = minf(weg.nah, ab)
+	weg.steht = weg.steht + delta if p.distance_to(weg.ort) < 1.0 and not main.local_player.chopping else 0.0
+	if weg.steht == 0.0:
+		weg.ort = p
+	if weg.steht > STEHT_S or ab > weg.nah + FALSCH_M:
+		weg.t = WEG_S
+		weg.nah = ab
+	weg.t = maxf(0.0, weg.t - delta)
+	return weg.t > 0.0
+
+
+func _ring(p: Vector3, ziel: Vector3) -> void:
+	if ziel == Vector3.INF or liste.any(func(k): return ziel.distance_to(k.pos) < R):  # dort leuchtet schon ein Kreis
+		if ring:
+			ring.visible = false
+		return
+	if ring == null:
+		ring = Node3D.new()
+		ring.name = "ZielRing"
+		main.add_child(ring)
+		var pm := PlaneMesh.new()
+		pm.size = Vector2.ONE * 2.0
+		_teil(ring, pm, _stoff(ZIELRING, FARBE.gold), Vector3.ZERO)
+	ring.visible = true
+	if ring_ort == ziel:
+		return
+	ring_ort = ziel
+	var baum: int = main.tutor.ziel_baum if main.raten.lernt_noch() else -1
+	var r: float = main.tree_r(baum) + 1.0 if baum >= 0 and main._flat(main.tree_pos(baum)).distance_to(ziel) < 0.5 else 1.5
+	var rand := ziel + (p - ziel).normalized() * r
+	ring.scale = Vector3(r, 1, r)
+	ring.global_position = Vector3(ziel.x, main._ground_y(rand, 0.0) + 0.07, ziel.z)
 
 
 func _pfeile_bauen() -> void:

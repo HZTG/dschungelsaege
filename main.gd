@@ -937,6 +937,10 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
+		elif arg == "--gastzwei":  # Runde 217: ein ganz neuer Freund kommt in eine Welt, die schon läuft
+			var gz: Node = load("res://gast_zweit.gd").new()
+			gz.main = self
+			add_child(gz)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
@@ -10801,7 +10805,7 @@ func schatten_weit() -> float:
 func _save_settings() -> void:
 	var cf := ConfigFile.new()
 	for k in cfg:
-		cf.set_value("einstellungen", k, cfg[k])
+		cf.set_value("einstellungen", k, tutor.tut_merken() if k == "tut" and tutor else cfg[k])
 	SPEICHER.cfg_schreiben(cf, SETTINGS_PATH)
 
 
@@ -17656,7 +17660,6 @@ func _workers_visual(bild_dt: float) -> void:
 var tut_flags := {}
 var tut_fee: Node3D
 var tut_wings: Array = []
-var tut_crumbs: Array = []
 
 
 ## Update 75: Lumi in der Welt ansprechen ([E] in ihrer Naehe)
@@ -17692,7 +17695,7 @@ func lumi_say(txt: String) -> void:
 		tutor.sagen(txt)
 
 
-## Lumi und ihre Leuchtpunkte (tutorial.gd steuert sie)
+## Lumi (tutorial.gd steuert sie)
 func _tut_build() -> void:
 	tut_fee = Node3D.new()
 	add_child(tut_fee)
@@ -17745,20 +17748,6 @@ func _tut_build() -> void:
 	sp.scale_amount_max = 1.2
 	sp.position = Vector3(0, 0.2, 0)
 	tut_fee.add_child(sp)
-	# Kleine goldene Pfeile auf dem Boden: der Weg zum Ziel (bis Update 157 blasse Scheiben, eine lag immer vor den Füßen)
-	var cm := _cyl(0.24, 0.24, 0.04, 3)
-	var cmat := StandardMaterial3D.new()
-	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cmat.albedo_color = Color(1, 0.95, 0.4, 0.95)
-	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cm.material = cmat
-	tut_crumbs.clear()
-	for i in 12:
-		var c := MeshInstance3D.new()
-		c.mesh = cm
-		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(c)
-		tut_crumbs.append(c)
 
 
 ## "[E]" usw. als gelbe Tastenkappe
@@ -18339,7 +18328,7 @@ func _use_map(peer: int) -> void:
 		_give(peer, "karte", 1)
 		return
 	ping_fx.rpc_id(peer, 0, best, "SCHATZ: " + what)
-	_tell(peer, "Die Karte zeigt: %s. Folge dem bunten Vogel!" % what)
+	_tell(peer, "Die Karte zeigt: %s. Folge den Pfeilen am Boden!" % what)
 
 
 func _fill_schreinerei() -> void:

@@ -415,7 +415,7 @@ func wieder_fx(was: String, d: Array) -> void:
 			ruhe = RUHE_S
 			ton("schwung", stern_o, 5.0, 0.8)
 			if not headless and main._flat(main.local_player.global_position).distance_to(mitte()) < 60.0:
-				main.notify_local("Ein Stern hat dich gehört! Er fällt an den Waldweg. Der bunte Vogel zeigt dir, wohin.")
+				main.notify_local("Ein Stern hat dich gehört! Er fällt an den Waldweg. Die Pfeile am Boden zeigen dir, wohin.")
 				main.funktionen.wegvogel.zeig(stern_o)
 		"w_heb":
 			stern_z = "getragen"

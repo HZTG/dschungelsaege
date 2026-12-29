@@ -161,7 +161,7 @@ func fx(was: String, d: Array) -> void:
 				spaeter(3.0, func(): main.notify_local("Der Kranich fliegt eine Ehrenrunde. Ihr habt schon jeden geheimen Ort gefunden, den er kennt."))
 			else:
 				spaeter(FLUG_S - 2.5, func():
-					main.notify_local("Der Kranich kennt einen geheimen Ort! Der bunte Vogel hat gut aufgepasst und zeigt ihn dir.")
+					main.notify_local("Der Kranich kennt einen geheimen Ort! Folge den Pfeilen am Boden, die Rauchsäule steht genau dort.")
 					fk.wegvogel.zeig(d[0]))
 
 
