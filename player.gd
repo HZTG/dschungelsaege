@@ -394,6 +394,15 @@ func _make_tools(parent: Node3D) -> Array:
 	return arr
 
 
+## Adrian 29.12.: "Die Schadenszahl verändert sich nicht wirklich, wenn ich Kombos mache." Der Host rechnet Kombo und Schlaf-Bonus mit,
+## die Zahl zeigte sie nicht. Nicht dabei, weil nur der Host sie kennt: Team-Kombo, Funken und die weiche Stelle.
+func zahl_mult(key: String) -> float:
+	if not key.left(1) in ["t", "s"]:  # Forst, Erz und Steine kennen keine Kombo
+		return 1.0
+	var m: float = main.combo_mult(main.my_combo + 1 if main.my_combo_t > 0.0 else 1)
+	return m * (1.15 if main.has_buff("nickerchen") else 1.1 if main.has_buff("ausgeruht") else 1.0)
+
+
 ## Das Netz der Axt, die man gerade wirklich in der Hand hat
 func axt_netz() -> Mesh:
 	return sammel.mesh if shown_sammel >= 0 and sammel.mesh else main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % main.tool_m(main.tool_tier()))
@@ -1754,7 +1763,7 @@ func _local_chop(delta: float) -> void:
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0
-		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
+		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * ((main.crit_mult() + (main.aexte.krit_add(peer_id) + main.beute.krit_add(peer_id) if key.left(1) in ["t", "s"] else 0.0)) if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0) * zahl_mult(key)
 		if key_is_tree(key) and main.stur.daneben(int(key.substr(1))):  # Update 158: er ist ausgewichen oder hält die Axt fest
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
 			return
