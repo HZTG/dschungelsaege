@@ -95,7 +95,7 @@ static func _halteton(key: int) -> AudioStreamWAV:
 	for o in ober:
 		energie += o * o
 	var pegel := 0.3 / sqrt(energie)
-	var tiefe := f * (0.009 if gesang else (0.02 if saege else 0.005)) / 5.0
+	var tiefe := f * (0.009 if gesang else (0.007 if saege else 0.005)) / 5.0
 	var b := PackedByteArray()
 	var n := int(rate * 1.4)
 	b.resize(n * 2)
