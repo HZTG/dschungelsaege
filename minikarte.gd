@@ -392,6 +392,11 @@ func _malen() -> void:
 			q = c + (q - c).normalized() * (rin - 6.0)
 		karte.draw_circle(q, 7.5, DUNKEL)
 		karte.draw_circle(q, 6.0, m.SCHILD.farbe(peers, p.peer_id).lightened(0.25))
+		var kurz := str(p.player_name).left(8)   # Runde 217: mit Namen
+		var b: float = m.font_bold.get_string_size(kurz, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var o := Vector2(clampf(q.x - b * 0.5, 2.0, karte.size.x - b - 2.0), q.y - 9.0 if q.y > c.y else q.y + 19.0)
+		karte.draw_string_outline(m.font_bold, o, kurz, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, DUNKEL)
+		karte.draw_string(m.font_bold, o, kurz, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.97, 0.88))
 	# du: Pfeil in der Mitte, zeigt immer nach oben
 	var pf := PackedVector2Array([c + Vector2(0, -11), c + Vector2(8, 7), c + Vector2(0, 3), c + Vector2(-8, 7)])
 	karte.draw_colored_polygon(pf, Color.WHITE)
