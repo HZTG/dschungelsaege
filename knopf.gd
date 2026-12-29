@@ -175,7 +175,9 @@ func druck_fx(was: String, wer: int, z: int) -> void:
 	if nah_ and was == "huepf":
 		in_sek(0.9, _huepf)
 	if nah_ and was == "dreh":
-		in_sek(0.9, func(): main.local_player.yaw += PI)
+		in_sek(0.9, func():
+			if _noch_da(main.local_player):
+				main.local_player.yaw += PI)
 	if was == "platt":
 		in_sek(1.0, func(): _platt(wer))
 	if headless or ich_ab(node.global_position) > 70.0:
@@ -193,14 +195,21 @@ func druck_fx(was: String, wer: int, z: int) -> void:
 	in_sek(0.8, Callable(self, "_f_" + was).bind(z))
 
 
+## Steht er noch beim Knopf, wenn es losgeht? Sonst träfe es jemanden, der inzwischen im Camp ist
+func _noch_da(p) -> bool:
+	return p != null and node.visible and main._flat(p.global_position).distance_to(main._flat(node.global_position)) < 22.0
+
+
 func _huepf() -> void:
+	if not _noch_da(main.local_player):
+		return
 	main.local_player.velocity.y = 11.0
 	ton("boing", main.local_player.global_position, 2.0, 0.8)
 
 
 func _platt(wer: int) -> void:
 	var p = main._player(wer)
-	if p == null:
+	if not _noch_da(p):
 		return
 	p.squash_t = 2.5
 	if not headless:
