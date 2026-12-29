@@ -204,6 +204,8 @@ func weg_ziel(p: Vector3) -> Vector3:
 			return such
 	if lernt_noch() and main.tutor.ziel != Vector3.INF:  # Runde 217: Lumi hat keine eigene Spur mehr
 		return main._flat(main.tutor.ziel) if not main.tutor.weit_weg() else Vector3.INF
+	if main.funktionen and main.funktionen.wegvogel.ziel != Vector3.INF:
+		return main._flat(main.funktionen.wegvogel.ziel)
 	var g: Dictionary = main.hud2.quests.ziel if main.hud2 and main.hud2.quests else {}
 	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF:
 		var lager := holz_weg() if not lernt_noch() else Vector3.INF

@@ -565,6 +565,10 @@ func _ziel_tick() -> void:
 	quests.tick()
 	ziel = quests.ziel.pos
 	ziel_name = quests.ziel.ort
+	var wv: Node = main.funktionen.wegvogel if main.funktionen else null
+	if wv and wv.ziel != Vector3.INF and not main.raten.lernt_noch():  # Runde 217: dorthin laufen gerade die Pfeile am Boden
+		ziel = wv.ziel
+		ziel_name = "Neuer Ort"
 
 
 func abgabe(pp: Vector3) -> Vector3:

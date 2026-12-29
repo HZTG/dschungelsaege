@@ -205,7 +205,7 @@ func _rufen(delta: float) -> void:
 		return
 	gerufen = int(main.season)
 	fk.wegvogel.zeig(node.position)
-	main.notify_local(tr(ruf) + " " + tr("Folge dem bunten Vogel!"))
+	main.notify_local(tr(ruf) + " " + tr("Folge den Pfeilen am Boden!"))
 	main.play_sfx("funkeln", null, -4.0)
 
 

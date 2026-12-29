@@ -346,7 +346,7 @@ func ding_fx(p: Vector3) -> void:
 func lauf_los(z: int, sek: float) -> void:
 	lauf_ende = Time.get_ticks_msec() + int(sek * 1000.0)
 	fk.wegvogel.zeig(ort(z).z)
-	main.notify_local("Los, zur roten Fahne! Folge dem bunten Vogel. Du hast %d Sekunden." % int(sek))
+	main.notify_local("Los, zur roten Fahne! Folge den Pfeilen am Boden. Du hast %d Sekunden." % int(sek))
 
 
 ## Host: Baum gefällt (dicker Baum für jemanden?)
@@ -438,9 +438,9 @@ func _nahe_zonen() -> void:
 			fk.wegvogel.zeig(ort(hier).p)
 			if freund(hier):
 				main.play_sfx("klingel", null, -4.0, 1.1)
-				main.notify_local(tr(FREUNDE[hier].ruf) + " " + tr("Folge dem bunten Vogel!"))
+				main.notify_local(tr(FREUNDE[hier].ruf) + " " + tr("Folge den Pfeilen am Boden!"))
 			else:
-				main.notify_local("%s wartet hier auf dich. Folge dem bunten Vogel!" % LEUTE[hier].n)
+				main.notify_local("%s wartet hier auf dich. Folge den Pfeilen am Boden!" % LEUTE[hier].n)
 
 
 func _figur(z: int) -> void:
@@ -630,9 +630,9 @@ func _tun(c: Control, z: int) -> void:
 			main._btn(c, "Da bin ich!" if ok else ("Es ist noch hell" if w.wann == "nacht" else "Erst bei Sonnenaufgang"), ok, func(): req_reden.rpc_id(1, z, -1))
 		"orte":
 			_zeig_naechstes(z)
-			hin.call("Erledigt: %d von %d.  Draußen zeigt dir ein bunter Vogel das nächste." % [int(stand(z)[1]), int(w.n)])
+			hin.call("Erledigt: %d von %d.  Draußen zeigen dir Pfeile am Boden das nächste." % [int(stand(z)[1]), int(w.n)])
 		"rennen":
-			hin.call("Ein bunter Vogel fliegt voraus bis zur roten Fahne.")
+			hin.call("Pfeile am Boden führen dich bis zur roten Fahne.")
 			main._btn(c, "Auf die Plätze, los!", true, func():
 				req_reden.rpc_id(1, z, -1)
 				main.open_overlay(""))

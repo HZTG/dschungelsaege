@@ -68,7 +68,7 @@ var affentheater: Node
 var affenbande: Node
 var waschbaer: Node
 var tierbuch: Node
-var wegvogel: Node          # fliegt voraus, statt "877 m südwestlich"
+var wegvogel: Node          # Wegweiser: Pfeile am Boden und Rauch am Ziel, statt "877 m südwestlich"
 var campmitte: Node         # Update 159: Ableger, Such-Pfahl, Camp-Farben, Vorher und heute
 var bandheld: Node           # Update 184: mit der Band auf der Notenbahn spielen
 var waldtanz: Node          # Update 170 Band: Bäume wippen, wenn richtig gut gespielt wird
@@ -767,7 +767,7 @@ func spass_tipps() -> Array:
 	if int(main.unlocked_zone) >= 4:
 		t.append("Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
 	t.append("Tipp: Spielst du richtig gut mit der Band, tanzen die Bäume rund ums Camp mit.")  # Update 170
-	t.append("Tipp: Folge dem bunten Vogel, er kennt den Weg.")  # Update 169
+	t.append("Tipp: Verlaufen? Bleib kurz stehen, dann zeigen dir Pfeile am Boden den Weg.")  # Update 169
 	if rodeln and rodeln.offen():  # Update 170
 		t.append("Tipp: Beim Rodeln auf der Winterinsel sammelst du Glocken. [E] gibt Schwung, und Schneemännern weichst du besser aus.")
 	for x in [[24, "Tipp: Die Kristall-Orgel in Zone 24 kannst du selbst spielen. Nimm ein Lied auf, dann spielt es zu Hause auch die Band."], [22, "Tipp: Gib dem Goldkäfer Obst. Dann trägt er bis zu vier Leute durch den Wald."],

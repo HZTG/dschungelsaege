@@ -18328,7 +18328,7 @@ func _use_map(peer: int) -> void:
 		_give(peer, "karte", 1)
 		return
 	ping_fx.rpc_id(peer, 0, best, "SCHATZ: " + what)
-	_tell(peer, "Die Karte zeigt: %s. Folge dem bunten Vogel!" % what)
+	_tell(peer, "Die Karte zeigt: %s. Folge den Pfeilen am Boden!" % what)
 
 
 func _fill_schreinerei() -> void:

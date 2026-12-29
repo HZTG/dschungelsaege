@@ -18,11 +18,11 @@ const REIHE := [
 	["kuerbisball", 10, "Beim Camp ist jetzt ein kleiner Fußballplatz. Gespielt wird mit einem Kürbis!"],
 	# Update 168 Einfälle (einfallort.gd)
 	["schwein", 2, "Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben."],
-	["witzbaum", 3, "Im Wald steht ein Baum mit roter Fliege. Er sagt, er kennt Witze. Folge dem bunten Vogel!"],
+	["witzbaum", 3, "Im Wald steht ein Baum mit roter Fliege. Er sagt, er kennt Witze. Folge den Pfeilen am Boden!"],
 	["notizbuch", 3, "Opa hat euch sein Notizbuch geschenkt. Mit [J] schlägst du es auf, da steht alles drin."],
 	["ruhebank", 4, "Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen."],
-	["flasche", 5, "Im Wald fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier. Folge dem bunten Vogel!"],
-	["spiegelteich", 6, "Im Wald liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut. Folge dem bunten Vogel!"],
+	["flasche", 5, "Im Wald fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier. Folge den Pfeilen am Boden!"],
+	["spiegelteich", 6, "Im Wald liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut. Folge den Pfeilen am Boden!"],
 	["entdeckerwand", 3, "Im Westen vom Camp steht jetzt die Entdecker-Wand. Dort hängt ein Bild von allem, was ihr schon gefunden habt!"],  # Runde 196
 	["drachen", 6, "Oben auf dem Aussichtsturm hängt jetzt ein Drachen. Mal ihn an und lass ihn steigen!"],
 ]

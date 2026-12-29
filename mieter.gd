@@ -156,7 +156,7 @@ func raus_fx(peer: int, stumpf: Vector3, akt: int) -> void:
 	var nach: Vector3 = main.tree_pos(dick) if dick >= 0 else land + main._flat(kreis() - land).normalized() * (60.0 if akt == 1 else 25.0)
 	var f := _affe(stumpf)
 	f.n.visible = false
-	szenen.append({"f": f, "akt": akt, "t": -1.0 if akt == 0 else 0.0, "von": stumpf + Vector3(0, 1.0 if akt == 0 else 5.0, 0), "land": land, "nach": nach, "dick": dick, "wort": 0, "peer": peer, "sachen": [], "gelandet": false})
+	szenen.append({"f": f, "akt": akt, "t": -1.0 if akt == 0 else 0.0, "von": stumpf + Vector3(0, 1.0 if akt == 0 else 3.5, 0), "land": land, "nach": nach, "dick": dick, "wort": 0, "peer": peer, "sachen": [], "gelandet": false})
 
 
 func _szene(s: Dictionary, delta: float) -> bool:
@@ -175,7 +175,7 @@ func _szene(s: Dictionary, delta: float) -> bool:
 		s.wort += 1
 	if t < flug:
 		var x := t / flug
-		f.n.position = (s.von as Vector3).lerp(s.land, x) + Vector3(0, sin(x * PI) * (1.6 if akt == 0 else 5.0), 0)
+		f.n.position = (s.von as Vector3).lerp(s.land, x) + Vector3(0, sin(x * PI) * (1.6 if akt == 0 else 3.0), 0)
 		f.n.rotation.x = x * TAU * (1.0 if akt == 0 else 3.0)
 		for a in ["arm_l", "arm_r"]:
 			f[a].rotation.x = 2.6 + sin(t * 30.0) * 0.4

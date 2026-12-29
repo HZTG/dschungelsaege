@@ -160,7 +160,7 @@ func bitte(s: int, was: String, _i: int) -> void:
 		return
 	var fehlt := _fehlt() if nummer() == 4 else -1
 	if fehlt >= 0:
-		main._tell(s, "Das ist das Ende einer Geschichte. Vorne fehlt noch etwas. Folge dem bunten Vogel!")
+		main._tell(s, "Das ist das Ende einer Geschichte. Vorne fehlt noch etwas. Folge den Pfeilen am Boden!")
 		alle("vogel", [fehlt, s])
 		return
 	merke(v + 1)
@@ -174,7 +174,7 @@ func bitte(s: int, was: String, _i: int) -> void:
 	var weiter := _platz(nummer() + 1)
 	if weiter >= 0 and int(sp.ort(weiter).z) <= int(main.unlocked_zone):
 		alle("vogel", [weiter, s])
-		main._tell(s, "Die Geschichte geht im Wald weiter. Folge dem bunten Vogel!")
+		main._tell(s, "Die Geschichte geht im Wald weiter. Folge den Pfeilen am Boden!")
 	else:
 		main._tell(s, "Die Geschichte geht tiefer im Wald weiter. Schau dich um, wenn ihr neue Zonen öffnet.")
 
