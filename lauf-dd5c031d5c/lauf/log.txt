@@ -1,0 +1,1793 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+Vulkan 1.4.354 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 22.1.2, 256 bits)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Dschungelsäge Version 216
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Bäume: 223350  ms: 11306
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Welt gebaut in 27889 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Schriftnetz: 551 Schilder von 1014, Buchstaben-Bild (2048, 2048)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+MESS start_ms=34069 lade_ms=0 speicher=885 MB hoechstens=897 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Vorgewärmt in 64190 ms (erster Start dieser Version)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 14 shaders of type SceneForwardMobileShaderRD were never freed
+   at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
+ERROR: 92 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 152 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
+ERROR: 105 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 152 RIDs of type "UniformBuffer" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 284 RIDs of type "IndexArray" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 284 RIDs of type "IndexBuffer" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 260 RIDs of type "VertexArray" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 568 RIDs of type "VertexBuffer" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 126 RIDs of type "Texture" were leaked.
+     at: finalize (servers/rendering/rendering_device.cpp:7130)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 239 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+Vulkan 1.4.354 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 22.1.2, 256 bits)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Dschungelsäge Version 216
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Bäume: 223350  ms: 11404
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Welt gebaut in 26413 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Schriftnetz: 532 Schilder von 1020, Buchstaben-Bild (2048, 2048)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+MESS start_ms=31057 lade_ms=0 speicher=851 MB hoechstens=864 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Vorgewärmt in 12789 ms
+MESSLADEN netze fertig=true nach 36090 ms, Flächen geholt 644 statt 6521
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+MESSROH camp je Bild 14.85 ms (davon Anzeige malen 7.67), Physik-Schritt 0.97 ms, 854 Bilder, 899 Schritte
+MESSGRUND camp 0.0s 10.1 ms main.gd 2525, handytempo.gd 1405 []
+MESSGRUND camp 0.1s 8.1 ms main.gd 2174, handytempo.gd 1728 []
+MESSGRUND camp 0.1s 8.3 ms main.gd 2745, handytempo.gd 1260 []
+MESSGRUND camp 0.2s 9.4 ms main.gd 3674, gerede.gd 1371 ["aus dem Grafikchip"]
+MESSGRUND camp 0.3s 8.8 ms main.gd 3267, handytempo.gd 1074 []
+MESSGRUND camp 0.4s 8.1 ms main.gd 2781, handytempo.gd 1259 []
+MESSGRUND camp 0.4s 9.5 ms main.gd 3120, handytempo.gd 1921 ["aus dem Grafikchip"]
+MESSGRUND camp 0.8s 9.4 ms main.gd 2896, handytempo.gd 1444 []
+MESSGRUND camp 0.8s 8.1 ms main.gd 2989, handytempo.gd 1293 ["aus dem Grafikchip"]
+MESSGRUND camp 1.1s 8.4 ms main.gd 1972, handytempo.gd 1398 []
+MESSGRUND camp 1.1s 9.2 ms main.gd 2634, handytempo.gd 1478 []
+MESSGRUND camp 1.1s 8.3 ms main.gd 2545, handytempo.gd 1148 []
+MESSGRUND camp 1.2s 8.3 ms main.gd 2211, handytempo.gd 1280 []
+MESSGRUND camp 1.2s 9.1 ms main.gd 3617, handytempo.gd 1388 []
+MESSGRUND camp 1.2s 8.8 ms main.gd 3097, handytempo.gd 1522 []
+MESSGRUND camp 1.3s 8.2 ms main.gd 2491, handytempo.gd 1064 []
+MESSGRUND camp 1.3s 8.3 ms main.gd 2448, handytempo.gd 1364 ["netze"]
+MESSGRUND camp 1.3s 8.2 ms main.gd 2757, handytempo.gd 1044 ["aus dem Grafikchip"]
+MESSGRUND camp 1.4s 8.0 ms main.gd 2928, handytempo.gd 1091 []
+MESSGRUND camp 1.4s 8.2 ms main.gd 2546, handytempo.gd 1037 []
+MESSGRUND camp 1.4s 9.1 ms main.gd 2729, handytempo.gd 1577 []
+MESSGRUND camp 1.5s 8.3 ms main.gd 2423, handytempo.gd 1394 []
+MESSGRUND camp 1.5s 8.4 ms main.gd 2261, handytempo.gd 1661 ["aus dem Grafikchip"]
+MESSGRUND camp 1.5s 9.0 ms main.gd 3495, handytempo.gd 1278 []
+MESSGRUND camp 1.6s 9.1 ms main.gd 2568, handytempo.gd 1043 []
+MESSGRUND camp 1.6s 9.0 ms main.gd 2442, handytempo.gd 1357 []
+MESSGRUND camp 1.6s 8.3 ms main.gd 2238, handytempo.gd 1495 []
+MESSGRUND camp 1.7s 8.9 ms main.gd 2678, handytempo.gd 2152 []
+MESSGRUND camp 1.7s 8.3 ms main.gd 3242, handytempo.gd 998 ["aus dem Grafikchip"]
+MESSGRUND camp 1.8s 9.7 ms main.gd 2856, handytempo.gd 986 []
+MESSGRUND camp 1.9s 9.2 ms main.gd 3593, handytempo.gd 1116 []
+MESSGRUND camp 1.9s 8.1 ms main.gd 2888, handytempo.gd 1092 []
+MESSGRUND camp 2.0s 9.7 ms main.gd 2873, handytempo.gd 1350 []
+MESSGRUND camp 2.0s 8.5 ms main.gd 3591, handytempo.gd 1303 []
+MESSGRUND camp 2.4s 8.1 ms main.gd 2629, handytempo.gd 1184 []
+MESSGRUND camp 2.6s 9.3 ms main.gd 2939, handytempo.gd 1144 []
+MESSGRUND camp 2.8s 8.1 ms main.gd 2447, handytempo.gd 804 []
+MESSGRUND camp 2.9s 8.3 ms main.gd 3262, handytempo.gd 996 []
+MESSGRUND camp 3.1s 8.1 ms main.gd 2214, handytempo.gd 1319 []
+MESSGRUND camp 3.1s 8.1 ms main.gd 3376, handytempo.gd 988 []
+MESSGRUND camp 3.4s 8.6 ms main.gd 3345, handytempo.gd 1358 []
+MESSGRUND camp 3.6s 12.4 ms main.gd 4033, handytempo.gd 1507 ["aus dem Grafikchip"]
+MESSGRUND camp 3.7s 9.2 ms main.gd 2636, handytempo.gd 1640 []
+MESSGRUND camp 3.7s 8.1 ms main.gd 2538, handytempo.gd 1530 []
+MESSGRUND camp 3.8s 10.0 ms main.gd 3909, handytempo.gd 1341 ["aus dem Grafikchip"]
+MESSGRUND camp 4.0s 8.4 ms main.gd 3156, handytempo.gd 1301 ["aus dem Grafikchip"]
+MESSGRUND camp 4.4s 8.1 ms main.gd 2250, handytempo.gd 1352 ["aus dem Grafikchip"]
+MESSGRUND camp 4.6s 8.8 ms main.gd 3239, handytempo.gd 1694 []
+MESSGRUND camp 4.6s 8.2 ms main.gd 2189, handytempo.gd 1044 []
+MESSGRUND camp 4.8s 12.6 ms main.gd 4606, handytempo.gd 2080 []
+MESSGRUND camp 4.8s 9.5 ms main.gd 3429, handytempo.gd 1397 []
+MESSGRUND camp 4.8s 9.7 ms main.gd 3063, handytempo.gd 1227 []
+MESSGRUND camp 4.8s 8.0 ms main.gd 2397, handytempo.gd 1831 []
+MESSGRUND camp 4.9s 8.2 ms main.gd 2613, handytempo.gd 1254 []
+MESSGRUND camp 4.9s 9.6 ms main.gd 3859, handytempo.gd 1193 []
+MESSGRUND camp 5.0s 8.9 ms main.gd 2393, handytempo.gd 1305 []
+MESSGRUND camp 5.1s 8.3 ms main.gd 2807, handytempo.gd 1614 ["aus dem Grafikchip"]
+MESSGRUND camp 5.1s 8.9 ms main.gd 3234, handytempo.gd 1815 []
+MESSGRUND camp 5.1s 10.4 ms main.gd 3053, handytempo.gd 1403 []
+MESSGRUND camp 5.2s 8.0 ms main.gd 2279, handytempo.gd 1591 []
+MESSGRUND camp 5.3s 9.1 ms main.gd 2828, handytempo.gd 1366 []
+MESSGRUND camp 5.3s 8.3 ms main.gd 2569, handytempo.gd 1303 ["aus dem Grafikchip"]
+MESSGRUND camp 5.3s 8.7 ms main.gd 2785, handytempo.gd 1725 []
+MESSGRUND camp 5.4s 8.7 ms main.gd 2837, handytempo.gd 1739 []
+MESSGRUND camp 5.4s 8.6 ms main.gd 3263, handytempo.gd 1446 []
+MESSGRUND camp 5.5s 9.7 ms main.gd 3084, handytempo.gd 1562 ["aus dem Grafikchip"]
+MESSGRUND camp 5.6s 11.7 ms handytempo.gd 4007, main.gd 3585 []
+MESSGRUND camp 5.7s 9.9 ms main.gd 2739, handytempo.gd 1642 []
+MESSGRUND camp 5.8s 8.2 ms main.gd 2751, handytempo.gd 1431 []
+MESSGRUND camp 5.8s 9.8 ms main.gd 2820, handytempo.gd 1324 []
+MESSGRUND camp 5.8s 12.9 ms main.gd 4037, handytempo.gd 1810 []
+MESSGRUND camp 5.9s 11.3 ms main.gd 3796, handytempo.gd 2440 []
+MESSGRUND camp 5.9s 8.4 ms main.gd 2783, handytempo.gd 1690 []
+MESSGRUND camp 6.0s 9.3 ms main.gd 3627, handytempo.gd 1113 []
+MESSGRUND camp 6.0s 9.0 ms main.gd 2731, handytempo.gd 1913 []
+MESSGRUND camp 6.0s 9.9 ms main.gd 4167, handytempo.gd 1167 ["gespeichert"]
+MESSGRUND camp 6.1s 9.0 ms main.gd 2586, handytempo.gd 1097 []
+MESSGRUND camp 6.1s 8.0 ms main.gd 2376, handytempo.gd 1298 ["aus dem Grafikchip"]
+MESSGRUND camp 6.1s 8.4 ms main.gd 3167, handytempo.gd 1530 []
+MESSGRUND camp 6.2s 10.8 ms main.gd 2746, handytempo.gd 1788 []
+MESSGRUND camp 6.2s 9.6 ms main.gd 2827, gerede.gd 1385 []
+MESSGRUND camp 6.3s 8.6 ms main.gd 3444, handytempo.gd 1041 []
+MESSGRUND camp 6.4s 8.5 ms main.gd 2389, handytempo.gd 1620 []
+MESSGRUND camp 6.4s 8.0 ms main.gd 2251, handytempo.gd 1222 []
+MESSGRUND camp 6.6s 9.6 ms main.gd 4323, handytempo.gd 1146 []
+MESSGRUND camp 6.7s 8.7 ms main.gd 2139, handytempo.gd 1832 []
+MESSGRUND camp 6.7s 8.7 ms main.gd 3146, handytempo.gd 1335 []
+MESSGRUND camp 6.8s 10.2 ms main.gd 2795, handytempo.gd 1416 []
+MESSGRUND camp 6.9s 11.2 ms main.gd 3572, handytempo.gd 2005 []
+MESSGRUND camp 7.0s 8.8 ms main.gd 2769, handytempo.gd 1295 ["aus dem Grafikchip"]
+MESSGRUND camp 7.0s 8.0 ms main.gd 2923, handytempo.gd 1423 []
+MESSGRUND camp 7.0s 8.1 ms main.gd 2881, handytempo.gd 1006 []
+MESSGRUND camp 7.2s 8.6 ms main.gd 3536, handytempo.gd 1432 []
+MESSGRUND camp 7.5s 8.4 ms main.gd 2139, handytempo.gd 1483 []
+MESSGRUND camp 7.6s 8.2 ms main.gd 3083, handytempo.gd 1556 []
+MESSGRUND camp 7.7s 8.0 ms main.gd 2179, handytempo.gd 1590 []
+MESSGRUND camp 7.7s 8.9 ms main.gd 2925, handytempo.gd 1498 []
+MESSGRUND camp 7.8s 8.4 ms main.gd 3210, handytempo.gd 1344 []
+MESSGRUND camp 7.9s 8.6 ms main.gd 2485, handytempo.gd 1518 []
+MESSGRUND camp 8.0s 8.4 ms main.gd 2532, handytempo.gd 1723 []
+MESSGRUND camp 8.1s 10.3 ms main.gd 3617, handytempo.gd 1916 []
+MESSGRUND camp 8.1s 10.1 ms main.gd 3162, bauwerk.gd 2241 []
+MESSGRUND camp 8.2s 8.1 ms main.gd 2154, handytempo.gd 1171 ["netze"]
+MESSGRUND camp 8.3s 8.1 ms main.gd 2971, handytempo.gd 1525 []
+MESSGRUND camp 8.4s 8.2 ms main.gd 2390, handytempo.gd 1526 ["netze"]
+MESSGRUND camp 8.5s 8.8 ms main.gd 3364, handytempo.gd 1806 ["netze"]
+MESSGRUND camp 8.5s 8.2 ms main.gd 2120, handytempo.gd 1620 ["netze"]
+MESSGRUND camp 8.6s 8.4 ms main.gd 2225, handytempo.gd 1312 []
+MESSGRUND camp 8.7s 8.1 ms main.gd 2756, handytempo.gd 1469 []
+MESSGRUND camp 8.7s 8.3 ms main.gd 1800, handytempo.gd 1107 []
+MESSGRUND camp 8.9s 8.9 ms main.gd 2342, handytempo.gd 1590 []
+MESSGRUND camp 9.1s 8.8 ms main.gd 2386, handytempo.gd 1796 []
+MESSGRUND camp 9.1s 8.1 ms main.gd 2094, handytempo.gd 1476 []
+MESSGRUND camp 9.2s 8.7 ms main.gd 3570, handytempo.gd 1220 []
+MESSGRUND camp 9.2s 10.0 ms main.gd 3282, gerede.gd 1379 []
+MESSGRUND camp 9.2s 8.2 ms main.gd 1920, handytempo.gd 1541 []
+MESSGRUND camp 9.4s 8.0 ms main.gd 2901, handytempo.gd 1307 []
+MESSGRUND camp 9.7s 8.1 ms main.gd 2214, handytempo.gd 1497 []
+MESSGRUND camp 9.7s 8.8 ms main.gd 2862, handytempo.gd 1416 []
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+MESSGRUND camp 10.1s 8.6 ms main.gd 2332, handytempo.gd 1284 []
+MESSGRUND camp 10.2s 9.6 ms main.gd 2816, handytempo.gd 1800 []
+MESSGRUND camp 10.2s 9.6 ms main.gd 2745, handytempo.gd 1268 []
+MESSGRUND camp 10.3s 9.6 ms main.gd 3559, handytempo.gd 1043 []
+MESSGRUND camp 10.7s 8.0 ms main.gd 2060, handytempo.gd 1525 []
+MESSGRUND camp 10.9s 8.0 ms main.gd 2189, handytempo.gd 1281 []
+MESSGRUND camp 11.2s 9.8 ms main.gd 2936, handytempo.gd 1498 []
+MESSGRUND camp 11.3s 10.5 ms main.gd 2799, handytempo.gd 1427 []
+MESSGRUND camp 11.3s 8.8 ms main.gd 2911, handytempo.gd 1602 []
+MESSGRUND camp 11.3s 8.6 ms main.gd 2655, handytempo.gd 1581 []
+MESSGRUND camp 11.9s 8.3 ms main.gd 2512, handytempo.gd 1203 []
+MESSGRUND camp 12.1s 8.1 ms main.gd 2234, handytempo.gd 1936 ["netze"]
+MESSGRUND camp 12.2s 8.7 ms main.gd 2507, gerede.gd 1433 []
+MESSGRUND camp 12.3s 8.4 ms main.gd 3564, handytempo.gd 1230 []
+MESSGRUND camp 12.4s 8.3 ms main.gd 2618, handytempo.gd 1159 ["aus dem Grafikchip"]
+MESSGRUND camp 12.4s 8.7 ms main.gd 2600, handytempo.gd 1974 []
+MESSGRUND camp 12.4s 8.7 ms main.gd 3128, handytempo.gd 1059 []
+MESSGRUND camp 12.5s 8.2 ms main.gd 3243, handytempo.gd 1232 []
+MESSGRUND camp 12.5s 8.3 ms main.gd 3077, handytempo.gd 1110 []
+MESSGRUND camp 12.5s 8.7 ms main.gd 3102, handytempo.gd 1120 []
+MESSGRUND camp 12.6s 8.3 ms main.gd 2301, handytempo.gd 1451 []
+MESSGRUND camp 12.6s 9.2 ms main.gd 3372, handytempo.gd 1008 []
+MESSGRUND camp 12.7s 8.6 ms main.gd 2363, handytempo.gd 1448 []
+MESSGRUND camp 12.8s 8.2 ms main.gd 2566, handytempo.gd 1237 []
+MESSGRUND camp 12.8s 8.4 ms main.gd 2637, handytempo.gd 1332 []
+MESSGRUND camp 12.9s 9.7 ms main.gd 2504, handytempo.gd 1454 []
+MESSGRUND camp 12.9s 8.3 ms main.gd 2594, handytempo.gd 1525 []
+MESSGRUND camp 13.0s 16.5 ms main.gd 3357, handytempo.gd 1924 []
+MESSGRUND camp 13.0s 11.3 ms main.gd 4457, handytempo.gd 1377 []
+MESSGRUND camp 13.0s 11.2 ms main.gd 3031, handytempo.gd 2267 []
+MESSGRUND camp 13.0s 8.3 ms main.gd 2492, handytempo.gd 1475 []
+MESSGRUND camp 13.1s 8.5 ms main.gd 2480, handytempo.gd 1112 []
+MESSGRUND camp 13.1s 9.8 ms main.gd 3415, handytempo.gd 1497 []
+MESSGRUND camp 13.1s 9.5 ms main.gd 2676, handytempo.gd 2196 []
+MESSGRUND camp 13.1s 11.8 ms main.gd 3881, handytempo.gd 1598 []
+MESSGRUND camp 13.2s 8.5 ms main.gd 2967, handytempo.gd 1747 []
+MESSGRUND camp 13.2s 8.7 ms main.gd 2367, handytempo.gd 1901 []
+MESSGRUND camp 13.2s 8.6 ms main.gd 3559, handytempo.gd 1187 []
+MESSGRUND camp 13.2s 8.7 ms main.gd 2661, handytempo.gd 1733 []
+MESSGRUND camp 13.3s 8.7 ms main.gd 2002, handytempo.gd 1078 []
+MESSGRUND camp 13.3s 8.7 ms main.gd 2744, handytempo.gd 1496 []
+MESSGRUND camp 13.4s 8.2 ms main.gd 3194, handytempo.gd 1104 []
+MESSGRUND camp 13.4s 12.5 ms main.gd 4537, handytempo.gd 2565 []
+MESSGRUND camp 13.5s 10.4 ms main.gd 2981, handytempo.gd 1427 []
+MESSGRUND camp 13.6s 8.2 ms main.gd 2931, handytempo.gd 1069 []
+MESSGRUND camp 13.7s 8.5 ms main.gd 2283, handytempo.gd 1022 []
+MESSGRUND camp 13.8s 9.2 ms main.gd 3186, handytempo.gd 1170 []
+MESSGRUND camp 13.9s 9.5 ms main.gd 2495, handytempo.gd 1033 []
+MESSGRUND camp 14.0s 9.0 ms main.gd 3425, handytempo.gd 1073 []
+MESSGRUND camp 14.2s 8.8 ms main.gd 3407, handytempo.gd 1479 []
+MESSGRUND camp 14.3s 9.0 ms main.gd 2811, handytempo.gd 1067 []
+MESSGRUND camp 14.3s 8.2 ms main.gd 2636, handytempo.gd 1650 []
+MESSGRUND camp 14.5s 8.5 ms main.gd 2798, handytempo.gd 1480 []
+MESSGRUND camp 14.5s 8.3 ms main.gd 2688, handytempo.gd 1302 []
+MESSGRUND camp 14.6s 8.7 ms main.gd 2372, handytempo.gd 1908 []
+MESSGRUND camp 14.6s 8.9 ms main.gd 3443, handytempo.gd 1117 []
+MESSGRUND camp 14.6s 8.7 ms main.gd 3397, handytempo.gd 1112 []
+MESSGRUND camp 14.7s 8.3 ms main.gd 2272, handytempo.gd 1468 []
+MESSGRUND camp 14.8s 8.3 ms main.gd 2231, handytempo.gd 1417 []
+MESSGRUND camp 14.8s 9.3 ms main.gd 3216, handytempo.gd 1042 []
+MESSGRUND camp 14.9s 9.3 ms main.gd 2712, handytempo.gd 1097 []
+MESSGRUND camp 15.0s 9.0 ms main.gd 3224, handytempo.gd 1609 []
+MESSGRUND camp 15.1s 8.5 ms main.gd 2316, handytempo.gd 1268 []
+MESSGRUND camp 15.1s 9.7 ms main.gd 3557, handytempo.gd 1067 []
+MESSGRUND camp 15.2s 8.2 ms main.gd 2534, handytempo.gd 1475 []
+MESSGRUND camp 15.2s 9.2 ms main.gd 2654, gerede.gd 1411 []
+MESSGRUND camp 15.2s 8.1 ms main.gd 2122, handytempo.gd 1874 []
+MESSGRUND camp 15.3s 9.2 ms main.gd 3663, handytempo.gd 1188 []
+MESSGRUND camp 15.3s 8.5 ms main.gd 2573, handytempo.gd 1071 []
+MESSGRUND camp 15.6s 8.1 ms main.gd 2488, handytempo.gd 1542 []
+MESSGRUND camp 15.6s 9.2 ms main.gd 3517, handytempo.gd 1073 []
+MESSGRUND camp 15.7s 8.7 ms main.gd 2354, handytempo.gd 2016 []
+MESSGRUND camp 15.8s 9.0 ms main.gd 3415, handytempo.gd 997 []
+MESSGRUND camp 15.9s 10.5 ms main.gd 4703, handytempo.gd 1084 []
+MESSGRUND camp 15.9s 8.0 ms main.gd 2399, handytempo.gd 1379 []
+MESSGRUND camp 15.9s 8.2 ms main.gd 2654, handytempo.gd 1127 []
+MESSGRUND camp 15.9s 8.0 ms main.gd 2653, handytempo.gd 1092 []
+MESSGRUND camp 16.0s 9.4 ms main.gd 2446, handytempo.gd 1976 []
+MESSGRUND camp 16.0s 8.0 ms main.gd 1955, handytempo.gd 1415 []
+MESSGRUND camp 16.0s 9.2 ms main.gd 3855, handytempo.gd 1343 []
+MESSGRUND camp 16.1s 9.2 ms main.gd 3355, handytempo.gd 1478 []
+MESSGRUND camp 16.1s 8.0 ms main.gd 2869, handytempo.gd 1062 []
+MESSGRUND camp 16.2s 8.1 ms main.gd 3267, handytempo.gd 1021 []
+MESSGRUND camp 16.2s 9.6 ms main.gd 2397, handytempo.gd 1963 []
+MESSGRUND camp 16.4s 8.9 ms main.gd 2961, handytempo.gd 1929 []
+MESSGRUND camp 16.6s 8.2 ms main.gd 3216, handytempo.gd 1136 []
+MESSGRUND camp 16.6s 8.0 ms main.gd 2323, handytempo.gd 1631 []
+MESSGRUND camp 16.7s 10.2 ms main.gd 3528, handytempo.gd 1541 []
+MESSGRUND camp 16.8s 9.4 ms main.gd 3261, handytempo.gd 1259 []
+MESSGRUND camp 16.8s 8.3 ms main.gd 2519, handytempo.gd 1931 []
+MESSGRUND camp 16.8s 8.7 ms main.gd 2187, handytempo.gd 1516 []
+MESSGRUND camp 16.9s 9.0 ms main.gd 2848, handytempo.gd 1215 []
+MESSGRUND camp 17.1s 8.7 ms main.gd 2828, handytempo.gd 1146 []
+MESSGRUND camp 17.2s 9.3 ms main.gd 3212, handytempo.gd 1118 []
+MESSGRUND camp 17.2s 8.0 ms main.gd 2774, handytempo.gd 1160 []
+MESSGRUND camp 17.3s 8.4 ms main.gd 2491, handytempo.gd 1427 []
+MESSGRUND camp 17.3s 8.4 ms main.gd 2354, handytempo.gd 1201 []
+MESSGRUND camp 17.4s 8.1 ms main.gd 2599, handytempo.gd 1080 []
+MESSGRUND camp 17.5s 8.7 ms main.gd 3380, handytempo.gd 1023 []
+MESSGRUND camp 17.6s 8.1 ms main.gd 2327, handytempo.gd 1445 []
+MESSGRUND camp 17.6s 8.1 ms main.gd 2282, handytempo.gd 1156 []
+MESSGRUND camp 17.7s 8.1 ms main.gd 3087, handytempo.gd 1095 []
+MESSGRUND camp 17.7s 8.2 ms main.gd 2774, handytempo.gd 1054 []
+MESSGRUND camp 17.8s 8.5 ms main.gd 2414, handytempo.gd 1290 []
+MESSGRUND camp 17.8s 11.7 ms main.gd 3169, handytempo.gd 2107 []
+MESSGRUND camp 17.9s 8.2 ms main.gd 2678, handytempo.gd 1460 []
+MESSGRUND camp 17.9s 8.9 ms main.gd 2492, handytempo.gd 1818 []
+MESSGRUND camp 18.1s 8.2 ms main.gd 2929, handytempo.gd 1407 []
+MESSGRUND camp 18.2s 8.0 ms main.gd 2638, handytempo.gd 1542 []
+MESSGRUND camp 18.2s 8.7 ms main.gd 2871, gerede.gd 1355 []
+MESSGRUND camp 18.3s 10.0 ms main.gd 3907, handytempo.gd 1124 []
+MESSGRUND camp 18.3s 8.4 ms main.gd 2237, handytempo.gd 1769 []
+MESSGRUND camp 18.4s 8.0 ms main.gd 1867, handytempo.gd 1379 []
+MESSGRUND camp 18.6s 8.3 ms main.gd 3181, handytempo.gd 997 []
+MESSGRUND camp 18.6s 8.9 ms main.gd 2515, handytempo.gd 1828 []
+MESSGRUND camp 18.8s 8.0 ms main.gd 2043, handytempo.gd 1091 []
+MESSGRUND camp 18.9s 8.7 ms main.gd 2408, handytempo.gd 1317 []
+MESSGRUND camp 18.9s 9.4 ms main.gd 2762, handytempo.gd 1590 []
+MESSGRUND camp 18.9s 9.5 ms main.gd 3539, handytempo.gd 1455 []
+MESSGRUND camp 19.0s 9.1 ms main.gd 3478, handytempo.gd 1315 []
+MESSGRUND camp 19.1s 8.2 ms main.gd 2174, handytempo.gd 1282 []
+MESSGRUND camp 19.2s 8.2 ms main.gd 3034, handytempo.gd 1486 []
+MESSGRUND camp 19.2s 8.6 ms main.gd 2422, handytempo.gd 1132 []
+MESSGRUND camp 19.4s 8.5 ms main.gd 2485, handytempo.gd 1101 []
+MESSGRUND camp 19.6s 8.5 ms main.gd 2429, handytempo.gd 1327 []
+MESSGRUND camp 19.9s 8.1 ms main.gd 2774, handytempo.gd 1020 []
+MESSGRUND camp 19.9s 8.7 ms main.gd 2741, handytempo.gd 1439 []
+MESSGRUND camp 20.0s 10.2 ms main.gd 3291, handytempo.gd 1614 []
+MESSGRUND camp 20.0s 8.3 ms main.gd 3126, handytempo.gd 1029 []
+MESSHUD camp hinweis 1067, m_animate_sloth 289, p_physics_process 188, _ziel_tick 163, m_server_tick 124, p_update_visuals 91, m_update_hud 68, m_update_price_board 62, m_band_anim 57, p_local_move 53, mmoney_mult 46, p_local_chop 43, affen 34, m_stream_chunks 28, _blick_namen 27, m_update_daylight 24, lampen 21, m_altar_tick 11, mbag_cap 9, m_update_goal 8, schriftbreite 5, p_viewmodel 5, m_koenig_anim 4, p_idle_anim 4, m_geheim_tick 4, m_clock 3, _ruhig_tick 3, m_local_auto 3, pweich 2, p_kamera_stoss 2, m_camp2_tick 2, m_mine_tick 2, m_feuer_flackern 1, m_build_tick 1, m_rollen_tick 1, _pill_tick 1, _ring_tick 1, m_insel_tick 1, m_jz_tick 1, m_ents_anim 1, m_update_bodies 1, p_weiter_pruefen 0, p_local_shoot 0, m_workers_visual 0, _erklaeren 0, m_parrot_visuals 0, _code_zeile 0, m_fish_tick 0, _geld_tick 0, p_transport_visuals 0, m_build_bar_tick 0, mis_night 0, mmill_mult 0, m_posten_tick 0, m_squirrels_tick 0, m_erf_tick 0, m_radio_out_tick 0, m_heat_tick 0, m_lan_tick 0, m_animate_ship 0
+MESSZIEL camp _kandidaten 1060, suche 928, funktionen.gd 651, ratenrechnen 639, raten_baum 324, raten_werkzeug 243, raten_spass 143, raten_stationen 112, draussen.gd 60, _zustand 43, dorf.gd 40, raten_plaetze 39, schleichen.gd 28, holz2.gd 26, feste.gd 19, werkstatt.gd 14, kunden.gd 13, welt6.gd 13, bauwerk.gd 12, raten_camp 11, koehlerei.gd 10, campleben.gd 8, stationen.gd 8, tiere.gd 8, minen2.gd 6, helfermarkt.gd 6, laster.gd 6, geschichten.gd 6, werkzeuge2.gd 5, welt3.gd 5
+MESSSKRIPT camp us=2511 main.gd 1420, interact.gd 196, hud2.gd 83, netze.gd 43, schriftnetz.gd 33, fern_tilda.gd 32, schrift.gd 29, bauwerk.gd 26, campstreit.gd 26, tutorial.gd 25, kreise.gd 24, holz2.gd 21, schleichen.gd 19, halle.gd 18, duell.gd 16, fern_maulwurf.gd 15, kullertal.gd 14, hotbar.gd 13, skulpturen.gd 12, meldungen.gd 11, waechter.gd 10, campkatze.gd 10, spaetzonen.gd 9, schatzkarte.gd 8, totems.gd 8, rudi.gd 7, vogelscheuche.gd 7, bodenbild.gd 7, eigenklang.gd 7, kapistall.gd 7, affenbande.gd 7, haende.gd 6, rucksack3d.gd 6, laster.gd 6, fundbuero.gd 6, berufe.gd 6, beute.gd 6, P:ecken.gd 6, campmusik.gd 6, kurs.gd 6, holzhof.gd 6, stubenwerk.gd 5, amboss.gd 5, tierhof.gd 5, tierstimme.gd 5, kapitel.gd 5, P:spaetzonen.gd 5, waldregie.gd 5, sprechblasen.gd 5, spiel6.gd 5, baustellen.gd 5, handwerk.gd 4, nachtleben.gd 4, komfort.gd 4, ausbau.gd 4, werkbank2.gd 4, gitarre.gd 4, karaoke.gd 4, haus.gd 4, quatsch.gd 4, stationen.gd 3, foerder.gd 3, rauchen.gd 3, funktionen.gd 3, netzwelt.gd 3, fotos.gd 3, wildtiere.gd 3, bandshow.gd 3, geschichten.gd 3, wanderstempel.gd 3, freunde.gd 3, hausbesuch.gd 3, hochzeit.gd 3, runde.gd 3, unwetter.gd 3, fern_loch.gd 3, hackgefuehl.gd 3, viertel.gd 3, forst.gd 3, schattentheater.gd 3, team.gd 2, ufo.gd 2, dackel.gd 2, konzertplakat.gd 2, huhnchef.gd 2, inselkonzert.gd 2, drachen.gd 2, verstecke.gd 2, bandtour.gd 2, zerhau.gd 2
+MESSTEILE camp je Bild: Skripte 7.47 ms, Malen der Anzeige 7.17 ms
+MESSHOLEN camp Flächen im Spiel geholt 164 (verschiedene 164): res://models/abenteuer.glb::ArrayMesh_b4ci1|5 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|6 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|7 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|8 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|9 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|10 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|11 1, res://models/haus.glb::ArrayMesh_j1t28|0 1, res://models/haus.glb::ArrayMesh_aydnu|0 1, res://models/haus.glb::ArrayMesh_aydnu|1 1, res://models/upgbaum.glb::ArrayMesh_8m620|0 1, res://models/upgbaum.glb::ArrayMesh_8m620|1 1, res://models/upgbaum.glb::ArrayMesh_8m620|2 1, res://models/upgbaum.glb::ArrayMesh_8m620|3 1, res://models/upgbaum.glb::ArrayMesh_8m620|4 1, res://models/upgbaum.glb::ArrayMesh_8m620|5 1, res://models/upgbaum.glb::ArrayMesh_hkc5c|0 1, res://models/upgbaum.glb::ArrayMesh_hkc5c|1 1, res://models/upgbaum.glb::ArrayMesh_hkc5c|2 1, res://models/upgbaum.glb::ArrayMesh_hkc5c|3 1, res://models/spassviertel.glb::ArrayMesh_33f8p|5 1, res://models/spassviertel.glb::ArrayMesh_33f8p|6 1, res://models/spassviertel.glb::ArrayMesh_33f8p|7 1, res://models/spassviertel.glb::ArrayMesh_33f8p|8 1, res://models/spass.glb::ArrayMesh_qaj56|0 1, res://models/spass.glb::ArrayMesh_qaj56|1 1, res://models/spass.glb::ArrayMesh_qaj56|2 1, res://models/spass.glb::ArrayMesh_qaj56|3 1, res://models/spass.glb::ArrayMesh_qaj56|4 1, res://models/upgbaum.glb::ArrayMesh_a3271|0 1, res://models/upgbaum.glb::ArrayMesh_a3271|1 1, res://models/upgbaum.glb::ArrayMesh_a3271|2 1, ohne Namen -9223371886044378548|0 mit 708 Ecken 1, ohne Namen -9223371886044378548|1 mit 88 Ecken 1, ohne Namen -9223371886044378548|2 mit 24 Ecken 1, ohne Namen -9223371886044378548|3 mit 120 Ecken 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|0 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|1 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|2 1, res://models/abenteuer.glb::ArrayMesh_b4ci1|3 1
+MESSLAUF camp bild_ms=18.41 p99=42.1 laengstes=74.0 ueber12ms=1082 bilder=1082 speicher+24 MB
+MESSLAUFWER camp main.gd 2344, handytempo.gd 1249, interact.gd 209, netze.gd 203, hud2.gd 133, fern_tilda.gd 90, tutorial.gd 80, campstreit.gd 79, kreise.gd 74, bauwerk.gd 64, schrift.gd 58, holz2.gd 54, duell.gd 54, schriftnetz.gd 49, halle.gd 45, stationen.gd 44, schleichen.gd 39, waechter.gd 38, meldungen.gd 36, tierstimme.gd 34, hotbar.gd 34, skulpturen.gd 33, campkatze.gd 32, bodenbild.gd 31, spaetzonen.gd 30, sprechblasen.gd 29, jukebox.gd 27, kullertal.gd 27, fern_maulwurf.gd 27, rudi.gd 25, vogelscheuche.gd 25, campmusik.gd 24, kapistall.gd 21, rucksack3d.gd 21, baustellen.gd 20, komfort.gd 20, kurs.gd 20, laster.gd 20, waldregie.gd 20, holzhof.gd 19, tierhof.gd 19, berufe.gd 19, haende.gd 19, totems.gd 17, spiel6.gd 17, schatzkarte.gd 17, werkbank2.gd 17, fundbuero.gd 16, bandshow.gd 16, hackgefuehl.gd 16, unwetter.gd 15, quatsch.gd 15, handwerk.gd 15, haus.gd 15, gitarre.gd 15, amboss.gd 15, eigenklang.gd 15, beute.gd 14, verborgen.gd 14, foerder.gd 14
+MESSSPITZE camp 74.0 ms bei 17.8s, Skripte davon 8.5: main.gd 2414, handytempo.gd 1290, netze.gd 486, interact.gd 307 []
+MESSSPITZE camp 72.6 ms bei 16.8s, Skripte davon 10.2: main.gd 3528, handytempo.gd 1541, interact.gd 822, fern_tilda.gd 118 []
+MESSSPITZE camp 55.4 ms bei 13.5s, Skripte davon 12.5: main.gd 4537, handytempo.gd 2565, interact.gd 625, hud2.gd 413 []
+MESSSPITZE camp 54.2 ms bei 0.4s, Skripte davon 8.1: main.gd 2781, handytempo.gd 1259, schrift.gd 337, hud2.gd 322 []
+MESSSPITZE camp 53.8 ms bei 4.8s, Skripte davon 7.3: main.gd 1983, handytempo.gd 1043, netze.gd 394, schrift.gd 350 []
+MESSSPITZE camp 48.4 ms bei 8.1s, Skripte davon 8.4: main.gd 2532, handytempo.gd 1723, hud2.gd 414, netze.gd 315 []
+MESSSPITZE camp 47.0 ms bei 18.9s, Skripte davon 8.7: main.gd 2408, handytempo.gd 1317, hud2.gd 405, interact.gd 197 []
+MESSSPITZE camp 45.8 ms bei 7.0s, Skripte davon 11.2: main.gd 3572, handytempo.gd 2005, hud2.gd 587, netze.gd 430 []
+MESSSPITZE camp 45.5 ms bei 12.4s, Skripte davon 8.3: main.gd 2618, handytempo.gd 1159, netze.gd 367, schrift.gd 328 ["aus dem Grafikchip"]
+MESSSPITZE camp 45.0 ms bei 6.9s, Skripte davon 7.7: main.gd 2377, handytempo.gd 1851, interact.gd 158, kreise.gd 96 []
+MESSSPEICHER 2.2 ms, aufheben 0.2 ms
+SNAP mess
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 14 shaders of type SceneForwardMobileShaderRD were never freed
+   at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
+ERROR: 64 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 138 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
+ERROR: 112 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 138 RIDs of type "UniformBuffer" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 216 RIDs of type "IndexArray" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 216 RIDs of type "IndexBuffer" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 128 RIDs of type "VertexArray" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 432 RIDs of type "VertexBuffer" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 135 RIDs of type "Texture" were leaked.
+     at: finalize (servers/rendering/rendering_device.cpp:7130)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 207 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+Vulkan 1.4.354 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 22.1.2, 256 bits)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Dschungelsäge Version 216
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Bäume: 223350  ms: 11398
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Welt gebaut in 26471 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Schriftnetz: 553 Schilder von 1021, Buchstaben-Bild (2048, 2048)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+MESS start_ms=31193 lade_ms=0 speicher=855 MB hoechstens=868 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Vorgewärmt in 11480 ms
+MESSLADEN netze fertig=true nach 31099 ms, Flächen geholt 643 statt 6538
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+MESSROH camp je Bild 14.55 ms (davon Anzeige malen 7.58), Physik-Schritt 0.94 ms, 866 Bilder, 899 Schritte
+MESSGRUND camp 0.0s 9.1 ms main.gd 2907, handytempo.gd 1258 []
+MESSGRUND camp 0.1s 8.2 ms main.gd 2438, handytempo.gd 1499 []
+MESSGRUND camp 0.1s 9.4 ms main.gd 4074, handytempo.gd 1326 []
+MESSGRUND camp 0.3s 8.2 ms main.gd 2442, handytempo.gd 1296 []
+MESSGRUND camp 0.4s 8.4 ms main.gd 2118, handytempo.gd 1572 []
+MESSGRUND camp 0.4s 8.9 ms main.gd 2366, handytempo.gd 1533 []
+MESSGRUND camp 0.5s 13.2 ms main.gd 4578, handytempo.gd 2359 []
+MESSGRUND camp 0.5s 10.7 ms main.gd 4258, handytempo.gd 1255 []
+MESSGRUND camp 0.5s 9.3 ms main.gd 3048, handytempo.gd 1444 []
+MESSGRUND camp 0.6s 8.4 ms main.gd 3156, handytempo.gd 883 []
+MESSGRUND camp 0.8s 8.9 ms main.gd 3374, handytempo.gd 1513 []
+MESSGRUND camp 0.9s 8.4 ms main.gd 2706, handytempo.gd 1369 []
+MESSGRUND camp 1.0s 9.0 ms main.gd 3211, handytempo.gd 1715 []
+MESSGRUND camp 1.0s 8.9 ms main.gd 2749, handytempo.gd 1093 []
+MESSGRUND camp 1.0s 8.2 ms main.gd 2689, handytempo.gd 1378 []
+MESSGRUND camp 1.1s 8.7 ms main.gd 2664, handytempo.gd 1127 []
+MESSGRUND camp 1.1s 8.9 ms main.gd 2418, handytempo.gd 1133 []
+MESSGRUND camp 1.2s 8.9 ms main.gd 3453, handytempo.gd 1339 []
+MESSGRUND camp 1.2s 8.2 ms main.gd 2482, handytempo.gd 1426 []
+MESSGRUND camp 1.2s 8.8 ms main.gd 3387, handytempo.gd 1511 []
+MESSGRUND camp 1.2s 8.0 ms main.gd 2330, handytempo.gd 1340 []
+MESSGRUND camp 1.3s 8.4 ms main.gd 2438, handytempo.gd 1107 []
+MESSGRUND camp 1.3s 8.3 ms main.gd 2865, handytempo.gd 1535 []
+MESSGRUND camp 1.3s 8.9 ms main.gd 3222, handytempo.gd 1432 []
+MESSGRUND camp 1.4s 8.8 ms main.gd 2633, handytempo.gd 1127 []
+MESSGRUND camp 1.5s 9.4 ms main.gd 3217, handytempo.gd 1710 []
+MESSGRUND camp 1.5s 8.4 ms main.gd 3168, handytempo.gd 1207 []
+MESSGRUND camp 1.5s 8.2 ms main.gd 2817, handytempo.gd 973 []
+MESSGRUND camp 1.6s 9.4 ms main.gd 3286, handytempo.gd 1516 []
+MESSGRUND camp 1.6s 8.2 ms main.gd 2944, handytempo.gd 1120 []
+MESSGRUND camp 1.6s 9.6 ms main.gd 2467, handytempo.gd 1345 []
+MESSGRUND camp 1.7s 9.0 ms main.gd 2604, handytempo.gd 1456 []
+MESSGRUND camp 1.7s 8.0 ms main.gd 2659, handytempo.gd 888 []
+MESSGRUND camp 2.0s 8.1 ms main.gd 2849, handytempo.gd 1285 []
+MESSGRUND camp 2.2s 8.8 ms main.gd 2265, handytempo.gd 1433 []
+MESSGRUND camp 2.2s 8.0 ms main.gd 2187, stationen.gd 1270 []
+MESSGRUND camp 2.3s 8.0 ms main.gd 2665, handytempo.gd 1227 []
+MESSGRUND camp 2.7s 9.7 ms main.gd 3099, handytempo.gd 1015 []
+MESSGRUND camp 2.7s 8.6 ms main.gd 2186, handytempo.gd 1530 []
+MESSGRUND camp 3.0s 8.6 ms main.gd 3323, handytempo.gd 1235 []
+MESSGRUND camp 3.0s 8.1 ms main.gd 1990, gerede.gd 1348 []
+MESSGRUND camp 3.1s 8.9 ms main.gd 2566, handytempo.gd 1291 []
+MESSGRUND camp 3.2s 8.3 ms main.gd 2393, handytempo.gd 981 []
+MESSGRUND camp 3.2s 8.2 ms main.gd 2353, handytempo.gd 1389 []
+MESSGRUND camp 3.3s 9.2 ms main.gd 2338, handytempo.gd 2130 []
+MESSGRUND camp 3.4s 8.3 ms main.gd 2517, handytempo.gd 1372 []
+MESSGRUND camp 3.6s 8.2 ms main.gd 2433, handytempo.gd 1411 []
+MESSGRUND camp 3.6s 8.1 ms main.gd 2982, handytempo.gd 1175 []
+MESSGRUND camp 3.6s 8.2 ms main.gd 2346, handytempo.gd 1757 []
+MESSGRUND camp 3.6s 8.4 ms main.gd 3224, handytempo.gd 970 []
+MESSGRUND camp 3.7s 8.3 ms main.gd 2457, handytempo.gd 1113 []
+MESSGRUND camp 3.7s 8.1 ms main.gd 2274, handytempo.gd 982 []
+MESSGRUND camp 3.8s 13.7 ms main.gd 4787, handytempo.gd 2058 []
+MESSGRUND camp 3.9s 8.1 ms main.gd 2354, handytempo.gd 1137 []
+MESSGRUND camp 4.0s 8.4 ms main.gd 3216, handytempo.gd 898 []
+MESSGRUND camp 4.0s 8.5 ms main.gd 2662, handytempo.gd 1260 []
+MESSGRUND camp 4.1s 8.5 ms main.gd 3137, handytempo.gd 908 []
+MESSGRUND camp 4.2s 8.5 ms main.gd 2269, handytempo.gd 893 ["meldung"]
+MESSGRUND camp 4.4s 8.1 ms handytempo.gd 2003, main.gd 1950 []
+MESSGRUND camp 4.4s 9.3 ms main.gd 2983, handytempo.gd 1139 []
+MESSGRUND camp 4.5s 8.0 ms main.gd 2529, handytempo.gd 1193 []
+MESSGRUND camp 4.5s 9.8 ms main.gd 3362, handytempo.gd 1243 []
+MESSGRUND camp 4.6s 8.7 ms main.gd 2884, handytempo.gd 1616 []
+MESSGRUND camp 4.6s 8.2 ms main.gd 2886, handytempo.gd 1209 []
+MESSGRUND camp 4.6s 8.2 ms main.gd 2677, handytempo.gd 1539 []
+MESSGRUND camp 4.6s 8.6 ms main.gd 2397, handytempo.gd 1652 []
+MESSGRUND camp 4.7s 8.4 ms main.gd 2708, handytempo.gd 1155 []
+MESSGRUND camp 4.7s 8.1 ms main.gd 2318, handytempo.gd 1561 []
+MESSGRUND camp 4.7s 10.6 ms main.gd 3360, handytempo.gd 1146 []
+MESSGRUND camp 4.7s 8.5 ms main.gd 2486, handytempo.gd 1454 []
+MESSGRUND camp 4.8s 9.6 ms main.gd 3561, handytempo.gd 1449 []
+MESSGRUND camp 4.9s 8.5 ms main.gd 2848, handytempo.gd 1255 []
+MESSGRUND camp 4.9s 10.7 ms main.gd 4190, handytempo.gd 2048 []
+MESSGRUND camp 5.0s 8.1 ms main.gd 2730, handytempo.gd 1519 []
+MESSGRUND camp 5.0s 8.5 ms main.gd 2392, handytempo.gd 1176 []
+MESSGRUND camp 5.0s 8.1 ms main.gd 2229, handytempo.gd 1229 []
+MESSGRUND camp 5.0s 8.6 ms main.gd 2831, handytempo.gd 1480 []
+MESSGRUND camp 5.1s 8.3 ms main.gd 2869, handytempo.gd 1138 []
+MESSGRUND camp 5.1s 9.5 ms main.gd 3287, handytempo.gd 1504 []
+MESSGRUND camp 5.1s 9.2 ms main.gd 2752, handytempo.gd 1591 []
+MESSGRUND camp 5.2s 10.0 ms main.gd 2608, handytempo.gd 1909 []
+MESSGRUND camp 5.2s 8.2 ms main.gd 2947, handytempo.gd 1304 []
+MESSGRUND camp 5.2s 8.9 ms main.gd 3063, handytempo.gd 1398 []
+MESSGRUND camp 5.2s 8.9 ms main.gd 2598, handytempo.gd 1552 []
+MESSGRUND camp 5.3s 8.7 ms main.gd 3299, handytempo.gd 1203 []
+MESSGRUND camp 5.3s 8.1 ms main.gd 2239, handytempo.gd 1719 []
+MESSGRUND camp 5.3s 8.8 ms main.gd 2601, handytempo.gd 1236 []
+MESSGRUND camp 5.4s 8.3 ms main.gd 2473, handytempo.gd 1449 []
+MESSGRUND camp 5.4s 8.8 ms main.gd 2315, handytempo.gd 1573 []
+MESSGRUND camp 5.5s 8.6 ms main.gd 3150, handytempo.gd 1238 []
+MESSGRUND camp 5.5s 8.3 ms main.gd 2825, handytempo.gd 1597 []
+MESSGRUND camp 5.5s 8.0 ms main.gd 2163, handytempo.gd 1486 []
+MESSGRUND camp 5.6s 9.9 ms main.gd 3220, handytempo.gd 1188 []
+MESSGRUND camp 5.6s 8.1 ms main.gd 3106, handytempo.gd 1049 []
+MESSGRUND camp 5.6s 8.4 ms main.gd 3257, handytempo.gd 1160 []
+MESSGRUND camp 5.6s 9.7 ms handytempo.gd 3835, main.gd 2076 []
+MESSGRUND camp 5.7s 8.1 ms main.gd 2154, handytempo.gd 1677 []
+MESSGRUND camp 5.7s 8.9 ms main.gd 2734, handytempo.gd 1073 []
+MESSGRUND camp 5.7s 8.7 ms main.gd 2316, handytempo.gd 1093 []
+MESSGRUND camp 5.8s 8.5 ms main.gd 3106, handytempo.gd 1148 []
+MESSGRUND camp 5.9s 8.6 ms main.gd 3634, handytempo.gd 1382 ["gespeichert"]
+MESSGRUND camp 5.9s 12.1 ms main.gd 4527, handytempo.gd 1497 []
+MESSGRUND camp 5.9s 10.7 ms main.gd 2792, handytempo.gd 1885 []
+MESSGRUND camp 6.0s 11.3 ms main.gd 4208, handytempo.gd 1852 []
+MESSGRUND camp 6.0s 9.4 ms main.gd 2539, gerede.gd 1352 []
+MESSGRUND camp 6.0s 8.5 ms main.gd 2753, handytempo.gd 1166 []
+MESSGRUND camp 6.0s 8.1 ms main.gd 2301, handytempo.gd 1400 []
+MESSGRUND camp 6.1s 8.3 ms main.gd 2800, handytempo.gd 1596 []
+MESSGRUND camp 6.2s 8.2 ms main.gd 2387, handytempo.gd 1836 []
+MESSGRUND camp 6.3s 9.2 ms main.gd 2967, handytempo.gd 1340 []
+MESSGRUND camp 6.3s 9.2 ms main.gd 3689, handytempo.gd 1527 []
+MESSGRUND camp 6.3s 8.1 ms main.gd 2320, handytempo.gd 1157 []
+MESSGRUND camp 6.4s 8.7 ms main.gd 2423, handytempo.gd 1498 []
+MESSGRUND camp 6.4s 9.0 ms main.gd 2717, handytempo.gd 1395 []
+MESSGRUND camp 6.5s 9.4 ms main.gd 2423, handytempo.gd 1581 []
+MESSGRUND camp 6.5s 9.3 ms main.gd 3575, handytempo.gd 1493 []
+MESSGRUND camp 6.6s 8.5 ms main.gd 2813, handytempo.gd 1475 []
+MESSGRUND camp 6.6s 9.0 ms main.gd 2791, handytempo.gd 1168 []
+MESSGRUND camp 6.6s 8.1 ms main.gd 2259, handytempo.gd 1328 []
+MESSGRUND camp 6.6s 9.2 ms main.gd 3403, handytempo.gd 1676 []
+MESSGRUND camp 6.7s 9.0 ms main.gd 3240, handytempo.gd 1445 []
+MESSGRUND camp 6.7s 8.2 ms main.gd 2154, handytempo.gd 1536 []
+MESSGRUND camp 6.7s 8.2 ms main.gd 2515, handytempo.gd 1601 []
+MESSGRUND camp 6.7s 9.1 ms main.gd 2459, handytempo.gd 1539 []
+MESSGRUND camp 6.8s 9.5 ms main.gd 3156, handytempo.gd 1316 []
+MESSGRUND camp 6.8s 9.5 ms main.gd 2303, handytempo.gd 1395 []
+MESSGRUND camp 6.8s 8.7 ms main.gd 3050, handytempo.gd 1639 []
+MESSGRUND camp 6.9s 9.9 ms main.gd 3447, handytempo.gd 1663 []
+MESSGRUND camp 7.0s 8.5 ms main.gd 2811, handytempo.gd 1145 []
+MESSGRUND camp 7.0s 10.1 ms main.gd 3478, handytempo.gd 2252 []
+MESSGRUND camp 7.1s 8.0 ms main.gd 2697, handytempo.gd 1218 []
+MESSGRUND camp 7.1s 8.9 ms main.gd 3521, handytempo.gd 1321 []
+MESSGRUND camp 7.1s 8.3 ms main.gd 2667, handytempo.gd 1559 []
+MESSGRUND camp 7.1s 8.5 ms main.gd 2762, handytempo.gd 1235 []
+MESSGRUND camp 7.2s 8.1 ms main.gd 2580, handytempo.gd 1108 []
+MESSGRUND camp 7.2s 8.1 ms main.gd 2457, handytempo.gd 1165 []
+MESSGRUND camp 7.2s 8.5 ms main.gd 2795, handytempo.gd 1583 []
+MESSGRUND camp 7.2s 8.4 ms main.gd 2478, handytempo.gd 1293 []
+MESSGRUND camp 7.3s 9.0 ms main.gd 3483, handytempo.gd 1589 []
+MESSGRUND camp 7.3s 9.2 ms main.gd 2397, handytempo.gd 1491 []
+MESSGRUND camp 7.3s 9.1 ms main.gd 3641, handytempo.gd 1290 []
+MESSGRUND camp 7.3s 8.1 ms main.gd 2293, handytempo.gd 1429 []
+MESSGRUND camp 7.4s 9.1 ms main.gd 3265, handytempo.gd 1188 []
+MESSGRUND camp 7.4s 8.2 ms main.gd 2645, handytempo.gd 1535 []
+MESSGRUND camp 7.4s 9.5 ms main.gd 3439, handytempo.gd 1261 []
+MESSGRUND camp 7.5s 9.1 ms main.gd 2594, handytempo.gd 1667 []
+MESSGRUND camp 7.5s 8.6 ms main.gd 2305, handytempo.gd 1553 []
+MESSGRUND camp 7.5s 8.5 ms main.gd 2390, handytempo.gd 1952 []
+MESSGRUND camp 7.5s 8.2 ms main.gd 2261, handytempo.gd 1431 []
+MESSGRUND camp 7.6s 8.7 ms main.gd 3177, handytempo.gd 1448 []
+MESSGRUND camp 7.6s 8.8 ms main.gd 3006, handytempo.gd 1784 []
+MESSGRUND camp 7.6s 8.9 ms main.gd 2759, handytempo.gd 1216 []
+MESSGRUND camp 7.6s 8.1 ms main.gd 3079, handytempo.gd 1264 []
+MESSGRUND camp 7.7s 8.5 ms main.gd 2288, handytempo.gd 1735 []
+MESSGRUND camp 7.7s 8.1 ms main.gd 2342, handytempo.gd 1672 []
+MESSGRUND camp 7.7s 9.7 ms main.gd 3124, handytempo.gd 1452 []
+MESSGRUND camp 7.8s 8.8 ms main.gd 2540, handytempo.gd 1366 []
+MESSGRUND camp 7.8s 8.3 ms main.gd 2700, handytempo.gd 1569 []
+MESSGRUND camp 7.8s 8.5 ms main.gd 2081, handytempo.gd 1785 []
+MESSGRUND camp 7.8s 8.6 ms main.gd 3273, handytempo.gd 1043 []
+MESSGRUND camp 7.9s 8.5 ms main.gd 2485, handytempo.gd 1710 []
+MESSGRUND camp 8.0s 9.4 ms main.gd 2579, handytempo.gd 1767 []
+MESSGRUND camp 8.0s 10.0 ms main.gd 3785, handytempo.gd 1347 []
+MESSGRUND camp 8.0s 8.5 ms main.gd 2196, handytempo.gd 1570 []
+MESSGRUND camp 8.0s 8.3 ms main.gd 2485, handytempo.gd 1413 []
+MESSGRUND camp 8.0s 8.3 ms main.gd 2325, handytempo.gd 1780 []
+MESSGRUND camp 8.1s 9.8 ms main.gd 2954, handytempo.gd 2143 []
+MESSGRUND camp 8.1s 11.3 ms main.gd 3935, handytempo.gd 1579 []
+MESSGRUND camp 8.2s 9.4 ms main.gd 3816, handytempo.gd 1283 []
+MESSGRUND camp 8.2s 8.7 ms main.gd 2356, handytempo.gd 1770 []
+MESSGRUND camp 8.2s 8.1 ms main.gd 2654, handytempo.gd 1168 []
+MESSGRUND camp 8.3s 8.0 ms main.gd 2108, handytempo.gd 1575 []
+MESSGRUND camp 8.3s 10.1 ms main.gd 2220, handytempo.gd 1813 []
+MESSGRUND camp 8.3s 9.2 ms main.gd 3242, handytempo.gd 1193 []
+MESSGRUND camp 8.4s 8.1 ms main.gd 2033, handytempo.gd 1831 []
+MESSGRUND camp 8.4s 8.1 ms main.gd 2470, handytempo.gd 1171 []
+MESSGRUND camp 8.5s 8.9 ms main.gd 3123, handytempo.gd 1354 []
+MESSGRUND camp 8.5s 8.1 ms main.gd 2168, handytempo.gd 1495 []
+MESSGRUND camp 8.5s 9.3 ms main.gd 2601, handytempo.gd 1473 []
+MESSGRUND camp 8.6s 9.4 ms main.gd 3039, handytempo.gd 2264 []
+MESSGRUND camp 8.6s 8.8 ms main.gd 3342, handytempo.gd 1360 []
+MESSGRUND camp 8.6s 8.4 ms main.gd 2495, handytempo.gd 1728 []
+MESSGRUND camp 8.7s 8.0 ms main.gd 2761, handytempo.gd 1254 []
+MESSGRUND camp 8.8s 8.4 ms main.gd 1931, handytempo.gd 1223 []
+MESSGRUND camp 8.8s 8.7 ms main.gd 2586, handytempo.gd 1182 []
+MESSGRUND camp 8.8s 8.3 ms main.gd 2884, handytempo.gd 1706 []
+MESSGRUND camp 8.8s 8.7 ms main.gd 1967, handytempo.gd 1854 []
+MESSGRUND camp 8.9s 8.6 ms main.gd 2829, handytempo.gd 1414 []
+MESSGRUND camp 8.9s 9.1 ms main.gd 2504, handytempo.gd 1440 []
+MESSGRUND camp 9.0s 11.2 ms main.gd 3404, gerede.gd 1548 []
+MESSGRUND camp 9.0s 9.0 ms main.gd 2695, handytempo.gd 1860 []
+MESSGRUND camp 9.1s 8.1 ms main.gd 2093, handytempo.gd 1681 []
+MESSGRUND camp 9.1s 8.1 ms main.gd 2816, handytempo.gd 1650 []
+MESSGRUND camp 9.2s 9.7 ms main.gd 4348, handytempo.gd 1366 []
+MESSGRUND camp 9.2s 12.6 ms main.gd 3485, handytempo.gd 1977 []
+MESSGRUND camp 9.2s 8.4 ms main.gd 2789, handytempo.gd 1389 []
+MESSGRUND camp 9.3s 8.1 ms main.gd 2414, handytempo.gd 1178 []
+MESSGRUND camp 9.3s 8.1 ms main.gd 2561, handytempo.gd 1716 []
+MESSGRUND camp 9.3s 8.4 ms main.gd 2710, handytempo.gd 1328 []
+MESSGRUND camp 9.3s 10.3 ms main.gd 3085, handytempo.gd 1728 []
+MESSGRUND camp 9.4s 11.1 ms handytempo.gd 2918, main.gd 2777 []
+MESSGRUND camp 9.4s 8.9 ms main.gd 3296, handytempo.gd 1489 []
+MESSGRUND camp 9.4s 8.1 ms main.gd 2612, handytempo.gd 1756 []
+MESSGRUND camp 9.4s 8.3 ms main.gd 2873, handytempo.gd 1413 []
+MESSGRUND camp 9.5s 8.2 ms main.gd 2367, handytempo.gd 1674 []
+MESSGRUND camp 9.5s 8.3 ms main.gd 3021, handytempo.gd 1190 []
+MESSGRUND camp 9.6s 8.6 ms main.gd 2670, handytempo.gd 1503 []
+MESSGRUND camp 9.6s 9.0 ms main.gd 3146, handytempo.gd 1348 []
+MESSGRUND camp 9.7s 8.2 ms main.gd 2586, handytempo.gd 1409 []
+MESSGRUND camp 9.7s 8.1 ms main.gd 2188, handytempo.gd 1449 []
+MESSGRUND camp 9.7s 9.4 ms main.gd 2228, handytempo.gd 1695 []
+MESSGRUND camp 9.8s 8.0 ms main.gd 2264, handytempo.gd 1277 []
+MESSGRUND camp 9.8s 8.1 ms main.gd 1878, handytempo.gd 1490 []
+MESSGRUND camp 9.9s 8.2 ms main.gd 2514, handytempo.gd 1561 []
+MESSGRUND camp 9.9s 8.8 ms main.gd 2329, handytempo.gd 1838 []
+MESSGRUND camp 10.0s 9.6 ms main.gd 4056, handytempo.gd 1292 []
+MESSGRUND camp 10.1s 8.0 ms main.gd 2082, handytempo.gd 1646 []
+MESSGRUND camp 10.1s 8.0 ms main.gd 2581, handytempo.gd 1216 []
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+MESSGRUND camp 10.2s 8.6 ms main.gd 2160, handytempo.gd 1590 []
+MESSGRUND camp 10.2s 8.9 ms main.gd 3784, handytempo.gd 1144 []
+MESSGRUND camp 10.2s 8.5 ms main.gd 2380, handytempo.gd 1897 []
+MESSGRUND camp 10.2s 8.3 ms main.gd 2655, handytempo.gd 1062 []
+MESSGRUND camp 10.3s 8.8 ms main.gd 2394, handytempo.gd 1533 []
+MESSGRUND camp 10.3s 8.5 ms main.gd 2811, handytempo.gd 1421 []
+MESSGRUND camp 10.3s 8.9 ms main.gd 2974, handytempo.gd 1105 []
+MESSGRUND camp 10.4s 8.1 ms main.gd 2157, handytempo.gd 1922 []
+MESSGRUND camp 10.5s 8.7 ms main.gd 3190, handytempo.gd 1139 []
+MESSGRUND camp 10.6s 8.1 ms main.gd 2957, handytempo.gd 1076 []
+MESSGRUND camp 10.6s 8.3 ms main.gd 2293, handytempo.gd 2137 []
+MESSGRUND camp 10.7s 8.4 ms main.gd 2386, handytempo.gd 1379 []
+MESSGRUND camp 10.9s 8.0 ms main.gd 2488, handytempo.gd 1009 []
+MESSGRUND camp 10.9s 8.6 ms main.gd 3106, handytempo.gd 1031 []
+MESSGRUND camp 11.0s 8.0 ms main.gd 2481, handytempo.gd 1028 []
+MESSGRUND camp 11.2s 8.4 ms main.gd 2327, handytempo.gd 944 []
+MESSGRUND camp 11.3s 8.3 ms main.gd 2614, handytempo.gd 971 []
+MESSGRUND camp 11.4s 8.3 ms main.gd 2746, handytempo.gd 1055 []
+MESSGRUND camp 11.4s 8.7 ms main.gd 2345, handytempo.gd 1689 []
+MESSGRUND camp 11.4s 8.8 ms main.gd 2888, handytempo.gd 1373 []
+MESSGRUND camp 11.5s 8.2 ms main.gd 3811, handytempo.gd 1070 []
+MESSGRUND camp 11.7s 8.2 ms main.gd 2646, handytempo.gd 1383 []
+MESSGRUND camp 11.7s 9.2 ms netze.gd 2331, main.gd 1815 ["aus dem Grafikchip"]
+MESSGRUND camp 11.8s 8.3 ms main.gd 3122, handytempo.gd 1427 []
+MESSGRUND camp 11.9s 9.4 ms main.gd 2684, handytempo.gd 1721 []
+MESSGRUND camp 12.0s 8.8 ms main.gd 2164, gerede.gd 1405 []
+MESSGRUND camp 12.0s 8.1 ms main.gd 2935, handytempo.gd 1501 []
+MESSGRUND camp 12.4s 8.1 ms main.gd 2190, handytempo.gd 1389 []
+MESSGRUND camp 12.4s 8.6 ms main.gd 2179, handytempo.gd 2018 []
+MESSGRUND camp 12.5s 10.8 ms main.gd 3541, handytempo.gd 1805 []
+MESSGRUND camp 12.5s 8.1 ms main.gd 2693, handytempo.gd 1354 []
+MESSGRUND camp 12.6s 8.5 ms main.gd 2866, handytempo.gd 1158 []
+MESSGRUND camp 13.0s 8.2 ms main.gd 2909, handytempo.gd 1079 ["aus dem Grafikchip"]
+MESSGRUND camp 13.3s 8.7 ms main.gd 2976, handytempo.gd 1213 []
+MESSGRUND camp 13.4s 8.1 ms main.gd 1925, handytempo.gd 1380 []
+MESSGRUND camp 13.4s 8.4 ms main.gd 2046, handytempo.gd 1418 []
+MESSGRUND camp 13.6s 9.8 ms main.gd 3216, handytempo.gd 1811 []
+MESSGRUND camp 13.7s 9.9 ms main.gd 4195, handytempo.gd 1050 []
+MESSGRUND camp 13.7s 8.8 ms main.gd 2335, handytempo.gd 1683 []
+MESSGRUND camp 13.8s 8.0 ms main.gd 2291, handytempo.gd 1099 []
+MESSGRUND camp 13.8s 8.3 ms main.gd 2617, handytempo.gd 1066 []
+MESSGRUND camp 13.8s 8.3 ms main.gd 2169, handytempo.gd 1407 []
+MESSGRUND camp 13.8s 8.5 ms main.gd 3307, handytempo.gd 1096 ["aus dem Grafikchip"]
+MESSGRUND camp 13.9s 9.3 ms main.gd 3168, handytempo.gd 1056 []
+MESSGRUND camp 13.9s 9.1 ms main.gd 2477, handytempo.gd 1500 []
+MESSGRUND camp 14.0s 9.0 ms main.gd 3653, handytempo.gd 1578 []
+MESSGRUND camp 14.2s 8.1 ms main.gd 1993, handytempo.gd 1672 []
+MESSGRUND camp 14.4s 8.7 ms main.gd 3013, handytempo.gd 1387 ["aus dem Grafikchip"]
+MESSGRUND camp 14.6s 8.5 ms main.gd 2207, handytempo.gd 1029 []
+MESSGRUND camp 14.6s 8.0 ms main.gd 2287, handytempo.gd 1573 []
+MESSGRUND camp 14.6s 9.1 ms main.gd 2664, handytempo.gd 1519 []
+MESSGRUND camp 14.7s 9.1 ms main.gd 3115, handytempo.gd 1364 []
+MESSGRUND camp 14.7s 8.1 ms main.gd 2534, handytempo.gd 1479 []
+MESSGRUND camp 14.8s 8.5 ms main.gd 2052, handytempo.gd 1406 []
+MESSGRUND camp 14.9s 8.0 ms main.gd 2178, handytempo.gd 1575 []
+MESSGRUND camp 14.9s 8.4 ms main.gd 1838, handytempo.gd 1266 []
+MESSGRUND camp 15.0s 8.4 ms main.gd 2400, gerede.gd 1391 []
+MESSGRUND camp 15.6s 8.5 ms main.gd 2494, handytempo.gd 1040 []
+MESSGRUND camp 15.6s 8.7 ms main.gd 2976, handytempo.gd 1592 ["flach"]
+MESSGRUND camp 15.7s 8.8 ms main.gd 2850, handytempo.gd 1384 []
+MESSGRUND camp 15.7s 8.0 ms main.gd 2355, handytempo.gd 1576 []
+MESSGRUND camp 15.8s 9.5 ms main.gd 2721, handytempo.gd 2155 []
+MESSGRUND camp 15.8s 11.0 ms main.gd 4779, handytempo.gd 1245 []
+MESSGRUND camp 15.9s 8.5 ms main.gd 2284, handytempo.gd 1474 []
+MESSGRUND camp 16.0s 8.4 ms main.gd 2602, handytempo.gd 1065 []
+MESSGRUND camp 16.0s 8.0 ms main.gd 2273, handytempo.gd 1241 []
+MESSGRUND camp 16.0s 8.7 ms main.gd 3607, handytempo.gd 1125 []
+MESSGRUND camp 16.0s 8.8 ms main.gd 2222, handytempo.gd 1866 ["aus dem Grafikchip"]
+MESSGRUND camp 16.1s 8.3 ms main.gd 2562, handytempo.gd 1542 []
+MESSGRUND camp 16.1s 8.7 ms main.gd 2697, handytempo.gd 1624 []
+MESSGRUND camp 16.2s 8.4 ms main.gd 3153, handytempo.gd 1117 []
+MESSGRUND camp 16.3s 9.9 ms main.gd 2150, handytempo.gd 2124 []
+MESSGRUND camp 16.3s 8.6 ms main.gd 2952, handytempo.gd 1743 []
+MESSGRUND camp 16.3s 8.8 ms main.gd 3266, handytempo.gd 1450 []
+MESSGRUND camp 16.4s 8.0 ms main.gd 3092, handytempo.gd 1204 []
+MESSGRUND camp 16.4s 8.2 ms main.gd 2391, handytempo.gd 1505 []
+MESSGRUND camp 16.4s 8.5 ms main.gd 2493, handytempo.gd 1165 ["flach"]
+MESSGRUND camp 16.5s 8.4 ms main.gd 2524, handytempo.gd 1030 ["aus dem Grafikchip"]
+MESSGRUND camp 16.5s 8.5 ms main.gd 3225, handytempo.gd 1530 []
+MESSGRUND camp 16.6s 8.7 ms main.gd 2617, handytempo.gd 1057 []
+MESSGRUND camp 16.7s 8.0 ms main.gd 3540, handytempo.gd 1038 []
+MESSGRUND camp 16.9s 13.0 ms main.gd 4331, handytempo.gd 2133 []
+MESSGRUND camp 17.0s 8.3 ms main.gd 2234, handytempo.gd 1343 []
+MESSGRUND camp 17.1s 8.2 ms main.gd 2355, handytempo.gd 1647 ["aus dem Grafikchip"]
+MESSGRUND camp 17.2s 8.4 ms main.gd 2803, handytempo.gd 1408 []
+MESSGRUND camp 17.2s 8.5 ms main.gd 3209, handytempo.gd 1218 []
+MESSGRUND camp 17.4s 8.1 ms main.gd 2415, handytempo.gd 1332 []
+MESSGRUND camp 17.4s 8.8 ms main.gd 2947, handytempo.gd 1476 []
+MESSGRUND camp 17.5s 8.4 ms main.gd 2359, handytempo.gd 1700 ["aus dem Grafikchip"]
+MESSGRUND camp 17.6s 8.1 ms main.gd 1994, handytempo.gd 1471 []
+MESSGRUND camp 17.6s 8.7 ms main.gd 2938, handytempo.gd 1208 []
+MESSGRUND camp 17.7s 8.5 ms main.gd 2703, handytempo.gd 1477 ["aus dem Grafikchip"]
+MESSGRUND camp 17.8s 8.6 ms main.gd 2638, handytempo.gd 1475 []
+MESSGRUND camp 17.9s 10.2 ms main.gd 2599, handytempo.gd 1769 []
+MESSGRUND camp 17.9s 9.6 ms main.gd 3083, handytempo.gd 2008 []
+MESSGRUND camp 18.0s 9.3 ms main.gd 2725, handytempo.gd 1321 []
+MESSGRUND camp 18.1s 8.1 ms main.gd 2394, handytempo.gd 1189 []
+MESSGRUND camp 18.2s 9.1 ms main.gd 3545, handytempo.gd 1396 ["flach"]
+MESSGRUND camp 18.2s 8.3 ms main.gd 2763, handytempo.gd 1590 []
+MESSGRUND camp 18.3s 8.2 ms main.gd 1971, handytempo.gd 1082 []
+MESSGRUND camp 18.3s 10.9 ms main.gd 4237, handytempo.gd 1940 []
+MESSGRUND camp 18.5s 8.1 ms main.gd 2855, handytempo.gd 1280 []
+MESSGRUND camp 18.5s 8.1 ms main.gd 2943, handytempo.gd 1354 []
+MESSGRUND camp 18.5s 8.1 ms main.gd 1883, handytempo.gd 1010 []
+MESSGRUND camp 18.7s 9.9 ms main.gd 3502, handytempo.gd 1086 []
+MESSGRUND camp 18.7s 8.0 ms main.gd 2100, handytempo.gd 1339 []
+MESSGRUND camp 18.8s 8.1 ms main.gd 2212, handytempo.gd 1655 ["aus dem Grafikchip"]
+MESSGRUND camp 18.9s 8.4 ms main.gd 3085, handytempo.gd 1005 []
+MESSGRUND camp 19.0s 9.1 ms main.gd 2898, handytempo.gd 1654 []
+MESSGRUND camp 19.0s 11.6 ms main.gd 3401, handytempo.gd 1618 []
+MESSGRUND camp 19.1s 8.1 ms main.gd 3036, handytempo.gd 1322 []
+MESSGRUND camp 19.3s 9.3 ms main.gd 3944, handytempo.gd 1528 []
+MESSGRUND camp 19.4s 9.0 ms main.gd 3274, handytempo.gd 1399 []
+MESSGRUND camp 19.5s 8.9 ms main.gd 3106, handytempo.gd 1338 []
+MESSGRUND camp 19.5s 8.9 ms main.gd 2962, handytempo.gd 1354 []
+MESSGRUND camp 19.7s 8.2 ms main.gd 2323, handytempo.gd 1031 []
+MESSGRUND camp 19.7s 9.3 ms main.gd 3447, handytempo.gd 1416 []
+MESSGRUND camp 19.9s 9.4 ms main.gd 2588, handytempo.gd 1059 []
+MESSHUD camp hinweis 973, p_physics_process 176, _ziel_tick 163, m_server_tick 79, p_update_visuals 67, m_update_price_board 61, m_band_anim 51, m_update_hud 49, p_local_move 46, p_local_chop 38, mmoney_mult 33, _blick_namen 28, m_stream_chunks 26, m_update_daylight 24, affen 22, lampen 16, m_altar_tick 11, mbag_cap 6, schriftbreite 5, m_geheim_tick 5, m_update_goal 5, p_viewmodel 5, p_idle_anim 4, m_koenig_anim 3, _ruhig_tick 3, m_clock 2, pweich 2, m_camp2_tick 2, p_kamera_stoss 2, m_mine_tick 2, m_update_bodies 2, m_local_auto 1, _pill_tick 1, _ring_tick 1, _geld_tick 1, p_weiter_pruefen 0, p_local_shoot 0, m_workers_visual 0, _erklaeren 0, m_parrot_visuals 0, _code_zeile 0, m_fish_tick 0, m_feuer_flackern 0, m_build_tick 0, m_build_bar_tick 0, p_transport_visuals 0, m_footprints_tick 0, m_update_pings 0, m_animate_menu 0, m_animate_sloth 0, m_combo_tick 0, m_animate_fab 0, m_animate_ship 0, m_ents_anim 0, m_lan_tick 0, m_radio_out_tick 0, m_jz_tick 0, m_insel_tick 0, m_heat_tick 0, m_erf_tick 0
+MESSZIEL camp _kandidaten 989, suche 923, ratenrechnen 637, funktionen.gd 620, raten_baum 339, raten_werkzeug 234, raten_spass 158, raten_stationen 117, draussen.gd 65, _zustand 46, raten_plaetze 40, dorf.gd 38, schleichen.gd 29, holz2.gd 28, feste.gd 20, welt6.gd 14, werkstatt.gd 14, raten_camp 13, bauwerk.gd 13, koehlerei.gd 10, kunden.gd 9, tiere.gd 9, campleben.gd 8, stationen.gd 8, laster.gd 7, werkzeuge2.gd 6, helfermarkt.gd 6, minen2.gd 6, geschichten.gd 6, welt3.gd 5
+MESSSKRIPT camp us=2898 main.gd 1692, interact.gd 219, hud2.gd 59, netze.gd 41, kreise.gd 34, fern_tilda.gd 34, schriftnetz.gd 33, schrift.gd 32, campstreit.gd 28, tutorial.gd 26, halle.gd 26, bauwerk.gd 25, holz2.gd 20, schleichen.gd 20, spaetzonen.gd 20, duell.gd 17, kullertal.gd 15, fern_maulwurf.gd 15, wuensche.gd 13, hotbar.gd 12, skulpturen.gd 12, meldungen.gd 11, look.gd 11, campmitte.gd 10, lustig.gd 10, campkatze.gd 10, haus.gd 10, waechter.gd 10, beute.gd 9, kapistall.gd 8, campjahr.gd 8, rudi.gd 8, berufe.gd 8, jukebox.gd 8, komfort.gd 7, gitarre.gd 7, verborgen.gd 7, campmusik.gd 7, schatzkarte.gd 7, totems.gd 7, bodenbild.gd 7, vogelscheuche.gd 7, forst.gd 7, fundbuero.gd 6, haende.gd 6, laster.gd 6, holzhof.gd 6, kurs.gd 6, rucksack3d.gd 6, amboss.gd 5, tierhof.gd 5, unwetter.gd 5, P:ecken.gd 5, freunde.gd 5, P:spaetzonen.gd 5, spiel6.gd 5, stubenwerk.gd 5, baustellen.gd 5, quatsch.gd 5, werkzeuge2.gd 5, sprechblasen.gd 5, waldregie.gd 5, ausbau.gd 4, werkbank2.gd 4, bandshow.gd 4, foerder.gd 4, fern_loch.gd 4, bahn.gd 4, kapitel.gd 4, nachtleben.gd 4, handwerk.gd 4, finale.gd 4, karaoke.gd 4, P:leben.gd 4, wetterwette.gd 3, team.gd 3, hausbesuch.gd 3, brunnen.gd 3, bretter.gd 3, wildtiere.gd 3, fotos.gd 3, tierstimme.gd 3, funktionen.gd 3, geschichten.gd 3, netzwelt.gd 3, eigenklang.gd 3, schattentheater.gd 3, hackgefuehl.gd 3, rauchen.gd 3, hochzeit.gd 3
+MESSTEILE camp je Bild: Skripte 7.69 ms, Malen der Anzeige 7.26 ms
+MESSHOLEN camp Flächen im Spiel geholt 102 (verschiedene 102): ohne Namen -9223368684800532327|0 mit 34 Ecken 1, ohne Namen -9223367962507826840|11 mit 48 Ecken 1, ohne Namen -9223367962507826840|10 mit 744 Ecken 1, ohne Namen -9223367962507826840|9 mit 72 Ecken 1, ohne Namen -9223367962507826840|8 mit 48 Ecken 1, ohne Namen -9223367962507826840|7 mit 126 Ecken 1, ohne Namen -9223367962507826840|6 mit 320 Ecken 1, ohne Namen -9223367962507826840|5 mit 168 Ecken 1, ohne Namen -9223367962507826840|4 mit 270 Ecken 1, ohne Namen -9223367962507826840|3 mit 648 Ecken 1, ohne Namen -9223367962507826840|2 mit 154 Ecken 1, ohne Namen -9223367962507826840|1 mit 156 Ecken 1, ohne Namen -9223367962507826840|0 mit 1100 Ecken 1, ohne Namen -9223371326205444690|2 mit 96 Ecken 1, ohne Namen -9223371326205444690|1 mit 144 Ecken 1, ohne Namen -9223371326205444690|0 mit 2280 Ecken 1, res://models/tutorial.glb::ArrayMesh_s52s5|3 1, res://models/tutorial.glb::ArrayMesh_s52s5|2 1, res://models/tutorial.glb::ArrayMesh_s52s5|1 1, res://models/tutorial.glb::ArrayMesh_s52s5|0 1, ohne Namen -9223371912921479725|0 mit 90 Ecken 1, ohne Namen -9223371886044378548|3 mit 120 Ecken 1, ohne Namen -9223371886044378548|2 mit 24 Ecken 1, ohne Namen -9223371886044378548|1 mit 88 Ecken 1, ohne Namen -9223371886044378548|0 mit 708 Ecken 1, ohne Namen -9223371303572979207|4 mit 36 Ecken 1, ohne Namen -9223371303572979207|3 mit 48 Ecken 1, ohne Namen -9223371303572979207|2 mit 36 Ecken 1, ohne Namen -9223371303572979207|1 mit 34 Ecken 1, ohne Namen -9223371303572979207|0 mit 112 Ecken 1, ohne Namen -9223371303438761471|3 mit 48 Ecken 1, ohne Namen -9223371303438761471|2 mit 36 Ecken 1, ohne Namen -9223371303438761471|1 mit 34 Ecken 1, ohne Namen -9223371303438761471|0 mit 144 Ecken 1, ohne Namen -9223371303421984254|3 mit 48 Ecken 1, ohne Namen -9223371303421984254|2 mit 36 Ecken 1, ohne Namen -9223371303421984254|1 mit 34 Ecken 1, ohne Namen -9223371303421984254|0 mit 144 Ecken 1, ohne Namen -9223371303287766507|3 mit 48 Ecken 1, ohne Namen -9223371303287766507|2 mit 36 Ecken 1
+MESSLAUF camp bild_ms=18.80 p99=43.3 laengstes=75.3 ueber12ms=1059 bilder=1059 speicher+23 MB
+MESSLAUFWER camp main.gd 2423, handytempo.gd 1274, interact.gd 217, netze.gd 203, hud2.gd 140, fern_tilda.gd 93, campstreit.gd 83, tutorial.gd 82, kreise.gd 77, bauwerk.gd 64, schrift.gd 61, duell.gd 57, holz2.gd 56, jukebox.gd 50, schriftnetz.gd 49, halle.gd 48, stationen.gd 47, waechter.gd 40, schleichen.gd 39, meldungen.gd 38, skulpturen.gd 35, hotbar.gd 35, tierstimme.gd 35, bodenbild.gd 33, spaetzonen.gd 32, campkatze.gd 32, sprechblasen.gd 31, kullertal.gd 27, fern_maulwurf.gd 27, campmusik.gd 25, vogelscheuche.gd 25, rudi.gd 25, rucksack3d.gd 22, komfort.gd 21, kapistall.gd 21, haende.gd 21, baustellen.gd 21, berufe.gd 20, waldregie.gd 20, kurs.gd 20, laster.gd 20, tierhof.gd 20, holzhof.gd 19, werkbank2.gd 18, schatzkarte.gd 17, hackgefuehl.gd 17, eigenklang.gd 17, spiel6.gd 17, totems.gd 17, bandshow.gd 17, handwerk.gd 16, unwetter.gd 16, amboss.gd 16, verborgen.gd 16, gitarre.gd 16, quatsch.gd 16, fundbuero.gd 16, haus.gd 14, forst.gd 14, stubenwerk.gd 14
+MESSSPITZE camp 75.3 ms bei 17.9s, Skripte davon 10.2: main.gd 2599, handytempo.gd 1769, interact.gd 698, hud2.gd 388 []
+MESSSPITZE camp 74.1 ms bei 16.9s, Skripte davon 7.6: main.gd 2347, handytempo.gd 1148, interact.gd 645, fern_tilda.gd 95 []
+MESSSPITZE camp 63.0 ms bei 3.8s, Skripte davon 8.1: main.gd 2274, handytempo.gd 982, netze.gd 356, wachhund.gd 271 []
+MESSSPITZE camp 60.1 ms bei 13.6s, Skripte davon 7.4: main.gd 2002, handytempo.gd 1320, schrift.gd 315, schleichen.gd 211 []
+MESSSPITZE camp 51.7 ms bei 12.5s, Skripte davon 8.6: main.gd 2179, handytempo.gd 2018, netze.gd 374, interact.gd 229 []
+MESSSPITZE camp 50.2 ms bei 8.2s, Skripte davon 11.3: main.gd 3935, handytempo.gd 1579, interact.gd 658, netze.gd 382 []
+MESSSPITZE camp 49.0 ms bei 19.0s, Skripte davon 9.1: main.gd 2898, handytempo.gd 1654, hud2.gd 398, netze.gd 344 []
+MESSSPITZE camp 48.4 ms bei 7.1s, Skripte davon 10.1: main.gd 3478, handytempo.gd 2252, schrift.gd 343, netze.gd 331 []
+MESSSPITZE camp 47.9 ms bei 4.9s, Skripte davon 9.6: main.gd 3561, handytempo.gd 1449, interact.gd 686, netze.gd 343 []
+MESSSPITZE camp 45.4 ms bei 9.2s, Skripte davon 12.6: main.gd 3485, handytempo.gd 1977, schrift.gd 450, hud2.gd 442 []
+MESSSPEICHER 2.1 ms, aufheben 0.2 ms
+SNAP mess
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 14 shaders of type SceneForwardMobileShaderRD were never freed
+   at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
+ERROR: 62 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 141 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
+ERROR: 111 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 141 RIDs of type "UniformBuffer" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 214 RIDs of type "IndexArray" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 214 RIDs of type "IndexBuffer" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 113 RIDs of type "VertexArray" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 428 RIDs of type "VertexBuffer" were leaked.
+     at: _free_rids (servers/rendering/rendering_device.cpp:6919)
+WARNING: 134 RIDs of type "Texture" were leaked.
+     at: finalize (servers/rendering/rendering_device.cpp:7130)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 214 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=435
