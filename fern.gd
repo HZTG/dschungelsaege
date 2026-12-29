@@ -94,6 +94,8 @@ static func flaeche(mesh: Mesh, s: int, stufe: int) -> Array:
 
 ## Datei da, Formen kleiner als das Echte und innerhalb seiner Maße
 static func selbsttest(main: Node) -> Array:
+	if not main.mobile:  # am PC haben die Modelle andere Ecken und keine Fern-Formen
+		return []
 	var genau: Mesh = main.glb_mesh("res://models/wohnen.glb", "BhHuette")
 	if not hat(genau):
 		return ["fern: keine Form für ein Haus (%d in der Datei)" % _formen[0].size()]
