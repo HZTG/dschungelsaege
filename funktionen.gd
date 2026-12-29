@@ -150,6 +150,7 @@ var campbesuch: Node         # Runde 196: Leute aus den Zonen schauen im Camp vo
 var campkatze: Node
 var huhnchef: Node
 var vogelscheuche: Node
+var rudi: Node
 var erfinder215: Node
 var pizza: Node
 var eisdiele: Node
@@ -229,7 +230,7 @@ const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit"]
-const EINFALL := ["kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit", "schattentheater", "flohzirkus", "regenbats", "chamaeleon", "eisdiele", "pizza", "erfinder215"]  # Update 168 ohne festen Ort, nur für --spass=
+const EINFALL := ["kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit", "schattentheater", "flohzirkus", "regenbats", "chamaeleon", "eisdiele", "pizza", "erfinder215", "rudi"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
@@ -260,6 +261,7 @@ func _ready() -> void:
 			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"],
 			["campkatze", "res://campkatze.gd", "CampKatze"], ["huhnchef", "res://huhnchef.gd", "HuhnChef"], ["vogelscheuche", "res://vogelscheuche.gd", "Vogelscheuche"], ["konzertplakat", "res://konzertplakat.gd", "KonzertPlakate"], ["nachtwaechter", "res://nachtwaechter.gd", "NachtWaechter"], ["sondertag", "res://sondertag.gd", "SonderTag"], ["bettbaum", "res://bettbaum.gd", "BettBaum"], ["statue", "res://statue.gd", "StatueSpieler"], ["fundbuero", "res://fundbuero.gd", "Fundbuero"], ["marotten", "res://marotten.gd", "Marotten"], ["campstreit", "res://campstreit.gd", "Campstreit"], ["schattentheater", "res://schattentheater.gd", "SchattenTheater"],
 			["ringnacht", "res://ringnacht.gd", "RingNacht"],
+			["rudi", "res://rudi.gd", "EichelHaus"],
 			["erfinder215", "res://erfinder215.gd", "ErfinderBuehne"],
 			["pizza", "res://pizza.gd", "PizzaOfen"],
 			["eisdiele", "res://eisdiele.gd", "Eisdiele"],
@@ -533,6 +535,7 @@ const NEUORT_TIPPS := [
 	["eisdiele", "Tipp: In der Eisdiele neben dem Glücksrad gibt es Eis mit Harz, Moos und Affe. Jede Sorte wirkt ein bisschen anders."],
 	["pizza", "Tipp: In der Köhlerei steht ein Tisch für Pizza. Du darfst wirklich alles darauflegen, sogar einen alten Stiefel."],
 	["erfinder215", "Tipp: Auf der Erfinder-Bühne lernst du den Beruf Erfinder. Bau eine Maschine und schau, was sie wirklich tut."],
+	["rudi", "Tipp: Pumpel, das Eichhörnchen, hat Schulden. Fast jeden Camp-Tag geht seine Geschichte weiter. Schau unter Was wartet auf dich."],
 	["campstreit", "Tipp: Am Vormittag zanken nördlich vom Feuer oft zwei Leute um ein Ding. Kitzle sie, dann vertragen sie sich."],
 	["marotten", "Tipp: Jeder Helfer hat eine Marotte. Schau dir die Bewerber auf der Bank an, bevor du einen einstellst."],
 	["campkatze", "Tipp: Fräulein Quer liegt immer dort, wo du gerade hinwillst. Sieh sie genau an, dann kannst du sie streicheln."],
