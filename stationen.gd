@@ -648,7 +648,7 @@ func _karte_setzen(bild: Texture2D, s: String) -> void:
 	if s == karte_roh and karte_icon.texture == bild:
 		return
 	karte_roh = s
-	s = _kurz(s)
+	s = main.guistil.bunt(_kurz(s))
 	karte_icon.texture = bild
 	var e := s.find("[/b]")
 	var rest := s.substr(e + 4)

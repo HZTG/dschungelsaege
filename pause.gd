@@ -171,8 +171,8 @@ func fenster(body: Node) -> void:
 	e.max_length = main.welten.SPEICHER.NAME_LANG
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 0.98, 0.9)
-	sb.border_color = Color(0.36, 0.22, 0.1)
+	sb.bg_color = Color(0.07, 0.04, 0.02)
+	sb.border_color = main.guistil.HOLZRAND
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(6)
 	sb.set_content_margin_all(8)
