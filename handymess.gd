@@ -1134,7 +1134,7 @@ func _kern() -> void:
 	main.tempo.probe = 2
 	Engine.max_fps = 40
 	Engine.physics_ticks_per_second = 40
-	for i in 3:  # Runde 217, abwechselnd: ferne Orte in jedem Bild wie bis Update 216, dann nur jedes vierte
+	for i in 8:  # Runde 217, abwechselnd: ferne Orte in jedem Bild wie bis Update 216, dann nur jedes vierte
 		for neu in [false, true]:
 			main.tempo.ort_probe = neu
 			await get_tree().create_timer(3.0).timeout
