@@ -179,7 +179,13 @@ func _bild(delta: float) -> void:
 				_kalt(s)
 				glut.erase(s)
 				continue
-			if bilder_.has(s) or ich_ab(p.global_position) > WEIT:
+			if ich_ab(p.global_position) > WEIT:
+				continue
+			if bilder_.has(s):      # Werkzeug gewechselt oder neu gebaut: das neue glüht mit
+				for w in _werkzeuge(p):
+					if w.material_overlay != stoff:
+						w.material_overlay = stoff
+						bilder_[s].append(w)
 				continue
 			var ws := _werkzeuge(p)
 			for w in ws:
@@ -286,5 +292,4 @@ func posen() -> void:
 		main.hg.eigen_ms = Time.get_ticks_msec() + 99999
 		main.local_player.perfect_n = 12
 		await get_tree().create_timer(1.7).timeout
-		main.hg.eigen_ms = Time.get_ticks_msec() - 999
 		main.local_player.perfect_n = 12])
