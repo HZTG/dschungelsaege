@@ -108,7 +108,7 @@ func merken() -> void:
 		main.schrift.pruefen(main.CENTER, false, true)
 		await get_tree().process_frame
 	for l: Label3D in main.find_children("*", "Label3D", true, false):
-		if geht(l) and not main.players_node.is_ancestor_of(l):
+		if geht(l) and not l.is_in_group("wname") and not main.players_node.is_ancestor_of(l):
 			kandidaten[l] = l.global_transform
 
 
@@ -320,3 +320,15 @@ func _loslassen(s: Schild) -> void:
 	s.fertig = true
 	_zeigen(s, false)
 	RenderingServer.instance_set_layer_mask(s.l.get_instance(), s.l.layers)
+
+
+## Welche Schilder ins Netz dürfen, und der Ausschnitt um einen Buchstaben (auch gespiegelt, mit einem Bildpunkt Rand)
+static func selbsttest() -> Array:
+	var l := Label3D.new()
+	l.text = "Test"
+	var ok := geht(l)
+	l.fixed_size = true
+	ok = ok and not geht(l)
+	l.free()
+	var r := _ausschnitt(PackedVector2Array([Vector2(9, 9), Vector2(20, 4), Vector2(10, 4), Vector2(10, 8.5), Vector2(20, 8.5)]), 1)
+	return [] if ok and r == Rect2i(9, 3, 12, 7) else ["schriftnetz %s %s" % [ok, r]]

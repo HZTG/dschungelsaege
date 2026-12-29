@@ -300,7 +300,7 @@ func _unberuehrt(mi: MeshInstance3D) -> bool:
 ## Shader-Art eines Materials ("" = passt nicht ins Netz: durchsichtig, eigener Shader, Bild nach UV ...)
 func art(ma: Material) -> String:
 	var m := ma as StandardMaterial3D
-	if m == null or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL \
+	if m == null or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.shading_mode == BaseMaterial3D.SHADING_MODE_PER_VERTEX \
 			or m.next_pass != null or m.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED or m.render_priority != 0 or m.no_depth_test or m.grow \
 			or m.normal_enabled or m.rim_enabled or m.ao_enabled or m.clearcoat_enabled or m.backlight_enabled or m.subsurf_scatter_enabled \
 			or m.vertex_color_is_srgb or m.uv1_world_triplanar or m.metallic_texture or m.roughness_texture or m.emission_texture \
@@ -311,6 +311,8 @@ func art(ma: Material) -> String:
 		_kacheln()
 		if not schicht_zu.has(m.albedo_texture) or not m.uv1_triplanar or m.uv1_triplanar_sharpness != 1.0 or m.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST:
 			return ""
+	if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:  # Runde 215: die grauen Pokale an der Rangtafel waren 19 Aufrufe
+		return "" if m.emission_enabled else "cull_%s, unshaded" % ["back", "front", "disabled"][m.cull_mode]
 	return "cull_%s, diffuse_%s, specular_%s" % [["back", "front", "disabled"][m.cull_mode], ["burley", "lambert", "lambert_wrap", "toon"][m.diffuse_mode], ["schlick_ggx", "toon", "disabled"][m.specular_mode]]
 
 
@@ -427,10 +429,10 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	return netz
 
 
-## Handy: statt neun Sichtweiten je Feld nur vier Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
+## Handy: statt neun Sichtweiten je Feld nur drei Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
 func _klasse(weit: float) -> float:
 	var w: float = weit / main.PERF_STUFE[clampi(int(main.cfg.quality), 0, 3)]
-	for k in [30.0, 61.0, 120.0]:
+	for k in [61.0, 120.0]:  # Runde 215: 30 ist weg. Ein Netz ist bis zu seinem Rand da, ob 15 oder 30 m war fast dasselbe, nur ein Aufruf mehr
 		if w > 0.0 and w <= k:
 			return k
 	return 0.0 if w <= 0.0 else 999.0
