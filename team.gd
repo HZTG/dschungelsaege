@@ -1365,7 +1365,8 @@ func posen() -> void:
 		for i in 10:
 			hin.call(leute[0], hier.call(-0.4 + 0.35 * i, 0.0), hier.call(9.0, 0.0))
 			await get_tree().create_timer(0.08).timeout
-		print("BLUMEN ", quatsch.streiche.blumen.size(), " ", quatsch.streiche.an, " ", Engine.get_frames_per_second()))
+		for b in quatsch.streiche.blumen:   # der Testrechner ist langsam, sonst sind sie vor dem Bild schon verblüht
+			b.t += 60000)
 	bild.call("fenster_streich", func():
 		hin.call(leute[0], main.local_player.position + Vector3(1.5, 0, 0), main.local_player.position)
 		main.my_inv = {"banane": 3}
