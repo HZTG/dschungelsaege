@@ -83,8 +83,14 @@ func _lauf() -> void:
 	var o: Vector3 = fk.stumpf.wegstelle(2)
 	main.set_tree_states(PackedInt32Array([main._trees_near(o, 40.0)[0]]), 1)
 	fk.stumpf.ruhe = true          # sonst wächst er dem Gast vor der Nase nach
-	for r in [1, 2, 3]:
+	var war := OS.get_environment("XDG_DATA_HOME")
+	for r in [1, 2, 3]:            # jeder Gast mit eigenem Speicher-Ordner, sonst hält der Host sie für denselben Spieler
+		OS.set_environment("XDG_DATA_HOME", OS.get_user_data_dir().path_join("waldvier_%d" % r))
 		OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--join=127.0.0.1", "--port=%d" % main.PORT, "--waldvier", "--rolle=%d" % r])
+	if war == "":
+		OS.unset_environment("XDG_DATA_HOME")
+	else:
+		OS.set_environment("XDG_DATA_HOME", war)
 	var t := 0.0
 	while fertig < 3 and t < 420.0:
 		for p in main.players_node.get_children():

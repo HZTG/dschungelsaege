@@ -70,6 +70,8 @@ func bild(delta: float) -> void:
 	krone.rotation.z = 0.02 * sin(uhr * 0.9)
 	ei.rotation.z = 0.12 * sin(uhr * 3.0) * maxf(0.0, sin(uhr * 0.7))
 	var l := ich_hier()
+	var im_nest: bool = l.y > 8.0 and l.y < 14.0 and Vector2(l.x, l.z).length() < 3.2
+	krone.scale = krone.scale.lerp(Vector3(1.1, 0.13, 1.1) if im_nest else Vector3.ONE, minf(1.0, delta * 4.0))   # die Blätter machen Platz, sonst sieht man oben nur Grün
 	var neu_ := -1
 	for i in STUFEN:
 		var g: Node3D = stufen[i]

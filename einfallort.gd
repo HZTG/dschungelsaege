@@ -79,7 +79,8 @@ func _meide(z: int) -> Array:
 func suche(z: int, r: float) -> Dictionary:
 	var meiden := _meide(z)
 	var best := {}
-	for reihe in [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6]]:  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
+	for reihe in [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6],
+			[0.0, 0.2, 0.29, 0.35, 0.45, 0.51, 0.63, 0.69, 0.78], [4.0, 0.2, 0.26, 0.32, 0.45, 0.51, 0.66, 0.72, 0.8], [9.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75], [13.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75]]:  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
 		if not best.is_empty():
 			break
 		for dk in main.TRAILS:

@@ -8,7 +8,7 @@ const PLATZ := AABB(Vector3(-1.9, 0, -1.2), Vector3(3.8, 2.4, 2.4))
 const ARTEN := ["socken", "disko", "kaese"]
 const ZONEN := [8, 10, 13]
 const NAMEN := ["Socken-Höhle", "Maulwurf-Disko", "Käse-Höhle"]
-const UNTER := ["Hier wohnen alle Socken, die je verschwunden sind", "Tief unter der Erde wird getanzt", "Es riecht. Nach Käse. Und nach Maus"]
+const UNTER := ["Hier wohnen alle Socken, die je verschwunden sind", "Tief unter der Erde wird getanzt", "Es riecht nach Käse. Und jemand piepst"]
 const TIEF := -2700.0
 const START := Vector3(0, 0.1, -6.6)
 const RAUS := Vector3(0, 0, -8.1)
@@ -131,7 +131,7 @@ func _raum_bauen() -> void:
 	drin = alt
 	rin("Hoehlenloch", RAUS)
 	rin("Hoehlenloch", GANG).rotation.y = PI
-	fk.schild(raum, "HINAUS", RAUS + Vector3(0, 2.7, 0.9), 60, Color(1, 0.95, 0.8), 0.0)
+	fk.schild(raum, "HINAUS", RAUS + Vector3(0, 2.7, 0.9), 60, Color(1, 0.95, 0.8), 0.0).double_sided = false
 	fk.schild(raum, "GANG", GANG + Vector3(0, 2.7, -0.9), 60, Color(1, 0.95, 0.8))
 	rede_ = fk.blase(raum, 3.0)
 	rede_.visible = false
@@ -328,7 +328,7 @@ func req_innen(k: int) -> void:
 	if geschafft():
 		merke("n", x("n") + 1)
 		rfx.rpc("fertig", [])
-		lohn(gaeste(), ["honig", "goldpilz", "gold"][i_], 1, ["Die Socken bedanken sich fürs Mitspielen.", "Der Maulwurf-DJ schenkt dir seinen Gewinn.", "Die Maus gibt dir etwas ab. Den Käse behält sie."][i_])
+		lohn(gaeste(), ["honig", "goldpilz", "gold"][i_], 1, ["Die Socken bedanken sich fürs Mitspielen.", "Der Maulwurf-DJ schenkt dir seinen Gewinn.", "Der kleine Käsedieb gibt dir etwas ab. Den Käse behält er."][i_])
 		get_tree().create_timer(20.0).timeout.connect(func():
 			if geschafft():
 				_setz(0, randi() % 5))
@@ -427,7 +427,7 @@ func target(p: Vector3) -> Array:
 
 func prompt(t: Array) -> String:
 	if t[1] >= 10:
-		return "[E] Dieser Käse ist eine Maus!"
+		return "[E] Dieser Käse hat Ohren!"
 	if t[1] == 2:
 		var w := weiter()
 		return tr("[E] Durch den Gang: %s") % tr(NAMEN[w.i_]) if w else "[E] Durch den Gang spähen"
