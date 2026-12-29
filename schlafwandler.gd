@@ -403,7 +403,8 @@ func spielprobe() -> Array:
 	wunsch(1, "decke", 0)
 	if st.ph != "zu" or int(stand("nacht").schlafwandler) != 2:
 		f.append("schlafwandler: nicht zugedeckt %s" % [stand("nacht")])
-	setze({"ph": "da"})
+	setze({"ph": "da", "p": start})                     # weit weg vom Bett, dort ginge er allein weiter
+	lp.global_position = start + Vector3(1, 0.2, 0)
 	wunsch(1, "hand", 0)
 	setze({"ph": "hand", "hand": 1, "wach": 0.99})
 	for i in 40:
