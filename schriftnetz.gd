@@ -99,6 +99,13 @@ static func geht(l: Label3D) -> bool:
 
 ## Vor der Ruhe-Sekunde (netze.laden)
 func merken() -> void:
+	for l: Label3D in main.find_children("*", "Label3D", true, false):
+		main.schrift._welt(l)
+	for f in [main.font_med, main.font_bold]:  # Runde 216: wirft alle Buchstaben-Bilder weg, die beim Bauen der Welt entstanden und niemand mehr braucht. Was noch da ist, malt sich neu
+		if f is FontFile:
+			var fein: float = f.oversampling
+			f.oversampling = fein + 1.0
+			f.oversampling = fein
 	var offen := -1
 	while main.schrift.neu_da.size() != offen:  # erst alle Schilder im Camp auf ihr Brett einpassen, sonst ändern sie sich beim ersten Näherkommen
 		offen = main.schrift.neu_da.size()
@@ -132,6 +139,7 @@ func bauen() -> void:
 		return
 	var bild := await _packen(stuecke, wohin)
 	if bild == null:
+		push_warning("Schriftnetz: Buchstaben-Bild zu hoch (%s)" % bild_groesse)  # Runde 216: das blieb am feinen Handy unbemerkt, dort lief es nie
 		return
 	if "--handymess" in OS.get_cmdline_user_args():
 		print("Schriftnetz: %d Schilder von %d, Buchstaben-Bild %s" % [teile.size(), main.find_children("*", "Label3D", true, false).size(), bild_groesse])

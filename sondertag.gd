@@ -11,9 +11,9 @@ extends "res://campwesen.gd"
 const AB_ZONE := 3
 const AB_TAG := 4
 const PAUSE := 5                 # so viele Tage bleibt es danach mindestens normal
-const MOND := 0.14
+const MOND := 0.12
 const RUECK := 0.025             # Wunsch: "Ganz selten"
-const KERBE := 0.16
+const KERBE := 0.12
 const KEILE := 30
 const KEIL_K := 0.1              # so viel vom Baum nimmt ein Keil mit
 const KOPF := 0.08
