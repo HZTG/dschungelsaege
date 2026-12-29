@@ -105,8 +105,10 @@ func teil(nm: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0, ry 
 	mi.rotation.y = ry
 	mi.scale = Vector3.ONE * gr
 	mi.visibility_range_end = sicht + 30.0
-	if mi.mesh.get_aabb().size.length() * gr < 1.9:
+	var klein: bool = mi.mesh.get_aabb().size.length() * gr < 1.9
+	if klein or main.mobile:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if klein:
 		mi.visibility_range_end = DINGE_S
 	(eltern if eltern else drin).add_child(mi)
 	return mi
@@ -349,6 +351,8 @@ func aufbau() -> void:
 		mi.mesh = MODELL.fest(fest_)
 		mi.material_override = main.zonen.blick_stoff
 		mi.visibility_range_end = sicht + 30.0
+		if main.mobile:   # am Handy keine neuen Schatten
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		drin.add_child(mi)
 	for w in wesen:
 		leben(w, 1.0)

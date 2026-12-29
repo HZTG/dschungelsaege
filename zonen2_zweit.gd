@@ -1,7 +1,8 @@
 extends "res://tier_zweit.gd"
 ## Prüfung zu zweit, Runde 219: --host --port=7000 --zonen2zwei startet selbst ein zweites Spiel mit eigenem Datenordner.
 ## Der Gast geht allein zu den dreizehn neuen Orten in Zone 13 bis 25 und macht überall bis zum Höhepunkt mit. Danach muss bei beiden dasselbe
-## im Spielstand stehen (ZONENZWEI ...). --zonenweg misst nur, wie viel an den sieben Wegen jeder Zone steht, und hört dann auf.
+## im Spielstand stehen (ZONENZWEI ...). --zonenweg misst nur, wie viel an den sieben Wegen jeder Zone steht, und hört dann auf. --zonenzahl (mit Bild) geht alle Wege
+## ab und zählt Zeichen-Aufrufe ohne und mit den neuen Orten.
 
 const NAMEN := ["panda", "igel", "krebse", "sauna", "kraehen", "optiker", "klo", "echo", "karate", "statue", "tv", "esel", "zoll"]
 const ORT := preload("res://spaetort.gd")
@@ -36,9 +37,12 @@ func _lauf() -> void:
 		await _warte(1.0)
 	await _warte(5.0)
 	fk = main.funktionen
-	if "--zonenweg" in OS.get_cmdline_user_args():
+	if "--zonenweg" in OS.get_cmdline_user_args() or "--zonenzahl" in OS.get_cmdline_user_args():
 		main.unlocked_zone = main.MAX_ZONE
-		await _wege()
+		if "--zonenzahl" in OS.get_cmdline_user_args():
+			await _zahl()
+		else:
+			await _wege()
 		get_tree().quit()
 		return
 	if not multiplayer.is_server():
@@ -152,3 +156,45 @@ func _luecke(z: int, alt_: Array, dazu: Array) -> Array:
 			if v == 1:
 				je.append(nah.size())
 	return [leer[0], leer[1], lang[0], lang[1], je]
+
+
+# ---------------------------------------------------------------- Zeichen-Aufrufe auf allen Wegen
+
+func _zahl() -> void:
+	main.day_time = 0.45
+	main.draussen.klima.force = "trocken"
+	fk.kapitel.set_process(false)
+	for z in range(13, main.MAX_ZONE + 1):
+		var m: Node = fk.module.filter(func(o): return o.get_script().get_base_script() == ORT and o.wild == z)[0]
+		var summe := [0.0, 0.0]
+		var hoch := [0, 0]
+		var nah := 0
+		for k in main.TRAILS:
+			for t in 6:
+				var p := ORT.am_weg(main, k, lerpf(main.ZR[z - 1], main.ZR[z], (t + 0.5) / 6.0))
+				main._pose(p + Vector3(0, 0.1, 0), ORT.am_weg(main, k, lerpf(main.ZR[z - 1], main.ZR[z], (t + 1.0) / 6.0)) + Vector3(0, 1.5, 0), 0.0)
+				main.zonen.sofort(p)
+				main.world_event = ""
+				await _warte(0.6)
+				if m.drin == null:
+					var n := await _rufe()
+					for v in 2:
+						summe[v] += n
+						hoch[v] = maxi(hoch[v], n)
+					continue
+				nah += 1
+				for v in 2:
+					m.drin.visible = v == 1
+					var n := await _rufe()
+					summe[v] += n
+					hoch[v] = maxi(hoch[v], n)
+		print("ZONENZAHL Zone %d im Mittel %.0f -> %.0f (%+.1f %%), höchster Wert %d -> %d (%+.1f %%), Ort in der Nähe an %d von %d Stellen" % [z, summe[0] / (6 * main.TRAILS), summe[1] / (6 * main.TRAILS), 100.0 * (summe[1] / summe[0] - 1.0), hoch[0], hoch[1], 100.0 * (float(hoch[1]) / hoch[0] - 1.0), nah, 6 * main.TRAILS])
+
+
+func _rufe() -> int:
+	var a := []
+	for i in 5:
+		await get_tree().process_frame
+		a.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	a.sort()
+	return a[1]

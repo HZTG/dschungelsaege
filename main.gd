@@ -946,7 +946,7 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
-		elif arg == "--zonen2zwei" or arg == "--zonenweg":  # Runde 219: die neuen Orte in Zone 13 bis 25 zu zweit, oder nur die Lücken auf den Wegen messen
+		elif arg in ["--zonen2zwei", "--zonenweg", "--zonenzahl"]:  # Runde 219: die neuen Orte in Zone 13 bis 25 zu zweit, oder nur die Lücken auf den Wegen messen
 			var z2: Node = load("res://zonen2_zweit.gd").new()
 			z2.main = self
 			add_child(z2)

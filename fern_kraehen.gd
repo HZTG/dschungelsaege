@@ -84,7 +84,6 @@ func ende(n: int, _s: int, _i: int) -> void:
 		ton("schluck", witwe.p, 4.0, 0.8)
 		for i in [1, 2, 3]:
 			vogel[i].was = "steht"
-
 			vogel[i].neig = Vector3(0, [0.0, -1.0, -1.3, -1.2][i], 0)
 		sagen("…", Vector3(0, 2.4, 1.4), 1.4))
 	spaeter(7.0, func():
