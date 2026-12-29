@@ -226,7 +226,7 @@ class Dorf extends "res://verb_ding.gd":
 		if was == "schau":
 			alle("schau", [i % 3])
 			return
-		if was == "boje" and pegel > 2.6:
+		if was == "boje" and not trocken():   # beim Host steht der Pegel still, wenn er nicht am See ist
 			var t := Time.get_ticks_msec()
 			if t - laeut_ms < 700 or t - wach_ms < OTTO * 1000.0:
 				return

@@ -140,6 +140,11 @@ func selbsttest() -> Array:
 		schauen()
 		if main.prog.get("abenteuer", []) != [e[0]]:
 			f.append("abenteuer %s: %s" % [e[0], main.prog.get("abenteuer", [])])
+	var kasten := VBoxContainer.new()
+	inhalt(kasten)
+	if kasten.get_child_count() < 2:
+		f.append("abenteuer: Tagebuch-Seite leer")
+	kasten.free()
 	main.prog = alt
 	main.money = geld
 	return f
