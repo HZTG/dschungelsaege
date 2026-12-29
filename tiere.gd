@@ -215,7 +215,10 @@ func req_pet() -> void:
 		happy_fx.rpc(s, "")
 		return
 	pet_last[s] = now
-	b[who]["g"] = minf(100.0, float(b[who].get("g", 0.0)) + 6.0)
+	b[who]["g"] = minf(100.0, float(b[who].get("g", 0.0)) + 30.0)
+	if main.funktionen.heute_frei(s, "kraulen", 1):  # Runde 215: Streicheln allein reicht für die Freundschaft, einmal am Camp-Tag
+		main.funktionen.heute_plus(s, "kraulen")
+		b[who]["f"] = int(b[who].get("f", 0)) + 2
 	main.sync_prog.rpc(main.prog)
 	happy_fx.rpc(s, "+Glück")
 
@@ -302,7 +305,7 @@ func _host_tick(delta: float) -> void:
 	if b.is_empty():
 		return
 	for k in b:
-		b[k]["g"] = maxf(0.0, float(b[k].get("g", 0.0)) - 1.0)  # ~100 min von voll bis traurig
+		b[k]["g"] = maxf(minf(40.0, float(b[k].get("g", 0.0))), float(b[k].get("g", 0.0)) - 1.0)  # Runde 215: von allein wird keiner mehr traurig, füttern ist keine Pflicht
 	main.sync_prog.rpc(main.prog)
 
 

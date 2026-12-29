@@ -131,6 +131,23 @@ def stimme(sek, tonhoehe, mund, laut, rauh=0.0, hauch=0.03, ober=40, neigung=1.0
     return (s + hauch * luft * 3) * bogen(n, laut)
 
 
+def note(n):
+    return 440.0 * 2 ** ((n - 69) / 12)
+
+
+def horn(n, sek, v=1.0, weichheit=1.0):
+    """Holzhorn wie bei den Waldarbeitern: wird beim Anblasen heller"""
+    t = zeit(sek)
+    f = note(n) * (1 - 0.02 * np.exp(-t / 0.03)) * (1 + 0.004 * np.sin(2 * np.pi * 5.1 * t) * np.clip((t - 0.25) * 4, 0, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    kraft = np.minimum(1, t / 0.05) * np.minimum(1, (sek - t) / 0.09)
+    s = np.zeros(len(t))
+    for k in range(1, 12):
+        if note(n) * k < SR * 0.45:
+            s += np.sin(k * ph) * kraft ** (0.6 + 0.35 * k) * np.exp(-0.36 * weichheit * (k - 1))
+    return (s + 0.02 * rauschen(sek, 800, 4000) * kraft) * v
+
+
 def raum(s, sek=0.35, anteil=0.12, hell=5000):
     """kleiner Hall aus Holz und Laub, kein Badezimmer"""
     n = int(sek * SR)
@@ -190,15 +207,15 @@ def fertig(s, ziel, aus=0.02, spitze=0.89):
     return s
 
 
-def schreiben(pfad, s, guete=4):
-    """s: mono oder (n, 2)"""
+def schreiben(pfad, s, guete=4, rate=0):
+    """s: mono oder (n, 2). rate: kleinere Abtastrate für die Datei, spart Platz"""
     kan = 1 if s.ndim == 1 else 2
     tmp = pfad + ".wav"
     with wave.open(tmp, "wb") as w:
         w.setnchannels(kan); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.clip(s, -1, 1) * 32700).astype("<i2").tobytes())
     if pfad.endswith(".ogg"):
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", str(guete), pfad], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", *(["-ar", str(rate)] if rate else []), "-c:a", "libvorbis", "-q:a", str(guete), pfad], check=True)
         os.remove(tmp)
     else:
         os.replace(tmp, pfad)

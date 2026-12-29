@@ -45,18 +45,22 @@ static func alle(rate: int) -> Dictionary:
 	var d := {}
 	for a in HOLZ.size():
 		for v in VARIANTEN:
-			d["hk_holz_%d_%d" % [a, v]] = [klopf(rng, rate, 0.3, HOLZ[a], 1.0 + (v - 2) * 0.03, 0.62), rate, false]
+			d["hk_holz_%d_%d" % [a, v]] = [_hieb(rng, rate, HOLZ[a], 1.0 + (v - 2) * 0.035), rate, false]
 	for a in AXT.size():
 		d["hk_axt_%d" % a] = [klopf(rng, rate, 0.34, AXT[a], 1.0, 0.42), rate, false]
-	d["hk_kern"] = [_kern(rng, rate), rate, false]
+	# Runde 214: "name~0", "name~1" ... sind verschiedene Aufnahmen von "name", hackton.gd macht daraus einen Zufalls-Klang
+	for v in 3:
+		d["hk_kern~%d" % v] = [_kern(rng, rate), rate, false]
 	for v in 2:
 		d["hk_krach_%d" % v] = [_krach(rng, rate, 0.6), rate, false]
 		d["hk_aechz_%d" % v] = [_aechz(rng, rate, 0.95, 24.0 + 7.0 * v, 62.0 + 10.0 * v), rate, false]
-	d["hk_sturz"] = [_sturz(rng, rate), rate, false]
-	d["hk_rumms_0"] = [_rumms(rng, rate, 0.55, 118.0, 62.0, 0.09, 0.5), rate, false]
-	d["hk_rumms_1"] = [_rumms(rng, rate, 0.95, 92.0, 46.0, 0.16, 0.7), rate, false]
-	d["hk_rumms_2"] = [_rumms(rng, rate, 1.5, 74.0, 33.0, 0.3, 0.85), rate, false]
-	d["hk_auf"] = [klopf(rng, rate, 0.2, [[[523.3, 0.035, 0.6], [1046.5, 0.015, 0.15], [262.0, 0.03, 0.5]], [0.12, 0.003, 0.4], [160.0, 110.0, 0.02, 0.3]], 1.0, 0.36), rate, false]
+	for v in 2:
+		d["hk_sturz~%d" % v] = [_sturz(rng, rate), rate, false]
+		d["hk_rumms_0~%d" % v] = [_rumms(rng, rate, 0.55, 118.0, 62.0, 0.09, 0.5), rate, false]
+		d["hk_rumms_1~%d" % v] = [_rumms(rng, rate, 0.95, 92.0, 46.0, 0.16, 0.7), rate, false]
+		d["hk_rumms_2~%d" % v] = [_rumms(rng, rate, 1.5, 74.0, 33.0, 0.3, 0.85), rate, false]
+	for v in 4:  # Aufheben: rundes Holz, der Ton (C5) bleibt, damit die Leiter stimmt, nur der Anschlag ist jedes Mal anders
+		d["hk_auf~%d" % v] = [klopf(rng, rate, 0.24, [[[523.3, 0.05, 0.7], [1046.5, 0.018, rng.randf_range(0.08, 0.3)], [262.0, 0.035, rng.randf_range(0.3, 0.6)], [rng.randf_range(1500.0, 2100.0), 0.006, 0.2]], [rng.randf_range(0.08, 0.2), 0.004, 0.3], [170.0, 110.0, 0.02, 0.3]], 1.0, 0.42), rate, false]
 	d["hk_punkt"] = [klopf(rng, rate, 0.45, [[[523.3, 0.11, 0.7], [1569.0, 0.03, 0.12], [261.6, 0.09, 0.25]], [0.05, 0.002, 0.4], [180.0, 140.0, 0.01, 0.1]], 1.0, 0.34), rate, false]
 	# Update 158: Stimme vom sturen Baum: [Sekunden, [[Zeit 0..1, Hz, Laut o..a 0..1, Stärke]...]]
 	d["st_hng"] = [_stimme(rng, rate, 0.75, [[0.0, 82, 0.2, 0.0], [0.08, 88, 0.25, 0.8], [0.7, 122, 0.45, 1.0], [0.85, 118, 0.5, 0.8], [1.0, 90, 0.2, 0.0]]), rate, false]
@@ -69,11 +73,10 @@ static func alle(rate: int) -> Dictionary:
 	d["st_kicher"] = [_stimme(rng, rate, 0.75, hihi), rate, false]
 	d["st_wusch"] = [_wusch(rng, rate), rate, false]
 	d["st_patsch"] = [klopf(rng, rate, 0.25, [[[310.0, 0.03, 0.7], [705.0, 0.012, 0.5]], [1.1, 0.012, 0.5], [150.0, 80.0, 0.04, 0.8]], 1.0, 0.55), rate, false]
-	d["hk_saege"] = [_saege(rng, rate), rate, true]
 	# alte Namen, die auch andere benutzen (Helfer, Mühle, Duell ...): gleicher neuer Klang-Stil
-	d["chop"] = [_mix(d["hk_holz_0_1"][0], d["hk_axt_1"][0], 0.6), rate, false]
-	d["crit"] = [_mix(d["hk_holz_3_1"][0], d["hk_kern"][0], 0.66), rate, false]
-	d["creak"] = d["hk_aechz_0"]
+	for v in 4:
+		d["chop~%d" % v] = [_mix(d["hk_holz_0_%d" % v][0], d["hk_axt_%d" % (v % 2)][0], 0.6), rate, false]
+		d["crit~%d" % v] = [_mix(d["hk_holz_3_%d" % v][0], d["hk_kern~%d" % (v % 3)][0], 0.66), rate, false]
 	return d
 
 
@@ -126,6 +129,40 @@ static func klopf(rng: RandomNumberGenerator, rate: int, sek: float, b: Array, t
 	_rausch(s, rng, rate, 0, b[1][1], b[1][2], b[1][0] * 1.9)  # der Anschlag macht das Knackige
 	_bums(s, rate, 0, b[2][0] * ton, b[2][1] * ton, b[2][2], b[2][3] * 0.42)  # Tiefen nur als Körper: auf kleinen Boxen hört man sie nicht
 	return _fertig(s, spitze, 0.02)
+
+
+## Runde 214: ein Axthieb. Vorher waren die fünf Varianten zu 98 % gleich und am Handylautsprecher bis zu 15 dB leiser.
+## Jetzt trifft die Schneide jedes Mal eine andere Stelle (die Anteile klingen verschieden stark), ein Span bricht kurz danach, Splitter rieseln.
+## Die Mitten (500 bis 1500 Hz) tragen den Klang auch auf kleinen Boxen, und alle Holzarten sind gleich laut.
+static func _hieb(rng: RandomNumberGenerator, rate: int, b: Array, ton: float) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * 0.34))
+	for m: Array in b[0]:
+		_mode(s, rate, 0, m[0] * ton * rng.randf_range(0.96, 1.04), m[1] * rng.randf_range(0.85, 1.25), m[2] * rng.randf_range(0.55, 1.3))
+	var grund: float = b[0][0][0]
+	_mode(s, rate, 0, clampf(grund * 2.92, 480.0, 1300.0) * ton * rng.randf_range(0.93, 1.07), 0.016, rng.randf_range(0.7, 1.15))
+	_mode(s, rate, 0, clampf(grund * 5.2, 900.0, 2100.0) * ton * rng.randf_range(0.9, 1.1), 0.007, rng.randf_range(0.45, 0.8))
+	_rausch(s, rng, rate, 0, b[1][1], b[1][2], b[1][0] * 1.9)
+	var span := rng.randf_range(0.007, 0.026)  # der Span bricht
+	_rausch(s, rng, rate, int(span * rate), 0.004, maxf(0.3, b[1][2]), b[1][0] * rng.randf_range(0.5, 1.1))
+	_mode(s, rate, int(span * rate), grund * rng.randf_range(2.2, 3.4), 0.012, rng.randf_range(0.15, 0.45))
+	for i in rng.randi_range(2, 6):  # Splitter
+		var ab := int(rng.randf_range(0.04, 0.2) * rate)
+		var st := rng.randf_range(0.04, 0.14)
+		_rausch(s, rng, rate, ab, 0.0016, 0.5, st)
+		_mode(s, rate, ab, rng.randf_range(900.0, 2600.0), 0.004, st)
+	_bums(s, rate, 0, b[2][0] * ton, b[2][1] * ton, b[2][2], b[2][3] * 0.42)
+	s = _fertig(s, 1.0, 0.03)
+	for i in s.size():
+		s[i] = tanh(s[i] * 1.6)  # macht aus dem tiefen Bums Obertöne: satt statt dumpf
+	var q := 0.0
+	var n := int(0.1 * rate)
+	for i in n:
+		q += s[i] * s[i]
+	var f := minf(0.78, 0.135 / sqrt(q / n))
+	for i in s.size():
+		s[i] *= f
+	return s
 
 
 ## abklingender Sinus als Rekursion (schnell)
@@ -314,18 +351,6 @@ static func _wusch(rng: RandomNumberGenerator, rate: int) -> PackedFloat32Array:
 		y += (rng.randf_range(-1.0, 1.0) - y) * (0.08 + 0.3 * sin(u * PI))
 		s[i] = y * sin(u * PI)
 	return _fertig(s, 0.45, 0.05)
-
-
-## Motor + Kette, nahtlose Schleife (1 s, ganze Schwingungen)
-static func _saege(rng: RandomNumberGenerator, rate: int) -> PackedFloat32Array:
-	var s := _luft(rng, rate, rate, 0.3, 0.05, 1, 0)
-	for i in s.size():
-		var t := float(i) / rate
-		var v := 0.0
-		for h in [[1.0, 0.55], [2.0, 0.45], [3.0, 0.22], [4.0, 0.16], [6.0, 0.08]]:
-			v += sin(TAU * 74.0 * h[0] * t + h[0] * h[0]) * h[1]
-		s[i] = v * (0.8 + 0.2 * sin(TAU * 37.0 * t)) + s[i] * 0.35 * (0.6 + 0.4 * sin(TAU * 148.0 * t))
-	return _fertig(s, 0.42, 0.0)
 
 
 ## Weiches Rauschen als nahtlose Schleife; glatt = Tiefpass, tief = was unten weggenommen wird, wellen = Schwellen pro Schleife

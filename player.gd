@@ -126,6 +126,7 @@ var cheer_t := 0.0
 var pose_w := 0.0
 var last_pos := Vector3.ZERO
 var shake_amt := 0.0
+var ratter := 0.0           # Runde 214: so stark rüttelt der Motor der Kettensäge (hackton.gd): 0.16 Leerlauf, 0.45 Vollgas, 1 im Holz
 var weak: Node3D             # leuchtender Schwachpunkt am Stamm (nur lokal)
 var weak_key := ""
 var weak_pos := Vector3.ZERO
@@ -604,6 +605,10 @@ func _kamera_stoss(delta: float) -> void:
 	cam.h_offset = kick.x + (sin(wackel_t * 47.0) + 0.6 * sin(wackel_t * 71.0 + 1.3)) * a * 0.6
 	cam.v_offset = kick.y + (sin(wackel_t * 53.0 + 0.7) + 0.6 * sin(wackel_t * 83.0)) * a * 0.6
 	cam.rotation.z = kick.z + sin(wackel_t * 41.0) * a * 0.06
+	if ratter > 0.3 and main.cfg.shake and not main.cfg.sanft:  # die Säge zieht am Bild, klein genug, dass man noch gut zielt
+		var r := (ratter - 0.3) * 0.012
+		cam.h_offset += sin(wackel_t * 97.0) * r
+		cam.v_offset += (sin(wackel_t * 113.0 + 1.0) + 0.7 * sin(wackel_t * 23.0)) * r
 
 
 ## Neuer Schlag hat getroffen (Mitspieler: sein Treffer kam gerade an). cd 0 = Takt des Werkzeugs.
@@ -983,8 +988,8 @@ func _update_visuals(delta: float) -> void:
 		weapon_pivot.visible = not chopping
 	if chopping and has_saw:
 		swing += delta * 25.0
-		arm_r.rotation.x = 1.2 + sin(swing * 2.0) * (0.06 if im_holz() else 0.03)
-		arm_l.rotation.x = 1.05
+		arm_r.rotation.x = 1.2 + sin(swing * 2.0) * (0.10 if im_holz() else 0.03)
+		arm_l.rotation.x = 1.05 + sin(swing * 2.0 + 0.6) * (0.08 if im_holz() else 0.02)
 	elif chopping or stuck or absf(hub) > 0.03:  # beidhändig, der ganze Körper geht mit
 		var aus := maxf(hub, 0.0)
 		var rein := maxf(-hub, 0.0)
@@ -1117,7 +1122,8 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	if moved > 0.5:  # weiche Acht beim Gehen statt Zittern
 		bob = -absf(sin(walk_t)) * 0.022
 		side = sin(walk_t) * 0.012
-	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
+	var jit: float = randf_range(-0.03, 0.03) * ratter if has_saw else 0.0  # Kettensäge rüttelt, im Holz am stärksten
+	view_pivot.rotation.z += randf_range(-0.02, 0.02) * ratter if has_saw else 0.0
 	var g: float = minf(1.0, delta * 12.0)
 	view_pivot.position.x = lerpf(view_pivot.position.x, vm_ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
 	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, vm_ort.y + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
