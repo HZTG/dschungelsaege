@@ -43,7 +43,7 @@ func zeigen(antworten: Array, f: Callable, wo: Node3D) -> void:
 		kasten.add_theme_constant_override("separation", 10 if main.mobile else 6)
 		main.ui_root.add_child(kasten)
 	var breit := GROSS if main.mobile else KLEIN
-	kasten.position = Vector2(14, main.ui_root.size.y * (0.2 if main.mobile else 0.45))
+	kasten.position = Vector2(14, main.ui_root.size.y * (0.2 if main.mobile else 0.57))
 	kasten.size = Vector2(breit, 0)
 	for i in antworten.size():
 		kasten.add_child(_knopf(i, antworten[i], breit))
@@ -135,8 +135,8 @@ func gemerkt(name_: String) -> Dictionary:
 ## Welche Frage passt zu dieser Person? nm = ihr Name oder "" (irgendwer). Erst, was man noch nicht gefragt wurde
 func frage_fuer(nm: String) -> String:
 	var d := gemerkt(fk.ich())
-	var l: Array = T.D.keys().filter(func(k): return not k.begins_with("_") and T.D[k].get("wer", "") == nm)
-	if l.is_empty():
+	var l: Array = T.D.keys().filter(func(k): return not k.begins_with("_") and nm != "" and T.D[k].get("wer", "") == nm and not d.has(k))
+	if l.is_empty():   # seine eigene Frage ist beantwortet: dann eine, die jeder stellen kann
 		l = T.D.keys().filter(func(k): return not k.begins_with("_") and not T.D[k].has("wer"))
 	var neu := l.filter(func(k): return not d.has(k))
 	if not neu.is_empty():

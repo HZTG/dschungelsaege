@@ -113,7 +113,7 @@ func _ort() -> void:
 	teil("QuSchild", Vector3(0, 3.22, 0.05), 0.0, null, GL)
 	name_l = schild("", Vector3(0, 3.22, -0.03), 40, Color(0.35, 0.14, 0.42))
 	teil("QuTafel", Vector3(-2.75, 0, -1.25), -0.35, null, GL)
-	brett = fk.schild(node, "", Vector3(-2.72, 1.22, -1.36), 19, Color(0.3, 0.15, 0.08), PI - 0.35)
+	brett = fk.schild(node, "", Vector3(-2.72, 1.22, -1.36), 16, Color(0.3, 0.15, 0.08), PI - 0.35)
 	brett.width = 215.0
 	brett.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	brett.visibility_range_end = 16.0
