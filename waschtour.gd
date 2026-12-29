@@ -27,8 +27,9 @@ var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 var ev := {}                 # {art, id, o, nr, t, ...}
-var naechst := 90.0          # Host: Sekunden bis zum nächsten Auftritt
-var heute := {}              # Host: art -> Camp-Tag (mantel und laster nur einmal am Tag)
+var naechst := 300.0          # Host: Sekunden bis zum nächsten Auftritt
+var heute := {}              # Host: art -> Camp-Tag, an dem es zuletzt kam (mantel und laster höchstens jeden sechsten Tag)
+const SELTEN_TAGE := 6
 var ding: MeshInstance3D     # was er in den Pfoten hat
 var bass: MeshInstance3D
 var mantel: Node3D
@@ -63,7 +64,7 @@ func _host(delta: float) -> void:
 		naechst -= delta
 		if naechst > 0.0:
 			return
-		naechst = randf_range(130.0, 210.0)
+		naechst = randf_range(600.0, 1000.0)  # Adrian 29.12.: "Die ganzen Ereignisse passieren auch schon viel zu oft"
 		if haus().node == null or haus().ruhig() or haus().wer_hat != "" or fk.waschraub.laeuft():
 			return
 		var wer: Array = main.players_node.get_children().filter(func(p): return p.bekannt() and main._flat(p.global_position).distance_to(main._flat(haus().node.global_position)) > 34.0 and main.laster.platz_von(p.peer_id) < 0 and p.global_position.y < 4.0)
@@ -82,10 +83,10 @@ func los(p: Node3D, art := "") -> void:
 	var tag: int = haus().tag()
 	if art == "":
 		var l := ["klau", "klau", "bass", "aerger", "aerger"] if im_camp else ["klau", "bass", "hilfe", "hilfe", "hilfe", "aerger"]
-		if im_camp and heute.get("mantel", -1) != tag:
-			l.append_array(["mantel", "mantel", "mantel"])
-		if im_camp and heute.get("laster", -1) != tag and laster_frei():
-			l.append_array(["laster", "laster", "laster"])
+		if im_camp and tag - int(heute.get("mantel", -99)) >= SELTEN_TAGE:
+			l.append("mantel")
+		if im_camp and tag - int(heute.get("laster", -99)) >= SELTEN_TAGE and laster_frei():
+			l.append("laster")
 		art = l.pick_random()
 	var nr := randi() % 1000
 	match art:

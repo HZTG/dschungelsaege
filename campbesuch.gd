@@ -10,7 +10,7 @@ const D := "res://models/besuch199.glb"
 const HOECHSTENS := 2
 const TEMPO := 1.9
 const BLEIBT := [60.0, 90.0]
-const PAUSE := [100.0, 200.0]
+const PAUSE := [420.0, 720.0]
 const SENDE_S := 0.25
 const VON_WEIT := 77.0
 ## Zone: [Ziel im Lagerplan, bei der Ankunft, [dort], beim Gehen, Mitbringsel]
