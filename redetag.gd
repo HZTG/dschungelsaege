@@ -11,7 +11,6 @@ const DINGE := {
 	"muehle": ["Immer nur sägen, sägen, sägen. Frag doch mal, was ICH will.", "Ich habe heute schon elf Bretter gespuckt."],
 	"schmiede": ["Mir ist heiß. Dir nicht?", "Wer klopft? Ach, das bin ich selbst."],
 	"werkbank": ["Vorsicht, ich habe einen Splitter. Hundert, um genau zu sein.", "Bitte nicht auf mir schnitzen. Ich bin auch aus Holz!"],
-	"Werkstatthalle": ["Klopf, klopf! Nein, DU musst fragen, wer da ist."],
 	"rucksack": ["Du kaufst Rucksäcke, und wer trägt mich?"],
 	"Taverne": ["Ich bin eine Tür. Mein Hobby ist Quietschen.", "Drück mich. Nein, zieh. Ach, geh doch durchs Fenster.", "Zu! Offen! Zu! Offen! Jeden Tag dasselbe Theater."],
 	"Museum": ["Eintritt nur mit sauberen Füßen. Deine sehe ich von hier.", "Pssst! Die Knochen schlafen."],
