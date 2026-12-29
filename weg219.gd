@@ -37,6 +37,8 @@ var wart_ab := 0
 
 func _finden() -> bool:
 	if multiplayer.is_server() and not main.prog.get("fk_platz", {}).has(str(node.name)):
+		if not headless and Engine.get_process_frames() % 90 != wild * 7:   # nur einer je Bild sucht, sonst hakt es am Handy
+			return false
 		if wart_ab == 0:
 			wart_ab = Time.get_ticks_msec()
 		for m in fk.module:
@@ -148,8 +150,8 @@ func mod(nm: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0, ry :
 	mi.rotation.y = ry
 	mi.scale = Vector3.ONE * gr
 	var gross := mi.mesh.get_aabb().size.length() * gr
-	mi.visibility_range_end = SICHT if gross > 1.6 else 60.0
-	if gross < 1.6:
+	mi.visibility_range_end = 90.0 if gross > 1.6 else 40.0
+	if gross < 2.2:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	(eltern if eltern else drin).add_child(mi)
 	return mi
@@ -171,10 +173,87 @@ func tier(art_: String, pos := Vector3.ZERO, ry := 0.0, gr := 1.0, hut := "") ->
 	f.merge({"gr": gr, "tun": "", "zu": ry, "alt": pos, "v": 0.0, "ph": randf() * 6.0, "arm": Vector2.INF}, true)
 	if hut != "":
 		mod(hut, HUT[art_], f.kopf)
-	for mi in f.n.find_children("*", "MeshInstance3D", true, false):
-		mi.visibility_range_end = 75.0
+	_sparen(f.n)
 	tiere.append(f)
 	return f
+
+
+## Handy: nur das größte Teil einer Figur wirft Schatten, und ab SPAR Metern sieht man sie nicht mehr
+const SPAR := 50.0
+
+static var _eins_da := {}
+
+## Ein Tier hat bis zu 29 Farb-Flächen, jede ist ein Zeichen-Aufruf. Hier werden alle matten Flächen eines Teils zu einer, die Farbe steckt dann in den Ecken.
+## Augen und Mund (eigener Shader), Metall und Leuchtendes bleiben, wie sie sind.
+static func _eins(m: ArrayMesh) -> ArrayMesh:
+	if _eins_da.has(m):
+		return _eins_da[m]
+	var v := PackedVector3Array()
+	var nn := PackedVector3Array()
+	var c := PackedColorArray()
+	var ix := PackedInt32Array()
+	var rest := []
+	var stoff: StandardMaterial3D
+	var am := 0
+	for i in m.get_surface_count():
+		var sm := m.surface_get_material(i) as StandardMaterial3D
+		var a := m.surface_get_arrays(i)
+		if sm == null or sm.emission_enabled or sm.metallic > 0.5 or sm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.surface_get_primitive_type(i) != Mesh.PRIMITIVE_TRIANGLES or a[Mesh.ARRAY_NORMAL] == null:
+			rest.append([a, m.surface_get_material(i)])
+			continue
+		var ab := v.size()
+		var vv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		v.append_array(vv)
+		nn.append_array(a[Mesh.ARRAY_NORMAL])
+		var cc = a[Mesh.ARRAY_COLOR] if sm.vertex_color_use_as_albedo else null
+		for k in vv.size():
+			var f: Color = Color.WHITE if cc == null else cc[k] if sm.vertex_color_is_srgb else cc[k].linear_to_srgb()
+			c.append(Color(f.r * sm.albedo_color.r, f.g * sm.albedo_color.g, f.b * sm.albedo_color.b))
+		if a[Mesh.ARRAY_INDEX] == null:
+			ix.append_array(range(ab, v.size()))
+		else:
+			for k in a[Mesh.ARRAY_INDEX]:
+				ix.append(k + ab)
+		if vv.size() > am:
+			am = vv.size()
+			stoff = sm
+	var neu_ := m
+	if m.get_surface_count() - rest.size() > 1:
+		neu_ = ArrayMesh.new()
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_NORMAL] = nn
+		a[Mesh.ARRAY_COLOR] = c
+		a[Mesh.ARRAY_INDEX] = ix
+		neu_.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		var s: StandardMaterial3D = stoff.duplicate()
+		s.albedo_color = Color.WHITE
+		s.vertex_color_use_as_albedo = true
+		s.vertex_color_is_srgb = true
+		neu_.surface_set_material(0, s)
+		for r in rest:
+			neu_.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, r[0])
+			neu_.surface_set_material(neu_.get_surface_count() - 1, r[1])
+	_eins_da[m] = neu_
+	return neu_
+
+
+func _sparen(n: Node3D) -> void:
+	var teile := n.find_children("*", "MeshInstance3D", true, false)
+	var am := 0.0
+	var dick: MeshInstance3D
+	for mi in teile:
+		if mi.material_override == null and mi.mesh is ArrayMesh:
+			mi.mesh = _eins(mi.mesh)
+		mi.visibility_range_end = SPAR
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var v: float = mi.mesh.get_aabb().get_volume() if mi.mesh else 0.0
+		if v > am:
+			am = v
+			dick = mi
+	if dick:
+		dick.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 ## Jedes Bild: läuft die Figur, gehen die Beine und sie schaut nach vorn, sonst dreht sie sich nach f.zu

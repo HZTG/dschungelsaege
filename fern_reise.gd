@@ -1,7 +1,7 @@
 extends "res://weg219.gd"
 ## Runde 219, Zone 1: Pingu-Reisen. Ein Pinguin führt eine Reisegruppe über den Waldweg: Kapi, Otter, Gürteltier und Schildkröte, mit Hut und Kamera.
 ## Sie besichtigen einen Stein, einen zweiten Stein, und dann dich. "Ein echter Mensch! Bitte nicht füttern!" Wer posiert, wird geblitzt.
-## Nach fünf Fotos bekommt der Mensch ein Denkmal. Die Gruppe läuft nach der gemeinsamen Uhr. Stand: prog.fern.reise {n: Fotos}
+## Nach fünf Fotos bekommt der Mensch ein Denkmal, nach zehn einen Sonnenhut, nach zwanzig eine eigene Kamera. Die Gruppe läuft nach der gemeinsamen Uhr. Stand: prog.fern.reise {n: Fotos}
 
 const PLATZ := AABB(Vector3(-3.0, 0, -2.2), Vector3(6.0, 2.6, 4.2))
 const HALT := [-9.0, -3.0, 3.0, 9.0, 3.0, -3.0]   # Haltestellen auf dem Weg (m), im Kreis
@@ -21,6 +21,7 @@ var chef: Dictionary
 var gruppe: Array = []
 var blitze: Array = []
 var denkmal: Node3D
+var extra: Array = []          # Hut und Kamera am Denkmal
 var zahl: Label3D
 var stopp := -1
 
@@ -38,6 +39,7 @@ func stellen() -> void:
 	mod("re_sockel", Vector3(2.0, 0, 0))
 	saeule(0.75, 0.9, Vector3(2.0, 0, 0))
 	denkmal = mod("re_mensch", Vector3(2.0, 0.88, 0), null, 1.15)
+	extra = [mod("hut_sonne", Vector3(0, 1.47, 0), denkmal, 1.35), mod("re_kamera", Vector3(0, 0.8, -0.32), denkmal, 1.2)]
 	zahl = fk.schild(drin, "", Vector3(2.0, 0.5, -0.57), 24, Color(0.25, 0.2, 0.16))
 	_zeigen()
 	chef = tier("pingu", pfad(0), 0.0, 1.25, "hut_amt")
@@ -55,6 +57,8 @@ func stellen() -> void:
 
 func _zeigen() -> void:
 	denkmal.visible = x("n") >= DENKMAL
+	extra[0].visible = x("n") >= 10
+	extra[1].visible = x("n") >= 20
 	zahl.text = tr("Der Mensch\n%d-mal fotografiert") % x("n") if denkmal.visible else tr("Hier steht bald\netwas Tolles\n(%d von %d Fotos)") % [x("n"), DENKMAL]
 
 
@@ -124,7 +128,9 @@ func _foto() -> void:
 				g.tun = "jubel"
 		ton("applaus", f.n.position, -6.0, 1.2)
 		_zeigen()
-		if n == DENKMAL:
+		if n in [10, 20]:
+			spaeter(3.2, func(): sag(chef, "Das Denkmal hat jetzt einen Hut! Endlich nimmt es jemand ernst." if n == 10 else "Jetzt fotografiert das Denkmal zurück! Alle lächeln!", 4.0, "br_mann", 1.3))
+		if n in [DENKMAL, 10, 20]:
 			pop(denkmal, 0.4, 0.8)
 			main.confetti_at(wo(Vector3(2.0, 2.4, 0)))
 			ton("fanfare", Vector3(2.0, 1.0, 0), -2.0)
@@ -209,7 +215,7 @@ func probe() -> Array:
 func bilder() -> Array:
 	var b := ["reise", Vector3(-1.0, 0, -13.0), Vector3(0, 0.5, -5.0), 0.45, Callable(), 0.0]
 	b[4] = func():
-		main.prog.get_or_add("fern", {})["reise"] = {"r": int(main.season), "e": 1, "n": 5}
+		main.prog.get_or_add("fern", {})["reise"] = {"r": int(main.season), "e": 1, "n": 20}
 		_zeigen()
 		while not plan()[1] or plan()[2] > 4.0:
 			await get_tree().process_frame
