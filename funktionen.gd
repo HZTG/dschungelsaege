@@ -387,6 +387,8 @@ func target(pos: Vector3) -> Array:
 	var bw := INF
 	var punkte: Array = []
 	for m in module:  # was man am genauesten ansieht, nicht das erste in der Liste
+		if main.interact.vorab_leer(m):
+			continue
 		var t: Array = main.interact.fragen(m, pos)
 		if t.is_empty():
 			continue
