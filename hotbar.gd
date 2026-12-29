@@ -279,7 +279,7 @@ var mal_wahl := -1
 func _process(_delta: float) -> void:
 	if main == null or bar == null:
 		return
-	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode and main.funktionen.viersaiten.wer == null and not (main.mobile and main.local_player and main.local_player.haende_voll()) and not (main.mobile and main.interact and main.interact.ziel.size() > 2 and str(main.interact.ziel[0]) == "halle")  # am Handy liegen dort die Knöpfe vom Tisch (wie faehig.gd)
+	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode and main.funktionen.viersaiten.wer == null and main.funktionen.feld.wer == null and not (main.mobile and main.local_player and main.local_player.haende_voll()) and not (main.mobile and main.interact and main.interact.ziel.size() > 2 and str(main.interact.ziel[0]) == "halle")  # am Handy liegen dort die Knöpfe vom Tisch (wie faehig.gd)
 	if not main.in_game or main.players_node == null:
 		return
 	if wahl >= ERSTE and not da(item(wahl)) and Time.get_ticks_msec() > frei_ab:

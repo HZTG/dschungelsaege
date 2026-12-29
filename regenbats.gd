@@ -45,9 +45,9 @@ func _regen() -> bool:
 	return probe or main.draussen.klima.regnet()
 
 
-## Wer steht gerade im Regen? Unter einem Dach, in der Höhle und beim Fahren warten sie draußen
+## Wer steht gerade im Regen? Unter einem Dach, im Kullertal, in der Höhle und beim Fahren warten sie draußen
 func _nass(p: Node3D) -> bool:
-	if not _regen() or main.cave_of(p.global_position) >= 0 or p.global_position.y > 40.0 or main.draussen.spaet.dinge[25].drinnen():
+	if not _regen() or p.global_position.x < -3500.0 or main.cave_of(p.global_position) >= 0 or p.global_position.y > 40.0 or main.draussen.spaet.dinge[25].drinnen():
 		return false
 	var q := PhysicsRayQueryParameters3D.create(p.global_position + Vector3(0, 2.1, 0), p.global_position + Vector3(0, 8.0, 0), 1)
 	q.exclude = [p.get_rid()] if p is CollisionObject3D else []
