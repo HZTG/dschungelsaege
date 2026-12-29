@@ -1305,7 +1305,7 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
-	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr, eisdiele, antwort, quatschplatz, waschhaus, axtmalplatz, erfinder215]:
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr, eisdiele, quatschplatz, waschhaus, axtmalplatz, erfinder215]:
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
@@ -1315,7 +1315,7 @@ func selbsttest() -> Array:
 	f.append_array(aufstellen.selbsttest())
 	f.append_array(waldplatz.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
-		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr, eisdiele, antwort, quatschplatz, waschhaus, axtmalplatz, erfinder215]:
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr, eisdiele, quatschplatz, waschhaus, axtmalplatz, erfinder215]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()

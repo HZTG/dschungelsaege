@@ -51,7 +51,7 @@ fertig(n, "QuSchild")
 
 n = neu(3)                                                              # Programm-Tafel 1.3 x 2.0 auf zwei Beinen, Ursprung Boden
 for s in (-1, 1): kasten(n, (s * .55, 0, .95), (.1, .1, 1.9), HOLZ2)
-kasten(n, (0, .02, 1.22), (1.24, .07, 1.2), HOLZ); kasten(n, (0, .045, 1.22), (1.1, .06, 1.06), lin('2c4a3c'))
+kasten(n, (0, .02, 1.22), (1.24, .07, 1.2), HOLZ); kasten(n, (0, .045, 1.22), (1.1, .06, 1.06), PAPIER)
 n.rohr([(-.78, 0, 1.86), (0, 0, 2.16), (.78, 0, 1.86)], [.07, .09, .07], 6, ROT, True, True); n.klump((0, 0, 2.2), .12, GOLD)
 fertig(n, "QuTafel")
 

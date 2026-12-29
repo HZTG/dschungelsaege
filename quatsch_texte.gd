@@ -5,7 +5,7 @@ extends RefCounted
 static var AKTE := {
 	"beschwerde": ["Beschwerde-Stelle", "f_brief", "Alle beschweren sich. Du entscheidest. Wirklich alles wird gestempelt."],
 	"gericht": ["Dschungel-Gericht", "affe", "Affe Banano ist angeklagt. Schon wieder. Du bist der Richter."],
-	"wahrsagerin": ["Madame Knapp daneben", "ein_discokugel", "Alles, was sie sagt, passiert wirklich. Nur dem Falschen."],
+	"wahrsagerin": ["Madame Knapp daneben", "bd_augen", "Alles, was sie sagt, passiert wirklich. Nur dem Falschen."],
 	"talentshow": ["Talentshow", "f_stern", "Jeder zeigt etwas. Keiner kann etwas. Du sitzt in der Jury."],
 	"zauberer": ["Zauberer Zappalott", "st_geheim", "Der schlechteste Zauberer der Welt. Er sucht Freiwillige."],
 	"verkaeufer": ["Luftikus und Söhne", "item_leiter", "Sachen, die es nicht gibt. Mit Garantie."],
