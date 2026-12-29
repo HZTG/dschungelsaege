@@ -143,6 +143,8 @@ func _process(delta: float) -> void:
 			host(delta)
 	if node and not headless and main.local_player:
 		bild(delta)
+	elif schau and schau.visible:   # mitten im Spiel aus dem Tal gegangen
+		schau.visible = false
 
 
 func finger(_t: Control) -> Array:
@@ -201,10 +203,10 @@ func weiss(k: String, sonst: Variant) -> Variant:
 func tafel(an: bool, breit := 760.0, hoch := 120.0) -> void:
 	schau_zeigen(an, breit, hoch)
 	if an and schau and main.mobile and schau.visible:
-		var w := minf(breit, main.ui_root.size.x - 240.0)
+		var w := minf(breit, main.ui_root.size.x - 240.0 if fk.feld.wer == self else main.ui_root.size.x * 0.44)
 		schau.offset_left = -w * 0.5
 		schau.offset_right = w * 0.5
-		schau.offset_top = 12.0 - main.ui_root.size.y
+		schau.offset_top = (12.0 if fk.feld.wer == self else 104.0) - main.ui_root.size.y   # sonst liegen oben rechts die Knöpfe
 		schau.offset_bottom = schau.offset_top + hoch
 	elif an and schau and schau.visible and fk.feld.wer == self:   # die Leiste unten ist weg, da ist Platz
 		schau.offset_top += 104.0

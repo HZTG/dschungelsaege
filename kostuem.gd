@@ -349,7 +349,7 @@ func bild(delta: float) -> void:
 		var m: Vector3 = fk.kullertal.M + v.origin + v.basis.z * 1.0
 		var von := m + v.basis * Vector3(5.6, 2.5, -4.4)
 		k.fov = 55.0
-		k.global_transform = k.global_transform.interpolate_with(Transform3D(Basis(), von).looking_at(m + Vector3(0, 1.3 if main.mobile else 1.0, 0), Vector3.UP), minf(delta * 3.0, 1.0))
+		k.global_transform = k.global_transform.interpolate_with(Transform3D(Basis(), von).looking_at(m + Vector3(0, 1.9 if main.mobile else 1.0, 0), Vector3.UP), minf(delta * 3.0, 1.0))
 
 
 func malen(c: Control, g: Vector2) -> void:

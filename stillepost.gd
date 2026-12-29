@@ -152,7 +152,7 @@ func dein_zug(satz: Array) -> void:
 		verschluckt.append(range(40).map(func(_k): return randf() < 0.24))
 	if node and not headless:
 		fk.feld.nimm(self)
-		hinstellen(Vector3(-3.0, 0, -0.4), Vector3(0, 0, 0))
+		hinstellen(Vector3(-0.6, 0, -4.6), Vector3(0, 0, 0))
 		main.play_sfx("klingel", null, -4.0, 1.3)
 
 

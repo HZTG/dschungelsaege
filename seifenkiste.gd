@@ -16,8 +16,9 @@ const GEISTER := 5             # so viele Fahrten merkt sich die Welt
 const SITZ := Vector3(0, 0.12, 0.35)
 const RENN_MAX := 170.0
 const TAFEL := Vector3(6.2, 0, -1.2)
-const PODEST := Vector3(26.0, 0, -26.0)     # vom Ort aus, im Tal (6, -6)
-const JUBEL := ["Schneller! SCHNELLER!", "Achtung, Huhn!", "Ich habe auf die Banane gesetzt!", "Bremsen ist was für Bretter!"]
+const PODEST := Vector3(-9.0, 0, -12.0)
+const STUFEN := [Vector3(0, 1.05, 0), Vector3(-1.35, 0.73, 0), Vector3(1.35, 0.47, 0)]
+const JUBEL := ["Schneller! SCHNELLER!", "Achtung, Huhn!", "Ich halte zur Banane!", "Bremsen ist was für Bretter!"]
 
 var modus := 0                 # 0 Rennen, 1 Zeitfahrt
 var modus_neu := 0
@@ -33,6 +34,7 @@ var regal_n: Node3D
 var tafel_l: Label3D
 var publikum: Array = []
 var fahrer: Array = []         # Affen im Wagen, null = Spieler
+var treppe: Array = []         # Affen auf dem Podest
 var geister: Array = []        # [{n, w, z: Zeiten, p: Fahrt}]
 var will_schub := false
 var los_t := -9.0              # wann ich vor dem Start gedrückt habe
@@ -119,7 +121,10 @@ func aufbau() -> void:
 	_dinge()
 	_tafel()
 	if phase == "rennen":
-		_wagen_bauen()
+		if wagen.is_empty():
+			_wagen_bauen()
+		else:   # der Host rechnet das Rennen auch, wenn er nicht im Tal ist
+			_wagen_bilder()
 
 
 func _dinge() -> void:
@@ -129,9 +134,10 @@ func _dinge() -> void:
 	tag_da = tag
 	dinge = BAHN.dinge(tag)
 	for n in dinge_n:
-		n.queue_free()
+		if is_instance_valid(n):
+			n.queue_free()
 	dinge_n = []
-	if headless:
+	if headless or node == null:
 		return
 	for e in dinge:
 		var mi := _t(e.a, Vector3.ZERO, strecke_n)
@@ -423,18 +429,22 @@ func neu(war: String) -> void:
 		zaehl = 9
 		platz_da = 1
 		kam_da = false
-		if node:
+		if node or multiplayer.is_server():
 			_dinge()
 			_wagen_bauen()
-			if bin_dabei():
+			if node and bin_dabei():
 				fk.feld.nimm(self, true)
 				main.local_player.velocity = Vector3.ZERO
 	elif phase != "rennen":
 		if war == "rennen":
 			_weg_damit()
+			if node and phase == "ende":
+				_affen_treppe()
 			if node and bin_dabei():
 				_siegerplatz()
 				main.play_sfx("fanfare", null, -4.0)
+		if phase == "":
+			_weg_damit()
 		if phase == "" and fk.feld.wer == self:
 			fk.feld.lass(self)
 		if node:
@@ -454,6 +464,9 @@ func _weg_damit() -> void:
 	wagen = []
 	geister = []
 	fahrer = []
+	for a in treppe:
+		a.n.queue_free()
+	treppe = []
 	for s in spieler:
 		var p = main._player(s)
 		if p:
@@ -462,27 +475,34 @@ func _weg_damit() -> void:
 			p.leg_r.rotation.x = 0.0
 
 
+## Die Wagen hängen nicht am Tal: der Host braucht sie auch, wenn er im Wald ist. Dann haben sie kein Bild
 func _wagen_bauen() -> void:
 	_weg_damit()
 	for i in d[1].size():
-		var pl: Array = d[1][i]
 		var w: Node3D = WAGEN.new()
-		strecke_n.add_child(w)
-		w.setze(pl[2])
+		add_child(w)
+		w.setze(d[1][i][2])
 		w.s = 7.6 - (i / 2) * 2.9
 		w.q = -1.5 if i % 2 == 0 else 1.5
 		w.transform = w.lage()
 		wagen.append(w)
+	if node:
+		_wagen_bilder()
+	if int(d[0]) == 1 and node:
+		_geister_holen()
+
+
+func _wagen_bilder() -> void:
+	fahrer = []
+	for i in wagen.size():
 		fahrer.append(null)
 		if headless:
 			continue
-		w.bauen(_t)
-		if pl[0] < 0:
-			fahrer[i] = FIG.bauen(main, w.bau, "affe", SITZ + Vector3(0, 0.12, 0), PI)
+		wagen[i].bauen(_t)
+		if d[1][i][0] < 0:
+			fahrer[i] = FIG.bauen(main, wagen[i].bau, "affe", SITZ + Vector3(0, 0.12, 0), PI)
 			fahrer[i].bein_l.rotation.x = 1.4
 			fahrer[i].bein_r.rotation.x = 1.4
-	if int(d[0]) == 1:
-		_geister_holen()
 
 
 ## Der Rekord, die eigene beste Fahrt und immer Opa Ewald
@@ -505,7 +525,7 @@ func _geister_holen() -> void:
 
 func _geist_dazu(nm: String, c: Array, p: PackedByteArray) -> void:
 	var w: Node3D = WAGEN.new()
-	strecke_n.add_child(w)
+	add_child(w)
 	w.setze(c)
 	geister.append({"n": nm, "w": w, "p": p})
 	if headless:
@@ -562,8 +582,13 @@ static func probe_an(p: PackedByteArray, t: float, w: Node3D) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if main == null or node == null or not main.in_game:
+	if main == null or not main.in_game:
 		return
+	if node == null:
+		for w in wagen:   # das Tal ist abgebaut
+			if w.bau:
+				w.bau.queue_free()
+				w.bau = null
 	if phase == "rennen" and wagen.size() == d[1].size():
 		_fahren(minf(delta, 0.1))
 
@@ -753,7 +778,7 @@ func bild(delta: float) -> void:
 
 
 func _bild_rennen(delta: float, t: float) -> void:
-	if wagen.size() != d[1].size():
+	if wagen.size() != d[1].size() or fahrer.size() != wagen.size():
 		return
 	var m := meiner()
 	if uhr < 0.4:
@@ -816,13 +841,20 @@ func _kamera(w: Node3D, delta: float) -> void:
 	k.fov = lerpf(k.fov, 62.0 + clampf(w.v - 10.0, 0.0, 16.0) * 1.3, minf(delta * 4.0, 1.0))
 
 
+## Affen unter den ersten drei stehen mit auf dem Podest
+func _affen_treppe() -> void:
+	for i in mini(3, d[1].size()):
+		if d[1][i][0] < 0:
+			treppe.append(FIG.bauen(main, node, "affe", PODEST + STUFEN[i], PI))
+
+
 ## Die ersten drei stehen auf dem Podest
 func _siegerplatz() -> void:
 	var i := -1
 	for k in d[1].size():
 		if d[1][k][0] == ich_id():
 			i = k
-	var p: Vector3 = PODEST + ([Vector3(0, 1.1, 0), Vector3(-1.35, 0.8, 0), Vector3(1.35, 0.5, 0)][i] if i >= 0 and i < 3 else Vector3(-3.0 + 1.2 * i, 0.1, -2.0))
+	var p: Vector3 = PODEST + (STUFEN[i] if i >= 0 and i < 3 else Vector3(-3.0 + 1.2 * i, 0.1, -2.0))
 	var lp = main.local_player
 	lp.global_position = welt(p)
 	lp.velocity = Vector3.ZERO
@@ -836,7 +868,7 @@ func _bild_ende(delta: float) -> void:
 		var k: Camera3D = fk.feld.kam
 		var o := welt(PODEST)
 		k.fov = 50.0
-		var ziel := Transform3D(Basis(), o + Vector3(sin(uhr * 0.35) * 2.5, 1.9, -6.8)).looking_at(o + Vector3(0, 1.2 if main.mobile else 0.7, 0), Vector3.UP)
+		var ziel := Transform3D(Basis(), o + Vector3(sin(uhr * 0.35) * 2.5, 1.9, -6.8)).looking_at(o + Vector3(0, 2.1 if main.mobile else 0.7, 0), Vector3.UP)
 		k.global_transform = ziel if uhr < 0.1 else k.global_transform.interpolate_with(ziel, minf(delta * 5.0, 1.0))
 	for e in d[1]:
 		var p = main._player(e[0]) if e[0] > 0 else null

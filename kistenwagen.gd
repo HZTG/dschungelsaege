@@ -24,6 +24,7 @@ const TEILE := [
 		["Glocke", "QuGlocke", 60, "Beim Schub bimmelt sie, und alle dicht vor dir erschrecken.", {"glocke": 1.0}],
 		["Boxhandschuh", "QuFaust", 80, "Wer dir zu nahe kommt, fliegt doppelt so weit.", {"faust": 1.0}]]]
 const NORMAL := {"v": 1.0, "zug": 1.0, "griff": 1.0, "rutsch": 1.0, "masse": 1.0, "matsch": 1.0, "schub": 1.0, "schwebe": 1.0, "hart": 0.0, "tier": 0.0, "glocke": 0.0, "faust": 0.0}
+const ORT := Vector3(-4200, 0, 1200)   # kullertal.M
 const TEMPO := 15.2            # m/s auf normaler Neigung
 const HALB := 0.75             # halbe Breite vom Wagen
 
@@ -291,6 +292,7 @@ func bauen(teil: Callable) -> void:
 
 func zeig(delta: float, t: float) -> void:
 	transform = lage()
+	position += ORT
 	neig = lerpf(neig, -lenk * 0.07 + (0.03 * sin(t * 31.0 + s) if v > 3.0 and y < 0.05 else 0.0), minf(delta * 9.0, 1.0))
 	bau.rotation.z = neig
 	bau.position.y = 0.025 * absf(sin(s * 1.7)) if y < 0.05 else 0.0

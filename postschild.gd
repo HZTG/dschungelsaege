@@ -1,7 +1,7 @@
 extends "res://spassort.gd"
 ## Runde 215 (Idee 42): das Schild im Camp. Darauf steht, was bei der letzten Stillen Post im Kullertal herausgekommen ist (stillepost.gd).
 
-const PLATZ := AABB(Vector3(-1.5, 0, -0.35), Vector3(3.0, 2.6, 0.8))
+const PLATZ := AABB(Vector3(-1.5, 0, -3.4), Vector3(3.0, 2.6, 3.85))   # vorne frei zum Lesen
 const RINGE := [44.0, 50.0, 56.0, 62.0, 40.0]
 const SP := preload("res://stillepost.gd")
 
@@ -27,10 +27,12 @@ func bauen() -> void:
 	var mi: MeshInstance3D = fk.teil(node, "kuller216", "PoSchild", Vector3.ZERO)
 	mi.material_override = main.zonen.blick_stoff
 	mi.visibility_range_end = 90.0
-	l = fk.schild(node, "", Vector3(0, 1.62, -0.08), 40, Color(0.24, 0.13, 0.05))
-	klein = fk.schild(node, "", Vector3(0, 1.1, -0.08), 21, Color(0.4, 0.24, 0.12))
+	l = fk.schild(node, "", Vector3(0, 1.62, -0.08), 40, Color(1, 0.95, 0.82))
+	klein = fk.schild(node, "", Vector3(0, 1.1, -0.08), 21, Color(1, 0.84, 0.5))
 	for x in [l, klein]:
 		x.width = 520.0
+		x.outline_size = 10   # hell mit Rand: lesbar in Sonne und Schatten
+		x.outline_modulate = Color(0.2, 0.1, 0.04)
 		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		x.visibility_range_end = 45.0
 	fk.kiste(node, Vector3(1.9, 0.08, 0.3), Vector3(0, 0.52, -0.2), Color(0.62, 0.43, 0.26))

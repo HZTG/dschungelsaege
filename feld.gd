@@ -15,7 +15,7 @@ func _enter_tree() -> void:
 
 func _process(_delta: float) -> void:
 	if wer != null and not headless and main.hud2 and main.hud2.quests:
-		weg_ = [main.hud2.quests.kasten, main.hud2.leiste, main.hud2.code_lbl].filter(func(c): return c != null)
+		weg_ = [main.hud2.quests.kasten, null if main.mobile else main.hud2.leiste, main.hud2.code_lbl].filter(func(c): return c != null)
 		for c in weg_:
 			c.modulate.a = 0.0
 	elif not weg_.is_empty():
@@ -34,7 +34,7 @@ func nimm(m: Node, mit_kamera := false) -> void:
 		if main.overlay_kind != "":
 			main.open_overlay("")
 		var lp = main.local_player
-		war_ego = lp.first_person and not main.mobile
+		war_ego = mit_kamera and lp.first_person   # sonst fehlt die eigene Figur im Bild
 		if war_ego:
 			lp.toggle_view()
 	if mit_kamera and not headless and kam == null:
