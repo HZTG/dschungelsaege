@@ -1,0 +1,42 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 15796
+Welt gebaut in 31207 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 16375
+Welt gebaut in 32496 ms
+WUNSCHZWEI Gast ok   Teil 1 ist dran
+WUNSCHZWEI Host ok   Teil 1: 3400.00 abgezogen, Preis 3400.00
+WUNSCHZWEI Host ok   Teil 1 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 1 gleicher Stand: Gast [1, false, 12, 1046752.22, ["tanzboden"]], Host [1, false, 12, 1046752.22, ["tanzboden"]]
+WUNSCHZWEI Gast ok   Mithämmern: 718.0 vorher, 711.0 nachher
+WUNSCHZWEI Gast ok   Teil 2 ist dran
+WUNSCHZWEI Host ok   Teil 2: 3400.00 abgezogen, Preis 3400.00
+WUNSCHZWEI Host ok   Teil 2 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 2 gleicher Stand: Gast [2, false, 12, 1043352.22, ["tanzboden"]], Host [2, false, 12, 1043352.22, ["tanzboden"]]
+WUNSCHZWEI Gast ok   Teil 3 ist dran
+WUNSCHZWEI Host ok   Teil 3: 3400.00 abgezogen, Preis 3400.00
+WUNSCHZWEI Host ok   Teil 3 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 3 gleicher Stand: Gast [3, false, 12, 1039952.22, ["tanzboden"]], Host [3, false, 12, 1039952.22, ["tanzboden"]]
+WUNSCHZWEI Gast ok   Teil 4 ist dran
+WUNSCHZWEI Host ok   Teil 4: 3400.00 abgezogen, Preis 3400.00
+WUNSCHZWEI Host ok   Teil 4 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 4 gleicher Stand: Gast [0, true, 12, 1036552.22, ["tanzboden"]], Host [0, true, 12, 1036552.22, ["tanzboden"]]
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WUNSCHZWEI Host ok   Gast hat alles gesehen
+WUNSCHZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=115
