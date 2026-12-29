@@ -49,7 +49,7 @@ const KURZ_S := 60.0
 ## Runde 201: nach einer neuen Zone kamen 15 Meldungen in einer Minute. Wächter und nächster Schritt kommen sofort, das hier
 ## mit Abstand, das Nützlichste (weiter vorn) zuerst. Neue Hinweise, die nach einer Zone kommen, hier eintragen.
 const NACH_KURZ := ["GOLDBAUM", "WALD-ENT", "JUWELENBAUM", "BOSS-ALARM", "Folge den Pfeilen am Boden!", "Der wandernde Händler", "glüht ein Baum im Morgenrot", "das Maßband ein", "kichert im Gebüsch"]  # bald vorbei, danach fällt es weg
-const NACH_ZONE := ["Neue Bauplätze im Camp:", "Neuer Bauplatz im Camp:", "NEUER BAUPLATZ: ", "NEU: Die Mine", "NEU: Mine Etage", "NEU: In der Schmiede", "NEU IM CAMP: ", "Die Glückskarte liegt", "steht ein neues Fragezeichen",
+const NACH_ZONE := ["Neue Bauplätze im Camp:", "Neuer Bauplatz im Camp:", "NEUER BAUPLATZ: ", "NEU: Die Mine", "NEU: Mine Etage", "NEU: In der Schmiede", "NEU IM CAMP: ", "Die Glückskarte liegt", "steht ein neues Fragezeichen", "Fritz träumt von einer größeren Bühne",
 	"schnüffelt ein Schweinchen", "Heute steht im Camp etwas Komisches", "Ein Glühwürmchen fliegt"]
 const NACH_DAUER := 300.0   # so lange nach dem Öffnen wird verteilt
 const NACH_ABSTAND := 30.0
@@ -68,6 +68,7 @@ var main: Node
 var schlange: Array = []   # [{art: klein|gross|zone, titel, text, zeile, farbe, icon, ton, n, ms, key}]
 var jetzt := {}            # was gerade zu sehen ist
 var alter := 0.0
+var neues := false         # gerade kommt eine Neuigkeit herein (neuigkeit())
 var fuell_platz := Rect2()
 var seite := false         # Update 200: oben oder in der Mitte steht schon etwas, diese Meldung bleibt klein am linken Rand
 var karte: PanelContainer
@@ -198,6 +199,30 @@ func klein(t: String) -> void:
 	_klein(t)
 
 
+## Neuigkeiten für alle (main.sync_team), Tipps, die Band: mitten im Spiel oder Lied haben sie Zeit
+func neuigkeit(t: String) -> void:
+	neues = true
+	main.notify_local(t)
+	neues = false
+
+
+## Runde 219: "talk" = jemand redet mit dir oder am Quatschplatz läuft eine Nummer, "spiel" = du spielst gerade etwas, "" = nichts davon
+func beschaeftigt() -> String:
+	var fk: Node = main.funktionen
+	if fk == null or fk.antwort == null or not main.in_game:
+		return ""
+	if fk.antwort.offen() or fk.gerede.rest > 0.0 or fk.quatschplatz.nummer_hier():
+		return "talk"
+	return "spiel" if fk.spiel() != null or fk.im_lied() else ""
+
+
+## Muss diese Meldung warten, bis das Gespräch, die Nummer oder das Spiel vorbei ist?
+func _haelt(d: Dictionary, was: String) -> bool:
+	if was == "" or d.art == "zone" or main.overlay_kind != "":
+		return false
+	return d.neues or was == "talk" and (not d.frage or main.funktionen.antwort.offen())
+
+
 func _klein(t: String) -> void:
 	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
@@ -210,6 +235,7 @@ func sofort(t: String) -> void:
 	jetzt = {}
 	_klein(t)  # eine Antwort wird nie weggefiltert
 	schlange.push_front(schlange.pop_back())
+	schlange[0].frage = true
 	_naechste()
 
 
@@ -283,6 +309,8 @@ func _dazu(d: Dictionary) -> void:
 	d.n = 1
 	d.teil = 0
 	d.ms = Time.get_ticks_msec()
+	d.neues = neues
+	d.frage = main.overlay_kind != "" or d.ms - e_ms < FRAGE_MS
 	d.key = ziffern.sub(d.titel + "|" + d.text, "#", true)
 	for alt in [jetzt] + schlange:
 		if alt.get("key", "") != d.key:
@@ -370,7 +398,16 @@ func _process(delta: float) -> void:
 		_zone_merken()
 	if not post.is_empty():
 		_post(delta)
-	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "" and not _fern():
+	var was := beschaeftigt()
+	if was != "":
+		for d in schlange:
+			d.ms = Time.get_ticks_msec()   # wird danach nachgeholt
+		if not jetzt.is_empty() and _haelt(jetzt, was):
+			jetzt.teil = 0
+			jetzt.ton = ""
+			schlange.push_front(jetzt)
+			jetzt = {}
+	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "" and was == "" and not _fern():
 		var n := _nach() if not verdeckt() else []
 		var b := _beiwerk() if nach.is_empty() and n.is_empty() else ""
 		if n.size() == 1:
@@ -410,9 +447,12 @@ func _naechste() -> void:
 	if verdeckt():
 		return
 	var ms := Time.get_ticks_msec()
+	var was := beschaeftigt()
 	while not schlange.is_empty() and ms - int(schlange[0].ms) > ALT_MS:
 		schlange.pop_front()
 	for d in schlange:
+		if _haelt(d, was):
+			continue
 		if d.art != "klein" and main.overlay_kind != "":
 			continue  # große Tafeln nie über einem offenen Fenster
 		schlange.erase(d)
@@ -688,6 +728,7 @@ func selbsttest() -> Array:
 	f.append_array(_rand_probe())
 	f.append_array(_see_probe())
 	f.append_array(_zonen_probe())
+	f.append_array(_warte_probe())
 	schlange = alt[0]
 	jetzt = alt[1]
 	main.unlocked_zone = uz
@@ -754,6 +795,28 @@ func _see_probe() -> Array:
 	zeit = alt[3]
 	schlange = alt[4]
 	main.messages.assign(alt[5])
+	return f
+
+
+## Runde 219: läuft gerade etwas, wartet die Neuigkeit und kommt danach
+func _warte_probe() -> Array:
+	var an: Node = main.funktionen.antwort
+	var alt := [schlange, jetzt, main.overlay_kind]
+	schlange = []
+	jetzt = {}
+	main.overlay_kind = ""
+	an.zeigen(["A", "B"], func(_i): pass, main.local_player)
+	neuigkeit("Imker Moritz wartet am Holzhof-Tor und will Prüfholz.")
+	_naechste()
+	var f := [] if jetzt.is_empty() and schlange.size() == 1 else ["meldungen: liegt über den Antworten"]
+	an.zu()
+	if beschaeftigt() == "":
+		_naechste()
+		if jetzt.is_empty():
+			f.append("meldungen: nach dem Gespräch kommt nichts")
+	schlange = alt[0]
+	jetzt = alt[1]
+	main.overlay_kind = alt[2]
 	return f
 
 

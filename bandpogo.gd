@@ -242,9 +242,9 @@ func _hinstellen() -> void:
 func _platz_machen() -> void:
 	var saal: RefCounted = fk.bandheld.ruhe.saal
 	var inv: Transform3D = saal.saal.global_transform.affine_inverse()
-	var leute: Array = (saal._leute() + main.funktionen.campmusik.taenzer.map(func(f): return f.n)).filter(func(n): return is_instance_valid(n) and n.is_inside_tree()).map(func(n): return inv * n.global_position)
+	var leute: Array = (saal._leute() + main.funktionen.campmusik.taenzer.map(func(f): return f.n)).filter(func(n): return is_instance_valid(n) and n.is_inside_tree()).map(func(n): return inv * n.global_position).filter(func(o): return not fk.bandsprung.im_weg(o))
 	for e in einzeln:
-		var weg_: bool = leute.any(func(o): return Vector2(o.x - e[2].x, o.z - e[2].z).length() < 0.85)
+		var weg_: bool = leute.any(func(o): return Vector2(o.x - e[2].x, o.z - e[2].z).length() < 0.85) or fk.bandsprung.platsch(e[2])
 		if weg_ != e[4]:
 			e[4] = weg_
 			e[0].set_instance_custom_data(e[1], Color(e[3].r, e[3].g, e[3].b, 9.0) if weg_ else e[3])
@@ -447,7 +447,7 @@ func _ausrasten() -> void:
 
 ## Das Fahrrad liegt auf den Händen und wandert von hinten nach vorn. Keiner weiß, wem es gehört
 func _rad(delta: float) -> void:
-	rad.visible = rad_t > 0.0 and plaetze.size() > 6
+	rad.visible = rad_t > 0.0 and plaetze.size() > 6 and not fk.bandsprung.laeuft()   # sonst liegt es vor dem Springer
 	if not rad.visible:
 		return
 	rad_t -= delta

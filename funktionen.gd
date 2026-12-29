@@ -743,7 +743,7 @@ const SPASS_TIPPS := [
 	["bandaxt", "Tipp: Bei manchen Liedern wächst mitten im Lied ein Baum aus der Bühne. Hack ihn genau im Takt um!"],
 	["bandsprung", "Tipp: Nach einem Lied kannst du von der Bühne ins Publikum springen. Die Tiere fangen dich auf. Meistens."],
 	["bandduell", "Tipp: Drück zwischen zwei Liedern auf Duell, dann spielen die Goldschnäbel gegen euch. Wer gewinnt, bekommt eine goldene Feder ans Banner."],
-	["bandgross", "Tipp: Ist das Bibber-Ei geschlüpft, spart ihr zusammen auf eine größere Bühne. Der Bauplan steht am Lagerfeuer vor der Bühne."],
+	["bandgross", "Tipp: Ab Zone 3 spart ihr zusammen auf eine größere Bühne. Der Bauplan steht am Lagerfeuer vor der Bühne, die erste Stufe ist günstig."],
 	["bandmanager", "Tipp: Vor der Bühne steht ein Wiesel im Anzug. Lies lieber, was klein im Vertrag steht!"],
 	["bandhaare", "Tipp: Beim Mitspielen kannst du die Haare schütteln. Triffst du genau den Schlag, jubelt das Publikum und im Hut landet mehr."],
 	["bandpogo", "Tipp: An den harten Stellen vom Lied macht das Publikum Pogo. Schaffst du eine lange Serie, rastet es völlig aus!"],
@@ -1265,8 +1265,7 @@ func steht_bei(peer: int, n: Node3D, r: float) -> bool:
 ## Spiele ich gerade ein Lied (Band, Karaoke, Gitarre) oder ein Duell? Dann geht von selbst kein Fenster auf und keine Szene los
 func im_lied() -> bool:
 	var i: int = main._my_id()
-	return bandheld.spiele or schattentheater.spiele or (karaoke.phase == "singt" and i in karaoke.saenger) or gitarre.spieler.has(i) or duell.meine_seite() >= 0
-	return bandheld.spiele or viersaiten.wer != null or (karaoke.phase == "singt" and i in karaoke.saenger) or gitarre.spieler.has(i) or duell.meine_seite() >= 0
+	return bandheld.spiele or schattentheater.spiele or viersaiten.wer != null or (karaoke.phase == "singt" and i in karaoke.saenger) or gitarre.spieler.has(i) or duell.meine_seite() >= 0
 
 
 func ich() -> String:

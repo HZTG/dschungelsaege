@@ -681,7 +681,7 @@ var water_wheel: Node3D
 var saw_busy := 0.0
 var wheel: Node3D
 var log_mesh: CylinderMesh
-var log_mat: StandardMaterial3D
+var log_mat: Material
 var players_node: Node3D
 var sun: DirectionalLight3D
 var env_res: Environment
@@ -1830,7 +1830,7 @@ func _glow(mi: MeshInstance3D, c: Color, e: float) -> void:
 
 func _build_world() -> void:
 	log_mesh = _cyl(0.25, 0.25, 1.6, 10)
-	log_mat = _mat(Color(0.6, 0.38, 0.2))
+	log_mat = log_mat_z(0)  # Runde 219: überall Rinde und Jahresringe statt eines orangen Zylinders
 
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
@@ -4742,11 +4742,9 @@ func _build_camp() -> void:
 	_campfire(FIRE_POS, camp)
 	for a in 4:
 		var l := MeshInstance3D.new()
-		l.mesh = log_mesh
-		l.material_override = log_mat
-		l.position = FIRE_POS + Vector3(cos(a * PI / 2) * 2.5, 0.25, sin(a * PI / 2) * 2.5)
-		l.rotation = Vector3(0, a * PI / 2, PI / 2)
-		l.scale = Vector3(1.2, 1.4, 1.2)
+		l.mesh = FEUERSTELLE.sitzstamm(zonen.blick_stoff)
+		l.position = FIRE_POS + Vector3(cos(a * PI / 2) * 2.3, 0, sin(a * PI / 2) * 2.3)
+		l.rotation.y = PI / 2 - a * PI / 2  # quer zum Feuer, davor sitzt man (_hw_seat)
 		camp.add_child(l)
 	_update_trophies()
 	_update_base_visuals()
@@ -4815,17 +4813,15 @@ func _build_temple(_i: int, p: Vector3) -> void:  # Update 149: tempel.gd, art/t
 	temple_ready.append(true)
 
 
+const FEUERSTELLE := preload("res://feuerstelle.gd")
+
 func _campfire(pos: Vector3, parent: Node) -> void:
 	var f := Node3D.new()
 	f.position = pos
 	parent.add_child(f)
-	for i in 4:
-		var l := MeshInstance3D.new()
-		l.mesh = log_mesh
-		l.material_override = log_mat
-		l.rotation = Vector3(PI / 2, i * PI / 4, 0)
-		l.position.y = 0.2
-		f.add_child(l)
+	var herd := MeshInstance3D.new()
+	herd.mesh = FEUERSTELLE.herd(zonen.blick_stoff)
+	f.add_child(herd)
 	if DisplayServer.get_name() != "headless":  # v30: echte Flammen, Funken und Rauch
 		var zungen := Rauch.flammen(14, 1.15, 0.26)
 		zungen.position.y = 0.3
@@ -7352,7 +7348,7 @@ func sync_team(data: Array, msg: String) -> void:
 			boni_frisch()
 		season_earned = float(data[17])
 	if msg != "" and not _leise(msg) and not meld.aufheben(msg, [msg], true):
-		notify_local(msg)
+		meld.neuigkeit(msg)
 
 
 ## Update 162 Ruhiger Modus: nur was mich betrifft oder die Antwort auf meinen Klick

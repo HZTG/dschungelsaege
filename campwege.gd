@@ -31,6 +31,8 @@ var key := ""
 var lichter: Array = []
 var gluehen: Array = []
 var acc := 0.0
+const BK := preload("res://baukasten.gd")
+var tor_netz := {}
 var tor_holz: Array = []     # Update 159 Camp-Farben: Materialien der Pfosten
 var tor_wimpel: Array = []   # [Material, Farbe vom Viertel]
 const TORHOLZ := Color(0.45, 0.28, 0.14)
@@ -163,6 +165,7 @@ func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 	var holz := _mat(TORHOLZ)
 	var hell: Material = main.schrift.papier()
 	var farbe := _mat(v[4])
+	farbe.cull_mode = BaseMaterial3D.CULL_DISABLED
 	tor_holz.append(holz)
 	tor_wimpel.append([farbe, v[4]])
 	if WAHRZEICHEN.has(v[0]):
@@ -172,12 +175,12 @@ func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 		wz.position = Vector3(0, 5.3, 0)
 		wz.scale = Vector3.ONE * 1.25
 		t.add_child(wz)
-	for sx in [-halb, halb]:
-		_teil(t, Vector3(0.42, 5.2, 0.42), Vector3(sx, 2.6, 0), holz)
-		_teil(t, Vector3(0.64, 0.3, 0.64), Vector3(sx, 0.15, 0), holz)
-		var w := _teil(t, Vector3(0.06, 0.9, 0.6), Vector3(sx, 5.65, 0), farbe)
-		w.rotation.x = 0.15
-	_teil(t, Vector3(halb * 2.0 + 1.0, 0.4, 0.46), Vector3(0, 5.1, 0), holz)
+	var n := _tor_netze(halb)
+	for e in [[n[0], holz], [n[1], main.zonen.blick_stoff], [n[2], farbe]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = e[0]
+		mi.material_override = e[1]
+		t.add_child(mi)
 	_teil(t, Vector3(5.8, 1.1, 0.16), Vector3(0, 4.3, 0), hell)
 	for seite in [1.0, -1.0]:  # gemalter Name auf beiden Seiten des Schilds: vom Platz aus sieht man, wohin es geht
 		var l := Label3D.new()
@@ -191,6 +194,50 @@ func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 		l.position = Vector3(0, 4.3, 0.1 * seite)
 		l.rotation.y = 0.0 if seite > 0 else PI
 		t.add_child(l)
+
+
+## Runde 219: Tor aus runden Stämmen statt aus fünf Kästen. [Holz zum Streichen, Stein mit Seil und Schnittflächen, Fahnen in der Farbe des Viertels]
+func _tor_netze(halb: float) -> Array:
+	if tor_netz.has(halb):
+		return tor_netz[halb]
+	var h := BK.new(31)     # die Farbe kommt vom Material, hier nur hell und dunkel
+	var s := BK.new(32)
+	var w := BK.new(33)
+	var weiss := Color.WHITE
+	var schatten := Color(0.62, 0.62, 0.62)
+	var schnitt := BK.f("dcae6c")
+	var seil := BK.f("c9b27c")
+	var lang := halb + 0.75
+	h.rohr([Vector3(-lang, 5.12, 0), Vector3(-halb * 0.4, 5.16, 0), Vector3(halb * 0.4, 5.14, 0), Vector3(lang, 5.12, 0)], [0.23, 0.26, 0.25, 0.22], 8, weiss)
+	for y in [3.7, 4.9]:   # Rahmen ums Schild
+		h.kiste(Vector3(0, y, 0), Vector3(6.02, 0.12, 0.24), schatten)
+	for sx in [-1.0, 1.0]:
+		var x: float = sx * halb
+		h.rohr([Vector3(x, 0.3, 0), Vector3(x, 2.4, 0.02), Vector3(x, 5.45, 0)], [0.29, 0.25, 0.22], 8, weiss)
+		h.rohr([Vector3(x, 5.45, 0), Vector3(x, 5.75, 0)], [0.22, 0.03], 8, schatten)
+		h.rohr([Vector3(x + sx * 0.16, 4.35, 0), Vector3(x + sx * 0.6, 4.98, 0)], [0.09, 0.09], 6, schatten)   # Strebe
+		h.kiste(Vector3(sx * 2.95, 4.3, 0), Vector3(0.12, 1.3, 0.24), schatten)
+		h.rohr([Vector3(x, 5.7, 0), Vector3(x, 6.75, 0)], [0.035, 0.03], 5, schatten)
+		s.rohr([Vector3(sx * lang, 5.12, 0), Vector3(sx * (lang + 0.02), 5.12, 0)], [0.18, 0.18], 8, schnitt)
+		for k in 7:   # Steine um den Fuß
+			var a := TAU * k / 7.0
+			s.kugel(Vector3(x + cos(a) * 0.3, 0.17 + 0.04 * (k % 2), sin(a) * 0.3), 0.23 + 0.03 * (k % 3), BK.f(["8f9098", "7d7f88", "a39d92"][k % 3]), 6, 4)
+		for y in [1.55, 1.63, 1.71]:
+			s.rohr([Vector3(x, y, 0), Vector3(x, y + 0.07, 0)], [0.295, 0.295], 8, seil)
+		for y in [4.98, 5.1, 5.22]:   # der Balken ist festgebunden
+			s.rohr([Vector3(x, y, 0), Vector3(x, y + 0.08, 0)], [0.31, 0.31], 8, seil)
+		for k in 4:   # Wimpel mit Schwalbenschwanz, leicht gewellt
+			var u := 0.05 + k * 0.24
+			var v := u + 0.24
+			var z0 := 0.07 * sin(k * 1.6)
+			var z1 := 0.07 * sin((k + 1) * 1.6)
+			var ho := 0.32 - 0.04 * k
+			var hu := 0.32 - 0.04 * (k + 1)
+			var ecke: float = 0.0 if k < 3 else hu   # am Ende eingeschnitten
+			for r in [-1.0, 1.0]:
+				w.viereck(Vector3(x + sx * u, 6.36, z0), Vector3(x + sx * u, 6.36 + r * ho, z0), Vector3(x + sx * v, 6.36 + r * hu, z1), Vector3(x + sx * (v - ecke * 0.8), 6.36, z1), Color.WHITE)
+	tor_netz[halb] = [h.mesh("TorHolz"), s.mesh("TorStein"), w.mesh("TorFahne")]
+	return tor_netz[halb]
 
 
 func _teil(p: Node3D, size: Vector3, pos: Vector3, m: Material) -> MeshInstance3D:

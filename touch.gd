@@ -272,6 +272,8 @@ func _spiel() -> Array:
 		l.pop_back()
 	if m.players_node.get_child_count() > 1 or m.funktionen.zeigen.alle:  # Update 216 (alle: Prüfbilder): zeigen und kurze Sprüche, sobald Freunde da sind
 		l.append(_k("rufen", "ro", _oben(5), 36, "Rufen", "f_sprechen", {"tu": rufen_auf}))
+	if m.funktionen and m.funktionen.antwort.offen():   # Runde 219: die Antworten stehen gleich über dem Joystick, dort braucht der Daumen Platz
+		l = l.filter(func(b): return b.id != "schleichen")
 	l[0]["hell"] = m.local_player.weiter
 	var bag := _k("rucksack", "lu", RUCKSACK, 46, "Rucksack", "f_rucksack", {"act": "inventory", "punkt": m.funktionen.gepaeck.neues(), "hell": rucksack_zeigen})
 	bag.erase("daumen")  # bleibt neben der Leiste, die auch nicht mitwächst

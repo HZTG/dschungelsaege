@@ -180,6 +180,9 @@ func _spass() -> void:
 	var w: Node = main.funktionen.wuensche if main.funktionen else null
 	if w == null or main.draussen == null:
 		return
+	var bg: Node = main.funktionen.bandgross   # Runde 219: die größere Bühne
+	if bg.offen() and bg.darf() and bg.stufe() < bg.STUFEN.size():
+		_dazu("spass_buehne", "band", "Eine größere Bühne", "Ein Balken für Fritz' Bauplan", bg.preis(), "Vor der Bühne", main._flat(bg.node.global_position), REST)
 	for id in w.offen():
 		var e: Array = w.eintrag(id)
 		_dazu("spass_" + id, e[5], e[0], e[4], w.preis(id), w.ortsname(e[3]), w.ort(e[3]).origin, FAST_SO_GUT)
