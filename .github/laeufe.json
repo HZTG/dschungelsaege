@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":30,"args":"--host --port=7550 --selftest"},{"name":"selfm","bild":false,"minuten":30,"args":"--host --port=7550 --selftest --mobile"},{"name":"saege","bild":true,"minuten":20,"args":"--host --port=7550 --shot --lowq --saege --klangdump=/tmp/kd --wait=30"}]
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"bild","bild":true,"minuten":15,"args":"--host --port=7000 --shot --spass=flohzirkus,vogelscheuche"}]
