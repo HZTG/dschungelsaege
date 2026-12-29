@@ -176,8 +176,9 @@ func _stellen(k: String, d: String) -> void:
 			versuche.append([Vector3(s * (hw + ab.end.z + 0.2), 0, z), -s * PI / 2])
 		z += 0.6
 	if d == "Waescheleine":   # Wäsche hängt hinten, vorn verdeckt sie das Schild
+		versuche = versuche.filter(func(v): return v[0].z > 0.0)
 		versuche.reverse()
-	for i in 4:
+	for i in 0 if d == "Waescheleine" else 4:
 		for s in [erst, -erst]:
 			versuche.append([Vector3(s * (hw - ab.size.x * 0.5 - i * 0.5), 0, -ht - ab.end.z - 0.2), 0.0])
 	for v in versuche:
@@ -201,6 +202,8 @@ func _wegreihe() -> void:
 				for i in 8:   # steht dort etwas, rückt es ein Stück weiter
 					var p: Vector3 = LP.MITTE + lang * (t + i * 0.75) + quer * (float(w[1]) + s * (float(w[2]) * 0.5 + 0.35 - ab.position.z))
 					if w[1] == LP.GASSE_Z and s > 0.0 and p.x < -22.0:   # hier biegt der Holzlaster aus (fahrer_weg.gd)
+						continue
+					if p.distance_to(LP.MITTE) < LP.PLATZ_R + 8.0:   # am Platz stehen Schneemänner, Kürbisse und Blumen (campjahr.gd)
 						continue
 					var xf := Transform3D(Basis.looking_at(-quer * s), p)
 					if _passt(xf, ab) and main.lplan.flaeche(p, "", 1.8) == "":   # Ausbauten ragen vorn über die Grundfläche
