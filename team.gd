@@ -1353,11 +1353,17 @@ func posen() -> void:
 		hin.call(leute[1], hier.call(0.0, 0.0), hier.call(0.0, -5.0))
 		quatsch.streiche.streich_fx(72, "zettel", 60.0, 2)
 		main._pose(hier.call(0.5, 2.6), hier.call(0.0, 0.0), 0.0))
+	bild.call("streich_enten", func():
+		hin.call(leute[2], hier.call(1.2, -2.0), hier.call(1.2, -9.0))
+		quatsch.streiche.streich_fx(73, "enten", 50.0, 0)
+		hin.call(leute[1], hier.call(-0.4, -2.0), hier.call(1.2, 3.0))
+		quatsch.streiche.streich_fx(72, "wolke", 50.0, 0)
+		main._pose(hier.call(1.0, 2.9), hier.call(0.6, -2.0), -0.02), 2.5)
 	bild.call("streich_blumen", func():
 		quatsch.streiche.streich_fx(71, "blumen", 40.0, 0)
 		main._pose(hier.call(1.0, 2.9), hier.call(1.4, 0.0), -0.3)
-		for i in 24:
-			hin.call(leute[0], hier.call(-0.4 + 0.15 * i, 0.0), hier.call(9.0, 0.0))
+		for i in 10:
+			hin.call(leute[0], hier.call(-0.4 + 0.35 * i, 0.0), hier.call(9.0, 0.0))
 			await get_tree().create_timer(0.08).timeout)
 	bild.call("fenster_streich", func():
 		hin.call(leute[0], main.local_player.position + Vector3(1.5, 0, 0), main.local_player.position)

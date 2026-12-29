@@ -71,6 +71,7 @@ func _host() -> void:
 	await _riese()
 	await _auftraege()
 	await _tauziehen()
+	await _band_zu_viert()
 	await _leitung()
 	await _bahn_und_kampf()
 	await _schluss_zu_viert()
@@ -243,6 +244,29 @@ func _tauziehen() -> void:
 		var z = await _sieht(g, "[fk.tauziehen.phase, fk.tauziehen.sieg]")
 		_pruef(z == ["ende", m.sieg], "%s sieht dasselbe Ende: %s" % [main._pname(g), z])
 	await _warte(8.0)
+
+
+## Gastgeber und drei Gäste spielen ein Lied: jeder sein Instrument, alle hören dieselbe Stelle, vier Einträge auf der Tafel, Trinkgeld je Spieler einmal
+func _band_zu_viert() -> void:
+	var b: Node = fk.bandheld
+	var alle := [1] + Array(multiplayer.get_peers())
+	var spot: Vector3 = main.dorf.spot_pos() + Vector3(0, 0.3, 0)
+	var instr := [SATZ.FRITZ, SATZ.TIKI, SATZ.BONGO, SATZ.ROSI]
+	await _tu([alle[0]], _weg(b), "req_platz", [instr[0], 0, 3, false], spot)
+	for i in range(1, 4):
+		await _tu([alle[i]], _weg(b), "req_platz", [instr[i], 0, -1, false], spot)
+	_pruef(b.wer.size() == 4 and main.juke.playing, "alle vier spielen: %s" % [b.wer])
+	var lied: String = main.juke.title
+	for g in alle.slice(1):
+		var s = await _sieht(g, "[fk.bandheld.wer.size(), main.juke.title, main.juke.playing, main.juke.jetzt()]")
+		_pruef(s is Array and s.slice(0, 3) == [4, lied, true] and absi(s[3] - main.juke.jetzt()) < 400, "%s hört dieselbe Stelle: %s, Host bei %d" % [main._pname(g), s, main.juke.jetzt()])
+	var geld: float = main.money
+	await _tu(alle, _weg(b), "req_ergebnis", [30, 30, 30, 5000, true])
+	var einmal: float = main.money - geld
+	await _tu(alle, _weg(b), "req_ergebnis", [30, 30, 30, 5000, true])
+	_pruef(einmal > 0.0 and absf(main.money - geld - einmal) < 0.01 and b.bestenliste(lied).size() == mini(4, b.MERKEN), "Trinkgeld für vier, jeder einmal (%.1f), auf der Tafel: %d" % [einmal, b.bestenliste(lied).size()])
+	await _tu(alle, _weg(b), "req_weg")
+	main.stop_song.rpc()
 
 
 ## Ada und Ben fahren Bahn, ein Riese ist angehackt, eine Entenkette läuft hinter dem Gastgeber her: Cleo geht und kommt mitten hinein
