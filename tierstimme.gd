@@ -592,7 +592,7 @@ func stueck(h: String, gross: int, nr: int, b: PackedByteArray) -> void:
 
 func _post(delta: float) -> void:
 	post_t -= delta
-	if post.is_empty() or post_t > 0.0 or delta > 0.05:  # ruckelt es gerade, warten die Stimmen
+	if post.is_empty() or post_t > 0.0 or delta > 0.05 and post_t > -2.0:  # ruckelt es gerade, warten die Stimmen, aber höchstens zwei Sekunden
 		return
 	post_t = STUECK_S
 	var p: Array = post[0]
