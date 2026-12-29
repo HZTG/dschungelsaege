@@ -327,7 +327,7 @@ func vom_pfosten(i: int) -> void:
 	if i in herzen() or headless:
 		return
 	main.funktionen.wegvogel.zeig(d.spaet.ort(KEYS[i]).p)
-	main.notify_local("Hinten ist ein Pfeil eingeritzt: Dort liegt eine Riesenwurzel. Folge dem bunten Vogel!")
+	main.notify_local("Hinten ist ein Pfeil eingeritzt: Dort liegt eine Riesenwurzel. Folge den Pfeilen am Boden!")
 
 
 # ---------------------------------------------------------------- Prüfen

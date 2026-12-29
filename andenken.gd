@@ -281,7 +281,7 @@ func _drehen() -> void:
 	await get_tree().create_timer(1.4).timeout
 	if not main.in_game or i >= ec.dinge.size():
 		return
-	main.notify_local("Der Globus zeigt auf: %s, Zone %d. Der bunte Vogel kennt den Weg." % [tr(ec.name_von(ec.dinge[i].art)), int(ec.ort(i).z)])
+	main.notify_local("Der Globus zeigt auf: %s, Zone %d. Folge den Pfeilen am Boden." % [tr(ec.name_von(ec.dinge[i].art)), int(ec.ort(i).z)])
 	fk.wegvogel.zeig(ec.ort(i).p)
 
 

@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 214  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 216  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -925,6 +925,10 @@ func _ready() -> void:
 			var tz: Node = load("res://tier_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--waschzweit":  # Update 217: Ronny und seine Bande zu zweit
+			var wa2: Node = load("res://wasch_zweit.gd").new()
+			wa2.main = self
+			add_child(wa2)
 		elif arg == "--rennenzwei":  # Runde 215: Kullertal, Rennen, Yeti und Ufo mit einem Gast
 			var rz5: Node = load("res://rennen_zweit.gd").new()
 			rz5.main = self
@@ -933,6 +937,18 @@ func _ready() -> void:
 			var tz5: Node = load("res://tiere_zweit.gd").new()
 			tz5.main = self
 			add_child(tz5)
+		elif arg == "--tagezwei":  # Runde 216: verrückte Tage, Knorbert, Zeitmaschine, Knochen, Traum, Ottokar und Frieda zu zweit
+			var tag2: Node = load("res://tage_zweit.gd").new()
+			tag2.main = self
+			add_child(tag2)
+		elif arg == "--gastzwei":  # Runde 217: ein ganz neuer Freund kommt in eine Welt, die schon läuft
+			var gz: Node = load("res://gast_zweit.gd").new()
+			gz.main = self
+			add_child(gz)
+		elif arg == "--freundezwei":  # Runde 217: Kalender, Schlafbaum, Maulwurf-Tunnel, Faulpelz, Macher und Wochenend-Fest zu zweit
+			var fz7: Node = load("res://freunde217_zweit.gd").new()
+			fz7.main = self
+			add_child(fz7)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
@@ -949,6 +965,10 @@ func _ready() -> void:
 			var ez: Node = load("res://ehe_zweit.gd").new()
 			ez.main = self
 			add_child(ez)
+		elif arg == "--waldvier":  # Update 216: die neuen Sachen im Wald zu viert
+			var wv: Node = load("res://wald216_zweit.gd").new()
+			wv.main = self
+			add_child(wv)
 		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
 			var wz4: Node = load("res://wald_zweit.gd").new()
 			wz4.main = self
@@ -1685,6 +1705,7 @@ func _mix_kiste(size: Vector3) -> ArrayMesh:
 		var am := ArrayMesh.new()
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, bm.get_mesh_arrays())
 		mix_mesh(am)
+		am.set_meta("quelle", "kiste|" + key)  # Runde 217: netze.gd merkt sich die Ecken über den Namen
 		_mix_kisten[key] = am
 	return _mix_kisten[key]
 
@@ -3399,6 +3420,12 @@ func tree_teile(i: int) -> Array:
 	var k: Array = KRONE[b[2]]
 	var hoch: float = cr * k[1] if k[1] > 0.0 else -h * k[1]
 	var dmg := clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
+	if funktionen and funktionen.stumpf and funktionen.stumpf.wachs.has(i):  # Update 216: er wächst gerade
+		var g: float = funktionen.stumpf.gross(i)
+		r *= g
+		h *= g
+		cr *= g
+		hoch *= g
 	return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, h, r)), p + Vector3(0, h / 2.0, 0)), cols[0], Color(b[1] / 16.0, hg.kerbe(i), dmg, b[4])],
 		[b[2], Transform3D(rot * Basis.from_scale(Vector3(cr * k[0], hoch, cr * k[0])), p + Vector3(0, h * k[2], 0)), cols[1], Color(b[3] / 8.0, b[5], b[6], b[7])]]
 
@@ -4248,6 +4275,8 @@ func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false
 	vol += (0.0 if musik else linear_to_db(regler)) + urteil
 	var leise: float = MELDE_LEISE.get(name, 0.0)
 	vol += leise
+	if funktionen and funktionen.sondertag and funktionen.sondertag.an == "stumm" and funktionen.sondertag.schau:
+		vol += funktionen.sondertag.schau.geraeusch(name, pos)  # Runde 216: Stummfilm-Tag
 	if pos == null:
 		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
 		p2.stream = sfx[name]
@@ -5852,6 +5881,7 @@ func _fill_ende() -> void:
 	var fe: Dictionary = finale.last_entry()  # Update 61: Sterne dieser Saison
 	if not fe.is_empty():
 		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: geschafft · alle haben mitgehauen · unter %d Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp." % finale.stern_stunden(season), [])
+	guistil.hinweis(overlay_body, "Schaut heute Nacht in den Himmel. Da steht jetzt ein neues Sternbild für jeden von euch.")  # Runde 216
 	draussen.insel.runde.wahl(overlay_body)  # Update 166
 	guistil.hinweis(overlay_body, "Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1." % RUNDE.preis(season + 1))
 	var sicher := prestige_confirm > Time.get_ticks_msec()
@@ -6004,6 +6034,7 @@ func _fill_overlay_inner() -> void:
 				funktionen.kapitel.inhalt(overlay_body)
 			2:
 				_fill_erfolge()
+				funktionen.abenteuer.inhalt(overlay_body)  # Runde 216
 				funktionen.lustig.inhalt(overlay_body)
 			3:
 				funktionen.rueckkehr.inhalt(overlay_body)
@@ -6364,7 +6395,7 @@ func _update_hud(delta: float) -> void:
 	ziel_takt -= delta
 	if build_mode:
 		prompt_label.text = build_hint()
-	elif ziel_takt <= 0.0 and (not mobile or ziel_takt < -0.4 or interact.bewegt()):  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
+	elif ziel_takt <= 0.0 and (not mobile or ziel_takt < -0.4 or interact.bewegt() and (ziel_takt < -0.12 or interact.vorab_offen.is_empty())):  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = 0.16 if mobile else ZIEL_TAKT  # Handy: die Suche ist das Teuerste in jedem Bild (Runde 210), sechsmal je Sekunde merkt niemand
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
 		var neu: String = "" if ruhe else interact.hinweis(mobile)
@@ -7376,6 +7407,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	_damage_tree(sender, idx, dmg, p.global_position)
 	geschichten.hieb(p, idx)  # Update 214: verrückte Aufträge
 	funktionen.hackwunder.schlag(sender, idx)
+	funktionen.tagesbaum.schlag(sender, idx)  # Update 216
 	_rune_blitz(sender, idx, dmg)
 	funktionen.opaaxt.schlag(sender, idx, dmg)  # Update 163: Donner-Axt
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
@@ -7606,6 +7638,8 @@ func regrow(idx: int) -> void:
 	t_state[idx] = 0
 	t_hp[idx] = tree_max_hp(idx)
 	_set_tree_visual(idx)
+	if funktionen:
+		funktionen.stumpf.wachse(idx)  # Update 216: man sieht ihn wachsen
 
 
 ## Fuer Neue: welche Baeume schon weg oder angehauen sind
@@ -10649,7 +10683,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "tier_stumm": [], "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "tage": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "tier_stumm": [], "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -10780,7 +10814,7 @@ func schatten_weit() -> float:
 func _save_settings() -> void:
 	var cf := ConfigFile.new()
 	for k in cfg:
-		cf.set_value("einstellungen", k, cfg[k])
+		cf.set_value("einstellungen", k, tutor.tut_merken() if k == "tut" and tutor else cfg[k])
 	SPEICHER.cfg_schreiben(cf, SETTINGS_PATH)
 
 
@@ -11432,7 +11466,7 @@ func sprache_knopf(parent: Node) -> Button:
 
 ## Was "Alles wie am Anfang" zurückstellt. Alles andere in cfg bleibt: Name, Aussehen, Sprache, Fenster-Look, bewertete Klänge und was das Spiel sich merkt
 const EINST_WERTE := ["vol", "stumm_hg", "brabbeln", "waldmusik", "sfx", "umgebung", "musik", "band_versatz", "quality", "auto_q", "auto_q_hoch", "spar", "view", "fps", "takt", "vsync", "vollbild", "schaerfe", "pixel", "einfach", "fov", "sens", "sens_pad", "maus_um", "zoom", "knopf", "vibr_kauf",
-	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "runden", "tts", "streamer", "hilfe"]
+	"menu", "hud", "kompass", "minikarte", "minikarte_gr", "show_fps", "ruhe", "upd_handy", "farb", "shake", "sanft", "filme", "tage", "runden", "tts", "streamer", "hilfe"]
 var cfg_anfang := {}
 
 
@@ -12096,6 +12130,7 @@ func _selftest() -> void:
 			fails.append_array(BODENBILD.pruef(self, GROUND_SHADER))
 			fails.append_array(schrift.selbsttest())
 			fails.append_array(netze.SCHRIFT.selbsttest())
+			fails.append_array(netze.FERN.selbsttest(self))
 			fails.append_array(await HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
@@ -16107,9 +16142,9 @@ func _parrot_visuals(delta: float) -> void:
 			pa.t += delta
 			flying = true
 			if pa.t < 0.7:  # hin
-				target = pa.fly_to + Vector3(0, 0.6 + sin(pa.t * 4.5) * 1.5, 0)
+				target = pa.fly_to + Vector3(0, 0.4, 0)
 			elif pa.t < 1.6:  # zurueck
-				target = shoulder + Vector3(0, sin((pa.t - 0.7) * 3.5) * 1.5, 0)
+				target = shoulder + Vector3(0, 0, 0)
 			else:
 				pa.fly_to = Vector3.INF
 		var k := clampf(delta * (9.0 if flying else 20.0), 0.0, 1.0)
@@ -16117,8 +16152,8 @@ func _parrot_visuals(delta: float) -> void:
 		n.global_position = n.global_position.lerp(target, k)
 		if not flying and n.global_position.distance_to(shoulder) < 1.5:
 			n.global_position = shoulder  # sitzt fest auf der Schulter, kein Hinterherschweben beim Rennen/Springen
-		# in der Ego-Sicht den eigenen Papagei nur beim Fliegen zeigen (sonst klebt er im Bild)
-		n.visible = flying or not (pl == local_player and pl.first_person)
+		# in der Ego-Sicht den eigenen Papagei gar nicht zeigen (er klebte im Bild)
+		n.visible = not (pl == local_player and pl.first_person)
 		var mv := n.global_position - prev
 		if flying and Vector2(mv.x, mv.z).length() > 0.01:
 			n.rotation.y = atan2(-mv.x, -mv.z)
@@ -16705,7 +16740,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", "fk_GoldPlatten": "ein_goldwand", "fk_StrassenMusik": "mu_banjo", "fk_VogelBand": "vogel_pavo", "fk_InselKonzert": "f_pokal", "fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_TagWahl": "u_zeit", "fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", "fk_GoldPlatten": "ein_goldwand", "fk_StrassenMusik": "mu_banjo", "fk_VogelBand": "vogel_pavo", "fk_InselKonzert": "f_pokal", "fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -17634,7 +17669,6 @@ func _workers_visual(bild_dt: float) -> void:
 var tut_flags := {}
 var tut_fee: Node3D
 var tut_wings: Array = []
-var tut_crumbs: Array = []
 
 
 ## Update 75: Lumi in der Welt ansprechen ([E] in ihrer Naehe)
@@ -17670,7 +17704,7 @@ func lumi_say(txt: String) -> void:
 		tutor.sagen(txt)
 
 
-## Lumi und ihre Leuchtpunkte (tutorial.gd steuert sie)
+## Lumi (tutorial.gd steuert sie)
 func _tut_build() -> void:
 	tut_fee = Node3D.new()
 	add_child(tut_fee)
@@ -17723,20 +17757,6 @@ func _tut_build() -> void:
 	sp.scale_amount_max = 1.2
 	sp.position = Vector3(0, 0.2, 0)
 	tut_fee.add_child(sp)
-	# Kleine goldene Pfeile auf dem Boden: der Weg zum Ziel (bis Update 157 blasse Scheiben, eine lag immer vor den Füßen)
-	var cm := _cyl(0.24, 0.24, 0.04, 3)
-	var cmat := StandardMaterial3D.new()
-	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cmat.albedo_color = Color(1, 0.95, 0.4, 0.95)
-	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cm.material = cmat
-	tut_crumbs.clear()
-	for i in 12:
-		var c := MeshInstance3D.new()
-		c.mesh = cm
-		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(c)
-		tut_crumbs.append(c)
 
 
 ## "[E]" usw. als gelbe Tastenkappe
@@ -18294,7 +18314,7 @@ func req_schrein_up() -> void:
 ## Schatzkarte: zeigt dem Spieler den naechsten vollen Tempel oder Spezialbaum
 func _use_map(peer: int) -> void:
 	var p := _player(peer)
-	if p == null:
+	if p == null or funktionen.schatzkarte.neu(peer):  # Update 216: richtiger Schatz mit Kreuz, sonst wie früher
 		return
 	var pp: Vector3 = p.global_position
 	var best := Vector3.INF
@@ -18317,7 +18337,7 @@ func _use_map(peer: int) -> void:
 		_give(peer, "karte", 1)
 		return
 	ping_fx.rpc_id(peer, 0, best, "SCHATZ: " + what)
-	_tell(peer, "Die Karte zeigt: %s. Folge dem bunten Vogel!" % what)
+	_tell(peer, "Die Karte zeigt: %s. Folge den Pfeilen am Boden!" % what)
 
 
 func _fill_schreinerei() -> void:
@@ -19341,7 +19361,7 @@ func _erf_tick(delta: float) -> void:
 	if erf_acc < 3.0:
 		return
 	erf_acc = 0.0
-	PLATTFORM.abgleichen(prog.get("erf", []) + prog.get("lustig", []))
+	PLATTFORM.abgleichen(prog.get("erf", []) + prog.get("lustig", []) + prog.get("abenteuer", []))
 	if not multiplayer.is_server():
 		return
 	var tb := 0
@@ -19482,7 +19502,8 @@ func _draw_compass() -> void:
 	var peers := players_node.get_children().map(func(p): return p.peer_id)
 	for p in players_node.get_children():
 		if p != local_player:
-			marks.append([p.global_position, p.player_name, SCHILD.farbe(peers, p.peer_id).lightened(0.25)])  # wie das Schild über dem Kopf
+			var fern := int(_flat(p.global_position).distance_to(_flat(me)))
+			marks.append([p.global_position, "%s  %d m" % [p.player_name, fern] if fern < 3000 else str(p.player_name), SCHILD.farbe(peers, p.peer_id).lightened(0.25), false])  # wie das Schild über dem Kopf, Runde 217: immer mit Namen
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
 		marks.append([hud2.ziel, "▼ " + tr(hud2.ziel_name), Color(0.5, 1.0, 0.4), true])
 	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
@@ -19493,14 +19514,14 @@ func _draw_compass() -> void:
 		var x := _compass_x(atan2(-d.x, -d.z), yaw, w)
 		if x < 0.0 and m.size() > 3:  # Runde 214: liegt das Ziel hinter einem, steht am Rand, wo herum man sich drehen muss
 			var li := wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI) > 0.0
-			namen.append([-1.0, 0.0 if li else w, ("◀ %s" if li else "%s ▶") % tr(hud2.ziel_name), m[2], int(15 * k)])
+			namen.append([-1.0 if m[3] else -0.5, 0.0 if li else w, ("◀ %s" if li else "%s ▶") % (tr(hud2.ziel_name) if m[3] else m[1]), m[2], int((15 if m[3] else 13) * k)])
 		if x >= 0.0:
 			var mc: Color = m[2]
 			compass.draw_circle(Vector2(x, 4 * k), 3.0 * k, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
 			var mitte := absf(x - w * 0.5)
 			if m.size() > 3:
 				compass.draw_circle(Vector2(x, h * 0.5), 6.0 * k, Color(mc, 0.9))
-				namen.append([-1.0, x, m[1], mc, int(15 * k)])
+				namen.append([-1.0 if m[3] else -0.5, x, m[1], mc, int((15 if m[3] else 13) * k)])
 			elif mitte < w * 0.18:
 				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
 	# nach den Punkten, sonst verdeckt das Ziel das N
@@ -20854,7 +20875,7 @@ func rune_spots(m: Mesh) -> Array:
 		return _rune_spot_cache[m]
 	var pts := PackedVector3Array()
 	for si in m.get_surface_count():
-		for p in m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+		for p in preload("res://flaechen.gd").lies(m, si, true)[Mesh.ARRAY_VERTEX]:
 			if p.z < -0.07:
 				pts.append(p)
 	var out := []
@@ -21863,7 +21884,7 @@ func _band_anim(delta: float) -> void:
 	band.note.visible = on
 	if on:
 		band.note.position.y = 1.9 + fmod(t * 0.6, 1.0)
-		band.note.modulate.a = 1.0 - fmod(t * 0.6, 1.0)
+		band.note.modulate.a = snappedf(1.0 - fmod(t * 0.6, 1.0), 0.1 if mobile else 0.001)  # Runde 217: jede neue Farbe baut die Schrift neu, am Handy in zehn Stufen statt in jedem Bild
 	if bandspiel:
 		bandspiel.bild(delta)
 
@@ -22317,10 +22338,11 @@ func tukan_fx(peer: int, msg: String) -> void:
 		parts[pn] = mi
 	t.scale = Vector3.ONE * 1.3
 	var start: Vector3 = p.global_position + Vector3(-18, 16, -10)
+	var vorn := Vector3(-sin(p.yaw), 0, -cos(p.yaw)) * 2.4 + Vector3(0, 0.05, 0)
 	t.global_position = start
 	var tw := t.create_tween()
 	tw.tween_method(func(v: float):
-		var target: Vector3 = p.global_position + Vector3(0.8, 2.6, 0) if is_instance_valid(p) else start
+		var target: Vector3 = p.global_position + vorn if is_instance_valid(p) else start
 		var pos := start.lerp(target, v) + Vector3(0, sin(v * PI) * 3.0, 0)
 		var dir := target - start
 		t.global_position = pos
@@ -22329,9 +22351,9 @@ func tukan_fx(peer: int, msg: String) -> void:
 		parts.TukanFluegelL.rotation.z = flap
 		parts.TukanFluegelR.rotation.z = -flap, 0.0, 1.0, 2.0)
 	tw.tween_callback(func(): play_sfx("bird", t.global_position, 0.0, 0.7))
-	tw.tween_method(func(v: float):  # flattert ueber dem Kopf
+	tw.tween_method(func(v: float):  # steht vor ihm am Boden (Runde 217: nichts flattert mehr über dem Kopf)
 		if is_instance_valid(p):
-			t.global_position = p.global_position + Vector3(0.8, 2.6 + sin(v * 12.0) * 0.15, 0)
+			t.global_position = p.global_position + vorn
 		var flap := sin(Time.get_ticks_msec() * 0.04) * 0.9
 		parts.TukanFluegelL.rotation.z = flap
 		parts.TukanFluegelR.rotation.z = -flap, 0.0, 1.0, 2.5)

@@ -22,6 +22,7 @@ var title := ""
 var playing := false
 var daten := PackedInt32Array()  # Lied, wie es durchs Netz geht (für Spieler, die später dazukommen)
 var lied := {}             # fertiger Satz (bandsatz.gd): Ereignisse, Schläge, Akkorde, Melodie
+var nach := 0              # Runde 216: so viele ms bleibt das Lied nach dem letzten Ton noch da (Schlusswirbel, bandshow.gd)
 var beat_ms := 500         # Länge des Schlags, der gerade läuft
 signal song_finished
 
@@ -55,6 +56,7 @@ const SOFT_KEY := 1000
 
 const FLOETE := 2000       # Tikis Flöte: gehaltene Töne mit Schleife
 const STIMME := 3000       # Rosis Gesang: gehaltene Töne mit Schleife
+const SAEGE := 4000        # Runde 216: die Singende Säge, fast nur Grundton, mit viel Zittern
 
 
 ## [Klang, Tonhöhen-Faktor]. Fehlt der Ton noch im Vorrat, wird der nächste fertige genommen: beim Spielen wird nie gerechnet
@@ -80,19 +82,20 @@ static func stimmung(key: int) -> float:
 ## Flöte oder Gesang "a": 0,4 s Anblasen, dann eine Sekunde, die sich endlos wiederholt (Vibrato 5 mal pro Sekunde, geht genau auf)
 static func _halteton(key: int) -> AudioStreamWAV:
 	var f := roundf(hz(key % 1000))
-	var gesang := key >= STIMME
+	var gesang := key >= STIMME and key < SAEGE
+	var saege := key >= SAEGE
 	var rate := 22050
 	var ober := PackedFloat32Array()  # Lautstärke der Obertöne
 	for k in range(1, 13):
 		if f * k > 9500.0:
 			break
 		var fk := f * k
-		ober.append(exp(-pow((fk - 800.0) / 330.0, 2.0)) + 0.55 * exp(-pow((fk - 1200.0) / 350.0, 2.0)) + 0.18 * exp(-pow((fk - 2800.0) / 500.0, 2.0)) + 0.35 / k if gesang else [1.0, 0.22, 0.09, 0.03][k - 1] if k < 5 else 0.0)
+		ober.append(exp(-pow((fk - 800.0) / 330.0, 2.0)) + 0.55 * exp(-pow((fk - 1200.0) / 350.0, 2.0)) + 0.18 * exp(-pow((fk - 2800.0) / 500.0, 2.0)) + 0.35 / k if gesang else ([1.0, 0.05, 0.1, 0.02] if saege else [1.0, 0.22, 0.09, 0.03])[k - 1] if k < 5 else 0.0)
 	var energie := 0.0
 	for o in ober:
 		energie += o * o
 	var pegel := 0.3 / sqrt(energie)
-	var tiefe := f * (0.009 if gesang else 0.005) / 5.0
+	var tiefe := f * (0.009 if gesang else (0.007 if saege else 0.005)) / 5.0
 	var b := PackedByteArray()
 	var n := int(rate * 1.4)
 	b.resize(n * 2)
@@ -106,8 +109,8 @@ static func _halteton(key: int) -> AudioStreamWAV:
 			if ober[k] > 0.004:
 				x += ober[k] * sin(ph * (k + 1))
 		hauch = lerpf(hauch, randf_range(-1.0, 1.0), 0.4)
-		x = x * pegel + hauch * (0.012 if gesang else 0.03 + 0.10 * exp(-t * 22.0))
-		var an := minf(1.0, t / 0.012) * (0.45 + 0.55 * minf(1.0, t / 0.07)) if gesang else minf(1.0, t / 0.045)
+		x = x * pegel + hauch * (0.012 if gesang or saege else 0.03 + 0.10 * exp(-t * 22.0))
+		var an := minf(1.0, t / 0.012) * (0.45 + 0.55 * minf(1.0, t / 0.07)) if gesang else minf(1.0, t / (0.09 if saege else 0.045))
 		b.encode_s16(i * 2, int(clampf(x * an, -1.0, 1.0) * 30000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
@@ -284,7 +287,7 @@ static func band_bus() -> String:
 
 ## Alle Gitarrentoene vorab im Hintergrund erzeugen (ein Ton dauert ~40 ms), damit beim Spielen nichts ruckelt
 ## [von, bis, Art, Schritt]: Flöte und Gesang nur jeden dritten Ton (klang() verstimmt den nächsten höchstens um einen Halbton)
-const WARM_LIST := [[45, 75, SOFT_KEY, 6], [57, 81, STIMME, 3], [63, 93, FLOETE, 3], [40, 79, SOFT_KEY, 1], [48, 88, 0, 1]]
+const WARM_LIST := [[45, 75, SOFT_KEY, 6], [57, 81, STIMME, 3], [63, 93, FLOETE, 3], [40, 79, SOFT_KEY, 1], [48, 88, 0, 1], [62, 86, SAEGE, 3]]
 var _warm := 0
 var _warm_task := -1
 var _warm_key := 0
@@ -423,7 +426,7 @@ func _process(_delta: float) -> void:
 		if now - ev[idx] < 250:  # verpasste Töne (Ruckler) nicht alle auf einmal spielen
 			ton_an.emit(ev[idx + 1], ev[idx + 2], ev[idx + 3], ev[idx + 4])
 		idx += SATZ.FELD
-	if idx >= ev.size() and now > int(lied.ende) + 1200:
+	if idx >= ev.size() and now > int(lied.ende) + 1200 + nach:
 		playing = false
 		if auto:
 			auto = false  # Fritz' eigenes Geklimper: kein Wunsch zu Ende

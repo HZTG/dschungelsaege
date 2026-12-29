@@ -197,7 +197,9 @@ func ortsname(wo: String) -> String:
 
 ## Für die Weltkarte: [Ort, Name, Bild, gekauft]
 func karte() -> Array:
-	return WALD.keys().filter(func(wo): return int(main.unlocked_zone) >= int(WALD[wo][0]) and steht(wo) and (main.season >= BURG_AB or wo != "burg")).map(func(wo): return [fk.get(wo).ort().p, LISTE[wo][0], LISTE[wo][5], hat(wo)])
+	var ei: Node = fk.riesenei   # Runde 216: gehört nicht zu den Holzbrettern, steht aber am selben Platz
+	var da: Array = [[ei.ort().p, ei.titel, ei.icon, true]] if ei and ei.gekauft() and not ei.ort().is_empty() else []
+	return da + WALD.keys().filter(func(wo): return LISTE.has(wo) and int(main.unlocked_zone) >= int(WALD[wo][0]) and steht(wo) and (main.season >= BURG_AB or wo != "burg")).map(func(wo): return [fk.get(wo).ort().p, LISTE[wo][0], LISTE[wo][5], hat(wo)])
 
 
 ## Alles, was man gerade kaufen kann: [id, ...] (raten.gd, simbot.gd)

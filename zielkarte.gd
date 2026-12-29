@@ -12,7 +12,7 @@ const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", 
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
 	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"],
 	"dick": ["tool0", "Fäll den dicken Baum"], "opa": ["opa", "Warte auf Opa"], "hebel": ["st_holzlager", "Stell den Hebel"], "nah": ["fee", "Schau dir das an"],
-	"werte": ["f_stern", "Verteil deinen Punkt"]}
+	"werte": ["f_stern", "Verteil deinen Punkt"], "freund": ["fee", "Lauf zu deinem Freund"]}
 
 var main: Node
 var ziel := {}             # naechstes(), für Kompass (hud2.ziel) und Pfeile am Boden (raten.weg_ziel)
@@ -33,6 +33,8 @@ var strich: ColorRect
 var heute: Label           # Update 162: Ziel für heute, eine kleine Zeile (rueckkehr.kurz)
 var hopp: Tween
 const KLAPP_S := 12.0      # Runde 201: am Handy klappt die Karte zu, wenn das Ziel so lange dasselbe ist. Antippen klappt auf und zu
+const GLEICH := 5          # ab so wenigen fehlenden Bäumen heißt es "Nur noch"
+var gleich_n := 99
 var gleich_s := 0.0
 var zuletzt_ms := 0
 const STEHT_S := 15.0      # Runde 214: wer so lange nur herumsteht, sieht das Ziel noch einmal ausführlich
@@ -139,6 +141,8 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	var m = main
 	var z: int = m.unlocked_zone
 	var was := "Verkauf das Holz, dann hast du bald genug Geld."
+	if m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis:  # Runde 217: bei den ersten Schritten noch nichts von 120 Bäumen und Opas Auftrag, dafür Pfeile zum nächsten Baum
+		return _z("faellen", "tool%d" % m.tool_m(m.tool_tier()), "Fäll noch ein paar Bäume", was, m.tutor.ziel_pos("baum"), "Wald", true)
 	if m.probe.zu() and m.probe.gesehen():
 		was = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
 	elif lf > 0:
@@ -392,10 +396,12 @@ func _zeigen() -> void:
 	if ziel.id != kennung:
 		gleich_s = 0.0
 	var klein := zu()
-	text.visible = not ruhig and not klein
 	heute.text = m.funktionen.rueckkehr.kurz(klein)
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
+	var schritt_: bool = lernt and str(ziel.id).begins_with("lumi") and ziel.id != "lumi_bau"  # Runde 217: Lumis Tafel sagt schon alles, hier reichen Wort und Richtung
+	text.visible = not ruhig and not klein and not schritt_
+	kasten.visible = not (schritt_ and ziel.icon == "fee")
 	heute.visible = heute.text != "" and not ruhig and not lernt
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "" or m.tutor.arm())
 	var kann := leisten() if not lernt and not ruhig else {}
@@ -418,6 +424,7 @@ func _zeigen() -> void:
 		spar_lbl.text = m.raten.holz_satz(spar) if holz else tr("Du sparst für: %s" % spar.name) + ("\n" + tr("Dazu fehlen noch %d Holz im Lager.") % spar.fehlt if int(spar.get("fehlt", 0)) > 0 else "")
 		spar_lbl.visible = ziel.id != "voll_lager"  # dann steht der Satz schon oben
 		spar_geld.text = tr("%d von %d Holz") % [m.wood_store, spar.holz] if holz else tr("%s von %s Geld" % [m.fmt(m.money), m.fmt(spar.preis)])
+		_gleich_geschafft(holz)
 		balken.value = clampf(m.wood_store / float(spar.holz) if holz else m.money / maxf(1.0, spar.preis), 0.0, 1.0)
 	if ziel.id != kennung:  # neues Ziel: die Karte hüpft einmal kurz
 		kennung = ziel.id
@@ -441,6 +448,26 @@ func _zeigen() -> void:
 	kasten.position = Vector2(-kasten.size.x, 0)
 
 
+## Runde 217 "nur noch einen Baum": So viele Bäume fehlen bis zum Sparziel, 0 = das Holz auf dem Rücken reicht schon
+func baeume_bis(preis: float) -> int:
+	var m = main
+	var stamm: float = m.stamm_geld(m.unlocked_zone, m.unlocked_zone)
+	var fehlt: float = preis - m.money - stamm * int(m.carry.get(m._my_id(), 0))
+	return maxi(0, ceili(fehlt / (stamm * m.SIZE_WOOD[1]) - 0.001))
+
+
+## Fehlen nur noch ein paar Bäume, steht es da, der Balken leuchtet, und mit jedem Baum hüpft die Karte
+func _gleich_geschafft(holz: bool) -> void:
+	var n := 99 if holz else baeume_bis(spar.preis)
+	var nah := n <= GLEICH
+	if nah and not (n == 0 and int(main.carry.get(main._my_id(), 0)) == 0):
+		spar_lbl.text += "\n" + tr("Verkauf dein Holz, dann reicht es!" if n == 0 else ("Nur noch 1 Baum!" if n == 1 else "Nur noch %d Bäume!" % n))
+	(balken.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color(1.0, 0.78, 0.15) if nah else Color(0.8, 0.55, 0.1)
+	if nah and n < gleich_n and spar_box.visible:
+		_huepfen()
+	gleich_n = n
+
+
 ## Am Handy: endet die Karte über allen Knöpfen, die unter ihr liegen?
 func _passt() -> bool:
 	if main.touch == null:
@@ -460,6 +487,15 @@ func selbsttest() -> Array:
 	for r in [[Vector3(0, 0, -5), 0.0], [Vector3(5, 0, 0), PI / 2], [Vector3(-5, 0, 0), -PI / 2]]:  # Kamera schaut nach -Z
 		if not is_equal_approx(richtung(Vector3.RIGHT, r[0]), r[1]):
 			f.append("zielkarte: Pfeil zeigt falsch bei %s" % r[0])
+	var holz_alt = m.carry.get(me, 0)
+	var je: float = m.stamm_geld(m.unlocked_zone, m.unlocked_zone) * m.SIZE_WOOD[1]
+	m.carry[me] = 0
+	if baeume_bis(m.money + je * 2.5) != 3 or baeume_bis(m.money) != 0:
+		f.append("zielkarte: es fehlen %d Bäume statt 3" % baeume_bis(m.money + je * 2.5))
+	m.carry[me] = m.SIZE_WOOD[1]
+	if baeume_bis(m.money + je) != 0:
+		f.append("zielkarte: das Holz auf dem Rücken zählt nicht mit")
+	m.carry[me] = holz_alt
 	var merk_alt: Dictionary = m.cfg.get("merk", {})
 	var wunder_alt: Dictionary = m.prog.get("wunder", {})
 	m.cfg.merk = {}
@@ -597,7 +633,7 @@ func posen(liste: Array) -> void:
 		m.notify_local("Ein Affe klaut Holz am Lager!")])
 	liste.append(["hinweis", func():  # Update 197: Lumi zeigt etwas, das große Ziel bleibt stehen
 		lage.call(3, 4, 900.0, 4, 999, 0)
-		m.tutor.setze(m.tutor.basis + 9)
+		m.tutor.setze(m.tutor.n() - 12)
 		m._pose(m.FIRE_POS + Vector3(0, 0.3, 11), m.FIRE_POS + Vector3(0, 1.5, 0), -0.05)
 		await get_tree().create_timer(3.0).timeout])
 	liste.append(["kaufen", func():

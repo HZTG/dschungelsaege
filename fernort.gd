@@ -6,9 +6,11 @@ extends "res://einfallort.gd"
 ##   Zone 20 fern_schafe.gd   vier Wolkenschafe ins Gehege treiben
 ##   Zone 21 fern_kranich.gd  zusammen einen Kranich falten: er fliegt los und zeigt einen geheimen Ort
 ## Update 214 dazu: Zone 1 fern_tilda.gd (Tilda Tausendfuß und ihre Stiefel), Zone 3 fern_streit.gd (zwei Bäume streiten), Zone 5 fern_netz.gd (Trampolin-Netz), Zone 6 fern_domino.gd (das große Domino)
+## Runde 216 dazu: Zone 11 fern_axtbaum.gd (ein Baum mit einer Axt), Zone 14 fern_zeit.gd (falsche Zeitmaschine), Zone 15 fern_karla.gd (Riesin mit Strickzeug), Zone 17 fern_skelett.gd (Riesenskelett)
 ## Der Platz kommt wie bei einfallort.gd einmal vom Host (prog.fk_platz). Der Ort ist da, sobald die Zone offen ist, gebaut wird nur in der Nähe.
 ## Der Host entscheidet alles (req_tat -> tat). Bleibendes steht in prog.fern {art: {r: Runde, e: entdeckt, ...}}, jede Runde fängt es neu an.
 
+const MODELLE216 := preload("res://modelle216.gd")
 const SICHT := 130.0
 const FUND := 10.0            # x Holzwert, einmal je Runde
 const LOHN := 5.0             # x Holzwert, je Spieler einmal am Camp-Tag
@@ -17,7 +19,7 @@ const RUF_SPAET := 600.0
 
 var glb := "res://models/fernort.glb"  # die Orte aus Update 214 haben ihre eigene Datei
 var art := ""
-var bild_name := ""          # Bild für Karte und Entdecker-Wand, "" = sz_fern<Zone>
+var eigen_bild := ""        # Bild für Karte und Entdecker-Wand, "" = sz_fern<Zone>
 var name_da := ""             # so heißt er, sobald ihn jemand gefunden hat
 var ruf := ""
 var drin: Node3D              # alles Sichtbare, nur in der Nähe
@@ -38,6 +40,11 @@ func _fern(a: String, zone: int, r: float, nm: String, satz: String) -> void:
 	name_da = nm
 	titel = "?"
 	ruf = satz
+
+
+## Bild auf der Entdecker-Wand. Update 216: mehrere Orte teilen sich eine Zone, die haben eigene Namen (fern216.gd)
+func bild_name() -> String:
+	return eigen_bild if eigen_bild != "" else "sz_fern%d" % wild
 
 
 func offen() -> bool:
@@ -198,7 +205,7 @@ func _rufen(delta: float) -> void:
 		return
 	gerufen = int(main.season)
 	fk.wegvogel.zeig(node.position)
-	main.notify_local(tr(ruf) + " " + tr("Folge dem bunten Vogel!"))
+	main.notify_local(tr(ruf) + " " + tr("Folge den Pfeilen am Boden!"))
 	main.play_sfx("funkeln", null, -4.0)
 
 
@@ -234,6 +241,21 @@ func fx_rpc(was: String, d: Array) -> void:
 func fern(mesh: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(glb, mesh)
+	mi.material_override = main.zonen.blick_stoff
+	mi.position = pos
+	mi.scale = Vector3.ONE * gr
+	mi.visibility_range_end = SICHT + 40.0
+	if mi.mesh.get_aabb().size.length() * gr < 1.6:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 70.0
+	(eltern if eltern else drin).add_child(mi)
+	return mi
+
+
+## Runde 216: dasselbe mit einem Netz aus modelle216.gd (im Code gebaut, keine Datei)
+func bau(nm: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = MODELLE216.netz(nm)
 	mi.material_override = main.zonen.blick_stoff
 	mi.position = pos
 	mi.scale = Vector3.ONE * gr
@@ -329,9 +351,9 @@ func probe() -> Array:
 func selbsttest() -> Array:
 	var f := []
 	var o := suche(wild, radius)
-	if o.is_empty() or main.zone_at(o.p) != wild and bild_name == "":
+	if o.is_empty() or main.zone_at(o.p) != wild and eigen_bild == "":
 		return ["%s hat keinen Platz" % art]
-	if main.icon_tex(bild_name if bild_name != "" else "sz_fern%d" % wild) == null:
+	if main.icon_tex(bild_name()) == null:
 		f.append("%s ohne Bild" % art)
 	var alt := [node.position, node.rotation.y, node.visible, main.money, main.prog.get("fern", {}).duplicate(true), main.prog.get("tag_limit"), main.inv.duplicate(true), main.local_player.global_position, main.unlocked_zone]
 	main.unlocked_zone = main.MAX_ZONE

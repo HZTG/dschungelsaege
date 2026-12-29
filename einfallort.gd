@@ -80,7 +80,8 @@ func _meide(z: int) -> Array:
 func suche(z: int, r: float) -> Dictionary:
 	var meiden := _meide(z)
 	var best := {}
-	for reihe in [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6]]:  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
+	for reihe in [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6],
+			[0.0, 0.2, 0.29, 0.35, 0.45, 0.51, 0.63, 0.69, 0.78], [4.0, 0.2, 0.26, 0.32, 0.45, 0.51, 0.66, 0.72, 0.8], [9.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75], [13.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75]]:  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
 		if not best.is_empty():
 			break
 		for dk in main.TRAILS:
@@ -108,6 +109,8 @@ func _platz_frei(p: Vector3, r: float, z: int, meiden: Array) -> bool:
 		if main.zone_at(rp) != z or main._on_trail(rp, 2.0) or main.draussen.frei_halten(rp):
 			return false
 	if fk.fern_domino and fk.fern_domino != self and fk.fern_domino.frei(p, r + 1.0):  # Update 214: da steht die Domino-Reihe
+		return false
+	if z == 1 and main.viertel and main.viertel.drin(p, -r - 2.0):  # Update 216: der Helfer-Hof ragt bis in Zone 1
 		return false
 	if _am_tor(p) or main.draussen.spaet.frei_halten(p, r + 1.0) or main.draussen.frei_halten(p) or main._dist_c(p) < main.ZR[0] + 16.0:
 		return false

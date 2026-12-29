@@ -189,6 +189,7 @@ func _host() -> void:
 	await _wunsch(g)
 	await _entdeckungen(g)
 	await _instrument(g)
+	await _frage(g)
 	await _orte(g)
 	await _stempel(g)
 	await _rekord(g)
@@ -266,12 +267,31 @@ func _leute(g: int) -> void:
 
 
 func _instrument(g: int) -> void:
-	for w in [15, 104]:
+	for w in [15, 104, 17]:
 		await _soll(g, "instrument", [w])
 		_pruef(fk.bandheld.wer.get(g, [0])[0] == w, "Mia spielt %s" % fk.bandheld.instrumente()[w][0])
 		await _soll(g, "spielen")
 		await _soll(g, "leg hin")
 		_pruef(not fk.bandheld.wer.has(g), "Mia legt es wieder hin")
+
+
+## Runde 216 Frage und Antwort: Mia spielt dem Affen drei Runden nach, dann steigt der Gastgeber ein und es geht reihum
+func _frage(g: int) -> void:
+	var fr: Node = fk.bandmehr.frage
+	main.stop_song.rpc()
+	await _soll(g, "frage", [3])
+	_pruef(fr.an and int(fr.d.runde) == 3 and int(fr.d.ban) == fr.BANANEN, "Mia hat drei Runden nachgespielt %s" % [fr.d])
+	main.local_player.global_position = main.dorf.spot_pos() + Vector3(0, 0.3, 0)
+	_pruef(fk.bandheld.platz_geben(1, 0, 0, -1, false) and not (main.juke.playing and not main.juke.auto), "der Gastgeber steigt ein, und kein Lied fängt an")
+	var vor := func(): return fr.d.get("ph", "") == "vor" and int(fr.d.wer) == 1
+	await _bis("der Gastgeber darf vorspielen", vor, 60.0)
+	for i in int(fr.d.get("n", 0)):
+		fr.gespielt(1, [2, 0, 3, 1][i % 4])
+	await _soll(g, "nachspielen")
+	_pruef(int(fr.d.get("runde", 0)) >= 4, "Mia hat dem Gastgeber nachgespielt %s" % [fr.d])
+	fk.bandheld.weg(1)
+	await _soll(g, "leg hin")
+	await _bis("ohne Spieler hört es auf", func(): return not fr.an)
 
 
 ## Mia geht allein zu allen neuen Orten, der Gastgeber bleibt im Camp
@@ -304,11 +324,11 @@ func _ein_ort(g: int, art: String) -> void:
 	_einmal(plus, soll, art)
 
 
-## Dazwischen kann noch eine Überraschung aus quatsch.gd kommen (immer zwölf Stämme) oder eine Tagesaufgabe der Zunft (25 oder 50)
+## Dazwischen kann noch eine Überraschung aus quatsch.gd kommen (immer zwölf Stämme) eine Tagesaufgabe der Zunft (25 oder 50) oder ein seltener Besucher aus dem Wald (je Spieler 5)
 func _einmal(plus: float, soll: float, was: String) -> void:
 	var stamm: float = main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	var gut := false
-	for q in [0.0, 12.0]:
+	for q in [0.0, 5.0, 10.0, 12.0, 17.0, 22.0]:
 		for u in [0.0, 25.0, 50.0]:
 			gut = gut or absf(plus - (q + u) * stamm - soll) < soll * 0.1
 	_pruef(gut, "%s: genau einmal belohnt (%.2f)" % [was, plus / soll])
@@ -356,15 +376,43 @@ func _berg(g: int) -> void:
 		_pruef(int(main.inv[g].get(ding, 0)) == vor + 1, "Grotte %d: ein %s, auch beim zweiten Mal" % [k, ding])
 
 
+## Ein Fest, das genau jetzt anfängt, hält Mia sonst auf
+func _ohne_fest() -> void:
+	for i in 60:
+		fk.campfest.rest = 0.0
+		await _warte(0.05)
+
+
+func _warum(g: int, m: Node) -> String:
+	var p = main._player(g)
+	return "offen %s, nah %s, Gast %s, Ort %s, Bild %d" % [m.offen(), m.spieler_nah(g, 9.0), p.global_position if p else "fehlt", m.node.global_position if m.get("node") else "?", Engine.get_frames_per_second()]
+
+
+## Ein Applaus oder ein Lied von vorher kann noch laufen: erst weiter, wenn eine Sekunde lang nichts im Weg ist
+func _frei_fuer(was: String, hindernis: Callable) -> void:
+	var ruhig := 0
+	for i in 60:
+		fk.campfest.rest = 0.0
+		await _warte(0.5)
+		var nein: String = hindernis.call()
+		ruhig = ruhig + 1 if nein == "" else 0
+		if nein != "":
+			print("BANDZWEI Host wartet auf %s: %s" % [was, nein])
+		if ruhig >= 3:
+			return
+	_pruef(false, "%s kann nicht anfangen: %s" % [was, hindernis.call()])
+
+
 ## Mia lädt ein, der Gastgeber spielt Tuba mit, Ben kommt mitten hinein
 func _konzert(g: int) -> void:
 	var kz: Node = fk.konzert
 	main.prog["konzert"] = {"r": 3, "hin": 4}
 	main.stop_song.rpc()
-	await _warte(1.0)
+	await _frei_fuer("Konzert", kz.hindernis)
 	var geld: float = main.money
+	_ohne_fest()
 	await _soll(g, "plakat")
-	_pruef(kz.phase == "einlass" and kz.programm[0] == fk.bandheld.FEST, "Mia lädt ein und sucht das Lied aus dem Wald aus: %s %s" % [kz.phase, kz.programm])
+	_pruef(kz.phase == "einlass" and kz.programm[0] == fk.bandheld.FEST, "Mia lädt ein und sucht das Lied aus dem Wald aus: %s %s %s" % [kz.phase, kz.programm, _warum(g, kz)])
 	await _soll(g, "einlass")
 	kz.seit = 99.0
 	await _bis("Vorgruppe aus dem Wald", func(): return kz.phase == "vorband" and fk.konzertschau.vor_z == 23)
@@ -410,10 +458,10 @@ func _konzert(g: int) -> void:
 ## Mia schickt die Band los und fährt hinten mit, der Gastgeber auch. Lena kommt dazu und findet noch Platz auf Trude
 func _tour(g: int) -> void:
 	var bt: Node = fk.bandtour
-	fk.campfest.rest = 0.0
-	await _warte(1.0)
+	await _frei_fuer("Tour", bt.hindernis.bind(5))
+	_ohne_fest()
 	await _soll(g, "wagen")
-	_pruef(bt.phase == "laden" and fk.trudeband.dabei(), "Mia schickt die Band los, Trude kommt mit: %s" % bt.phase)
+	_pruef(bt.phase == "laden" and fk.trudeband.dabei(), "Mia schickt die Band los, Trude kommt mit: %s %s" % [bt.phase, _warum(g, bt)])
 	bt.seit = 0.0
 	main.local_player.global_position = bt.wagen_ort() + Vector3(2, 0.3, 2)
 	bt.req_mit(true)
@@ -632,6 +680,30 @@ func _g_instrument() -> void:
 	_pruef(fk.bandheld.instrumente().has(dat[0]), "Instrument %d steht zur Wahl" % dat[0])
 	fk.bandheld.req_platz.rpc_id(1, dat[0], 0, -1, false)
 	await _bis("hat das Instrument", func(): return fk.bandheld.wer.get(main._my_id(), [0])[0] == dat[0])
+
+
+## Hört dem Affen zu und spielt dasselbe
+func _g_frage() -> void:
+	var fr: Node = fk.bandmehr.frage
+	await _hin(main.dorf.spot_pos() + Vector3(0, 0.3, 0), fk.konzert.bogen() + Vector3(0, 1.5, 0))
+	fr.gehoert = []
+	fr.req_start.rpc_id(1)
+	await _bis("Frage und Antwort läuft", func(): return fr.an)
+	for r in int(dat[0]):
+		await _g_nachspielen()
+		await _bis("Runde %d zählt" % (r + 1), func(): return int(fr.d.get("runde", 0)) == r + 1)
+	await _foto("frage")
+
+
+func _g_nachspielen() -> void:
+	var fr: Node = fk.bandmehr.frage
+	await _bis("ist mit Nachspielen dran", func(): return fr.d.get("ph", "") == "nach" and int(fr.d.wer) == main._my_id(), 40.0)
+	var l: Array = fr.gehoert.duplicate()
+	_pruef(l.size() == int(fr.d.get("n", 0)), "hat alle Töne gehört: %d" % l.size())
+	for s in l:
+		fr.druck(s)
+		await _warte(0.15)
+	await _warte(0.4)
 
 
 func _g_spielen() -> void:

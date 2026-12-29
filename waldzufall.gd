@@ -64,6 +64,8 @@ func _host(delta: float) -> void:
 	var p: Node = l.pick_random()
 	var vor := Vector3(-sin(p.yaw), 0, -cos(p.yaw))
 	var o := stelle(p.global_position, 13.0, 20.0, 2.0, vor)
+	if o == Vector3.INF:  # Update 216: im dichten Wald der ersten Zonen kam deshalb fast nie eine Szene
+		o = fk.waldregie.buehne(p.global_position, 11.0, 19.0, 2.0, vor)
 	if o == Vector3.INF:
 		return
 	uhr = randf_range(PAUSE[0], PAUSE[1])

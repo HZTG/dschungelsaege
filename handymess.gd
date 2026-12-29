@@ -13,8 +13,26 @@ func messen() -> void:
 	if "--campab" in OS.get_cmdline_user_args():
 		await _campab()
 		return
+	if "--fernliste" in OS.get_cmdline_user_args():
+		await _fernliste()
+		return
 	if "--zielzeit" in OS.get_cmdline_user_args():
 		await _zielzeit()
+		return
+	if "--liste" in OS.get_cmdline_user_args():
+		main.unlocked_zone = 25
+		main.ausbau.voll()
+		await get_tree().create_timer(12.0).timeout
+		for n in main.find_children("*", "", true, false):
+			if n.get_script() and n.is_processing() and n.has_method("_process"):
+				var q: String = n.get_script().source_code
+				var o = n.get("node")
+				var r = "kein node" if o == null else (str(snappedf(main._flat(o.global_position).distance_to(main.CENTER), 1.0)) if o is Node3D and o.is_inside_tree() else "anders")
+				var tt := Time.get_ticks_usec()
+				for i in 50:
+					n._process(0.02)
+				print("LISTE %s|%s|%s|%d|%s" % [n.get_script().resource_path.get_file(), "gebremst" if n.get_script().resource_path.get_file().get_basename() in main.tempo.NEBENBEI else "", r, (Time.get_ticks_usec() - tt) / 50, "set_process" if q.contains("set_process(") else ""])
+		print("LISTE ende")
 		return
 	if "--formen" in OS.get_cmdline_user_args():
 		await _formen()
@@ -22,6 +40,7 @@ func messen() -> void:
 	if "--ladetest" in OS.get_cmdline_user_args():  # mit --messort=laden,camp_anfang danach noch messen, mit den Netzen vom Ladebild wie im echten Spiel
 		while not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
+		print("MESSVORHOLEN %d ms, gemerkt %d (%.1f MB), Wünsche %d" % [main.netze.vorhol_ms, main.netze.gespeichert.size(), main.netze.gespeichert.values().reduce(func(x, a): return x + a.reduce(func(y, l): return y + (l.to_byte_array().size() if typeof(l) > TYPE_PACKED_BYTE_ARRAY else 0) , 0), 0) / 1048576.0, main.netze.FL.wunsch.size()])
 		print("MESSLADEN netze fertig=%s nach %d ms, Flächen geholt %d statt %d" % [main.netze.fertig, int(Engine.get_meta("lade_ms")), main.netze.geholt_n, main.netze.geholt_mal])
 		if _dran("ohne messort"):
 			await _besonders()
@@ -30,6 +49,11 @@ func messen() -> void:
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
 		await _puls()
+		return
+	if "--kern" in OS.get_cmdline_user_args():
+		while main.local_player == null or not Engine.has_meta("lade_ms"):
+			await get_tree().process_frame
+		await _kern()
 		return
 	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
@@ -100,6 +124,8 @@ func _campab() -> void:
 	for a in args:
 		if a.begins_with("--stufen="):
 			stufen = Array(a.substr(9).split(",")).map(func(x): return int(x))
+	if main.mobile:
+		main.tempo.probe = 2  # sonst laufen die Nebensachen und fernen Orte hier anders als im Spiel
 	get_viewport().disable_3d = true
 	await get_tree().create_timer(30.0).timeout
 	for i in 3:  # zwei Runden von netze.gd in Ruhe zu Ende laufen lassen: am PC mit dem Handy-Renderer dauern sie sonst Minuten
@@ -112,7 +138,8 @@ func _campab() -> void:
 			await get_tree().process_frame
 		main.netze.fertig = true
 	get_viewport().disable_3d = false
-	print("CAMPAB Runden fertig")
+	print("CAMPAB Runden fertig, start_ms %d, lade_ms %d, Speicher %.0f MB (höchstens %.0f), Bildspeicher %.0f MB, davon Texturen %.0f" % [int(Engine.get_meta("start_ms", 0)), int(Engine.get_meta("lade_ms")), OS.get_static_memory_usage() / 1048576.0,
+		OS.get_static_memory_peak_usage() / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	var z1: Array = main.zonen.bild_pose(1, "weg")
 	var orte := {"start": [main.SPAWN + Vector3(0, 1, 0), c]}
@@ -120,6 +147,9 @@ func _campab() -> void:
 		orte["mitte%d" % i] = [c + Vector3(0, 0, 6), c + Vector3(0, 0, 6) + Vector3(20, 0, 0).rotated(Vector3.UP, i * PI / 2)]
 	orte["rand"] = [c + Vector3(0, 0, 44), c]
 	orte["zone1"] = [z1[0] + Vector3(0, 0.1, 0), z1[1]]
+	if "--nacht" in args:
+		orte["nacht_start"] = orte.start
+		orte["nacht_mitte"] = orte.mitte1
 	orte["zone1b"] = [z1[0] + Vector3(0, 0.1, 0), z1[0] * 2.0 - z1[1]]
 	var vp := get_viewport().get_viewport_rid()
 	var zahl := func(n: int) -> Array:
@@ -136,7 +166,7 @@ func _campab() -> void:
 		for wo in orte:
 			if not _dran(wo):
 				continue
-			main.day_time = 0.45
+			main.day_time = 0.98 if wo.begins_with("nacht") else 0.45
 			main.world_event = ""
 			main._pose(orte[wo][0], orte[wo][1], 0.0)
 			main.zonen.sofort(orte[wo][0])
@@ -171,6 +201,8 @@ func _campab() -> void:
 				await zahl.call(3)
 				get_viewport().get_texture().get_image().save_png("user://snap_campab_%s_q%d.png" % [wo, q])
 				main.ui_root.visible = true
+			if "--pixel" in args:
+				await _pixelkosten(wo, q)
 			if "--wer" in args:
 				await _wer_wirklich(wo, z, zahl)
 			get_tree().paused = false
@@ -197,11 +229,17 @@ func _zielzeit() -> void:
 				c.call()
 				je[k] = int(je.get(k, 0)) + Time.get_ticks_usec() - t
 			it.vorab_weg()
+			it.nah_ms = -9999
 			var t0 := Time.get_ticks_usec()
 			for i in 12:
 				var t1 := Time.get_ticks_usec()
+				var orte_da: Callable = it.sammel_offen[0] if it.sammel_offen.size() else Callable()
+				var offen: Array = it.vorab_offen.duplicate()
 				it.vorab_schritt(0.02)
-				spitze = maxi(spitze, Time.get_ticks_usec() - t1)
+				t1 = Time.get_ticks_usec() - t1
+				spitze = maxi(spitze, t1)
+				if t1 > 1200:
+					print("ZIELZEIT Schritt %d in %d us: %s, %s" % [i, t1, orte_da, offen.slice(it.vorab_offen.size()).map(func(m): return m.get_script().resource_path.get_file())])
 			je["vorab zusammen"] = int(je.get("vorab zusammen", 0)) + Time.get_ticks_usec() - t0
 			it.nah_ms = -9999
 			takt.call("_sammeln", it._sammeln.bind(pos))
@@ -225,6 +263,116 @@ func _zielzeit() -> void:
 	for k in je:
 		je[k] = je[k] / mal
 	print("ZIELZEIT us je Mal: %s, längster Teilschritt %d, fest %d" % [_oben(je, 30), spitze, it.fest.size()])
+
+
+## Runde 216 (--headless --handymess --fernliste): welche Modelle im Camp lohnen eine Fern-Form? werkzeug: art/fern.py liest user://fern_ein.bin
+func _fernliste() -> void:
+	const AB_DREIECKE := 300  # alle zusammen
+	get_viewport().disable_3d = true
+	main.ausbau.voll()
+	main.unlocked_zone = 9
+	await get_tree().create_timer(15.0).timeout
+	var wer := {}
+	var weit := {}  # wie weit man es höchstens sieht: Kleinkram, der vorher verschwindet, braucht keine Fern-Form
+	for g in main.find_children("*", "GeometryInstance3D", true, false):
+		var m: Mesh = g.mesh if g is MeshInstance3D else (g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else null)
+		if m is ArrayMesh and m.resource_path.begins_with("res://models/") and m.get_blend_shape_count() == 0 and not m.resource_path.contains("baeume") and (g is MultiMeshInstance3D or g.skin == null) \
+				and main._flat(g.global_position).distance_to(main.CENTER) < main.netze.UMKREIS:
+			wer[m] = int(wer.get(m, 0)) + 1
+			weit[m] = maxf(weit.get(m, 0.0), g.visibility_range_end if g.visibility_range_end > 0.0 else 200.0)
+	for st in main.campschmuck.stellen:  # stecken in den gebackenen Stücken
+		wer[main.campschmuck._netz(st[0])] = int(wer.get(main.campschmuck._netz(st[0]), 0)) + 1
+	for v in 3:  # die Hecke zeichnet Kopien davon
+		wer[main.glb_mesh("res://models/hecke_weit.glb", "HeckeWeit%d" % v)] = 40
+	var f := FileAccess.open("user://fern_ein.bin", FileAccess.WRITE)
+	var summe := 0
+	for m: ArrayMesh in wer:
+		var n := 0
+		var flaechen := []
+		for s in m.get_surface_count():
+			var a := m.surface_get_arrays(s)
+			var ma := m.surface_get_material(s)
+			n += m.surface_get_array_index_len(s) / 3
+			flaechen.append([a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_INDEX], main.netze.art(ma) != "", ma.cull_mode if ma is BaseMaterial3D else 0, _nur_gemalt(a, m)])
+		if n * wer[m] < AB_DREIECKE:
+			continue
+		summe += n * wer[m]
+		print("FERN %s %s %d x%d" % [m.resource_path.get_slice("::", 0).get_file(), m.resource_name, n, wer[m]])
+		var kopf := JSON.stringify({"name": m.resource_name, "mal": wer[m], "sicht": weit.get(m, 60.0), "flaechen": flaechen.map(func(x): return [x[0].size(), x[2].size(), x[3], x[4]])}).to_utf8_buffer()
+		f.store_32(kopf.size())
+		f.store_buffer(kopf)
+		for x in flaechen:
+			f.store_buffer(x[0].to_byte_array())
+			f.store_buffer(x[1].to_byte_array())
+			f.store_buffer(x[5].to_byte_array())
+			f.store_buffer(x[2].to_byte_array())
+	print("FERN Summe ", summe)
+	get_tree().quit()
+
+
+## Farbe je Ecke ohne den Verlauf aus mixfarben.gd
+func _nur_gemalt(a: Array, m: ArrayMesh) -> PackedVector3Array:
+	var aus := PackedVector3Array()
+	aus.resize(a[Mesh.ARRAY_VERTEX].size())
+	aus.fill(Vector3.ONE)
+	if a[Mesh.ARRAY_COLOR] == null:
+		return aus
+	var ohne := []
+	ohne.resize(Mesh.ARRAY_MAX)
+	ohne[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX]
+	var soll := preload("res://mixfarben.gd").farben(ohne, m.get_aabb())
+	for i in soll.size():
+		var c: Color = a[Mesh.ARRAY_COLOR][i]
+		aus[i] = Vector3(c.r / soll[i].r, c.g / soll[i].g, c.b / soll[i].b)
+	return aus
+
+
+## Runde 216 (--handymess --campab --pixel): wie viel der Zeichenzeit geht für Bildpunkte weg, und welcher Stoff ist der teure? Jeder Stoff wird
+## einmal gegen eine glatte Farbe getauscht. Auf einem Rechner ohne Grafikkarte ist die Zeit ungefähr die Zahl der Rechen-Schritte.
+func _pixelkosten(wo: String, q: int) -> void:
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var ms := func() -> float:
+		var a := []
+		for i in 9:
+			await get_tree().process_frame
+			if i > 2:
+				a.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+		a.sort()
+		return a[1]
+	var glatt := StandardMaterial3D.new()
+	glatt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glatt.albedo_color = Color(0.4, 0.4, 0.3)
+	var baeume: Array = main.find_children("*", "MultiMeshInstance3D", true, false).filter(func(g): return g.material_override is ShaderMaterial and g.is_visible_in_tree())
+	var alt := {}
+	var umgebung: Environment = main.env_res
+	var himmel := umgebung.background_mode
+	var fein: float = get_viewport().scaling_3d_scale
+	var netze: Array = main.netze.netze
+	var boden: MeshInstance3D = main.boden_bild.boden
+	var stoff := boden.material_override
+	var schatten: bool = main.sun.shadow_enabled
+	var ganz: float = await ms.call()
+	var proben := {
+		"ein Viertel der Bildpunkte": [func(): get_viewport().scaling_3d_scale = fein * 0.5, func(): get_viewport().scaling_3d_scale = fein],
+		"Himmel": [func(): umgebung.background_mode = Environment.BG_COLOR, func(): umgebung.background_mode = himmel],
+		"Boden": [func(): boden.material_override = glatt, func(): boden.material_override = stoff],
+		"Netze": [func(): netze.map(func(n): RenderingServer.instance_geometry_set_material_override(n.inst, glatt.get_rid())), func(): netze.map(func(n): RenderingServer.instance_geometry_set_material_override(n.inst, RID()))],
+		"Netze ganz weg": [func(): netze.map(func(n): RenderingServer.instance_set_visible(n.inst, false)), func(): netze.map(func(n): RenderingServer.instance_set_visible(n.inst, n.an > 0))],
+		"Bäume und Pflanzen": [func():
+			for g in baeume:
+				alt[g] = g.material_override
+				g.material_override = glatt, func():
+			for g in baeume:
+				g.material_override = alt[g]],
+		"Schatten": [func(): main.sun.shadow_enabled = false, func(): main.sun.shadow_enabled = schatten],
+		"Nebel": [func(): umgebung.fog_enabled = false, func(): umgebung.fog_enabled = true],
+	}
+	for k in proben:
+		proben[k][0].call()
+		var ohne: float = await ms.call()
+		proben[k][1].call()
+		print("PIXEL %s q%d %s spart %.1f von %.1f ms (%d %%)" % [wo, q, k, ganz - ohne, ganz, roundi(100.0 * (ganz - ohne) / ganz)])
 
 
 func _wer_wirklich(wo: String, ganz: Array, zahl: Callable) -> void:
@@ -785,7 +933,8 @@ func _lauf() -> void:
 			get_viewport().get_texture().get_image().save_png("user://snap_%s.png" % l[0])
 		get_viewport().disable_3d = true
 		if main.mobile:
-			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden
+			for i in 80:
+				main.tempo.takten(0.0)  # sucht sich seine Knoten und teilt die Orte ein, bevor hier alle abgeschaltet werden
 		await _roh(l[0], ab, mitte)
 		var stand := {}
 		var knoten: Array = []  # alle rufen ihr _process jetzt von hier, mit Uhr daneben
@@ -861,6 +1010,17 @@ func _lauf() -> void:
 		zeiten.sort()
 		for k in summe:
 			summe[k] /= n
+		print("MESSHOLEN %s Flächen im Spiel geholt %d (verschiedene %d): %s" % [l[0], main.netze.FL.im_spiel.values().reduce(func(x, y): return x + y, 0), main.netze.FL.im_spiel.size(), _oben(main.netze.FL.im_spiel, 40)])
+		for i in 1800:  # erst am Ende seiner Runde schreibt netze.gd die Datei
+			if not main.netze.baut and main.netze.speicher_auftrag < 0:
+				break
+			await get_tree().process_frame
+		print("MESSHOLEN Runde fertig %s, im Spiel geholt %d" % [not main.netze.baut, main.netze.FL.im_spiel.size()])
+		var namenlos := {}
+		for mi: MeshInstance3D in main.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh and main.netze.FL.im_spiel.keys().any(func(k): return str(k).begins_with("#%d|" % mi.mesh.get_instance_id())):
+				namenlos[str(main.get_path_to(mi)).left(70)] = mi.mesh.get_surface_count()
+		print("MESSHOLEN ohne Namen gehören zu: %s" % _oben(namenlos, 60))
 		print("MESSLAUF %s bild_ms=%.2f p99=%.1f laengstes=%.1f ueber12ms=%d bilder=%d speicher+%.0f MB" % [l[0], ges / n, zeiten[int(n * 0.99)], zeiten[-1], zeiten.filter(func(z): return z > 12.0).size(), n, (OS.get_static_memory_usage() - speicher) / 1048576.0])
 		print("MESSLAUFWER ", l[0], " ", _oben(summe, 60))
 		spitzen.sort_custom(func(a, b2): return a[0] > b2[0])
@@ -896,6 +1056,10 @@ func _puls() -> void:
 			if is_instance_valid(g[0]):
 				g[0].set_process(true)
 		main.tempo.gebremst.clear()
+		for o in main.tempo.orte:
+			if is_instance_valid(o[0]):
+				o[0].set_process(true)
+		main.tempo.orte.clear()
 		main.tempo.probe = stufe
 		main.tempo.gesucht = false
 		main._pose(ab, mitte, 0.0)
@@ -949,6 +1113,168 @@ func _puls() -> void:
 		ziele["hinweis allein"] = roundi(_dauer(main.interact.hinweis) * 1000.0)
 	print("MESSPULS Ziele us=%d %s" % [ziele.values().reduce(func(x, y): return x + y, 0), _oben(ziele, 45)])
 	_wer_rechnet("puls")
+
+
+## Runde 217 (--handymess --kern --ladetest --messort=kern, volles Camp wie bei _puls): was rechnet der Haupt-Faden je Bild, wenn man eine Gruppe
+## anhält? Linux zählt die echte Rechenzeit des Fadens, andere Programme auf dem Rechner stören darum kaum. Dazu die längsten Bilder.
+func _kern() -> void:
+	main.funktionen.orte_alle = true
+	main.unlocked_zone = 9
+	main.ausbau.voll()
+	main.helpers = main.HELPERS.map(func(_h): return 1)
+	main.prog["crew_v"] = 0
+	main.cfg.quality = 0
+	main._apply_settings()
+	get_window().size = Vector2i(160, 90)
+	get_viewport().disable_3d = true
+	var ab: Vector3 = main.SPAWN + Vector3(0, 0.5, 0)
+	var mitte: Vector3 = main.CENTER * Vector3(1, 0, 1)
+	main.day_time = 0.45
+	main._pose(ab, mitte, 0.0)
+	await get_tree().create_timer(30.0).timeout
+	main.tempo.takten(0.0)
+	if "--einzeln" in OS.get_cmdline_user_args():
+		await _einzeln()
+		print("KERN ende")
+		return
+	main.tempo.probe = 2
+	Engine.max_fps = 40
+	Engine.physics_ticks_per_second = 40
+	for i in 8:  # Runde 217, abwechselnd: ferne Orte in jedem Bild wie bis Update 216, dann nur jedes vierte
+		for neu in [false, true]:
+			main.tempo.ort_probe = neu
+			await get_tree().create_timer(3.0).timeout
+			await _kern_zahl("ferne Orte " + ("jedes vierte Bild" if neu else "in jedem Bild"), ab, mitte)
+	print("KERN Orte langsam %d von %d, nah: %s" % [main.tempo.orte.filter(func(o): return o[2]).size(), main.tempo.orte.size(), " ".join(main.tempo.orte.filter(func(o): return not o[2] and is_instance_valid(o[0])).map(func(o): return str(o[0].name)))])
+	if "--kurz" in OS.get_cmdline_user_args():
+		print("KERN ende")
+		return
+	var arten := {}
+	for x: Node in main.find_children("*", "", true, false):
+		if x.is_processing_internal() and x.can_process():
+			arten.get_or_add(x.get_class(), []).append(x)
+	var wer := {}
+	for x in arten.get("CPUParticles3D", []) + arten.get("AnimationPlayer", []):
+		var k := str(main.get_path_to(x)).left(50) + (" an" if x is CPUParticles3D and x.emitting else "")
+		wer[k] = int(wer.get(k, 0)) + 1
+	print("KERN innen: %s | %s" % [arten.keys().map(func(k): return "%s %d" % [k, arten[k].size()]), _oben(wer, 80)])
+	print("KERN Bewegungen %d" % get_tree().get_processed_tweens().size())
+	var gruppen := {"alles an": []}
+	for k in arten:
+		gruppen["ohne " + k] = arten[k].map(func(x): return [x, "set_process_internal"])
+	var skripte := main.find_children("*", "", true, false).filter(func(x): return x != self and x.get_script() and x.is_processing())
+	gruppen["ohne Skripte außer main"] = skripte.map(func(x): return [x, "set_process"])
+	gruppen["ohne main"] = [[main, "set_process"]]
+	gruppen["ohne Physik-Skripte"] = main.find_children("*", "", true, false).filter(func(x): return x != self and x.is_physics_processing()).map(func(x): return [x, "set_physics_process"])
+	gruppen["alles an 2"] = []
+	for k in gruppen:
+		for g in gruppen[k]:
+			if is_instance_valid(g[0]):
+				g[0].call(g[1], false)
+		await _kern_zahl(k, ab, mitte)
+		for g in gruppen[k]:
+			if is_instance_valid(g[0]):
+				g[0].call(g[1], true)
+	main.ui_root.visible = false
+	await _kern_zahl("ohne Anzeige", ab, mitte)
+	main.ui_root.visible = true
+	PhysicsServer3D.set_active(false)
+	await _kern_zahl("ohne Physik-Server", ab, mitte)
+	PhysicsServer3D.set_active(true)
+	main.process_mode = Node.PROCESS_MODE_DISABLED
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	await _kern_zahl("nichts", ab, mitte)
+	main.process_mode = Node.PROCESS_MODE_INHERIT
+	print("KERN ende")
+
+
+## Alles steht still, nur ein Modul rechnet: wie viel länger dauert das ganze Bild (mit dem, was es Godot danach an Arbeit macht)?
+func _einzeln() -> void:
+	var dran: Array = main.find_children("*", "", true, false).filter(func(n): return n != self and n.get_script() and n.has_method("_process") and (n.is_processing() or main.tempo.gebremst.any(func(g): return g[0] == n)))
+	var je := {}
+	for n in dran:
+		je.get_or_add((n.get_script() as Script).resource_path.get_file(), []).append(n)
+	var proben := {}
+	for k in je:
+		proben[k] = func(): je[k].map(func(n): n._process(0.025))
+	for fn in _main_teile():
+		proben["m" + fn] = main.callv.bind(fn, [0.025] if main.get_method_argument_count(fn) > 0 else [])
+	for n: Node in [main] + main.find_children("*", "", true, false):
+		if n.get_script() and n.is_physics_processing() and n.has_method("_physics_process"):
+			proben["P:" + (n.get_script() as Script).resource_path.get_file()] = n._physics_process.bind(0.025)
+	proben["Spieler dreht sich"] = func(): main.local_player.yaw += 0.01
+	proben["nichts 2"] = func(): pass
+	proben["nichts 3"] = func(): pass
+	Engine.max_fps = 0
+	PhysicsServer3D.set_active(false)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	main.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().create_timer(20.0).timeout  # was noch über mehrere Bilder verteilt lief
+	var lauf := func(c: Callable) -> Array:  # abwechselnd ein Bild mit und eins ohne
+		var a := [[], []]
+		var b := []
+		var vor := 0
+		for i in 64:
+			await get_tree().process_frame
+			var t := Time.get_ticks_usec()
+			if i > 3:
+				a[i % 2].append(t - vor)
+			vor = t
+			if i % 2 == 0:
+				c.call()
+				b.append(Time.get_ticks_usec() - t)
+		for l in [a[0], a[1], b]:
+			l.sort()
+		return [a[1][15] - a[0][15], b[16], a[0][15]]
+	var ganz := {}
+	var danach := {}
+	for k in proben:
+		var x: Array = await lauf.call(proben[k])
+		ganz["%s (%d×)" % [k, je[k].size()] if je.has(k) else k] = x[0]
+		danach[k] = x[0] - x[1]
+		if k.begins_with("nichts"):
+			print("KERN leeres Bild %d us" % x[2])
+	print("KERN einzeln us=%d %s" % [ganz.values().reduce(func(x, y): return x + y, 0), _oben(ganz, 110)])
+	print("KERN davon danach in Godot us=%d %s" % [danach.values().reduce(func(x, y): return x + y, 0), _oben(danach, 70)])
+	get_viewport().disable_3d = false
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	for wo in [main.SPAWN + Vector3(0, 0.5, 0), main.CENTER + Vector3(0, 0.5, 6)]:
+		main._pose(wo, main.CENTER, 0.0)
+		main.zonen.sofort(wo)
+		var ms := []
+		for i in 40:
+			await get_tree().process_frame
+			ms.append(RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu())
+		ms.sort()
+		print("KERN Welt zeichnen, Teil des Prozessors %.2f ms" % ms[20])
+	get_viewport().disable_3d = true
+	PhysicsServer3D.set_active(true)
+	main.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func _kern_zahl(wo: String, ab: Vector3, mitte: Vector3) -> void:
+	var cpu := func() -> float:
+		var f := FileAccess.open("/proc/self/task/%d/schedstat" % OS.get_process_id(), FileAccess.READ)
+		return f.get_line().get_slice(" ", 0).to_float() / 1000.0
+	for i in 5:
+		await get_tree().process_frame
+	var weg := 0.0
+	var je := PackedFloat32Array()
+	var start: float = cpu.call()
+	var vor := start
+	for n in 320:
+		await get_tree().process_frame
+		var jetzt: float = cpu.call()
+		je.append((jetzt - vor) / 1000.0)
+		vor = jetzt
+		weg += 0.2
+		var r: Vector3 = (ab - mitte).rotated(Vector3.UP, weg / maxf(30.0, (ab - mitte).length()))
+		main.local_player.position = mitte + r
+		main.local_player.yaw = atan2(-r.z, r.x) + PI
+	var schnitt := (vor - start) / 1000.0 / je.size()
+	je.sort()
+	print("KERN %s: je Bild %.2f ms, Mitte %.2f, 95%% %.2f, 99%% %.2f, längstes %.1f" % [wo, schnitt, je[je.size() / 2], je[int(je.size() * 0.95)], je[int(je.size() * 0.99)], je[-1]])
 
 
 ## was main in jedem Bild der Reihe nach aufruft

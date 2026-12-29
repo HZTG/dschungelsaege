@@ -60,13 +60,14 @@ void sky() {
 		float sd = dot(d, LIGHT0_DIRECTION);
 		col += LIGHT0_COLOR * (smoothstep(0.9985, 0.9990, sd) * 4.0 * day + pow(max(sd, 0.0), 48.0) * 0.35);
 	}
-	vec2 uv = vec2(atan(d.x, d.z) / TAU + 0.5, acos(clamp(d.y, -1.0, 1.0)) / PI);
+	float az = atan(d.x, d.z);
+	float el = acos(clamp(h, -1.0, 1.0));  // vom Scheitel aus
+	vec2 uv = vec2(az / TAU + 0.5, el / PI);
 	vec4 st = texture(sky_cover, uv);
 	col += st.rgb * st.a * sky_cover_modulate.a;
 	day = min(day, tag);  // das Mondlicht ist hell, die Wolken sollen nachts trotzdem dunkel sein
 	if (h > 0.0 && !AT_CUBEMAP_PASS) {
-		float az = atan(d.x, d.z);
-		float el = asin(clamp(h, 0.0, 1.0));
+		el = PI * 0.5 - el;  // über dem Horizont
 		float t = zeit * 0.00045 * cloud_speed;
 		vec4 w = wolke(az, el, 0.0, 6.0, 0.58, 0.85, t);
 		vec4 w2 = wolke(az, el, 1.0, 9.0, 0.34, 0.7, t * 0.8);

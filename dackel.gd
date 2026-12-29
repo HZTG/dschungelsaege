@@ -195,7 +195,7 @@ func _figur(e: Array, p: Vector3) -> Dictionary:
 			f = FIGUREN.bauen(main, buehne, e[0], p, 0.0, e[5], e[6])
 			if e[4] and e[0] == "tukan":
 				f.k.scale = Vector3.ONE * 1.35
-	f["blase"] = fk.blase(f.n, {"holz": 2.55, "waschbaer": 2.4, "huhn": 1.0}.get(e[0], 1.9))
+	f["blase"] = preload("res://waschschild.gd").neu(main, f.n, Vector3(-0.5, 1.75, -0.1)) if e[0] == "waschbaer" else fk.blase(f.n, {"holz": 2.55, "huhn": 1.0}.get(e[0], 1.9))   # Update 217: Waschbären halten Schilder hoch
 	return f
 
 

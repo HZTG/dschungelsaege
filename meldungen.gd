@@ -48,7 +48,7 @@ const KURZ_S := 60.0
 
 ## Runde 201: nach einer neuen Zone kamen 15 Meldungen in einer Minute. Wächter und nächster Schritt kommen sofort, das hier
 ## mit Abstand, das Nützlichste (weiter vorn) zuerst. Neue Hinweise, die nach einer Zone kommen, hier eintragen.
-const NACH_KURZ := ["GOLDBAUM", "WALD-ENT", "JUWELENBAUM", "BOSS-ALARM", "Folge dem bunten Vogel!", "Der wandernde Händler", "glüht ein Baum im Morgenrot", "das Maßband ein", "kichert im Gebüsch"]  # bald vorbei, danach fällt es weg
+const NACH_KURZ := ["GOLDBAUM", "WALD-ENT", "JUWELENBAUM", "BOSS-ALARM", "Folge den Pfeilen am Boden!", "Der wandernde Händler", "glüht ein Baum im Morgenrot", "das Maßband ein", "kichert im Gebüsch"]  # bald vorbei, danach fällt es weg
 const NACH_ZONE := ["Neue Bauplätze im Camp:", "Neuer Bauplatz im Camp:", "NEUER BAUPLATZ: ", "NEU: Die Mine", "NEU: Mine Etage", "NEU: In der Schmiede", "NEU IM CAMP: ", "Die Glückskarte liegt", "steht ein neues Fragezeichen",
 	"schnüffelt ein Schweinchen", "Heute steht im Camp etwas Komisches", "Ein Glühwürmchen fliegt"]
 const NACH_DAUER := 300.0   # so lange nach dem Öffnen wird verteilt

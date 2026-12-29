@@ -561,7 +561,6 @@ func _rudi_sagt(t: String, sek: float) -> void:
 		rudi_blase.text = t
 		rudi_blase.visible = true
 		rudi_t = sek
-		main.play_sfx("br_brummig" if main.sfx.has("br_brummig") else "schnatter", rudi.global_position, -8.0)
 
 
 func _mensch(i: int, p: Vector3, ry: float) -> Dictionary:
@@ -594,7 +593,7 @@ func _bauen_leute() -> void:
 		var sl: MeshInstance3D = fk.teil(brautleute[0].kopf, GLB, "HzSchleier", Vector3(0, 0.36, 0.05))
 		sl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	rudi = fk.teil(buehne, "dorf", "Waschbaer", RUDI)
-	rudi_blase = fk.blase(rudi, 2.45)
+	rudi_blase = preload("res://waschschild.gd").neu(main, rudi, Vector3(-0.5, 1.75, -0.1))   # Update 217: Waschbären halten Schilder hoch
 	var rest := range(KOEPFE.size()).filter(func(i): return feier.art != "camp" or not i in p.slice(0, 2))
 	for i in GAST.size():
 		var g := _mensch(rest[i], GAST[i], PI)

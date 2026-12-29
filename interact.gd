@@ -495,6 +495,10 @@ func suche() -> Array:
 		_setze({"key": z, "w": -9.0, "p": Vector3.INF, "kreuz": false, "spot": {}})
 		return ziel
 	var kand := _kandidaten(pos)
+	var lernt := _lernt()
+	if lernt:
+		var braucht: bool = main.tutor.bau_k != "" or str(main.tutor.schritte[main.tutor.schritt()][3]) == "tool"  # nur Bautafel und Amboss brauchen [E]
+		kand = kand.filter(func(k): return braucht and k.p != Vector3.INF and main._flat(k.p).distance_to(main._flat(main.tutor.ziel)) < LERN_NAH)
 	kand.sort_custom(func(a, b): return a.w < b.w)
 	kreuz_da = kand.any(func(k): return k.kreuz and (k.spot.is_empty() or _frei(k.p, k.spot))) if zaehlen else false
 	var best := {"key": []}
@@ -507,6 +511,9 @@ func suche() -> Array:
 			if k.key == ziel and (k.w - best.w < BLEIB_KREUZ if best.kreuz else k.w - best.w < BLEIB or Time.get_ticks_msec() - seit_ms < BLEIB_MS) and (k.spot.is_empty() or _frei(k.p, k.spot)):
 				best = k
 				break
+	if lernt:
+		_setze(best)
+		return ziel
 	if best.key.is_empty():
 		best = _wald(lp, pos)
 	if best.key.is_empty() and main.handwerk:  # Kettensäge pflegen geht überall, wenn sonst nichts im Blick ist
@@ -515,6 +522,15 @@ func suche() -> Array:
 		best = {"key": main.spiel.target(pos), "w": 1.0, "p": Vector3.INF, "kreuz": false, "spot": {}}
 	_setze(best)
 	return ziel
+
+
+## Runde 217: Lumis erste Schritte. Quaki, Sprössling und Stumpf boten sich an, während man noch laufen lernte: nur das Ziel des Schritts zählt.
+## Wer einen Schritt lange liegen lässt, will sich umsehen: dann gilt wieder alles
+const LERN_S := 45.0
+const LERN_NAH := 7.0
+
+func _lernt() -> bool:
+	return main.tutor != null and int(main.cfg.get("tut", 0)) < main.tutor.basis and main.tutor.step_t < LERN_S
 
 
 func _setze(k: Dictionary) -> void:
@@ -529,6 +545,7 @@ func _setze(k: Dictionary) -> void:
 # Runde 212 (Handy): alle Module auf einmal zu fragen war im Camp sechsmal je Sekunde ein kleiner Ruck. Jetzt kommt jedes Bild ein Teil dran,
 # hinweis() nimmt die Antworten und fragt nur noch den Rest.
 const VORAB_S := 0.12       # in dieser Zeit sind alle gefragt, hinweis() kommt alle 0,16 s
+const VORAB_US := 800       # Runde 216: länger darf ein Teilschritt nicht rechnen, sonst kommt der Rest im nächsten Bild (main wartet kurz darauf)
 const VORAB_MS := 700       # älter gilt nicht (hinweis() ruht zum Beispiel in Fenstern)
 var vorab := {}            # Modul -> [Ziel, blick()-Punkte, wann]
 var vorab_offen: Array = []
@@ -554,6 +571,7 @@ func _sammel_schritt() -> void:
 
 
 func vorab_schritt(d: float) -> void:
+	var ende := Time.get_ticks_usec() + VORAB_US
 	var lp = main.local_player
 	if lp == null or not is_instance_valid(lp) or lp.cam == null or main.overlay_kind != "" or main.build_mode:
 		return
@@ -572,6 +590,8 @@ func vorab_schritt(d: float) -> void:
 	for i in mini(vorab_je, vorab_offen.size()):
 		var m: Object = vorab_offen.pop_back()
 		vorab[m] = [fragen(m, lp.global_position), gemerkt.duplicate(), Time.get_ticks_msec()]
+		if Time.get_ticks_usec() > ende:
+			return
 
 
 ## Schon gefragt und nichts da? Das ist bei fast allen Modulen so
