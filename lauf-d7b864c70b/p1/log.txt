@@ -1,0 +1,680 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 213
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 223350  ms: 11105
+Welt gebaut in 19560 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS start_ms=25942 lade_ms=16863 speicher=558 MB hoechstens=560 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESSPULS Helfer 8, Knoten 16647
+MESSROH camp ungedrosselt je Bild 11.68 ms (davon Anzeige malen 3.22), Physik-Schritt 0.76 ms, 889 Bilder, 900 Schritte
+MESSPULS rufe 0 takten_us 0
+MESSPULS Nebensachen im Spiel us=0 (alle Bilder zusammen) stammkunden.gd 0, feierabend.gd 0, spiel.gd 0, museum.gd 0, taverne.gd 0, garten.gd 0, zonenleute.gd 0, flohmarkt.gd 0, wunder.gd 0, campleute.gd 0, camptiere.gd 0, tierfutter.gd 0, campschmuck.gd 0, meinbaum.gd 0, welt3.gd 0, welt6.gd 0, kunden.gd 0, helfermarkt.gd 0, leben.gd 0, werkstatt.gd 0, tiere.gd 0, feste.gd 0, minen2.gd 0, welt2.gd 0, dorf.gd 0, talentbaum.gd 0, faehig.gd 0, posten.gd 0, karawane.gd 0, waldzonen.gd 0, ecken.gd 0, waldneu.gd 0, zonen.gd 0, wettbewerb.gd 0, affen.gd 0, koehlerei.gd 0
+MESSROH camp wie 213 je Bild 11.85 ms (davon Anzeige malen 3.21), Physik-Schritt 1.18 ms, 896 Bilder, 901 Schritte
+MESSPULS rufe 34974 takten_us 913591
+MESSPULS Nebensachen im Spiel us=1674012 (alle Bilder zusammen) meinbaum.gd 135623, taverne.gd 107770, dorf.gd 99558, ecken.gd 83053, leben.gd 78217, camptiere.gd 78058, wettbewerb.gd 66473, kunden.gd 61175, zonen.gd 51305, koehlerei.gd 50610, helfermarkt.gd 50440, tiere.gd 50327, museum.gd 49989, zonenleute.gd 48457, affen.gd 44353, talentbaum.gd 43916, faehig.gd 42343, waldzonen.gd 42125, feierabend.gd 37598, garten.gd 37257, campleute.gd 37158, welt3.gd 36823, welt2.gd 35555, waldneu.gd 33216, welt6.gd 31523, stammkunden.gd 31506, minen2.gd 28850, feste.gd 26699, werkstatt.gd 26042, spiel.gd 25040, posten.gd 24269, tierfutter.gd 20958, flohmarkt.gd 20578, wunder.gd 18091, campschmuck.gd 10546, karawane.gd 8511
+MESSROH camp ungedrosselt je Bild 9.54 ms (davon Anzeige malen 2.95), Physik-Schritt 0.66 ms, 901 Bilder, 901 Schritte
+MESSPULS rufe 0 takten_us 0
+MESSPULS Nebensachen im Spiel us=0 (alle Bilder zusammen) stammkunden.gd 0, feierabend.gd 0, spiel.gd 0, museum.gd 0, taverne.gd 0, garten.gd 0, zonenleute.gd 0, flohmarkt.gd 0, wunder.gd 0, campleute.gd 0, camptiere.gd 0, tierfutter.gd 0, campschmuck.gd 0, meinbaum.gd 0, welt3.gd 0, welt6.gd 0, kunden.gd 0, helfermarkt.gd 0, leben.gd 0, werkstatt.gd 0, tiere.gd 0, feste.gd 0, minen2.gd 0, welt2.gd 0, dorf.gd 0, talentbaum.gd 0, faehig.gd 0, posten.gd 0, karawane.gd 0, waldzonen.gd 0, ecken.gd 0, waldneu.gd 0, zonen.gd 0, wettbewerb.gd 0, affen.gd 0, koehlerei.gd 0
+MESSROH camp jedes Bild ueber takten je Bild 11.21 ms (davon Anzeige malen 3.01), Physik-Schritt 0.65 ms, 902 Bilder, 901 Schritte
+MESSPULS rufe 72540 takten_us 1438443
+MESSPULS Nebensachen im Spiel us=2693425 (alle Bilder zusammen) taverne.gd 185617, meinbaum.gd 177939, dorf.gd 168683, wettbewerb.gd 137276, leben.gd 135251, ecken.gd 125199, camptiere.gd 121139, helfermarkt.gd 103612, kunden.gd 98786, koehlerei.gd 95935, museum.gd 85235, zonenleute.gd 82996, zonen.gd 76605, tiere.gd 75984, faehig.gd 69366, feierabend.gd 66316, talentbaum.gd 66136, waldzonen.gd 60891, affen.gd 59523, campleute.gd 59108, welt2.gd 58847, welt6.gd 54691, garten.gd 52661, minen2.gd 50030, waldneu.gd 46784, feste.gd 46145, werkstatt.gd 43491, posten.gd 42853, welt3.gd 42103, spiel.gd 38349, tierfutter.gd 34864, flohmarkt.gd 31267, wunder.gd 30826, stammkunden.gd 30731, campschmuck.gd 25616, karawane.gd 12570
+MESSROH camp wie 213 je Bild 9.97 ms (davon Anzeige malen 2.91), Physik-Schritt 0.64 ms, 902 Bilder, 901 Schritte
+MESSPULS rufe 36612 takten_us 916450
+MESSPULS Nebensachen im Spiel us=1654996 (alle Bilder zusammen) meinbaum.gd 131742, taverne.gd 108753, dorf.gd 102493, ecken.gd 81951, leben.gd 80898, camptiere.gd 76810, wettbewerb.gd 68288, kunden.gd 60798, tiere.gd 55138, koehlerei.gd 51715, helfermarkt.gd 51151, zonen.gd 49881, zonenleute.gd 48719, museum.gd 48023, affen.gd 46078, talentbaum.gd 42824, faehig.gd 42130, feierabend.gd 37773, garten.gd 36958, welt3.gd 36757, campleute.gd 36195, welt2.gd 36046, waldzonen.gd 34603, waldneu.gd 32299, welt6.gd 31753, minen2.gd 27219, feste.gd 26979, werkstatt.gd 25821, posten.gd 24608, spiel.gd 24070, tierfutter.gd 20776, stammkunden.gd 19869, flohmarkt.gd 19712, wunder.gd 18432, campschmuck.gd 9257, karawane.gd 8477
+MESSROH camp ungedrosselt je Bild 9.44 ms (davon Anzeige malen 3.01), Physik-Schritt 0.67 ms, 901 Bilder, 901 Schritte
+MESSPULS rufe 0 takten_us 0
+MESSPULS Nebensachen im Spiel us=0 (alle Bilder zusammen) stammkunden.gd 0, feierabend.gd 0, spiel.gd 0, museum.gd 0, taverne.gd 0, garten.gd 0, zonenleute.gd 0, flohmarkt.gd 0, wunder.gd 0, campleute.gd 0, camptiere.gd 0, tierfutter.gd 0, campschmuck.gd 0, meinbaum.gd 0, welt3.gd 0, welt6.gd 0, kunden.gd 0, helfermarkt.gd 0, leben.gd 0, werkstatt.gd 0, tiere.gd 0, feste.gd 0, minen2.gd 0, welt2.gd 0, dorf.gd 0, talentbaum.gd 0, faehig.gd 0, posten.gd 0, karawane.gd 0, waldzonen.gd 0, ecken.gd 0, waldneu.gd 0, zonen.gd 0, wettbewerb.gd 0, affen.gd 0, koehlerei.gd 0
+MESSROH camp jedes Bild ueber takten je Bild 11.03 ms (davon Anzeige malen 2.96), Physik-Schritt 0.64 ms, 902 Bilder, 901 Schritte
+MESSPULS rufe 72396 takten_us 1407302
+MESSPULS Nebensachen im Spiel us=2638270 (alle Bilder zusammen) taverne.gd 186280, meinbaum.gd 178372, dorf.gd 165779, leben.gd 134190, ecken.gd 125745, wettbewerb.gd 125175, camptiere.gd 120371, kunden.gd 99442, helfermarkt.gd 96842, koehlerei.gd 91258, museum.gd 84634, zonenleute.gd 82797, tiere.gd 74570, zonen.gd 73887, faehig.gd 69098, talentbaum.gd 65612, feierabend.gd 63362, waldzonen.gd 60764, affen.gd 59363, campleute.gd 58653, welt2.gd 56097, welt6.gd 54775, garten.gd 52398, minen2.gd 46750, waldneu.gd 46520, feste.gd 45206, werkstatt.gd 43293, posten.gd 42745, welt3.gd 41610, spiel.gd 38357, tierfutter.gd 34780, flohmarkt.gd 31075, wunder.gd 30707, stammkunden.gd 30402, campschmuck.gd 14618, karawane.gd 12743
+MESSROH camp wie 213 je Bild 9.95 ms (davon Anzeige malen 2.87), Physik-Schritt 0.66 ms, 902 Bilder, 901 Schritte
+MESSPULS rufe 36684 takten_us 912062
+MESSPULS Nebensachen im Spiel us=1639946 (alle Bilder zusammen) meinbaum.gd 130074, taverne.gd 108062, dorf.gd 100991, ecken.gd 81092, leben.gd 79948, camptiere.gd 76830, wettbewerb.gd 67520, kunden.gd 60864, tiere.gd 51249, koehlerei.gd 50877, helfermarkt.gd 50471, zonen.gd 48858, zonenleute.gd 48202, museum.gd 47939, affen.gd 46187, talentbaum.gd 42757, faehig.gd 41642, feierabend.gd 37293, garten.gd 36808, welt2.gd 36107, campleute.gd 36051, welt3.gd 35025, waldzonen.gd 34958, waldneu.gd 32438, welt6.gd 31280, minen2.gd 27616, feste.gd 26924, werkstatt.gd 25789, posten.gd 24947, spiel.gd 24079, tierfutter.gd 20808, flohmarkt.gd 20074, stammkunden.gd 19676, wunder.gd 18435, campschmuck.gd 9813, karawane.gd 8262
+MESSPULS us=3749 main.gd 1659, hud2.gd 140, sprechblasen.gd 125, kreise.gd 89, meinbaum.gd 83, taverne.gd 63, schrift.gd 63, leben.gd 54, rueckkehr.gd 52, raten.gd 44, spaetzonen.gd 43, dorf.gd 37, netze.gd 36, interact.gd 33, helfermarkt.gd 32, wettbewerb.gd 31, zucht.gd 31, kunden.gd 30, camptiere.gd 29, zonenleute.gd 27, ecken.gd 27, zonen.gd 24, koehlerei.gd 23, tutorial.gd 20, badehaus.gd 20, bauwerk.gd 19, fern_tilda.gd 18, welt3.gd 18, schleichen.gd 18, holz2.gd 17, affen.gd 16, halle.gd 16, wunder.gd 15, feierabend.gd 15, garten.gd 15, welt6.gd 14, talentbaum.gd 14, faehig.gd 13, tiere.gd 13, welt2.gd 13, wildtiere.gd 13, werkstatt.gd 12, duell.gd 12, bienen.gd 12, campleute.gd 12, waldzonen.gd 11, huhnchef.gd 11, papier.gd 11, campmusik.gd 11, biber.gd 10, skulpturen.gd 10, posten.gd 10, waechter.gd 10, minen2.gd 10, gasthuette.gd 9, wachhund.gd 9, wuensche.gd 9, klausi.gd 9, waldneu.gd 8, campkatze.gd 8, kasduell.gd 7, spiel.gd 7, laden.gd 7, tierhof.gd 7, vogelscheuche.gd 7, tierfutter.gd 7, fundbuero.gd 7, flohmarkt.gd 7, kapitel.gd 7, jukebox.gd 7, totems.gd 6, festwiese.gd 6, laster.gd 6, berufe.gd 6, meldungen.gd 6, stammkunden.gd 6, fahrer.gd 6, riesenkunst.gd 6, fern_domino.gd 6, feste.gd 6, tukanpost.gd 6, zeitung.gd 6, bandbuch.gd 6, affenwurf.gd 6, look.gd 6, kapistall.gd 6, rucksack3d.gd 5, forst.gd 5, haende.gd 5, haus.gd 5, leuchtturm.gd 5, seefische.gd 5, waldradio.gd 5, holzhof.gd 5, vogelband.gd 5, kurs.gd 5, fern_streit.gd 5, hotbar.gd 5, helfersitze.gd 4, gitarre.gd 4
+MESSPULS takten jedes Bild je Bild 1144 us
+MESSPULS takten gedrosselt je Bild 602 us
+MESSPULS takten jedes Bild je Bild 1108 us
+MESSPULS takten gedrosselt je Bild 609 us
+MESSPULS main _update_price_board 269, _server_tick 226, P:player.gd 204, _update_hud 141, _affen_schritt 139, _workers_tick 91, _band_anim 58, _stream_chunks 25, _update_daylight 21, _local_auto 19, _altar_tick 11, _lan_tick 8, P:spaetzonen.gd 4, _animate_ship 4, _parrot_visuals 4, _rollen_tick 3, _geheim_tick 3, P:ecken.gd 3, _update_bodies 2, _koenig_anim 2, _specials_tick 2, _mine_tick 1, P:verborgen.gd 1, _ents_anim 1, _parrot_tick 1, _footprints_tick 1, P:leben.gd 1, _erf_tick 1, _camp2_tick 1, _market_tick 0, _fab_tick 0, _track_money 0, _interest_tick 0, _event_tick 0, _koenig_tick 0, P:fundwerk.gd 0, _build_tick 0, _ship_tick 0, P:main.gd 0, P:grossmomente.gd 0, P:zonen.gd 0, _insel_tick 0, _jz_tick 0, _radio_out_tick 0, P:team.gd 0, P:quatsch.gd 0, _animate_fab 0, _combo_tick 0, _animate_sloth 0, _animate_menu 0, _update_pings 0, _maus_in_ruhe 0, _feuer_flackern 0, _fish_tick 0, _heat_tick 0, _squirrels_tick 0, _posten_tick 0
+MESSPULS Ziele us=1357 hinweis allein 912, draussen.gd 62, museum.gd 33, zonenleute.gd 25, schleichen.gd 21, taverne.gd 18, geschichten.gd 13, dorf.gd 13, wippe.gd 13, karussell.gd 12, camptiere.gd 12, spieluhr.gd 11, klausi.gd 9, bauwerk.gd 8, welt6.gd 8, badehaus.gd 8, spiegelhaus.gd 8, holz2.gd 8, koehlerei.gd 7, garten.gd 6, pakete.gd 5, elefant.gd 5, campmitte.gd 5, kugelbahn.gd 5, nussknacker.gd 5, stationen.gd 5, wuensche.gd 4, werkstatt.gd 4, wolkenmaschine.gd 4, gitarre.gd 4, team.gd 4, campleben.gd 4, seifenblasen.gd 3, wetterwette.gd 3, kapistall.gd 3, duell.gd 3, einrichten.gd 3, minen2.gd 3, feste.gd 3, kunden.gd 3, wetterhaus.gd 2, berufe.gd 2, papier.gd 2, seefische.gd 2, flohmarkt.gd 2
+MESSHUD puls hinweis 917, m_update_price_board 278, p_physics_process 180, m_server_tick 179, _pill_tick 178, m_workers_visual 175, _ziel_tick 124, m_update_hud 81, m_band_anim 60, p_update_visuals 58, p_local_move 54, p_local_chop 42, _blick_namen 41, mmoney_mult 28, m_update_daylight 25, m_stream_chunks 24, affen 21, m_local_auto 20, lampen 18, m_altar_tick 11, mbag_cap 6, p_idle_anim 6, schriftbreite 5, m_parrot_visuals 4, p_viewmodel 4, m_animate_ship 4, m_koenig_anim 3, _ruhig_tick 3, m_geheim_tick 3, pweich 2, m_clock 2, m_update_bodies 2, m_update_goal 2, p_kamera_stoss 1, m_ents_anim 1, m_camp2_tick 1, m_footprints_tick 1, m_squirrels_tick 1, m_mine_tick 1, _ring_tick 1, m_posten_tick 0, m_rollen_tick 0, m_fish_tick 0, p_weiter_pruefen 0, p_local_shoot 0, _erklaeren 0, _code_zeile 0, _geld_tick 0, p_transport_visuals 0, m_feuer_flackern 0, m_build_tick 0, m_build_bar_tick 0, mis_night 0, mmill_mult 0, m_erf_tick 0, m_heat_tick 0, m_lan_tick 0, m_insel_tick 0, m_jz_tick 0, m_radio_out_tick 0
+MESSZIEL puls _kandidaten 962, suche 886, ratenrechnen 844, funktionen.gd 543, raten_baum 398, raten_werkzeug 256, raten_spass 163, draussen.gd 92, raten_stationen 68, raten_camp 46, _zustand 39, raten_plaetze 38, dorf.gd 34, schleichen.gd 29, geschichten.gd 20, holz2.gd 19, minen2.gd 14, welt6.gd 14, feste.gd 13, bauwerk.gd 12, werkstatt.gd 11, koehlerei.gd 11, kunden.gd 9, welt3.gd 9, tiere.gd 8, campleben.gd 8, stationen.gd 8, helfermarkt.gd 6, werkzeuge2.gd 5, laster.gd 5
+MESSSKRIPT puls us=3491 main.gd 1653, jukebox.gd 185, hud2.gd 139, interact.gd 131, kreise.gd 111, sprechblasen.gd 89, spaetzonen.gd 60, klausi.gd 59, netze.gd 39, schrift.gd 34, zucht.gd 34, wuensche.gd 28, tutorial.gd 26, bauwerk.gd 24, badehaus.gd 24, fern_tilda.gd 23, holz2.gd 20, halle.gd 19, schleichen.gd 19, duell.gd 17, huhnchef.gd 15, campmusik.gd 15, waechter.gd 14, bienen.gd 14, look.gd 13, papier.gd 12, gasthuette.gd 12, biber.gd 12, skulpturen.gd 11, campkatze.gd 10, raten.gd 9, laden.gd 9, rucksack3d.gd 9, helfersitze.gd 9, haus.gd 9, meldungen.gd 9, campmitte.gd 9, kapitel.gd 9, waldradio.gd 8, tukanpost.gd 8, tierhof.gd 8, berufe.gd 8, kapistall.gd 8, kasduell.gd 8, hotbar.gd 8, riesenkunst.gd 8, vogelscheuche.gd 7, haende.gd 7, totems.gd 7, fahrer.gd 7, seefische.gd 7, gitarre.gd 7, verborgen.gd 7, fern_domino.gd 7, forst.gd 7, bodenbild.gd 7, festwiese.gd 6, affenwurf.gd 6, kurs.gd 6, fern_streit.gd 6, werkzeuge2.gd 6, holzhof.gd 6, laster.gd 6, vogelband.gd 6, zeitung.gd 6, leuchtturm.gd 6, spassrekorde.gd 6, fundbuero.gd 5, komfort.gd 5, nachtleben.gd 5, spiel6.gd 5, P:spaetzonen.gd 5, amboss.gd 5, ausbau.gd 5, seifenblasen.gd 5, unwetter.gd 5, P:ecken.gd 5, baustellen.gd 5, beute.gd 5, wackelturm.gd 5, wanderstempel.gd 4, funktionen.gd 4, rathaus.gd 4, wildtiere.gd 4, rivale.gd 4, fotoraetsel.gd 4, musikanten.gd 4, wachhund.gd 4, kapimehr.gd 4, wippe.gd 4
+SNAP mess
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 2 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
+ERROR: 2 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 159: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 206: leaked 174752 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 207: leaked 283972 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=265
