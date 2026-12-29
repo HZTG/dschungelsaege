@@ -75,12 +75,25 @@ func clear_spots() -> Array:
 
 # ---------------------------------------------------------------- Feiertage (echter Kalender)
 
+## Runde 215: erst der echte Kalender, sonst ab und zu ein Fest als Spieltag (Halloween, Laternenfest, Sommerfest: dorffest.gd)
 func feiertag() -> String:
+	var e := echter_feiertag()
+	return e if e != "" or main.draussen == null else spielfest(main.draussen.klima.tage())
+
+
+func echter_feiertag() -> String:
 	if main.has_meta("fest_test"):
 		return str(main.get_meta("fest_test"))
 	var d := Time.get_date_dict_from_system()
-	var m: int = d.month
-	var t: int = d.day
+	return am_tag(d.month, d.day)
+
+
+## Zwei Camp-Jahre (24 Tage) sind eine Runde, jedes Fest liegt in seiner Jahreszeit (campjahr.gd). Jeder Rechner rechnet dasselbe aus
+static func spielfest(tage: int) -> String:
+	return {4: "sommerfest", 8: "laternenfest", 19: "halloween"}.get(posmod(tage, 24), "")
+
+
+static func am_tag(m: int, t: int) -> String:
 	if m == 12 and t == 18:
 		return "geburtstag"
 	if m == 12 and t >= 24 and t <= 26:
@@ -89,17 +102,21 @@ func feiertag() -> String:
 		return "advent"
 	if (m == 12 and t == 31) or (m == 1 and t == 1):
 		return "silvester"
-	if m == 10 and t >= 24:
+	if (m == 10 and t >= 20) or (m == 11 and t <= 2):
 		return "halloween"
+	if m == 11 and t <= 16:
+		return "laternenfest"
+	if m == 7 and t >= 10 and t <= 24:
+		return "sommerfest"
 	return ""
 
 
 func feier_name() -> String:
-	return {"geburtstag": "SPIEL-GEBURTSTAG", "weihnachten": "WEIHNACHTEN", "advent": "ADVENTSZEIT", "silvester": "SILVESTER", "halloween": "HALLOWEEN"}.get(feiertag(), "")
+	return {"geburtstag": "SPIEL-GEBURTSTAG", "weihnachten": "WEIHNACHTEN", "advent": "ADVENTSZEIT", "silvester": "SILVESTER", "halloween": "HALLOWEEN", "laternenfest": "LATERNENFEST", "sommerfest": "SOMMERFEST"}.get(feiertag(), "")
 
 
 func money_mult() -> float:
-	var f := 1.25 if feiertag() == "geburtstag" else (1.1 if feiertag() != "" else 1.0)
+	var f := 1.25 if feiertag() == "geburtstag" else (1.1 if echter_feiertag() != "" else 1.0)
 	if main.world_event == "affenparty":
 		f *= 1.2
 	var st := 0
@@ -320,6 +337,13 @@ func _fest_vis(t: float, delta: float) -> void:
 					l.omni_range = 3.0
 					main.add_child(l)
 					fest_nodes.append(l)
+			"laternenfest", "sommerfest":
+				for i in 3:
+					var fk: Node = main.funktionen
+					var q := fp + Vector3((i - 1) * 1.7, 0, -absf(i - 1) * 0.6)
+					fest_nodes.append(fk.teil(main, "camp215", "DingMondMast" if k == "laternenfest" else "MelonenMann", q, main._yaw_to(q, wurf_pos()) + PI))
+					if k == "laternenfest":
+						fk.teil(fest_nodes[-1], "camp215", "DingMond", Vector3(0.1, 1.76, 0))
 			"geburtstag":
 				fest_nodes.append(_part("Torte", fp, 0.0, 1.3, true))
 			"silvester":
@@ -441,7 +465,7 @@ func prompt(t: Array) -> String:
 			return "[E] Holzfigur schnitzen"
 		"feier":
 			return {"advent": "[E] Adventskalender: heutiges Türchen", "weihnachten": "[E] Geschenk unterm Baum", "halloween": "[E] Süßes oder Saures!",
-				"geburtstag": "[E] Ein Stück Geburtstagstorte", "silvester": "[E] Rakete für alle zünden"}.get(feiertag(), "")
+				"geburtstag": "[E] Ein Stück Geburtstagstorte", "silvester": "[E] Rakete für alle zünden", "laternenfest": "[E] Eine warme Brezel nehmen", "sommerfest": "[E] Ein Stück Melone nehmen"}.get(feiertag(), "")
 	return ""
 
 
@@ -492,6 +516,12 @@ func req_feier(k: String) -> void:
 				main._tell(s, "SÜSSES! 5 Bananen.")
 			else:
 				main._tell(s, "SAURES! Buh! Ein Geist klaut dir... nichts. Glück gehabt!")
+		"laternenfest":
+			main._give(s, "honig", 1)
+			main._tell(s, "Die Brezel war weg, aber der Honig ist noch da. Einmal Honig für dich!")
+		"sommerfest":
+			main._give(s, "melone", 2)
+			main._tell(s, "Zwei Melonen. Der Melonenmann schaut lieber weg.")
 		"geburtstag":
 			main.buffs[s] = main.buffs.get(s, {})
 			main.buffs[s]["torte"] = Time.get_ticks_msec() / 1000.0 + 600.0

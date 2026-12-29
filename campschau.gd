@@ -37,6 +37,9 @@ static func posen(main: Node, teil: String) -> void:
 				for gz in [-LP.GASSE_Z, LP.GASSE_Z]:
 					pose.call("gasse%d_%d" % [x, gz], c + Vector3(x, 1.7, gz), c + Vector3(x + 20.0, 1.8, gz))
 		return
+	if teil == "dorf":
+		_dorf(main, luft)
+		return
 	if teil == "laut":
 		sp.append(["laut", func(): await _laut(main)])
 		return
@@ -392,6 +395,35 @@ static func _acht(main: Node, flug: Camera3D) -> void:
 		main.trophies = [0, 1, 2, 3, 4]
 		main._update_trophies()
 		await vorn.call()])
+
+
+## Runde 215: das Camp aus der Sicht des Spielers und von oben, mit Zeichen-Aufrufen je Bild. --jahr=3 = Winter, --fest=laternen, --zeit=0.82
+static func _dorf(main: Node, luft: Callable) -> void:
+	var c: Vector3 = main._flat(main.CENTER)
+	var zeit := 0.5
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--zeit="):
+			zeit = float(a.substr(7))
+		elif a.begins_with("--jahr="):
+			main.prog["klima"] = {"tage": int(a.substr(7)) * 3}
+	main.funktionen.wetterwette.daten()["heute"] = "sonne"
+	var pose := func(nm: String, los: Callable):
+		main.shot_posen.append(["dorf_" + nm, func():
+			main.day_time = zeit
+			los.call()
+			await main.get_tree().create_timer(2.5).timeout
+			main.get_tree().create_timer(1.0).timeout.connect(func(): print("DORF %s aufrufe=%d" % [nm, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]))])
+	for v in [["ankunft", Vector3(0, 0, -20), Vector3.ZERO], ["mitte_w", Vector3(6, 0, 3), Vector3(-20, 0, 2)], ["mitte_o", Vector3(-6, 0, 0), Vector3(20, 0, 0)],
+			["str_ost", Vector3(16, 0, 0), Vector3(50, 0, 0)], ["str_west", Vector3(-16, 0, 0), Vector3(-50, 0, 0)], ["str_sued", Vector3(0, 0, 17), Vector3(0, 0, 60)], ["str_nord", Vector3(0, 0, -30), Vector3(0, 0, -60)],
+			["gasse_wohnen", Vector3(-8, 0, -30), Vector3(-45, 0, -30)], ["gasse_spass", Vector3(9, 0, -30), Vector3(45, 0, -30)], ["gasse_handwerk", Vector3(9, 0, 30), Vector3(45, 0, 30)], ["gasse_handel", Vector3(-9, 0, 30), Vector3(-45, 0, 30)],
+			["wiese", Vector3(-6, 0, 49), Vector3(-22, 0, 52)]]:
+		pose.call(v[0], func(): main._pose(c + (v[1] as Vector3) + Vector3(0, 0.2, 0), c + (v[2] as Vector3), -0.02))
+	pose.call("oben", func(): luft.call(c + Vector3(0, 75, 55), c + Vector3(0, 0, 4)))
+	pose.call("oben_mitte", func(): luft.call(c + Vector3(0, 26, 22), c))
+	pose.call("oben_nw", func(): luft.call(c + Vector3(-28, 30, -8), c + Vector3(-28, 0, -30)))
+	pose.call("oben_no", func(): luft.call(c + Vector3(32, 30, -8), c + Vector3(32, 0, -30)))
+	pose.call("oben_so", func(): luft.call(c + Vector3(34, 30, 52), c + Vector3(34, 0, 22)))
+	pose.call("oben_sw", func(): luft.call(c + Vector3(-34, 30, 52), c + Vector3(-34, 0, 22)))
 
 
 static func zahl(main: Node) -> void:

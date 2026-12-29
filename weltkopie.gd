@@ -40,6 +40,7 @@ static var FORM := {
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
 	"bettbaum": {"*": {"tag": 0, "n": 0, "w": 0}},
 	"fundbuero": {"h": [[0]], "i": {"*": 0}, "frag": {"*": 0}},
+	"schmuck": {"*": ""}, "schmuck_da": [""],
 	"sondertag": {"tag": 0, "art": "", "vor": 0},
 	"hoehle": {"f": 1, "wer": {"*": 1}},
 	"schatten": {"w": 0, "st": {"*": [0]}, "tag": 0,
