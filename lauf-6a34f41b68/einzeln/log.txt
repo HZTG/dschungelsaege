@@ -223,18 +223,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 223350  ms: 11423
+Bäume: 223350  ms: 11424
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Welt gebaut in 27879 ms
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Welt gebaut in 28343 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -323,23 +317,29 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Schriftnetz: 544 Schilder von 1020, Buchstaben-Bild (2048, 2048)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESS start_ms=34088 lade_ms=0 speicher=885 MB hoechstens=898 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Schriftnetz: 561 Schilder von 1014, Buchstaben-Bild (2048, 2048)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Vorgewärmt in 58741 ms (erster Start dieser Version)
+MESS start_ms=34898 lade_ms=0 speicher=884 MB hoechstens=896 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+Vorgewärmt in 59356 ms (erster Start dieser Version)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -353,20 +353,20 @@ WARNING: 1 RID of type "CanvasItem" was leaked.
 ERROR: 14 shaders of type SceneForwardMobileShaderRD were never freed
    at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
 ERROR: 86 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
-ERROR: 127 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 131 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
 ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
-ERROR: 106 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
-WARNING: 127 RIDs of type "UniformBuffer" were leaked.
+ERROR: 110 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 131 RIDs of type "UniformBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 243 RIDs of type "IndexArray" were leaked.
+WARNING: 247 RIDs of type "IndexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 243 RIDs of type "IndexBuffer" were leaked.
+WARNING: 247 RIDs of type "IndexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 229 RIDs of type "VertexArray" were leaked.
+WARNING: 277 RIDs of type "VertexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 486 RIDs of type "VertexBuffer" were leaked.
+WARNING: 494 RIDs of type "VertexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 127 RIDs of type "Texture" were leaked.
+WARNING: 131 RIDs of type "Texture" were leaked.
      at: finalize (servers/rendering/rendering_device.cpp:7130)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -374,7 +374,7 @@ ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvance
 ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 216 resources still in use at exit (run with --verbose for details).
+ERROR: 221 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
@@ -605,12 +605,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 223350  ms: 11440
+Bäume: 223350  ms: 11420
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Welt gebaut in 28072 ms
+Welt gebaut in 28141 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -705,13 +705,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Schriftnetz: 538 Schilder von 1021, Buchstaben-Bild (2048, 2048)
+Schriftnetz: 549 Schilder von 1020, Buchstaben-Bild (2048, 2048)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESS start_ms=32926 lade_ms=0 speicher=883 MB hoechstens=896 MB
-MESSFORMEN Laden [7, 16, 279, 0, 173] lade_ms=0 start_ms=32926
+MESS start_ms=33309 lade_ms=0 speicher=883 MB hoechstens=896 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -720,104 +719,131 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Vorgewärmt in 13742 ms
+Vorgewärmt in 14658 ms
+MESSLADEN netze fertig=true nach 35300 ms, Flächen geholt 4096 statt 6505
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESSFORMEN camp [0, 1, 3, 0, 112] längstes 890 ms bilder 10, Physik 2.80 ms, Flächen geholt 4094, dazu: HaendeRig/@MeshInstance3D 11, @Node3D/@MeshInstance3D 10, Main/@MultiMeshInstance3D 10, @MeshInstance3D/@MeshInstance3D 5, FotoKamera/@MeshInstance3D 4, @Node3D/@MultiMeshInstance3D 2, Main/@CPUParticles3D 1
-MESSLICHT camp Lampen 214, an 140, davon ohne Kraft 13, nah genug 6
-MESSSTOFF camp #3102497583 f15: @Node3D@8696/@MultiMeshInstance3D@13456
-MESSFORMEN camp_drehen [0, 0, 0, 0, 25] längstes 1291 ms bilder 10, Physik 1.86 ms, Flächen geholt 4096, dazu: 
-MESSLICHT camp_drehen Lampen 214, an 140, davon ohne Kraft 13, nah genug 6
-MESSFORMEN camp_mitte [0, 0, 0, 0, 23] längstes 396 ms bilder 15, Physik 1.79 ms, Flächen geholt 4099, dazu: 
-MESSLICHT camp_mitte Lampen 214, an 140, davon ohne Kraft 13, nah genug 12
-MESSFORMEN camp_mitte2 [0, 0, 0, 0, 35] längstes 626 ms bilder 14, Physik 1.93 ms, Flächen geholt 4102, dazu: 
-MESSLICHT camp_mitte2 Lampen 214, an 140, davon ohne Kraft 13, nah genug 12
-MESSFORMEN kochen [0, 0, 0, 0, 10] längstes 584 ms bilder 13, Physik 1.77 ms, Flächen geholt 4103, dazu: 
-MESSLICHT kochen Lampen 214, an 140, davon ohne Kraft 13, nah genug 7
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESSFORMEN zone1 [0, 1, 3, 0, 17] längstes 403 ms bilder 14, Physik 1.67 ms, Flächen geholt 4103, dazu: Main/@MultiMeshInstance3D 40, @Node3D/@MultiMeshInstance3D 12, @Node3D/@MeshInstance3D 7, Main/@MeshInstance3D 7, @MeshInstance3D/@Label3D 6, Tor3_/@MeshInstance3D 4
-MESSLICHT zone1 Lampen 211, an 137, davon ohne Kraft 13, nah genug 0
-MESSSTOFF zone1 [0, 0, 2, 0, 0, 0, 0, false, false, false, false, 3, 1, 2, true, false, false, false, false, false, false, false, false] f-1: Main/@CPUParticles3D@7900
-MESSSTOFF zone1 #3031517211 f15: Main/@MultiMeshInstance3D@10427
-MESSSTOFF zone1 #729624268 f15: Main/@MultiMeshInstance3D@13934
-MESSFORMEN hacken [0, 0, 0, 0, 16] längstes 444 ms bilder 13, Physik 1.92 ms, Flächen geholt 4103, dazu: 
-MESSLICHT hacken Lampen 211, an 137, davon ohne Kraft 13, nah genug 1
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESSFORMEN baumfall [0, 0, 0, 0, 2] längstes 1111 ms bilder 11, Physik 1.75 ms, Flächen geholt 4103, dazu: 
-MESSLICHT baumfall Lampen 211, an 137, davon ohne Kraft 13, nah genug 1
-MESSFORMEN blase [0, 0, 0, 0, 2] längstes 1026 ms bilder 12, Physik 1.76 ms, Flächen geholt 4103, dazu: 
-MESSLICHT blase Lampen 211, an 137, davon ohne Kraft 13, nah genug 1
-MESSFORMEN werkstatt [1, 0, 0, 0, 0] längstes 395 ms bilder 15, Physik 1.51 ms, Flächen geholt 4103, dazu: 
-MESSLICHT werkstatt Lampen 211, an 137, davon ohne Kraft 13, nah genug 1
-MESSFORMEN rucksack [0, 0, 0, 0, 1] längstes 293 ms bilder 16, Physik 1.66 ms, Flächen geholt 4103, dazu: 
-MESSLICHT rucksack Lampen 211, an 137, davon ohne Kraft 13, nah genug 1
-MESSFORMEN zu [0, 0, 0, 0, 0] längstes 299 ms bilder 16, Physik 1.61 ms, Flächen geholt 4103, dazu: 
-MESSLICHT zu Lampen 211, an 137, davon ohne Kraft 13, nah genug 1
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESSFORMEN regen [0, 1, 0, 0, 0] längstes 328 ms bilder 16, Physik 1.60 ms, Flächen geholt 4103, dazu: 
-MESSLICHT regen Lampen 211, an 137, davon ohne Kraft 13, nah genug 1
-MESSFORMEN nacht [0, 0, 0, 0, 45] längstes 2401 ms bilder 10, Physik 1.54 ms, Flächen geholt 4103, dazu: 
-MESSLICHT nacht Lampen 211, an 155, davon ohne Kraft 7, nah genug 8
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESSFORMEN nacht_camp [0, 0, 4, 0, 79] längstes 2867 ms bilder 10, Physik 1.58 ms, Flächen geholt 4103, dazu: @Node3D/@MeshInstance3D 44, @Node3D/@MultiMeshInstance3D 11, Main/@MultiMeshInstance3D 10, Kreis_muehle/KreisLaub 1, Kreis_muehle/@MeshInstance3D 1, Kreis_muehle/@Label3D 1, Kreis_hof/KreisLaub 1, Kreis_hof/@MeshInstance3D 1, Kreis_hof/@Label3D 1, Main/@CPUParticles3D 1
-MESSLICHT nacht_camp Lampen 211, an 162, davon ohne Kraft 7, nah genug 18
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+KERN leeres Bild 10857 us
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+ERROR: Parameter "body->get_space()" is null.
+   at: body_test_motion (modules/godot_physics_3d/godot_physics_server_3d.cpp:915)
+KERN einzeln us=-3080206 unwetter.gd (1×) 225, interact.gd (1×) 179, leben.gd (1×) -213, beute.gd (1×) -2515, aexte.gd (1×) -2778, wegweiser.gd (1×) -2880, hud2.gd (1×) -2950, riesen.gd (1×) -2991, sternwarte.gd (1×) -3152, halle.gd (1×) -3183, affennest.gd (1×) -3212, regal.gd (1×) -3216, freunde.gd (1×) -3343,  (1×) -3403, runde.gd (1×) -3426, geschichten.gd (1×) -3487, rucksack3d.gd (1×) -3490, megawelt.gd (1×) -3493, faehig.gd (1×) -3504, waechter.gd (1×) -3535, schleichen.gd (1×) -3550, wrack.gd (1×) -3597, komfort.gd (1×) -3624, schleife.gd (1×) -3702, trupp.gd (1×) -3805, tiere.gd (1×) -3866, feste.gd (1×) -3889, wachhund.gd (1×) -3889, haenger.gd (1×) -3924, minen2.gd (1×) -3946, sammler.gd (1×) -3953, ausbau.gd (1×) -3960, holztafel.gd (1×) -3963, talentbaum.gd (1×) -3993, frage.gd (1×) -4019, waechter_trick.gd (1×) -4035, welt2.gd (1×) -4042, opaspur.gd (1×) -4065, stationen.gd (1×) -4098, runde_jahr.gd (1×) -4100, wassergrotte.gd (1×) -4101, spaetzonen.gd (1×) -4148, ausguck.gd (1×) -4152, luecken.gd (1×) -4159, klima.gd (1×) -4177, zonentor.gd (1×) -4184, finale.gd (1×) -4205, bahn.gd (1×) -4210, look.gd (1×) -4235, fundwerk.gd (1×) -4239, dorf.gd (1×) -4261, ecken.gd (1×) -4278, upgfenster.gd (1×) -4288, schildinsel.gd (1×) -4289, insel.gd (1×) -4302, werkstatt.gd (1×) -4330, rauchen.gd (1×) -4345, hauke_tag.gd (1×) -4360, campwege.gd (1×) -4421, waldzonen.gd (1×) -4453, himmel.gd (1×) -4457, runde_chor.gd (1×) -4490, gaensehaut.gd (1×) -4563, insel_ort.gd (1×) -4568, posten.gd (1×) -4573, foerder.gd (1×) -4593, mega_fall.gd (1×) -4624, karawane.gd (1×) -4774, werkzeuge2.gd (1×) -4797, erfinder215.gd (1×) -4800, verborgen.gd (1×) -4807, begegnung.gd (1×) -4831, ufo.gd (1×) -4890, m_affen_schritt -5187, festwiese.gd (1×) -5227, m_update_price_board -5256, kopfhoehle.gd (1×) -5269, P:ecken.gd -5280, sprechblasen.gd (1×) -5293, dorffest.gd (1×) -5299, m_altar_tick -5369, schattentheater.gd (1×) -5410, m_market_tick -5488, tutorial.gd (1×) -5490, campstreit.gd (1×) -5509, krabbe.gd (1×) -5563, campwurf.gd (1×) -5587, koehlerei.gd (1×) -5594, rudi.gd (1×) -5616, spassrekorde.gd (1×) -5656
+KERN davon danach in Godot us=-3104784 unwetter.gd 166, interact.gd 117, leben.gd -386, beute.gd -2567, aexte.gd -2789, wegweiser.gd -2906, riesen.gd -3007, sternwarte.gd -3172, affennest.gd -3233, regal.gd -3255, halle.gd -3275, freunde.gd -3385,  -3415, runde.gd -3448, geschichten.gd -3508, megawelt.gd -3509, rucksack3d.gd -3556, wrack.gd -3609, waechter.gd -3621, schleichen.gd -3622, faehig.gd -3629, komfort.gd -3668, hud2.gd -3679, schleife.gd -3728, trupp.gd -3819, wachhund.gd -3918, haenger.gd -3935, feste.gd -3968, sammler.gd -3969, tiere.gd -3970, ausbau.gd -3971, holztafel.gd -3983, minen2.gd -4004, frage.gd -4031, waechter_trick.gd -4059, opaspur.gd -4076, talentbaum.gd -4090, runde_jahr.gd -4112, welt2.gd -4120, wassergrotte.gd -4127, stationen.gd -4131, ausguck.gd -4163, luecken.gd -4176, zonentor.gd -4197, klima.gd -4201, bahn.gd -4225, finale.gd -4242, fundwerk.gd -4248, look.gd -4255, spaetzonen.gd -4282, upgfenster.gd -4297, schildinsel.gd -4309, insel.gd -4314, hauke_tag.gd -4370, rauchen.gd -4377, werkstatt.gd -4393, campwege.gd -4431, ecken.gd -4439, dorf.gd -4449, himmel.gd -4472
+KERN ende
+SNAP mess
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-MESSFORMEN waechter [0, 2, 2, 0, 8] längstes 1174 ms bilder 12, Physik 1.65 ms, Flächen geholt 4103, dazu: @Node3D/@MeshInstance3D 180, @Node3D/@MultiMeshInstance3D 149, @Node3D/@Label3D 75, @MeshInstance3D/@Label3D 32, Main/@MeshInstance3D 25, RekordTafel/@Label3D 20, Badehaus/@MeshInstance3D 19, Main/@MultiMeshInstance3D 19, Wegweiser_p/@MeshInstance3D 18, Posten/@MeshInstance3D 17, Papiermuehle/@MeshInstance3D 17, BahnBaustelle/@MeshInstance3D 14
-MESSLICHT waechter Lampen 219, an 157, davon ohne Kraft 8, nah genug 1
-MESSSTOFF waechter #340065399 f-1: @Node3D@15035/@MeshInstance3D@15036
-MESSFORMEN Ende [8, 22, 330, 0, 745] geholt 4103 in 685 ms
-FORMFERTIG mess 0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 14 shaders of type SceneForwardMobileShaderRD were never freed
    at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
-ERROR: 105 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
-ERROR: 154 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 101 RID allocations of type 'N10RendererRD11MeshStorage4MeshE' were leaked at exit.
+ERROR: 190 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
 ERROR: 14 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
-ERROR: 103 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
-WARNING: 154 RIDs of type "UniformBuffer" were leaked.
+ERROR: 122 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 190 RIDs of type "UniformBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 275 RIDs of type "IndexArray" were leaked.
+WARNING: 288 RIDs of type "IndexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 275 RIDs of type "IndexBuffer" were leaked.
+WARNING: 288 RIDs of type "IndexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 163 RIDs of type "VertexArray" were leaked.
+WARNING: 135 RIDs of type "VertexArray" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 590 RIDs of type "VertexBuffer" were leaked.
+WARNING: 576 RIDs of type "VertexBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 126 RIDs of type "Texture" were leaked.
+WARNING: 151 RIDs of type "Texture" were leaked.
      at: finalize (servers/rendering/rendering_device.cpp:7130)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
-ERROR: 96 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 107 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
 ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 238 resources still in use at exit (run with --verbose for details).
+ERROR: 259 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=317
+FERTIG code=0 sekunden=336
