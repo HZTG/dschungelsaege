@@ -7,7 +7,7 @@ extends "res://spassort.gd"
 
 const BK := preload("res://baukasten.gd")
 const VOEGEL := preload("res://goldschnaebel.gd")
-const PLATZ_VOEGEL := Vector3(3.7, 0.3, -7.5)   # im Saal, links neben der Bühne
+const PLATZ_VOEGEL := Vector3(4.4, 1.1, 7.2)   # im Saal, rechts neben der Bühne
 const LOHN := 6.0               # x Holzwert für einen Sieg
 const SOCKE_S := 4.0
 const FEDERN := 12              # mehr passen nicht ans Banner
@@ -119,10 +119,10 @@ func _bauen() -> void:
 	var saal: RefCounted = fk.bandheld.ruhe.saal
 	stand_ = Node3D.new()
 	stand_.position = PLATZ_VOEGEL
-	stand_.rotation.y = 1.05   # schräg zum Publikum
+	stand_.rotation.y = 0.96   # schräg zum Publikum
 	saal.saal.add_child(stand_)
 	var b := BK.new(8)
-	b.rohr([Vector3(0, -0.3, 0), Vector3(0, -0.02, 0), Vector3(0, 0.0, 0)], [2.35, 2.35, 2.25], 14, BK.f("f2c230"))
+	b.rohr([Vector3(0, -PLATZ_VOEGEL.y, 0), Vector3(0, -0.02, 0), Vector3(0, 0.0, 0)], [2.35, 2.35, 2.25], 14, BK.f("f2c230"))
 	b.rohr([Vector3(0, 0.0, 0), Vector3(0, 0.012, 0)], [2.1, 2.1], 14, BK.f("8a2f6a"))
 	var mi := MeshInstance3D.new()
 	mi.mesh = b.mesh("GoldPodest", fk.bandshow.BUEHNE.stoff(0))

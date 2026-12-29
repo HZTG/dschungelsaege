@@ -149,14 +149,14 @@ func _process(delta: float) -> void:
 	if seit < 0.0:
 		return
 	seit += delta
-	if not fk.bandwahl.da() and not fk.bandsprung.laeuft():   # es geht weiter, die Zettel wehen davon
+	if main.juke.playing or fk.bandheld.wer.is_empty():   # es geht weiter, die Zettel wehen davon. Gilt auch beim Host, der selbst nicht mitspielt
 		liste = []
 		seit = -1.0
 	if headless or not fk.bandheld.spiele or fk.bandheld.cam == null:
 		return
 	if papier == null:
 		_bauen()
-	papier.visible = seit >= 0.0 and not fk.bandsprung.laeuft()
+	papier.visible = seit >= 0.0 and fk.bandwahl.da()
 	if not papier.visible:
 		return
 	var i := mini(int(seit / JE_S), liste.size() - 1)

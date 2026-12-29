@@ -51,7 +51,7 @@ func nennen(s: int, t: String) -> bool:
 func fest() -> void:
 	if headless or main.dorf == null or main.dorf.anker == null:
 		return
-	main.play_sfx("tusch", main.drum_p, -6.0)
+	main.play_sfx("fanfare", main.drum_p, -6.0)
 	main.confetti_at(main.dorf.anker_xf() * Vector3(7.6, 3.6, 0))
 
 

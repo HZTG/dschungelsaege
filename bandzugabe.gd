@@ -215,6 +215,8 @@ func selbsttest() -> Array:
 	var ich: int = main._my_id()
 	var merk := [main.prog.get("bandzugabe"), b.wer, b.lied_da, ohne]
 	main.juke.stop()
+	gut_key = -1   # Reste vom Test der Notenbahn
+	zug_key = -1
 	main.prog.erase("bandzugabe")
 	b.wer = {ich: [0, 0, 0, 0]}
 	b.lied_da = ["Prüfung", 1234]

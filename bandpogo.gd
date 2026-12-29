@@ -14,7 +14,7 @@ const PC := 72
 const HANDY := 38
 const WILD_SERIE := 50          # ab dieser Serie an einer harten Stelle rasten alle aus
 const SOCKEN := 16
-const BANNER := Vector3(1.4, 0, 6.6)   # das Tuch mit dem Namen der Band
+const BANNER := Vector3(1.4, 0, 7.9)   # das Tuch mit dem Namen der Band
 
 static var netz_da := {}
 
@@ -494,10 +494,6 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	if OS.has_environment("BANDTEST"):
-		for m in ["bandpogo", "bandhaare", "bandkleid", "bandnieten", "bandname", "bandzugabe", "bandzettel", "bandaxt", "bandsprung", "bandkampf", "bandmanager", "bandgross", "bandduell", "bandwahl"]:
-			if m in fk:
-				print("BANDTEST ", m, " ", fk.get(m).selbsttest())
 	var b: Node = fk.bandheld
 	main.shot_posen.append(["bp_publikum", func():
 		await b._szene(3, 15200.0)
