@@ -13,7 +13,7 @@ const BRIEFE := [
 	[0, "Lieber Holzfäller, der Busch raschelt nachts. Absichtlich! Bitte klopf ihm auf die Blätter. Dein Bertold", "Ich raschle nicht. Ich applaudiere. Mir selbst!"],
 	[1, "Lieber Holzfäller, der Stumpf behauptet, er war mal größer als ich. Sag ihm, das zählt nicht mehr.", "Doch, das zählt! Ich war HUNDERT Meter! Fast. Drei."],
 	[2, "Lieber Holzfäller, das Fass gluckert unanständig. Ich bin ein feiner Baum. Tu etwas!", "Das war kein Gluckern. Das war ein Gedicht. Gluck!"],
-	[0, "Lieber Holzfäller, der Busch hat einen Vogel. Einen MEINER Vögel! Ich will ihn zurück.", "Der Vogel ist freiwillig hier. Ich habe Beeren!"],
+	[0, "Lieber Holzfäller, der Busch hat einen Vogel. Einen MEINER Vögel! Ich will ihn zurück.", "Der Vogel ist freiwillig hier. Ich habe Nüsse!"],
 	[1, "Lieber Holzfäller, der Stumpf lässt jeden auf sich sitzen. Hat er denn gar keinen Stolz?", "Sitzen ist mein Beruf. Setz dich! Fünf Sterne!"],
 	[2, "Lieber Holzfäller, im Fass wohnt eine Kröte und singt. Falsch. Sehr falsch. Seit Montag.", "Sie singt nicht falsch. Sie singt mutig!"],
 	[0, "Lieber Holzfäller, der Busch sagt immer Buh. Ich habe schon drei Zapfen verloren vor Schreck.", "BUH! Hihi. Entschuldigung. BUH!"],

@@ -21,5 +21,33 @@ func _ready() -> void:
 			var g: Array = m.selbsttest()
 			print("WALDTEST %s %s" % [m.get_meta("wo"), g])
 			f.append_array(g)
+	f.append_array(_plaetze(fk))
 	print("WALDTEST %s" % ["OK" if f.is_empty() else "FAIL %s" % str(f)])
 	get_tree().quit(0 if f.is_empty() else 1)
+
+
+## Update 216: finden in einer neuen Welt alle Orte im Wald nebeneinander einen Platz, ohne sich zu berühren?
+func _plaetze(fk: Node) -> Array:
+	var f := []
+	var alt := [main.prog.get("fk_platz", {}).duplicate(true), main.unlocked_zone]
+	main.unlocked_zone = main.MAX_ZONE
+	var l: Array = fk.module.filter(func(m): return m.get("wild") and m.has_method("_finden"))
+	for lauf in 6:                 # wer zuerst sucht, ist in jeder Welt anders
+		main.prog["fk_platz"] = {}
+		for m in l:
+			m.such_ab = 0
+			if not m._finden():
+				f.append("Lauf %d: kein Platz für %s in Zone %d" % [lauf, m.node.name, m.wild])
+		var fp: Dictionary = main.prog.fk_platz
+		for a in l:
+			for b in l:
+				if a != b and str(a.node.name) < str(b.node.name) and fp.has(str(a.node.name)) and fp.has(str(b.node.name)):
+					var pa: Array = fp[str(a.node.name)]
+					var pb: Array = fp[str(b.node.name)]
+					if Vector2(pa[0] - pb[0], pa[1] - pb[1]).length() < a.radius + b.radius:
+						f.append("%s und %s stehen ineinander" % [a.node.name, b.node.name])
+		l.shuffle()
+	print("WALDTEST Plätze: %d Orte" % l.size())
+	main.prog["fk_platz"] = alt[0]
+	main.unlocked_zone = alt[1]
+	return f
