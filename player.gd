@@ -19,7 +19,7 @@ var boden_t := 0.0
 var stufe_y := 0.0           # die Kamera steigt eine Stufe weich mit
 const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
 const TIERFIGUR := preload("res://tierfigur.gd")
-const FERN := 40.0              # Meter, ab hier bewegen sich Mitspieler sparsamer (Update 214)
+const FERN := [12.0, 40.0]      # Meter: ab hier rechnen Mitspieler ihre Haltung jedes zweite, dann jedes vierte Mal (Update 214)
 const REITTIERE := ["kapi", "strauss", "troedel"]   # Update 170: Reihenfolge = Nummer im Netz
 const RITT_Y := {"kapi": 0.72, "strauss": 1.0, "troedel": 0.5}   # so viel höher sitzt man
 const RUTSCH_SEK := 1.5      # Schildkröte: so lange rutscht sie im Panzer
@@ -156,6 +156,7 @@ var ride_dur := 1.0
 var ride_sag := 0.0
 var gliding := false
 var fern_t := 0.0
+var schild_n := 0
 var kapi: Node3D              # das Tier, auf dem man sitzt (tierfigur.gd)
 var reittier := "kapi"        # Update 170: zuletzt gewähltes Tier
 var rutsch_t := 0.0
@@ -760,8 +761,9 @@ func _physics_process(delta: float) -> void:
 		position = position.lerp(target_pos, min(1.0, delta * 12.0))
 		yaw = lerp_angle(yaw, target_yaw, min(1.0, delta * 12.0))
 		fern_t += delta
-		if (Engine.get_physics_frames() + peer_id) % 4 != 0 and main.local_player and position.distance_squared_to(main.local_player.position) > FERN * FERN:
-			return  # weit weg reicht die Haltung jedes vierte Mal, der Ort läuft weiter mit
+		var weg: float = position.distance_squared_to(main.local_player.position) if main.local_player else 0.0
+		if (Engine.get_physics_frames() + peer_id) % (4 if weg > FERN[1] * FERN[1] else 2 if weg > FERN[0] * FERN[0] else 1) != 0:
+			return  # nur die Haltung, der Ort läuft jedes Mal weiter
 		delta = fern_t
 	fern_t = 0.0
 	_update_visuals(delta)
@@ -860,8 +862,8 @@ func _faehrt_mit() -> bool:
 	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
 
 
-func _update_visuals(delta: float) -> void:
-	model.rotation.y = yaw + (PI if has_meta("front") else 0.0)  # front: nur fuer Bilder, Figur schaut in die Kamera
+## Lampe, Name und Krone: reicht jedes achte Mal (Update 214, zahlt die neuen Bewegungen)
+func _schild() -> void:
 	lamp.visible = main.is_night() or (main.cave_of(global_position) >= 0 and main.zw_lvl("helm") > 0)
 	if skin < 0:
 		_apply_skin(0)
@@ -873,6 +875,13 @@ func _update_visuals(delta: float) -> void:
 	var ttl: String = "" if eng else main.title_of(player_name)
 	name_label.text = "Level %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
+
+
+func _update_visuals(delta: float) -> void:
+	model.rotation.y = yaw + (PI if has_meta("front") else 0.0)  # front: nur fuer Bilder, Figur schaut in die Kamera
+	schild_n = (schild_n + 1) % 8
+	if schild_n == 1:
+		_schild()
 	crown.rotation.y += delta
 	var tier: int = main.tool_tier()
 	var has_saw: bool = main.saege_hand(player_name)
@@ -1074,7 +1083,7 @@ func _update_visuals(delta: float) -> void:
 	if main.funktionen:
 		main.funktionen.statue.haltung(self)  # Update 213
 	if model.visible:
-		bew.nach(delta, "%s%s%s%s%s%s" % [chopping, emote_kind if emote_t > 0.0 else "", idle_kind, riding, cheer_t > 0.0, bank or gliding], model.rotation != nick)
+		bew.nach(delta, emote_kind if emote_t > 0.0 else idle_kind, int(chopping) + 2 * int(riding) + 4 * int(cheer_t > 0.0) + 8 * int(bank or gliding), model.rotation != nick)
 	if umhang:  # weht beim Rennen, liegt beim Sitzen auf. Mit Holz oder Gitarre auf dem Rücken bleibt er dicht am Körper
 		var frei: bool = n == 0 and not model.has_node("EigeneGitarre")
 		weht = lerpf(weht, clampf(moved / 9.0, 0.0, 1.0) if frei else 0.0, minf(1.0, delta * 5.0))
