@@ -161,7 +161,7 @@ func _wald(p: Vector3) -> bool:
 
 func _laub_at(key: Vector2i) -> Vector3:
 	var h := hash(key * 13 + Vector2i(7, 91))
-	if h % 3 != 0 or main.funktionen and main.funktionen.wintertal.innen(Vector3(key.x, 0, key.y) * LAUB_CELL):  # im Schnee liegt kein Laub
+	if h % 3 != 0 or main.funktionen and (main.funktionen.wintertal.innen(Vector3(key.x, 0, key.y) * LAUB_CELL) or main.funktionen.kurbad.innen(Vector3(key.x, 0, key.y) * LAUB_CELL)):  # im Schnee liegt kein Laub, im Kurort fegt der Kellner
 		return Vector3.INF
 	var p := Vector3((key.x + 0.15 + 0.7 * float(h % 83) / 83.0) * LAUB_CELL, 0, (key.y + 0.15 + 0.7 * float(h % 71) / 71.0) * LAUB_CELL)
 	return p if _wald(p) and main.lplan.flaeche(p, "", 1.0) == "" else Vector3.INF  # nicht mitten in einem Ort vom Camp

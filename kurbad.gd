@@ -182,9 +182,13 @@ func _landschaft() -> void:
 		var p := Vector3(cos(w), 0, sin(w)) * (RAND + 1.6)
 		if p.distance_to(FASS) > 5.5:
 			hecke.append(Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * (1.5 + 0.3 * sin(i * 2.7))), p))
+	for q in [[-6, 16], [6, 16], [-11, 5.5], [11, 5.5]]:   # Beete auf dem Platz
+		for i in 5:
+			var w: float = i * TAU / 5.0 + q[0]
+			hecke.append(Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * 0.75), Vector3(q[0] + cos(w) * 0.9, 0, q[1] + sin(w) * 0.9)))
 	_viele("k_busch", hecke)
 	var palmen := []
-	for q in [[-7, 27], [7, 27], [-19, 24], [21, 25], [-33, 12], [34, 12], [-34, -20], [15, -33], [-15, -33]]:
+	for q in [[-7, 27], [7, 27], [-19, 24], [21, 25], [-33, 12], [34, 12], [-34, -20], [15, -33], [-15, -33], [-6, 16], [6, 16]]:
 		palmen.append(Transform3D(Basis(Vector3.UP, q[0] * 1.3).scaled(Vector3.ONE * (1.0 + 0.012 * absi(q[0]))), Vector3(q[0], 0, q[1])))
 	for v in 300:
 		if palmen.size() >= 70:
@@ -267,12 +271,15 @@ func posen() -> void:
 	main.shot_posen.append(["kurbad_platz", func():
 		await fuer_bild()
 		main._pose(MITTE + Vector3(3, 0.2, 31), MITTE + Vector3(-1, 0, 0), 0.02)
-		await get_tree().create_timer(1.0).timeout])
+		await get_tree().create_timer(1.0).timeout
+		print("KURBAD Blick über den Platz: %d Zeichen-Aufrufe, %d Dreiecke" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])])
 	main.shot_posen.append(["kurbad_oben", func():
 		await fuer_bild()
 		var c := Camera3D.new()
 		main.add_child(c)
-		get_tree().create_timer(2.5).timeout.connect(c.queue_free)
+		get_tree().create_timer(2.5).timeout.connect(func():
+			main.local_player.cam.make_current()
+			c.queue_free())
 		c.far = 900.0
 		c.global_position = MITTE + Vector3(-18, 42, 48)
 		c.look_at(MITTE + Vector3(2, 0, -4))

@@ -296,6 +296,8 @@ func target(_p: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	if t[0] == "rein":
 		return "[E] Darf ich hinein?"
+	if t.size() < 2:
+		return ""
 	var a: Array = kleid.get(ich_id(), [0, 0, 0])
 	return tr("[E] Anziehen: %s") % tr(NAMEN[int(t[1])][int(a[int(t[1])]) % 4])
 
@@ -303,7 +305,7 @@ func prompt(t: Array) -> String:
 func use(t: Array) -> void:
 	if t[0] == "rein":
 		req_rein.rpc_id(1)
-	else:
+	elif t.size() > 1:
 		req_zieh.rpc_id(1, int(t[1]))
 
 

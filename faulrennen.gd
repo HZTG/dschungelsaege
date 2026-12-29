@@ -15,7 +15,7 @@ const JUBEL := ["Es zuckt mit dem Ohr. Das war ein SPRINT!", "Es hat dich gehör
 const MUEDE := ["Es dreht sich zu dir um und lächelt. Dabei rutscht es zurück.", "Es denkt über deine Worte nach. Im Liegen.", "Es sagt: Was? Dann vergisst es, wohin es wollte."]
 const FLUESTER := ["Du flüsterst: Schau mal, eine Wolke. Es schaut. Lange.", "Du erzählst ihm vom Mittagsschlaf. Es nickt. Es nickt ein."]
 const REPORTER := ["Und %s hebt den Arm! DEN ARM!", "%s führt! Meine Damen und Herren, ich brauche ein Glas Wasser!", "Es wird schnell! Ich habe eben eine Bewegung gesehen! Bei %s!", "%s hat geblinzelt! Ist das erlaubt?", "Ich moderiere seit gestern früh, und %s hat gerade ausgeatmet!"]
-const NERVOES := ["ICH HALTE DAS NICHT AUS! %s! ZENTIMETER!", "Weckt eure Kinder! Ruft eure Oma! %s ist gleich da! Also, heute noch!", "Mein Haus zittert, und ich WOHNE darin! %s!"]
+const NERVOES := ["ICH HALTE DAS NICHT AUS! %s! ZENTIMETER!", "Weckt eure Kinder! Ruft die Feuerwehr! %s ist gleich da! Also, heute noch!", "Mein Haus zittert, und ich WOHNE darin! %s!"]
 
 var tiere_: Array = []
 var fans: Array = []
@@ -345,7 +345,7 @@ func selbsttest() -> Array:
 			if alt < LANG or strecke(i, 2.6, saat * 21, MAX_X) >= LANG:
 				f.append("faulrennen: kommt zur falschen Zeit an")
 	var alt_ := [main.prog.get("kur", {}).duplicate(true), main.money, main.day_time]
-	main.prog["kur"] = {"rennen": {"t": jetzt() - 3.2, "s": 5, "x": [0, 30, 0], "wer": {fk.ich(): 1}, "tag": 2, "sieg": 0}}
+	main.prog["kur"] = {"rennen": {"t": jetzt() - 3.2, "s": 5, "x": [-MAX_X, MAX_X, -MAX_X], "wer": {fk.ich(): 1}, "tag": 2, "sieg": 0}}
 	pruefen()
 	if int(r().sieg) != 2 or int(weiss("trainer", {}).get(fk.ich(), 0)) != 1:
 		f.append("faulrennen: Rakete gewinnt nicht %s" % [r()])
