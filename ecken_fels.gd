@@ -80,7 +80,13 @@ class Echo extends "res://ecke.gd":
 	const STEIN := Vector3(0, 0, -2.6)
 	var kiefer: Array = []
 	var redet := [0.0, 0.0]
+	## Update 216: Wer viermal hintereinander ruft, dem ist das Echo beleidigt. Dann schweigt es, bis man sich zweimal entschuldigt
+	const GEDULD := 4
+	const SCHMOLL := [["HALLOOO!", "...", "Wir reden nicht mehr mit dir."], ["ENTSCHULDIGUNG!", "Lauter! Und mit Gefühl!", "Ich habe nichts gehört. Hast du was gehört?"], ["ENTSCHULDIGUNG!!!", "Na gut. Aber nur, weil du so schön rufst.", "Ich habe sogar ein bisschen geweint. Steinchen."]]
 	var n_ := 0
+	var schnell := 0             # Host: Rufe kurz hintereinander
+	var ruhig := 0.0
+	var sauer := 0               # 0 gut gelaunt, 1 beleidigt, 2 halb versöhnt
 	var pause := 0.0
 
 	func bauen() -> void:
@@ -92,24 +98,46 @@ class Echo extends "res://ecke.gd":
 
 	func lauf(delta: float) -> void:
 		pause = maxf(0.0, pause - delta)
-		wach = pause > 0.0
+		ruhig += delta
+		if ruhig > 25.0:
+			schnell = 0
+		wach = pause > 0.0 or schnell > 0
 
 	func nah(delta: float) -> void:
 		for i in 2:
 			redet[i] = maxf(0.0, redet[i] - delta)
-			kiefer[i].position.y = 1.55 - (0.3 * absf(sin(uhr * 9.0)) if redet[i] > 0.0 else 0.0)
+			kiefer[i].position.y = 1.55 - (0.3 * absf(sin(uhr * 9.0)) if redet[i] > 0.0 else 0.0) + (0.14 if sauer > 0 and redet[i] <= 0.0 else 0.0)  # beleidigt: Unterlippe hoch
+			kiefer[i].rotation.z = 0.1 * sin(uhr * 1.5) if sauer > 0 else 0.0
 
 	func bitte(s: int, was: String, _i: int) -> void:
 		if was == "ruf" and pause <= 0.0 and bei(s, welt(STEIN), 5.0):
 			pause = 4.6
 			wach = true
+			ruhig = 0.0
+			if sauer > 0:
+				alle("sauer", [sauer, 0 if sauer == 2 else 2])
+				if sauer == 2:
+					main.funktionen.stumpf.lohn(s, "echo", 1, 3.0, "kokos", 1, "Das Echo hat dir verziehen. Und etwas herunterfallen lassen.")
+				return
+			schnell += 1
+			if schnell >= GEDULD:
+				schnell = 0
+				alle("sauer", [0, 1])
+				return
 			n_ += 1
 			alle("ruf", [(n_ - 1 + nr * 2) % RUFE.size()])
 			if n_ >= 2:
 				sp.fertig(z, s)
 
-	func fx(_was: String, d: Array) -> void:
+	func fx(was: String, d: Array) -> void:
 		var r: Array = RUFE[clampi(int(d[0]), 0, RUFE.size() - 1)]
+		if was == "sauer":
+			r = SCHMOLL[clampi(int(d[0]), 0, 2)]
+			sauer = int(d[1])
+			if int(d[0]) == 2:
+				spaeter(3.6, func():
+					ton("kicher", welt(STEIN), 0.0, 0.6)
+					main.confetti_at(welt(STEIN + Vector3(0, 3.0, 0))))
 		pause = 4.6
 		sagen(r[0], STEIN + Vector3(0, 2.4, 0), 1.2)
 		ton("sz_horn", welt(STEIN), -8.0, 2.2)
@@ -124,7 +152,7 @@ class Echo extends "res://ecke.gd":
 		return ["ruf"] if pause <= 0.0 and schaut(welt(STEIN + Vector3(0, 1.2, 0)), 3.4, 0.7) else []
 
 	func prompt(_t: Array) -> String:
-		return "[E] In die Schlucht rufen"
+		return "[E] Sich beim Echo entschuldigen" if sauer > 0 else "[E] In die Schlucht rufen"
 
 	func use(_t: Array) -> void:
 		will("ruf")

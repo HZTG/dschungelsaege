@@ -406,5 +406,5 @@ func posen() -> void:
 		var b: Array = main._trees_near(o, 18.0)
 		main._pose(o, main.tree_pos(b[0]), 0.1)
 		for k in b.size():
-			wachs[b[k]] = [Time.get_ticks_msec() - 3000 * (k % 9), 34.0]
+			wachs[b[k]] = [Time.get_ticks_msec() - 60000 * (k % 9), 680.0]
 		await get_tree().create_timer(1.0).timeout])
