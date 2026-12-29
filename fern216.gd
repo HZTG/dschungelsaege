@@ -1,6 +1,6 @@
 extends "res://fernort.gd"
-## Update 216 "Mehr zu entdecken": Grundlage für die Orte aus der Ideenliste. Zone 1 fern_maulwurf, fern_brief, Zone 2 fern_telefon, Zone 3 fern_pilzlift,
-## Zone 5 fern_windrad, Zone 6 fern_hecken, Zone 7 fern_treibsand, Zone 2/8/13 fern_klettern, Zone 4/9/14 fern_loch, Zone 8 fern_froesche, Zone 11 fern_krimi.
+## Update 216 "Mehr zu entdecken": Grundlage für die Orte aus der Ideenliste. Zone 1 fern_maulwurf, Zone 2 fern_telefon, fern_brief, Zone 3 fern_pilzlift,
+## Zone 5 fern_windrad, Zone 6 fern_hecken, Zone 7 fern_treibsand, Zone 4/9/13 fern_klettern, Zone 8/10/13 fern_loch, Zone 8 fern_froesche, Zone 11 fern_krimi.
 ## Alles wie bei fernort.gd, nur mit eigener Modelldatei (art/wald216.py) und eigenem Bild, weil sich hier mehrere Orte eine Zone teilen.
 
 const GO := "res://models/waldorte214.glb"
