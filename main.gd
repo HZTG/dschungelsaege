@@ -974,6 +974,10 @@ func _ready() -> void:
 			var rz: Node = load("res://riesen217_zweit.gd").new()
 			rz.main = self
 			add_child(rz)
+		elif arg == "--rockzwei":  # Runde 219: alles Neue bei der Band zu zweit
+			var bz: Node = load("res://band219_zweit.gd").new()
+			bz.main = self
+			add_child(bz)
 		elif arg == "--waldvier":  # Update 216: die neuen Sachen im Wald zu viert
 			var wv: Node = load("res://wald216_zweit.gd").new()
 			wv.main = self
