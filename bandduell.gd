@@ -128,7 +128,11 @@ func _bauen() -> void:
 	mi.mesh = b.mesh("GoldPodest", fk.bandshow.BUEHNE.stoff(0))
 	stand_.add_child(mi)
 	voegel = VOEGEL.new(fk, stand_)
-	blase = fk.blase(stand_, 2.75)
+	blase = fk.schild(stand_, "", Vector3(0, 2.95, 0), 60, Color(1.0, 0.95, 0.7))   # keine Sprechblase: so weit weg wäre sie winzig
+	blase.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	blase.pixel_size = 0.0075
+	blase.outline_size = 16
+	blase.no_depth_test = true
 	blase.visible = false
 	for g in stand_.find_children("*", "GeometryInstance3D", true, false):
 		g.layers = saal.BIT
