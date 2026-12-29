@@ -262,6 +262,7 @@ func nachbild() -> void:
 	var gut: bool = int(main.cfg.quality) >= 2
 	if main.env_res:
 		main.env_res.glow_enabled = gut and int(main.cfg.spar) < 2
+	main.get_viewport().mesh_lod_threshold = 1.0 / main.get_viewport().scaling_3d_scale  # Runde 216: die Fern-Formen (fern.gd) wechseln bei einem gezeichneten Bildpunkt, nicht bei einem der Anzeige
 	main.get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if gut and int(main.cfg.spar) == 0 and main._pixel_size() == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 
 

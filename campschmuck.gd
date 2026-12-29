@@ -6,6 +6,8 @@ extends Node
 
 var main: Node
 const LP := preload("res://lagerplan.gd")
+const FERN := preload("res://fern.gd")
+const DEKO_FELD := 24.0
 const GLB := "res://models/campdeko.glb"
 const NEU := "res://models/camp215.glb"   # Runde 215: Wäscheleine, Blumenkasten, Gartenbank, Schmuckplatz (art/camp215.py)
 const AUS_NEU := ["Waescheleine", "Blumenkasten", "Gartenbank"]
@@ -251,39 +253,71 @@ func _kollision() -> void:
 # ---------------------------------------------------------------- Meshes
 
 ## Viele Teile -> ein Mesh mit höchstens zwei Materialien (Bretter mit Textur, alles andere glatt), Farbe je Ecke
+## Runde 216: gleiche Ecken nur einmal (vorher drei je Dreieck, das Handy rechnete jede), und am Handy dieselben Teile noch einmal als einfache Fern-Form (fern.gd)
 func _backen(teile: Array, glatt := false, tausch := {}) -> ArrayMesh:
-	var v := [PackedVector3Array(), PackedVector3Array()]
-	var n := [PackedVector3Array(), PackedVector3Array()]
-	var c := [PackedColorArray(), PackedColorArray()]
+	var genau := [[], []]
+	var fern := [[[], []], [[], []]]  # je Stufe
+	var hat_fern: bool = main.mobile and teile.any(func(t): return FERN.hat(t[0]))
 	for t in teile:
 		var me: Mesh = t[0]
-		var xf: Transform3D = t[1]
 		for si in me.get_surface_count():
 			var sm := me.surface_get_material(si) as StandardMaterial3D
 			var i := 1 if not glatt and sm and sm.albedo_texture and sm.resource_name.contains("Wood") else 0
 			var farbe: Color = tausch.get(sm.resource_name, sm.albedo_color) if sm else Color(0.4, 0.65, 0.8)
 			farbe = farbe.lightened(0.14).srgb_to_linear() * 1.3  # ohne Textur und klein: etwas heller, sonst versinkt es
 			var a := me.surface_get_arrays(si)
-			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(a[Mesh.ARRAY_VERTEX].size()))
-			var alt = a[Mesh.ARRAY_COLOR]
-			var vs: PackedVector3Array = xf * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
-			var ns: PackedVector3Array = Transform3D(xf.basis, Vector3.ZERO) * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array)
-			for q in idx:
-				v[i].append(vs[q])
-				n[i].append(ns[q])
-				c[i].append(farbe * alt[q] if alt != null else farbe)
+			_dazu(genau[i], a, t[1], farbe)
+			if hat_fern:
+				var f := a
+				for st in 2:
+					var fl: Array = FERN.flaeche(me, si, st)
+					f = fl if fl.size() else f
+					_dazu(fern[st][i], f, t[1], farbe)
 	var am := ArrayMesh.new()
+	var formen := [[], []]
 	for i in 2:
-		if v[i].is_empty():
+		if genau[i].is_empty():
 			continue
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = v[i]
-		arr[Mesh.ARRAY_NORMAL] = n[i]
-		arr[Mesh.ARRAY_COLOR] = c[i]
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, genau[i])
 		am.surface_set_material(am.get_surface_count() - 1, [matt, bretter][i])
+		for st in 2:
+			formen[st].append(fern[st][i])
+	if hat_fern:
+		am.set_meta("fern", formen)
 	return am
+
+
+## Fläche a an der Stelle xf an die Listen in arr hängen
+func _dazu(arr: Array, a: Array, xf: Transform3D, farbe: Color) -> void:
+	if arr.is_empty():
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = PackedVector3Array()
+		arr[Mesh.ARRAY_NORMAL] = PackedVector3Array()
+		arr[Mesh.ARRAY_COLOR] = PackedColorArray()
+		arr[Mesh.ARRAY_INDEX] = PackedInt32Array()
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var ab: int = arr[Mesh.ARRAY_VERTEX].size()
+	arr[Mesh.ARRAY_VERTEX].append_array(xf * vs)
+	arr[Mesh.ARRAY_NORMAL].append_array(Transform3D(xf.basis, Vector3.ZERO) * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array))
+	var alt = a[Mesh.ARRAY_COLOR]
+	var farben := PackedColorArray()
+	farben.resize(vs.size())
+	farben.fill(farbe)
+	if alt != null:
+		for q in vs.size():
+			farben[q] = farbe * alt[q]
+	arr[Mesh.ARRAY_COLOR].append_array(farben)
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX].duplicate() if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+	for q in idx.size():
+		idx[q] += ab
+	arr[Mesh.ARRAY_INDEX].append_array(idx)
+
+
+## Am Handy in kleineren Stücken: was hinter der Kamera liegt, fällt weg, und was weit weg ist, bekommt die Fern-Form (Runde 216)
+func _stueck(o: Vector3) -> String:
+	if main.mobile:
+		return "%d_%d" % [floori((o.x - LP.MITTE.x) / DEKO_FELD), floori((o.z - LP.MITTE.z) / DEKO_FELD)]
+	return "%s_%d" % [LP.viertel_bei(o), int(Vector2(o.x - LP.MITTE.x, o.z - LP.MITTE.z).length() > 40.0)]
 
 
 func _dinge_bauen() -> void:
@@ -291,14 +325,14 @@ func _dinge_bauen() -> void:
 	for s in stellen:
 		var me: Mesh = _netz(s[0])
 		var o: Vector3 = (s[2] as Transform3D).origin
-		var q := "%s_%d" % [LP.viertel_bei(o), int(Vector2(o.x - LP.MITTE.x, o.z - LP.MITTE.z).length() > 40.0)]
+		var q := _stueck(o)
 		if not je.has(q):
 			je[q] = []
 		je[q].append([me, s[2]])
 	for k in LP.SCHMUCK:   # die Steinkreise für eigene Sachen (schmuckplatz.gd)
 		var e: Array = LP.SCHMUCK[k]
 		var o := Vector3(e[0], 0, e[1])
-		var q := "%s_%d" % [LP.viertel_bei(o), int(o.distance_to(LP.MITTE) > 40.0)]
+		var q := _stueck(o)
 		je.get_or_add(q, []).append([main.glb_mesh(NEU, "Schmuckplatz"), Transform3D(Basis(Vector3.UP, deg_to_rad(e[2])), o)])
 	for q in je:
 		var mi := MeshInstance3D.new()

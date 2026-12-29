@@ -64,6 +64,8 @@ class Netz:
 	var laden := false          # hinter dem Ladebild gebaut (nur für die Messung)
 
 const SCHRIFT := preload("res://schriftnetz.gd")
+const FERN := preload("res://fern.gd")
+const HAUS_AB := 1500      # Runde 216 (Handy): ab so vielen Dreiecken ein eigenes Netz. Die grobe Stufe gilt erst, wenn die Kamera vom ganzen Netz weit genug weg ist
 
 var main: Node
 var schrift: Node            # die Schilder (schriftnetz.gd)
@@ -209,7 +211,10 @@ func _runde() -> void:
 			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
 			var weit: float = _klasse(x.visibility_range_end) if main.mobile else x.visibility_range_end
 			var feld: float = FELD_WEIT if main.mobile and (weit <= 0.0 or weit >= 120.0) else FELD
-			gruppen.get_or_add([floori(m.x / feld), floori(m.z / feld), x.cast_shadow, weit, 0.0 if main.mobile else x.visibility_range_end_margin], []).append(x)
+			if main.mobile and FERN.hat(x.mesh) and range(x.mesh.get_surface_count()).reduce(func(n, i): return n + x.mesh.surface_get_array_index_len(i), 0) > HAUS_AB * 3:
+				gruppen[x] = [x]
+			else:
+				gruppen.get_or_add([floori(m.x / feld), floori(m.z / feld), x.cast_shadow, weit, 0.0 if main.mobile else x.visibility_range_end_margin], []).append(x)
 	_vergessen()
 	if main.mobile:
 		gruppen = _reste(gruppen)
@@ -235,7 +240,7 @@ func _reste(gruppen: Dictionary) -> Dictionary:
 	var gut := {}
 	for g in gruppen:
 		var flaechen: int = gruppen[g].reduce(func(n, x): return n + (x.mesh.get_surface_count() if is_instance_valid(x) and x.mesh else 0), 0)
-		if flaechen >= MIN_FLAECHEN:
+		if flaechen >= MIN_FLAECHEN or g is Node:
 			gut[g] = gruppen[g]
 			continue
 		var x: MeshInstance3D = gruppen[g][0]
@@ -461,7 +466,19 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 	var arr := _geholt(mesh, s)
 	while flaechen.has(a) and flaechen[a][0].size() > (ECKEN_MAX if not main.mobile else (ECKEN_LADEN if eilig else ECKEN_HANDY)):
 		a += "|"
-	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array(), PackedVector3Array(), PackedVector3Array()])
+	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array(), PackedVector3Array(), PackedVector3Array(), PackedInt32Array(), PackedInt32Array(), false])
+	var fern: Array = range(2).map(func(st): return FERN.flaeche(mesh, s, st)) if main.mobile else [[], []]
+	_anhaengen(f, arr, xf, zeile, kachel, [4] + ([] if fern[0].size() else ([7] if fern[1].size() else [7, 8])))
+	for st in 2:  # Runde 216: die einfachen Formen hängen hinten dran, nur die groben Stufen zeigen darauf
+		if fern[st].size():
+			_anhaengen(f, fern[st], xf, zeile, kachel, [7 + st] + ([8] if st == 0 and fern[1].is_empty() else []))
+			f[9] = true
+	var inv := xf.affine_inverse()
+	for r in 3:
+		netz.bild.set_pixel(r, zeile, Color(inv.basis.x[r], inv.basis.y[r], inv.basis.z[r], inv.origin[r]))
+
+
+func _anhaengen(f: Array, arr: Array, xf: Transform3D, zeile: int, kachel: Vector3, stufen: Array) -> void:
 	var ab: int = f[0].size()
 	var ecken: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var normalen := PackedVector3Array()
@@ -495,10 +512,8 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 		idx.reverse()  # gespiegelt: Vorderseite bleibt vorn
 	for i in idx.size():
 		idx[i] += ab
-	f[4].append_array(idx)
-	var inv := xf.affine_inverse()
-	for r in 3:
-		netz.bild.set_pixel(r, zeile, Color(inv.basis.x[r], inv.basis.y[r], inv.basis.z[r], inv.origin[r]))
+	for i in stufen:
+		f[i].append_array(idx)
 
 
 func _netz_flaeche(netz: Netz, a: String, f: Array) -> void:
@@ -518,12 +533,23 @@ func _netz_flaeche(netz: Netz, a: String, f: Array) -> void:
 		arr[Mesh.ARRAY_CUSTOM1] = (f[5] as PackedVector3Array).to_byte_array().to_float32_array()
 		arr[Mesh.ARRAY_CUSTOM2] = (f[6] as PackedVector3Array).to_byte_array().to_float32_array()
 		form |= (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) | (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
-	netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, form)
+	netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _stufen(f) if f[9] else {}, form)
 	var sm := ShaderMaterial.new()
 	sm.shader = _shader(a.rstrip("|"))
 	sm.set_shader_parameter("daten", netz.tex)
 	sm.set_shader_parameter("kacheln", kachel_tex)
 	netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, sm)
+
+
+func _stufen(f: Array) -> Dictionary:
+	var d := {}
+	var vor: int = f[4].size()
+	for st in 2:
+		var idx: PackedInt32Array = f[7 + st] if f[7 + st].size() else PackedInt32Array([0, 0, 0])  # alles verdeckt
+		if idx.size() < vor:  # Godot nimmt nur Stufen, die kleiner sind
+			d[FERN.KANTEN[st]] = idx
+			vor = idx.size()
+	return d
 
 
 ## Hecken und andere MultiMeshes aus vielen Materialien: dasselbe Modell mit einer Fläche (auch nur im RenderingServer)
