@@ -94,7 +94,7 @@ func _errichten() -> void:
 	main.koehlerei.node.add_child(node)
 	fk.teil(node, GL, "PizzaTisch", TISCH)
 	fk.kollision(node, [[Vector3(2.1, 0.9, 0.85), TISCH + Vector3(0, 0.45, 0)]])
-	schild_n = fk.schild(node, "", MITTE + Vector3(0, 0.52, 0), 26, Color(1.0, 0.93, 0.75))
+	schild_n = fk.schild(node, "", MITTE + Vector3(0, 0.95, 0), 26, Color(1.0, 0.93, 0.75))
 	schild_n.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	schild_n.outline_size = 8
 	schild_n.outline_modulate = Color(0.25, 0.12, 0.05)
@@ -210,6 +210,8 @@ func _habe(x: String) -> bool:
 
 
 func fill() -> void:
+	main.overlay_icon.texture = main.icon_tex("ein_ofen")
+	main.overlay_icon.visible = true
 	kopf("PIZZA AUS DEM KÖHLEROFEN", "Such dir bis zu fünf Sachen aus. Auf dem Tisch siehst du, was daraus wird.")
 	var g: Node = main.guistil
 	var w := wunsch()
