@@ -532,7 +532,7 @@ const NEUORT_TIPPS := [
 	["flohzirkus", "Tipp: Direktor Zick zieht mit seinem Flohzirkus durchs Camp. Bleib bei ihm stehen, wenn er anhält. Zu sehen gibt es nichts, aber das ist großartig."],
 	["regenbats", "Tipp: Wenn es regnet, kommen Zita und Zora mit einem Blatt geflogen. Schau nach oben und tratsche mit."],
 	["chamaeleon", "Tipp: Irgendwo im Camp steht jeden Tag Karl, das Chamäleon. Er tut so, als wäre er ein Ding. Achte auf Dinge mit Augen."],
-	["eisdiele", "Tipp: In der Eisdiele neben dem Glücksrad gibt es Eis mit Harz, Moos und Affe. Jede Sorte wirkt ein bisschen anders."],
+	["eisdiele", "Tipp: In der Eisdiele im Camp gibt es Eis mit Harz, Moos und Affe. Jede Sorte wirkt ein bisschen anders."],
 	["pizza", "Tipp: In der Köhlerei steht ein Tisch für Pizza. Du darfst wirklich alles darauflegen, sogar einen alten Stiefel."],
 	["erfinder215", "Tipp: Auf der Erfinder-Bühne lernst du den Beruf Erfinder. Bau eine Maschine und schau, was sie wirklich tut."],
 	["rudi", "Tipp: Pumpel, das Eichhörnchen, hat Schulden. Fast jeden Camp-Tag geht seine Geschichte weiter. Schau unter Was wartet auf dich."],

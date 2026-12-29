@@ -141,7 +141,8 @@ func _process(delta: float) -> void:
 			_laufen(delta)
 	if headless:
 		return
-	_abgleich()
+	if sig == "" or Engine.get_process_frames() % 8 == 0:
+		_abgleich()
 	_bild(delta)
 
 
@@ -162,6 +163,10 @@ func _weiter() -> void:
 			d["v"] = int(d.get("v", 0)) + 1
 			main.sync_prog.rpc(main.prog)
 		return
+	# Beim Nussfest oder bei der letzten Frage gespeichert und neu geladen: der Abschluss fehlt noch
+	if int(d.get("ok", 0)) == 0 and lauf_k != k() and (k() == 12 and int(d.n) == 1 or k() == 10 and int(d.n) == 3):
+		d["n"] = int(d.n) - 1
+		main.sync_prog.rpc(main.prog)
 	if int(d.get("ok", 0)) == 0 or int(d.get("tag", 0)) >= tag():
 		return
 	if k() < ENDE - 1:
@@ -358,6 +363,7 @@ func req_tat(was: String, i: int) -> void:
 				reden.rpc(T.K11_ENDE, "", 0)
 				return _fertig(id)
 		"12fest":
+			lauf_k = 12
 			fest_fx.rpc()
 			get_tree().create_timer(27.0).timeout.connect(_fest_ende.bind(id))
 			d["n"] = 1
@@ -382,6 +388,7 @@ func req_antwort(runde: int, a: int) -> void:
 	d["n"] = runde + 1
 	richter_fx.rpc(runde, a, main._pname(id))
 	if runde == 2:
+		lauf_k = 10
 		get_tree().create_timer(6.0).timeout.connect(func():
 			if k() == 10 and aktiv():
 				urteil_fx.rpc()
@@ -552,6 +559,8 @@ func use(t: Array) -> void:
 
 func fill() -> void:
 	var n := int(st().get("n", 0))
+	main.overlay_icon.texture = main.icon_tex("hammer")
+	main.overlay_icon.visible = true
 	kopf("DAS NUSSGERICHT", "Such dir eine Antwort aus. Der Richter hört sehr genau zu. Meistens.")
 	if k() != 10 or n > 2:
 		main.guistil.absatz(main.overlay_body, "Das Gericht berät. Bitte nicht füttern.")
