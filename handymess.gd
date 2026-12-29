@@ -100,16 +100,18 @@ func _campab() -> void:
 	for a in args:
 		if a.begins_with("--stufen="):
 			stufen = Array(a.substr(9).split(",")).map(func(x): return int(x))
-	await _warte(30.0)
+	get_viewport().disable_3d = true
+	await get_tree().create_timer(30.0).timeout
 	for i in 3:  # zwei Runden von netze.gd in Ruhe zu Ende laufen lassen: am PC mit dem Handy-Renderer dauern sie sonst Minuten
 		while main.netze.baut:
 			await get_tree().process_frame
 		main.netze.fertig = false  # rechnet dann ein Viertel jedes Bildes
 		main.netze.pause = 0.0
-		await _warte(6.0)
+		await get_tree().create_timer(5.0).timeout
 		while main.netze.baut:
 			await get_tree().process_frame
 		main.netze.fertig = true
+	get_viewport().disable_3d = false
 	print("CAMPAB Runden fertig")
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	var z1: Array = main.zonen.bild_pose(1, "weg")
