@@ -117,6 +117,7 @@ func klingt(s: int, saite: int, p: int) -> void:
 		return
 	fk.bandshow.schlag(s)
 	fk.bandshow.getroffen(s, p)
+	fk.bandmehr.getroffen(s, saite)
 	var w: int = b.wer[s][0]
 	var bn: Node3D = b.bahnen[s].n
 	bn.treffer(saite, true, false)

@@ -341,12 +341,13 @@ func bild(delta: float, l: RefCounted, t: float) -> void:
 	var zu := ohren > 0.0 or soll > 0.0   # sonst kostet es nichts
 	ohren = move_toward(ohren, soll, delta * 7.0)
 	ohr_arme.visible_instance_count = TIERE.size() * 2 if ohren > 0.0 else 0
+	var gast: Array = fk.bandmehr.gaeste()   # Runde 216: der Chor vom Dirigenten
 	for i in TIERE.size():
 		var n: MeshInstance3D = tiere[i]
 		var p := platz(i)
 		var hin := vorn - p
 		var dreh := Basis(Vector3.UP, atan2(-hin.x, -hin.z))
-		var an := i in da
+		var an := i in da or i in gast
 		if an and not n.visible:   # hüpft aus dem Farn auf seinen Stumpf
 			n.visible = true
 			n.position = p + Vector3(0, -2.6, 0)
@@ -354,7 +355,7 @@ func bild(delta: float, l: RefCounted, t: float) -> void:
 			n.visible = false
 		if an:
 			n.basis = dreh.scaled(Vector3.ONE * GROSS)
-			n.position = n.position.lerp(p, 1.0 - exp(-7.0 * delta))
+			n.position = n.position.lerp(p + Vector3(0, fk.bandmehr.hopser(i), 0), 1.0 - exp(-12.0 * delta))
 			stoffe[i].set_shader_parameter("takt", takt)
 			stoffe[i].set_shader_parameter("wild", 1.5 if harz else 1.0)
 			if zu:

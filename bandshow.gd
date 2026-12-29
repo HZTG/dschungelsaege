@@ -338,7 +338,7 @@ func _trommeln(delta: float) -> void:
 	schlag_i = halb
 	for i in affen.size():
 		var a: Dictionary = affen[i]
-		var will: bool = wirbel or spielt and (serie >= AFFEN_AB[i] or a.da > 0.3 and unsinn_t > 0.0)
+		var will: bool = wirbel or fk.bandmehr.frage.an or spielt and (serie >= AFFEN_AB[i] or a.da > 0.3 and unsinn_t > 0.0)
 		a.da = move_toward(a.da, 1.0 if will else 0.0, delta * (1.6 if will else 0.5))
 		a.links = move_toward(a.links, 0.0, delta * 5.0)
 		a.rechts = move_toward(a.rechts, 0.0, delta * 5.0)
@@ -371,8 +371,20 @@ func _singen(n: int, dauer: int) -> void:
 	var tiere: Array = fk.banddschungel.da
 	if tiere.is_empty() or headless:
 		return
+	var akk: Array = main.juke.akkord(main.juke.jetzt())
+	for i in mini(n, tiere.size()):
+		var tier: int = tiere[(i + absi(gesang_i)) % tiere.size()]
+		var note: int = [57, 62, 66, 69][i % 4]
+		note = note + posmod(int(akk[0]) + [0, int(akk[2]), int(akk[1]), 0][i % 4] - note, 12)
+		stimme(tier, note, -13.0, dauer, [1.0, 1.004, 0.997, 1.002][i % 4])
+
+
+## Ein Tier am Waldrand singt diesen Ton, über ihm steigt eine Note auf
+func stimme(tier: int, note: int, db: float, dauer: int, fein: float) -> void:
+	if headless or bild == null:
+		return
 	if saenger.is_empty():
-		for i in 6:
+		for i in 8:
 			var p := AudioStreamPlayer3D.new()
 			p.unit_size = 12.0
 			p.max_distance = 80.0
@@ -380,19 +392,20 @@ func _singen(n: int, dauer: int) -> void:
 			p.bus = main.juke.band_bus()
 			add_child(p)
 			saenger.append(p)
-	var akk: Array = main.juke.akkord(main.juke.jetzt())
-	for i in mini(n, tiere.size()):
-		var tier: int = tiere[(i + absi(gesang_i)) % tiere.size()]
-		var note: int = [57, 62, 66, 69][i % 4]
-		note = note + posmod(int(akk[0]) + [0, int(akk[2]), int(akk[1]), 0][i % 4] - note, 12)
-		if tier in [3, 4, 8]:   # Elefant, Gorilla und Krokodil brummen eine Oktave tiefer
-			note -= 12
-		var kl: Array = main.juke.klang(main.juke.STIMME + note)
-		saenger_i = (saenger_i + 1) % saenger.size()
-		var wo: Vector3 = fk.banddschungel.platz(tier)
-		saenger[saenger_i].global_position = bild.wurzel.global_transform * wo + Vector3(0, 2, 0)
-		main.juke.halte(saenger[saenger_i], kl[0], kl[1] * [1.0, 1.004, 0.997, 1.002][i % 4], -13.0, dauer, 220)
-		bild.note(wo + Vector3(0, 3.0, 0))
+	if tier in [3, 4, 8]:   # Elefant, Gorilla und Krokodil brummen eine Oktave tiefer
+		note -= 12
+	var kl: Array = main.juke.klang(main.juke.STIMME + note)
+	saenger_i = (saenger_i + 1) % saenger.size()
+	var wo: Vector3 = fk.banddschungel.platz(tier)
+	saenger[saenger_i].global_position = bild.wurzel.global_transform * wo + Vector3(0, 2, 0)
+	main.juke.halte(saenger[saenger_i], kl[0], kl[1] * fein, db, dauer, 220)
+	bild.note(wo + Vector3(0, 3.0, 0))
+
+
+## Eine kurze Ansage in der Mitte
+func sagen(t: String) -> void:
+	ansage = t
+	ansage_t = 3.2
 
 
 func _gesang() -> void:

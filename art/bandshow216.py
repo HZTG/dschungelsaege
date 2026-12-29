@@ -143,8 +143,8 @@ n = neu(2185); n.klump((0, 0, .05), .09, lin('c98a4b'), .7, .3); fertig(n, "Span
 
 print("Dreiecke gesamt", sum(len(o.data.polygons) for o in out.values()))
 raus(os.path.join(D, "..", "models", "bandshow216.glb"), list(out.values()))
-for k in range(5):   # Bilder für das Fenster: icons/bk_N.png
-    p = os.path.join(D, "..", "icons", "bk_%d.png" % k); render_icon(p, [out["Kopf%d" % k]], 256, cam_dir=(.5, 1.6, .35))
+for name, teil in [("bk_%d" % k, "Kopf%d" % k) for k in range(5)] + [("bi_saege", "Saege"), ("bi_taktaxt", "Taktaxt"), ("bi_frage", "Trommelaffe")]:   # Bilder für das Fenster
+    p = os.path.join(D, "..", "icons", name + ".png"); render_icon(p, [out[teil]], 256, cam_dir=(.5, 1.6, .35))
     subprocess.run(["python3", "-c", "import sys; from PIL import Image; a = Image.open(sys.argv[1]).convert('RGBA'); b = a.crop(a.getbbox()); g = max(b.size) + 8; c = Image.new('RGBA', (g, g)); c.paste(b, ((g - b.width) // 2, (g - b.height) // 2)); c.resize((128, 128), Image.LANCZOS).save(sys.argv[1])", p])
 if len(sys.argv) > 1:
     for namen, bild in ((["Trommelaffe", "Springaffe", "Boxenturm", "Topf"], "a"), (["Kopf0", "Kopf1", "Kopf2", "Kopf3", "Kopf4"], "b"), (["Riese", "RiesenHand"], "c"), (["Saege", "Bogen", "Taktaxt", "Note"], "d")):
