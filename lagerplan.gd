@@ -181,6 +181,7 @@ const PLAN := {
 	"Eisdiele": [61.0, 244.0, 0.0, 2.8, 2.0, "Eisdiele", "spass"],  # Runde 215
 	"Traubogen": [-49.0, 225.0, 90.0, 6.0, 4.8, "Traubogen", "wohnen"],  # Runde 215
 	"Detektei": [-30.0, 210.0, 0.0, 6.0, 4.8, "Detektei", "wohnen"],  # Runde 215
+	"RonnysBude": [-62.0, 264.0, 180.0, 6.4, 4.2, "Ronnys Bude", "wohnen"],  # Runde 217
 	"KapiKarren": [-12.0, 258.0, 180.0, 1.8, 3.8, "Kapi-Karren", "wohnen"],
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
