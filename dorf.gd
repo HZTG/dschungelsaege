@@ -114,7 +114,7 @@ func _band() -> void:
 	st.radial_segments = 9
 	main._part(ronny, st, main._mat(Color(0.5, 0.33, 0.18)), Vector3(0, 0.15, 0))
 	bass_n = Node3D.new()
-	bass_n.position = Vector3(0.3, 0, -0.44)  # Figuren-Baukasten: echte Größe (1.9 m), Lage wie BASS_ORT/BASS_ROT in art/dorf.py
+	bass_n.position = Vector3(0.4, 0, -0.44)  # Figuren-Baukasten: echte Größe (1.9 m), Lage wie BASS_ORT/BASS_ROT in art/dorf.py
 	bass_n.rotation = Vector3(0.1, 0, 0.32)
 	ronny.add_child(bass_n)
 	_part(bass_n, "Kontrabass", Vector3.ZERO)
