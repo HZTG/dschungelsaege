@@ -1,0 +1,51 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 8886
+Welt gebaut in 19434 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+
+Dschungelsäge Version 214
+Dschungelsäge Version 214
+Bäume: 223350  ms: 10112
+Welt gebaut in 22443 ms
+Bäume: 223350  ms: 11010
+Welt gebaut in 23673 ms
+EHEZWEI Host ok   Ada und Ben sind da
+EHEZWEI Host ok   Traubogen und Detektei stehen
+EHEZWEI Host ok   Ada sieht beide Orte an derselben Stelle: [(-49.0, 0.0, 225.0), (-30.0, 0.0, 210.0)]
+EHEZWEI Host ok   Ben sieht beide Orte an derselben Stelle: [(-49.0, 0.0, 225.0), (-30.0, 0.0, 210.0)]
+EHEZWEI Host ok   Ben bekommt die Frage
+EHEZWEI Host ok   ein Nein ist ein Nein, nichts beginnt
+EHEZWEI Host ok   nach dem Ja beginnt die Hochzeit
+EHEZWEI Host ok   Ada wird gefragt
+EHEZWEI Host ok   Ben kann nicht für Ada antworten
+EHEZWEI Host ok   Ben wird gefragt
+EHEZWEI Host ok   beide sind verheiratet
+EHEZWEI Host ok   das Fest ist zu Ende
+EHEZWEI Host ok   auch bei Ben steht es so
+EHEZWEI Host ok   wer verheiratet ist, macht keinen zweiten Antrag
+EHEZWEI Host ok   nah beieinander laufen nur die beiden schneller
+EHEZWEI Host ok   jeder findet eine Spur, sie zählen zusammen
+EHEZWEI Host ok   alle haben denselben Fall
+EHEZWEI Host ok   der Falsche ist beleidigt, der Fall bleibt offen
+EHEZWEI Host ok   zwei klagen zugleich an, belohnt wird einmal
+EHEZWEI Host ok   freundliche Trennung kommt bei beiden an
+EHEZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 16 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 97 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 181 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=163
