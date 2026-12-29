@@ -239,8 +239,8 @@ func _neu() -> void:
 func _vorschau_bauen() -> void:
 	vorschau = SubViewportContainer.new()
 	vorschau.stretch = true
-	vorschau.custom_minimum_size = Vector2(250, 190)
-	vorschau.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vorschau.custom_minimum_size = Vector2(250, 165)
+	vorschau.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	vorschau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sv := SubViewport.new()
 	sv.own_world_3d = true
