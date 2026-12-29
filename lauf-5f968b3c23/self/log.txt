@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
-Dschungelsäge Version 213
-Bäume: 223350  ms: 10645
-Welt gebaut in 18889 ms
+Dschungelsäge Version 214
+Bäume: 223350  ms: 10329
+Welt gebaut in 19223 ms
 money after sell=114.0
 ERROR: Attempt to call RPC with unknown peer ID: 987.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
@@ -14,7 +14,7 @@ ERROR: Attempt to call RPC with unknown peer ID: 2.
 MEGAZEIT allein 34.6 Minuten { "1 tor": 2.8, "1 wurzel": 2.8, "1 lift": 1.0, "2 keil": 2.7, "2 bernstein": 2.3, "2 lift": 1.0, "3 balken": 2.3, "3 tier": 1.5, "3 lift": 1.0, "4 baum": 2.5, "4 stufe": 2.3, "4 lift": 1.0, "5 ast": 2.5, "5 lift": 0.5, "5 schau": 1.3, "6 wahl": 0.8, "7 kerbe": 2.7, "7 saege": 1.4, "7 spalt": 2.2 }
 MEGAZEIT zu viert 44 % davon
 SPAETZONEN z3 frei 24.6, z5 frei 25.0, z202 frei 4.2, z207 frei 15.4, z212 frei 25.0, z217 frei 25.0, z222 frei 25.0, z6 frei 25.0, z8 frei 25.0, z11 frei 25.0, z111 frei 25.0, z12 frei 25.0, z16 frei 25.0, z18 frei 25.0, z19 frei 25.0, z13 frei 25.0, z14 frei 25.0, z17 frei 25.0, z20 frei 25.0, z23 frei 25.0, z21 frei 25.0, z22 frei 25.0, z123 frei 25.0, z24 frei 25.0, z15 frei 25.0, z118 frei 25.0, z124 frei 25.0, z25 frei 5.0 Fehler: []
-JAHR Stellen: 325, im Camp 22
+JAHR Stellen: 316, im Camp 13
 INSEL Fehler: []
 LUECKEN 54 Stellen, noch 0 Bäume im Weg, 223350 Bäume insgesamt
 WALDZONEN Fehler: [] Riesen: { 4: 7873, 8: 26116, 12: 59707, 16: 100430, 20: 146604, 24: 198642 }
@@ -179,8 +179,8 @@ WARNING: Target object freed before starting, aborting Tweener.
      at: start (scene/animation/tween.cpp:594)
 WARNING: Target object freed before starting, aborting Tweener.
      at: start (scene/animation/tween.cpp:594)
-ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 4861
-KLANG erzeugt in 521 ms
+ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 4898
+KLANG erzeugt in 524 ms
 KLANG hk_holz_0_0    0.34 s  spitze 0.60  rms -22.7 dB
 KLANG hk_holz_0_1    0.34 s  spitze 0.58  rms -22.7 dB
 KLANG hk_holz_0_2    0.34 s  spitze 0.60  rms -22.7 dB
@@ -289,7 +289,7 @@ KLANG bett_wind      6.00 s  spitze 0.50  rms -20.2 dB
 KLANG bett_wasser    6.00 s  spitze 0.50  rms -19.1 dB
 KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
 KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
-HACKSPASS dicke 427 reißen im Schnitt 0.31 junge mit, Funde 2284 von 223350 Bäumen
+HACKSPASS dicke 425 reißen im Schnitt 0.30 junge mit, Funde 2284 von 223350 Bäumen
 HANDWERK selftest done
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
@@ -303,14 +303,14 @@ ERROR: Spielstand: Zahl ohne Wert (nan) nahe {"a":[nan,-inf,2.5],"b":{"c":nan},"
    at: push_error (core/variant/variant_utility.cpp:1098)
 ERROR: ConfigFile parse error at user://speicher_probe.cfg:2: Expected value, got 'EOF'.
    at: _parse (core/io/config_file.cpp:303)
-BEUTE selbsttest [] aexte 6 lvl-zone2 2 xp0 120.0
+BEUTE selbsttest [] aexte 5 lvl-zone2 2 xp0 120.0
 SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
 SELFTEST welt6 geprüft (6 Teile)
 INDUSTRIE selbsttest ok
 WERKBANK2 selbsttest ok
 SACHEN selbsttest ok
 MORGENROT 260 von 223350 Bäumen an Tag 3, in 24 Zonen
-WIESEN 5006 Büschel in 24 Blöcken, 14.0 ms je Block, Vorarbeit höchstens 1.9 ms
+WIESEN 5006 Büschel in 24 Blöcken, 14.2 ms je Block, Vorarbeit höchstens 1.7 ms
 ZONENLEUTE Platzsuche 0 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 2 Bäumen
@@ -369,11 +369,11 @@ ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-BOWLING gerade 10, schief 9, Rand 0, Zufall 5.2, alle zehn 33 von 200
+BOWLING gerade 10, schief 9, Rand 0, Zufall 5.3, alle zehn 25 von 200
 TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
 KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [3, 5]
 RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
-SCHNEEBALL Vorsprung im Schnitt: { "wirft": 10.6666666666667, "nichts": -6.83333333333333 }
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 10.0, "nichts": -10.6666666666667 }
 FERNORT momo Zone 12 (-553.6817, 0.0, 401.191) Bäume weg 0 Fehler: []
 FERNORT popcorn Zone 16 (185.0447, 0.0, -467.004) Bäume weg 0 Fehler: []
 FERNORT hatschi Zone 19 (-1126.908, 0.0, 428.8929) Bäume weg 0 Fehler: []
@@ -394,6 +394,10 @@ EINFALL Platz FlaschenBach (135.523, 0.0, 319.2706) Bäume 0
 EINFALL Platz OtterBach (116.3453, 0.0, 195.9166) Bäume 34
 EINFALL Platz FernStreitLogik (135.8377, 0.0, 318.5351) Bäume 0
 EINFALL Platz FernNetzLogik (-119.5787, 0.0, 131.8999) Bäume 0
+EINFALL Platz FernSchlangeLogik (111.8896, 0.0, 299.9361) Bäume 12
+EINFALL Platz FernKrokoLogik (395.9709, 0.0, 436.4252) Bäume 0
+EINFALL Platz FernAmeisenbaerLogik (54.32101, 0.0, 450.8863) Bäume 0
+EINFALL Platz FernMaschineLogik (-467.6998, 0.0, 252.2345) Bäume 0
 EINFALL Platz FernDominoLogik (223.5897, 0.0, 389.7235) Bäume 0
 EINFALL Platz FernTildaLogik (14.42262, 0.0, 356.1341) Bäume 4
 DRACHEN Meter: { "klug": 72, "immer": 7, "nie": 30 }
@@ -485,12 +489,22 @@ WUENSCHE ["ziel1 5.90 K", "ziel2 6.30 K", "ziel3 6.30 K", "tanzboden 1.70 K", "g
 CAMPBESUCH hängen: []
 FERNORT streit Zone 3 (135.8377, 0.0, 318.5351) Bäume weg 0 Fehler: []
 FERNORT netz Zone 5 (-119.5787, 0.0, 131.8999) Bäume weg 0 Fehler: []
-DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 320 ms, längster 13 ms
+FERNORT schlange Zone 2 (111.8896, 0.0, 299.9361) Bäume weg 12 Fehler: []
+FERNORT kroko Zone 10 (395.9709, 0.0, 436.4252) Bäume weg 0 Fehler: []
+FERNORT ameisenbaer Zone 4 (54.32101, 0.0, 450.8863) Bäume weg 0 Fehler: []
+FERNORT maschine Zone 8 (-467.6998, 0.0, 252.2345) Bäume weg 0 Fehler: []
+GROSSTIER TanteEmma je freie Zone ab 3: [17, 18, 31, 38, 45, 66, 66]
+GROSSTIER TanteEmma: 66 m Weg, Zone 6 bis 8, engste Stelle 2.9 m (halbe Breite 2.6)
+GROSSTIER Wummbo je freie Zone ab 7: [30, 39, 40]
+GROSSTIER Wummbo: 40 m Weg, Zone 8 bis 9, engste Stelle 5.1 m (halbe Breite 5.0)
+DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 293 ms, längster 12 ms
 FERNORT domino Zone 6 (223.5897, 0.0, 389.7235) Bäume weg 0 Fehler: []
 FERNORT tilda Zone 1 (14.42262, 0.0, 356.1341) Bäume weg 4 Fehler: []
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 WALDPLATZ { "stiefel": 25, "versteck": 71, "schwer": 50, "ding": 292, "zerhau": 165 }, Anfang 0 ms, längster Schritt 0 ms, Fehler: []
-U125 SELBSTTEST 189 Module, Fehler: []
-TIPPS passend in Zone 1, 3, 8, 25: [152, 244, 300, 374]
+U125 SELBSTTEST 212 Module, Fehler: []
+TIPPS passend in Zone 1, 3, 8, 25: [164, 262, 323, 398]
 ZIELKARTE 177 Zustände, Arten ["faellen", "leisten", "sparen", "zone", "waechter", "mega", "voll", "neu", "lumi", "wunder"]
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
@@ -603,6 +617,8 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
@@ -618,6 +634,8 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -781,8 +799,8 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 FAEHIG selbsttest []
-U107 fenster+fabrik+minikarte geprueft, gemalt=355
-fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +257.574239999522 { "Bretter": 20, "Geld": 257.57424 }
+U107 fenster+fabrik+minikarte geprueft, gemalt=364
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +252.974700001068 { "Bretter": 20, "Geld": 252.9747 }
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 WARNING: incorrect header check
@@ -791,8 +809,8 @@ ERROR: Decompression failed.
    at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
 PROBE ENDE Zone 2
 PROBE ENDE Zone 2
-FAHRER Runde in 127 s, 8 Stämme, 1.33 K Geld
-Figur: höchstens 5298 Dreiecke, 90 Netze gemerkt
+FAHRER Runde in 127 s, 8 Stämme, 1.32 K Geld
+Figur: höchstens 4888 Dreiecke, 90 Netze gemerkt
 ERROR: Attempt to call RPC with unknown peer ID: 71.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 72.
@@ -802,13 +820,13 @@ ERROR: Attempt to call RPC with unknown peer ID: 73.
 ERROR: Attempt to call RPC with unknown peer ID: 76.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 NEBELTAL selbsttest ok, Stufen 5 Äxte 10
-SELFTEST FAIL ["neu.json: version, de und en mit je drei Zeilen bis 90 Zeichen"] id=1 players=1 money=1.10 Mio tool=0 trees=223350 alive=221248 drops=302 specials=2
+SELFTEST OK [] id=1 players=1 money=1.09 Mio tool=0 trees=223350 alive=221187 drops=209 specials=2
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
-ERROR: 12 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 22 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 346 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
 WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
      at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
 WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
@@ -833,11 +851,15 @@ WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted 
      at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
 WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
      at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
-ERROR: 18 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
-ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 284 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 10 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 ERROR: 12 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 38 resources still in use at exit (run with --verbose for details).
+ERROR: 500 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=306
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=329
