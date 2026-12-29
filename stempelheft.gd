@@ -49,6 +49,7 @@ func suche_z(z: int) -> bool:
 	return false
 
 
+var erst_ab := {}             # Zone -> vorher nicht noch einmal suchen
 const WF := preload("res://wegfrei.gd")
 
 
@@ -62,9 +63,9 @@ func _process(delta: float) -> void:
 		if multiplayer.is_server() and main.tutor.fertig():
 			for p in main.players_node.get_children():
 				var z: int = main.zone_at(p.global_position)
-				if z >= 1 and z <= int(main.unlocked_zone) and main.cave_of(p.global_position) < 0 and ort_z(z) == Vector3.INF:
+				if z >= 1 and z <= int(main.unlocked_zone) and main.cave_of(p.global_position) < 0 and ort_z(z) == Vector3.INF and uhr > float(erst_ab.get(z, 0.0)):
 					if not suche_z(z):
-						such = 30.0
+						erst_ab[z] = uhr + 20.0   # nur diese Zone wartet, nicht alle
 		_abgleich()
 	if pult and hammer and ich_ab(pult.position) < 30.0 and heft == null:
 		hammer.position.y = 0.95 + 0.05 * sin(uhr * 2.4)

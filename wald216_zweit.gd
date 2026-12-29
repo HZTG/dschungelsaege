@@ -69,7 +69,7 @@ func _lauf() -> void:
 	if rolle > 0:
 		await call("_gast%d" % rolle)
 		gast_fertig.rpc_id(1, fehler)
-		await _warte(90.0)
+		await _warte(240.0)
 		get_tree().quit()
 		return
 	main.unlocked_zone = 13
@@ -189,11 +189,13 @@ func _gast2() -> void:
 	await _warte(1.0)
 	_pruef(m.geloest(), "Kuchen-Dieb gefunden")
 	_hin(fk.stempelheft.wegstelle(2))
-	for i in 20:
+	for i in 90:
 		if fk.stempelheft.ort_z(2) != Vector3.INF:
 			break
 		await _warte(0.5)
-	_hin(fk.stempelheft.ort_z(2) + Vector3(0.9, 0, 0.9))
+	_pruef(fk.stempelheft.ort_z(2) != Vector3.INF, "ein Stempelpult steht da")
+	if fk.stempelheft.ort_z(2) != Vector3.INF:
+		_hin(fk.stempelheft.ort_z(2) + Vector3(0.9, 0, 0.9))
 	await _warte(1.2)
 	fk.stempelheft.req_stempel.rpc_id(1)
 	await _warte(1.0)
@@ -227,7 +229,9 @@ func _gast3() -> void:
 	if stumpf_ >= 0:
 		_hin(main.tree_pos(stumpf_) + Vector3(1.6, 0, 0))
 		await _warte(1.2)
-		for k in 3:
+		for k in 9:                # unter einem Stumpf kann noch ein Stumpf stecken
+			if main.t_state[stumpf_] == 3:
+				break
 			fk.stumpf.req_graben.rpc_id(1, stumpf_)
 			await _warte(0.5)
 		await _warte(0.8)
