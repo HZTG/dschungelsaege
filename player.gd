@@ -1136,7 +1136,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	view_pivot.position.x = lerpf(view_pivot.position.x, vm_ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
 	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, vm_ort.y + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
 	view_pivot.position.z = vm_ort.z + aus * 0.06 - rein * 0.1
-	main.haende.ellbogen(hand, Vector3(0.4, -1.1, -0.7))
+	main.haende.ellbogen(hand, Vector3(0.4, -1.1, -0.7) if main.mobile else Vector3(1.3, -0.95, -0.45))  # am PC ist rechts Platz: der Arm knickt kaum
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
