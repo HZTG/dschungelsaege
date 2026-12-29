@@ -10,6 +10,14 @@ const SLOTS := ["ob", "ho", "sc", "ja", "um", "hl"]
 ## Kamera je Reiter: [Abstand, Höhe, wohin]. Beim Gesicht ganz nah
 const BLICK := [[1.75, 1.72, 1.66], [4.3, 1.35, 1.0], [4.0, 1.3, 0.98], [2.4, 1.85, 1.6], [4.0, 1.3, 0.98]]
 
+## Runde 215: ein Satz zu jedem lustigen Stück (Reihenfolge wie in lookliste ab NEU215)
+const LUSTIG := {"ob": ["Mit Flügeln! Zum Fliegen reicht es nicht, zum Eierlegen auch nicht.", "Endlich sieht man, was in dir steckt.", "Kein Training nötig. Hinten ist ein Reißverschluss."],
+	"ho": ["Für Pirouetten im Unterholz.", "Eigentlich zieht man noch etwas drüber. Eigentlich."],
+	"sc": ["Watschelt wie von allein.", "Mit Krallen. Bitte nicht im Bett tragen.", "Größe 72. Vorsicht auf Treppen!"],
+	"ja": ["Falls der Fluss heute mal zu dir kommt. Sie heißt Gudrun."],
+	"um": ["Aus der Raupe ist doch noch etwas geworden.", "Im Gras sieht man nur die Flosse. Hoffentlich.", "Aus zwei Bohnendosen. Hebt fast ab."],
+	"hl": ["Schmuck und Proviant in einem.", "Sehr elegant. Sehr, sehr, sehr lang."]}
+
 var main: Node
 var look: Node
 var tab := 0
@@ -507,6 +515,27 @@ func woher(k: String, i: int) -> String:
 			"f":
 				return "Hängt in einem Baum"
 	return ""
+
+
+## Runde 215: die lustigen Stücke am Affen-Flohmarkt (flohmarkt.gd), mit Bild. Anprobieren öffnet "Mein Look" mit der Figur
+func laden(body: Node) -> void:
+	var g: Node = main.guistil
+	var r: GridContainer = g.raster(body)
+	for k in L.NEU215:
+		for i in range(L.NEU215[k], L.STUECKE[k].size()):
+			var frei: bool = look.stueck_frei(look.ich(), k, i)
+			var an: bool = wert(k) == i
+			var kn := [["Ausziehen" if an else "Anziehen", true, func():
+				setze({k: 0 if an else i})
+				main.overlay_auffrischen()]]
+			if not frei:
+				kn = [["Kaufen", true, func(): look.req_kauf.rpc_id(1, k, i), look.stueck_preis(k, i)], ["Anprobieren", true, func():
+					slot = k
+					tab = REITER.find("Kleidung")
+					main.open_overlay("look")
+					probe = {"stueck": [k, i], "werte": {k: i}}   # erst danach: beim Aufmachen ist nichts anprobiert
+					main._fill_overlay()]]
+			g.kachel(r, main.icon_tex("kl_%s%d" % [{"hl": "ha"}.get(k, k), i]), g.GOLD, L.STUECKE[k][i][0], tr(LUSTIG[k][i - int(L.NEU215[k])]), kn, "card_max" if frei else "card")
 
 
 func _haare(v: Node) -> void:

@@ -508,7 +508,7 @@ func selbsttest() -> Array:
 	for k in ein.SACHEN.keys() + h.MOEBEL.keys():
 		if not SPRUCH.has(k):
 			f.append("hausgast Spruch " + k)
-	if faellig({"tag": 4}, 5) or not faellig({"tag": 4}, 6) or not faellig({"tag": 9}, 2):
+	if faellig({"tag": 4}, 4) or not faellig({"tag": 4}, 5) or not faellig({"tag": 9}, 2):
 		f.append("hausgast Tage")
 	var alt_p := [main.prog.get("haus"), main.prog.get("hausgast")]
 	var geld: float = main.money

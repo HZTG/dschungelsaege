@@ -2,7 +2,7 @@ extends "res://zielmodul.gd"
 ## Update 213 Schattentheater (Idee des Besitzers: "Abends an der Zeltwand. Mit deinen Händen machst du selbst Figuren."):
 ## Ein Zelt am nördlichen Ring. Hinter der Leinwand brennt eine Lampe. Wer mit [E] die Hände ins Licht hält, macht Schatten: zehn Figuren,
 ## frei über die Wand bewegt, mit Maul, Flügeln oder Ohren und dem passenden Laut. Näher an die Lampe = größer und weicher.
-## Abends kommen sechs Zuschauer. Sie raten, lachen, klatschen und wünschen sich Figuren. Dazu drei kleine Stücke mit je vier Szenen.
+## Abends kommen sechs Zuschauer. Sie raten, lachen, klatschen und wünschen sich Figuren. Dazu acht Stücke mit je sechs Bildern und eigene aus dem Baukasten (Runde 215).
 ## Zwei Spieler können zusammen spielen. Allein hilft Direktor Pino mit der zweiten Hand. Spielt abends keiner, zeigt er selbst etwas.
 ## Der Host führt das Buch (stand), die Hände schickt jeder Spieler selbst (haende). Spielstand: main.prog.schatten {w: erfüllte Wünsche, st: {Name: [Stücke]}, tag, wer}
 ## Die Umrisse stehen in schattenfiguren.gd (gemalt von art/schatten.py), das Zelt macht art/schattenzelt.py.
@@ -30,29 +30,19 @@ const FIGUR := {
 	"krabbe": ["eine Krabbe", "Eine Krabbe!", "Ein Pudding mit Scheren!", "Zwicken", "klack", 1.7, 2.8],
 	"opa": ["Opa", "Das ist ja Opa Ewald!", "Ein Zwerg mit einer Pfanne auf dem Kopf!", "Schimpfen", "st_hmpf", 0.75, 2.4],
 }
-## Stück: [Name, letzter Satz, Szenen: [Kulisse, Erzähler, deine Figur, zweite Figur, so oft]]
-const STUECKE := [
-	["Der hungrige Hase", "Und wenn der Hase nicht satt ist, dann mümmelt er noch heute.", [
-		["wald", "Es war einmal ein Hase im Wald. Er hatte Hunger. Lass den Hasen mümmeln!", "hase", "vogel", 4],
-		["fluss", "Am Fluss wuchs der schönste Klee. Aber da lag ein Krokodil! Lass es zuschnappen!", "krokodil", "hase", 4],
-		["haus", "Opa hörte den Krach. Er war sehr wütend. Lass Opa schimpfen!", "opa", "krokodil", 5],
-		["berg", "Da kam ein Vogel und trug den Hasen nach Hause. Lass den Vogel flattern!", "vogel", "hase", 6]]],
-	["Der Elefant hat Schnupfen", "Gesundheit! Seitdem wohnt die Schnecke auf dem Dach.", [
-		["berg", "Der Elefant hatte Schnupfen. Ha ... ha ... Lass ihn trompeten!", "elefant", "schnecke", 3],
-		["wald", "Hatschi! Die Schnecke flog bis in den Wald. Lass sie zurückkriechen!", "schnecke", "affe", 3],
-		["fluss", "Der Affe wusste Rat: Man muss die Nase kitzeln. Lass ihn kratzen!", "affe", "elefant", 5],
-		["haus", "Die Krabbe wollte auch helfen. Lass sie in die Nase zwicken!", "krabbe", "elefant", 5]]],
-	["Wer hat Opas Mütze?", "Opa hat jetzt zwei Mützen. Eine für den Hirsch und eine für sich.", [
-		["haus", "Eines Morgens war Opas Mütze weg. Lass Opa schimpfen!", "opa", "hund", 5],
-		["wald", "Der Hund hatte eine gute Nase. Er lief sofort los. Lass ihn bellen!", "hund", "affe", 5],
-		["berg", "Auf dem Berg stand der Hirsch. Mit Mütze! Sie hing am Geweih. Lass ihn röhren!", "hirsch", "hund", 3],
-		["haus", "Ihm war nur kalt am Kopf. Da mussten alle lachen. Lass den Affen klatschen und kratzen!", "affe", "opa", 5]]],
-]
+## Stücke, Sätze und Baukasten für eigene Stücke: stuecke215.gd. Laufendes Stück: stueck(), bei st.s = -1 ein eigenes (st.eigen, nur Nummern)
+const SK := preload("res://stuecke215.gd")
+const STUECKE := SK.STUECKE
+const HEFT := preload("res://schattenheft.gd")
+const PINO_ORT := Vector3(-3.75, 0, -0.35)
+const ENDE_S := 13.0                    # so lange dauert der Schlussapplaus
+const WURF_MAX := 14
 const SITZ := [Vector3(-2.7, 0, -2.0), Vector3(-1.2, 0, -2.0), Vector3(1.25, 0, -2.0), Vector3(2.65, 0, -2.0), Vector3(-1.9, 0, -4.0), Vector3(2.0, 0, -4.0)]
 const GAST := [["affe", 0, "Hut_spaeher"], ["holz", 2, "Hut_pflanzer"], ["holz", 4, "Hut_saeger"], ["holz", 7, "Hut_koehler"], ["holz", 1, "Hut_fahrer"], ["affe", 0, ""]]
 const GEH := 1.9
 const BANK_H := 0.53
 const LACHEN := ["Hihihi!", "Hahaha! Noch einmal!", "Ich kann nicht mehr!", "Hast du das gesehen?"]
+const ZUGABE := ["Zugabe! Zugabe!", "Ich weine vor Glück! Und vor Lachen!", "Ich habe meine Socke geworfen!", "Das erzähle ich meinen Enkeln!", "Wer hat mir auf den Hut geklatscht?"]
 const KAMERA := Vector3(0, 3.8, -5.9)   # so hoch, dass die Köpfe der ersten Reihe unter der Leinwand bleiben
 const BLICK := Vector3(0, 2.3, 1.4)
 const STEHT := [Vector3(-0.85, 0.05, 3.1), Vector3(0.85, 0.05, 3.1)]
@@ -97,6 +87,13 @@ var pause_t := 0.0                      # Host: Vorhang zwischen den Szenen
 var zu_bis := 0                         # ms: bis dahin ist der Vorhang zu
 var aus_t := 0.0
 var takt := 0.0
+var heft := HEFT.new()                  # Fenster: Programm und Baukasten
+var eff := ""                           # Überraschung, die gerade läuft
+var eff_t := 0.0
+var wuerfe: Array = []                  # Blumen auf der Bühne: [Node3D, von, nach, Zeit]
+var bogen := 0.0                        # Host: Pause zwischen zwei Verbeugungen
+var _mein := []                         # letztes eigenes Stück, fertig gebaut
+var _mein_h := 0
 
 
 static func _leer() -> Dictionary:
@@ -122,6 +119,42 @@ func abend() -> bool:
 ## Platz des Spielers (0 oder 1), -1 = spielt nicht
 func platz(peer: int) -> int:
 	return (st.p as Array).find(peer) if peer != 0 else -1
+
+
+## Das Stück, das gerade läuft: [Name, letzter Satz, Bilder]
+func stueck() -> Array:
+	if int(st.s) >= 0:
+		return STUECKE[int(st.s) % STUECKE.size()]
+	var h: int = st.get("eigen", {}).hash()
+	if _mein.is_empty() or h != _mein_h:
+		_mein = SK.bauen(st.eigen, REIHE)
+		_mein_h = h
+	return _mein
+
+
+## Namen und Sätze mit Figuren darin ("Ein Hase traf ein Krokodil")
+func wer(nm: String) -> String:
+	return "Opa" if nm == "opa" else tr(FIGUR[nm][1]).trim_suffix("!")
+
+
+func satz(text: String, eins: String, zwei: String) -> String:
+	var t := tr(text)
+	match t.count("%s"):
+		1:
+			return t % wer(eins)
+		2:
+			var z := wer(zwei)
+			return t % [wer(eins), z if zwei == "opa" else z[0].to_lower() + z.substr(1)]
+	return t
+
+
+func titel(s: Array) -> String:
+	return satz(s[0], s[2][0][2], s[2][0][3])
+
+
+## Passen beide Figuren nebeneinander auf die Wand?
+static func passt(a: String, b: String) -> bool:
+	return a != b and grenze(a, 1.1, b) >= -100.0
 
 
 func jemand() -> bool:
@@ -170,7 +203,7 @@ func bauen() -> void:
 	licht.light_energy = 0.0
 	licht.visible = false
 	node.add_child(licht)
-	pino = FIGUREN.bauen(main, node, "tukan", Vector3(-3.75, 0, -0.35), -0.35, 0, "Hut_traeger")
+	pino = FIGUREN.bauen(main, node, "tukan", PINO_ORT, -0.35, 0, "Hut_traeger")
 	pino_blase = fk.blase(pino.n, 1.75)
 	pino.n.add_to_group("camp_leute")
 
@@ -277,7 +310,7 @@ func _figur_zeigen(i: int, t: float) -> void:
 
 # ---------------------------------------------------------------- Kulissen
 
-const KULISSEN := ["", "wald", "fluss", "haus", "berg"]
+const KULISSEN := ["", "wald", "fluss", "haus", "berg", "nacht", "schiff", "burg", "buehne"]
 
 func _kulisse_malen() -> void:
 	var c := Color(1, 1, 0)
@@ -327,6 +360,126 @@ func _kulisse_malen() -> void:
 				var w := i * TAU / 10.0 + t * 0.15
 				kulisse.draw_line(Vector2(104, -52) + Vector2.from_angle(w) * 19.0, Vector2(104, -52) + Vector2.from_angle(w) * 27.0, c, 3.0)
 			kulisse.draw_circle(Vector2(104, -52), 14.0, c)
+		"nacht":   # Mond mit Zipfel, Sterne, Zelte
+			kulisse.draw_rect(Rect2(-165, 82, 330, 12), c)
+			var mond := PackedVector2Array()
+			for i in 13:
+				mond.append(Vector2(-112, -46) + Vector2.from_angle(-1.9 + i * 3.8 / 12.0 + PI) * 25.0)
+			for i in 13:
+				mond.append(Vector2(-100, -46) + Vector2.from_angle(1.75 - i * 3.5 / 12.0 + PI) * 20.0)
+			kulisse.draw_colored_polygon(mond, c)
+			for q in [[-60.0, -62.0], [-20.0, -74.0], [40.0, -66.0], [84.0, -48.0], [128.0, -70.0], [146.0, -30.0], [-146.0, -8.0]]:
+				var gr := 3.4 + 1.4 * sin(t * 2.0 + q[0])
+				for w in 2:
+					kulisse.draw_line(Vector2(q[0], q[1]) - Vector2.from_angle(w * PI * 0.5) * gr, Vector2(q[0], q[1]) + Vector2.from_angle(w * PI * 0.5) * gr, c, 2.0)
+			for x in [-134.0, 134.0]:
+				kulisse.draw_colored_polygon(PackedVector2Array([Vector2(x - 34, 84), Vector2(x, 26), Vector2(x + 34, 84), Vector2(x + 8, 84), Vector2(x, 52), Vector2(x - 8, 84)]), c)
+		"schiff":   # Deck, Mast mit Segel, Steuerrad; alles schaukelt
+			var wg := sin(t * 1.1) * 3.0
+			kulisse.draw_colored_polygon(PackedVector2Array([Vector2(-165, 66 + wg), Vector2(165, 66 - wg), Vector2(165, 92), Vector2(-165, 92)]), c)
+			kulisse.draw_line(Vector2(-118, 70), Vector2(-118 + wg, -84), c, 7.0)
+			kulisse.draw_colored_polygon(PackedVector2Array([Vector2(-112 + wg, -72), Vector2(-62 + wg * 2.0, -30), Vector2(-112, 26)]), c)
+			kulisse.draw_colored_polygon(PackedVector2Array([Vector2(-124 + wg, -60), Vector2(-160 + wg, -16), Vector2(-124, 14)]), c)
+			kulisse.draw_colored_polygon(PackedVector2Array([Vector2(-118 + wg, -84), Vector2(-92 + wg + sin(t * 5.0) * 3.0, -78), Vector2(-118 + wg, -70)]), c)
+			for i in 8:
+				kulisse.draw_line(Vector2(134, 30), Vector2(134, 30) + Vector2.from_angle(i * TAU / 8.0 + sin(t * 0.7) * 0.6) * 27.0, c, 3.0)
+			kulisse.draw_arc(Vector2(134, 30), 19.0, 0.0, TAU, 24, c, 4.0)
+			kulisse.draw_line(Vector2(134, 30), Vector2(134, 72), c, 6.0)
+		"burg":
+			kulisse.draw_rect(Rect2(-165, 78, 330, 16), c)
+			for q in [[-150.0, 38.0, -34.0], [118.0, 40.0, -18.0]]:
+				kulisse.draw_rect(Rect2(q[0], q[2] + 34, q[1], 12), c)
+				kulisse.draw_rect(Rect2(q[0], q[2] + 62, q[1], 50 - q[2]), c)
+				kulisse.draw_rect(Rect2(q[0], q[2] + 44, q[1] * 0.36, 20), c)
+				kulisse.draw_rect(Rect2(q[0] + q[1] * 0.64, q[2] + 44, q[1] * 0.36, 20), c)
+				for i in 3:
+					kulisse.draw_rect(Rect2(q[0] - 3 + i * (q[1] + 6) / 2.6, q[2] + 22, 10, 14), c)
+			kulisse.draw_rect(Rect2(-112, 52, 26, 30), c)
+			kulisse.draw_rect(Rect2(92, 56, 26, 26), c)
+			for i in 3:   # Fledermäuse
+				var m := Vector2(fposmod(t * 16.0 + i * 110.0, 340.0) - 170.0, -58.0 + i * 13.0 + sin(t * 2.0 + i) * 6.0)
+				var fl := sin(t * 12.0 + i) * 6.0
+				kulisse.draw_colored_polygon(PackedVector2Array([m + Vector2(-13, -fl), m + Vector2(0, -3), m + Vector2(13, -fl), m + Vector2(0, 5)]), c)
+		"buehne":   # Rockbühne: Boxentürme, die mitwummern, und Scheinwerfer
+			kulisse.draw_rect(Rect2(-165, 80, 330, 14), c)
+			for x in [-138.0, 138.0]:
+				kulisse.draw_rect(Rect2(x - 22, 32, 44, 50), c)
+				kulisse.draw_rect(Rect2(x - 20, -14, 40, 43), c)
+				for y in [8.0, 57.0]:
+					kulisse.draw_arc(Vector2(x, y), 13.0 + absf(sin(t * 6.0)) * 3.0, 0.0, TAU, 20, Color(0, 0, 0), 2.5)
+				kulisse.draw_line(Vector2(x * 1.16, 82), Vector2(x * 1.16, -80), c, 4.0)
+			kulisse.draw_line(Vector2(-160, -76), Vector2(160, -76), c, 5.0)
+			for i in 5:
+				var o := Vector2(-104 + i * 52, -72)
+				var w := sin(t * 1.4 + i) * 0.5
+				kulisse.draw_line(o, o + Vector2(sin(w), cos(w)) * 13.0, c, 9.0)
+	if eff == "regen":
+		for i in 34:
+			var o := Vector2(fposmod(i * 61.0 - t * 40.0, 340.0) - 170.0, fposmod(i * 37.0 + t * 260.0, 200.0) - 100.0)
+			kulisse.draw_line(o, o + Vector2(-2.5, 11.0), c, 1.8)
+
+
+## Überraschungen: das halbe Bild ist gespielt, da passiert etwas
+func _ueberraschung(delta: float) -> void:
+	if eff == "":
+		return
+	eff_t += delta
+	var dauer: float = {"donner": 1.3, "umfall": 3.0, "dunkel": 2.4, "riese": 3.2, "regen": 5.0}.get(eff, 1.0)
+	var u := clampf(eff_t / dauer, 0.0, 1.0)
+	kulisse.transform = Transform2D.IDENTITY
+	match eff:
+		"donner":
+			stoff.set_shader_parameter("flacker", 1.7 if fmod(eff_t, 0.21) < 0.08 else 0.35)
+			kulisse.position = Vector2(randf_range(-4, 4), randf_range(-3, 3)) * (1.0 - u)
+		"umfall":   # kippt langsam, liegt kurz und klappt wieder hoch
+			var w := smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(0.62, 0.92, u))
+			kulisse.transform = Transform2D(w * w * 1.35, Vector2(165, 90)) * Transform2D(0.0, Vector2(-165, -90))
+		"dunkel":
+			stoff.set_shader_parameter("an", hell * (1.0 if u < 0.12 and fmod(eff_t, 0.1) < 0.05 or u > 0.88 else 0.0))
+		"riese":
+			var g := 1.0 + 0.62 * smoothstep(0.0, 0.25, u) * (1.0 - smoothstep(0.8, 1.0, u)) * (1.0 + 0.04 * sin(eff_t * 22.0))
+			kulisse.transform = Transform2D(0.0, Vector2(g, g), 0.0, Vector2(0, 90.0 * (1.0 - g)))
+	if u >= 1.0:
+		eff = ""
+		kulisse.transform = Transform2D.IDENTITY
+
+
+func _ueberraschen(art: String, ruf: String) -> void:
+	eff = art
+	eff_t = 0.0
+	var laut: Array = {"donner": ["donner", -4.0, 1.0], "umfall": ["creak", 0.0, 0.7], "dunkel": ["klack", 0.0, 0.7], "riese": ["boing", -2.0, 0.6], "regen": ["platsch", -6.0, 1.2]}.get(art, [])
+	if not laut.is_empty():
+		main.play_sfx(laut[0], node.global_position, laut[1], laut[2])
+	for l in leute:
+		l.hopst = 1.0
+	get_tree().create_timer(0.5).timeout.connect(func(): _sagt(1 + randi() % 2, tr(ruf), 3.2))
+	if art in ["umfall", "dunkel"]:
+		get_tree().create_timer(2.0).timeout.connect(func(): pino_sagt(tr("Das war so geplant!" if art == "umfall" else "Keine Angst! Das gehört dazu. Glaube ich."), 3.5))
+
+
+## Alle werfen Blumen auf die Bühne. Und ab und zu eine Socke
+func _werfen(n: int) -> void:
+	for i in n:
+		if wuerfe.size() >= WURF_MAX:
+			(wuerfe.pop_front()[0] as Node3D).queue_free()
+		var von: Vector3 = (SITZ[randi() % SITZ.size()] as Vector3) + Vector3(0, 1.3, 0)
+		var blume := randf() < 0.75
+		var m: MeshInstance3D = fk.teil(node, "fest215" if blume else "haus215", "HzStrauss" if blume else "Socke", von, randf() * TAU, 0.9 if blume else 0.7)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wuerfe.append([m, von, Vector3(randf_range(-2.4, 2.4), 0.1, randf_range(-0.7, 0.4)), -randf() * 0.7])
+
+
+func _wuerfe(delta: float) -> void:
+	for w in wuerfe:
+		if w[3] >= 1.0:
+			continue
+		w[3] = minf(1.0, w[3] + delta * 1.15)
+		var u: float = maxf(0.0, w[3])
+		var m: Node3D = w[0]
+		m.position = (w[1] as Vector3).lerp(w[2], u) + Vector3(0, sin(u * PI) * 1.4, 0)
+		m.rotation.x = u * 7.5 if u < 1.0 else PI * 0.5
+		if w[3] >= 1.0:
+			main.play_sfx("stoff", m.global_position, -14.0, 1.6)
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -346,12 +499,17 @@ func _process(delta: float) -> void:
 		bild.render_target_update_mode = SubViewport.UPDATE_ALWAYS if nah and hell > 0.02 else SubViewport.UPDATE_DISABLED
 	if not nah:
 		_leute_weg()
+		for w in wuerfe:
+			w[0].queue_free()
+		wuerfe = []
 		licht.visible = false
 		return
 	if bild == null:
 		_bild_bauen()
 	takt += delta
 	_licht(delta)
+	_ueberraschung(delta)
+	_wuerfe(delta)
 	_haende(delta)
 	_leute(delta)
 	_pino(delta)
@@ -375,7 +533,7 @@ func _licht(delta: float) -> void:
 	licht.light_energy = 1.1 * hell * fl * (0.35 if main.day_time > 0.25 and main.day_time < 0.7 else 1.0)
 	var art := "wald" if not jemand() else ""
 	if st.m != "frei":
-		art = STUECKE[int(st.s)][2][int(st.z)][0]
+		art = stueck()[2][int(st.z)][0]
 	if art != kulisse_art and (vorhang_ist > 0.9 or st.m == "frei"):
 		kulisse_art = art
 	var zu := 0.0 if an and Time.get_ticks_msec() > zu_bis and art == kulisse_art else 1.0   # erst auf, wenn das neue Bild hängt
@@ -426,7 +584,7 @@ func _pinos_hand(i: int, h: Dictionary, delta: float) -> void:
 		h.r = signf(cos(t * 0.35))
 		h.druck = fmod(t, 4.5) > 2.3
 	else:
-		var nm: String = STUECKE[int(st.s)][2][int(st.z)][3]
+		var nm: String = stueck()[2][int(st.z)][3]
 		var ich: Dictionary = hand[1 - i]
 		var o := neben(REIHE[int(ich.f)], ich.x * ich.r, ich.g, nm)
 		var k := minf(1.0, delta * 6.0)
@@ -522,7 +680,7 @@ func _ich(delta: float) -> void:
 	ziel = ziel.clamp(Vector2(-125, -52), Vector2(125, 62))
 	if mit_pino():   # jeder hat seine Seite, mit Umdrehen tauschen beide
 		h.zg = minf(h.zg, 1.1)
-		ziel.x = h.r * clampf(h.r * ziel.x, -125.0, grenze(REIHE[int(h.f)], h.zg, STUECKE[int(st.s)][2][int(st.z)][3]))
+		ziel.x = h.r * clampf(h.r * ziel.x, -125.0, grenze(REIHE[int(h.f)], h.zg, stueck()[2][int(st.z)][3]))
 	elif absf(ziel.x - h.x) > 7.0 and absf(ziel.x - float(h.get("merk", h.x))) > 16.0:  # schaut dahin, wohin es geht
 		h.r = signf(ziel.x - h.x)
 		h["merk"] = ziel.x
@@ -787,15 +945,15 @@ func _tafel_malen() -> void:
 ## [Überschrift, Figur oder -1, Text, (geschafft, nötig), zwei Zeilen?]
 func aufgabe() -> Array:
 	if st.m != "frei":
-		var s: Array = STUECKE[int(st.s)]
+		var s: Array = stueck()
 		var z: Array = s[2][int(st.z)]
 		if st.m == "ende":
-			return [tr(s[0]), -1, tr(s[1]), Vector2.ZERO, true]
+			return [titel(s), -1, tr(s[1]) + "\n" + tr("Verbeug dich! Beweg deine Figur, dann klatschen sie noch lauter."), Vector2(clampi(int(st.n[0]), 0, 5), 5), true]
 		var rolle := 0
 		var mein := platz(main._my_id())
 		if int(st.p[0]) != 0 and int(st.p[1]) != 0 and mein == 1:
 			rolle = 1
-		return ["%s · %s" % [tr(s[0]), tr("Bild %d von %d") % [int(st.z) + 1, s[2].size()]], REIHE.find(z[2 + rolle]), tr(z[1]) if rolle == 0 else tr("Du spielst die zweite Rolle: Zeig %s und bewege sie mit!") % tr(FIGUR[z[3]][0]), Vector2(int(st.n[rolle]), int(z[4])), true]
+		return ["%s · %s" % [titel(s), tr("Bild %d von %d") % [int(st.z) + 1, s[2].size()]], REIHE.find(z[2 + rolle]), satz(z[1], z[2], z[3]) + (" " + tr("Beweg deine Figur!") if int(st.s) < 0 else "") if rolle == 0 else tr("Du spielst die zweite Rolle: Zeig %s und bewege sie mit!") % tr(FIGUR[z[3]][0]), Vector2(int(st.n[rolle]), int(z[4])), true]
 	if int(st.w) >= 0:
 		return [tr("Ein Wunsch aus dem Publikum"), int(st.w), tr("Zeig %s! Und bewegen nicht vergessen.") % tr(FIGUR[REIHE[int(st.w)]][0]), Vector2(int(st.n[0]), WUNSCH_N), false]
 	return [tr("Deine Hände, dein Theater"), -1, tr("Such dir eine Figur aus und lass sie lebendig werden.") if abend() else tr("Tagsüber wird geprobt. Abends kommt das Publikum."), Vector2.ZERO, false]
@@ -805,6 +963,7 @@ func aufgabe() -> Array:
 
 func _host(delta: float) -> void:
 	host_t -= delta
+	bogen -= delta
 	if pause_t > 0.0:
 		pause_t -= delta
 		if pause_t <= 0.0:
@@ -832,9 +991,11 @@ func _setzen(neu: Dictionary) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_platz() -> void:
-	if not host():
-		return
-	var id: int = main._sender()
+	if host():
+		req_platz_fuer(main._sender())
+
+
+func req_platz_fuer(id: int) -> void:
 	if platz(id) >= 0 or not fk.steht_bei(id, node, 10.0):
 		return
 	var i := (st.p as Array).find(0)
@@ -879,11 +1040,18 @@ func tat(f: int) -> void:
 	if not host():
 		return
 	var i := platz(main._sender())
-	if i < 0 or f < 0 or f >= REIHE.size() or pause_t > 0.0:
+	if i < 0 or f < 0 or f >= REIHE.size() or pause_t > 0.0 and st.m != "ende":
 		return
 	var n: Array = st.n.duplicate()
+	if st.m == "ende":   # Verbeugung: noch mehr Applaus, höchstens fünfmal
+		if int(n[0]) < 5 and bogen <= 0.0:
+			bogen = 1.0
+			n[0] = int(n[0]) + 1
+			_setzen({"n": n})
+			jubel.rpc(-3)
+		return
 	if st.m == "stueck":
-		var z: Array = STUECKE[int(st.s)][2][int(st.z)]
+		var z: Array = stueck()[2][int(st.z)]
 		var zwei: bool = int(st.p[0]) != 0 and int(st.p[1]) != 0
 		var r := 0 if REIHE[f] == z[2] else (1 if zwei and REIHE[f] == z[3] else -1)
 		if r < 0 or int(n[r]) >= int(z[4]):
@@ -922,24 +1090,72 @@ func req_stueck() -> void:
 	_setzen({"m": "stueck", "s": s, "z": 0, "n": [0, 0], "w": -1})
 
 
+## Aus dem Programmheft: k >= 0 ein fertiges Stück, sonst das eigene Nummer i von Spieler nm. Wer noch nicht vor der Lampe steht, geht hin
+@rpc("any_peer", "call_local", "reliable")
+func req_programm(k: int, nm: String, i: int) -> void:
+	if not host() or st.m != "frei" or k >= STUECKE.size():
+		return
+	var id: int = main._sender()
+	var neu := {"m": "stueck", "s": maxi(k, -1), "z": 0, "n": [0, 0], "w": -1}
+	if k < 0:
+		var l: Array = daten("schatten").get("eigen", {}).get(nm, [])
+		if i < 0 or i >= l.size():
+			return
+		neu["eigen"] = l[i]
+	req_platz_fuer(id)
+	if platz(id) >= 0:
+		_setzen(neu)
+
+
+## Ein eigenes Stück ins Heft schreiben (i = Platz 0 bis 2). Leer = herausreißen
+@rpc("any_peer", "call_local", "reliable")
+func req_eigen(i: int, d: Dictionary) -> void:
+	var id: int = main._sender()
+	if not host() or main._player(id) == null or i < 0 or i >= SK.EIGENE_MAX:
+		return
+	var alle: Dictionary = daten("schatten").get_or_add("eigen", {})
+	var l: Array = alle.get(main._pname(id), []).duplicate()
+	var neu := SK.sauber(d, REIHE, passt)
+	if neu.is_empty():
+		if d.is_empty() and i < l.size():
+			l.remove_at(i)
+	elif i < l.size():
+		l[i] = neu
+	else:
+		l.append(neu)
+	alle[main._pname(id)] = l
+	main.sync_prog.rpc(main.prog)
+	heft_fx.rpc_id(id)
+
+
+@rpc("authority", "call_local", "reliable")
+func heft_fx() -> void:
+	main.overlay_auffrischen()
+
+
+func fill() -> void:
+	heft.fill(self)
+
+
+
 func _szene_weiter() -> void:
 	if st.m == "ende":
 		_setzen({"m": "frei", "w": -1, "n": [0, 0]})
 		return
 	if st.m != "stueck":
 		return
-	if int(st.z) + 1 < STUECKE[int(st.s)][2].size():
+	if int(st.z) + 1 < stueck()[2].size():
 		_setzen({"z": int(st.z) + 1, "n": [0, 0]})
 		return
 	var d := daten("schatten")
 	var b: Dictionary = d.get_or_add("st", {})
 	for id in st.p:
-		if int(id) != 0:
+		if int(id) != 0 and int(st.s) >= 0:
 			var nm: String = main._pname(int(id))
 			var l: Array = b.get(nm, []).map(func(x): return int(x))
 			l.erase(int(st.s))
 			b[nm] = l + [int(st.s)]
-	pause_t = 7.0
+	pause_t = ENDE_S
 	_setzen({"m": "ende", "n": [0, 0]})
 	jubel.rpc(-2)
 	_lohn("Was für ein Stück! Das Publikum wirft Münzen auf die Bühne: %s Geld.")
@@ -980,12 +1196,18 @@ func stand(neu: Dictionary) -> void:
 			main.play_sfx("stoff", node.global_position, -4.0, 0.7)
 		if st.m == "stueck" and int(st.z) == 0:
 			main.play_sfx("glocke", node.global_position, -8.0, 1.4)
-			pino_sagt(tr("Ruhe bitte! Wir zeigen: %s") % tr(STUECKE[int(st.s)][0]), 5.0)
+			pino_sagt(tr("Ruhe bitte! Wir zeigen: %s") % titel(stueck()), 5.0)
 		elif st.m == "ende":
-			pino_sagt(tr(STUECKE[int(st.s)][1]), 6.5)
+			pino_sagt(tr(stueck()[1]), 6.5)
 		elif st.m == "stueck":
 			if not spiele:   # wer spielt, liest es oben auf der Tafel
-				pino_sagt(tr(STUECKE[int(st.s)][2][int(st.z)][1]), 7.0)
+				var z: Array = stueck()[2][int(st.z)]
+				pino_sagt(satz(z[1], z[2], z[3]), 7.0)
+	elif st.m == "stueck" and fk.nah(node, SICHT) and bild:
+		var z: Array = stueck()[2][int(st.z)]
+		var halb := ceili(int(z[4]) * 0.5)
+		if int(alt.n[0]) < halb and int(st.n[0]) >= halb:
+			_ueberraschen(z[5], z[6])
 	if int(st.w) >= 0 and int(alt.w) != int(st.w):
 		_sagt(int(st.wv), tr("Ich möchte so gern %s sehen!") % tr(FIGUR[REIHE[int(st.w)]][0]), 6.0)
 		main.play_sfx("ausruf", node.global_position, -8.0, 1.2)
@@ -1003,22 +1225,24 @@ func raten(f: int, wer: int, falsch: bool) -> void:
 		_sagt(wer, tr(e[1]), 2.8)
 
 
-## f >= 0: Wunsch erfüllt. -1: Szene geschafft. -2: Stück zu Ende
+## f >= 0: Wunsch erfüllt. -1: Szene geschafft. -2: Stück zu Ende. -3: Verbeugung
 @rpc("authority", "call_local", "reliable")
 func jubel(f: int) -> void:
-	if headless:
+	if headless or not fk.nah(node, SICHT):
 		return
+	if f <= -2 and not leute.is_empty():
+		_werfen(5 if f == -2 else 3)
 	for l in leute:
 		l.klatscht = 2.2 if f == -1 else 5.0
-		if f == -2 or randf() < 0.5:
+		if f <= -2 or randf() < 0.5:
 			l.hopst = 1.0
 	if not leute.is_empty():
-		main.play_sfx("applaus", node.global_position, -10.0 if f == -1 else -3.0)
+		main.play_sfx("applaus", node.global_position, -10.0 if f == -1 else -3.0, randf_range(0.92, 1.12))
 		if f != -2:
-			_sagt(int(st.wv) if f >= 0 else randi() % SITZ.size(), tr("Bravo!") + " " + tr(FIGUR[REIHE[f]][1]) if f >= 0 else tr(LACHEN.pick_random()), 3.0)
+			_sagt(int(st.wv) if f >= 0 else randi() % SITZ.size(), tr("Bravo!") + " " + tr(FIGUR[REIHE[f]][1]) if f >= 0 else tr((ZUGABE if f == -3 else LACHEN).pick_random()), 3.0)
 	else:
 		pino_sagt(tr("Bravo! Heute Abend werden sie staunen."), 4.0)
-	if f != -1:
+	if f != -1 and f != -3:
 		for k in 3:
 			main.confetti_at(node.global_transform * Vector3(-2.0 + k * 2.0, 2.2, 0.6))
 
@@ -1136,17 +1360,24 @@ func pino_sagt(s: String, sek: float) -> void:
 func target(_pos: Vector3) -> Array:
 	if node == null or spiele or aus_t > 0.0 or not fk.nah(node, 9.0):
 		return []
+	if st.m == "frei" and fk.schaut(node.global_transform * (PINO_ORT + Vector3(0, 0.9, 0)), 3.4, 0.86):
+		return ["programm"]
 	for o in [VOR, HINTEN]:
 		if fk.schaut(node.global_transform * o, 5.2, 0.8):
 			return ["schatten"]
 	return []
 
 
-func prompt(_t: Array) -> String:
+func prompt(t: Array) -> String:
+	if t[0] == "programm":
+		return "[E] Pinos Programmheft: Stücke wählen und selbst eins schreiben"
 	return "[E] Hände ins Licht halten" if int(st.p[0]) == 0 or int(st.p[1]) == 0 else "Hier spielen schon zwei. Setz dich und schau zu!"
 
 
-func use(_t: Array) -> void:
+func use(t: Array) -> void:
+	if t[0] == "programm":
+		fk.oeffnen(self, node.global_transform * PINO_ORT)
+		return
 	req_platz.rpc_id(1)
 
 
@@ -1175,7 +1406,7 @@ func selbsttest() -> Array:
 			f.append("schatten: %s bewegt sich nicht" % nm)
 	for s in STUECKE:
 		for z in s[2]:
-			if s[2].size() != 4 or not z[0] in KULISSEN or not z[2] in REIHE or not z[3] in REIHE or z[2] == z[3]:
+			if s[2].size() != 6 or z.size() != 7 or not SK.RUF.has(z[5]) or not z[0] in KULISSEN or not z[2] in REIHE or not z[3] in REIHE or z[2] == z[3]:
 				f.append("schatten: Szene %s" % [z])
 				continue
 			for g in [0.7, 1.1]:   # Pino steht nie im Bild des Spielers
@@ -1184,6 +1415,13 @@ func selbsttest() -> Array:
 					var o := neben(z[2], x, g, z[3])
 					if x1 < -100.0 or o.x - weite(z[3]).y * o.y < x + weite(z[2]).y * g + 5.0 or o.x - maxf(weite(z[3]).x, -95.0) * o.y > RAND + 1.0:
 						f.append("schatten: %s und %s überdecken sich %s" % [z[2], z[3], o])
+	for a in REIHE:   # jede Figur findet im Baukasten Partner
+		if REIHE.filter(func(b): return passt(a, b)).size() < 4:
+			f.append("schatten: %s hat kaum Partner" % a)
+	var bau := {"n": 1, "e": 2, "b": [[4, 2, 0, 1, 2], [7, 11, 9, 0, 4]]}
+	var fertig := SK.bauen(SK.sauber(bau, REIHE, passt), REIHE)
+	if titel(fertig).contains("%") or fertig[2].size() != 2 or satz(fertig[2][0][1], fertig[2][0][2], fertig[2][0][3]).contains("%") or not SK.sauber({"b": [[99, 0, 0, 1, 0]]}, REIHE, passt).is_empty() or not SK.sauber({"b": [[0, 0, 1, 1, 0]]}, REIHE, passt).is_empty():
+		f.append("schatten: Baukasten %s" % [fertig])
 	for i in SITZ.size():   # niemand läuft durch eine Bank
 		var w := _weg(i)
 		for k in 20:
@@ -1207,7 +1445,7 @@ func selbsttest() -> Array:
 	main.prog.schatten["st"] = {}
 	main.money = 0.0
 	req_stueck()
-	for z in 4:
+	for z in 6:
 		if st.m != "stueck" or int(st.z) != z:
 			f.append("schatten: Szene %d %s" % [z, st])
 			break
@@ -1222,6 +1460,19 @@ func selbsttest() -> Array:
 	req_stueck()
 	if int(st.s) != 1:
 		f.append("schatten: zweites Stück %s" % st)
+	st.m = "frei"
+	req_eigen(0, bau)
+	req_programm(-1, fk.ich(), 0)
+	if st.m != "stueck" or int(st.s) != -1 or stueck()[2].size() != 2:
+		f.append("schatten: eigenes Stück %s" % st)
+	for z in 2:
+		for k in 5:
+			tat(int(bau.b[z][2]))
+		pause_t = 0.0
+		_szene_weiter()
+	tat(0)
+	if st.m != "ende" or int(st.n[0]) != 1:
+		f.append("schatten: Verbeugung %s" % st)
 	req_weg()
 	if spiele or jemand() or st.m != "frei":
 		f.append("schatten: geht nicht weg %s" % st)
@@ -1264,7 +1515,7 @@ func posen() -> void:
 			await warte.call(0.3)
 			set_process(true)
 			drueckt = false])
-	for s in [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 3], [2, 2]]:
+	for s in [[0, 0], [1, 4], [4, 0], [5, 3], [6, 1], [6, 2], [7, 2]]:
 		main.shot_posen.append(["schatten_stueck_%d_%d" % s, func():
 			main.day_time = 0.8
 			if not spiele:
@@ -1277,10 +1528,30 @@ func posen() -> void:
 			ziel = Vector2(-48, 14)
 			hand[0].zg = 1.0
 			await warte.call(3.2)
+			_ueberraschen(z[5], z[6])
+			await warte.call(1.0)
 			drueckt = true
 			await warte.call(0.3)
 			drueckt = false])
+	main.shot_posen.append(["schatten_applaus", func():
+		_setzen({"m": "ende", "s": 4, "z": 5, "n": [2, 0]})
+		pause_t = 60.0
+		_werfen(10)
+		await warte.call(2.4)])
+	main.shot_posen.append(["schatten_heft", func():
+		req_weg()
+		await warte.call(0.5)
+		heft.reiter = 0
+		fk.oeffnen(self)
+		await warte.call(0.8)])
+	main.shot_posen.append(["schatten_baukasten", func():
+		heft.neu(self)
+		main._fill_overlay()
+		await warte.call(0.5)])
 	main.shot_posen.append(["schatten_wunsch", func():
+		main.open_overlay("")
+		req_platz()
+		pause_t = 0.0
 		_setzen({"m": "frei", "w": 6, "wv": 2, "n": [1, 0]})
 		await warte.call(1.8)])
 	main.shot_posen.append(["schatten_hinten", func():

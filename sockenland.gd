@@ -173,6 +173,11 @@ func _bauen_innen() -> void:
 	for s in [[-23.0, -8.0, 0], [-17.6, -0.6, 1], [-24.4, -5.6, 1], [-14.6, -7.4, 0], [-21.0, -10.4, 1], [-21.6, -3.4, 0], [-16.0, -11.0, 1], [-26.0, -4.4, 0]]:
 		_teil(["Loeffelbaum", "Gabelbaum"][s[2]], Vector3(s[0], 0, s[1]), s[0] * 1.7, 1.05 + 0.25 * sin(s[0]))
 		_form(CylinderShape3D.new(), 0.22, 2.4, Vector3(s[0], 1.2, s[1]))
+	# Kleinkram ohne Kollision: junge Bestecke, Sockenhaufen am Rand
+	for s in [[-19.2, -8.6, 0.55], [-22.4, -6.4, 0.7], [-25.2, -7.4, 0.5], [-18.6, -3.0, 0.45], [-15.4, -9.2, 0.6], [-22.9, -0.9, 0.6], [-19.6, -11.6, 0.75], [-6.9, 3.6, 0.5], [7.4, -2.6, 0.45], [3.9, -22.6, 0.6]]:
+		_teil("Loeffelbaum" if s[2] > 0.55 else "Gabelbaum", Vector3(s[0], 0, s[1]), s[1] * 2.3, s[2])
+	for s in [[-6.6, 3.0, 0.42], [6.9, 4.4, 0.5], [2.6, -7.3, 0.36], [-2.9, -7.4, 0.42], [-1.9, 16.4, 0.3], [22.0, -6.8, 0.45], [14.6, -7.0, 0.3], [5.4, -21.4, 0.4], [-14.9, -19.0, 0.2]]:
+		_teil("Sockenberg", Vector3(s[0], 0, s[1]), s[0], s[2])
 	for s in [[-2.9, 12.8], [2.4, 16.6], [7.0, 2.6], [-7.2, 1.2], [-26.0, -1.6], [-18.0, -11.8], [22.6, -4.0], [13.4, -8.2], [-3.6, -18.0], [5.8, -18.4], [-15.2, -21.8], [9.0, -18.6], [-10.6, -2.8], [10.0, -2.0]]:
 		_teil("Leuchtpilz", Vector3(s[0], 0, s[1]), s[0], 1.0 + 0.3 * sin(s[1]))
 	for s in [[15.4, -4.0], [18.8, -8.2], [21.2, -3.2]]:
@@ -610,7 +615,7 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	var ma = main
-	for z in [["socken_saal", Vector3(0, 0.1, 5.6), Vector3(0, 1.4, -6)], ["socken_loeffel", Vector3(-14.8, 0.1, -3.4), Vector3(-21, 1.2, -6)], ["socken_wurzel", Vector3(14.4, 0.1, -5.4), Vector3(18.6, 1.8, -5)], ["socken_gerda", Vector3(0.6, 0.1, -16.6), Vector3(2.4, 0.8, -21.6)], ["socken_mini", Vector3(-11.9, 0.1, -19.8), Vector3(-15.4, 0.3, -21)]]:
+	for z in [["socken_saal", Vector3(0.8, 0.1, 1.2), Vector3(0, 1.2, -6)], ["socken_loeffel", Vector3(-14.8, 0.1, -3.4), Vector3(-21, 1.2, -6)], ["socken_wurzel", Vector3(14.4, 0.1, -5.4), Vector3(18.6, 1.8, -5)], ["socken_gerda", Vector3(0.6, 0.1, -16.6), Vector3(2.4, 0.8, -21.6)], ["socken_mini", Vector3(-11.9, 0.1, -19.8), Vector3(-15.4, 0.3, -21)]]:
 		main.shot_posen.append([z[0], func():
 			ma.prog["haus"] = {fk.ich(): {"st": 3, "holz": 20.0, "m": {"schrank": 1}}}
 			ma.prog["stube"] = {fk.ich(): {"auf": 1, "sk": 7, "st": -1}}

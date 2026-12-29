@@ -448,6 +448,32 @@ func innen_check() -> Array:
 
 
 func posen() -> void:
+	main.shot_posen.append(["floh_kleider", func():   # Runde 215: alle vierzehn lustigen Stücke an sechs Figuren
+		var B = preload("res://figurbau.gd")
+		var an := [{"ob": 9, "sc": 8, "ho": 1}, {"ob": 10, "ho": 9, "sc": 10, "kb": 90}, {"ob": 11, "ho": 8, "ks": 100}, {"ob": 2, "ja": 8, "sc": 9, "ho": 1, "kb": 100}, {"ob": 0, "hl": 7, "um": 6, "bs": 0}, {"ob": 1, "hl": 6, "um": 8, "ho": 2}, {"ob": 4, "um": 7, "sc": 8}]
+		main.day_time = 0.45
+		var t: Transform3D = main.local_player.global_transform
+		main.local_player.position = Vector3(0, main.local_player.position.y, 262)
+		for i in an.size() * 2:
+			var a: Dictionary = an[i % an.size()]
+			if i >= an.size() and not a.has("um"):
+				continue
+			var f: Dictionary = B.bauen(main, main, B.mit_skin(main, a, i % 4), Vector3(-3.6 + (i % an.size()) * 1.2, main.local_player.position.y, 258.0 if i < an.size() else 256.6), PI if i < an.size() else 0.0)
+			f.arm_l.rotation.x = 0.3
+		main._pose(Vector3(0, main.local_player.position.y, 262.6), Vector3(0, main.local_player.position.y + 1.0, 258), -0.12)
+		await get_tree().create_timer(1.5).timeout])
+	main.shot_posen.append(["floh_moebel", func():
+		main.prog["haus"] = {fk.ich(): {"st": 3, "holz": 20.0, "m": {"donut": 1, "frosch": 1}, "p": {}}}
+		main.prog["hausplatz"] = [fk.ich()]
+		main.money = 1e6
+		reiter_ = 1
+		fk.oeffnen(self)
+		await get_tree().create_timer(0.8).timeout])
+	main.shot_posen.append(["floh_kleidung", func():
+		reiter_ = 2
+		main._fill_overlay()
+		await get_tree().create_timer(0.8).timeout
+		reiter_ = 0])
 	var ma = main
 	var n: Node3D = node
 	ma.shot_posen.append(["floh", func():
