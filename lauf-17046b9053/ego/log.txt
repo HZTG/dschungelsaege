@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 213
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 10311
-Welt gebaut in 19151 ms
+Bäume: 223350  ms: 8492
+Welt gebaut in 15887 ms
 WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
      at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
 WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
@@ -671,188 +671,24 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Attempt to call RPC with unknown peer ID: 201.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 202.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 203.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 204.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 205.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 206.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 207.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 208.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 209.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 210.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 211.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 212.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Attempt to call RPC with unknown peer ID: 201.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 202.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 203.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 204.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 205.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 206.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 207.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 208.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 209.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 210.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 211.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 212.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP figur_hinten_0
-SNAP figur_gesicht_0
-SNAP figur_gesicht_1
-STREIFEN laufen: 91.2 us je Figur und Bild
-SNAP zug_laufen
-ERROR: Attempt to call RPC with unknown peer ID: 201.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 202.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 203.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 204.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 205.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 206.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 207.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 208.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 209.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 210.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 211.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 212.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-STREIFEN rennen: 91.0 us je Figur und Bild
-SNAP zug_rennen
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-STREIFEN hacken: 94.5 us je Figur und Bild
-SNAP zug_hacken
-STREIFEN pausen: 88.6 us je Figur und Bild
-SNAP zug_pausen
-SNAP zug_tiere
+HACKEN ich treffer bisher 2
+HACKEN bild 0
+HACKEN bild 1
+HACKEN bild 2
+HACKEN bild 3
+HACKEN bild 4
+HACKEN bild 5
+HACKEN bild 6
+HACKEN bild 7
+HACKEN bild 8
+HACKEN bild 9
+HACKEN bild 10
+HACKEN bild 11
+HACKEN bild 12
+HACKEN bild 13
+HACKEN bild 14
+HACKEN bild 15
+SNAP ich
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
@@ -864,6 +700,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
-   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=222
+FERTIG code=0 sekunden=109
