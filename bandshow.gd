@@ -21,6 +21,7 @@ const TIEF := 41                # Ronnys Töne bis hier lassen den Boden beben
 const WACH_JE := 0.028          # so viel wacher wird der Riese von einem tiefen Ton, den ein Spieler trifft
 const SPRUNG_AB := [20, 45, 70, 100, 140, 180, 230]
 const SPRUNG_S := 7.5
+const FEUERWERK := [Color(1.0, 0.22, 0.12), Color(1.0, 0.7, 0.1), Color(0.25, 1.0, 0.3), Color(0.7, 0.25, 1.0), Color(0.15, 0.6, 1.0)]
 const RIESE_SCHMUCK := [[3, 1], [7, 0], [12, 4]]   # so oft geweckt: das trägt er
 
 # Schlusswirbel
@@ -246,9 +247,9 @@ func _krach() -> void:
 func feuerwerk(n: int) -> void:
 	if bild == null:
 		return
-	var f := lied_farben()
+	var f := FEUERWERK
 	for i in n:
-		bild.schuss(true, Vector3(9.5, randf_range(3.6, 4.8), [-6.5, 6.5, -10.5, 10.5][i % 4] + randf_range(-1.0, 1.0)), f[i % f.size()].lightened(0.2), i * 0.28)
+		bild.schuss(true, Vector3(9.5, randf_range(3.6, 4.8), [-6.5, 6.5, -10.5, 10.5][i % 4] + randf_range(-1.0, 1.0)), f[(i + sprung_i) % f.size()], i * 0.28)
 	main.play_sfx("rakete", main.drum_p, -9.0)
 	get_tree().create_timer(0.5).timeout.connect(func(): main.play_sfx("feuerwerk", main.drum_p, -5.0))
 	if n > 2:
@@ -259,7 +260,7 @@ func fontaenen() -> void:
 	if bild == null:
 		return
 	for i in 4:
-		bild.schuss(false, BUEHNE.FONTAENEN[i], lied_farben()[i / 2], 0.12 * (i / 2))
+		bild.schuss(false, BUEHNE.FONTAENEN[i], FEUERWERK[1], 0.12 * (i / 2))
 	main.play_sfx("zisch", main.drum_p, -10.0, 1.3)
 
 
@@ -668,15 +669,22 @@ func posen() -> void:
 		await get_tree().create_timer(1.5).timeout
 		springen(2)
 		await get_tree().create_timer(1.6).timeout
+		_singen(3, 900)
 		feuerwerk(4)
 		fontaenen()
-		_singen(3, 900)
-		await get_tree().create_timer(1.25).timeout])
+		await get_tree().create_timer(0.3).timeout
+		set_process(false)   # für das Bild bleibt das Feuerwerk am Himmel stehen
+		for i in 8:
+			bild.orte[i * 4 + 3] = 1.0 + 0.1 * (i % 4)
+		bild.funken.set_shader_parameter("ort", bild.orte)])
 	main.shot_posen.append(["bs_riese", func():
+		set_process(true)
+		main.juke.start_ms = Time.get_ticks_msec() - 15200
+		await get_tree().create_timer(0.3).timeout
 		main.prog["bandshow"] = {"w": {}, "r": 1}
 		geweckt = true
 		wach = 1.0
-		await get_tree().create_timer(3.0).timeout
+		await get_tree().create_timer(3.5).timeout
 		beben(1.0)
 		await get_tree().create_timer(0.12).timeout])
 	main.shot_posen.append(["bs_unsinn", func():

@@ -154,8 +154,8 @@ func _bauen(bahn: Node3D) -> void:
 	tuch.name = "Stummfilm"
 	bahn.add_child(tuch)
 	var links: bool = fk.bandheld.wer[main._my_id()][1] in [1, 3]
-	tuch.position = Vector3(-2.35 if links else 2.35, 1.75, -4.6)
-	tuch.rotation.y = 0.32 if links else -0.32
+	tuch.position = Vector3(-3.75 if links else 3.75, 1.35, -5.0)   # daneben bleiben die Affen, die Boxen und der Riese zu sehen
+	tuch.rotation.y = 0.5 if links else -0.5
 	var q := QuadMesh.new()
 	q.size = Vector2(2.0, 1.25)
 	var st := StandardMaterial3D.new()
