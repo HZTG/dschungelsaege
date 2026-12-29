@@ -1,0 +1,50 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 10354
+Welt gebaut in 21625 ms
+RIESEZWEI Host ok    der Malplatz steht
+RIESEZWEI Host ok    VerrueckteAexte Selbsttest []
+RIESEZWEI Host ok    AxtMalplatz Selbsttest []
+RIESEN217 ohne Platz: [], Suche je Zone 20 ms
+RIESEN217 reine Hackzeit: allein 105 s, zu zweit 178 s, zu viert 214 s
+RIESEZWEI Host ok    Riesen217 Selbsttest []
+RIESEZWEI Host ok    ein Riese steht
+RIESEZWEI Host ok    ich sehe ihn
+RIESEZWEI Host ok    der Stamm ist fest und hackbar (@StaticBody3D@11728:<StaticBody3D#3020670660464>)
+RIESEZWEI Host ok    er fällt
+RIESEZWEI Host ok    die Rampe hinauf und oben entlang ((6.605927, 2.66925, -0.035927), höchstens 3.1)
+RIESEZWEI Host ok    der Moosweg trägt bei 2 m (Abstand -0.00)
+RIESEZWEI Host ok    der Moosweg trägt bei 5 m (Abstand -0.00)
+RIESEZWEI Host ok    der Moosweg trägt bei 8 m (Abstand -0.00)
+RIESEZWEI Host ok    der Moosweg trägt bei 10 m (Abstand -0.00)
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 10630
+Welt gebaut in 22108 ms
+RIESEZWEI Host ok    ein Gast ist da
+RIESEZWEI Gast ok    der Gast sieht den liegenden Riesen im Stand
+RIESEZWEI Gast ok    und als Bild mit Boden
+RIESEZWEI Gast ok    er ist weg
+RIESEZWEI Host ok    das Haus steht
+RIESEZWEI Gast ok    das Haus steht
+RIESEZWEI Host ok    der Gast hat überall geklingelt
+RIESEZWEI Gast ok    alle vier sind draußen
+RIESEZWEI Gast ok    beim Gast liegt er auch
+RIESEZWEI Host ok    zu zweit gefällt nach 208 s
+RIESEZWEI Gast ok    zwei streiten sich
+RIESEZWEI Host ok    der Gast hat geschlichtet
+RIESEZWEI Gast ok    Haus gebaut
+RIESEZWEI Host ok    der Gast hat gemalt
+RIESEZWEI Gast ok    der Gast hält seine bunte Axt
+RIESEZWEI Gast ok    gleicher Stand wie der Host
+RIESEZWEI Host ok    der Gast ist fertig
+RIESEZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=346
