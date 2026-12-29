@@ -29,11 +29,11 @@ func _init() -> void:
 
 func bauen_() -> void:
 	reihe = []
-	teil("d_klo", HAUS)
+	fest("d_klo", HAUS)
 	tuer = teil("d_tuer", HAUS + Vector3(-0.46, 0.05, -0.86))
 	for i in 4:
 		reihe.append(teil("d_pilz_%d" % i, _reihe(i), null, [1.0, 0.85, 1.1, 0.75][i], -0.9))
-	teil("d_rolle", HAUS + Vector3(1.05, 1.0, -0.5), null, 1.0, -0.4)
+	fest("d_rolle", HAUS + Vector3(1.05, 1.0, -0.5), 1.0, -0.4)
 	tafel("KLO\nbitte nur\neinzeln", Vector3(1.95, 0, -1.6), -0.5, false, 36)
 	saeule(0.95, 2.8, HAUS)
 

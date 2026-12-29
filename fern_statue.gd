@@ -30,10 +30,10 @@ func _init() -> void:
 
 func bauen_() -> void:
 	wach = false
-	teil("d_sockel")
+	fest("d_sockel")
 	bock = tier("ziege", Vector3(0, 0.92, 0), 0.0, 1.25, "br_brummig", 1.1)
-	teil("d_huetchen", Vector3(1.15, 0, -1.0), null, 1.2)
-	schild_ = fk.schild(drin, "DER DENKER\n(echt Gold)", Vector3(0, 0.48, -0.71), 24, Color(0.3, 0.16, 0.05), PI)
+	fest("d_huetchen", Vector3(1.15, 0, -1.0), 1.2)
+	schild_ = fk.schild(drin, "DER DENKER\n(echt Gold)", Vector3(0, 0.48, -0.78), 24, Color(0.3, 0.16, 0.05), PI)
 	schild_.visibility_range_end = DINGE_S
 	saeule(0.95, 2.4)
 	_stehen(0)
@@ -126,6 +126,6 @@ func plaudern() -> void:
 
 
 func bilder() -> Array:
-	return [["statue", Vector3(1.4, 0, -6.4), Vector3(0, 1.6, 0), 0.45, func():
-		_stehen(3)
-		await get_tree().create_timer(0.3).timeout, 0.1], ["statue_ende", Vector3(-1.5, 0, -6.0), Vector3(0, 1.6, 0), 0.45, gestellt(4, 1.6), 0.1]]
+	return [["statue", Vector3(1.0, 0, -4.4), Vector3(0, 1.6, 0), 0.45, func():
+		_stehen(1)
+		await get_tree().create_timer(0.3).timeout, 0.1], ["statue_ende", Vector3(0.9, 0, -4.4), Vector3(0, 1.6, 0), 0.45, gestellt(4, 1.6), 0.1]]

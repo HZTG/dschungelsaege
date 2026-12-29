@@ -37,13 +37,15 @@ func bretter() -> int:
 func bauen_() -> void:
 	laeuft = false
 	ha_da = -1.0
-	teil("d_tor", Vector3(0, 0, 1.75))
-	teil("d_bock")
+	fest("d_tor", Vector3(0, 0, 1.75))
+	fest("d_bock")
 	stamm = teil("d_latte_1", Vector3(0, 0.95, 0))
 	stamm.visible = false
 	maus = tier("maus", Vector3(1.6, 0, 0.75), 0.45, 1.05, "br_opa", 1.5)
 	maus.was = "stolz"
-	var t := teil("d_tafel_0", Vector3(-2.05, 0, 0.75), null, 1.0, 0.35)
+	fest("d_tafel_0", Vector3(-2.05, 0, 0.75), 1.0, 0.35)
+	var t := gelenk(Vector3(-2.05, 0, 0.75))
+	t.rotation.y = 0.35
 	guertel = fk.schild(t, "", Vector3(0, 1.25, -0.1), 32, Color.BLACK, PI)
 	guertel.visibility_range_end = DINGE_S
 	fk.schild(drin, "HA!", Vector3(0, 2.64, 1.62), 70, Color(0.98, 0.85, 0.4), PI).visibility_range_end = DINGE_S

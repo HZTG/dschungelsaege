@@ -30,10 +30,12 @@ func bauen_() -> void:
 	doc = tier("maulwurf", Vector3(0, 0.12, 0.75), 0.0, 1.25, "br_opa", 1.25)
 	doc.was = "haende"
 	brille = teil("d_brille_%d" % _nr(x("s")), Vector3(0, 0.36, -0.33), doc.k)
-	teil("d_theke", Vector3(0, 0, -0.35))
+	fest("d_theke", Vector3(0, 0, -0.35))
 	for i in 5:
 		lager.append(teil("d_brille_%d" % i, Vector3(-0.95 + 0.47 * i, 1.13, -0.42), null, 0.72))
-	var t := teil("d_kreide", Vector3(-2.2, 0, 0.7), null, 1.0, 0.35)
+	fest("d_kreide", Vector3(-2.2, 0, 0.7), 1.0, 0.35)
+	var t := gelenk(Vector3(-2.2, 0, 0.7))
+	t.rotation.y = 0.35
 	tafel_ = fk.schild(t, "", Vector3(0, 1.55, -0.1), 44, Color(0.15, 0.12, 0.16), PI)
 	tafel_.visibility_range_end = DINGE_S
 	tafel("OPTIKER\nDr. Blinzel\nseit gestern", Vector3(2.35, 0, 0.6), -0.4, false, 32)

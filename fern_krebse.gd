@@ -43,7 +43,7 @@ func bauen_() -> void:
 	frei_ = []
 	ordnung = _lesen()
 	makler = teil("d_krebs_1", Vector3(-2.75, 0, 0.1), null, 1.25, -0.45)
-	teil("d_koffer", Vector3(-2.2, 0, -0.45), null, 1.1, 0.3)
+	fest("d_koffer", Vector3(-2.2, 0, -0.45), 1.1, 0.3)
 	for i in 4:
 		var n := gelenk(_platz_k(i))
 		teil("d_krebs_0", Vector3.ZERO, n)
@@ -160,7 +160,7 @@ func probe() -> Array:
 
 
 func bilder() -> Array:
-	return [["krebse", Vector3(1.0, 0, -6.6), Vector3(0, 0.6, 0), 0.45, func(): await get_tree().create_timer(0.5).timeout, 0.2],
+	return [["krebse", Vector3(-0.6, 0, -4.8), Vector3(0, 0.6, 0), 0.45, func(): await get_tree().create_timer(0.5).timeout, 0.2],
 		["krebse_um", Vector3(0.6, 0, -5.2), Vector3(0.4, 0.6, 0), 0.45, func():
 			frei_ab = 0.0
 			tat(1, 1)

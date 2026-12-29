@@ -24,8 +24,8 @@ func _init() -> void:
 
 
 func bauen_() -> void:
-	teil("d_rahmen", Vector3(0, 0, 1.0))
-	teil("d_kamera", Vector3(-1.9, 0, -1.9), null, 1.0, 0.75)
+	fest("d_rahmen", Vector3(0, 0, 1.0))
+	fest("d_kamera", Vector3(-1.9, 0, -1.9), 1.0, 0.75)
 	egon = tier("esel", Vector3(0, 0, 0.0), 0.0, 1.3, "br_affe", 0.75)
 	egon.was = "stolz"
 	horn = gelenk(Vector3(0, 0.56, -0.2), egon.k)
@@ -97,7 +97,7 @@ func plaudern() -> void:
 
 
 func bilder() -> Array:
-	return [["esel", Vector3(1.5, 0, -6.4), Vector3(0, 1.5, 0), 0.45, gestellt(2, 0.45), 0.1], ["esel_neu", Vector3(-0.8, 0, -4.8), Vector3(0, 1.5, 0), 0.45, func():
+	return [["esel", Vector3(0.4, 0, -4.4), Vector3(0, 1.5, 0), 0.45, gestellt(2, 0.45), 0.1], ["esel_neu", Vector3(-0.8, 0, -4.8), Vector3(0, 1.5, 0), 0.45, func():
 		merke("n", 1)
 		horn_m.mesh = MODELL.netz("d_horn_2")
 		egon.was = "jubel"

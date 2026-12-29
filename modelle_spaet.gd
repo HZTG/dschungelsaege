@@ -34,6 +34,19 @@ static func netz(nm: String) -> ArrayMesh:
 	return _da[nm]
 
 
+## Alles, was sich nie bewegt, als ein Netz: [[Name, Lage], ...]
+static func fest(teile: Array) -> ArrayMesh:
+	var b := B.new()
+	for t in teile:
+		var q := _bauen(t[0])
+		var gerade: Basis = t[1].basis.orthonormalized()
+		for i in q.ecken.size():
+			b.ecken.append(t[1] * q.ecken[i])
+			b.norm.append(gerade * q.norm[i])
+		b.farben.append_array(q.farben)
+	return b.mesh("fest")
+
+
 static func _bauen(nm: String) -> B:
 	var b := B.new(hash(nm) % 9999)
 	var t := nm.split("_")
@@ -376,7 +389,7 @@ static func _ding(b: B, d: String, i: int) -> void:
 			b.kiste(Vector3(0, 2.64, -0.02), Vector3(0.8, 0.46, 0.14), B.f("3a3540"))
 		"sockel":
 			b.loft([B.ring(Vector3.ZERO, 1.0, 8), B.ring(Vector3(0, 0.18, 0), 0.95, 8), B.ring(Vector3(0, 0.22, 0), 0.75, 8), B.ring(Vector3(0, 0.75, 0), 0.7, 8), B.ring(Vector3(0, 0.8, 0), 0.85, 8), B.ring(Vector3(0, 0.92, 0), 0.85, 8)], [B.f("bdb6a8"), B.f("d6cfbf"), B.f("e6e0d2"), B.f("d6cfbf"), B.f("e6e0d2")])
-			b.kiste(Vector3(0, 0.48, -0.66), Vector3(0.9, 0.34, 0.06), B.f("d9a441"))
+			b.kiste(Vector3(0, 0.48, -0.72), Vector3(0.9, 0.34, 0.06), B.f("d9a441"))
 		"huetchen":   # Sammelhut am Boden
 			b.loft([B.ring(Vector3(0, 0.0, 0), 0.2, 10), B.ring(Vector3(0, 0.22, 0), 0.23, 10)], B.f("5a4030"), false)
 			b.loft([B.ring(Vector3(0, 0.22, 0), 0.38, 10), B.ring(Vector3(0, 0.25, 0), 0.38, 10)], B.f("6b4c38"), false, false)

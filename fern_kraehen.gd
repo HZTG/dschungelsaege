@@ -27,7 +27,7 @@ func _init() -> void:
 
 func bauen_() -> void:
 	vogel = []
-	teil("d_altar")
+	fest("d_altar")
 	toter = teil("d_toter_%d" % (x("n") % WER.size()), Vector3(0, 0.92, 0), null, 1.25, 0.5)
 	for i in 4:   # 0 Witwe, 1 Redner, 2 und 3 Verwandtschaft
 		var p: Vector3 = [Vector3(1.75, 0, 0.35), Vector3(0.0, 0, 1.45), Vector3(-1.75, 0, 0.35), Vector3(-1.15, 0, 1.35)][i]

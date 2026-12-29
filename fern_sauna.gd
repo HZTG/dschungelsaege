@@ -27,9 +27,9 @@ func _init() -> void:
 
 func bauen_() -> void:
 	gast = []
-	teil("d_sauna")
-	teil("d_zuber", ZUBER)
-	sigi = tier("sala", Vector3(0.45, 0.24, -0.2), 0.25, 1.1, "br_mann", 1.1)
+	fest("d_sauna")
+	fest("d_zuber", ZUBER)
+	sigi = tier("sala", Vector3(0.85, 0.24, -0.25), 0.25, 1.1, "br_mann", 1.1)
 	sigi.was = "stolz"
 	kelle = teil("d_kelle", Vector3(0, -0.5, -0.1), sigi.ar)
 	gast.append(tier("frosch", Vector3(-1.15, 0.45, 1.2), 0.0, 1.0, "br_verschlafen", 1.4))
