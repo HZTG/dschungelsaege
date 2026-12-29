@@ -21,6 +21,17 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ab="):  # erst ab diesem Schritt
 			tu.setze(int(a.substr(5)) - 1)
+	if main.touch == null:  # Runde 217: am PC nur ansehen, die Finger gibt es dort nicht
+		for i in tu.n():
+			tu.setze(i)
+			await _warte(0.6)
+			if tu.ziel != Vector3.INF:
+				_hin(tu.ziel, 4.0)
+			await _warte(2.0)
+			print("TUTLAUF PC Schritt %d  %s  [%s]" % [i + 1, tr(tu._satz()), main.interact.text])
+			await _bild("%02d" % (i + 1))
+		get_tree().quit(0)
+		return
 	var lp = main.local_player
 	var ab := 0.0
 	var alt := ""

@@ -497,7 +497,8 @@ func suche() -> Array:
 	var kand := _kandidaten(pos)
 	var lernt := _lernt()
 	if lernt:
-		kand = kand.filter(func(k): return k.p != Vector3.INF and main._flat(k.p).distance_to(main._flat(main.tutor.ziel)) < LERN_NAH)
+		var braucht: bool = main.tutor.bau_k != "" or str(main.tutor.schritte[main.tutor.schritt()][3]) == "tool"  # nur Bautafel und Amboss brauchen [E]
+		kand = kand.filter(func(k): return braucht and k.p != Vector3.INF and main._flat(k.p).distance_to(main._flat(main.tutor.ziel)) < LERN_NAH)
 	kand.sort_custom(func(a, b): return a.w < b.w)
 	kreuz_da = kand.any(func(k): return k.kreuz and (k.spot.is_empty() or _frei(k.p, k.spot))) if zaehlen else false
 	var best := {"key": []}
