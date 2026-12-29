@@ -43,7 +43,7 @@ func zeigen(antworten: Array, f: Callable, wo: Node3D) -> void:
 		kasten.add_theme_constant_override("separation", 10 if main.mobile else 6)
 		main.ui_root.add_child(kasten)
 	var breit := GROSS if main.mobile else KLEIN
-	kasten.position = Vector2(14, main.ui_root.size.y * (0.2 if main.mobile else 0.4))
+	kasten.position = Vector2(14, main.ui_root.size.y * (0.2 if main.mobile else 0.45))
 	kasten.size = Vector2(breit, 0)
 	for i in antworten.size():
 		kasten.add_child(_knopf(i, antworten[i], breit))
@@ -59,6 +59,8 @@ func _knopf(i: int, text: String, breit: float) -> Button:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_theme_font_override("font", main.font_bold)
 	b.add_theme_font_size_override("font_size", 24 if main.mobile else 18)
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(c, Color(1.0, 0.94, 0.8))
 	for st in ["normal", "hover", "pressed"]:
 		var sb: StyleBoxFlat = main.guistil.leiste_sb(st != "normal").duplicate()
 		sb.content_margin_left = 14
@@ -255,12 +257,12 @@ func selbsttest() -> Array:
 	if gemerkt(ich_) != {id: [1, tag(), 0]} or rueck_fuer("") != "":
 		f.append("antwort merken %s" % [gemerkt(ich_)])
 	main.prog.antwort[ich_][id][1] = tag() - 1
-	if rueck_fuer("") != id or rueck_fuer("Kuno") != id:
+	if rueck_fuer("") != id or rueck_fuer("Koch Kuno") != id:
 		f.append("antwort: niemand kommt darauf zurück")
 	req_merken(id, 0, true)
 	if gemerkt(ich_)[id] != [1, tag() - 1, 1] or rueck_fuer("") != "":
 		f.append("antwort: zweimal darauf zurück %s" % [gemerkt(ich_)])
-	if frage_fuer("Kuno") != "kuno" or T.D[frage_fuer("Unbekannt")].has("wer"):
+	if frage_fuer("Koch Kuno") != "kuno" or T.D[frage_fuer("Unbekannt")].has("wer"):
 		f.append("antwort: falsche Frage für Kuno")
 	var gedrueckt := []
 	zeigen(["A", "B"], func(i): gedrueckt.append(i), main.local_player)

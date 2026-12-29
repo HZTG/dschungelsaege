@@ -200,7 +200,7 @@ static var AUSREDEN := [
 const STUMM := ["Reden ist wohl nicht deins. Macht nichts, die Wand sagt auch nie was.", "Einfach weggehen. Das merke ich mir! Kurz.", "Keine Antwort? Dann gewinne ich!", "Aha. Nichts gehört, ja? Den Trick kenne ich von meinem Hund."]
 
 ## Was die Leute vom Quatschplatz später noch sagen: {Schlüssel: [je Antwort ein Satz]} (quatschplatz.gd)
-static var PLATZ := {}
+static var PLATZ := preload("res://quatsch_texte.gd").spaeter()
 
 
 ## Womit kommen sie zurück? "" = diese Frage oder Antwort gibt es nicht
