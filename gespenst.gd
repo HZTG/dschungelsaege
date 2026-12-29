@@ -76,7 +76,10 @@ func _process(delta: float) -> void:
 			var l := im_wald()
 			if not l.is_empty() and not fk.nachtregie.stoert():
 				var p: Node = l.pick_random()
-				besuch_fx.rpc(p.peer_id, randi() % BESUCH.size())
+				var vor: Vector3 = main._flat(p.global_position) - Vector3(sin(p.yaw), 0, cos(p.yaw)) * 6.0
+				var o := buehne(vor, 0.0, 3.5, 0.9)
+				if o != Vector3.INF and o.distance_to(main._flat(p.global_position)) > 3.0:
+					besuch_fx.rpc(p.peer_id, randi() % BESUCH.size(), o)
 
 
 func host_takt(delta: float) -> void:
@@ -116,6 +119,8 @@ func host_takt(delta: float) -> void:
 				var gut := []
 				for s in fuss:
 					var pl = main._player(s)
+					if pl:                       # wer beim Buh schon in der Luft war, hüpft beim nächsten Mal mit
+						fuss[s].y = minf(fuss[s].y, pl.global_position.y)
 					if pl and (pl.global_position.y > fuss[s].y + 0.45 or main._flat(pl.global_position).distance_to(main._flat(fuss[s])) > 3.0):
 						gut.append(s)
 				if not gut.is_empty() and t_ > 0.25:
@@ -214,7 +219,7 @@ func bewegen(delta: float) -> void:
 	_haltung(g, angst, buh, uhr)
 	if st.ph == "froh":
 		n.rotation.y += delta * 5.0
-		n.position.y += delta * maxf(0.0, bau.get("fort", 0.0) - 6.0) * 1.8
+		n.scale = Vector3.ONE * clampf(9.0 - float(bau.get("fort", 0.0)), 0.01, 1.0)      # löst sich an ihrem Platz auf
 		bau["fort"] = bau.get("fort", 0.0) + delta
 	else:
 		schau_zu(n, zu, delta)
@@ -314,9 +319,10 @@ func passiert(was: String, d: Array) -> void:
 			spricht("g", n, 2.4, "Habt ihr das gesehen?! ICH war das! Ich gehe jetzt die ganze Nacht spuken! Kommt jemand mit? Allein ist es mir zu gruselig.", 6.0)
 
 
-## In anderen Nächten: Bettina taucht hinter einem auf, macht Buh und will eine Note
+## In anderen Nächten: Bettina lugt neben dem Weg hinter einem Baum hervor, macht Buh, will eine Note und versinkt im Boden. Sie bleibt an ihrem
+## Platz, folgt keinem und schwebt nie über jemandem
 @rpc("authority", "call_local", "reliable")
-func besuch_fx(peer: int, i: int) -> void:
+func besuch_fx(peer: int, i: int, ort: Vector3) -> void:
 	var p = main._player(peer)
 	if headless or p == null or not gast.is_empty() or ich_ab(p.global_position) > 40.0:
 		return
@@ -327,7 +333,7 @@ func besuch_fx(peer: int, i: int) -> void:
 	gast["t"] = 0.0
 	gast["i"] = i
 	gast["p"] = p
-	n.position = main._flat(p.global_position) + Vector3(sin(p.yaw), 0, cos(p.yaw)) * 1.4 + Vector3(0, p.global_position.y, 0)
+	n.position = ort
 
 
 func _gast_bild(delta: float) -> void:
@@ -344,8 +350,8 @@ func _gast_bild(delta: float) -> void:
 		gast["b"] = true
 		main.play_sfx("sz_horn", n.position, 0.0, 1.0)
 		sagt({"n": n}, 2.9, main.tr(BESUCH[int(gast.i)]), 5.5)
-	if gast.t > 7.0:
-		n.position.y += delta * 5.0
+	if gast.t > 7.4:       # versinkt im Boden
+		n.position.y -= delta * 2.4
 
 
 func target(_p: Vector3) -> Array:
@@ -407,14 +413,14 @@ func spielprobe() -> Array:
 func posen() -> void:
 	bild_vor("geist_1", func():
 		var ri: Vector3 = (st.o - st.b).normalized() if st.o.distance_to(st.b) > 0.5 else Vector3(0, 0, 1)
-		main._pose(st.b + ri * 4.0 + ri.rotated(Vector3.UP, 1.5) * 1.6, st.b, -0.02)
+		blick(st.b, 4.2, -0.02, ri)
 		lugt_t = 0.2
 		await get_tree().create_timer(1.2).timeout)
 	bild_vor("geist_2", func():
 		setze({"ph": "uebt", "b": st.o, "n": 2})
 		stufe = 0
 		t_ = -30.0
-		main._pose(st.o + Vector3(0.5, 0, 4.4), st.o, 0.03)
+		blick(st.o, 4.4, 0.06)
 		await get_tree().create_timer(2.0).timeout
 		passiert("buh", [2])
 		await get_tree().create_timer(0.5).timeout)
@@ -423,5 +429,5 @@ func posen() -> void:
 		stufe = 1
 		t_ = -30.0
 		passiert("baer", [])
-		main._pose(st.o + Vector3(0.5, 0, 7.4), st.o + Vector3(1, 0, 0), 0.03)
+		blick(st.o, 6.5, 0.05)
 		await get_tree().create_timer(6.6).timeout)

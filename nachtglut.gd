@@ -54,7 +54,7 @@ void vertex() {
 	float auf = da * (0.8 + 0.3 * clamp(h - 0.6, 0.0, 1.4));
 	vec3 zug = vec3(weg.x, 0.0, weg.y) * VERTEX.y * 0.55 + vec3(sin(TIME * 1.4 + o.x), 0.0, cos(TIME * 1.1 + o.z)) * 0.05 * VERTEX.y;
 	VERTEX = VERTEX * auf + (vec4(zug, 0.0) * MODEL_MATRIX).xyz / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz);
-	glut = COLOR.a < 0.5 ? mix(INSTANCE_CUSTOM.rgb, vec3(1.0, 0.97, 0.88), clamp(h - 0.9, 0.0, 0.55) * COLOR.r) * COLOR.rgb * (0.55 + h) : COLOR.rgb * (0.22 + 0.22 * h) + INSTANCE_CUSTOM.rgb * 0.06 * h;
+	glut = COLOR.a < 0.5 ? mix(INSTANCE_CUSTOM.rgb, vec3(1.0, 0.97, 0.88), clamp(h - 1.0, 0.0, 0.3)) * mix(COLOR.rgb, vec3(1.0), 0.35) * (0.75 + 0.75 * h) : COLOR.rgb * (0.25 + 0.25 * h) + INSTANCE_CUSTOM.rgb * 0.24 * h;
 }
 void fragment() { ALBEDO = glut; }"
 const SCHEIN := "shader_type spatial;
@@ -62,7 +62,7 @@ render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabl
 " + REAGIERT + "
 void vertex() {
 	vec2 weg;
-	glut = INSTANCE_CUSTOM.rgb * hell(MODEL_MATRIX[3].xz, INSTANCE_CUSTOM.a, weg) * da * 0.34;
+	glut = INSTANCE_CUSTOM.rgb * hell(MODEL_MATRIX[3].xz, INSTANCE_CUSTOM.a, weg) * da * 0.5;
 }
 void fragment() {
 	float r = 1.0 - length(UV * 2.0 - 1.0);
@@ -202,7 +202,7 @@ func _feld(f: Vector2i) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(f) + 217
 	var out := []
-	for h in 3 if main.mobile else 4:           # Grüppchen aus zwei bis drei Pflanzen
+	for h in 5 if main.mobile else 7:           # Grüppchen aus zwei bis drei Pflanzen
 		var m := Vector3((f.x + rng.randf()) * g, 0, (f.y + rng.randf()) * g)
 		var art := rng.randi() % 4 == 0
 		for k in 2 if main.mobile else 3:
@@ -333,9 +333,11 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	for z in [1, 2, 3, 8, 19]:
+	for z in [1, 2, 3]:
 		main.shot_posen.append(["nachtglut_z%d" % z, func():
-			main.unlocked_zone = maxi(z, main.unlocked_zone)
+			if z > main.unlocked_zone:
+				main.unlocked_zone = z
+				await get_tree().create_timer(16.0 if z > 3 else 0.1).timeout      # ein neues Kapitel holt sonst alle ins Camp
 			main.day_time = 0.95
 			main.cfg.tut = 99
 			main.draussen.klima.force = "trocken"

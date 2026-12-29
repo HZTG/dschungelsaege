@@ -411,7 +411,9 @@ func _ready() -> void:
 			["nachtregie", "res://nachtregie.gd", "NachtRegie"],
 			["schlafwandler", "res://schlafwandler.gd", "Schlafwandler"],
 			["gespenst", "res://gespenst.gd", "Gespenst"],
-			["polarlicht", "res://polarlicht.gd", "Polarlicht"]]:  # Update 162
+			["polarlicht", "res://polarlicht.gd", "Polarlicht"],
+			["nachtparty", "res://nachtparty.gd", "NachtParty"],
+			["mondleiter", "res://mondleiter.gd", "MondLeiter"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -666,6 +668,13 @@ const SPASS_TIPPS := [
 	["stempelheft", "Tipp: In jeder Zone steht ein Pult mit einem Stempel für dein Heft. Eine volle Reihe bringt ein Geschenk."],
 	["schatzkarte", "Tipp: Mach eine Schatzkarte im Rucksack auf. Bleib kurz stehen, dann siehst du den Plan. Am roten Kreuz wird gegraben."],
 	["lichtung216", "Tipp: Die wandernde Lichtung steht jeden Tag woanders. In der Mitte liegt immer etwas Neues. Schau auf die Weltkarte."],
+	["nachtglut", "Tipp: Nachts leuchten im Wald Pflanzen. Lauf mitten durch: Zwölf verschiedene spielen dir ein Lied."],
+	["nachtregie", "Tipp: Jede Nacht passiert im Wald etwas anderes. Der Kompass und der Lichtstrahl zeigen dir, wo."],
+	["schlafwandler", "Tipp: Ein Schlafwandler wacht auf, wenn du rennst oder er auf einen Ast tritt. Freunde räumen den Weg frei."],
+	["gespenst", "Tipp: Gespenst Bettina hat Angst vor Menschen. Geh langsam, und erschreck dich, wenn sie Buh macht."],
+	["polarlicht", "Tipp: Wo das Polarlicht den Boden berührt, wächst Himmelsgemüse. Es gibt sechs Sorten."],
+	["nachtparty", "Tipp: Hörst du nachts Trommeln? Die Tiere feiern. Wer trampelt, erschreckt sie, wer schleicht, darf mittanzen."],
+	["mondleiter", "Tipp: Die Leiter zum Mond muss nicht in einer Nacht fertig werden. Baumstämme machen sie am schnellsten länger."],
 	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
 

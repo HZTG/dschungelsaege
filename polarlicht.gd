@@ -351,11 +351,11 @@ func _regenbogen(o: Vector3) -> Node3D:
 	sf.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for s in 6:
 		var c := Color.from_hsv(s * 0.145, 0.75, 1.0)
-		var r := 7.4 - s * 0.32
+		var r := 3.6 - s * 0.18
 		for i in 28:
 			var w0 := i * PI / 28.0
 			var w1 := (i + 1) * PI / 28.0
-			for e in [[w0, r], [w1, r], [w1, r - 0.32], [w0, r], [w1, r - 0.32], [w0, r - 0.32]]:
+			for e in [[w0, r], [w1, r], [w1, r - 0.18], [w0, r], [w1, r - 0.18], [w0, r - 0.18]]:
 				sf.set_color(c)
 				sf.add_vertex(Vector3(cos(e[0]) * e[1], sin(e[0]) * e[1], 0))
 	var mi := MeshInstance3D.new()
@@ -466,17 +466,17 @@ func posen() -> void:
 		await get_tree().create_timer(5.5).timeout)
 	bild_vor("polar_2", func():
 		st.w = 0.7
-		main._pose(hier() + Vector3(0.6, 0, 3.1), hier(), -0.08)
+		blick(hier(), 3.0, -0.08)
 		await get_tree().create_timer(1.6).timeout)
 	for a in 6:
 		bild_vor("polar_s%d" % a, func():
 			setze({"ph": "reif", "w": 1.0, "art": a, "k": 0})
-			main._pose(hier() + Vector3(1.0, 0, 4.6), hier(), 0.02)
+			blick(hier(), 4.4, 0.02)
 			schau_t = 0.4
 			await get_tree().create_timer(1.6).timeout)
 	bild_vor("polar_bogen", func():
 		setze({"ph": "reif", "art": 5, "k": 0})
-		main._pose(hier() + Vector3(1.0, 0, 13.0), hier(), 0.16)
+		blick(hier(), 6.5, 0.1)
 		await get_tree().create_timer(1.0).timeout
 		passiert("ernte", [5, hier(), true, 4])
 		await get_tree().create_timer(2.4).timeout)

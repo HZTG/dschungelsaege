@@ -216,7 +216,7 @@ func aufbau() -> void:
 	var kopf: Vector2 = [Vector2(1.42, 0.0), Vector2(1.08, -0.3), Vector2(1.32, -0.1), Vector2(2.02, -0.45), Vector2(1.66, 0.0), Vector2(1.34, -0.1), Vector2(2.3, -0.1)][int(st.art)]
 	bau["hoch"] = minf(kopf.x, bb.end.y)
 	teil("Zipfel", f, Vector3(0, bau.hoch, kopf.y), 0.4, 1.15 if int(st.art) in [3, 6] else 0.95)
-	bau["zzz"] = fk.schild(f, "Zzz", Vector3(0.45, bau.hoch + 0.7, 0), 90, Color(0.75, 0.85, 1.0))
+	bau["zzz"] = fk.schild(f, "Zzz", Vector3(0.45, bau.hoch + 0.7, 0), 60, Color(0.75, 0.85, 1.0))
 	bau.zzz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bau.zzz.outline_size = 14
 	bau.zzz.outline_modulate = Color(0.1, 0.12, 0.3)
@@ -327,7 +327,7 @@ func passiert(was: String, d: Array) -> void:
 			ton("raschel", d[0], -4.0)
 		"quak":
 			ton("quak", st.quak[int(d[0])], 1.0)
-			spricht("fr%d" % int(d[0]), bau.fr[int(d[0])], 1.0, ["QUAK! Schöne Nacht heute!", "QUAAAK! Ist der tot?", "Quak! Wohin des Weges?"].pick_random(), 2.2)
+			spricht("fr%d" % int(d[0]), bau.fr[int(d[0])], 1.0, ["QUAK! Schöne Nacht heute!", "QUAAAK! Läuft der immer so?", "Quak! Wohin des Weges?"].pick_random(), 2.2)
 		"still":
 			ton("pusten", st.quak[int(d[0])], 0.0)
 			spricht("fr%d" % int(d[0]), bau.fr[int(d[0])], 1.0, ["Oh. Quak. Entschuldigung.", "(quak)", "Ist ja gut. Ich flüstere."].pick_random())
@@ -414,18 +414,18 @@ func spielprobe() -> Array:
 func posen() -> void:
 	bild_vor("schlaf_1", func():
 		var q: Vector3 = st.p
-		main._pose(q + (st.bett - st.p).normalized() * 4.2, q, -0.02)
+		blick(q, 4.2, -0.02, (st.bett - st.p).normalized())
 		rede_t = 0.3
 		await get_tree().create_timer(1.6).timeout)
 	bild_vor("schlaf_2", func():
 		st.p = st.o
 		wunsch(1, "hand", 0)
 		setze({"ph": "hand", "hand": 1, "wach": 0.65})
-		main._pose(st.p + Vector3(0.6, 0, 3.0), st.p, -0.02)
+		blick(st.p, 3.4, -0.02)
 		await get_tree().create_timer(0.7).timeout)
 	bild_vor("schlaf_3", func():
 		setze({"p": st.bett, "ph": "zu", "hand": 0})
-		main._pose(st.bett + Basis(Vector3.UP, st.br) * Vector3(1.8, 0, -3.4), st.bett, -0.22)
+		blick(st.bett, 3.6, -0.22, Basis(Vector3.UP, st.br) * Vector3(0.5, 0, -0.86))
 		await get_tree().create_timer(1.0).timeout
 		passiert("zu", [1])
 		await get_tree().create_timer(0.6).timeout)
