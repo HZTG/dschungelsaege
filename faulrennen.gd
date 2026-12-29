@@ -345,7 +345,7 @@ func selbsttest() -> Array:
 			if alt < LANG or strecke(i, 2.6, saat * 21, MAX_X) >= LANG:
 				f.append("faulrennen: kommt zur falschen Zeit an")
 	var alt_ := [main.prog.get("kur", {}).duplicate(true), main.money, main.day_time]
-	main.prog["kur"] = {"rennen": {"t": jetzt() - 3.2, "s": 5, "x": [0, 30, 0], "wer": {fk.ich(): 1}, "tag": 2, "sieg": 0}}
+	main.prog["kur"] = {"rennen": {"t": jetzt() - 3.2, "s": 5, "x": [-MAX_X, MAX_X, -MAX_X], "wer": {fk.ich(): 1}, "tag": 2, "sieg": 0}}
 	pruefen()
 	if int(r().sieg) != 2 or int(weiss("trainer", {}).get(fk.ich(), 0)) != 1:
 		f.append("faulrennen: Rakete gewinnt nicht %s" % [r()])

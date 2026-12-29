@@ -78,13 +78,13 @@ static func kippen(w_: float, vw_: float, lenk: float, t: float, dt: float) -> A
 func aufbau() -> void:
 	for i in 7:
 		modell("k_matte_%d" % [7, 6, 7, 6, 7, 6, 6][i], matte(i))
-	modell("k_rekorder", Vector3(-3.4, 0, -4.4), node, 1.0, PI + 0.4)
+	modell("k_rekorder", Vector3(-4.9, 0, -2.6), node, 1.0, PI + 0.4)
 	tafel_ = tafel_schild(Vector3(4.6, 0, -4.0), PI - 0.5)
 	_schild()
 	flam = []
 	if headless:
 		return
-	lehrerin = tier("flamingo", Vector3(0, 0, -4.4), PI, 1.25)
+	lehrerin = tier("flamingo", Vector3(0.9, 0, 2.7), 0.0, 1.35)
 	for i in 3:
 		flam.append(tier("flamingo", matte(i * 2) + Vector3(0, 0.1, 0), 0.0, 1.0))
 
@@ -189,7 +189,7 @@ func neu(war: String) -> void:
 	elif phase == "turnen":
 		steht_seit = 0.0
 		war_uhr = 0.0
-		ton("trillerpfeife", Vector3(0, 1.5, -4), -2.0)
+		ton("trillerpfeife", Vector3(0.9, 1.5, 2.7), -2.0)
 	elif phase == "ende":
 		ton("fanfare", Vector3.ZERO, -4.0)
 	if phase in ["", "ende"]:
@@ -292,7 +292,7 @@ func bild(delta: float) -> void:
 		for q in RUFE:
 			if uhr >= float(q[0]) and uhr - delta < float(q[0]):
 				rede(lehrerin, 3.0, q[1], 3.4)
-				ton("quiek", Vector3(0, 1.8, -4.4), -6.0, 0.6)
+				ton("quiek", Vector3(0.9, 1.8, 2.7), -6.0, 0.6)
 	satz_t -= delta
 	if phase == "" and satz_t < 0.0:
 		satz_t = randf_range(12.0, 20.0)
@@ -336,7 +336,7 @@ func finger(t: Control) -> Array:
 func target(_p: Vector3) -> Array:
 	if node == null or not phase in ["", "warte"] or bin_dabei():
 		return []
-	return ["turn"] if fk.schaut(welt(Vector3(0, 1.4, -4.4)), 5.5, 0.6) or fk.schaut(welt(Vector3(4.6, 1.4, -4.0)), 4.5, 0.7) or fk.schaut(welt(Vector3(0, 1.0, 0)), 7.0, 0.6) else []
+	return ["turn"] if fk.schaut(welt(Vector3(0.9, 1.4, 2.7)), 7.0, 0.6) or fk.schaut(welt(Vector3(4.6, 1.4, -4.0)), 4.5, 0.7) or fk.schaut(welt(Vector3(0, 1.0, 0)), 7.0, 0.6) else []
 
 
 func prompt(_t: Array) -> String:

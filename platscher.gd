@@ -287,13 +287,13 @@ func bild(delta: float) -> void:
 			_steht(-1 - i, Vector3(1.7 + 0.9 * i, 0, 2.6 + i), t)
 	if fk.feld.wer == self and fk.feld.kam:
 		var c: Camera3D = fk.feld.kam
-		var von := Vector3(-8.2, 3.7, -7.5)
+		var von := Vector3(-5.6, 3.5, -7.4)
 		var zu := Vector3(1.5, 1.7, -5.6)
 		if phase == "noten" and uhr > 0.8:
 			von = Vector3(-1.8, 2.3, -9.0)
 			zu = Vector3(6.4, 1.3, -9.4)
 		c.global_transform = c.global_transform.interpolate_with(Transform3D(Basis(), welt(von)).looking_at(welt(zu), Vector3.UP), 1.0 - exp(-delta * 5.0))
-		c.fov = 58.0
+		c.fov = 66.0
 	tafel(bin_dabei() and phase != "", 620.0, 112.0 if phase != "ende" else 52.0 + 32.0 * (d[5].size() if d.size() == 6 else 0))
 
 

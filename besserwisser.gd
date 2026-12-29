@@ -8,8 +8,8 @@ const SATZ_S := 7.4
 const FRAGE_AB := 3.4          # ab da darf man nicken
 const BRAUCHT := 3
 const HOECHST := 10
-const WAHR := ["Honig wird nie schlecht. Man kann tausend Jahre alten Honig essen.", "Ein Faultier klettert nur einmal in der Woche vom Baum. Es muss aufs Klo.", "Tintenfische haben drei Herzen.", "Wombats machen Würfel. Du weißt schon, was für Würfel.", "Flamingos werden rosa vom Essen. Die Krebse sind schuld.",
-	"Ein Specht hat eine so lange Zunge, dass sie um seinen Kopf herumpasst.", "Die Banane ist eine Beere. Die Erdbeere nicht.", "Kühe haben beste Freundinnen.", "Seeotter halten im Schlaf Händchen, damit keiner wegtreibt.", "Schnecken können drei Jahre lang schlafen.",
+const WAHR := ["Honig wird nie schlecht. Man kann tausend Jahre alten Honig essen.", "Ein Faultier klettert nur einmal in der Woche vom Baum. Es muss aufs Klo.", "Tintenfische haben drei Herzen.", "Wombats machen viereckige Häufchen. Man kann sie stapeln.", "Flamingos werden rosa vom Essen. Die Krebse sind schuld.",
+	"Ein Specht hat eine so lange Zunge, dass sie um seinen Kopf herumpasst.", "Eine Gurke ist Obst. Rhabarber ist Gemüse.", "Kühe haben beste Freundinnen.", "Seeotter halten im Schlaf Händchen, damit keiner wegtreibt.", "Schnecken können drei Jahre lang schlafen.",
 	"Ein Baum hat unter der Erde fast so viel wie oben.", "Bäume warnen sich gegenseitig, wenn Käfer kommen.", "Pinguine schenken ihrer Liebsten einen Stein.", "Eine Eule kann den Kopf fast einmal ganz herumdrehen. Schau.", "Nilpferde schwitzen rosa. Sag es ihr bitte nicht.",
 	"Ameisen schlafen auch. Etwa zweihundertmal am Tag, immer ganz kurz.", "Es gibt mehr Bäume auf der Erde als Sterne in der Milchstraße.", "Ein Blitz ist heißer als die Sonne außen."]
 const QUATSCH := ["Steine sind schlafende Kartoffeln.", "Der Mond wird jeden Montag geputzt.", "Fische können pfeifen, wenn keiner hinschaut.", "Wer rückwärts läuft, wird jünger.", "Wolken schmecken nach Pfefferminz.", "Bärte wachsen nur, wenn man sich ärgert.", "Regenwürmer sind Spaghetti mit Ausbildung.", "Wer eine Axt streichelt, bekommt eine zweite geschenkt.", "Holz fällt nach oben, wenn man es nett fragt."]

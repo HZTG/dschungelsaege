@@ -304,7 +304,7 @@ static func _bau(b: B, nm: String) -> void:
 		"federn":   # klebt am Körper
 			for k in 14:
 				var w := k * 2.4
-				b.kiste(Vector3(cos(w) * 0.34, -0.4 + 0.075 * k, sin(w) * 0.27), Vector3(0.09, 0.26, 0.035), creme, Vector3(0.4 * sin(k * 1.7), -w, 0.5 * cos(k * 2.3)))
+				b.kiste(Vector3(cos(w) * 0.34, -0.4 + 0.05 * k, sin(w) * 0.27), Vector3(0.09, 0.26, 0.035), creme, Vector3(0.4 * sin(k * 1.7), -w, 0.5 * cos(k * 2.3)))
 		"feder":
 			b.kiste(Vector3.ZERO, Vector3(0.09, 0.3, 0.02), creme)
 			b.kiste(Vector3(0, -0.02, 0), Vector3(0.02, 0.36, 0.025), f.call("d8cdb4"))

@@ -361,7 +361,7 @@ func bild(delta: float) -> void:
 	satz_t -= delta
 	if phase == "" and satz_t < 0.0:
 		satz_t = randf_range(13.0, 22.0)
-		if nah(14.0):
+		if nah(14.0) and fk.feld.wer == null:
 			rede(frosch, 1.9, ["Kein Rennen, kein Springen, kein Atmen am Beckenrand!", "Eine Liege pro Person. Eine Person pro Liege. Null Handtücher.", "Ich sehe alles. Ich habe die Augen dafür."].pick_random(), 4.5)
 	tafel(bin_dabei() and phase != "", 620.0, 112.0 if phase != "ende" else 52.0 + 32.0 * (d[2].size() if d.size() == 3 else 0))
 
@@ -420,7 +420,7 @@ func malen(c: Control, g: Vector2) -> void:
 			for i in alle.size():
 				var x := 20.0 + b * i
 				c.draw_rect(Rect2(x + 4, 58, b - 8, 40), Color.html(KM.TUCH[alle[i]]).darkened(0.25))
-				schrift(c, "%s: %d" % [tr(name_von(alle[i])).left(10), gezaehlt(alle[i])], Vector2(x + 4, 85), 19, Color.WHITE, b - 8, MITTIG)
+				schrift(c, "%s: %d" % [tr(name_von(alle[i])).get_slice(" ", 0).left(10), gezaehlt(alle[i])], Vector2(x + 4, 85), 19, Color.WHITE, b - 8, MITTIG)
 		"ende":
 			if d.size() == 3:
 				for i in d[2].size():
@@ -483,6 +483,5 @@ func posen() -> void:
 		stand("krieg", [1], [3, l], 0.0)
 		liegen = l.duplicate()
 		_malen_liegen()
-		for i in 3:
-			bots[i] = {"u": [7.4, 11.5, 13.6][i], "ziel": -1, "cd": 9.0}
+		bots = [7.4, 11.5, 13.6].map(func(u): return {"u": u, "ziel": -1, "cd": 9.0})
 		main._pose(welt(Vector3(-3.4, 0.1, 5.0)), welt(Vector3(1.5, 0, 6.6)), 0.02), 0.6)

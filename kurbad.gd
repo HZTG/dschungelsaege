@@ -267,7 +267,8 @@ func posen() -> void:
 	main.shot_posen.append(["kurbad_platz", func():
 		await fuer_bild()
 		main._pose(MITTE + Vector3(3, 0.2, 31), MITTE + Vector3(-1, 0, 0), 0.02)
-		await get_tree().create_timer(1.0).timeout])
+		await get_tree().create_timer(1.0).timeout
+		print("KURBAD Blick über den Platz: %d Zeichen-Aufrufe, %d Dreiecke" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])])
 	main.shot_posen.append(["kurbad_oben", func():
 		await fuer_bild()
 		var c := Camera3D.new()

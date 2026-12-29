@@ -358,7 +358,7 @@ func _wird_huhn(k: int) -> void:
 	var kopf: Node3D = main._player(k).head if k > 0 else figs[-1 - k].kopf
 	var da_: Vector3 = Vector3(0, 0.16, 0) if k > 0 else {"faultier": Vector3(0, 0.2, 0), "affe": Vector3(0, 0.02, 0), "pingu": Vector3(0, 0.1, 0)}[figs[-1 - k].art]
 	huhn_teile = [modell("k_huhn", da_, kopf, 1.15 if k > 0 else 0.95), modell("k_huhnpo", Vector3(0, 0.7 if k > 0 else 0.4, 0.1), t, 1.2)]
-	var f := modell("k_federn", Vector3(0, 0.85 if k > 0 else 0.6, 0), t, 1.3)
+	var f := modell("k_federn", Vector3(0, 0.85 if k > 0 else 0.6, 0), t, 1.15)
 	huhn_teile.append(f)
 	gack_t = 0.6
 
