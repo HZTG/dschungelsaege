@@ -73,6 +73,7 @@ func _lauf() -> void:
 		get_tree().quit()
 		return
 	main.unlocked_zone = 13
+	main.cfg["tut"] = main.tutor.FERTIG   # in einer frischen Welt läuft sonst noch die Anleitung, bis dahin stehen keine Stempelpulte
 	main.prog.erase("fern")
 	main.prog.erase("wald216")
 	for i in 120:
