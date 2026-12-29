@@ -25,6 +25,7 @@ var ruhig_s := 0.0            # Host: so lange schlafen schon alle
 var rausch := {}              # {von, weit, t}
 var kam: Camera3D
 var war_ich := false
+var mein_platz := 0
 var rede_s := 6.0
 var rausch_ms := -99999
 var tafel_t := 0.0
@@ -56,9 +57,9 @@ func bauen() -> void:
 		eule.rotation.y = 0.3
 		var ast: MeshInstance3D = fk.rolle(node, 0.06, 1.1, Vector3(0.52, 2.6, -0.52), Color(0.43, 0.27, 0.15), 6)
 		ast.rotation = Vector3(0, PI / 4, PI / 2)
-	tafel = fk.schild(node, "", Vector3(0, 2.1, -0.66), 26, Color(1, 0.95, 0.8))
+	tafel = fk.schild(node, "", Vector3(0, 2.15, -0.72), 40, Color(1, 0.95, 0.8))
 	tafel.outline_size = 8
-	tafel.width = 330.0
+	tafel.width = 420.0
 	tafel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fk.verstecken(self)
 
@@ -205,6 +206,8 @@ func _muetze(i: int, an: bool) -> void:
 	if p:
 		if fk.team.quatsch.tun.get(i, {}).get("dauer", 0.0) == 1e9:
 			fk.team.quatsch.tun.erase(i)
+		if i == ich_id() and main._flat(p.global_position).distance_to(main._flat(liegt_wo(mein_platz))) < 0.5:
+			p.global_position = neben(mein_platz)
 		p.model.rotation = Vector3.ZERO
 		p.model.position = Vector3.ZERO
 
@@ -217,7 +220,7 @@ func _liegt(p: Node3D, t: float) -> void:
 	var hoch := Vector3.UP.rotated(d, 0.09 * sin(uhr * 1.3 + liege[p.peer_id]))
 	var s: Vector3 = p.model.scale
 	p.model.global_basis = Basis(d.cross(-hoch) * s.x, d * s.y, -hoch * s.z)
-	p.model.global_position = node.global_position + Vector3(0, HOCH - 0.2, 0) + d * (AB - 0.92)
+	p.model.global_position = liegt_wo(liege[p.peer_id]) + Vector3(0, HOCH - 0.2, 0)
 	p.leg_l.rotation = Vector3(0.22, 0, -0.08)
 	p.leg_r.rotation = Vector3(0.12, 0, 0.08)
 	p.arm_l.rotation = Vector3(0.75 + 0.05 * sin(t * 1.6), 0, 0.42)
@@ -232,12 +235,17 @@ func haelt(p: CharacterBody3D) -> bool:
 	if p.riding or rausch.is_empty() and p._playing() and (Input.is_action_just_pressed("jump") or Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.5):
 		aufstehen()
 		return false
-	p.global_position = neben(liege[p.peer_id])
+	mein_platz = liege[p.peer_id]
+	p.global_position = liegt_wo(mein_platz)   # die ganze Figur, denn player.weich() setzt das Bild jedes Mal wieder über den Körper
 	p.velocity = Vector3.ZERO
 	return true
 
 
-## Boden neben der Matte: hier steht der Körper für die Physik, und hier steigt man aus
+func liegt_wo(k: int) -> Vector3:
+	return node.global_position + (node.global_basis * richtung(k)).normalized() * (AB - 0.92)
+
+
+## Boden neben der Matte: hier steigt man aus
 func neben(k: int) -> Vector3:
 	return node.global_position + (node.global_basis * richtung(k).rotated(Vector3.UP, 0.62)).normalized() * 2.0 + Vector3(0, 0.1, 0)
 
@@ -260,7 +268,7 @@ func _kamera(an: bool) -> void:
 		kam = Camera3D.new()
 		kam.fov = 58.0
 		main.add_child(kam)
-		kam.look_at_from_position(wo(Vector3(2.2, 3.3, -6.6)), wo(Vector3(0, 1.5, 0)))
+		kam.look_at_from_position(wo(Vector3(1.6, 4.0, -5.4)), wo(Vector3(0, 0.9, 0)))
 		kam.make_current()
 	elif is_instance_valid(kam):
 		kam.queue_free()

@@ -125,7 +125,9 @@ func _gast() -> void:
 	fa.req_stufe.rpc_id(1, 1)
 	await _warte(0.6)
 	_pruef(not fa.stufe.has(me), "gerade erst gelandet: der Host sagt nein")
-	_pruef(await _bis(func(): return int(fa.stufe.get(me, 0)) == 2, 60.0), "schläft ein und bekommt ein Nest (steht %d s, darf %s, Boden %s)" % [int(main.local_player.idle_t), fa.darf_stehen(main.local_player), [main.overlay_kind, main.film.an, main.tutor.fertig(), main.local_player.ride_t, main.local_player.get_platform_velocity(), main.local_player.position.y, fk.spiel(), fk.im_lied(), fk.statue.stand.keys(), main.local_player.gr, main.build_mode, fk.schlafplatz.liege]])
+	_pruef(await _bis(func(): 
+		fk.statue.letzt_ms = Time.get_ticks_msec()   # ohne Tasten stünde er hier längst als Statue
+		return int(fa.stufe.get(me, 0)) == 2, 60.0), "schläft ein und bekommt ein Nest")
 	await _frisch()
 	_pruef(host_stand.stufe == str(fa.stufe), "beim Host genauso %s" % host_stand.stufe)
 	main.local_player.global_position += Vector3(2.5, 0.2, 0)
@@ -154,7 +156,7 @@ func _gast() -> void:
 		await _warte(0.6)
 		_pruef((w.st().get("wer", {}) as Dictionary).size() == 2, "%s: Lohn für beide %s" % [art, w.st().get("wer")])
 	await _frisch()
-	_pruef(host_stand.fest == str(main.prog.get("fest217")) and absf(host_stand.geld - main.money) < 2.0, "gleicher Stand am Ende")
+	_pruef(host_stand.fest == str(main.prog.get("fest217")) and absf(host_stand.geld - main.money) < 2.0, "gleicher Stand am Ende (Geld %.1f und %.1f) %s | %s" % [host_stand.geld, main.money, host_stand.fest, main.prog.get("fest217")])
 
 
 func _zug(w: Node, art: String, n: int) -> void:

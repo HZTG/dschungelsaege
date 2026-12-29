@@ -232,7 +232,7 @@ func posen() -> void:
 	main.shot_posen.append(["zumfreund_huegel", func():
 		await get_tree().create_timer(1.6).timeout
 		var o: Vector3 = fahrten[0].huegel.global_position if not fahrten.is_empty() else Vector3(2, 0, 290)
-		bildkamera(o + Vector3(3.5, 2.4, -6.5), o)
+		bildkamera(o + Vector3(1.5, 2.4, 3.5), o)
 		await get_tree().create_timer(0.1).timeout])
 	main.shot_posen.append(["zumfreund_innen", func():
 		bildkamera(Vector3.ZERO, Vector3.ZERO, true)

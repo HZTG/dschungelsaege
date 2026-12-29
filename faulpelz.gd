@@ -19,6 +19,7 @@ var stufe := {}
 var bild := {}                # Spieler -> {nest, voegel, affe, farbe: [Nodes], t}
 var acc := 0.0
 var meins := 0
+var steht_s := 0.0             # so lange stehe ich schon, ohne dass etwas läuft
 var pruefung := "--shot" in OS.get_cmdline_user_args() or "--selftest" in OS.get_cmdline_user_args()
 
 
@@ -52,9 +53,9 @@ func _process(delta: float) -> void:
 func _ich() -> void:
 	var lp = main.local_player
 	var soll := 0
-	if darf_stehen(lp):
-		while soll < 3 and lp.idle_t > AB_S[soll + 1]:
-			soll += 1
+	steht_s = steht_s + 0.5 if darf_stehen(lp) and lp.idle_t > 1.0 else 0.0
+	while soll < 3 and steht_s > AB_S[soll + 1]:
+		soll += 1
 	if soll != meins:
 		meins = soll
 		req_stufe.rpc_id(1, soll)

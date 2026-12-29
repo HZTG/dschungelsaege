@@ -112,8 +112,8 @@ func bauen() -> void:
 	ding("WoTafel", node, TAFEL)
 	fk.kollision(node, [[Vector3(2.9, 2.7, 0.3), TAFEL + Vector3(0, 1.35, 0)]])
 	fk.schild(node, "FEST-WIESE", TAFEL + Vector3(0, 2.24, -0.115), 34, Color(0.75, 0.2, 0.15))
-	tafel_text = fk.schild(node, "", TAFEL + Vector3(0, 1.62, -0.115), 26, Color(0.25, 0.15, 0.08))
-	tafel_text.width = 480.0
+	tafel_text = fk.schild(node, "", TAFEL + Vector3(0, 1.6, -0.115), 36, Color(0.25, 0.15, 0.08))
+	tafel_text.width = 560.0
 	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
