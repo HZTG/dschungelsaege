@@ -1,6 +1,7 @@
 extends Node
 ## Update 161 "Zusammen": Quatsch und gute Taten unter Freunden (Kind von team.gd).
 ## - [E] auf einen Freund: Handschlag, Huckepack, auf die Schultern steigen, Hut klauen, Frucht werfen, schubsen (am Teich: Platsch!).
+##   Streiche, die man eine Weile sieht (Entenkinder, Regenwolke ...): streiche.gd. Etwas schenken: schenken.gd.
 ## - Jeder schaltet Streiche für sich ab (prog.streich_aus {Name: true}). Der Host prüft Schalter, Abstand und Pause.
 ## - Zusammenbleiben: Buff "zusammen" (+4 % Kraft, 5 % Chance auf einen Stamm mehr), dazu Sprüche. Bossbäume sind zu viert doppelt so zäh.
 ## - "Schau mal da!" (Mausrad), Pfeife [U], Freudentanz nach einem Riesen, Sägemehl auf den Schultern.
@@ -45,11 +46,21 @@ var takt2 := 0.0
 var spruch_t := 40.0
 var druck_t := -1.0            # Pfeife gehalten
 var sprung_ms := -9999
+var streiche: Node             # Update 214: streiche.gd
 var pfaehle := {}              # Zone -> {n, b} Pfahl und Beutel
 
 
 func _init() -> void:
 	process_physics_priority = 50  # nach den Figuren: der Reiter sitzt genau auf dem Träger
+
+
+func _ready() -> void:
+	streiche = preload("res://streiche.gd").new()
+	streiche.name = "Streiche"
+	streiche.main = main
+	streiche.fk = fk
+	streiche.quatsch = self
+	add_child(streiche)
 
 
 # ================================================================ Schalter
@@ -68,6 +79,7 @@ func req_schalter(weg: bool) -> void:
 	main.prog["streich_aus"] = d
 	if weg:
 		_absetzen(s)
+		streiche.ab(s)
 		if geklaut.has(s):
 			hut_fx.rpc(s, 0)
 	main.sync_prog.rpc(main.prog)
@@ -105,16 +117,17 @@ func quatsch(s: int, was: String, to: int) -> bool:
 		_absetzen(s)
 		return true
 	var b: Node3D = main._player(to)
-	if b == null or s == to or not REICH.has(was):
+	var lang: bool = streiche.ART.has(was)
+	if b == null or s == to or not (REICH.has(was) or lang):
 		return false
 	var jetzt := Time.get_ticks_msec()
 	var key := "%d %s" % [s, was]
-	if jetzt - int(letzte.get(key, -99999)) < float(PAUSE[was]) * 1000.0:
+	if jetzt - int(letzte.get(key, -99999)) < float(PAUSE.get(was, 3.0)) * 1000.0:
 		return false
-	if a.global_position.distance_to(b.global_position) > float(REICH[was]):
+	if a.global_position.distance_to(b.global_position) > float(REICH.get(was, streiche.REICH)):
 		main._tell(s, "%s ist zu weit weg." % main._pname(to))
 		return false
-	if was in STREICHE and aus(main._pname(to)):
+	if (lang or was in STREICHE) and aus(main._pname(to)):
 		main._tell(s, "%s mag gerade keine Streiche." % main._pname(to))
 		return false
 	var ok := false
@@ -135,6 +148,8 @@ func quatsch(s: int, was: String, to: int) -> bool:
 		"schubs":
 			ok = true
 			_schubsen(s, to)
+		_:
+			ok = streiche.los(s, to, was)
 	if ok:
 		letzte[key] = jetzt
 	return ok
@@ -831,7 +846,10 @@ func schicht(n: float) -> int:
 @rpc("any_peer", "call_local", "reliable")
 func req_schuetteln() -> void:
 	var s: int = main._sender()
-	if multiplayer.is_server() and int(staub_s.get(s, 0)) > 0:
+	if not multiplayer.is_server():
+		return
+	streiche.ab(s)
+	if int(staub_s.get(s, 0)) > 0:
 		staub[s] = 0.0
 		main._stat(s, "staub", 1)
 		staub_fx.rpc(s, 0)
@@ -1012,7 +1030,7 @@ func _tasten(delta: float) -> void:
 			req_pfiff.rpc_id(1)
 	if Input.is_action_just_pressed("jump"):
 		var jetzt := Time.get_ticks_msec()
-		if jetzt - sprung_ms < 900 and int(staub_s.get(lp.peer_id, 0)) > 0:
+		if jetzt - sprung_ms < 900 and (int(staub_s.get(lp.peer_id, 0)) > 0 or streiche.an.has(lp.peer_id)):
 			req_schuetteln.rpc_id(1)
 		sprung_ms = jetzt
 	if not traegt.is_empty() and Input.is_action_just_pressed("schleichen") and ist_traeger(lp.peer_id):
@@ -1025,6 +1043,7 @@ func an_neuen(id: int) -> void:
 		reit_fx.rpc_id(id, r, int(traegt[r][0]), str(traegt[r][1]))
 	for o in geklaut:
 		hut_fx.rpc_id(id, o, int(geklaut[o]))
+	streiche.an_neuen(id)
 	for s in staub_s:
 		staub_fx.rpc_id(id, s, int(staub_s[s]))
 	for s in tun:
@@ -1043,30 +1062,49 @@ func fuellen_freund(pid: int) -> void:
 		g.hinweis(body, "Dein Freund ist gerade nicht da.")
 		return
 	main.overlay_title.text = g.roh(p.player_name).to_upper()
-	var los := func(was: String) -> Callable:
-		return func():
-			main.open_overlay("")
-			req_quatsch.rpc_id(1, was, pid)
 	var mag: bool = not aus(p.player_name)
 	var ra: GridContainer = g.raster(body)
-	g.kachel(ra, "f_wappen", g.GOLD, "Handschlag", "Euer eigener Gruß. Danach lauft ihr 5 Minuten etwas schneller.", [["Los!", true, los.call("hand")]], "card_max")
+	g.kachel(ra, "st_gbaum", g.GOLD, "Etwas schenken", "Alles aus deinem Rucksack, auch Möbel und Holz.", [["Aussuchen", true, func(): team.schenken.auf(pid)]], "card_max")
+	g.kachel(ra, "affe", g.GOLD, "Streich spielen", "Entenkinder, Regenwolke, Hut klauen und mehr. Tut nie weh." if mag else "Dein Freund hat Streiche ausgeschaltet.", [["Aussuchen", mag, func(): team.zeig("streich", p.global_position)]], "card" if mag else "card_off")
+	g.kachel(ra, "f_wappen", g.GOLD, "Handschlag", "Euer eigener Gruß. Danach lauft ihr 5 Minuten etwas schneller.", [["Los!", true, _los_knopf(pid, "hand")]])
+	g.kachel(ra, "st_kapi", g.GOLD, "Huckepack", "Du wirst getragen und kannst dabei hacken.", [["Aufsteigen", mag, _los_knopf(pid, "huckepack")]], "card" if mag else "card_off")
+	g.kachel(ra, "item_leiter", g.GOLD, "Auf die Schultern", "So kommst du an die Beutel an den hohen Pfählen.", [["Hochklettern", mag, _los_knopf(pid, "schultern")]], "card" if mag else "card_off")
 	g.kachel(ra, "helfer0", g.GOLD, "Über die Schulter schauen", "Setz dich hin und schau zu.", [["Hinsetzen", true, func(): main.freunde.start_spec(pid)]])
-	g.kachel(ra, "st_kapi", g.GOLD, "Huckepack", "Du wirst getragen und kannst dabei hacken.", [["Aufsteigen", mag, los.call("huckepack")]], "card" if mag else "card_off")
-	g.kachel(ra, "item_leiter", g.GOLD, "Auf die Schultern", "So kommst du an die Beutel an den hohen Pfählen.", [["Hochklettern", mag, los.call("schultern")]], "card" if mag else "card_off")
-	g.kachel(ra, "hut_1", g.GOLD, "Hut klauen", "Er muss dich fangen. Nach einer Minute kommt der Hut zurück.", [["Klauen", mag, los.call("hut")]], "card" if mag else "card_off")
-	var frucht := FRUECHTE.any(func(f): return int(main.my_inv.get(f, 0)) > 0)
-	g.kachel(ra, "item_melone", g.GOLD, "Frucht werfen", "Kostet eine Frucht aus deinem Rucksack.", [["Werfen", mag and frucht, los.call("werfen")]], "card" if mag and frucht else "card_off")
-	g.kachel(ra, "st_teich", g.GOLD, "Schubsen", "Am Ufer vom Angelteich macht es Platsch.", [["Schubsen", mag, los.call("schubs")]], "card" if mag else "card_off")
+	fuellen_schalter(body)
+
+
+func _los_knopf(pid: int, was: String) -> Callable:
+	return func():
+		main.open_overlay("")
+		req_quatsch.rpc_id(1, was, pid)
+
+
+## Update 214: alle Streiche auf einer Seite
+func fuellen_streich(pid: int) -> void:
+	var g: Node = main.guistil
+	var body: VBoxContainer = main.overlay_body
+	main.overlay_title.text = "STREICH SPIELEN"
+	var p = main._player(pid)
+	if p == null:
+		g.hinweis(body, "Dein Freund ist gerade nicht da.")
+		return
+	var mag: bool = not aus(p.player_name)
 	if not mag:
 		g.hinweis(body, "%s hat Streiche ausgeschaltet." % p.player_name)
-	fuellen_schalter(body)
+	var ra: GridContainer = g.raster(body)
+	streiche.kacheln(ra, mag, func(k): return _los_knopf(pid, k))
+	g.kachel(ra, "hut_1", g.GOLD, "Hut klauen", "Er muss dich fangen. Nach einer Minute kommt der Hut zurück.", [["Klauen", mag, _los_knopf(pid, "hut")]], "card" if mag else "card_off")
+	var frucht := FRUECHTE.any(func(f): return int(main.my_inv.get(f, 0)) > 0)
+	g.kachel(ra, "item_melone", g.GOLD, "Frucht werfen", "Kostet eine Frucht aus deinem Rucksack.", [["Werfen", mag and frucht, _los_knopf(pid, "werfen")]], "card" if mag and frucht else "card_off")
+	g.kachel(ra, "st_teich", g.GOLD, "Schubsen", "Am Ufer vom Angelteich macht es Platsch.", [["Schubsen", mag, _los_knopf(pid, "schubs")]], "card" if mag else "card_off")
+	g.hinweis(body, "Wer genug hat, springt zweimal schnell. Dann ist der Streich weg.")
 
 
 ## Auch im Team-Fenster [T]
 func fuellen_schalter(body: Node) -> void:
 	var g: Node = main.guistil
 	var weg := aus(fk.ich())
-	g.kachel(body, "affe", g.GOLD, "Streiche mit mir", "Aus. Niemand klaut dir den Hut, schubst dich oder springt dir auf den Rücken." if weg else "An. Freunde dürfen dir den Hut klauen, dich schubsen und auf deinen Rücken klettern.",
+	g.kachel(body, "affe", g.GOLD, "Streiche mit mir", "Aus. Niemand spielt dir einen Streich oder springt dir auf den Rücken." if weg else "An. Freunde dürfen dir harmlose Streiche spielen und auf deinen Rücken klettern.",
 		[["Anschalten" if weg else "Ausschalten", true, func(): req_schalter.rpc_id(1, not weg)]], "card", -1, true)
 	g.leiste(body, "Euer Handschlag")
 	var r: GridContainer = g.raster(body, 3)
@@ -1093,7 +1131,7 @@ func selbsttest() -> Array:
 	b.global_position = lp.global_position + Vector3(1.2, 0, 0)
 	b.target_pos = b.position
 	main.prog["streich_aus"] = {"Testfreund": true}
-	if quatsch(1, "hut", 77) or quatsch(1, "huckepack", 77) or quatsch(1, "schubs", 77):
+	if quatsch(1, "hut", 77) or quatsch(1, "huckepack", 77) or quatsch(1, "schubs", 77) or streiche.ART.keys().any(func(k): return quatsch(1, k, 77)):
 		f.append("team: Streich trotz Schalter")
 	main.prog["streich_aus"] = {}
 	if quatsch(1, "hut", 1) or quatsch(1, "quatsch", 77) or quatsch(1, "hut", 99):
@@ -1129,6 +1167,10 @@ func selbsttest() -> Array:
 	_zusammen(0.5)
 	if not main._srv_buff(1, "zusammen"):
 		f.append("team: zusammen ohne Bonus")
+	letzte.clear()
+	f.append_array(streiche.selbsttest(b))
+	f.append_array(team.schenken.selbsttest(b))
+	b.global_position = lp.global_position + Vector3(1.5, 0, 0)
 	# Teich: rein und wieder raus
 	lp.global_position = main._flat(main.station_pos.teich) + Vector3(TEICH_R + 1.0, 0.2, 0)
 	b.global_position = lp.global_position + Vector3(1.0, 0, 0)

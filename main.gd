@@ -894,6 +894,10 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg == "--viererzwei":  # Update 214: eine echte Freundesrunde, Gastgeber und drei Gäste
+			var vz4: Node = load("res://vierer_zweit.gd").new()
+			vz4.main = self
+			add_child(vz4)
 		elif arg == "--schattenzwei":  # Update 213: Schattentheater zu dritt
 			var tz: Node = load("res://schatten_zweit.gd").new()
 			tz.main = self
@@ -8396,12 +8400,17 @@ func _server_tick(delta: float) -> void:
 	monkey_send_acc += delta
 	if monkey_send_acc >= 0.1:
 		monkey_send_acc = 0.0
+		var nr := PackedByteArray()
 		var pos := PackedVector3Array()
 		var st := PackedByteArray()
-		for m in monkeys:
+		for i in monkeys.size():
+			var m: Dictionary = monkeys[i]
+			if m.get("fern", false) and (uhr_takt + i) % 10 != 0:   # weit weg von allen: einmal pro Sekunde reicht (Handy als Gastgeber, vier Leute)
+				continue
+			nr.append(i)
 			pos.append(m.pos)
 			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0) + funktionen.affenbande.bits(m))
-		sync_monkeys.rpc(pos, st)
+		sync_monkeys.rpc(nr, pos, st)
 		uhr_takt += 1
 		if uhr_takt % 10 == 0:   # nicht nach Bildern zählen: zusammen mit dem Affen-Takt konnte das je nach Bildrate ausfallen
 			sync_time.rpc(day_time, zeit())
@@ -8541,9 +8550,11 @@ func _monkey_step(i: int, dt: float) -> void:
 
 
 @rpc("authority", "unreliable_ordered")
-func sync_monkeys(pos: PackedVector3Array, st: PackedByteArray) -> void:
-	for i in mini(monkeys.size(), mini(pos.size(), st.size())):
-		var m: Dictionary = monkeys[i]
+func sync_monkeys(nr: PackedByteArray, pos: PackedVector3Array, st: PackedByteArray) -> void:
+	for i in mini(nr.size(), mini(pos.size(), st.size())):
+		if nr[i] >= monkeys.size():
+			continue
+		var m: Dictionary = monkeys[nr[i]]
 		var to: Vector3 = pos[i] - m.pos
 		if to.length() > 0.05:
 			m.node.rotation.y = atan2(-to.x, -to.z) + wende
@@ -19596,16 +19607,8 @@ func _fill_team() -> void:
 		if p == local_player:
 			continue
 		any = true
-		var kn := []
 		var pid := int(str(p.name))
-		for k in my_inv:
-			if int(my_inv[k]) > 0 and ITEMS.has(k) and kn.size() < 5:
-				var item: String = k
-				kn.append(["%s (%d)" % [ITEMS[k].name, int(my_inv[k])], true, func(): req_gift.rpc_id(1, pid, item)])
-		var c: PanelContainer = guistil.kachel(overlay_body, "helfer0", Color(0.6, 0.85, 0.5), guistil.roh(p.player_name), "Liegt dann verpackt unter dem Geschenke-Baum im Camp." if not kn.is_empty() else "Dein Rucksack ist leer. Du hast nichts zum Schenken.", [])
-		var kr: GridContainer = guistil.raster(guistil.spalte(c), 3)
-		for q in kn:
-			guistil.knopf(kr, q[0], q[1], q[2])
+		guistil.kachel(overlay_body, "helfer0", Color(0.6, 0.85, 0.5), guistil.roh(p.player_name), "Alles aus deinem Rucksack. Am schnellsten geht es, wenn ihr nebeneinander steht.", [["Etwas schenken", true, func(): funktionen.team.schenken.auf(pid)]], "card", -1, true)
 	if not any:
 		guistil.kachel(overlay_body, "helfer0", Color(0.6, 0.85, 0.5), "Noch keiner da", "Lade Freunde ein! Der Code steht im Esc-Menü.", [], "card_off")
 	funktionen.team.quatsch.fuellen_schalter(overlay_body)
@@ -19657,21 +19660,6 @@ func emote_fx(peer: int, i: int) -> void:
 	tw.tween_interval(2.2)
 	tw.tween_property(l, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(l.queue_free)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func req_gift(to: int, item: String) -> void:
-	if not multiplayer.is_server() or not ITEMS.has(item):
-		return
-	var sender := _sender()
-	var have: int = inv.get(sender, {}).get(item, 0)
-	if have <= 0 or to == sender or _player(to) == null:
-		return
-	inv[sender][item] = have - 1
-	_send_inv(sender)
-	freunde.wrap(sender, to, item)  # Update 63: liegt verpackt unterm Geschenke-Baum
-	_send_team(0, "%s hat ein Geschenk für %s unter den Geschenke-Baum gelegt!" % [_pname(sender), _pname(to)])
-	emote_fx.rpc(sender, 4)
 
 
 # ---- Erfolge im Tagebuch
