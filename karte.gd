@@ -330,8 +330,18 @@ func _eingabe(ev: InputEvent) -> void:
 		blatt.queue_redraw()
 
 
+## Runde 217: hier steht ein Freund auf dem Blatt. Wer gerade außerhalb ist, steht am Rand
+func _freund(p: Node3D) -> Vector2:
+	return _s(p.global_position).clamp(Vector2(40, 110), blatt.size - Vector2(40, 90))
+
+
 ## Update 159: ein Gebäude auf der Karte antippen, dann führen Pfeile am Boden dorthin
 func _antippen(q: Vector2) -> void:
+	var freunde: Array = main.players_node.get_children().filter(func(p): return p != main.local_player and _freund(p).distance_to(q) < 38.0)
+	if not freunde.is_empty():   # Runde 217: Freund antippen, der Tukan trägt dich hin
+		freunde.sort_custom(func(a, b): return _freund(a).distance_to(q) < _freund(b).distance_to(q))
+		main.funktionen.zumfreund.hin(freunde[0].peer_id)
+		return
 	if zoom < 10.0:
 		return
 	var best := ""
@@ -528,7 +538,7 @@ func _geheimnisse() -> void:
 		if zoom >= 4.0:
 			_schild(k[1], q + Vector2(0, -g * 0.6 - 3), 13, TINTE)
 	for w in main.funktionen.module:  # Update 168: Witze-Baum, Spiegel-Teich, Flaschen-Bach
-		if w.get("wild") and w.node and w.node.visible:
+		if w.get("wild") and w.titel != "" and w.node and w.node.visible:
 			var q := _s(w.node.position)
 			blatt.draw_circle(q, 9.0, TINTE)
 			blatt.draw_circle(q, 7.0, Color(1, 0.78, 0.3))
@@ -708,6 +718,7 @@ func _malen() -> void:
 	_massstab(Vector2(40, sz.y - 70), sc)
 	_marken_leiste()
 	# Spieler
+	var peers: Array = m.players_node.get_children().map(func(p): return p.peer_id)
 	for p in m.players_node.get_children():
 		var q := _s(p.global_position)
 		if p == m.local_player:
@@ -718,8 +729,14 @@ func _malen() -> void:
 			pf.append(pf[0])
 			blatt.draw_polyline(pf, TINTE, 2.0)
 		else:
-			blatt.draw_circle(q, 7.0, Color(0.5, 0.8, 1))
-			_text(p.player_name, q + Vector2(10, 5), 14, Color(0.1, 0.25, 0.5), false)
+			var fa: Color = m.SCHILD.farbe(peers, p.peer_id).lightened(0.15)   # Runde 217: so groß wie ein Daumen, in seiner Farbe, mit Namen
+			q = _freund(p)
+			blatt.draw_circle(q, 21.0, TINTE)
+			blatt.draw_circle(q, 18.0, fa)
+			blatt.draw_circle(q + Vector2(0, -4), 6.0, PAPIER)
+			blatt.draw_arc(q + Vector2(0, 11), 9.0, PI, TAU, 12, PAPIER, 5.0)
+			_text(p.player_name, q + Vector2(0, -28), 20, TINTE)
+			_text("Antippen: hinfliegen", q + Vector2(0, 38), 14, TINTE)
 	# Kopf und Hilfe
 	var links: float = m.ui_root.offset_left + (120.0 if m.mobile else 14.0)  # Platz für Kamera-Loch und Zurück-Knopf
 	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0 + m.ui_root.offset_right, 44)), Color(0.36, 0.24, 0.12, 0.92))
