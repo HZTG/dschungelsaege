@@ -61,12 +61,24 @@ func regung(_delta: float) -> void:
 		if not n.has_meta("nackt"):
 			n.position.y = 0.03 * absf(sin(t * 2.5 + i))
 			n.rotation.y = 0.12 * sin(t * 0.9 + i * 1.7)
-			if not krebse[i].has("zieht"):
-				krebse[i].haus.position = n.position + Vector3(0, 0.2, 0.1)
-				krebse[i].haus.rotation.y = n.rotation.y
 		else:
 			n.position.y = 0.16 * absf(sin(t * 16.0))
 			n.rotation.y = 0.5 * sin(t * 11.0)
+		if not krebse[i].has("zieht"):
+			_ganz(i, true)
+
+
+## Wer ruhig wohnt, ist mit seinem Haus zusammen ein Netz
+func _ganz(i: int, an: bool) -> void:
+	var k: Dictionary = krebse[i]
+	var nr: int = ordnung[i] if an else -1
+	if k.get("ganz", -1) == nr:
+		return
+	k["ganz"] = nr
+	k.haus.visible = not an
+	k.haus.position = k.n.position + Vector3(0, 0.2, 0.1)
+	k.haus.rotation.y = k.n.rotation.y
+	k.n.get_child(0).mesh = MODELL.fest([["d_krebs_0", Transform3D()], ["d_haus_%d" % nr, Transform3D(Basis(), Vector3(0, 0.2, 0.1))]]) if an else MODELL.netz("d_krebs_0")
 
 
 func target(p: Vector3) -> Array:
@@ -109,6 +121,7 @@ func _umzug(i: int, danach: Callable) -> void:
 	var kette := [neu_] + krebse.map(func(k): return k.haus)
 	for k in 4:
 		var kr: Dictionary = krebse[k]
+		_ganz(k, false)
 		kr["zieht"] = true
 		spaeter(0.15 + 0.85 * k, func():
 			kr.n.set_meta("nackt", true)
@@ -120,7 +133,7 @@ func _umzug(i: int, danach: Callable) -> void:
 				kr.n.remove_meta("nackt")
 				kr.erase("zieht")
 				ton("klack", kr.n.position, 0.0)
-				pop(kr.haus, 0.25)))
+				pop(kr.n, 0.25)))
 	spaeter(0.15 + 0.85 * 3 + 0.2, func(): wurf(kette[4], _platz_f(i), 1.6, 0.8, func(): ton("plumps", _platz_f(i), -2.0, 1.4)))
 	for k in 4:
 		krebse[k].haus = kette[k]
