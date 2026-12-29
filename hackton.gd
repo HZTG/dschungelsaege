@@ -115,6 +115,8 @@ func hieb(pos: Vector3, crit: bool, wer: Node, baum: int, vol: float, perfekt :=
 		var v := (int(lagen.get(art, 0)) + randi_range(1, KL.VARIANTEN - 1)) % KL.VARIANTEN
 		lagen[art] = v
 		spiel("hk_holz_%d_%d" % [art, v], pos, vol - 3.0 + randf_range(-1.2, 0.6), hoehe / lerpf(1.0, leicht, 0.6))
+		if int(a.get("m", 0)) >= main.beute.verrueckt.AB:
+			main.beute.verrueckt.hieb(int(a.m), pos, wer)  # Runde 216
 		spiel("hk_axt_%d" % KLASSE[main.tool_tier()], pos, vol - 6.0 + randf_range(-1.5, 0.5), 1.0 / leicht)
 	if crit:
 		spiel("hk_kern", pos, vol - 8.0, hoehe)
