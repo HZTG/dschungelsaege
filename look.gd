@@ -466,6 +466,8 @@ func look_fx(who: String, d: Dictionary) -> void:
 	acc = 0.0
 	if main.overlay_kind == "look" and who == ich():
 		fenster.neu()
+	elif main.overlay_kind == "fk_Flohmarkt" and who == ich():   # Reiter "Lustige Kleidung"
+		main.overlay_auffrischen()
 	if who == ich() and main.anfang and main.anfang.phase == "figur":
 		main.anfang.look_da()
 

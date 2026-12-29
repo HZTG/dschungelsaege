@@ -247,6 +247,7 @@ class Figur:
 
     def __init__(self, g=1.0, **form):
         self.g = g
+        self.lang = 0.0  # so viel längere Beine (nur für Figuren aus einem Stück, einzeln=)
         self.f = dict(schulter=0.33, brust=0.33, taille=0.27, huefte=0.26, bauch=0.0, busen=0.0, arm=1.0, bein=1.0,
                       ruecken=0.0, tief=1.0)
         self.f.update(form)
@@ -285,6 +286,17 @@ class Figur:
         am = Matrix.Translation(Vector((0, 0, KOPF_AN)))
         for o in self.t["Head"]:
             o.matrix_world = am @ Matrix.Scale(KOPF, 4) @ am.inverted() @ o.matrix_world
+        if self.lang:  # Runde 214: die Stiefel bleiben, darüber wird das Bein gestreckt, alles andere rückt hoch
+            for teil, objs in self.t.items():
+                for o in objs:
+                    if not teil.startswith("Leg"):
+                        o.matrix_world = Matrix.Translation((0, 0, self.lang)) @ o.matrix_world
+                        continue
+                    mw, inv = o.matrix_world.copy(), o.matrix_world.inverted()
+                    for v in o.data.vertices:
+                        w = mw @ v.co
+                        w.z += self.lang * min(1.0, max(0.0, (w.z - 0.215) / 0.3))
+                        v.co = inv @ w
         sk = Matrix.Scale(self.g, 4)
         for objs in self.t.values():
             for o in objs:
@@ -565,21 +577,27 @@ def baerte(f, m, m2, stil, breit=1.0):
     """voll: großer geschwungener Holzfäller-Bart mit Zotten und Schnauzer. schnauzer, zwirbel, kinn, kurz, zopf (Zwerg)."""
     o = []
     if stil in ("voll", "zopf"):
-        # Kiefer und Wangen: vorn erst unter dem Mund, an den Seiten bis zu den Wangenknochen
-        jaw = [p for p in _schaedel(breit, H - 0.26, 1.08, 1.0, H - 0.02) if p.y > -0.08 and (p.z < H - 0.15 or abs(p.x) > 0.15)]
-        tief = 0.5 if stil == "voll" else 0.46
-        pts = jaw + [Vector((a * 0.245 * breit, 0.15, H - 0.24)) for a in (-1, 1)] + [Vector((a * 0.2, 0.22, H - 0.34)) for a in (-1, 1)] + [Vector((a * 0.13, 0.25, H - 0.43)) for a in (-1, 1)]
-        pts += [Vector((a * 0.12, 0.29, H - 0.3)) for a in (-1, 1)] + [Vector((a * 0.05, 0.25, H - tief)) for a in (-1, 1)]
-        pts += [Vector((-0.11, 0.11, H - 0.38)), Vector((0.11, 0.11, H - 0.38))]
+        # Runde 214: rund statt kantig. Der Umriss folgt einem Bogen von den Koteletten bis zur Spitze, die Strähnen liegen
+        # wie Schindeln darauf und schwingen unten leicht nach vorn, nichts steht mehr seitlich ab.
+        jaw = [p for p in _schaedel(breit, H - 0.26, 1.07, 1.0, H - 0.01) if -0.1 < p.y < 0.2 and (p.z < H - 0.15 or abs(p.x) > 0.16)]
+        voll = stil == "voll"
+        tief = 0.47 if voll else 0.45
+        umriss = [(0.262, 0.05, H - 0.05), (0.272, 0.09, H - 0.13), (0.27, 0.125, H - 0.21), (0.245, 0.155, H - 0.29), (0.195, 0.18, H - 0.365), (0.125, 0.2, H - 0.425), (0.05, 0.215, H - tief)]
+        pts = jaw + [Vector((s * x * breit, y, z)) for x, y, z in umriss for s in (-1, 1)]
+        pts += [Vector((s * x * breit, y, z)) for x, y, z in ((0.2, 0.2, H - 0.18), (0.21, 0.225, H - 0.25), (0.16, 0.262, H - 0.31), (0.105, 0.27, H - 0.385), (0.1, 0.262, H - 0.17), (0.105, 0.292, H - 0.25), (0.04, 0.292, H - 0.34), (0.035, 0.27, H - 0.43)) for s in (-1, 1)]
+        pts += [Vector((s * 0.13, 0.08, H - 0.34)) for s in (-1, 1)]
         o.append(huelle(pts, m))
-        if stil == "voll":  # Zotten am Rand, nach außen geschwungen
-            for i, (x, z, ln) in enumerate([(-0.19, H - 0.29, 0.07), (-0.115, H - 0.38, 0.09), (0.0, H - 0.43, 0.1), (0.115, H - 0.38, 0.09), (0.19, H - 0.29, 0.07)]):
-                tip = Vector((x * 1.3, 0.25 if abs(x) < 0.15 else 0.19, z - ln))
-                o.append(huelle([Vector((x - 0.05, 0.16, z + 0.04)), Vector((x + 0.05, 0.16, z + 0.04)), Vector((x - 0.05, 0.27, z + 0.03)),
-                                 Vector((x + 0.05, 0.27, z + 0.03)), Vector((x, 0.22, z - 0.02)), tip], m2 if i % 2 else m))
-            for x, z in ((-0.09, H - 0.26), (0.09, H - 0.28), (0.0, H - 0.36)):  # helle Strähnen vorn
-                o.append(huelle([Vector((x - 0.035, 0.26, z + 0.06)), Vector((x + 0.035, 0.26, z + 0.06)), Vector((x, 0.285, z + 0.04)),
-                                 Vector((x + 0.01, 0.28, z - 0.12)), Vector((x - 0.02, 0.26, z + 0.0))], m2))
+        if voll:
+            def straehne(x0, y0, z0, x1, z1, br, mm, vor=0.02):  # breite, unten spitze Strähne auf dem Bart
+                ym = max(y0, 0.24) + vor
+                return huelle([Vector((x0 + a * br * 0.6, y0 - 0.03, z0)) for a in (-1, 1)] + [Vector((x0 + a * br * 0.25, y0 + 0.014, z0 - 0.015)) for a in (-1, 1)]
+                              + [Vector((x0 * 0.45 + x1 * 0.55 + a * br, ym - 0.05, (z0 + z1) / 2)) for a in (-1, 1)] + [Vector(((x0 + x1) / 2, ym + 0.012, (z0 + z1) / 2 + 0.01))]
+                              + [Vector((x1, ym - 0.005, z1)), Vector((x1, ym - 0.06, z1 + 0.05))], mm)
+            for s in (-1, 1):
+                o.append(straehne(s * 0.222, 0.16, H - 0.19, s * 0.2, H - 0.4, 0.052, m2, 0.0))
+                o.append(straehne(s * 0.135, 0.252, H - 0.19, s * 0.135, H - 0.475, 0.056, m, 0.024))
+                o.append(straehne(s * 0.066, 0.275, H - 0.225, s * 0.06, H - 0.52, 0.05, m2, 0.03))
+            o.append(straehne(0.0, 0.284, H - 0.21, 0.012, H - 0.565, 0.05, m, 0.045))
         else:  # Zwergen-Zopfbart
             o.append(loft_pfad([(Vector((0, 0.24, H - 0.45)), 0.07, 0.06), (Vector((0, 0.27, H - 0.62)), 0.055, 0.05),
                                 (Vector((0, 0.27, H - 0.8)), 0.04, 0.035), (Vector((0, 0.26, H - 0.9)), 0.02, 0.02)], m2, 6))
@@ -599,13 +617,13 @@ def baerte(f, m, m2, stil, breit=1.0):
 
 
 def _schnauzer(m, s=1.0, zwirbel=False):
+    """Geschwungen: dick unter der Nase, die Spitze läuft aus (zwirbel: nach oben)."""
     o = []
     for side in (-1, 1):
-        a = Vector((side * 0.01, 0.25, H - 0.07))
-        b = Vector((side * 0.1 * s, 0.232, H - 0.1))
-        c = Vector((side * 0.16 * s, 0.19, H - (0.02 if zwirbel else 0.17)))
-        o.append(huelle([a, a + Vector((0, 0.0, -0.035)), a + Vector((0, -0.04, -0.01)), b + Vector((0, 0, 0.025)),
-                         b + Vector((0, 0.01, -0.025)), b + Vector((0, -0.04, 0)), c], m))
+        weg = [(0.008, 0.25, H - 0.082, 0.026), (0.06 * s, 0.252, H - 0.088, 0.034), (0.118 * s, 0.226, H - (0.098 if zwirbel else 0.115), 0.026),
+               (0.165 * s, 0.188, H - (0.06 if zwirbel else 0.162), 0.008)]
+        for a, b in zip(weg, weg[1:]):
+            o.append(huelle([Vector((side * x, y + dy * r, z + dz * r)) for x, y, z, r in (a, b) for dy, dz in ((0.7, 0.35), (0.7, -0.5), (-1.0, 0.95), (-1.0, -1.05))], m))
     return o
 
 

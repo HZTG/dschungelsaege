@@ -70,6 +70,10 @@ jobs:
         run: |
           mkdir -p /tmp/aus; [ -f /tmp/aus/log.txt ] || echo "FERTIG code=abbruch vor dem Lauf" > /tmp/aus/log.txt
           cp /tmp/import.log /tmp/aus/ 2>/dev/null || true
+          if [ "$(stat -c %s /tmp/aus/log.txt)" -gt 40000000 ]; then  # GitHub nimmt höchstens 100 MB je Datei
+            mv /tmp/aus/log.txt /tmp/lang.txt
+            { echo "LOG GEKUERZT, haeufigste Zeilen:"; head -c 200000000 /tmp/lang.txt | sort | uniq -c | sort -rn | head -40; head -c 10000000 /tmp/lang.txt; echo; grep -a "SIMBOT\|SELFTEST\|SCRIPT ERROR" /tmp/lang.txt | uniq -c | tail -20000; echo; tail -c 5000000 /tmp/lang.txt; } > /tmp/aus/log.txt
+          fi
           gh auth setup-git
           URL="https://github.com/$GITHUB_REPOSITORY"; R="refs/heads/ergebnis/${ZWEIG#test/}"; ORD="lauf-${GITHUB_SHA:0:10}"
           git init -q -b e /tmp/erg && cd /tmp/erg

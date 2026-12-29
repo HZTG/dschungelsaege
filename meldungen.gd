@@ -445,7 +445,7 @@ func _ort() -> void:
 
 ## Hier liegt gar kein Fleck frei: die Meldung wartet
 func verdeckt() -> bool:
-	return (main.menues != null and is_instance_valid(main.menues.lade_ebene)) or main.film.an or main.anfang.aktiv() or (main.schmiede2 != null and main.schmiede2.aktiv()) or main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
+	return (main.menues != null and is_instance_valid(main.menues.lade_ebene)) or main.film.an or main.anfang.aktiv() or (main.schmiede2 != null and main.schmiede2.aktiv()) or (main.funktionen != null and main.funktionen.viersaiten != null and main.funktionen.viersaiten.wer != null) or (main.funktionen != null and main.funktionen.feld != null and main.funktionen.feld.wer != null) or main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
 
 
 func _am_rand() -> bool:

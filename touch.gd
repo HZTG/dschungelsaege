@@ -13,7 +13,8 @@ const WISCH := 1.7          # Blick-Tempo gegenüber der Maus
 const WISCH_TEMPO := Vector2(120, 1500)  # Punkte pro Sekunde: so langsam wischen zielt genau, so schnell dreht weit
 const WISCH_KRAFT := Vector2(0.55, 1.45) # so viel vom Blick-Tempo gilt dann
 const DAUMEN_RUHT := 14.0   # auf einem Knopf: erst so weit gewischt dreht den Blick, der Daumen liegt nie ganz still
-const TIPPEN_MS := 300      # kürzer auf der Axt = getippt: sie hackt von allein weiter
+const TIPPEN_MS := 450      # kürzer auf der Axt = getippt: sie hackt von allein weiter. Runde 214: 300 war zu knapp, bei wenig Bildern zählt ein Tipp länger
+const TIPPEN_WEIT := 70.0   # der Daumen darf dabei verrutschen
 const JOY_LEER := 0.1       # so nah an der Mitte passiert nichts
 const JOY_VOLL := 0.7       # ab hier (mal JOY_R) läuft man mit vollem Tempo
 const NEBEN := Vector2(-9, -9)  # Klick ohne Ort: trifft keinen Knopf der Anzeige
@@ -25,17 +26,18 @@ const TISCH_Y := -108.0      # Knöpfe in der Glücks-Halle: gleich über der Le
 const REIHE := 88.0          # Abstand der Knöpfe oben rechts
 const WAFFE := Vector2(-160, -284)
 const BENUTZEN := Vector2(-258, -180)
+const RUCKSACK := Vector2(304, -70)  # Runde 214 (Adrian: "Auf dem Handy find ich den Rucksack Garnicht"): links neben der Leiste, rechts vom Lauf-Daumen
 const KACHEL := Vector2(168, 136)
-const HILFE := [["Links ziehen", "laufen, ganz weit ziehen heißt rennen"], ["Rechts wischen", "umschauen"], ["Axt", "kurz antippen: hackt weiter, bis der Baum fällt oder du weggehst. Halten geht auch, dabei wischen dreht den Blick"], ["Benutzen", "reden, kaufen, aufheben. Er wird groß und hell, wenn vor dir etwas ist"],
-	["Ansicht", "der Knopf oben rechts wechselt: von hinten, durch deine Augen, von oben. Er zeigt, was als Nächstes kommt"], ["Tafel", "Helfer, Preise, Kurier und Heimweg"], ["Mehr", "Rucksack, Bauen, Kamera, Werte und alles andere"], ["Leiste", "antippen nimmt es in die Hand, noch mal antippen benutzt es"]]
+const HILFE := [["Links ziehen", "laufen, ganz weit ziehen heißt rennen"], ["Rechts wischen", "umschauen"], ["Axt", "einmal antippen, dann hackst du weiter, auch am nächsten Baum. Aufhören: weggehen, oder den Knopf lange halten und loslassen"], ["Benutzen", "reden, kaufen, aufheben. Er wird groß und hell, wenn vor dir etwas ist"],
+	["Ansicht", "der Knopf oben rechts wechselt: von hinten, durch deine Augen, von oben. Er zeigt, was als Nächstes kommt"], ["Tafel", "Helfer, Preise, Kurier und Heimweg"], ["Rucksack", "links neben der Leiste. Ein roter Punkt heißt: Da ist etwas Neues drin"], ["Mehr", "Bauen, Kamera, Werte und alles andere"], ["Leiste", "antippen nimmt es in die Hand, noch mal antippen benutzt es"]]
 const TIPPS := ["Tipp: Oben rechts wechselst du die Ansicht: [Ich-Sicht], [Von oben] und [Von hinten]. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst.",
-	"Tipp: Tipp kurz auf die Axt, dann hackt sie weiter, bis der Baum fällt. Dabei kannst du dich in Ruhe umschauen.",
+	"Tipp: Tipp einmal auf die Axt, dann hackt sie von allein weiter. Du kannst dich dabei umschauen, und am nächsten Baum geht es gleich weiter.",
 	"Tipp: Dreht sich der Blick zu schnell oder zu langsam? In den Einstellungen gibt es Wisch-Tempo und Knopf-Größe.",
 	"Tipp: Zieh den Joystick weit über den Rand, dann rennst du.",
-	"Tipp: Unter [Mehr] liegen Rucksack, Bauen, Kamera, Werte, Team und alles andere."]
+	"Tipp: Der Rucksack ist unten links neben der Leiste. Unter [Mehr] liegen Bauen, Kamera, Werte, Team und alles andere."]
 const TUT := ["act", "maus", "taste", "tu", "bleibt"]  # was ein Knopf tun kann
 const SICHTEN := [["Von hinten", "helfer0"], ["Ich-Sicht", "t_krit"], ["Von oben", "pc_ausguck"]]  # der Reihe nach
-const RUHIG := ["axtwurf", "haken", "helfer", "stamm", "waffe"]
+const RUHIG := ["rucksack", "axtwurf", "haken", "helfer", "stamm", "waffe"]
 ## Was auf dem Benutzen-Knopf steht: das Tuwort aus dem Hinweis ("Mit Opa reden" -> Reden). Jedes braucht seinen Eintrag in en.json
 const WORTE := ["Kaufen", "Verkaufen", "Reden", "Aufheben", "Einsteigen", "Aussteigen", "Öffnen", "Lesen", "Ansehen", "Streicheln", "Hinsetzen", "Nehmen", "Einlagern", "Abladen", "Hochklettern", "Klettern", "Runterklettern", "Läuten", "Drehen",
 	"Bauen", "Ausbauen", "Weiterbauen", "Mithämmern", "Hämmern", "Pflanzen", "Ernten", "Gießen", "Füttern", "Spielen", "Mitspielen", "Schieben", "Absetzen", "Abstellen", "Anpacken", "Ziehen", "Packen", "Laden", "Wecken", "Schnitzen", "Schmieden",
@@ -55,6 +57,7 @@ var mehr := false           # das Feld mit allen übrigen Knöpfen ist offen
 var erklaert := false       # [Mehr > Was ist das?]: Antippen erklärt, statt zu benutzen (am PC [Alt] halten)
 var erklaer_ort := Vector2.INF
 const FINGER_R := 48.0         # 9 mm: auch kleine Knöpfe hören auf so eine große Fläche (main.FINGER)
+const AXT_RAND := 26.0         # die Axt trifft man auch blind: so weit daneben zählt noch
 const LANG_MS := 500           # w_15: so lange still halten, dann wird das Ding unter dem Finger erklärt
 const LANG_BLEIBT_MS := 2500   # so lange bleibt das Kärtchen nach dem Loslassen stehen
 const LANG_WACKELN := 14.0     # weiter gewischt = umschauen
@@ -93,6 +96,8 @@ func lage() -> String:
 		return "schatten"
 	if m.funktionen and m.funktionen.viersaiten.wer:
 		return "vier"
+	if m.funktionen and m.funktionen.feld.wer:
+		return "feld"
 	return "spiel" if m.local_player._playing() and m.finale.flug_t < 0.0 else "warten"
 
 
@@ -149,6 +154,8 @@ func _liste(wo: String) -> Array:
 			return l
 		"vier":  # Runde 215: dieselben vier Felder bei Straßenmusik und Vogelband
 			return [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE})] + _saiten()
+		"feld":  # Runde 215: Seifenkiste, Malen, Stille Post, Riesen-Kostüm
+			return [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE})] + main.funktionen.feld.wer.finger(self)
 		"karte":
 			return [_zurueck(), _k("plus", "ru", Vector2(-74, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
 				_k("minus", "ru", Vector2(-74, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),
@@ -171,7 +178,7 @@ func _zurueck() -> Dictionary:
 
 func _axt(text: String, bild: String, was: Dictionary) -> Dictionary:
 	was["blick"] = true
-	return _k("axt", "ru", Vector2(-108, -118), 62, text, bild, was)
+	return _k("axt", "ru", Vector2(-110, -120), 72, text, bild, was)
 
 
 ## Knöpfe am Daumen, so groß wie eingestellt. Oben und in der Mitte bleibt alles gleich, dort liegen Kompass und Leiste daneben
@@ -213,7 +220,8 @@ func ansicht_weiter() -> void:
 
 
 func ansicht_setzen(n: int) -> void:
-	main.local_player.weiter = false
+	if n == 2:  # von oben hackt sie sowieso von allein
+		main.local_player.weiter = false
 	main.cfg.ich = n == 1
 	main.sicht_oben(n == 2)  # speichert auch
 	_sicht_folgen()
@@ -260,6 +268,9 @@ func _spiel() -> Array:
 	if m.players_node.get_child_count() > 1 or m.funktionen.zeigen.alle:  # Update 216 (alle: Prüfbilder): zeigen und kurze Sprüche, sobald Freunde da sind
 		l.append(_k("rufen", "ro", _oben(5), 36, "Rufen", "f_sprechen", {"tu": rufen_auf}))
 	l[0]["hell"] = m.local_player.weiter
+	var bag := _k("rucksack", "lu", RUCKSACK, 46, "Rucksack", "f_rucksack", {"act": "inventory", "punkt": m.funktionen.gepaeck.neues(), "hell": rucksack_zeigen})
+	bag.erase("daumen")  # bleibt neben der Leiste, die auch nicht mitwächst
+	l.append(bag)
 	if (m.hotbar.hat_waffe() and (affe or (m.affen and m.affen.hand != ""))) or (m.bauwerk and m.bauwerk.park.schnitzt):
 		l.append(_k("waffe", "ru", WAFFE, 36, "Waffe", "wurfbeil", {"act": "shoot", "maus": MOUSE_BUTTON_RIGHT, "blick": true}))
 	if int(m.carry.get(m._my_id(), 0)) > 0:
@@ -368,7 +379,7 @@ func _sonder() -> Array:
 	if funk and m.draussen and m.draussen.spaet.fahrt_z == funk.burg.z and funk.burg.gaeste.get(ich, 9) < 4:  # Riesen-Schleuder: auf dem großen Knopf schießen und dabei zielen
 		return [{"statt": "axt", "text": "Schießen", "bild": "schleuder", "act": "interact"}, {"statt": "springen", "text": "Absteigen"}, {"weg": ["benutzen", "schleichen"]}, ruhe]
 	if funk and funk.campmusik.ich >= 0:  # Instrument in der Hand: die bunten Felder brauchen den Platz
-		return [{"statt": "benutzen", "text": "Weglegen"}, {"weg": ["axt", "springen", "schleichen"]}, ruhe]
+		return [{"weg": ["axt", "benutzen", "springen", "schleichen"]}, ruhe]  # Weglegen steht auf der Tafel mit den Feldern, hier lag es auf dem hohen C
 	if funk and funk.team:
 		var qu: Node = funk.team.quatsch
 		if qu.traegt.has(ich):
@@ -468,7 +479,7 @@ func rufen_auf() -> void:
 
 func _mehr() -> Array:
 	var m = main
-	var k := [["Rucksack", "f_rucksack", {"act": "inventory"}], ["Bauen", "hammer", {"act": "build"}], ["Kamera", "ht_foto", {"act": "photo"}],
+	var k := [["Bauen", "hammer", {"act": "build"}], ["Kamera", "ht_foto", {"act": "photo"}],
 		["Lupe", "kn_lupe", {"act": "lupe", "bleibt": true}], ["Namen", "f_sprechen", {"act": "namen", "bleibt": true}],
 		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "mu_floete", {"tu": func(): m.funktionen.team.quatsch.req_pfiff.rpc_id(1)}],
 		["Notizbuch", "f_buch", {"act": "tagebuch"}], ["Runen", "rune_blitz", {"act": "juwelen"}]]
@@ -537,13 +548,13 @@ func _anzeigen(wo: String) -> void:
 	var darauf: bool = (mehr or am_tisch()) and m.meld.karte != null and m.meld.karte.visible  # dort liegt die Meldung auf dem Kompass
 	m.compass.modulate.a = float((spiel or bauen) and not darauf)
 	m.info_label.modulate.a = 0.85 * float(spiel and not (m.tutor and m.tutor.tafel and m.tutor.tafel.visible))  # Lumis Tafel läge halb darauf
-	m.hud2.quests.modulate.a = float(spiel and not am_tisch() and (m.funktionen == null or m.funktionen.campmusik.ich < 0))  # Schilder mit den Gewinnen, bunte Felder
+	m.hud2.quests.modulate.a = float(spiel and not am_tisch() and (m.funktionen == null or m.funktionen.campmusik.ich < 0) and not (m.rangtafel and m.rangtafel.liest()))  # Schilder mit den Gewinnen, bunte Felder, Rand der Rangliste
 	m.hud2.root.modulate.a = float(spiel or bauen)
 	m.hotbar.bar.modulate.a = float(spiel and (m.funktionen == null or m.funktionen.spiel() == null))
 	if m.faehig.bar:
 		var schau: bool = get_tree().get_nodes_in_group("schau").any(func(c): return c.is_visible_in_tree())  # Konzert und Spiele zeigen dort ihre Tafel
 		m.faehig.bar.modulate.a = float(spiel and not schau and (m.funktionen == null or m.funktionen.campmusik.ich < 0))
-	var halb := minf(310.0 * clampf(float(m.cfg.get("kompass", 0.9)), 0.8, 2.0), size.x * 0.5 - 50.0 - 4.0 * REIHE - 60.0)  # neben der Knopf-Reihe
+	var halb := minf(310.0 * clampf(float(m.cfg.get("kompass", 0.9)), 0.8, 2.0), size.x * 0.5 - 50.0 - (4.0 + float(knoepfe.any(func(b): return b.id == "rufen"))) * REIHE - 60.0)  # neben der Knopf-Reihe
 	if m.compass.offset_right != halb:
 		m.compass.offset_left = -halb
 		m.compass.offset_right = halb
@@ -610,7 +621,21 @@ func _process(delta: float) -> void:
 			_sicht_folgen()
 		knoepfe = _liste(neu)
 		_schleichen_pruefen(neu)
+		_rucksack_zeigen(neu)
 		queue_redraw()
+
+
+## Einmal für jeden: Der Rucksack-Knopf leuchtet und eine Zeile sagt, wo er ist, bis man ihn zum ersten Mal aufmacht
+var rucksack_zeigen := false
+func _rucksack_zeigen(wo: String) -> void:
+	if main.cfg.get("rucksack_da", false):
+		return
+	if main.overlay_kind == "inventar":
+		rucksack_zeigen = false
+		main._set_cfg("rucksack_da", true)
+	elif wo == "spiel" and not rucksack_zeigen and not mehr and not main.my_inv.is_empty() and (main.tutor == null or int(main.cfg.get("tut", 0)) >= main.tutor.basis):
+		rucksack_zeigen = true
+		main.notify_local("Dein Rucksack hat jetzt einen eigenen Knopf. Er leuchtet unten links neben der Leiste.")
 
 
 ## Schleichen bleibt an, bis man noch einmal tippt. Ist sein Knopf weg (Laster, Boot, Huckepack), käme man nicht mehr heraus
@@ -664,7 +689,7 @@ func _knopf_bei(p: Vector2) -> Dictionary:
 				return b
 			continue
 		var rand: float = b.p.distance_to(p) - b.r
-		if rand <= maxf(8.0, FINGER_R - b.r) and rand < nah:  # zwischen zwei Knöpfen gilt der nähere
+		if rand <= (AXT_RAND if b.id == "axt" else maxf(8.0, FINGER_R - b.r)) and rand < nah:  # zwischen zwei Knöpfen gilt der nähere
 			best = b
 			nah = rand
 	return best if not best.is_empty() else _pille_bei(p)
@@ -878,7 +903,7 @@ func _an(i: int, p: Vector2) -> bool:
 		_erklaeren_aus()
 	var b := _knopf_bei(p)
 	if not b.is_empty():
-		finger[i] = {"art": "knopf", "b": b, "ab": Time.get_ticks_msec(), "ruht": Vector2.ZERO, "us": Time.get_ticks_usec()}
+		finger[i] = {"art": "knopf", "b": b, "ab": Time.get_ticks_msec(), "ruht": Vector2.ZERO, "weg": 0.0, "us": Time.get_ticks_usec()}
 		if b.has("bleibt"):
 			finger.erase(i)
 			if gehalten.has(b.id):
@@ -931,7 +956,7 @@ func _aus(i: int) -> bool:
 	if f.art == "knopf":
 		_druck(f.b, false)
 		if f.b.id == "axt" and f.b.text == "Axt" and letzte_lage == "spiel":
-			if Time.get_ticks_msec() - f.ab < TIPPEN_MS and not f.has("dreht"):
+			if Time.get_ticks_msec() - f.ab < TIPPEN_MS and f.weg < TIPPEN_WEIT:
 				main.local_player.weiter_hacken()
 			else:
 				main.local_player.weiter = false
@@ -1052,6 +1077,9 @@ func _malen() -> void:
 		eckfarben = PackedColorArray()
 	for b in knoepfe:
 		_inhalt(b, 0.55 if b.get("blass", false) and not (gehalten.has(b.id) or b.get("hell", false) or finger.values().any(func(f): return f.art == "knopf" and f.b.id == b.id)) else 1.0)
+		if b.get("punkt", false):
+			draw_circle(b.p + Vector2(b.r, -b.r) * 0.7, 11.0, Color(0.24, 0.05, 0.02))
+			draw_circle(b.p + Vector2(b.r, -b.r) * 0.7, 9.0, Color(0.95, 0.22, 0.12))
 	var schreibt := _schreibfeld()
 	if schreibt != "":
 		var brett := Rect2(size.x * 0.2, 8, size.x * 0.6, 56)
@@ -1494,14 +1522,58 @@ func _steuer_test() -> Array:
 		if not lp.weiter or not lp.chopping or m.t_hp[bi] >= vor:
 			f.append("touch: Antippen hackt nicht weiter (Ansicht %d, %s, %s)" % [n, lp.weiter, vor - m.t_hp[bi]])
 		if n == 0:
-			await _tippe("axt", 0.5)   # halten und loslassen hört auf
+			await _tippe("axt", 0.7)   # halten und loslassen hört auf
 			if lp.weiter:
 				f.append("touch: Loslassen hört nicht auf zu hacken")
-	lp.yaw = PI
+	# Runde 214: jeder Weg, auf dem das Weiterhacken früher abbrach
+	var hackt := func(was: String, soll: bool, will := true) -> void:
+		if lp.chopping != soll or lp.weiter != will:
+			f.append("touch: Axt, %s: hackt %s, macht weiter %s" % [was, lp.chopping, lp.weiter])
+	lp.yaw = PI   # aus den eigenen Augen weggeschaut: Pause, zurückgeschaut: weiter
 	lp.pitch = 0.9
-	await warte.call(0.7)
-	if lp.weiter or lp.chopping:
-		f.append("touch: hackt weiter, obwohl man wegschaut")
+	await warte.call(1.2)
+	hackt.call("weggeschaut", false)
+	lp.yaw = 0.0
+	lp.pitch = -0.15
+	await warte.call(0.4)
+	hackt.call("wieder hingeschaut", true)
+	ansicht_setzen(0)
+	await warte.call(0.4)
+	lp.yaw = 2.0   # von hinten: umschauen stört nicht
+	await warte.call(1.2)
+	hackt.call("umgeschaut", true)
+	if lp.fest_key != "t%d" % bi:
+		f.append("touch: die Axt springt auf ein anderes Ziel (%s)" % lp.fest_key)
+	lp.yaw = 0.0
+	await warte.call(0.3)
+	for i in 3:   # noch mal tippen, auch mit verrutschtem Daumen und länger, hört nicht auf
+		var ax := _finde("axt")
+		_tipp(3, ax, true)
+		_wisch(3, ax, Vector2(20, -15))
+		await warte.call(0.1 * (i + 1))
+		_tipp(3, ax, false)
+		await warte.call(0.3)
+		hackt.call("Tipp %d" % (i + 1), true)
+	var vorn: Vector3 = m.tree_pos(bi) + Vector3(0, 0.3, m.tree_r(bi) + 1.6)
+	lp.global_position = vorn + Vector3(0, 0, 4)   # weggegangen hört auf
+	await warte.call(1.4)
+	hackt.call("weggegangen", false, false)
+	await _tippe("axt")   # schon beim Hinlaufen getippt, der andere Daumen läuft: am Baum geht es los
+	_tipp(0, Vector2(size.x * 0.12, size.y * 0.75), true)
+	await warte.call(0.5)
+	hackt.call("vor dem Baum getippt", false)
+	_tipp(0, Vector2(size.x * 0.12, size.y * 0.75), false)
+	lp.global_position = vorn
+	await warte.call(0.6)
+	hackt.call("am Baum angekommen", true)
+	m.t_state[bi] = 1   # gefallen: sie wartet auf den nächsten
+	await warte.call(1.5)
+	hackt.call("Baum gefallen", false)
+	m.t_state[bi] = 0
+	await warte.call(0.5)
+	hackt.call("nächster Baum", true)
+	await _tippe("axt", 0.7)
+	hackt.call("lange gehalten", false, false)
 	m.t_hp[bi] = hp
 	# Springen und Hacken gehen auch, wenn Drücken und Loslassen im selben langsamen Bild liegen
 	for id in ["springen", "axt"]:
@@ -1514,6 +1586,7 @@ func _steuer_test() -> Array:
 			kam = kam or (lp.velocity.y > 1.0 if id == "springen" else lp.chopping)
 		if not kam:
 			f.append("touch: kurzes Antippen von %s geht bei 25 Bildern verloren" % id)
+	lp.weiter = false
 	# losgelaufen wird im nächsten Takt mit vollem Tempo, angehalten auch
 	await warte.call(0.8)
 	var links := Vector2(size.x * 0.12, size.y * 0.75)
@@ -1655,7 +1728,7 @@ func selbsttest() -> Array:
 	var musik: Node = main.funktionen.campmusik
 	var ich0: int = musik.ich
 	musik.ich = 0
-	if not _liste("spiel").any(func(b): return b.id == "benutzen" and b.text == "Weglegen") or _finde("axt") != Vector2.INF:
+	if _finde("benutzen") != Vector2.INF or _finde("axt") != Vector2.INF:
 		f.append("touch: Instrument hat keine eigenen Knöpfe")
 	musik.ich = ich0
 	# Joystick bei Handys mit Kamera-Loch (unsere Fläche fängt dann nicht bei 0 an), nach dem Mitwandern und wenn der Daumen schon lag
@@ -1682,7 +1755,7 @@ func selbsttest() -> Array:
 	f.append_array(await _anzeigen_pruefen())
 	await warte.call(0.1)
 	# jeder Knopf öffnet, Zurück schließt
-	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Runen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
+	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["rucksack", "inventar"], ["m_Team", "team"], ["m_Runen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
 		if paar[0].begins_with("m_"):
 			mehr = true
 		var p := _finde(paar[0])

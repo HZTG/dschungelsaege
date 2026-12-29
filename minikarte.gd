@@ -129,8 +129,10 @@ func _winterinsel(o: Node, auf: Callable, c: Vector2, rin: float, sc: float) -> 
 
 ## Wo bin ich? Mine, Grotte und Inseln liegen weit weg vom Wald und haben ihre eigene kleine Karte
 func wo(p: Vector3) -> String:
-	if main.funktionen and main.funktionen.kopfhoehle.innen(p):
+	if main.funktionen and (main.funktionen.kopfhoehle.innen(p) or main.funktionen.sockenland.innen(p)):
 		return "hoehle"
+	if main.funktionen and main.funktionen.kullertal.innen(p):
+		return "tal"
 	if main.cave_of(p) >= 0:
 		return "grotte" if p.z > main.minen2.GROTTE_Z - 50.0 else "mine"
 	return "inseln" if p.z < main.DOCK_END.z + 25.0 and p.z > main.INSELN[2].pos.z - 60.0 and absf(p.x) < 200.0 else ""
@@ -280,8 +282,8 @@ func _malen() -> void:
 			_mine(auf, c, rin, sc, m.cave_of(pos))
 		"grotte":
 			_grotte(auf, c, rin, m.cave_of(pos))
-		"hoehle":
-			for k in m.funktionen.kopfhoehle.karte_innen():
+		"hoehle", "tal":
+			for k in (m.funktionen.kullertal if ort == "tal" else m.funktionen.sockenland if m.funktionen.sockenland.innen(pos) else m.funktionen.kopfhoehle).karte_innen():
 				var q: Vector2 = auf.call(k[0])
 				if q.distance_to(c) + k[1] * sc < rin:
 					karte.draw_circle(q, k[1] * sc, k[2])
