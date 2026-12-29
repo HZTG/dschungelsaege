@@ -341,6 +341,7 @@ func settings_tab(k: Node) -> void:
 	main._settings_check(k, "Kamera wackelt (Hacken, Beben, Donner)", "shake")
 	main._settings_check(k, "Weniger Blitze und Flackern", "sanft")
 	main._settings_check(k, "Kurze Filme beim Bauen", "filme")
+	main._settings_check(k, "Verrückte Tage (Mondtag, Riesenköpfe, Stummfilm, Musical)", "tage")
 	if main.mobile:
 		main._settings_check(k, "Kurze Runden mit Baum-Ziel", "runden")
 	main._settings_check(k, "Meldungen vorlesen", "tts")

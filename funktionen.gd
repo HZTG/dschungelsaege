@@ -238,6 +238,15 @@ var fern_netz: Node            # Update 214
 var fern_schlange: Node         # Runde 215 Tiere
 var fern_kroko: Node
 var fern_ameisenbaer: Node
+var fern_axtbaum: Node          # Runde 216
+var fern_zeit: Node
+var fern_karla: Node
+var fern_skelett: Node
+var knochen: Node
+var riesentraum: Node
+var riesenei: Node
+var sternbilder: Node
+var abenteuer: Node
 var fern_maschine: Node
 var affenteam: Node
 var affenurlaub: Node
@@ -285,7 +294,7 @@ const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1,
 const NEU216 := ["lichtung216", "gaertner", "schatzkarte", "stempelheft", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "fern_telefon", "wanderer", "tagesbaum", "waldregie", "glutaxt", "stumpf"]  # Update 216 "Mehr zu entdecken" (wald_pruef.gd)
 const SPASS := ["bandshow", "bandmehr", "bandkleid", "kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "goldplatten",
 "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
-	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine"]
+	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine", "fern_axtbaum", "fern_zeit", "fern_karla", "fern_skelett", "knochen", "riesentraum", "riesenei", "sternbilder", "abenteuer"]
 const EINFALL := ["limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "wanderer", "tagesbaum", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
 "schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "regenbats", "chamaeleon", "eisdiele", "pizza", "erfinder215", "rudi", "waldregie", "glutaxt", "stumpf"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_maulwurf", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
@@ -337,6 +346,15 @@ func _ready() -> void:
 			["fern_kroko", "res://fern_kroko.gd", "FernKrokoLogik"],
 			["fern_ameisenbaer", "res://fern_ameisenbaer.gd", "FernAmeisenbaerLogik"],
 			["fern_maschine", "res://fern_maschine.gd", "FernMaschineLogik"],
+			["fern_axtbaum", "res://fern_axtbaum.gd", "FernAxtbaumLogik"],
+			["fern_zeit", "res://fern_zeit.gd", "FernZeitLogik"],
+			["fern_karla", "res://fern_karla.gd", "FernKarlaLogik"],
+			["fern_skelett", "res://fern_skelett.gd", "FernSkelettLogik"],
+			["knochen", "res://knochen.gd", "Riesenknochen"],
+			["riesentraum", "res://riesentraum.gd", "RiesentraumLogik"],
+			["riesenei", "res://riesenei.gd", "Riesenei"],
+			["sternbilder", "res://sternbilder.gd", "Sternbilder"],
+			["abenteuer", "res://abenteuer.gd", "Abenteuer"],
 			["affenteam", "res://affenteam.gd", "AffenTeam"],
 			["affenurlaub", "res://affenurlaub.gd", "AffenUrlaubLogik"],
 			["emma", "res://emma.gd", "TanteEmma"],
@@ -527,6 +545,7 @@ const SPASS_TIPPS := [
 	["kostuem", "Tipp: Im Kuh-Kostüm hilft Zählen: links, rechts, links, rechts. Beide zur gleichen Zeit!"],
 	["yeti", "Tipp: Hat der Yeti einen kalten Fuß, dann folge dem roten Wollfaden. An seinem Ende liegt die Socke."],
 	["ufo", "Tipp: Manchmal holt ein Ufo alle Affen ab. Fünf Minuten lang klaut dann niemand euer Holz."],
+	["witzbaum", "Tipp: Es gibt zwölf verrückte Äxte. Jede bekommst du für etwas anderes, zum Beispiel für einen Baum in deinem Bett. In der Schmiede steht, was noch fehlt."],
 	["karaoke", "Tipp: Beim Karaoke hält man die langen Balken fest, bis sie zu Ende sind. Dann geben die Frösche mehr Punkte."],
 	["bowling", "Tipp: Beim Bowling rollt der Stamm am besten, wenn der Zeiger in der grünen Mitte steht. Zu fest geworfen läuft er krumm."],
 	["teamtag", "Tipp: Bei Blau gegen Rot zählt nicht nur die Menge. Klopf den Stapel gerade und steck Blumen an."],
@@ -576,6 +595,13 @@ const SPASS_TIPPS := [
 	["fern_streit", "Tipp: In Zone 3 streiten sich zwei Bäume, Berta und Bruno. Geh zum Richterpult und sag ihnen, wer recht hat."],
 	["fern_netz", "Tipp: In Zone 5 hängt ein riesiges Spinnennetz zwischen zwei Stämmen. Hüpf über den Pilz hinauf, Selma zählt deine Sprünge."],
 	["fern_netz", "Tipp: Auf Selmas Netz springst du jedes Mal höher. Bleib in der Mitte, dann fliegst du nicht hinaus."],
+	["fern_axtbaum", "Tipp: In Zone 11 übt Knorbert, ein Baum mit einer Axt. Er möchte Menschen fällen. Stell dich ruhig hin, du landest im Laub."],
+	["fern_zeit", "Tipp: Die Zeitmaschine in Zone 14 bringt dich fünf Minuten zurück. Dort stehst du dir selbst im Weg. Gib dir einmal die Hand."],
+	["fern_karla", "Tipp: Karla in Zone 15 strickt mit Baumstämmen. Roll ihr die Wolle zurück. Nach acht Knäueln hat jemand in Zone 13 einen warmen Fuß."],
+	["fern_skelett", "Tipp: In zwölf Zonen stecken Riesenknochen neben den Wegen. Man hört sie klappern. Im Gestell in Zone 17 setzt man sie zusammen."],
+	["riesentraum", "Tipp: Ist der Bergsee in Zone 7 voll, schwimmt dort eine Boje. Läute dreimal die Glocke tief im Wasser. Aber leise!"],
+	["riesenei", "Tipp: In Zone 9 liegt ein Ei im Nest, größer als jedes Huhn. Heizt gemeinsam die fünf Öfen an. Nach jeder Nacht im Camp ist es gewachsen."],
+	["riesentraum", "Tipp: Der Riese in Zone 13 schläft wieder. Lehn dich an sein Ohr, dann träumst du mit."],
 	["fern_schlange", "Tipp: In Zone 2 wohnt Kordula, eine riesige Schlange. Sie will nur kuscheln. Stellt euch zusammen vor sie, dann wickelt sie alle ein."],
 	["fern_schlange", "Tipp: An jedem Camp-Tag, an dem ihr mit Kordula kuschelt, wird ihr Schal einen Ring länger."],
 	["fern_ameisenbaer", "Tipp: Herr Schnorchel in Zone 4 saugt mit der Nase Laub. Ist sein Beutel voll, klopf ihn aus. Da ist immer etwas drin."],
@@ -675,6 +701,7 @@ const NEUORT_TIPPS := [
 	["schmuckplatz", "Tipp: Auf den acht runden Steinen mit Blumen stellt ihr eigene Sachen auf. Geht nah heran, dann machen sie ihren Trick."],
 	["campwurf", "Tipp: Gerade liegen am Platz Haufen zum Werfen. Fünfzehn Treffer bringen ein Schmuckstück. Pass auf, die Schneemänner und Melonenmänner werfen zurück."],
 	["dorffest", "Tipp: Im Camp gibt es Sommerfest, Laternenfest und Halloween. Wer mitmacht, bekommt ein Andenken für die runden Steine."],
+	["sondertag", "Tipp: Manche Tage sind verrückt: Riesenköpfe, Stummfilm oder Musical. Morgen ist alles wieder normal. Abschalten geht in den Einstellungen unter Komfort."],
 	["dackel", "Tipp: Inspektor Wurst hat jeden Tag einen neuen Fall. Lauf dem Dackel hinterher, er riecht die Spuren schon."],
 	["dackel", "Tipp: Huhn Erna sagt immer das Gegenteil. Das macht sie zu einer sehr guten Zeugin."],
 	["hochzeit", "Tipp: Am Traubogen im Camp kannst du mit einem Freund heiraten. Ein Nein ist auch in Ordnung, dann bleibt ihr Freunde."],

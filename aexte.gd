@@ -217,6 +217,8 @@ func req_gravur(id: int, text: String) -> void:
 # ---------------------------------------------------------------- Aussehen
 
 func mesh(id: int) -> Mesh:
+	if id >= main.beute.verrueckt.AB:  # Runde 216
+		return main.beute.verrueckt.axt_netz(id)
 	return main.glb_mesh(GLB, "SAxt%d" % id) if id < SAMMEL.size() else main.glb_mesh("res://models/anfang.glb" if id == 20 else "res://models/opasaxt.glb", "OpasAxt" + ("" if id == 20 else str(id - 19)))  # Update 158/163
 
 
