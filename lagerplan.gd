@@ -141,6 +141,8 @@ const PLAN := {
 	"Ruhmeshalle": [52.0, 261.9, 180.0, 9.2, 5.9, "Ruhmeshalle", "spass"],
 	"Papiermuehle": [7.3, 322.9, 90.0, 8.7, 5.0, "Papiermühle", "handwerk"],
 	"Wetterstation": [-6.3, 211.6, -90.0, 6.9, 3.0, "Wetterstation", "abenteuer"],
+	"AbreissKalender": [-31.5, 284.2, -90.0, 2.6, 1.6, "Kalender", "handel"],  # Runde 217: ab dem ersten verrückten Tag (tagwahl.gd)
+	"SchlafBaum": [-38.6, 286.0, -90.0, 5.7, 5.7, "Schlafbaum", "handel"],  # Runde 217: Hängematten für vier (schlafplatz.gd)
 	"Zeitung": [-33.2, 293.4, 180.0, 5.6, 4.3, "Zeitung", "handel"],
 	"Badehaus": [-40.0, 293.1, 180.0, 5.8, 4.8, "Badehaus", "handel"],
 	"Harzkueche": [-6.9, 324.5, -90.0, 5.4, 4.2, "Harz-Küche", "handwerk"],
