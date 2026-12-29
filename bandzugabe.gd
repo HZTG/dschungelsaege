@@ -61,6 +61,9 @@ func _host(delta: float) -> void:
 			gut_key = -1
 		return
 	warte -= delta
+	if fk.bandwahl.sucht != 0:   # wer schon ein Lied aussucht, dem nimmt das Publikum die Wahl nicht weg
+		gut_key = -1
+		return
 	if warte > 0.0 or b.fremd() or main.band_pause():
 		return
 	gut_key = -1
