@@ -435,5 +435,11 @@ func posen() -> void:
 		var x := node.global_transform
 		fk.konzert._kamera(x * Vector3(1.8, 2.0, -4.2), x * Vector3(0.3, 1.1, 0))
 		await get_tree().create_timer(1.5).timeout])
+	main.shot_posen.append(["gb_vorplatz", func():   # Bauplan und Manager von dort, wo man wirklich steht
+		main.local_player.cam.make_current()
+		var wiesel: Node3D = fk.bandmanager.node
+		wiesel.visible = true
+		main._pose(main._flat(main.FIRE_POS) + Vector3(-1.6, 0.1, 9.4), wiesel.global_position + Vector3(0, 1.2, 0), 0.0)
+		await get_tree().create_timer(1.5).timeout])
 	main.shot_posen.append(["gb_fenster", func():
 		await fk.zeig_fenster(self)])

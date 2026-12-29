@@ -4,6 +4,8 @@ extends Node
 ## mit hellem Brett und einem Streifen in der Farbe des Viertels. Die Viertel stehen an den Toren (campwege.gd), die Buchten der Hallen haben Bretter am Balken (hallen.gd).
 ## Plätze: lagerplan.gd (SCHILDER). Zieht eine Station um, zieht ihr Schild mit. Alles in zwei MultiMeshes.
 
+const BK := preload("res://baukasten.gd")
+
 var main: Node
 const LP := preload("res://lagerplan.gd")
 const B := 1.6             # Brett eines Gebäude-Schilds
@@ -25,12 +27,11 @@ func bauen() -> void:
 				l.set_meta("doppelt", true)
 	if not headless:
 		klein = _mm("Schilder", _pfahl())
-		var w := BoxMesh.new()
-		w.size = Vector3(1, 1, 1)
+		var w := _dach()
 		var wm := StandardMaterial3D.new()
 		wm.vertex_color_use_as_albedo = true
 		wm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-		w.material = wm
+		w.surface_set_material(0, wm)
 		wimpel = _mm("Schild-Wimpel", w, true)
 	setzen()
 
@@ -57,25 +58,41 @@ func _mm(nm: String, mesh: Mesh, farbig := false) -> MultiMeshInstance3D:
 	return mi
 
 
-## Update 147 (Adrian: "nicht gequetscht, übersichtlich"): ein Pfahl mit kleinem Brett statt eines Tors auf zwei Pfosten
+## Update 147 (Adrian: "nicht gequetscht, übersichtlich"): ein Pfahl mit kleinem Brett statt eines Tors auf zwei Pfosten.
+## Runde 219: runder Pfahl mit Steinen am Fuß, ein Rahmen aus Latten und oben ein Dächlein in der Farbe des Viertels
 func _pfahl() -> ArrayMesh:
-	var dunkel := SurfaceTool.new()
-	var hell := SurfaceTool.new()
-	_quader(dunkel, Vector3(0.13, BY + BH + 0.1, 0.1), Vector3(0, (BY + BH + 0.1) * 0.5, 0))
-	_quader(dunkel, Vector3(B + 0.07, BH + 0.07, 0.11), Vector3(0, BY + BH * 0.5, 0))
-	_quader(hell, Vector3(B, BH, 0.13), Vector3(0, BY + BH * 0.5, 0))
 	var m := ArrayMesh.new()
-	dunkel.set_material(main._mat(Color(0.4, 0.25, 0.13)))
-	dunkel.commit(m)
-	hell.set_material(main.schrift.papier())
-	hell.commit(m)
+	var d := BK.new(5)
+	var holz := BK.f("8a5a34")
+	var latte := BK.f("5f3c22")
+	var mitte := BY + BH * 0.5
+	d.rohr([Vector3(0, 0, 0), Vector3(0.015, BY * 0.5, 0), Vector3(0, BY + BH + 0.12, 0)], [0.1, 0.075, 0.07], 6, holz)
+	for i in 5:
+		var w := TAU * i / 5.0
+		d.kugel(Vector3(cos(w) * 0.15, 0.05, sin(w) * 0.15), 0.1 + 0.02 * (i % 2), BK.f("8f9098" if i % 2 else "a39d92"), 5, 3)
+	for y in [BY - 0.02, BY + BH + 0.02]:
+		d.kiste(Vector3(0, y, 0), Vector3(B + 0.2, 0.07, 0.17), latte)
+	for x in [-B * 0.5 - 0.02, B * 0.5 + 0.02]:
+		d.kiste(Vector3(x, mitte, 0), Vector3(0.07, BH + 0.16, 0.18), latte)
+	for y in [0.84, 0.89]:
+		d.rohr([Vector3(0, y, 0), Vector3(0, y + 0.045, 0)], [0.1, 0.1], 6, BK.f("c9b27c"))
+	d.kiste(Vector3(0, mitte, 0), Vector3(B, BH, 0.11), holz)
+	var hell := BK.new(6)
+	hell.kiste(Vector3(0, mitte, 0), Vector3(B, BH, 0.13), Color.WHITE)
+	for e in [[d, main.zonen.blick_stoff], [hell, main.schrift.papier()]]:
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, e[0].mesh().surface_get_arrays(0))
+		m.surface_set_material(m.get_surface_count() - 1, e[1])
 	return m
 
 
-func _quader(st: SurfaceTool, groesse: Vector3, pos: Vector3) -> void:
-	var b := BoxMesh.new()
-	b.size = groesse
-	st.append_from(b, 0, Transform3D(Basis(), pos))
+## Das Dächlein: zwei Reihen Bretter, die Farbe kommt je Schild dazu
+func _dach() -> ArrayMesh:
+	var b := BK.new(7)
+	for s in [-1.0, 1.0]:
+		for i in 6:
+			b.kiste(Vector3((i - 2.5) * 0.315, 0.05 - 0.012 * (i % 2), s * 0.115), Vector3(0.3, 0.045, 0.3), Color.WHITE, Vector3(s * 0.55, 0, 0))
+	b.kiste(Vector3(0, 0.135, 0), Vector3(B + 0.4, 0.05, 0.08), Color(0.8, 0.8, 0.8))
+	return b.mesh()
 
 
 ## Alle Schilder an ihren Platz (auch nach einem Umzug)
@@ -95,7 +112,7 @@ func setzen() -> void:
 			var plan := Transform3D(Basis(Vector3.UP, LP.dreh(k)), LP.station(k))
 			t = Transform3D(Basis(Vector3.UP, main.station_rot[k]), main._flat(main.station_pos[k])) * plan.affine_inverse() * t
 		xk.append(t)
-		xw.append(t * Transform3D(Basis.from_scale(Vector3(B + 0.07, 0.09, 0.15)), Vector3(0, BY + BH + 0.045, 0)))
+		xw.append(t * Transform3D(Basis(), Vector3(0, BY + BH + 0.1, 0)))
 		fw.append(LP.VIERTEL[LP.PLAN[k][6]][1])
 		if not headless:
 			var zu: int = main.funktionen.noch_zu(k) if main.funktionen else 0  # Bauplatz noch leer: sagen, ab wann
