@@ -17,7 +17,7 @@ const FESTE := {
 	"sommerfest": ["FestBlume", Vector3(0.0, 0.3, 0.0), 12, "Heute ist Sommerfest! Am Platz stehen Bottiche mit Wasserbomben. Die Melonenmänner haben sich freiwillig gemeldet."],
 	"winter": ["FestKranz", Vector3(0.0, 1.45, 0.0), -1, ""],
 }
-const TUER_SOLL := 5
+const TUER_SOLL := 5      # am Anfang stehen weniger Häuser, dann reichen alle
 const LAMPION_SOLL := 20
 const KOPF_S := 45.0
 ## Tür: [Ort, Süßes, Saures]
@@ -115,6 +115,20 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- Deko
 
+## Ein Modell aus camp215 als EIN Netz mit einem Stoff: alle Farben sitzen an den Ecken, was leuchtet, hat wenig Deckkraft (der Shader macht Glut daraus)
+func netz(name_: String) -> Mesh:
+	if stoff == null:
+		var sh := Shader.new()
+		sh.code = SHADER
+		stoff = ShaderMaterial.new()
+		stoff.shader = sh
+	if not netz_alt.has(name_):
+		var me: ArrayMesh = main.campschmuck._backen([[main.glb_mesh(GLB, name_), Transform3D()]], true, {"LichtWarm": Color(1.0, 0.72, 0.28, 0.3), "LichtMond": Color(1.0, 0.86, 0.42, 0.3), "Lampion": Color(1.0, 1.0, 1.0, 0.3)})
+		me.surface_set_material(0, stoff)
+		netz_alt[name_] = me
+	return netz_alt[name_]
+
+
 func _umbau() -> void:
 	an = soll()
 	fest = an if an != "winter" else ""
@@ -140,10 +154,6 @@ func _umbau() -> void:
 	if headless:
 		return
 	if deko == null:
-		var sh := Shader.new()
-		sh.code = SHADER
-		stoff = ShaderMaterial.new()
-		stoff.shader = sh
 		deko = MultiMeshInstance3D.new()
 		deko.name = "FestDeko"
 		deko.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -152,14 +162,10 @@ func _umbau() -> void:
 	if an == "":
 		return
 	var e: Array = FESTE[an]
-	if not netz_alt.has(an):   # alle Farben in ein Netz, was leuchtet, bekommt wenig Deckkraft (der Shader macht Glut daraus)
-		var me: ArrayMesh = main.campschmuck._backen([[main.glb_mesh(GLB, e[0]), Transform3D()]], true, {"LichtWarm": Color(1.0, 0.72, 0.28, 0.3), "Lampion": Color(1.0, 1.0, 1.0, 0.3)})
-		me.surface_set_material(0, stoff)
-		netz_alt[an] = me
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = netz_alt[an]
+	mm.mesh = netz(e[0])
 	mm.instance_count = lampen.size() + tueren.size()
 	for i in lampen.size():
 		mm.set_instance_transform(i, (lampen[i] as Transform3D) * Transform3D(Basis(Vector3.UP, i * 1.7 if an == "halloween" else 0.0), e[1]))
@@ -176,6 +182,10 @@ func _farbe(i: int) -> Color:
 		return Color.WHITE
 	var c: Color = LAMPION[i % LAMPION.size()]
 	return c.srgb_to_linear() if i in licht or fertig else Color(0.3, 0.3, 0.36, 4.0)
+
+
+func tuer_soll() -> int:
+	return mini(TUER_SOLL, tueren.size())
 
 
 ## Vor jeder Tür rechts oder links ein freier Fleck für den Kürbis. Gleich auf jedem Rechner
@@ -256,8 +266,8 @@ func req_klopf(nr: int) -> void:
 	if suess:
 		main._give(s, "banane", 1)
 	klopf_fx.rpc(nr, s, suess, da.size())
-	if da.size() == TUER_SOLL:
-		_geschafft("kuerbis", "Fünf Türen geschafft! Karlheinz ist beeindruckt.")
+	if da.size() == tuer_soll():
+		_geschafft("kuerbis", "Alle Türen geschafft! Karlheinz ist beeindruckt.")
 
 
 # ---------------------------------------------------------------- Alle Rechner
@@ -292,12 +302,13 @@ func klopf_fx(nr: int, wer: int, suess: bool, n: int) -> void:
 		main.play_sfx("funkeln", o, -6.0, 1.2)
 	elif p and p.head and p.head.get_node_or_null("KuerbisKopf") == null:
 		var k: MeshInstance3D = main.funktionen.teil(p.head, "camp215", "FestKuerbis", Vector3(0, -0.12, 0), 0.0, 1.35)
+		k.mesh = netz("FestKuerbis")
 		k.name = "KuerbisKopf"
 		koepfe.append([k, KOPF_S])
 		main.chips(p.global_position + Vector3(0, 2.0, 0), Color(1.0, 0.55, 0.1), 20)
 		main.play_sfx("boing", p.global_position, -4.0, 0.8)
 	if wer == main._my_id():
-		main.float_text(main.local_player.global_position + Vector3(0, 2.6, 0), tr("%d von %d Türen") % [n, TUER_SOLL] if n <= TUER_SOLL else tr("Noch eine Tür!"), Color(1.0, 0.7, 0.25), 60)
+		main.float_text(main.local_player.global_position + Vector3(0, 2.6, 0), tr("%d von %d Türen") % [n, tuer_soll()] if n <= tuer_soll() else tr("Noch eine Tür!"), Color(1.0, 0.7, 0.25), 60)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -402,7 +413,7 @@ func _stock(an_: Node3D, wo: Vector3) -> Node3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = netz_alt.get("laternenfest")
+	mm.mesh = netz("FestLampion")
 	mm.instance_count = 1
 	mm.set_instance_transform(0, Transform3D(Basis.from_scale(Vector3.ONE * 0.6), Vector3.ZERO))
 	mm.set_instance_color(0, LAMPION[randi() % LAMPION.size()].srgb_to_linear())
@@ -487,8 +498,7 @@ func posen() -> void:
 			main._pose(LP.MITTE + Vector3(12, 0.1, -30), LP.MITTE + Vector3(45, 0, -30), 0.02)
 			await get_tree().create_timer(1.6).timeout
 			if k == "laternenfest":
-				for i in 14:
-					licht.append(i)
+				licht = range(lampen.size())
 				licht_fx(licht, 1)
 				_neu_faerben()
 				for i in 40:

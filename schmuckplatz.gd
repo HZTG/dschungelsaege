@@ -6,11 +6,10 @@ extends "res://zielmodul.gd"
 ## Host prüft. Daten: main.prog.schmuck {Platz: Ding}, main.prog.schmuck_da [Andenken von Festen]
 
 const LP := preload("res://lagerplan.gd")
-const GLB := "camp215"
 const SICHT := 48.0
 const NAH := 7.0
 const SOCKEL := 0.15
-const START := {"SchmuckFeuerSued": "zwerg"}
+const START := {"SchmuckFeuerNord": "zwerg"}
 ## Ding: [Name, Modell, bewegtes Teil, wo es sitzt, Freischaltung [Art, Zahl], was man dafür tut, was es sagt]
 const DINGE := {
 	"zwerg": ["Gartenzwerg Günther", "DingZwerg", "DingZwergAxt", Vector3(0, 0.5, -0.22), ["zone", 1], "", ["Seit drei Jahren hacke ich an dem Stumpf. Bald ist er durch.", "Pscht. Ich bin in Wirklichkeit ein Meter neunzig."]],
@@ -182,6 +181,35 @@ func _trick(s: Dictionary, t: float) -> void:
 			m.rotation.z = sin(t * 1.3) * (0.1 + 0.14 * a)
 
 
+func _teil(n: Node3D, name_: String, wo: Vector3) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = fk.dorffest.netz(name_)   # ein Zeichenaufruf je Teil
+	m.position = wo
+	m.visibility_range_end = SICHT
+	n.add_child(m)
+	return m
+
+
+## Die Kuppel der Schneekugel: das einzige Teil mit durchsichtigem Stoff
+func _glas() -> MeshInstance3D:
+	var s := SphereMesh.new()
+	s.radius = 0.44
+	s.height = 0.88
+	s.radial_segments = 14
+	s.rings = 7
+	var g := StandardMaterial3D.new()
+	g.albedo_color = Color(0.75, 0.9, 1.0, 0.28)
+	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	g.roughness = 0.1
+	s.material = g
+	var m := MeshInstance3D.new()
+	m.mesh = s
+	m.position.y = 0.58
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visibility_range_end = SICHT
+	return m
+
+
 func _abgleich() -> void:
 	var d := plaetze()
 	var key := str(d)
@@ -204,9 +232,10 @@ func _abgleich() -> void:
 		n.position = ort(k) + Vector3(0, SOCKEL, 0)
 		n.rotation.y = dreh(k)
 		if e[1] != "":
-			fk.teil(n, GLB, e[1], Vector3.ZERO).visibility_range_end = SICHT
-		var m: MeshInstance3D = fk.teil(n, GLB, e[2], e[3])
-		m.visibility_range_end = SICHT
+			_teil(n, e[1], Vector3.ZERO)
+		var m := _teil(n, e[2], e[3])
+		if ding == "kugel":
+			n.add_child(_glas())
 		steht[k] = {"n": n, "teil": m, "ding": ding, "ruhe": e[3], "an": 0.0}
 		_trick(steht[k], 0.0)
 		if not erst:
