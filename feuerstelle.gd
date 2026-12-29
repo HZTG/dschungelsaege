@@ -6,10 +6,18 @@ const RINDE := "5e3d25"
 const HOLZ := "d9a866"
 
 static var netz := {}
+static var blick: ShaderMaterial
+
+
+static func stoff() -> ShaderMaterial:   # eigener, denn das Camp steht vor zonen.blick_stoff
+	if blick == null:
+		blick = ShaderMaterial.new()
+		blick.shader = preload("res://shaders/blickfang.gdshader")
+	return blick
 
 
 ## Steinkreis, Asche, Glut und ein Zelt aus angekohlten Scheiten. Die Flammen setzt main._campfire hinein
-static func herd(stoff: Material) -> ArrayMesh:
+static func herd() -> ArrayMesh:
 	if not netz.has("herd"):
 		var b := BK.new(19)
 		b.loft([BK.ring(Vector3(0, 0.0, 0), 0.86, 11), BK.ring(Vector3(0, 0.09, 0), 0.7, 11), BK.ring(Vector3(0, 0.13, 0), 0.3, 11)], BK.f("4a4440"), true, false)
@@ -26,12 +34,12 @@ static func herd(stoff: Material) -> ArrayMesh:
 			var p := [d * 0.62 + Vector3(0, 0.12, 0), d * 0.3 + Vector3(0, 0.46, 0), d * 0.1 + Vector3(0, 0.7 + 0.05 * (i % 3), 0)]
 			b.rohr(p, [0.115, 0.1, 0.075], 6, [BK.f(RINDE), BK.f("241c1a")])   # oben verkohlt
 			b.rohr([p[0] - (p[1] - p[0]).normalized() * 0.012, p[0]], [0.09, 0.09], 6, BK.f(HOLZ))
-		netz.herd = b.mesh("Feuerstelle", stoff)
+		netz.herd = b.mesh("Feuerstelle", stoff())
 	return netz.herd
 
 
 ## Halb abgeflachter Stamm auf zwei Klötzen, liegt entlang X, Sitzfläche auf 0,55 m
-static func sitzstamm(stoff: Material) -> ArrayMesh:
+static func sitzstamm() -> ArrayMesh:
 	if not netz.has("sitz"):
 		var b := BK.new(23)
 		var ringe := []
@@ -47,5 +55,5 @@ static func sitzstamm(stoff: Material) -> ArrayMesh:
 				b.rohr([Vector3(s * 0.99, 0.3, 0), Vector3(s * (1.015 - 0.04 * e[0]), 0.3, 0)], [e[0], e[0]], 8, BK.f(e[1]))
 			b.kiste(Vector3(s * 0.62, 0.07, 0), Vector3(0.24, 0.16, 0.74), BK.f("4a301e"), Vector3.ZERO, 0.85)
 		b.kiste(Vector3(0.35, 0.5, 0.31), Vector3(0.12, 0.12, 0.2), BK.f(RINDE), Vector3(0.7, 0, 0))   # ein Aststumpf
-		netz.sitz = b.mesh("Sitzstamm", stoff)
+		netz.sitz = b.mesh("Sitzstamm", stoff())
 	return netz.sitz

@@ -10,7 +10,6 @@ const MEISTENS := 0.8
 const LOS := Vector3(6.6, 0.95, 0)
 const HOCH := 1.95              # so hoch halten sie einen
 const GASSE := AABB(Vector3(-5.6, -1.0, 2.7), Vector3(9.0, 6.0, 4.9))   # hier wird getragen (bei seite = 1, sonst gespiegelt)
-const LICHT_BIT := 1 << 16      # nur der Springer liegt auf dieser Ebene: sein Scheinwerfer trifft sonst nichts
 const AUSREDEN := ["Das Huhn wollte dich fangen. Es hat Flügel, keine Arme.", "Plumps. Alle haben gedacht, der andere fängt.", "Der Pinguin hat gerade gewunken.", "Der Boden hat dich gefangen. Danke, Boden."]
 
 var wer := 0                    # dieser Spieler fliegt gerade, 0 = keiner
@@ -22,7 +21,7 @@ var spruch := 0
 var pause_key := -1             # Host: einmal je Pause
 var figur := {}
 var gelandet := false
-var strahler: OmniLight3D
+var schein: ShaderMaterial     # Scheinwerfer nur auf dem Springer, ohne echtes Licht: auch eine schwarze Jacke hebt sich ab
 
 
 func laeuft() -> bool:
@@ -93,19 +92,14 @@ func los(s: int, ok: bool, m: int, links: bool, sp: int) -> void:
 	if not figur.is_empty():
 		figur.n.free()
 	figur = preload("res://figurbau.gd").bauen(main, fk.bandheld.ruhe.saal.saal, main.look.aussehen(p.player_name, p.skin, p))
+	if schein == null:
+		schein = ShaderMaterial.new()
+		schein.shader = preload("res://shaders/scheinwerfer.gdshader")
 	for k in ["rumpf", "kopf", "arm_l", "arm_r", "bein_l", "bein_r"]:
 		var mi: MeshInstance3D = figur[k]
-		mi.layers = fk.bandheld.ruhe.saal.BIT | LICHT_BIT
+		mi.layers = fk.bandheld.ruhe.saal.BIT
+		mi.material_overlay = schein
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if strahler == null:
-		strahler = OmniLight3D.new()
-		strahler.light_cull_mask = LICHT_BIT
-		strahler.light_color = Color(1.0, 0.95, 0.82)
-		strahler.light_energy = 2.6
-		strahler.omni_range = 7.0
-		strahler.omni_attenuation = 0.6
-		fk.bandheld.ruhe.saal.saal.add_child(strahler)
-	strahler.visible = true
 	if p != main.local_player:
 		p.model.visible = false
 	fk.bandheld.ruhe.saal.neu_pruefen()
@@ -195,7 +189,6 @@ func _kamera(p: Vector3, delta: float) -> void:
 	var mit := smoothstep(0.0, 0.9, t) * (1.0 - smoothstep(DAUER - 0.8, DAUER, t))
 	var nah := smoothstep(FLUG_AB, LANDE + 0.3, t)   # beim Anlauf von weitem, danach dicht über den Köpfen
 	var lokal := Vector3(p.x - 4.4, 3.5, p.z * 0.45).lerp(Vector3(p.x - 2.1, maxf(p.y, 0.9) + 2.3, p.z - seite * 2.0), nah)
-	strahler.position = p + Vector3(-1.0, 2.2, -seite * 1.0)
 	var hin := saal * lokal
 	b.cam.global_position = (xf * b.KAMERA).lerp(hin, mit)
 	var ziel: Vector3 = (xf * b.BLICK).lerp(saal * (p + Vector3(0.4 * (1.0 - nah), 0.2 - 0.1 * nah, 0)), mit)
@@ -211,7 +204,6 @@ func _ende() -> void:
 		if is_instance_valid(figur.n):
 			figur.n.queue_free()
 		figur = {}
-		strahler.visible = false
 		fk.bandheld.ruhe.saal.neu_pruefen()
 	var b: Node = fk.bandheld
 	if b.spiele and b.cam and b.wer.has(main._my_id()):

@@ -42,7 +42,7 @@ func bauen() -> void:
 	main._campfire(FEUER, self)
 	main.eigenklang.dauer("l_feuer", self, FEUER, -7.0)
 	for s in [[FEUER + Vector3(-2.1, 0, 0.3), 1.2], [FEUER + Vector3(0.2, 0, -2.3), 0.05]]:  # Sitzstämme
-		_ding(main.FEUERSTELLE.sitzstamm(main.zonen.blick_stoff), s[0], Vector3(0, s[1], 0), Vector3.ONE)
+		_ding(main.FEUERSTELLE.sitzstamm(), s[0], Vector3(0, s[1], 0), Vector3.ONE)
 	for i in 6:  # der Stapel hinter ihm
 		var reihe := 0 if i < 3 else (1 if i < 5 else 2)
 		_ding(main.log_mesh, Vector3(6.7 + (i - [0, 3, 5][reihe]) * 0.52 + reihe * 0.26, 0.25 + reihe * 0.44, -7.2), Vector3(PI / 2, 0, 0), Vector3.ONE, main.log_mat)

@@ -1,6 +1,7 @@
 [
-{"name":"self","bild":false,"minuten":28,"args":"--host --port=7000 --selftest"},
-{"name":"mitte","bild":true,"minuten":25,"args":"--host --port=7000 --shot --nohud --campschau=mitte"},
-{"name":"handel","bild":true,"minuten":25,"args":"--host --port=7000 --shot --nohud --campschau=handel --posen=h_hafen,h_holzhof,h_bandwagen,h_waschbach,h_laster,h_karawane"},
-{"name":"band","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=bandsprung,bandgross,erzaehler,quatschplatz"},
-{"name":"bandhandy","bild":true,"minuten":25,"args":"--host --port=7000 --shot --mobile --handybild --spass=bandsprung,antwort,quatschplatz --posen=bj_flug,bj_getragen,bj_plumps,antwort_frage,antwort_spaeter,quatsch_beschwerde,quatsch_gericht"}]
+{"name":"mitte","bild":true,"minuten":25,"args":"--host --port=7000 --shot --nohud --campschau=mitte --posen=h_karaoke,h_klausi,h_gastplatz"},
+{"name":"sprung","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=bandsprung"},
+{"name":"sprunghandy","bild":true,"minuten":25,"args":"--host --port=7000 --shot --mobile --handybild --spass=bandsprung"},
+{"name":"gross","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=bandgross,erzaehler,quatschplatz"},
+{"name":"antwort","bild":true,"minuten":25,"args":"--host --port=7000 --shot --mobile --handybild --spass=antwort,quatschplatz"},
+{"name":"menue","bild":true,"minuten":15,"args":"--shot --menuebild"}]
