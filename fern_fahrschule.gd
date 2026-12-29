@@ -14,7 +14,7 @@ const NAMEN := ["Trudi, 104 Jahre", "Kevin, 61 Jahre", "Frau Doktor Panzer", "Ra
 const LOS := ["%s fährt heute zum ersten Mal. Ruft laut BREMSEN! Sie hört schlecht.", "Und los! %s, die Augen bleiben AUF!", "Alle Mann vom Weg! %s fährt! Also, gleich. Moment noch.", "%s, links ist da, wo der Daumen ... ach, vergiss es."]
 const GUT := ["BESTANDEN! Punktlandung! Ich weine!", "Bestanden! Darauf ein Salatblatt!", "Bestanden! Jetzt darf sie allein zum Bäcker!", "Bestanden! Das war mein erster Schüler, der angehalten hat!"]
 const KURZ := ["Zu früh! Da steht man ja im Halteverbot für Schnecken!", "Viel zu früh! Bis zur Linie sind es noch zwei Tage!"]
-const WEIT := ["DIE HÜTCHEN! Schon wieder die Hütchen!", "Durchgefallen! Und umgefallen! Beides!"]
+const WEIT := ["DIE KEGEL! Schon wieder die Kegel!", "Durchgefallen! Und umgefallen! Beides!"]
 const NIX := ["Keiner hat BREMSEN gerufen! Sie fährt jetzt bis ans Meer!", "Wo ist sie hin? Ach, sie steckt im Busch. Wie immer."]
 
 var kroete: Dictionary
@@ -110,7 +110,7 @@ func lauf(delta: float) -> void:
 			plauder -= delta
 			if plauder < 0.0 and naechster(12.0) != Vector3.INF:
 				plauder = randf_range(10.0, 15.0)
-				sag(lehrer, ["Wir brauchen jemanden mit lauter Stimme!", "Gestern waren es noch neun Hütchen.", "Die Bremse? Das bist du!"][randi() % 3], 3.2, "br_hektisch")
+				sag(lehrer, ["Wir brauchen jemanden mit lauter Stimme!", "Gestern waren es noch neun Kegel.", "Die Bremse? Das bist du!"][randi() % 3], 3.2, "br_hektisch")
 	kroete.n.position = pfad(ort_x) + Vector3(0, kroete.n.position.y, 0)
 	if absf(ort_x - alt) < 0.001:
 		kroete.zu = atan2(-(pfad(1.0) - pfad(0.0)).x, -(pfad(1.0) - pfad(0.0)).z)
