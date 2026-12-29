@@ -1,13 +1,13 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 216
-Bäume: 223350  ms: 8365
-Welt gebaut in 17045 ms
+Bäume: 223350  ms: 11205
+Welt gebaut in 21817 ms
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 216
-Bäume: 223350  ms: 8466
-Welt gebaut in 17105 ms
+Bäume: 223350  ms: 11443
+Welt gebaut in 22428 ms
 WASCHZWEIT Gast ok   Bude steht
 WASCHZWEIT Gast ok   Ronny trägt den Rock
 WASCHZWEIT Gast ok   Geburtstag beim Gast
@@ -21,7 +21,7 @@ WASCHZWEIT Gast ok   der Laster fährt
 WASCHZWEIT Gast ok   wieder eingeparkt und ausgestiegen
 WASCHZWEIT Gast ok   er steigt aus
 WASCHZWEIT Gast ok   Raub fängt an
-WASCHZWEIT Gast FEHLT beide dabei
+WASCHZWEIT Gast ok   beide dabei
 WASCHZWEIT Gast ok   es geht los
 WASCHZWEIT Gast ok   Gast trägt den Keks
 WASCHZWEIT Gast ok   Punkt 1
@@ -29,16 +29,16 @@ WASCHZWEIT Gast ok   Punkt 2
 WASCHZWEIT Gast ok   Punkt 3
 WASCHZWEIT Gast ok   Feier, vier Funde mehr oder gleich
 WASCHZWEIT Host ok   Gast ist fertig
-WASCHZWEIT ENDE FAIL ["beide dabei"]
+WASCHZWEIT ENDE OK
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
 ERROR: 68 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
-ERROR: 92 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
-ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 83 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 9 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 189 resources still in use at exit (run with --verbose for details).
+ERROR: 184 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
@@ -46,16 +46,16 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmal
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
 ERROR: 68 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
-ERROR: 92 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
-ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 83 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 9 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 189 resources still in use at exit (run with --verbose for details).
+ERROR: 184 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=159
+FERTIG code=0 sekunden=148
