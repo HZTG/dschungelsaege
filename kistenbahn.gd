@@ -10,7 +10,6 @@ const BREIT := 4.1             # so weit darf man zur Seite
 const BREIT_AB := 1.7
 const FEST := [Vector2(-14, -400), Vector2(-12, -366), Vector2(18, -334), Vector2(60, -318), Vector2(84, -286), Vector2(62, -252), Vector2(16, -240), Vector2(-34, -238), Vector2(-74, -214), Vector2(-74, -174),
 	Vector2(-34, -150), Vector2(18, -148), Vector2(60, -130), Vector2(68, -94), Vector2(36, -68), Vector2(-6, -62), Vector2(-26, -40), Vector2(-14, -14), Vector2(-6, 14)]
-const AB_FEST := [[236.0, 0.0], [Vector2(-26, -206)], [Vector2(-34, -178)], [357.0, 0.0]]
 
 static var linie := PackedVector3Array()
 static var ab_linie := PackedVector3Array()
@@ -46,8 +45,8 @@ static func bauen() -> void:
 		neu.append(Vector3(p[i].x, START_Y - (START_Y - ZIEL_Y) * fall[i] / summe, p[i].y))
 	linie = neu
 	# Abkürzung: verlässt die Straße nach innen und kommt weiter unten wieder dazu
-	ab_von = 226.0
-	ab_bis = 356.0
+	ab_von = 290.0
+	ab_bis = 428.0
 	var a := lage(ab_von, -2.6).origin
 	var a2 := lage(ab_von + 14.0, -5.4).origin
 	var b := lage(ab_bis, -2.4).origin

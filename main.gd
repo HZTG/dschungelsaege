@@ -2514,6 +2514,8 @@ func _dist_c(p: Vector3) -> float:
 
 
 func zone_at(p: Vector3) -> int:
+	if p.x < -3500.0:  # Runde 215: das Kullertal liegt weit draußen, dort ist es hell wie in Zone 1
+		return 1
 	var d := _dist_c(p)
 	for z in range(1, MAX_ZONE + 1):
 		if d < ZR[z]:
@@ -8457,7 +8459,7 @@ func _monkey_step(i: int, dt: float) -> void:
 	var m: Dictionary = monkeys[i]
 	if m.state == "griff":  # jemand hat ihn am Schwanz (schleichen.gd)
 		return
-	if funktionen.affenbande.steht(m):  # Update 163: hackt nach oder winkt
+	if funktionen.ufo.alle_fort() or funktionen.affenbande.steht(m):  # Update 163: hackt nach oder winkt. Runde 215: alle im Ufo
 		m.cd = maxf(0.0, m.cd - dt)
 		return
 	m.cd = maxf(0.0, m.cd - dt)

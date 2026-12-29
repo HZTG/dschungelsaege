@@ -54,7 +54,7 @@ func liste(feld: int) -> Array:
 		a.append(["a", "Affen-Dorf", "affenkoenig", af.AB_ZONE, af.q() > 0, tr("Im Wald gibt es ein Dorf, in dem nur Affen wohnen. Ihr Baumhaus ist kaputt.")])
 		for m in [fk.fern_mammut, fk.fern_popcorn, fk.fern_pilz, fk.fern_schafe, fk.fern_kranich, fk.fern_streit, fk.fern_netz, fk.fern_domino, fk.fern_tilda, fk.vogelband, fk.fern_schlange, fk.fern_ameisenbaer, fk.fern_kroko, fk.fern_maschine]:  # Runde 210
 			a.append(["f%d" % m.wild, m.name_da, "sz_fern%d" % m.wild, m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
-		for m in [fk.kullertal]:  # Runde 215
+		for m in [fk.kullertal, fk.yeti]:  # Runde 215
 			a.append(["q" + m.art, m.name_da, m.bild_name, m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
 		if main.inseln_open():
 			a.append(["i", "Dschungel-Dorf", "insel", NICHT, main.prog.get("dorf199", {}).has("da"), tr("Auf der ersten Insel riecht es nach Suppe, und abends hört man Trommeln.")])
@@ -89,7 +89,7 @@ func wo_ist(k: String) -> Vector3:
 				if m.get("name_da") != null and m.wild == n:
 					return m.node.position if m.node.visible else Vector3.INF
 		"q":
-			for m in [fk.kullertal]:
+			for m in [fk.kullertal, fk.yeti]:
 				if m.art == k.substr(1):
 					return m.node.position if m.node.visible else Vector3.INF
 		"i": return main.INSELN[0].pos

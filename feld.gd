@@ -6,6 +6,22 @@ extends "res://zielmodul.gd"
 var wer: Node = null
 var kam: Camera3D
 var war_ego := false
+var weg_: Array = []           # so lange sind Ziel-Karte und Knopfleiste weg, das Spiel braucht den Platz
+
+
+func _enter_tree() -> void:
+	process_priority = 101   # nach hud2.gd
+
+
+func _process(_delta: float) -> void:
+	if wer != null and not headless and main.hud2 and main.hud2.quests:
+		weg_ = [main.hud2.quests.kasten, main.hud2.leiste, main.hud2.code_lbl].filter(func(c): return c != null)
+		for c in weg_:
+			c.modulate.a = 0.0
+	elif not weg_.is_empty():
+		for c in weg_:
+			c.modulate.a = 1.0
+		weg_ = []
 
 
 func nimm(m: Node, mit_kamera := false) -> void:

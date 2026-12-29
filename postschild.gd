@@ -8,10 +8,11 @@ const SP := preload("res://stillepost.gd")
 var l: Label3D
 var klein: Label3D
 var zuletzt: Variant = null
+var andenken: Array = []       # vom Ufo (ufo.gd)
 
 
 func offen() -> bool:
-	return alle or weiss() != null
+	return alle or weiss() != null or int(main.prog.get("ufo", {}).get("n", 0)) > 0
 
 
 func weiss() -> Variant:
@@ -32,6 +33,12 @@ func bauen() -> void:
 		x.width = 520.0
 		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		x.visibility_range_end = 45.0
+	fk.kiste(node, Vector3(1.9, 0.08, 0.3), Vector3(0, 0.52, -0.2), Color(0.62, 0.43, 0.26))
+	for i in 3:
+		var a: MeshInstance3D = fk.teil(node, "kuller216", "UfAnd%d" % i, Vector3(-0.6 + i * 0.6, 0.56, -0.2))
+		a.material_override = main.zonen.blick_stoff
+		a.scale = Vector3.ONE * 0.62
+		andenken.append(a)
 	fk.kollision(node, [[Vector3(2.7, 2.3, 0.2), Vector3(0, 1.15, 0)]])
 	fk.verstecken(self)
 
@@ -39,6 +46,8 @@ func bauen() -> void:
 func _process(_delta: float) -> void:
 	if not ort_da():
 		return
+	for i in 3:
+		andenken[i].visible = int(main.prog.get("ufo", {}).get("n", 0)) > i
 	var s: Variant = weiss()
 	if s != zuletzt or l.text == "":
 		zuletzt = s
