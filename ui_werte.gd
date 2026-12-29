@@ -119,6 +119,6 @@ func fill_werte() -> void:
 		var t := _vbox(mg, 0)
 		t.custom_minimum_size = Vector2(160, 0)
 		g._label(t, str(main.ZONES[z].wood), 17, main.guistil.INK, true)
-		g._label(t, "★".repeat(st) + "☆".repeat(5 - st), 20, Color(0.75, 0.45, 0.02), true)
+		g._label(t, "★".repeat(st) + "☆".repeat(5 - st), 20, main.guistil.GOLD, true)
 		if st < main.MASTERY_STEPS.size():
 			g.balken(t, n, main.MASTERY_STEPS[st], "", Color(0.95, 0.68, 0.22))

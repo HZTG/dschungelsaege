@@ -387,7 +387,9 @@ func selbsttest() -> Array:
 	if p.global_position.z < wo.z - 3.8:
 		f.append("gehen: kommt mit Springen über den Zaun")
 	p.global_position = wo + Vector3(0, 0.02, 0)
-	for i in 30:  # erst auf den Boden, dann aus dem Stand los
+	p.velocity = Vector3.ZERO  # kein Rest vom letzten Hüpfer
+	p.sprung_t = 0.0
+	for i in 20:  # erst auf den Boden (nicht bis auf die Stufe), dann aus dem Stand los
 		p._local_move(DT)
 	p.lauf = Vector2.ZERO
 	p.global_position = Vector3(wo.x, p.global_position.y, wo.z)

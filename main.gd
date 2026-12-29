@@ -5828,7 +5828,7 @@ func _fill_overlay() -> void:
 	_fit_overlay.call_deferred()
 
 
-## v17: Schrift auf Pergament-Karten ohne dunklen Rand (der machte dunkle Schrift unlesbar)
+## v17: Schrift auf Karten ohne dunklen Rand (der machte dunkle Schrift unlesbar)
 func _parch_text(n: Node, on_card: bool) -> void:
 	for c in n.get_children():
 		var card: bool = on_card or c.has_meta("parch")
@@ -11084,7 +11084,7 @@ func _look_wahl(parent: Node) -> void:
 			guistil.setze_look(i)
 			_fill_overlay())
 		v.add_child(b)
-		var t := _lbl(v, 16, INK if offen else Color(0.45, 0.35, 0.25))
+		var t := _lbl(v, 16, INK if offen else Color(0.8, 0.73, 0.62))
 		t.text = (l.name if offen else "ab Zone %d" % int(l.ab)) if int(cfg.look) != i else "✓ " + tr(l.name)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -12400,6 +12400,13 @@ func _selftest() -> void:
 			fails.append("sammelbuch")
 		var t0 := Time.get_ticks_msec()
 		combo.erase(1)
+		var mc := [my_combo, my_combo_t]
+		my_combo = 49
+		my_combo_t = 1.0
+		if local_player and local_player.zahl_mult("t1") < 1.249:
+			fails.append("Schadenszahl zeigt die Kombo nicht")
+		my_combo = mc[0]
+		my_combo_t = mc[1]
 		var c1 := _combo_hit(1, t0)
 		var c2 := _combo_hit(1, t0 + 500)
 		if absf(c1 - 1.005) > 0.001 or absf(c2 - 1.01) > 0.001 or absf(_combo_hit(1, t0 + 9000) - 1.005) > 0.001:
@@ -15431,6 +15438,9 @@ func _shot() -> void:
 		var im := get_viewport().get_texture().get_image()
 		if im:
 			im.save_png("user://snap_%s.png" % po[0])
+			if guistil:
+				var blass: PackedStringArray = guistil.schlecht_lesbar(get_tree().root)
+				print("KONTRAST ", po[0], " ok" if blass.is_empty() else " " + " | ".join(blass))
 			print("SNAP ", po[0])
 	var img := get_viewport().get_texture().get_image()
 	if img:  # ohne Bildschirm (Pruef-Durchlauf headless) gibt es kein Bild
@@ -15675,7 +15685,12 @@ func _combo_hit(peer: int, now: int) -> float:
 			show_combo(int(c[0]))
 		else:
 			show_combo.rpc_id(peer, int(c[0]))
-	return 1.0 + minf(int(c[0]), combo_max()) * COMBO_STEP  # v33: halb so stark, max +25 %
+	return combo_mult(int(c[0]))
+
+
+## v33: halb so stark, max +25 %
+func combo_mult(n: int) -> float:
+	return 1.0 + minf(n, combo_max()) * COMBO_STEP
 
 
 @rpc("authority", "unreliable")
@@ -16697,7 +16712,7 @@ func _interest_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- Version 14: Pixel-Art-UI-Set (art/ui.py -> res://ui/)
 
-const INK := Color(0.28, 0.16, 0.06)   # dunkle Tinte auf Pergament
+const INK := Color(1.0, 0.94, 0.8)   # Schrift auf den dunklen Kacheln, wie guistil.INK
 const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"schmiede": "Bessere Axt = mehr Schaden bei jedem Schlag.",
 	"rucksack": "Größerer Rucksack = mehr Holz auf einmal.",
@@ -16869,7 +16884,7 @@ func _ui_kit_theme(th: Theme) -> void:
 	th.set_color("font_hover_color", "GhostButton", Color(0.22, 0.1, 0.0))
 
 
-## Pergament-Karte (mit Nagel oben); kippt beim Drueberfahren leicht wie ein angepinnter Zettel
+## Karte aus dunklem Holz, leuchtet beim Drüberfahren auf
 func _card(parent: Node, style := "card") -> PanelContainer:
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", guistil.kachel_sb(style) if guistil else ui_sb(style, Vector4(30, 30, 30, 30), Vector4(18, 18, 18, 12)))  # Update 107
@@ -18552,14 +18567,14 @@ func _build_bar_tick() -> void:
 			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			v.add_child(tr)
-		var l := _lbl(v, 17 if off == 0 else 14, Color(0.3, 0.18, 0.08))
+		var l := _lbl(v, 17 if off == 0 else 16, INK)
 		l.text = ("%s\n%s Geld" % [PIECES[t].name, fmt(piece_geld(t))]) if PIECES[t].has("geld") else ("%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)])
 		if build_ding != "":
 			l.text = tr(PIECES[t].name) + "\n" + tr("Noch %d") % int(my_inv.get(build_ding, 0))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_constant_override("outline_size", 0)
 		if off == 0 and PIECES[t].has("info"):
-			var il := _lbl(v, 13, Color(0.45, 0.25, 0.1))
+			var il := _lbl(v, 16, INK)
 			il.text = PIECES[t].info
 			il.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			il.add_theme_constant_override("outline_size", 0)

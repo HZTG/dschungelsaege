@@ -15,9 +15,10 @@ const PX := 125.0                              # Bildpunkte je Modell-Einheit
 const GR := Vector2(800, 1060)                 # Tafel in Bildpunkten
 const FLAECHE := Rect2(105, 87, 590, 830)      # Öffnung im Rahmen
 const KNOPF := Rect2(350, 910, 100, 100)       # Baumscheibe unten = Startseite
-const INK := Color(0.2, 0.11, 0.04)
-const GRUEN := Color(0.15, 0.42, 0.09)
-const ROT := Color(0.6, 0.18, 0.08)
+const INK := Color(1.0, 0.94, 0.8)      # helle Schrift auf den dunklen Kacheln; auf bunten Knöpfen dreht guistil.lesbar sie um
+const GRUEN := Color(0.64, 0.92, 0.42)
+const DUNKEL := Color(0.2, 0.11, 0.04)
+const ROT := Color(1.0, 0.66, 0.52)
 const KURIER_ANTEIL := 0.65                    # 35 % weniger als selbst verkaufen (und ohne Vielfalt-Bonus)
 const KURIER_PAUSE := 300.0
 const HEIM_PAUSE := 240.0
@@ -306,6 +307,7 @@ func fuellen() -> void:
 		_start(v)
 	else:
 		_seite(v, stelle)
+	main.guistil.lesbar(wurzel, main.guistil.LOOKS.LOOKS[0].brett)
 	if main.mobile:  # main._fingergross kommt erst nach dem Aufbau
 		for k in flaeche.find_children("*", "BaseButton", true, false):
 			k.set_meta("finger", _finger(main.FINGER if rolle and rolle.is_ancestor_of(k) else main.FINGER_ENG))
@@ -446,7 +448,7 @@ func _start(v: VBoxContainer) -> void:
 		b.custom_minimum_size = Vector2(275, 0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		main.guistil.anmalen(b, a[3])
+		main.guistil.anmalen(b, Color.from_hsv(a[3].h, minf(a[3].s * 1.8, 0.75), 0.48))  # dieselbe Farbe, nur dunkel gebeizt
 		var i := _bild(b, a[2], 0)
 		i.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		i.offset_top = 8
@@ -469,7 +471,7 @@ func _start(v: VBoxContainer) -> void:
 		g.add_child(b)
 
 
-## Helles Schild hinter der Kopfzeile: auf den Brettern wäre die Schrift schwer zu lesen
+## Dunkles Schild hinter der Kopfzeile: auf den Brettern wäre die Schrift schwer zu lesen
 func _schild(v: Node, rand: int) -> HBoxContainer:
 	var p := PanelContainer.new()
 	var sb: StyleBox = main.guistil.kachel_sb("card").duplicate()
@@ -494,8 +496,8 @@ func _kopf(v: VBoxContainer) -> void:
 	main.guistil.anmalen(b, Color(0.98, 0.76, 0.3))
 	b.draw.connect(func():
 		var c := b.size * 0.5 - Vector2(0, 3)
-		b.draw_line(c + Vector2(-20, 0), c + Vector2(24, 0), INK, 9.0)
-		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-32, 0), c + Vector2(-8, -20), c + Vector2(-8, 20)]), INK))
+		b.draw_line(c + Vector2(-20, 0), c + Vector2(24, 0), DUNKEL, 9.0)
+		b.draw_colored_polygon(PackedVector2Array([c + Vector2(-32, 0), c + Vector2(-8, -20), c + Vector2(-8, 20)]), DUNKEL))
 	b.pressed.connect(func():
 		main.play_sfx("pop", null, -8.0, 0.9)
 		if wer != "":
@@ -560,8 +562,8 @@ func _weg_knopf(p: PanelContainer, e: Dictionary) -> void:
 		k.add_theme_stylebox_override(s, StyleBoxEmpty.new())
 	for s in ["hover", "pressed", "hover_pressed", "focus"]:
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1, 1, 1, 0.0 if s == "focus" else 0.28)
-		sb.border_color = Color(0.45, 0.24, 0.08)
+		sb.bg_color = Color(1, 1, 1, 0.0 if s == "focus" else 0.1)
+		sb.border_color = Color(1.0, 0.8, 0.35)
 		sb.set_border_width_all(4)
 		sb.set_corner_radius_all(10)
 		sb.set_expand_margin_all(6)
@@ -645,7 +647,7 @@ func _laune(parent: Node, h: Dictionary) -> void:
 	c.custom_minimum_size = Vector2(0, 14)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.draw.connect(func():
-		c.draw_rect(Rect2(0, 0, c.size.x, 14), INK)
+		c.draw_rect(Rect2(0, 0, c.size.x, 14), DUNKEL)
 		c.draw_rect(Rect2(2, 2, (c.size.x - 4) * clampf(m / 100.0, 0.04, 1.0), 10), Color(0.4, 0.75, 0.25) if m >= 40.0 else (Color(0.98, 0.72, 0.2) if m >= 15.0 else Color(0.88, 0.3, 0.18))))
 	parent.add_child(c)
 
@@ -668,7 +670,7 @@ func _helfer(b: VBoxContainer) -> void:
 		var h: Dictionary = hw[i]
 		var k := Button.new()
 		k.custom_minimum_size = Vector2(0, 104 if hw.size() < 6 else 78)
-		main.guistil.anmalen(k, Color(1.0, 0.86, 0.6))
+		main.guistil.anmalen(k, Color(0.42, 0.26, 0.14))
 		b.add_child(k)
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 12)
@@ -779,7 +781,7 @@ func _preise(b: VBoxContainer) -> void:
 		c.custom_minimum_size = Vector2(44, 44)
 		var rinde: Color = main.ZONES[z].bark
 		c.draw.connect(func():
-			c.draw_circle(Vector2(22, 22), 21, INK)
+			c.draw_circle(Vector2(22, 22), 21, DUNKEL)
 			c.draw_circle(Vector2(22, 22), 18, rinde)
 			c.draw_circle(Vector2(22, 22), 13, Color(0.95, 0.82, 0.58))
 			c.draw_arc(Vector2(22, 22), 7, 0, TAU, 16, Color(0.62, 0.42, 0.22), 2.0))

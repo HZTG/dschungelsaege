@@ -606,7 +606,7 @@ func fenster(o: Control) -> void:
 	c = g.blatt(o)
 	for i in texte(z).s.size():
 		var nr := int(stand(z)[0])
-		var zl: Label = g._label(c, ("✓ " if i < nr else "%d. " % (i + 1)) + (_aufgabe(z, i) if i <= nr else "???"), 19, main.guistil.INK if i == nr else (main.guistil.GRUEN if i < nr else Color(0.5, 0.42, 0.32)), i == nr)
+		var zl: Label = g._label(c, ("✓ " if i < nr else "%d. " % (i + 1)) + (_aufgabe(z, i) if i <= nr else "???"), 19, main.guistil.INK if i == nr else (main.guistil.GRUEN if i < nr else Color(0.8, 0.73, 0.62)), i == nr)
 		zl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		zl.custom_minimum_size.x = 520
 	if freund(z):
@@ -620,7 +620,7 @@ func fenster(o: Control) -> void:
 func _tun(c: Control, z: int) -> void:
 	var w: Dictionary = schritt(z)[1]
 	var hin := func(t: String):
-		var l: Label = main._lbl(c, 19, Color(0.45, 0.25, 0.1))
+		var l: Label = main._lbl(c, 19, Color(1.0, 0.84, 0.55))
 		l.text = t
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 520
