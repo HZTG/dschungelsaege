@@ -626,13 +626,14 @@ func _puls() -> void:
 	await get_tree().create_timer(30.0).timeout
 	main.day_time = 0.45
 	print("MESSPULS Helfer %d, Knoten %d" % [main.worker_vis.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
-	await _roh("camp ohne Drosseln", ab, mitte)
-	for stufe in [1, 2, 1, 2]:
+	for stufe in [1, 2, 1, 2, 1, 2]:
 		for g in main.tempo.gebremst:
-			g[0].set_process(true)
+			if is_instance_valid(g[0]):
+				g[0].set_process(true)
 		main.tempo.gebremst.clear()
 		for f in main.tempo.funken:
-			f.process_mode = Node.PROCESS_MODE_INHERIT
+			if is_instance_valid(f):
+				f.process_mode = Node.PROCESS_MODE_INHERIT
 		main.tempo.probe = stufe
 		main.tempo.gesucht = false
 		main._pose(ab, mitte, 0.0)
@@ -652,7 +653,7 @@ func _puls() -> void:
 		je[k] = int(je.get(k, 0)) + (Time.get_ticks_usec() - t) / 40
 	print("MESSPULS us=%d %s" % [je.values().reduce(func(x, y): return x + y, 0), _oben(je, 100)])
 	var einzeln := {}  # was die Nebensachen je Aufruf kosten, gemessen über drei Sekunden Spielzeit
-	for g in main.tempo.gebremst:
+	for g in main.tempo.gebremst.filter(func(e): return is_instance_valid(e[0])):
 		var tz := Time.get_ticks_usec()
 		for i in 120:
 			g[0]._process(0.025)
