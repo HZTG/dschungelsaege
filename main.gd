@@ -902,6 +902,10 @@ func _ready() -> void:
 			var tz: Node = load("res://schatten_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--waldvier":  # Update 216: die neuen Sachen im Wald zu viert
+			var wv: Node = load("res://wald216_zweit.gd").new()
+			wv.main = self
+			add_child(wv)
 		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
 			var wz4: Node = load("res://wald_zweit.gd").new()
 			wz4.main = self
