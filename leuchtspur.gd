@@ -68,7 +68,7 @@ func takt(an: bool) -> void:
 	if multiplayer.is_server():
 		if nacht != war_nacht:
 			war_nacht = nacht
-			if nacht and an and not main.prog.get("wn", {}).get("freund", {}).is_empty():
+			if nacht and an:
 				fach()["warte"] = int(fach().get("warte", 1)) - 1
 				suchen = int(fach().warte) <= 0
 				warte_t = 8.0

@@ -580,7 +580,7 @@ func _comp_tick(delta: float) -> void:
 		var basis_s: float = {"kapi": 0.45, "affe": 0.55}.get(art, 1.0)
 		c.mesh.scale = c.mesh.scale.lerp(Vector3(basis_s, basis_s * sy, basis_s), minf(1.0, delta * 3.0))
 		if art == "eule":
-			np.y = gy + (1.4 if traurig else 2.0) + sin(tsec * (1.0 if traurig else 2.0)) * 0.12
+			np.y = gy + hop + (absf(sin(tsec * 10.0)) * 0.12 if moved > 0.01 else 0.0)  # Runde 217: sie hüpft nebenher, nichts schwebt über dem Spieler
 			c.mesh.rotation.z = sin(tsec * (6.0 if traurig else 14.0)) * 0.08 if moved > 0.01 or froh else 0.0
 		else:
 			np.y = gy + hop + (absf(sin(tsec * 12.0)) * 0.05 if moved > 0.01 else 0.0)

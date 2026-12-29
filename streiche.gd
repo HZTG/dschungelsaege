@@ -11,7 +11,7 @@ const ART := {
 	"ballon": ["Kopf aufpumpen", "Der Kopf wird groß wie ein Ballon. Am Ende macht es Pffft.", "u_kopf", 25.0, "%s hat deinen Kopf aufgepumpt!"],
 	"blumen": ["Blümchen-Füße", "Überall, wo dein Freund hintritt, wachsen Blumen.", "hi_blume0", 40.0, "%s hat dir Blumensamen in die Schuhe gestreut."],
 	"quietsch": ["Quietsche-Schuhe", "Jeder Schritt quietscht wie eine Badeente.", "item_stiefel", 35.0, "%s hat dir Quietsche-Enten in die Schuhe gesteckt!"],
-	"wolke": ["Regenwolke schicken", "Eine kleine Wolke schwebt über dem Kopf und tröpfelt.", "wetter_regen", 35.0, "%s hat dir eine kleine Regenwolke geschickt."],
+	"wolke": ["Regenwolke schicken", "Eine kleine Wolke klebt unter den Füßen. Es spritzt bei jedem Schritt.", "wetter_regen", 35.0, "%s hat dir eine kleine Regenwolke geschickt."],
 }
 const REICH := 5.0
 const RUHE_S := 15.0
@@ -20,7 +20,7 @@ const ENTEN := 5
 const ENTE_AB := 0.75          # Abstand in der Reihe
 const NAH := 45.0              # weiter weg braucht es keine Tropfen und Blumen
 const BLUMEN_MAX := 30
-const WOLKE_Y := 3.7            # über dem Namensschild
+const WOLKE_Y := 0.18           # unter den Füßen: über dem Kopf soll nichts schweben (Runde 217)
 
 var main: Node
 var fk: Node
@@ -174,7 +174,7 @@ func _zeigen(p: Node3D, d: Dictionary, delta: float) -> void:
 			d.takt += delta
 			if nah and d.takt > 0.35:
 				d.takt = 0.0
-				main.chips(o + Vector3(randf_range(-0.4, 0.4), WOLKE_Y - 0.3, randf_range(-0.4, 0.4)), Color(0.55, 0.8, 1.0), 3)
+				main.chips(o + Vector3(randf_range(-0.4, 0.4), WOLKE_Y + 0.1, randf_range(-0.4, 0.4)), Color(0.55, 0.8, 1.0), 3)
 
 
 ## Jedes Entchen läuft genau da, wo sein Vorgänger lang ist
