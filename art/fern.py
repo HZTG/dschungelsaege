@@ -7,9 +7,9 @@ nie sieht (Innenräume, Rückseiten, was in der Wand steckt)."""
 import sys, json, struct, heapq, multiprocessing
 import numpy as np
 
-STUFEN = [(0.03, 0.09), (0.08, 0.15)]  # FEHLER, WINZIG in Metern. Ab wann sie gelten, steht in fern.gd KANTEN
+STUFEN = [(0.03, 0.08), (0.07, 0.14)]  # FEHLER, WINZIG in Metern. Ab wann sie gelten, steht in fern.gd KANTEN
 PLATZ = 460e3    # ungepackt (geschätzt), macht etwa 270 KB: die App-Datei hat kaum Luft, die meisten gesparten Dreiecke je Byte zuerst
-LOHNT = 0.6      # höchstens so viel darf übrig bleiben, sonst lohnt keine eigene Form
+LOHNT = 0.75      # höchstens so viel darf übrig bleiben, sonst lohnt keine eigene Form
 
 def lesen(pfad):
     d = open(pfad, "rb").read(); p = 0
@@ -193,7 +193,7 @@ if __name__ == "__main__":
             vor = alt; summe[0] += alt * mal
             for i, (neu, aus) in enumerate(st):
                 if aus is not None and neu <= vor * LOHNT:
-                    erg[i][name] = ((vor - neu) * min(mal, 4), aus); vor = neu
+                    erg[i][name] = ((vor - neu) * min(mal, 12), aus); vor = neu
                 summe[i + 1] += vor * mal
             print("%-44s %6d -> %s" % (name, alt, [x[0] for x in st]), flush=True)
     print("Summe", summe)

@@ -132,6 +132,7 @@ func bauen() -> void:
 		return
 	var bild := await _packen(stuecke, wohin)
 	if bild == null:
+		push_warning("Schriftnetz: Buchstaben-Bild zu hoch (%s)" % bild_groesse)  # Runde 216: das blieb am feinen Handy unbemerkt, dort lief es nie
 		return
 	if "--handymess" in OS.get_cmdline_user_args():
 		print("Schriftnetz: %d Schilder von %d, Buchstaben-Bild %s" % [teile.size(), main.find_children("*", "Label3D", true, false).size(), bild_groesse])
