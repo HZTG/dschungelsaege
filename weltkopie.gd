@@ -46,6 +46,8 @@ static var FORM := {
 	"rudi": {"k": 13, "ok": 1, "tag": 0, "n": 0, "m": [0], "l": [[0, 0]], "wer": {"*": 0}, "b": 0, "v": 0, "pf": "", "von": "", "o": [0]}, "eis": {"*": [""]}, "erfinder": {"p": {"*": ""}, "n": 0, "tag": 0}, "pizza": {"tag": 0, "ok": 1, "b": [""], "n": 0}, "flohzirkus": {"*": [0]}, "chamaeleon": {"tag": 0, "x": 0, "z": 0, "r": 0, "art": "", "wer": [""], "n": {"*": 0}},
 	"zank": {"tag": 0, "s": 0, "wer": ""},
 	"scheuche": {"wer": "", "sk": 0, "hut": 0, "n": 0, "tag": 0},
+	"emma": {"*": 9}, "wummbo": {"n": 0}, "affenteam": {"l": 5, "p": 0}, "affenurlaub": {"s": 4, "k": 0},
+	"tiername": {"*": ""}, "tierton": {"*": [["", ""]]},
 	"neu216": [""], "fotoraetsel": {"id": 0, "von": "", "p": [0, 0], "b": [0, 0, 0], "tag": "", "gef": ""}, "affenwurf": {"b": {"*": 0}, "w": ["", 0]}, "wackelturm": {"r": ["", 0], "h": {"*": 0}}, "schnecken": {"*": 0}, "kapimehr": {"bau": 1, "an": [""]},
 	"tagding": {"tag": 0, "art": "", "x": 0, "z": 0, "r": 0, "vor": [""]},
 	"zeitkapsel": {"*": {"i": 5, "item": "", "text": "", "tag": 0, "zone": 0, "baeume": 0}},
