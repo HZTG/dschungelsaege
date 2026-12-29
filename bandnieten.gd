@@ -8,7 +8,7 @@ const BAU := preload("res://figurbau.gd")
 const FARBE := [["Weiß", "f6f3ea"], ["Schwarz", "1c1a22"], ["Rot", "d8322f"], ["Orange", "f08a24"], ["Gelb", "ffd23c"], ["Grün", "4caf3e"], ["Türkis", "2cc0b4"], ["Blau", "2f6fe0"], ["Lila", "8a48d8"],
 	["Rosa", "ff7ab8"], ["Braun", "7a4a28"], ["Silber", "b9c2cc"]]
 const B := 16                   # Kästchen im Gesicht, breit und hoch
-const NAMEN := ["Rock-Stern", "Tiger", "Blitz", "Waschbär", "Schmetterling", "Wilde Streifen", "Totenkopf-Lächeln", "Kunterbunt"]
+const NAMEN := ["Rock-Stern", "Tiger", "Blitz", "Waschbär", "Schmetterling", "Wilde Streifen", "Totenkopf", "Kunterbunt"]
 ## 1 und 2 sind die zwei Farben, Punkt ist Haut. Die Augen liegen in Zeile 6 bis 8, Spalte 3 bis 5 und 10 bis 12
 const MUSTER := [
 	["................", "................", ".........1......", ".........1......", "........121.....", ".......12221....", "....1111222111..", ".....12222221...", "......122221....", "......122221....", ".....1221.221...", ".....11....11...", "................", "................", "................", "................"],
@@ -238,20 +238,18 @@ func fill() -> void:
 	_bild()
 	sp[0].add_child(bild)
 	var v: Node = sp[1]
-	var ra: GridContainer = g.raster(v, 4)
+	var ra: GridContainer = g.raster(v, 3 if main.mobile else 4)
 	for i in NAMEN.size():
 		_knopf(ra, NAMEN[i], probe[0] == i + 1, func(): _setze(0, i + 1))
 	for k in 2:
 		var zeile := GridContainer.new()
-		zeile.columns = 12 if g.breitbild() else 6
+		zeile.columns = 6   # am Handy ist jede Farbe so breit wie ein Finger
 		zeile.add_theme_constant_override("h_separation", 4)
 		zeile.add_theme_constant_override("v_separation", 4)
 		v.add_child(zeile)
 		for i in FARBE.size():
 			_farbknopf(zeile, i, k + 1)
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 8)
-	v.add_child(r)
+	var r: GridContainer = g.raster(v, 3)
 	_knopf(r, "Überrasch mich", false, func():
 		probe = [randi_range(1, MUSTER.size()), randi() % FARBE.size(), randi() % FARBE.size()]
 		main.play_sfx("boing", null, -10.0, 1.3)
@@ -260,7 +258,7 @@ func fill() -> void:
 		req_gesicht.rpc_id(1, [0, 0, 0])
 		main.play_sfx("platsch", null, -8.0)
 		main.open_overlay(""))
-	_knopf(r, "Fertig, ab auf die Bühne!", true, func():
+	_knopf(r, "Fertig!", true, func():
 		req_gesicht.rpc_id(1, probe)
 		main.play_sfx("perfekt", null, -8.0)
 		main.open_overlay(""))
@@ -269,6 +267,7 @@ func fill() -> void:
 func _knopf(an: Node, t: String, da: bool, cb: Callable) -> void:
 	var b: Button = main._btn(an, t, true, cb)
 	b.custom_minimum_size = Vector2(0, 52)
+	b.clip_text = true   # sonst schiebt ein langes Wort das Fenster am Handy aus dem Bild
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if not da:
 		b.theme_type_variation = "TabButton"
