@@ -202,6 +202,18 @@ for p in parts:
     p.select_set(True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(M, "camp215.glb"), export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_texcoords=False)  # ohne UV: die Muster kommen triplanar
 print("Dreiecke", sum(len(p.data.polygons) for p in parts), "Bytes", os.path.getsize(os.path.join(M, "camp215.glb")))
-if len(sys.argv) > 1:
+if len(sys.argv) > 1 and sys.argv[1]:
     for p in parts:
         render_icon(os.path.join(sys.argv[1], p.name + ".png"), [p], 220, cam_dir=(0.8, 1.7, 0.6))
+# Kleine Bilder fürs Aufstell-Fenster (schmuckplatz.gd): python camp215.py "" bilder
+if "bilder" in sys.argv:
+    PAAR = {"zwerg": ("DingZwergAxt", (0, 0.22, 0.5), 0.6), "kaktus": ("DingKaktusTopf", (0, 0, -0.42), 0), "klo": ("DingKloDeckel", (0, -0.16, 0.52), 1.4), "opa": ("DingOpaKopf", (0, 0, 1.42), 0), "igel": ("DingIgelKopf", (0, 0, 0.74), 0), "huhn": ("DingHuhnRad", (0.24, 0, 1.66), 0), "affe": ("DingAffeWasser", (0, 0.3, 1.09), 0), "mond": ("DingMond", (0.1, 0, 1.76), 0)}
+    HAUPT = {"kaktus": "DingKaktus", "mond": "DingMondMast"}
+    da = {p.name: p for p in parts}
+    for k in ("zwerg", "flamingo", "kaktus", "klo", "pilz", "opa", "affe", "stumpf", "huhn", "igel", "hai", "kuerbis", "mond", "kugel"):
+        os_ = [da[HAUPT.get(k, "Ding" + k.capitalize())]]
+        if k in PAAR:
+            n, wo, rx = PAAR[k]
+            da[n].location = wo; da[n].rotation_euler = (rx, 0, 0); os_.append(da[n])
+        bpy.context.view_layer.update()
+        render_icon(os.path.join(os.path.dirname(__file__), "..", "icons", "sm_%s.png" % k), os_, 96, cam_dir=(0.8, 1.7, 0.6))
