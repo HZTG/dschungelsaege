@@ -17,7 +17,7 @@ const FESTE := {
 	"sommerfest": ["FestBlume", Vector3(0.0, 0.3, 0.0), 12, "Heute ist Sommerfest! Am Platz stehen Bottiche mit Wasserbomben. Die Melonenmänner haben sich freiwillig gemeldet."],
 	"winter": ["FestKranz", Vector3(0.0, 1.45, 0.0), -1, ""],
 }
-const TUER_SOLL := 5
+const TUER_SOLL := 5      # am Anfang stehen weniger Häuser, dann reichen alle
 const LAMPION_SOLL := 20
 const KOPF_S := 45.0
 ## Tür: [Ort, Süßes, Saures]
@@ -184,6 +184,10 @@ func _farbe(i: int) -> Color:
 	return c.srgb_to_linear() if i in licht or fertig else Color(0.3, 0.3, 0.36, 4.0)
 
 
+func tuer_soll() -> int:
+	return mini(TUER_SOLL, tueren.size())
+
+
 ## Vor jeder Tür rechts oder links ein freier Fleck für den Kürbis. Gleich auf jedem Rechner
 func _tueren_suchen() -> void:
 	for nr in TUEREN.size():
@@ -262,8 +266,8 @@ func req_klopf(nr: int) -> void:
 	if suess:
 		main._give(s, "banane", 1)
 	klopf_fx.rpc(nr, s, suess, da.size())
-	if da.size() == TUER_SOLL:
-		_geschafft("kuerbis", "Fünf Türen geschafft! Karlheinz ist beeindruckt.")
+	if da.size() == tuer_soll():
+		_geschafft("kuerbis", "Alle Türen geschafft! Karlheinz ist beeindruckt.")
 
 
 # ---------------------------------------------------------------- Alle Rechner
@@ -304,7 +308,7 @@ func klopf_fx(nr: int, wer: int, suess: bool, n: int) -> void:
 		main.chips(p.global_position + Vector3(0, 2.0, 0), Color(1.0, 0.55, 0.1), 20)
 		main.play_sfx("boing", p.global_position, -4.0, 0.8)
 	if wer == main._my_id():
-		main.float_text(main.local_player.global_position + Vector3(0, 2.6, 0), tr("%d von %d Türen") % [n, TUER_SOLL] if n <= TUER_SOLL else tr("Noch eine Tür!"), Color(1.0, 0.7, 0.25), 60)
+		main.float_text(main.local_player.global_position + Vector3(0, 2.6, 0), tr("%d von %d Türen") % [n, tuer_soll()] if n <= tuer_soll() else tr("Noch eine Tür!"), Color(1.0, 0.7, 0.25), 60)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -494,8 +498,7 @@ func posen() -> void:
 			main._pose(LP.MITTE + Vector3(12, 0.1, -30), LP.MITTE + Vector3(45, 0, -30), 0.02)
 			await get_tree().create_timer(1.6).timeout
 			if k == "laternenfest":
-				for i in 14:
-					licht.append(i)
+				licht = range(lampen.size())
 				licht_fx(licht, 1)
 				_neu_faerben()
 				for i in 40:

@@ -374,9 +374,9 @@ func posen() -> void:
 			await _bild(a[1], a[2])
 			if ziele.is_empty() or haufen.is_empty():
 				return
-			var o: Vector3 = ziele[0].o
+			var o: Vector3 = ziele[-1].o
 			var zu: Vector3 = (LP.MITTE - o).normalized()
-			main._pose(o + zu.rotated(Vector3.UP, 0.5) * 4.0 + Vector3(0, 0.1, 0), o + Vector3(0, 0.9, 0), 0.0)
+			main._pose(o + zu * 3.4 + Vector3(0, 0.1, 0), o + Vector3(0, 0.9, 0), 0.0)
 			vorrat[1] = 3
 			req_wurf(main.local_player.yaw, 0.0, true)
 			await get_tree().create_timer(0.22).timeout])

@@ -234,9 +234,9 @@ const BAU := {
 ## Runde 215: acht runde Steinplätze für eigene Sachen (schmuckplatz.gd), gut zu sehen vom Weg aus: [x, z, Drehung, Breite, Tiefe]
 const SCHMUCK := {
 	"SchmuckFeuerNord": [-8.0, 257.0, -90.0, 2.7, 2.5],
-	"SchmuckFeuerSued": [-8.8, 310.0, -90.0, 2.7, 2.5],
+	"SchmuckNordtor": [6.4, 204.4, 0.0, 2.7, 2.5],
 	"SchmuckSued": [-14.0, 337.0, -101.0, 2.7, 2.5],
-	"SchmuckSpass": [60.0, 246.0, 30.0, 2.7, 2.5],
+	"SchmuckSpass": [38.4, 214.0, -22.0, 2.7, 2.5],
 	"SchmuckWohnen": [-61.0, 235.5, -150.0, 2.7, 2.5],
 	"SchmuckHandwerk": [57.2, 304.6, 24.0, 2.7, 2.5],
 	"SchmuckHandel": [-60.5, 304.5, -24.0, 2.7, 2.5],
