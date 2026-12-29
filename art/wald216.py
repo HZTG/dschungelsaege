@@ -26,10 +26,11 @@ def auge(n, m, r, farbe=DUNKEL):
 
 # ---------------------------------------------------------------- Hacken
 n = neu(1)                                                              # Hand aus Blättern, Handgelenk im Ursprung, Fläche nach +Y
-n.rohr([(0, 0, -.5), (0, 0, 0)], [.07, .1], 6, HOLZ2)
-n.blatt((0, 0, -.02), (0, .1, 1), .5, .5, GRUEN, .12, 0, 2, .2)
-for w, l in ((-48, .5), (-20, .66), (6, .72), (30, .62)): n.blatt((0, 0, .1), (math.sin(math.radians(w)), .1, math.cos(math.radians(w))), l, .2, GRUEN3 if w % 4 else GRUEN, .15, 0, 2, .3)
-n.blatt((.1, 0, .05), (1, .1, .35), .42, .18, GRUEN2, .15, 0, 1); fertig(n, "BlattHand")
+n.rohr([(0, -.35, -.75), (0, -.05, -.35), (0, 0, 0)], [.1, .07, .09], 6, HOLZ)
+G1 = glut(lin('6fbf3a'), .8); G2 = glut(lin('9be04f'), .8); G3 = glut(lin('4f9a2c'), .8)   # leuchtet ein wenig, sonst ist sie im Schatten schwarz
+n.blatt((0, 0, -.02), (0, .1, 1), .5, .55, G1, .12, 0, 2, .2)
+for w, l in ((-48, .5), (-20, .66), (6, .72), (30, .62)): n.blatt((0, 0, .1), (math.sin(math.radians(w)), .1, math.cos(math.radians(w))), l, .24, G2 if w % 4 else G1, .15, 0, 2, .3)
+n.blatt((.1, 0, .05), (1, .1, .35), .42, .2, G3, .15, 0, 1); fertig(n, "BlattHand")
 n = neu(2); lofti(n, ((.0, .62), (.25, .52), (.75, .5)), 10, RI); scheibe(n, .752, .5, 10, SCHNITT); scheibe(n, .756, .28, 10, lin('c99a62')); scheibe(n, .76, .24, 10, SCHNITT)
 for i in range(6): p = P(i * 60 + 9, 1); n.rohr([p * .4 + HOCH * .12, p * .85 + HOCH * -.12, p * 1.15 + HOCH * (-.5 if i % 2 else -.3)], [.17, .1, .03], 5, RI)
 n.rohr([(0, 0, .1), (.05, 0, -.4), (-.05, .1, -.8)], [.3, .16, .03], 6, RI); fertig(n, "WurzelStumpf")

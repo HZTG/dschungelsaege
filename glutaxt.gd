@@ -113,11 +113,11 @@ func stufe_fx(s: int, n: int) -> void:
 
 # ---------------------------------------------------------------- Bild
 
+## Alles, was in der Hand steckt (auch die gerade versteckten Werkzeuge, falls er wechselt)
 func _werkzeuge(p: Node) -> Array:
-	var a := []
-	for w in p.tools + [p.sammel] + p.view_tools + [p.vsammel]:
-		if w and w.visible and w.is_visible_in_tree():
-			a.append(w)
+	var a: Array = p.tool_pivot.find_children("*", "MeshInstance3D", true, false)
+	if p.view_pivot and p.get("vtool"):
+		a += p.vtool.find_children("*", "MeshInstance3D", true, false)
 	return a
 
 
@@ -126,7 +126,7 @@ func _kalt(s: int) -> void:
 		return
 	for w in bilder_[s]:
 		if is_instance_valid(w):
-			if w is CPUParticles3D:
+			if w is CPUParticles3D or w is OmniLight3D:
 				w.queue_free()
 			else:
 				w.material_overlay = null
@@ -138,8 +138,8 @@ func _funken(eltern: Node3D) -> CPUParticles3D:
 	f.amount = 8 if main.mobile else 16
 	f.lifetime = 0.6
 	f.mesh = SphereMesh.new()
-	(f.mesh as SphereMesh).radius = 0.014
-	(f.mesh as SphereMesh).height = 0.028
+	(f.mesh as SphereMesh).radius = 0.022
+	(f.mesh as SphereMesh).height = 0.044
 	(f.mesh as SphereMesh).radial_segments = 4
 	(f.mesh as SphereMesh).rings = 2
 	f.material_override = stoff_funken()
@@ -169,8 +169,7 @@ func _bild(delta: float) -> void:
 		stoff = StandardMaterial3D.new()
 		stoff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		stoff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		stoff.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	stoff.albedo_color = Color(1.0, 0.42, 0.08, 0.55 + 0.2 * sin(uhr * 9.0))
+		stoff.albedo_color = Color(1.0, 0.45, 0.08, 0.58 + 0.17 * sin(uhr * 9.0))
 	such_t -= delta
 	if such_t <= 0.0:
 		such_t = 0.9
@@ -180,14 +179,21 @@ func _bild(delta: float) -> void:
 				_kalt(s)
 				glut.erase(s)
 				continue
-			var ws := _werkzeuge(p)
-			if bilder_.has(s) and bilder_[s].slice(1) == ws:
+			if bilder_.has(s) or ich_ab(p.global_position) > WEIT:
 				continue
-			_kalt(s)
-			if not ws.is_empty() and ich_ab(p.global_position) < WEIT:
-				for w in ws:
-					w.material_overlay = stoff
-				bilder_[s] = [_funken(ws.back())] + ws
+			var ws := _werkzeuge(p)
+			for w in ws:
+				w.material_overlay = stoff
+			ws.append(_funken(p.vtool if p.view_pivot and p.get("vtool") else p.tool_pivot))
+			if not main.mobile:
+				var li := OmniLight3D.new()
+				li.light_color = Color(1, 0.55, 0.15)
+				li.light_energy = 1.4
+				li.omni_range = 4.5
+				li.position = Vector3(0.3, 1.3, -0.6)
+				p.add_child(li)
+				ws.append(li)
+			bilder_[s] = ws
 		_haende_setzen()
 	klatsch_t -= delta
 	if klatsch_t <= 0.0:
@@ -202,8 +208,8 @@ func _bild(delta: float) -> void:
 		for k in 2:
 			var hand: Node3D = h[k]
 			var sx := -1.0 if k == 0 else 1.0
-			hand.position.x = sx * lerpf(0.85, 0.1, zu)
-			hand.rotation = Vector3(-0.35, sx * lerpf(0.4, 1.35, zu), -sx * lerpf(0.75, 0.05, zu))
+			hand.position.x = sx * lerpf(0.62, 0.16, zu)
+			hand.rotation = Vector3(-0.55, sx * lerpf(0.5, 1.35, zu), -sx * lerpf(0.7, 0.08, zu))
 
 
 ## Die nächsten Bäume rund um den, dessen Axt glüht, bekommen Hände
@@ -228,8 +234,8 @@ func _haende_setzen() -> void:
 		var n := Node3D.new()
 		main.add_child(n)
 		var zu: Vector3 = main._flat(o) - main.tree_pos(i)
-		var gr := clampf(main.tree_r(i) * 1.5 + 0.5, 0.8, 1.7)
-		n.position = main.tree_pos(i) + zu.normalized() * (main.tree_r(i) * 0.95 + 0.25 * gr) + Vector3(0, minf(main.tree_h(i) * 0.42, 2.7), 0)
+		var gr := clampf(main.tree_r(i) * 1.4 + 0.8, 1.1, 2.0)
+		n.position = main.tree_pos(i) + zu.normalized() * (main.tree_r(i) * 0.95 + 0.25 * gr) + Vector3(0, minf(main.tree_h(i) * 0.36, 2.3), 0)
 		n.rotation.y = atan2(-zu.x, -zu.z)
 		plopp(n, gr, 0.4)
 		haende.append([ding("BlattHand", n), ding("BlattHand", n), i, n])

@@ -35,20 +35,21 @@ func offen() -> bool:
 # ---------------------------------------------------------------- Host
 
 func stoert() -> bool:
-	return main.world_event != "" or main.grossmomente and main.grossmomente.belegt() or main.anfangs_ruhe() or not main.tutor.fertig() or fk.im_lied() or fk.riesenspecht.t >= 0.0 or not st.is_empty() or fk.ringnacht.has_method("laeuft") and fk.ringnacht.laeuft()
+	return main.world_event != "" or main.grossmomente and main.grossmomente.belegt() or main.anfangs_ruhe() or not main.tutor.fertig() or fk.im_lied() or fk.riesenspecht.t >= 0.0 or fk.wanderer.da() or not st.is_empty() or fk.ringnacht.has_method("laeuft") and fk.ringnacht.laeuft()
 
 
 func vorrat() -> Array:
 	var v := NEU.filter(func(a): return a != "gluehschrift" or main.is_night())
 	if fk.waldzufall.offen():
 		v += ["szene", "szene", "szene", "szene"]
+	v += ["wanderer", "wanderer"]
 	if fk.riesenspecht.offen() and not main.is_night() and main.day_time < 0.7 and uhr - letzt_specht > 900.0:
 		v.append("specht")
 	return v
 
 
 func naechstes() -> String:
-	var l := vorrat().filter(func(a): return a != zuletzt.back() if a == "szene" and not zuletzt.is_empty() else not a in zuletzt)
+	var l := vorrat().filter(func(a): return a != zuletzt.back() if a in ["szene", "wanderer"] and not zuletzt.is_empty() else not a in zuletzt)
 	var a: String = l.pick_random()
 	zuletzt = (zuletzt + [a]).slice(-MERKT)
 	return a
@@ -70,7 +71,7 @@ func _host(delta: float) -> void:
 	var l := im_wald()
 	if l.is_empty():
 		return
-	var a := naechstes()
+	var a := "wanderer" if not fk.wanderer.heute_da() and randf() < 0.5 else naechstes()  # der seltene Besucher kommt früh am Tag
 	if starte(a, l.pick_random()):
 		uhr_h = randf_range(PAUSE[0], PAUSE[1])
 	else:
@@ -86,6 +87,8 @@ func starte(a: String, p: Node) -> bool:
 			letzt_specht = uhr
 			fk.riesenspecht.los()
 			return true
+		"wanderer":
+			return fk.wanderer.komm(p)
 		"hutsturm":
 			main._send_team(0, "Hui, ein Windstoß! Er hat Hüte dabei. Fangt sie!")
 			return boe(p, 4, 4)
