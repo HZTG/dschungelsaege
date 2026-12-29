@@ -1,11 +1,10 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 218
-Bäume: 223350  ms: 16874
-Welt gebaut in 30374 ms
-U109CHECK IN [BuehnenAnker|spassviertel:BandBogen 0.8x6.2x8.2 @(8.3, 3.1, 270.0)] <-> [@Node3D@103|dorf:Kontrabass 0.7x2.1x1.3 @(9.0, 0.9, 274.2)] tiefe 0.06 bei (8.5, 1.0, 273.8)
+Bäume: 223350  ms: 10323
+Welt gebaut in 21946 ms
 U109CHECK STAT 1181 Teile, 0 Wegstücke, 9 Kandidaten
-U109CHECK ende 1 Treffer, ohne Weg: []
+U109CHECK ende 0 Treffer, ohne Weg: []
 U109CHECK laternen an Wegen 90 am Platz 6
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
@@ -17,4 +16,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=64
+FERTIG code=0 sekunden=53
