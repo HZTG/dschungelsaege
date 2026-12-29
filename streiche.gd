@@ -20,6 +20,7 @@ const ENTEN := 5
 const ENTE_AB := 0.75          # Abstand in der Reihe
 const NAH := 45.0              # weiter weg braucht es keine Tropfen und Blumen
 const BLUMEN_MAX := 30
+const WOLKE_Y := 3.7            # über dem Namensschild
 
 var main: Node
 var fk: Node
@@ -86,7 +87,7 @@ func streich_fx(peer: int, art: String, dauer: float, n: int) -> void:
 		"ballon":
 			main.play_sfx("boing", p.global_position, -4.0, 0.7)
 		"wolke":
-			var w: MeshInstance3D = fk.teil(p, "spass", "Regenwolke", Vector3(0, 3.0, 0))
+			var w: MeshInstance3D = fk.teil(p, "spass", "Regenwolke", Vector3(0, WOLKE_Y, 0))
 			var g: Vector3 = w.mesh.get_aabb().size if w.mesh else Vector3.ONE
 			w.scale = Vector3.ONE * (1.5 / maxf(0.1, maxf(g.x, g.z)))
 			d.teile.append(w)
@@ -169,11 +170,11 @@ func _zeigen(p: Node3D, d: Dictionary, delta: float) -> void:
 						main.float_text(o + Vector3(0, 0.7, 0), "Quietsch!", Color(1, 0.9, 0.4), 40)
 		"wolke":
 			var w: Node3D = d.teile[0]
-			w.position = Vector3(sin(d.t * 1.1) * 0.12, 3.0 + sin(d.t * 1.7) * 0.06, 0)
+			w.position = Vector3(sin(d.t * 1.1) * 0.12, WOLKE_Y + sin(d.t * 1.7) * 0.06, 0)
 			d.takt += delta
 			if nah and d.takt > 0.35:
 				d.takt = 0.0
-				main.chips(o + Vector3(randf_range(-0.4, 0.4), 2.7, randf_range(-0.4, 0.4)), Color(0.55, 0.8, 1.0), 3)
+				main.chips(o + Vector3(randf_range(-0.4, 0.4), WOLKE_Y - 0.3, randf_range(-0.4, 0.4)), Color(0.55, 0.8, 1.0), 3)
 
 
 ## Jedes Entchen läuft genau da, wo sein Vorgänger lang ist
@@ -197,8 +198,7 @@ func _ente(e: Node3D, d: Dictionary, i: int, p: Node3D, delta: float) -> void:
 	var neu := war.lerp(ziel, minf(1.0, delta * 7.0))
 	var geht := war.distance_to(neu) > 0.004
 	e.global_position = neu
-	if geht:
-		e.rotation.y = lerp_angle(e.rotation.y, main._yaw_to(war, ziel), minf(1.0, delta * 8.0))
+	e.rotation.y = lerp_angle(e.rotation.y, main._yaw_to(war, ziel if geht else p.global_position), minf(1.0, delta * 8.0))   # im Stehen schauen alle zu Mama
 	e.rotation.z = sin(d.t * 16.0 + i) * (0.16 if geht else 0.0)
 
 
