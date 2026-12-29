@@ -288,69 +288,54 @@ const NEBENBEI := ["meinbaum", "ecken", "dorf", "wettbewerb", "leben", "camptier
 ## Runde 210: das gibt es nur im Camp. Wer allein spielt und weit weg im Wald steht, sieht davon nichts: zehnmal je Sekunde genügt
 const NUR_CAMP := ["meinbaum", "dorf", "wettbewerb", "camptiere", "helfermarkt", "kunden", "koehlerei", "talentbaum", "taverne", "feierabend", "campleute", "garten", "karawane", "campschmuck", "museum", "flohmarkt", "stammkunden"]
 const CAMP_WEIT := 130.0
-## Runde 214: noch mehr Nebensachen, die meist nur ihre Uhr zählen. Ihr Ort (node) entscheidet: nah dran jedes Bild, sonst jedes zweite, weit weg jedes vierte.
-## Nicht hier: alles, worauf man fährt, was am Finger hängt, Musik und laufende Figuren
-const KLEIN := ["ausguck", "bauwerk", "bretter", "brunnen", "campjahr", "erkundung", "holzhof", "insel_ort", "kapistall", "kurs", "mitspieler", "natur", "ort7", "polaroid", "rangtafel", "regal", "schneeberg", "tiefe", "tierbuch",
-	"viertel", "waschbaer", "wetterwette", "zunft", "andenken", "aufgabenzettel", "ausbau", "bettbaum", "bodenbild", "burg", "campmitte", "campwege", "entdeckerwand", "erfahrung", "fahrer", "finale", "flagge", "flasche", "forst", "fotoraetsel",
-	"fotowett", "frage", "fuhrpark", "haus", "hausstufen", "helferherz", "helfersitze", "holz2", "insel_schnee", "kisten6", "klima", "konzertplakat", "lagerhaus", "luecken", "lustig", "morgenrot", "notizbuch", "opaspur", "orte6", "pakete",
-	"rueckgabe", "rueckkehr", "runde_jahr", "sammler", "spassrekorde", "totems", "trupp", "waldklein", "waldwunsch", "wanderstempel", "witzbaum", "wuensche", "zeitkapsel", "zonentor", "campstreit"]
-const KLEIN_NAH := 15.0
-const KLEIN_WEIT := 60.0
+## Runde 214: wessen Ort (node) weit weg oder hinter der Kamera liegt, der rechnet nur jedes vierte Bild
+const HINTEN := 30.0      # so weit hört man die Taverne nicht mehr
+const FERN := 60.0
 
 
 var gesucht := false
-var funken: Array = []    # Rauch, Funken, Blätter (main._perf_knoten)
-var funken_t := 0.0
+var fern_t := 0.0
 
 
-## Runde 214: Funken und Rauch rechnet der Prozessor, auch wenn sie so weit weg sind, dass Godot sie gar nicht zeichnet. Dort stehen sie jetzt still
-func _funken(delta: float) -> void:
-	funken_t -= delta
-	if funken_t > 0.0:
-		return
-	funken_t = 0.4
+func _fern_pruefen(delta: float) -> void:
+	fern_t -= delta
 	var cam: Camera3D = main.get_viewport().get_camera_3d()
-	if cam == null:
+	if fern_t > 0.0 or cam == null:
 		return
-	for i in range(funken.size() - 1, -1, -1):
-		if not is_instance_valid(funken[i]):
-			funken.remove_at(i)
-			continue
-		var f: CPUParticles3D = funken[i]
-		if f.is_inside_tree():
-			var modus := Node.PROCESS_MODE_DISABLED if f.global_position.distance_to(cam.global_position) > f.visibility_range_end + 6.0 else Node.PROCESS_MODE_INHERIT
-			if f.process_mode != modus:
-				f.process_mode = modus
+	fern_t = 0.2
 	for g: Array in gebremst:
-		if g[3] > 0 and is_instance_valid(g[0]):
-			var ort = g[0].get("node")
-			g[3] = klein_takt(ort.global_position.distance_to(cam.global_position)) if is_instance_valid(ort) and ort is Node3D and ort.is_inside_tree() else 2
+		var ort = g[0].get("node") if is_instance_valid(g[0]) else null
+		g[3] = is_instance_valid(ort) and ort is Node3D and ort.is_inside_tree() and selten(cam.global_transform, ort.global_position)
 
 
-func klein_takt(weit: float) -> int:
-	return 1 if weit < KLEIN_NAH else (2 if weit < KLEIN_WEIT else 4)
+static func selten(cam: Transform3D, ort: Vector3) -> bool:
+	var weg := ort - cam.origin
+	return weg.length() > FERN or weg.length() > HINTEN and weg.dot(-cam.basis.z) < 0.0
 
 
 func takten(delta: float) -> void:
 	if probe != 1:
-		_funken(delta)
+		_fern_pruefen(delta)
 	if not gesucht:
 		gesucht = true
 		for n: Node in main.find_children("*", "", true, false):
 			var datei: String = (n.get_script() as Script).resource_path.get_file().get_basename() if n.get_script() and n.is_processing() else ""
-			if datei in NEBENBEI or probe != 1 and datei in KLEIN:
+			if datei in NEBENBEI:
 				n.set_process(false)
-				gebremst.append([n, 0.0, datei in NUR_CAMP, 2 if datei in KLEIN else 0])  # hinten: jedes wievielte Bild (0 = wie jedes)
+				gebremst.append([n, 0.0, datei in NUR_CAMP, false, 0])  # hinten: selten dran, Messung
 	var jedes := 1 if int(main.cfg.quality) > 0 and int(main.cfg.spar) == 0 else (3 if int(main.cfg.spar) >= 3 else 2)
 	var weg: bool = main.players_node.get_child_count() == 1 and main.local_player != null and main._dist_c(main.local_player.global_position) > CAMP_WEIT
 	bild_nr += 1
 	for i in gebremst.size():
 		var g: Array = gebremst[i]
 		g[1] += delta
-		var n: int = jedes if g[3] == 0 or jedes == 1 else (1 if g[3] == 1 else maxi(jedes, g[3]))
+		var n := 4 if g[3] and jedes > 1 else jedes
 		if g[1] >= 0.1 if weg and g[2] else (i + bild_nr) % n == 0:
 			if is_instance_valid(g[0]) and g[0].can_process():
+				var ab := Time.get_ticks_usec() if probe > 0 else 0
 				g[0]._process(g[1])
+				if probe > 0:
+					g[4] += Time.get_ticks_usec() - ab
 			g[1] = 0.0
 
 
@@ -542,8 +527,9 @@ func selbsttest() -> Array:
 	for form in main.baum_mesh.keys():
 		if not form.ends_with("Weit") and (not main.baum_mesh.has(form + "Weit") or main.baum_mesh[form + "Weit"] == null):
 			f.append("handytempo: keine Form für die Ferne: " + form)
-	if [klein_takt(3.0), klein_takt(30.0), klein_takt(300.0)] != [1, 2, 4] or KLEIN.any(func(k): return k in NEBENBEI or not ResourceLoader.exists("res://%s.gd" % k)):
-		f.append("handytempo: Nebensachen falsch eingeteilt")
+	var blick := Transform3D.IDENTITY  # schaut nach -Z
+	if [Vector3(0, 0, -50), Vector3(0, 0, 20), Vector3(0, 0, 40), Vector3(0, 0, -70)].map(func(p): return selten(blick, p)) != [false, false, true, true]:
+		f.append("handytempo: Fernes falsch eingeteilt")
 	if not _stoffe().is_empty() and not (main.leaf_shader.shader.code.contains("#ifndef FERN") and main.leaf_shader.shader.code.contains("#define HANDY")):
 		f.append("handytempo: Laub ohne FERN-Schalter")
 	return f
