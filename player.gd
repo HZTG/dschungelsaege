@@ -8,8 +8,8 @@ const JUMP := 5.5
 const GRAVITY := 16.0
 const HUB_S := 0.15          # so lange hebt einen etwas schneller hoch, als ein Freund springen kann
 var hub_t := 0.0
-const ANLAUF := 0.09         # so lange bis zum vollen Tempo und wieder zum Stehen (nur am PC, der Finger am Handy ist schon träge genug)
-const ANLAUF_LUFT := 0.22    # in der Luft lenkt man etwas weicher
+const ANLAUF := 0.05         # so lange bis zum vollen Tempo und wieder zum Stehen (nur am PC, der Finger am Handy ist schon träge genug)
+const ANLAUF_LUFT := 0.12    # in der Luft lenkt man etwas weicher
 const SPRUNG_S := 0.12       # Leertaste kurz vor der Landung zählt noch
 const KANTE_S := 0.1         # und auch kurz nach dem Schritt über eine Kante
 const STUFE := 0.4           # so hohe Stufen geht man einfach hoch
@@ -69,6 +69,9 @@ var _vm_ruhe := 0.0          # w_3: so lange gibt es schon nichts zu hacken (Sek
 var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunken
 const VM_WARTEN := 2.0
 var hand: MeshInstance3D
+var vm_dreh := Vector3(0.15, 0.35, 0.0)     # Grundhaltung beim Hacken
+var vm_ruhe := [Vector3(0.45, -0.55, -0.68), Vector3(-0.3, 0.65, 0.25)]   # Runde 218: am PC sonst unten rechts in der Ecke, Stiel schräg, Klinge nach vorn: der Blick zur Mitte bleibt frei
+var _vm_halt := 1.0          # 1 = Ruhe, 0 = Hacken
 var vm_ort := Vector3(0.38, -0.42, -0.65)   # Hand mit Werkzeug vor der Kamera. Handy: kleiner und weiter innen, neben den Knöpfen
 var view_tools: Array = []
 var chop_timer := 0.0
@@ -311,8 +314,9 @@ func _ready() -> void:
 		view_pivot = Node3D.new()
 		if main.mobile:
 			vm_ort = Vector3(0.31, -0.42, -0.85)
+			vm_ruhe = [vm_ort, vm_dreh]
 		view_pivot.position = vm_ort
-		view_pivot.rotation = Vector3(0.15, 0.35, 0)
+		view_pivot.rotation = vm_dreh
 		cam.add_child(view_pivot)
 		hand = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
 		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
@@ -528,6 +532,7 @@ func toggle_view() -> void:
 	if mob:
 		return
 	first_person = not first_person
+	pitch = _neigung(pitch)
 	spring.spring_length = 0.0 if first_person else 5.0 * zoom_k()
 	spring.position.x = 0.0 if first_person else 0.9 * zoom_k()
 	pivot.position.y = auge_y() + ritt_y()
@@ -704,6 +709,11 @@ func _ping() -> void:
 		main.trupp.req_markieren.rpc_id(1, false, int(c.get_meta("tree_index")))
 
 
+## Aus den eigenen Augen fast senkrecht hoch und runter wie in jedem Shooter. Von hinten nur so weit, wie die Kamera Platz hat
+func _neigung(p: float) -> float:
+	return clampf(p, -1.52, 1.52) if first_person and not main.mobile else clampf(p, -1.3, 0.9)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_local():
 		return
@@ -715,7 +725,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, sichtfeld()) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
 		var weg: Vector2 = main.maus_weg(event)
 		yaw -= weg.x * sens
-		pitch = clamp(pitch - weg.y * sens, -1.3, 0.9)
+		pitch = _neigung(pitch - weg.y * sens)
 		pivot.rotation = Vector3(pitch, yaw, 0)  # sofort zeigen, nicht erst beim nächsten Rechen-Takt
 	elif not main.mobile and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and not main.steuert() and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -1185,11 +1195,11 @@ func _werkzeug_tief(delta: float, tut_was: bool) -> float:
 	var vor_was: bool = bool(main.aim_info.get("near", false)) or (main.aim_info.is_empty() and main.aim_text != "")
 	_vm_ruhe = 0.0 if tut_was or vor_was or main.build_mode else _vm_ruhe + delta
 	_vm_tief = move_toward(_vm_tief, 1.0 if _vm_ruhe > VM_WARTEN else 0.0, delta * (1.4 if _vm_ruhe > VM_WARTEN else 12.0))
-	return smoothstep(0.0, 1.0, _vm_tief)
+	return smoothstep(0.0, 1.0, _vm_tief) if main.mobile else 0.0   # am PC bleibt sie, wo sie ist
 
 
 func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> void:
-	var tief_alt := smoothstep(0.0, 1.0, _vm_tief)
+	var tief_alt := smoothstep(0.0, 1.0, _vm_tief) if main.mobile else 0.0
 	var tief := _werkzeug_tief(delta, chopping or stuck or hammer_t > 0.0 or absf(hub) > 0.03)
 	_vm_t += delta
 	var yaw: float = cam.global_rotation.y
@@ -1197,10 +1207,17 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var d := Vector2(wrapf(yaw - _vm_yaw, -PI, PI), pitch - _vm_pitch)
 	_vm_yaw = yaw
 	_vm_pitch = pitch
-	_vm_schwung += (((d * 2.5).limit_length(0.12) - _vm_sway) * 120.0 - _vm_schwung * 12.0) * minf(delta, 0.04)   # Update 214: schwingt kurz über und kommt zurück
-	_vm_sway += _vm_schwung * minf(delta, 0.04)
+	if main.mobile:
+		_vm_schwung += (((d * 2.5).limit_length(0.12) - _vm_sway) * 120.0 - _vm_schwung * 12.0) * minf(delta, 0.04)   # Update 214: schwingt kurz über und kommt zurück
+		_vm_sway += _vm_schwung * minf(delta, 0.04)
+	else:   # Update 218 (Adrian: "schwammig"): mit der Maus sitzt die Axt fest im Bild, nur ein Hauch zieht nach und nichts schwingt über
+		_vm_sway = _vm_sway.lerp((d / maxf(delta, 0.001) * 0.004).limit_length(0.03), 1.0 - exp(-delta * 25.0))
+	_vm_halt = move_toward(_vm_halt, 0.0 if has_saw or chopping or stuck or hammer_t > 0.0 or absf(hub) > 0.03 else 1.0, delta * 7.0)
+	var ruht := smoothstep(0.0, 1.0, _vm_halt)
+	var ort: Vector3 = vm_ort.lerp(vm_ruhe[0], ruht)
+	var dreh: Vector3 = vm_dreh.lerp(vm_ruhe[1], ruht)
 	var f: float = minf(1.0, delta * 9.0)
-	var rx: float = 0.15 + sin(_vm_t * 1.6) * 0.012  # ruhiges Atmen
+	var rx: float = dreh.x + sin(_vm_t * 1.6) * 0.012  # ruhiges Atmen
 	var aus := 0.0   # ausgeholt
 	var rein := 0.0  # im Holz
 	if not has_saw and (chopping or stuck or absf(hub) > 0.03):
@@ -1208,18 +1225,18 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 		aus = maxf(hub, 0.0) * weit
 		rein = maxf(-hub, 0.0) * weit
 		view_pivot.rotation.x = rx + aus * 0.55 - rein * (0.62 if main.mobile else 0.95)  # Handy: sonst liegt der Arm quer im Bild
-		view_pivot.rotation.z = -aus * 0.3 + rein * 0.42
+		view_pivot.rotation.z = dreh.z - aus * 0.3 + rein * 0.42
 	elif chopping:
 		view_pivot.rotation.x = lerpf(view_pivot.rotation.x, rx + sin(swing * 2.0) * 0.04, minf(1.0, delta * 14.0))
-		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, 0.0, f)
+		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, dreh.z, f)
 	elif hammer_t > 0.0:
 		var h: float = sin(hammer_t / 0.35 * PI)
 		view_pivot.rotation.x = rx - h * h * 0.8
-		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, 0.0, f)
+		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, dreh.z, f)
 	else:
 		view_pivot.rotation.x = lerpf(view_pivot.rotation.x, rx, f)
-		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, 0.0, f)
-	view_pivot.rotation.y = 0.35 - _vm_sway.x * 0.5 + rein * 0.35
+		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, dreh.z, f)
+	view_pivot.rotation.y = dreh.y - _vm_sway.x * 0.5 + rein * 0.35
 	var bob := 0.0
 	var side := 0.0
 	if moved > 0.5:  # weiche Acht beim Gehen statt Zittern
@@ -1229,9 +1246,9 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var jit: float = randf_range(-0.03, 0.03) * ratter if has_saw else 0.0  # Kettensäge rüttelt, im Holz am stärksten
 	view_pivot.rotation.z += randf_range(-0.02, 0.02) * ratter if has_saw else 0.0
 	var g: float = minf(1.0, delta * 12.0)
-	view_pivot.position.x = lerpf(view_pivot.position.x, vm_ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
-	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, vm_ort.y + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
-	view_pivot.position.z = vm_ort.z + aus * 0.06 - rein * 0.1
+	view_pivot.position.x = lerpf(view_pivot.position.x, ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
+	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, ort.y + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
+	view_pivot.position.z = ort.z + aus * 0.06 - rein * 0.1
 	main.haende.ellbogen(hand, Vector3(0.4, -1.1, -0.7) if main.mobile else Vector3(1.3, -0.95, -0.45))  # am PC ist rechts Platz: der Arm knickt kaum
 
 func _idle_anim(delta: float, moved: float) -> void:
@@ -1316,7 +1333,7 @@ func _local_move(delta: float) -> void:
 	if look.length() > 0.18 and not mob and main.steuert():  # Controller: rechter Stick schaut
 		var ps: float = 2.6 * float(main.cfg.sens_pad) * delta
 		yaw -= look.x * ps
-		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
+		pitch = _neigung(pitch - look.y * ps * 0.7)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
 	if main.draussen and main.draussen.bahn.faehrt_mich(self):  # Update 172: sitzt in der Waldbahn
