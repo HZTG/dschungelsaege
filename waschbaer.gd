@@ -19,6 +19,7 @@ const TRAG := [0, 1, 1, 2, 2, 3]
 const KOENNEN := {"klau": ["", "findet meistens Müll", "findet auch mal was Gutes", "kennt jede Tonne", "flinke Pfoten", "Meisterdieb"],
 	"trag": ["", "trägt 1 Stamm, stöhnt laut", "trägt 1 Stamm", "trägt 2 Stämme", "trägt 2 Stämme und pfeift", "trägt 3 Stämme"],
 	"bass": ["", "klingt nach Magenknurren", "trifft jeden zweiten Ton", "man erkennt das Lied", "groovt richtig", "Ronny ist neidisch"]}
+const SCHWUNG := preload("res://schwung.gd")
 const MUELL := ["Quatsch2", "Quatsch3", "Quatsch6", "PappFisch"]
 const TAG_MAX := 30
 const FEUER_R := 11.0
@@ -261,23 +262,7 @@ func tick(c: Dictionary, p: Node3D, e: Dictionary, delta: float) -> void:
 		n.rotation.y = lerp_angle(n.rotation.y, atan2(-weg.x, -weg.z), minf(1.0, delta * 9.0))
 	elif bass_an:
 		n.rotation.y = lerp_angle(n.rotation.y, main._yaw_to(n.global_position, main.FIRE_POS), minf(1.0, delta * 6.0))
-	var ph := ts * clampf(tempo * 2.6, 7.0, 17.0)
-	var sw := sin(ph) * 0.6 if lauf else 0.0
-	tl.WbBeinVL.rotation.x = sw
-	tl.WbBeinHR.rotation.x = sw
-	tl.WbBeinVR.rotation.x = -sw
-	tl.WbBeinHL.rotation.x = -sw
-	var auf := 1.0 if bass_an or float(c.t) > 0.0 else 0.0  # stellt sich auf die Hinterbeine
-	v.rotation.x = lerpf(v.rotation.x, (1.05 if auf > 0.0 else (-0.55 if graebt else 0.0)), minf(1.0, delta * 7.0))
-	v.position.y = lerpf(v.position.y, 0.16 * sk if auf > 0.0 else 0.0, minf(1.0, delta * 7.0)) + (absf(sin(ph)) * 0.03 if lauf else 0.0)
-	v.rotation.z = sin(ts * 15.0) * 0.12 if graebt else 0.0
-	tl.WbKopf.rotation = Vector3(-0.75 * auf + (0.3 if g < 25.0 else 0.0), sin(ts * 0.8) * 0.3 if not bass_an else sin(ts * 3.0) * 0.12, 0)
-	tl.WbSchwanz.rotation = Vector3(-0.5 * auf, sin(ts * (9.0 if g >= 60.0 else 2.0)) * (0.35 if g >= 25.0 else 0.08), 0)
-	if auf > 0.0:
-		tl.WbBeinHL.rotation.x = -1.0
-		tl.WbBeinHR.rotation.x = -1.0
-		tl.WbBeinVL.rotation.x = 0.5
-		tl.WbBeinVR.rotation.x = 0.35 + (sin(ts * 6.0) * 0.35 if bass_an else 0.0)
+	_haltung(c, v, tl, delta, {"tempo": tempo, "lauf": lauf, "graebt": graebt, "bass": bass_an, "auf": bass_an or float(c.t) > 0.0, "g": g, "sk": sk, "ts": ts, "satt": traegt})
 	var maul: MeshInstance3D = v.get_meta("maul")
 	if maul.visible != traegt:
 		maul.visible = traegt
@@ -295,6 +280,63 @@ func tick(c: Dictionary, p: Node3D, e: Dictionary, delta: float) -> void:
 	c.light.visible = main.is_night()
 	c.glow.visible = c.light.visible
 	c.lbl.text = "%s  (%s)" % [str(e.get("n", "")), main.tiere.laune_wort(g)]
+
+
+## Laufen, Graben, Aufstehen und was ein Waschbär so macht, wenn er wartet. c merkt sich Schritt und Schwung
+func _haltung(c: Dictionary, v: Node3D, tl: Dictionary, delta: float, l: Dictionary) -> void:
+	var ts: float = l.ts
+	var sk: float = l.sk
+	var tempo: float = lerpf(float(c.get("tempo", 0.0)), l.tempo, minf(1.0, delta * 12.0))
+	c["tempo"] = tempo
+	if not c.has("schwung"):
+		c["schwung"] = SCHWUNG.new()
+	var s: SCHWUNG = c.schwung
+	s.tick(delta, tempo, v.global_rotation.y)
+	var renn := smoothstep(3.0, 6.0, tempo)
+	var weit := clampf(0.4 + tempo * 0.08, 0.0, 0.85) * minf(1.0, tempo * 2.0)
+	var ph := float(c.get("ph", 0.0)) + delta * SCHWUNG.takt(tempo, 0.34 * sk, maxf(weit, 0.3), 1.5 + 0.5 * renn)   # mitzählen: Zeit mal Tempo sprang bei jedem Tempowechsel
+	c["ph"] = ph
+	var beine := [tl.WbBeinVL, tl.WbBeinVR, tl.WbBeinHL, tl.WbBeinHR]
+	var trab := [0.0, PI, PI, 0.0]
+	var galopp := [0.0, 0.5, PI - 0.3, PI + 0.2]
+	# Pause: nach einer Weile putzt er sich, macht Männchen, kratzt sich oder setzt sich hin
+	var pause: float = 0.0 if l.lauf or l.graebt or l.auf or l.satt else float(c.get("pause", 0.0)) + delta
+	c["pause"] = pause
+	var was: String = ["", "maennchen", "putzt", "", "kratzt", "sitzt"][int(pause / 3.6) % 6] if pause > 0.0 else ""
+	var auf := 1.0 if l.auf or was in ["maennchen", "putzt"] else 0.0   # stellt sich auf die Hinterbeine
+	var hockt := 1.0 if was in ["kratzt", "sitzt"] else 0.0
+	var k := minf(1.0, delta * 7.0)
+	v.rotation.x = lerpf(v.rotation.x, 1.05 if auf > 0.0 else (-0.55 if l.graebt else 0.5 * hockt + 0.08 * renn * sin(ph + 0.4)) + s.nick * 0.6, k if auf + hockt > 0.0 or not l.lauf else minf(1.0, delta * 16.0))
+	v.position.y = lerpf(v.position.y, 0.3 * sk if auf > 0.0 else (-0.36 * sk * (1.0 - cos(weit * sin(ph))) * (1.0 - renn) if l.lauf else -0.03 * hockt), k) + (absf(sin(ph)) * (0.03 + 0.05 * renn) * minf(1.0, tempo) * k * 2.0 if l.lauf else 0.0)
+	v.rotation.z = sin(ts * 15.0) * 0.12 if l.graebt else (sin(ph) * 0.05 * minf(1.0, tempo) + s.gier * 0.25)
+	for i in 4:
+		var x: float = sin(ph + lerpf(trab[i], galopp[i], renn)) * weit if l.lauf else (sin(ts * 17.0 + PI * i) * 0.6 if l.graebt and i < 2 else 0.0)
+		if auf > 0.0:
+			x = -1.0 if i > 1 else 0.5
+			if was == "putzt" and i < 2:   # reibt die Pfoten aneinander, wie Waschbären eben sind
+				x = 0.95 + sin(ts * 13.0 + PI * i) * 0.28
+			elif i == 1:
+				x = 0.35 + (sin(ts * 6.0) * 0.35 if l.bass else 0.0)
+		elif hockt > 0.0:
+			x = 0.9 if i > 1 else -0.35
+			if was == "kratzt" and i == 3:
+				x = 1.5 + sin(ts * 24.0) * 0.3
+		beine[i].rotation.x = x if l.lauf else lerpf(beine[i].rotation.x, x, minf(1.0, delta * 14.0))
+	var kopf := Vector3(-0.75 * auf - 0.4 * hockt + (0.3 if l.g < 25.0 else 0.0), sin(ts * 0.8) * 0.3 if not l.bass else sin(ts * 3.0) * 0.12, 0)
+	match was:
+		"maennchen":   # schaut sich um, erst links, dann rechts
+			kopf.y = 0.6 * signf(sin(ts * 1.7))
+		"putzt":
+			kopf = Vector3(-1.0 + sin(ts * 6.5) * 0.06, 0, 0.1)
+		"kratzt":
+			kopf.z = -0.35
+	if l.lauf:
+		kopf += Vector3(-0.08 * sin(2.0 * ph - 0.8) * minf(1.0, tempo * 0.4), 0, 0)
+	kopf += Vector3(-s.nick * 0.9, s.gier * 0.8, 0)
+	tl.WbKopf.rotation = (tl.WbKopf.rotation as Vector3).lerp(kopf, minf(1.0, delta * 11.0))
+	# der Schwanz federt nach, bei guten Freunden wedelt er
+	var wedelt := sin(ts * (9.0 if l.g >= 60.0 else 2.0)) * (0.35 if l.g >= 25.0 else 0.08) if not l.lauf else sin(ph - 0.9) * 0.3
+	tl.WbSchwanz.rotation = (tl.WbSchwanz.rotation as Vector3).lerp(Vector3(-0.5 * auf - s.nick * 1.2 + 0.18 * renn * sin(2.0 * ph), wedelt - s.gier * 1.1, 0), minf(1.0, delta * 10.0))
 
 
 ## Bass am Feuer: Wannen-Bass, mit Können 5 ein echter Kontrabass. Falsche Töne werden mit jeder Stufe seltener

@@ -19,6 +19,7 @@ var boden_t := 0.0
 var stufe_y := 0.0           # die Kamera steigt eine Stufe weich mit
 const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
 const TIERFIGUR := preload("res://tierfigur.gd")
+const FERN := 40.0              # Meter, ab hier bewegen sich Mitspieler sparsamer (Update 214)
 const REITTIERE := ["kapi", "strauss", "troedel"]   # Update 170: Reihenfolge = Nummer im Netz
 const RITT_Y := {"kapi": 0.72, "strauss": 1.0, "troedel": 0.5}   # so viel höher sitzt man
 const RUTSCH_SEK := 1.5      # Schildkröte: so lange rutscht sie im Panzer
@@ -61,6 +62,7 @@ var view_pivot: Node3D       # Werkzeug vor der Kamera in der Ego-Ansicht
 var _vm_yaw := 0.0           # Update 89: letzte Blickrichtung fuer das Nachschwingen der Hand
 var _vm_pitch := 0.0
 var _vm_sway := Vector2.ZERO
+var _vm_schwung := Vector2.ZERO
 var _vm_t := 0.0
 var _vm_ruhe := 0.0          # w_3: so lange gibt es schon nichts zu hacken (Sekunden)
 var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunken
@@ -101,6 +103,7 @@ var wende_k := 0.0         # Rückwärtstag: wie weit umgedreht
 var first_person := false
 var lamp: OmniLight3D
 var crown: Node3D
+var bew: RefCounted = preload("res://bewegung.gd").new(self)   # Update 214: Knie, Ellbogen, Schwung, Gesicht
 const BAU := preload("res://figurbau.gd")   # Runde 218: Gesicht, Körper, Kleidung
 var aussehen := {}            # look.aussehen: was diese Figur gerade anhat
 var bau := {"b": 0.0, "s": 0.0, "l": 0.0, "g": 1.0}   # Körperbau (figurbau.koerper). Nur fürs Bild, Trefferbox und Tempo sind für alle gleich
@@ -152,6 +155,7 @@ var ride_b := Vector3.ZERO
 var ride_dur := 1.0
 var ride_sag := 0.0
 var gliding := false
+var fern_t := 0.0
 var kapi: Node3D              # das Tier, auf dem man sitzt (tierfigur.gd)
 var reittier := "kapi"        # Update 170: zuletzt gewähltes Tier
 var rutsch_t := 0.0
@@ -755,6 +759,11 @@ func _physics_process(delta: float) -> void:
 			position = target_pos  # nach Lag nicht ewig hinterherrutschen
 		position = position.lerp(target_pos, min(1.0, delta * 12.0))
 		yaw = lerp_angle(yaw, target_yaw, min(1.0, delta * 12.0))
+		fern_t += delta
+		if (Engine.get_physics_frames() + peer_id) % 4 != 0 and main.local_player and position.distance_squared_to(main.local_player.position) > FERN * FERN:
+			return  # weit weg reicht die Haltung jedes vierte Mal, der Ort läuft weiter mit
+		delta = fern_t
+	fern_t = 0.0
 	_update_visuals(delta)
 	if cam:
 		_kamera_stoss(delta)  # Hackgeräusch der anderen kommt mit ihrem Treffer (hackgefuehl.baum_treffer)
@@ -922,37 +931,36 @@ func _update_visuals(delta: float) -> void:
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
 	var im_laster: int = main.laster.platz_von(peer_id) if main.laster else -1
-	if _faehrt_mit():
+	var faehrt := _faehrt_mit()
+	if faehrt:
 		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
 	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+	bew.vor(delta, faehrt or bank)
 	var ride_y := grund_y() + (sitz_y if bank else 0.0)
 	arm_l.scale = Vector3.ONE  # arm_zu macht sie an einem dicken Bauch länger
 	arm_r.scale = Vector3.ONE
 	var k := minf(1.0, delta * 12.0)
-	if moved > 0.5:
-		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6
-		var s := sin(walk_t) * clampf(moved / 7.0, 0.4, 1.0)
-		leg_l.rotation.x = s * 0.8
-		leg_r.rotation.x = -s * 0.8
-		arm_l.rotation.x = -s * 0.7
-		model.position.y = ride_y + stufe_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
-		if is_local() and not riding and not gliding and is_on_floor() and signf(sin(walk_t)) != step_s:
-			step_s = signf(sin(walk_t))
-			main.footstep(global_position, moved if not schleicht else -24.0)  # Tempo macht die Lautstärke: auf Zehenspitzen fast nichts
-	else:
-		leg_l.rotation.x = lerpf(leg_l.rotation.x, 0.0, k)
-		leg_r.rotation.x = lerpf(leg_r.rotation.x, 0.0, k)
-		arm_l.rotation.x = lerpf(arm_l.rotation.x, 0.0, k)
-		model.position.y = lerpf(model.position.y, ride_y, k)
+	bew.laufen(delta, moved, ride_y, int(main.carry.get(peer_id, 0)) > 0)
+	if riding and moved > 0.5:
+		model.position.y = ride_y + stufe_y + absf(sin(walk_t)) * 0.16  # auf Kapi: galoppieren
+	if moved > 0.5 and is_local() and not riding and not gliding and is_on_floor() and signf(sin(walk_t)) != step_s:
+		step_s = signf(sin(walk_t))
+		main.footstep(global_position, moved if not schleicht else -24.0)  # Tempo macht die Lautstärke: auf Zehenspitzen fast nichts
 	if emote_t > 0.0:
 		emote_t -= delta
 		match emote_kind:
 			"jump":
 				model.position.y = ride_y + absf(sin(emote_t * 8.0)) * 0.45
+				bew.knie = Vector2(-0.9, -1.1) * absf(sin(emote_t * 8.0))
 			"lach":
 				model.position.y = ride_y + absf(sin(emote_t * 22.0)) * 0.1
+				bew.redet = maxf(bew.redet, 0.1)
+				bew.elle.x = 1.5  # hält sich den Bauch
+				arm_l.rotation.x = 0.55
 			"wink":
-				arm_l.rotation.x = 2.7 + sin(emote_t * 14.0) * 0.35
+				arm_l.rotation.x = 2.55
+				arm_l.rotation.z = -0.3
+				bew.elle.x = 0.45 + sin(emote_t * 14.0) * 0.4
 			"zeig":
 				arm_l.rotation.x = 1.6
 			"nein":
@@ -960,9 +968,11 @@ func _update_visuals(delta: float) -> void:
 			"tanz":  # Update 41: Disco-Huefte, Arme abwechselnd hoch
 				var b := sin(emote_t * 9.0)
 				model.position.y = ride_y + absf(b) * 0.18
-				arm_l.rotation.x = 2.6 if b > 0.0 else 0.4
+				arm_l.rotation.x = lerpf(0.4, 2.6, smoothstep(-0.35, 0.35, b))
 				leg_l.rotation.x = maxf(0.0, b) * 0.6
 				leg_r.rotation.x = maxf(0.0, -b) * 0.6
+				bew.knie = Vector2(-1.0 * maxf(0.0, b), -1.0 * maxf(0.0, -b))
+				bew.elle = Vector2(0.7 - 0.3 * b, 0.7 + 0.3 * b)
 			"gitarre":
 				model.position.y = ride_y + absf(sin(emote_t * 12.0)) * 0.08
 				arm_l.rotation.x = 1.3 + sin(emote_t * 3.0) * 0.15
@@ -973,11 +983,13 @@ func _update_visuals(delta: float) -> void:
 				model.position.y = ride_y + absf(q) * 0.3
 				leg_l.rotation.x = maxf(0.0, q) * 1.2
 				leg_r.rotation.x = maxf(0.0, -q) * 1.2
+				bew.knie = Vector2(-1.6 * maxf(0.0, q), -1.6 * maxf(0.0, -q))
 				arm_l.rotation.x = 0.8 + q * 0.5
 	_schlag_bild(delta, has_saw)
 	var carrying: bool = int(main.carry.get(peer_id, 0)) > 0
 	if main.look:
 		main.look.gang(self, moved, delta)  # Update 69: Gangart, Jubel-Pose, Essen, Karte
+	bew.arme_seite()
 	if chopping != hackte:  # beide Hände an der Axt, die Waffe wandert so lange auf den Rücken
 		hackte = chopping
 		weapon_pivot.visible = not chopping
@@ -985,21 +997,14 @@ func _update_visuals(delta: float) -> void:
 		swing += delta * 25.0
 		arm_r.rotation.x = 1.2 + sin(swing * 2.0) * (0.06 if im_holz() else 0.03)
 		arm_l.rotation.x = 1.05
+		bew.elle = Vector2(0.5, 0.3)
 	elif chopping or stuck or absf(hub) > 0.03:  # beidhändig, der ganze Körper geht mit
-		var aus := maxf(hub, 0.0)
-		var rein := maxf(-hub, 0.0)
-		arm_r.rotation.x = 0.75 + aus * 2.05 + rein * 0.4
-		arm_l.rotation.x = 0.7 + aus * 1.85 + rein * 0.45
-		model.rotation.y += aus * 0.32 - rein * 0.3
-		model.rotation.x = aus * 0.1 - rein * 0.16
-		if moved < 0.5 and not riding:
-			leg_l.rotation.x = 0.28 + rein * 0.14
-			leg_r.rotation.x = -0.28
-			model.position.y = ride_y - 0.05 * rein
+		bew.hacken(maxf(hub, 0.0), maxf(-hub, 0.0), moved < 0.5 and not riding, ride_y)
 	else:
-		var rest := 0.9 if has_saw else (-sin(walk_t) * 0.5 if moved > 0.5 else 0.0)
+		var rest: float = 0.9 if has_saw else bew.arm_r_ziel
 		if carrying and not has_saw:
-			rest = 2.75  # v33: haelt den Stamm auf der Schulter fest
+			rest = 1.95  # v33: haelt den Stamm auf der Schulter fest
+			bew.elle.y = 1.3
 		arm_r.rotation.x = lerpf(arm_r.rotation.x, rest, k)
 	if hammer_t > 0.0:  # Update 59: Hammerschlag beim Bauen
 		arm_r.rotation.x = 0.4 + sin(hammer_t / 0.35 * PI) * 1.9
@@ -1015,16 +1020,18 @@ func _update_visuals(delta: float) -> void:
 		_viewmodel(delta, moved, chopping, has_saw)
 	_idle_anim(delta, moved)
 	if riding:  # sitzen: Beine nach vorn
-		leg_l.rotation.x = 1.25
-		leg_r.rotation.x = 1.25
+		leg_l.rotation = Vector3(1.25, 0, 0)
+		leg_r.rotation = Vector3(1.25, 0, 0)
+		bew.knie = Vector2(-0.3, -0.3)
 		if kapi:
 			kapi.position.y = (model.position.y - ride_y) * 0.4 - main.funktionen.kapimehr.tief(self)
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
 	if bank:
-		leg_l.rotation.x = 1.25
-		leg_r.rotation.x = 1.25
+		leg_l.rotation = Vector3(1.35, 0, 0)
+		leg_r.rotation = Vector3(1.35, 0, 0)
+		bew.knie = Vector2(-0.45 - 0.12 * sin(walk_t + idle_t), -0.45)
 	if im_laster == 0:  # linke Hand ans Lenkrad, in der rechten liegt die Axt
 		arm_l.rotation.x = 1.2
 	elif im_laster >= 2:  # auf der Ladefläche ist kein Sitz: auf den Brettern
@@ -1032,6 +1039,7 @@ func _update_visuals(delta: float) -> void:
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
+		bew.elle = Vector2.ZERO
 	var n: int = main.carry.get(peer_id, 0)
 	var zs: PackedByteArray = main.carry_z.get(peer_id, PackedByteArray())
 	for i in back_logs.size():
@@ -1047,6 +1055,8 @@ func _update_visuals(delta: float) -> void:
 		ruck_t = maxf(0.0, ruck_t - delta * 5.0)
 		for l in back_logs:
 			l.scale.y = (1.0 + 0.16 * sin(ruck_t * PI))
+	bew.merken()
+	var nick := model.rotation
 	if has_meta("foto_pose") and main.funktionen:
 		main.funktionen.fotos.pose_anwenden(self)  # Update 132
 	if has_meta("holztafel"):
@@ -1063,6 +1073,8 @@ func _update_visuals(delta: float) -> void:
 		model.position.y *= gr
 	if main.funktionen:
 		main.funktionen.statue.haltung(self)  # Update 213
+	if model.visible:
+		bew.nach(delta, "%s%s%s%s%s%s" % [chopping, emote_kind if emote_t > 0.0 else "", idle_kind, riding, cheer_t > 0.0, bank or gliding], model.rotation != nick)
 	if umhang:  # weht beim Rennen, liegt beim Sitzen auf. Mit Holz oder Gitarre auf dem Rücken bleibt er dicht am Körper
 		var frei: bool = n == 0 and not model.has_node("EigeneGitarre")
 		weht = lerpf(weht, clampf(moved / 9.0, 0.0, 1.0) if frei else 0.0, minf(1.0, delta * 5.0))
@@ -1090,7 +1102,8 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var d := Vector2(wrapf(yaw - _vm_yaw, -PI, PI), pitch - _vm_pitch)
 	_vm_yaw = yaw
 	_vm_pitch = pitch
-	_vm_sway = _vm_sway.lerp((d * 2.5).limit_length(0.12), minf(1.0, delta * 8.0))
+	_vm_schwung += (((d * 2.5).limit_length(0.12) - _vm_sway) * 120.0 - _vm_schwung * 12.0) * minf(delta, 0.04)   # Update 214: schwingt kurz über und kommt zurück
+	_vm_sway += _vm_schwung * minf(delta, 0.04)
 	var f: float = minf(1.0, delta * 9.0)
 	var rx: float = 0.15 + sin(_vm_t * 1.6) * 0.012  # ruhiges Atmen
 	var aus := 0.0   # ausgeholt
@@ -1117,21 +1130,20 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	if moved > 0.5:  # weiche Acht beim Gehen statt Zittern
 		bob = -absf(sin(walk_t)) * 0.022
 		side = sin(walk_t) * 0.012
+	bob -= maxf(bew.duck, 0.0) * 0.07 + clampf(bew.vy * 0.006, -0.03, 0.03) * bew.luft   # die Hand hängt beim Abheben nach und federt bei der Landung
 	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
 	var g: float = minf(1.0, delta * 12.0)
 	view_pivot.position.x = lerpf(view_pivot.position.x, vm_ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
 	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, vm_ort.y + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
 	view_pivot.position.z = vm_ort.z + aus * 0.06 - rein * 0.1
-	main.haende.ellbogen(hand, Vector3(0.4, -1.1, -0.7))
+	main.haende.ellbogen(hand, Vector3(0.4, -1.1, -0.7) if main.mobile else Vector3(1.3, -0.95, -0.45))  # am PC ist rechts Platz: der Arm knickt kaum
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
 	var busy: bool = moved > 0.5 or _faehrt_mit() or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
-		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
-		arm_r.rotation.x = 2.8 - sin(cheer_t * 20.0) * 0.3
-		model.position.y = grund_y() + absf(sin(cheer_t * 10.0)) * 0.3
+		bew.jubeln(grund_y())
 		return
 	if schlaeft():
 		busy = false
@@ -1144,11 +1156,8 @@ func _idle_anim(delta: float, moved: float) -> void:
 		idle_t += delta
 		idle_next -= delta
 		if idle_next <= 0.0:
-			idle_next = randf_range(4.0, 7.0)
-			var pool := ["schulter", "gaehnen", "pfeifen", "strecken", "schulter"]
-			if idle_t > 18.0:
-				pool = ["sitzen"]
-			idle_kind = pool[randi() % pool.size()]
+			idle_next = randf_range(3.0, 5.0)
+			idle_kind = bew.pause_neu(idle_t > 18.0) if idle_kind == "" or idle_t > 18.0 else ""  # dazwischen steht er einfach da
 			if idle_kind == "pfeifen" and main.has_method("float_text"):
 				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
@@ -1167,22 +1176,11 @@ func _idle_anim(delta: float, moved: float) -> void:
 	pose_w = lerpf(pose_w, 1.0 if idle_kind != "" else 0.0, k)
 	var w := pose_w
 	match idle_kind:
-		"schulter":  # Axt locker auf die Schulter
-			arm_r.rotation.x = lerpf(arm_r.rotation.x, 2.6, w)
-			arm_r.rotation.z = lerpf(0.15, 0.55, w)
-		"gaehnen":
-			arm_l.rotation.x = lerpf(arm_l.rotation.x, 2.4, w)
-			hx = -0.35
-		"pfeifen":
-			hx = sin(idle_t * 6.0) * 0.08
-			model.rotation.z = sin(idle_t * 3.0) * 0.04
-		"strecken":
-			arm_l.rotation.x = lerpf(arm_l.rotation.x, 3.0, w)
-			arm_r.rotation.x = lerpf(arm_r.rotation.x, 3.0, w)
-			hx = -0.2
 		"sitzen":  # Update 88 (Adrian: "Hinsetzen schöner"): locker auf den Boden, Beine leicht auseinander, auf die Hände gestuetzt
 			leg_l.rotation.x = lerpf(leg_l.rotation.x, 1.45, w)
-			leg_r.rotation.x = lerpf(leg_r.rotation.x, 1.35, w)
+			leg_r.rotation.x = lerpf(leg_r.rotation.x, 1.95, w)  # ein Knie ist hochgestellt
+			bew.knie = Vector2(-0.12, -0.85) * w
+			bew.elle = bew.elle.lerp(Vector2.ZERO, w)
 			leg_l.rotation.z = lerpf(leg_l.rotation.z, -0.22, w)
 			leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.22, w)
 			model.position.y = lerpf(model.position.y, -0.46 + sitz_y, w)
@@ -1190,19 +1188,14 @@ func _idle_anim(delta: float, moved: float) -> void:
 			arm_r.rotation.x = lerpf(arm_r.rotation.x, -0.55, w)
 			arm_l.rotation.z = lerpf(arm_l.rotation.z, -0.4, w)
 			arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.4, w)
-			hx = -0.18 + sin(idle_t * 0.7) * 0.06  # schaut entspannt nach oben, atmet
+			hx = 0.1 + sin(idle_t * 0.7) * 0.06  # schaut entspannt nach oben, atmet
 			model.scale.y = lerpf(model.scale.y, float(bau.g) * (1.0 + sin(idle_t * 1.8) * 0.012), w)
 			if schlaeft():  # der Kopf sinkt auf die Brust
 				hx = -0.6
-	if idle_kind != "sitzen":
-		leg_l.rotation.z = lerpf(leg_l.rotation.z, 0.0, k)
-		leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.0, k)
-		if idle_kind != "schulter":
-			arm_l.rotation.z = lerpf(arm_l.rotation.z, -0.15, k)
-	if idle_kind != "schulter" and idle_kind != "sitzen":
-		arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.15, k)
-	if idle_kind != "pfeifen":
-		model.rotation.z = lerpf(model.rotation.z, 0.0, k)
+		"":
+			pass
+		_:
+			hx = bew.pause(idle_kind, w)
 	head.rotation.x = lerpf(head.rotation.x, hx, k)
 	if is_local():
 		if not is_on_floor():
@@ -1211,7 +1204,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 			if air_t > 0.4:  # Landestaub
 				main.chips(global_position + Vector3(0, 0.1, 0), Color(0.62, 0.5, 0.36), 14)
 				squash_t = maxf(squash_t, 0.0)
-				model.scale = Vector3(1.25, 0.75, 1.25) * gr * float(bau.g) * form
+				model.scale = Vector3(1.08, 0.9, 1.08) * gr * float(bau.g) * form  # den Rest machen die Knie (bewegung.gd)
 			air_t = 0.0
 
 
