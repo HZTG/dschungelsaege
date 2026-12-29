@@ -25,7 +25,7 @@ const ZWECK := {
 	"heber": ["Fahrstuhl", "kn_springen", "Bringt dich nach oben. Auch ohne Haus.", "sprung", 3],
 	"presse": ["Münzpresse", "t_gold", "Macht aus Blättern richtiges Geld.", "geld", 4],
 	"dieb": ["Affen-Verscheucher", "affe", "Affen sehen ihn und gehen nach Hause.", "affe", 5],
-	"feuer": ["Kerzen-Anzünder", "item_feuerwerk", "Zündet eine einzige kleine Kerze an.", "rakete", 6],
+	"feuer": ["Kerzen-Helfer", "item_feuerwerk", "Zündet eine einzige kleine Kerze an.", "rakete", 6],
 }
 ## Schlüssel: [Name, Bild, Text, Klang, ab Stufe]
 const ANTRIEB := {

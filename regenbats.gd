@@ -21,6 +21,7 @@ const PLAUDERN := [
 	["Früher war mehr Regen.", "Früher war auch mehr Blatt."], ["Sag nichts Schlechtes über Bäume.", "Warum? Die hören doch nur Rinde."],
 ]
 
+static var blatt: StandardMaterial3D
 var paare := {}              # Spieler-Nummer -> {n, b: [Fledermäuse], da: 0..1, dach, t}
 var acc := 0.0
 var rede_s := 6.0
@@ -82,12 +83,27 @@ func _schauen() -> void:
 			paare[id].will = will
 
 
+## Man sieht das Blatt fast nur von unten: die Sonne scheint durch, sonst wäre es dort schwarz
+static func _blatt() -> StandardMaterial3D:
+	if blatt == null:
+		blatt = StandardMaterial3D.new()
+		blatt.vertex_color_use_as_albedo = true
+		blatt.roughness = 0.9
+		blatt.backlight_enabled = true
+		blatt.backlight = Color(0.55, 0.75, 0.35)
+		blatt.emission_enabled = true
+		blatt.emission = Color(0.1, 0.19, 0.05)
+	return blatt
+
+
 func _kommen(p: Node3D, id: int) -> void:
 	var n := Node3D.new()
 	n.name = "Regenschirm%d" % id
 	n.position = p.global_position + Vector3(0, HOCH, 0)
 	main.add_child(n)
-	leiser(ding("Schirm", n, Vector3(0, 0.12, 0)))
+	var dach := ding("Schirm", n, Vector3(0, 0.12, 0))
+	dach.material_override = _blatt()
+	leiser(dach)
 	var b := []
 	for i in 2:
 		var f := Node3D.new()
