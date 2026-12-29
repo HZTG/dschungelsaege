@@ -49,14 +49,14 @@ func neue_hand(griff: bool, parent: Node) -> MeshInstance3D:
 	mi.visible = false
 	parent.add_child(mi)
 	_faerbbar(mi)
-	# der Ärmel reicht bis aus dem Bild und zeigt zum Ellbogen (auf dem PC erst seit Update 214: dort endete er beim Schlag mitten in der Luft)
-	var arm := MeshInstance3D.new()
-	arm.mesh = _aermel(mi.mesh)
-	mi.mesh = _ohne_aermel(mi.mesh)
-	arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.add_child(arm)
-	_faerbbar(mi)
-	_faerbbar(arm)
+	if main.mobile:  # die Hand ist dort weiter weg vom Auge: der Ärmel muss bis aus dem Bild reichen
+		var arm := MeshInstance3D.new()
+		arm.mesh = _aermel(mi.mesh)
+		mi.mesh = _ohne_aermel(mi.mesh)
+		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(arm)
+		_faerbbar(mi)
+		_faerbbar(arm)
 	return mi
 
 
@@ -108,8 +108,10 @@ func _ohne_aermel(hand: Mesh) -> ArrayMesh:
 	return nackt[hand]
 
 
-## Der Ellbogen bleibt unten aus dem Bild (Ort vor der Kamera). Sonst liegt der Arm quer unter den Knöpfen
+## Handy: Der Ellbogen bleibt unten aus dem Bild (Ort vor der Kamera). Sonst liegt der Arm quer unter den Knöpfen
 func ellbogen(hand: Node3D, ort: Vector3) -> void:
+	if not main.mobile:
+		return
 	var knick := Vector3(0, 0.05, 0.5)  # Ende vom nackten Unterarm
 	var hin: Vector3 = (hand.global_transform.affine_inverse() * (main.local_player.cam.global_transform * ort) - knick).normalized()
 	var b := Basis(Quaternion(Vector3.BACK, hin))
