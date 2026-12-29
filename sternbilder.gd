@@ -125,21 +125,40 @@ func _bauen_himmel() -> void:
 		mi.position = r * weit
 		node.add_child(mi)
 		mi.basis = Basis.looking_at(r, Vector3.UP)
-		var t := TextMesh.new()   # kein Label3D: das verschluckt nachts der Nebel
-		t.font = main.font_bold
-		t.text = l[i]
-		t.font_size = 40
-		t.depth = 0.0
-		t.pixel_size = weit * 0.0011
-		t.material = schrift
 		var s := MeshInstance3D.new()
-		s.mesh = t
+		s.mesh = _namensschild(l[i], weit)
 		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		s.position = mi.position + Vector3(0, -weit * 0.13, 0)
 		node.add_child(s)
 		s.basis = Basis.looking_at(r, Vector3.UP)
 		bilder_n.append({"n": mi, "s": s})
 	getan = -1
+
+
+## Der Name als Bild. Ein Label3D verschluckt nachts der Nebel, und ein TextMesh lässt bei dieser Schrift Buchstaben weg (a, d, m, n ...)
+func _namensschild(text: String, weit: float) -> QuadMesh:
+	var vp := SubViewport.new()
+	vp.size = Vector2i(512, 80)
+	vp.transparent_bg = true
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var z := Label.new()
+	z.text = text
+	z.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	z.size = vp.size
+	z.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	z.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	z.clip_text = true
+	z.add_theme_font_override("font", main.font_bold)
+	z.add_theme_font_size_override("font_size", 52)
+	z.add_theme_color_override("font_color", Color.WHITE)
+	vp.add_child(z)
+	node.add_child(vp)
+	var q := QuadMesh.new()
+	q.size = Vector2(vp.size) * weit * 0.00085
+	q.material = schrift.duplicate()
+	(q.material as StandardMaterial3D).albedo_texture = vp.get_texture()
+	return q
 
 
 ## Linien und Sterne eines Bilds als flache Vierecke

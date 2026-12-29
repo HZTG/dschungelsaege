@@ -1105,7 +1105,7 @@ func _lehr_tick(delta: float) -> void:
 	fwd.y = 0
 	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
 	var rechts := Vector3(-fwd.z, 0, fwd.x)
-	var folge := p - fwd * 2.5 - rechts * 1.8
+	var folge := p + fwd * 1.2 - rechts * 2.6  # Runde 217: seitlich vor dir. Schräg hinter dir stand er genau vor der Kamera
 	match modus:
 		"hacken":
 			l_baum_t -= delta
@@ -1122,7 +1122,7 @@ func _lehr_tick(delta: float) -> void:
 				blick = tp
 				pose = "hack"
 		"tragen":
-			stand = p + rechts * 2.2 - fwd * 0.8
+			stand = p + rechts * 2.8 + fwd * 1.2
 			pose = "trag"
 		"verkaufen":
 			var m: Vector3 = main.station_pos.muehle

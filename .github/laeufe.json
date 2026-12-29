@@ -1,1 +1,1 @@
-[{"name":"runde1","bild":false,"minuten":95,"args":"--host --port=7000 --simbot=40 --echt"}]
+[{"name":"tutp","bild":true,"minuten":35,"args":"--host --port=7000 --tutlauf --tutbild"},{"name":"self","bild":false,"minuten":45,"args":"--host --port=7000 --selftest"}]
