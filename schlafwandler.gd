@@ -89,10 +89,11 @@ func host_takt(delta: float) -> void:
 				p = alt
 				ziel = o_()
 		"hand":
-			p = _gefuehrt(p, delta)
+			var gleich: bool = p.distance_to(st.bett) < 3.4        # die letzten Schritte geht er allein, er riecht sein Kissen
+			p = p.move_toward(st.bett, delta * 2.0) if gleich else _gefuehrt(p, delta)
 			if st.is_empty() or st.ph != "hand":
 				return
-			if p.distance_to(st.bett) < 2.3:
+			if p.distance_to(st.bett) < 1.4:
 				setze({"p": st.bett, "ph": "bett", "hand": 0, "wach": 0.0})
 				fx.rpc("hingelegt", [])
 				return
