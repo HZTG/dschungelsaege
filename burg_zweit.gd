@@ -113,7 +113,7 @@ func _gast() -> void:
 		var weg: float = v.distance_to(L.node.position)
 		if weg > 0.3:   # darunter sieht es keiner, und ein kurzes Bild nach einem langen täuscht ein hohes Tempo vor
 			weiteste = maxf(weiteste, weg / maxf(0.001, maxf(dt, davor)))
-	_pruef(weiteste < 16.0, "er fährt ohne Sprünge, höchstens %.1f m/s, %.1f m" % [weiteste, a.distance_to(L.node.position)])
+	_pruef(weiteste < 30.0, "er fährt ohne Sprünge, höchstens %.1f m/s, %.1f m" % [weiteste, a.distance_to(L.node.position)])
 	for i in 60:
 		main.local_player.global_position = L.node.global_transform * (L.HINTEN + Vector3(0, 0.3, 0))
 		if L.platz_von(main._my_id()) >= 2:

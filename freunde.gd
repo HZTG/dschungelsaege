@@ -9,6 +9,7 @@ var headless := false
 const GLB := "res://models/freunde.glb"  # art/freunde.py
 const LP := preload("res://lagerplan.gd")
 const BAUM_POS := Vector3(LP.PLAN.GeschenkeBaum[0], 0, LP.PLAN.GeschenkeBaum[1])
+const WARTEN_MAX := 60           # so viele Geschenke passen unter den Baum
 const STUCK_MS := 15000          # so lange nicht bewegt = festgesteckt
 const TABS := ["Emotes & Geschenke", "Handeln", "Zuschauen", "Statistik"]
 const STAT_NAMES := {"baeume": "Bäume gefällt", "holz": "Holz verkauft", "geld": "Geld verdient", "boss": "Boss-Treffer",
@@ -84,16 +85,17 @@ func my_gifts(name: String) -> Array:
 
 # ---------------------------------------------------------------- Geschenke (Host)
 
-## main.req_gift ruft das statt direkt geben: Geschenk wird verpackt und liegt unter dem Baum
-func wrap(from: int, to: int, item: String) -> void:
+## Aus schenken.gd, wenn der Freund weit weg ist: das Geschenk liegt verpackt unter dem Baum. false = kein Platz mehr, der Schenker behält es
+func wrap(from: int, to: int, item: String, n := 1) -> bool:
 	var l: Array = main.prog.get("geschenke", [])
-	l.append({"to": main._pname(to), "from": main._pname(from), "item": item})
-	if l.size() > 60:
-		l.remove_at(0)
+	if l.size() >= WARTEN_MAX:
+		return false
+	l.append({"to": main._pname(to), "from": main._pname(from), "item": item, "n": n})
 	main.prog["geschenke"] = l
 	main._stat(from, "geschenke", 1)
 	main.sync_prog.rpc(main.prog)
 	main.notify.rpc_id(to, "Ein Geschenk von %s wartet am GESCHENKE-BAUM im Camp!" % main._pname(from))
+	return true
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -108,11 +110,20 @@ func req_open() -> void:
 	for i in l.size():
 		if str(l[i].to) == who:
 			var g: Dictionary = l[i]
-			l.remove_at(i)
+			var item := str(g.item)
+			var n := maxi(1, int(g.get("n", 1)))
+			var passt := mini(n, 999 - int(main.inv.get(s, {}).get(item, 0)))  # mehr trägt niemand (main._give)
+			if passt < 1:
+				main._tell(s, "Davon hast du schon so viel, mehr passt nicht hinein.")
+				continue
+			if passt < n:
+				g["n"] = n - passt
+			else:
+				l.remove_at(i)
 			main.prog["geschenke"] = l
-			main._give(s, str(g.item), 1)
+			main._give(s, item, passt)
 			main.sync_prog.rpc(main.prog)
-			unwrap_fx.rpc(s, main.ITEMS[str(g.item)].name if main.ITEMS.has(str(g.item)) else str(g.item), str(g.from))
+			unwrap_fx.rpc(s, "%d x %s" % [passt, main.sache(item, passt)] if passt > 1 else main.ITEMS[item].name if main.ITEMS.has(item) else item, str(g.from))
 			return
 	var day: int = main.echter_tag()
 	var tage: Dictionary = main.prog.get("gbaum_tag", {})
@@ -400,7 +411,7 @@ func prompt(t: Array) -> String:
 		"raus":
 			return "[E] %s rausziehen!" % main._pname(int(t[2]))
 		"schubs":
-			return "[E] Etwas mit %s machen" % main._pname(int(t[2]))
+			return "[E] %s etwas schenken oder Quatsch machen" % main._pname(int(t[2]))
 	return ""
 
 

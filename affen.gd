@@ -379,7 +379,7 @@ func anim(m: Dictionary, delta: float) -> bool:
 		"ohren":  # rennt weg und hält sich die Ohren zu
 			m.hop += delta * 14.0
 			var sw := sin(m.hop) * 0.9
-			vis.position.y = absf(sin(m.hop)) * 0.2
+			vis.position.y = main.Gang.BODEN + absf(sin(m.hop)) * 0.2
 			vis.rotation.x = -0.3
 			pa.AffeBeinL.rotation.x = sw
 			pa.AffeBeinR.rotation.x = -sw
@@ -389,7 +389,7 @@ func anim(m: Dictionary, delta: float) -> bool:
 			pa.AffeSchwanz.rotation.y = sin(a * 30.0) * 0.8
 		"nass":  # schüttelt sich wie ein nasser Hund
 			var st := exp(-a * 0.9)
-			vis.position.y = 0.0
+			vis.position.y = main.Gang.BODEN
 			vis.rotation.y = sin(a * 38.0) * 0.55 * st
 			pa.AffeArmL.rotation = Vector3(0, 0, -1.1)
 			pa.AffeArmR.rotation = Vector3(0, 0, 1.1)
@@ -436,13 +436,13 @@ func anim(m: Dictionary, delta: float) -> bool:
 		"kleb":  # Harz: klebt fest und zieht sich lang
 			var q := sin(a * 5.0)
 			vis.scale = Vector3(1.0 - q * 0.12, 1.0 + q * 0.18, 1.0 - q * 0.12)
-			vis.position.y = 0.0
+			vis.position.y = main.Gang.BODEN
 			pa.AffeArmL.rotation = Vector3(-0.3, 0, -0.1)
 			pa.AffeArmR.rotation = Vector3(-0.3, 0, 0.1)
 			pa.AffeBeinL.rotation.x = sin(a * 14.0) * 0.25
 			pa.AffeBeinR.rotation.x = -sin(a * 14.0) * 0.25
 		"platt":  # Stamm-Kanone: Pfannkuchen, dann ploppt er zurück
-			vis.position.y = 0.0
+			vis.position.y = main.Gang.BODEN
 			if a < 0.7:
 				vis.scale = Vector3(1.5, 0.25, 1.5)
 			else:
@@ -469,7 +469,7 @@ func rast(m: Dictionary, delta: float) -> void:
 	var sitzt := art != 0
 	var kratzt: bool = art == 1 and fmod(a, 2.6) > 1.1
 	m.vis.rotation = (m.vis.rotation as Vector3).lerp(Vector3.ZERO, k)
-	m.vis.position.y = lerpf(m.vis.position.y, SITZ_Y if sitzt else 0.0, k)
+	m.vis.position.y = lerpf(m.vis.position.y, SITZ_Y if sitzt else main.Gang.BODEN, k)
 	var fuss := sin(a * 5.0) * 0.18 if art == 2 else 0.0
 	pa.AffeBeinL.rotation.x = lerpf(pa.AffeBeinL.rotation.x, 1.4 + fuss if sitzt else 0.0, k)
 	pa.AffeBeinR.rotation.x = lerpf(pa.AffeBeinR.rotation.x, 1.4 - fuss if sitzt else 0.0, k)

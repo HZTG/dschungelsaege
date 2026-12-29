@@ -19,7 +19,8 @@ const BREITE_HANDY := 1080.0   # Update 207: am Handy quer war die halbe Breite 
 const KACHEL_BREIT := 320.0    # drei davon passen dann nebeneinander
 
 var theme: Theme
-var _brett: StyleBoxTexture
+var _brett: StyleBox
+const BLATT := preload("res://fensterblatt.gd")
 const LOOKS := preload("res://looks.gd")
 const HOLZ := preload("res://holzsb.gd")
 const KNOPF_ARTEN := ["Button", "SmallButton", "GhostButton", "TabButton", "AnKnopf", "AusKnopf", "LosKnopf", "KaufKnopf", "OffenKnopf"]
@@ -44,6 +45,7 @@ func fenster(kind: String) -> void:
 	if not umgebaut:
 		_umbauen()
 	kopf_med.queue_redraw()
+	main.overlay.queue_redraw()
 
 
 func _umbauen() -> void:
@@ -59,6 +61,7 @@ func _umbauen() -> void:
 		th.set_font("font", typ, schrift_fett)
 	ov.theme = th
 	ov.set_meta("guistil", true)
+	ov.draw.connect(func(): LOOKS.zier(ov, ov.size.x, m.overlay_kind, look))
 	# Kopf: Icon in ein Achteck-Medaillon, Titel auf eine Holz-Plakette, Geld auf ein Schild
 	var head: Control = m.overlay_icon.get_parent()
 	var idx: int = m.overlay_icon.get_index()
@@ -242,21 +245,16 @@ func _einpassen(t: TextureRect, gr: int) -> void:
 
 
 ## Fenster-Blatt im gewählten Look (looks.gd); alle Fenster teilen sich dieses eine
-func brett() -> StyleBoxTexture:
+func brett() -> StyleBox:
 	if _brett:
 		return _brett
-	const R := LOOKS.R
-	var sb := StyleBoxTexture.new()
-	sb.texture = LOOKS.blatt(look)
-	sb.set_texture_margin_all(R * 2)
-	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
-	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
-	sb.content_margin_left = 32
-	sb.content_margin_right = 32
-	sb.content_margin_top = 26
-	sb.content_margin_bottom = 24
-	_brett = sb
-	return sb
+	_brett = BLATT.new()
+	_brett.texture = LOOKS.blatt(look)
+	_brett.content_margin_left = 32
+	_brett.content_margin_right = 32
+	_brett.content_margin_top = 26
+	_brett.content_margin_bottom = 24
+	return _brett
 
 
 ## Titel-Plakette, für alle Fenster dieselbe
@@ -545,6 +543,14 @@ func selbsttest() -> String:
 	kasten.free()
 	if not (eins and zwei and schrift):
 		return "Hauptknopf %s %s, Schrift %s" % [eins, zwei, schrift]
+	for lang in [70.0, 130.0, 333.0, 1080.0]:  # das Brett deckt jede Größe ohne Lücke
+		var bis := 0.0
+		for t in BLATT.teile(lang, minf(0.5, lang / 160.0)):
+			if absf(t[0] - bis) > 0.01 or t[1] <= 0.0:
+				return "Fenster-Brett %d hat eine Lücke bei %.1f" % [lang, bis]
+			bis = t[0] + t[1]
+		if absf(bis - lang) > 0.01:
+			return "Fenster-Brett %d endet bei %.1f" % [lang, bis]
 	return "" if bilder.size() == LOOKS.LOOKS.size() and oben == LOOKS.LOOKS.size() - 1 and look_namen(1)[1].contains("3") and look_namen(3)[1] == "Bambus" else "Looks %d %d" % [bilder.size(), oben]
 
 
@@ -753,6 +759,26 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 		b.set_meta("finger", main.FINGER_ENG)
 		b.add_theme_font_size_override("font_size", 18)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reiter_passend(r)
+
+
+## Jeder Reiter so breit wie sein (übersetztes) Wort. Reicht der Platz nicht, werden Rand und Schrift kleiner, abgeschnitten wird nichts
+func _reiter_passend(r: HBoxContainer) -> void:
+	var platz: float = breite() - 64.0
+	for stufe in [[18, 0.0], [17, 8.0], [16, 6.0]]:
+		var summe := -6.0
+		for b: Button in r.get_children():
+			b.add_theme_font_size_override("font_size", stufe[0])
+			if stufe[1] > 0.0:
+				for z in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+					var sb: StyleBox = b.get_theme_stylebox(z).duplicate()
+					sb.content_margin_left = stufe[1]
+					sb.content_margin_right = stufe[1]
+					b.add_theme_stylebox_override(z, sb)
+			b.custom_minimum_size.x = ceilf(fett().get_string_size(b.atr(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, stufe[0]).x + b.get_theme_stylebox("normal").get_minimum_size().x + 6.0)  # 6: mit scharfer Schrift ist ein Wort etwas breiter als gemessen
+			summe += b.custom_minimum_size.x + 6.0
+		if summe <= platz:
+			return
 
 
 ## Knopf-Leiste unten am Bildschirm für die Bücher (Blättern, Kapitel, Schließen)
