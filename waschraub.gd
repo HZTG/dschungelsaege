@@ -13,8 +13,8 @@ const PLAENE := [["Der Busch", "Plan 1: Wir sind Büsche. Geht nur, wenn Berta N
 const KOSTUEM := ["WbKoBusch", "WbKoFass", "WbKoKeks", "WbMantel"]
 const DOSE := Vector3(LP.PLAN.Brot[0] + 1.7, 0, LP.PLAN.Brot[1] - 3.3)
 const WACHE := Vector3(LP.PLAN.Brot[0] + 0.1, 0, LP.PLAN.Brot[1] - 2.9)
-const DECKEL := [Vector3(-64.4, 0, 270.4), Vector3(-49.5, 0, 270.6), Vector3(-46.0, 0, 266.6)]
-const UMWEGE := [[Vector3(-40, 0, 267), Vector3(-30, 0, 266)], [Vector3(-44, 0, 267.5), Vector3(-66, 0, 268)], [Vector3(-34, 0, 267), Vector3(-65, 0, 266)]]
+const DECKEL := [Vector3(-61.5, 0, 270.4), Vector3(-49.5, 0, 270.6), Vector3(-46.0, 0, 266.6)]
+const UMWEGE := [[Vector3(-40, 0, 267), Vector3(-30, 0, 266)], [Vector3(-44, 0, 267.5), Vector3(-68, 0, 267.5)], [Vector3(-34, 0, 267), Vector3(-68, 0, 267.5)]]
 const SAMMELN_S := 25.0
 const RUNDE := 6.0            # Berta: 3.6 s summt sie, dann dreht sie sich um und schaut
 const SCHAUT := 4.2
@@ -45,7 +45,7 @@ var deckel_n: Array = []
 var angel: Node3D
 var cousins := {}             # klemm, klau, dieter (Ronny ist waschhaus.er)
 var kleider := {}             # Spieler -> Verkleidung
-var pfeil: Label3D
+var ring: MeshInstance3D       # goldener Ring am Boden, da geht es hin (nichts schwebt)
 
 
 func haus() -> Node:
@@ -445,16 +445,20 @@ func _aufbauen() -> void:
 		var schnur: MeshInstance3D = fk.rolle(angel, 0.025, 2.2, Vector3(0, -1.1, 0), Color(0.95, 0.95, 0.9), 5)
 		schnur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		fk.teil(angel, "wasch217", "WbKeks", Vector3(0, -2.3, 0), 0.0, 1.0)
-	pfeil = Label3D.new()
-	pfeil.text = "▼"
-	pfeil.font = main.font_bold
-	pfeil.font_size = 160
-	pfeil.pixel_size = 0.008
-	pfeil.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	pfeil.modulate = Color(1.0, 0.85, 0.25)
-	pfeil.no_depth_test = true
-	pfeil.set_meta("schrift_frei", true)
-	n.add_child(pfeil)
+	ring = MeshInstance3D.new()
+	var to := TorusMesh.new()
+	to.inner_radius = 1.25
+	to.outer_radius = 1.5
+	to.rings = 24
+	to.ring_segments = 4
+	ring.mesh = to
+	ring.scale.y = 0.3
+	var rm := StandardMaterial3D.new()
+	rm.albedo_color = Color(1.0, 0.8, 0.2)
+	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.material_override = rm
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(ring)
 	var leute: Dictionary = fk.waschbande.LEUTE
 	var platz := {"klemm": Vector3(1.3, 0, -2.6), "klau": Vector3(-0.6, 0, -2.5), "dieter": Vector3(0.2, 0, -3.0)}
 	for k in platz:
@@ -472,7 +476,7 @@ func _abbauen() -> void:
 	cousins = {}
 	berta = null
 	berta_blase = null
-	pfeil = null
+	ring = null
 	keks_n = null
 	for id in kleider:
 		if is_instance_valid(kleider[id]):
@@ -528,8 +532,8 @@ func _process(delta: float) -> void:
 			berta_blase.text = tr(["La la la ...", "Hm?", "Wer da?!"][mini(b_art, 2)])
 	_keks(zeit)
 	_bande(delta)
-	pfeil.visible = dabei() and int(r.st) in [2, 3]
-	if pfeil.visible:
+	ring.visible = dabei() and int(r.st) in [2, 3]
+	if ring.visible:
 		var ziel: Vector3 = DOSE
 		if int(r.st) == 3:
 			ziel = r.keks if int(r.tr) == 0 else ziel_punkt(int(r.n))
@@ -538,7 +542,9 @@ func _process(delta: float) -> void:
 				if not int(r.n) & (1 << i):
 					ziel = DECKEL[i]
 					break
-		pfeil.position = ziel + Vector3(0, 3.6 + 0.25 * sin(zeit * 5.0), 0)
+		var gr := 1.0 + 0.08 * sin(zeit * 5.0)
+		ring.position = ziel + Vector3(0, 0.07, 0)
+		ring.scale = Vector3(gr, 0.3, gr)
 
 
 func _keks(zeit: float) -> void:
@@ -556,11 +562,12 @@ func _keks(zeit: float) -> void:
 				deckel_n[i].rotation.z = 0.35 * sin(zeit * 30.0) if an else 0.0
 		3:
 			var p: Node3D = main._player(int(r.tr)) if int(r.tr) != 0 else null
-			var ziel: Vector3 = p.global_position + Vector3(0, 2.35, 0) if p else r.keks
-			keks_n.position = ziel
-			keks_n.rotation = Vector3(0, p.yaw if p else 0.0, 0.08 * sin(zeit * 9.0)) if p else Vector3(-PI / 2 + 0.1, 0, 0)
-			if p and p == main.local_player and p.first_person:
-				keks_n.position += Vector3(0, 0.5, 0)
+			if p:   # auf dem Rücken wie ein Schneckenhaus, nichts über dem Kopf
+				keks_n.position = p.global_position + Basis(Vector3.UP, p.yaw) * Vector3(0, 0.35, 0.72)
+				keks_n.rotation = Vector3(0.12, p.yaw, 0.08 * sin(zeit * 9.0))
+			else:
+				keks_n.position = r.keks + Vector3(0, 0.2, 0)
+				keks_n.rotation = Vector3(-PI / 2 + 0.1, 0, 0)
 		4:
 			keks_n.position = haus().welt(Vector3(0.6, 0, -2.6))
 			keks_n.rotation = Vector3(0, haus().node.rotation.y, 0)
@@ -760,6 +767,16 @@ func posen() -> void:
 		req_raub("tafel")
 		ma._pose(DOSE + Vector3(-0.5, 0.2, -5.0), DOSE + Vector3(-0.5, 1.2, 0), 0.0)
 		await ma.get_tree().create_timer(4.8).timeout])
+	for pl in [1, 2]:
+		ma.shot_posen.append(["waschraub_plan%d" % pl, func():
+			_schritt(0)
+			haus().daten("wasch")["raube"] = pl
+			haus().daten("wasch")["raub"] = -1
+			ma.local_player.global_position = tafel_ort() + Vector3(0, 0.3, 3.0)
+			req_raub("tafel")
+			req_raub("tafel")
+			ma._pose(DOSE + Vector3(-0.5, 0.2, -5.5), DOSE + Vector3(-0.5, 1.2, 0), 0.0)
+			await ma.get_tree().create_timer(4.0).timeout])
 	ma.shot_posen.append(["waschraub_flucht", func():
 		_nehmen(1)
 		bueckt = 0.0

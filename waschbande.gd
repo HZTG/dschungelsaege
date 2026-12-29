@@ -4,7 +4,7 @@ extends Node
 ## - Cousin Klemm plant alles und hat für alles ein Formular (du bekommst eine Banane, mit Antrag)
 ## - Cousin Klau klaut aus Versehen, sogar deinen Hut, und bringt ihn zurück ("Reflex.")
 ## - Cousin Dieter hat Hunger, versteht nichts und hält sein Schild verkehrt herum (halber Keks: doppelt so stark)
-## - Baby Krümel will auf deinen Schultern reiten
+## - Baby Krümel will auf deinem Rücken reiten
 ## Sie sind jeden dritten Camp-Tag da und immer, wenn Ronny Geburtstag feiert. Das ist jeden vierten Tag, "zum fünften Mal in diesem Monat".
 ## Geburtstag: fünf Kerzen, jeder bläst eine aus. Danach Kuchen für alle, und Ronny packt ein Geschenk aus, das er sich selbst geklaut hat.
 ## Host: prog.wasch.kerzen (noch an), prog.wasch.feier (Camp-Tag, an dem fertig gefeiert ist). Alles andere rechnet jeder Rechner selbst.
@@ -24,7 +24,7 @@ const LEUTE := {
 		["Schöne Taschen hast du. Offen, oder?", "Ich war es nicht. Was war es denn?", "Halt mal kurz. Danke. Meins.", "Ich kann jederzeit aufhören. Deine Uhr?"]],
 	"dieter": ["Cousin Dieter", {"ob": 9, "ho": 9, "sc": 10, "hut": 8, "tr": 2, "ja": 0, "kb": 100, "ta": 0}, Vector3(0.1, 0, -2.4), 0.1, 1.08, "isst", "[E] Mit Dieter teilen",
 		["HUNGER", "Was steht auf meinem Schild?", "Ich bin der Plan, oder?", "Kann man das essen? Zu spät."]],
-	"kruemel": ["Baby Krümel", {"ob": 1, "ho": 8, "sc": 6, "hut": 9, "tr": 2, "ja": 0, "ta": 0}, Vector3(1.0, 0, -3.3), 0.0, 0.52, "", "[E] Krümel auf die Schultern nehmen",
+	"kruemel": ["Baby Krümel", {"ob": 1, "ho": 8, "sc": 6, "hut": 9, "tr": 2, "ja": 0, "ta": 0}, Vector3(1.0, 0, -3.3), 0.0, 0.52, "", "[E] Krümel huckepack nehmen",
 		["HOCH! HOCH! HOCH!", "Nochmal!", "Ich bin schon fast zwei!", "Hab Pipi."]],
 }
 const GESCHENKE := ["Ein Pömpel! Den hatte ich mir selbst geklaut!", "Socken. Meine eigenen. Von gestern.", "Leeres Papier! Das Beste kommt zum Schluss!", "Ein Stein. Er sieht aus wie Dieter. Danke, Dieter.", "Ein Gutschein: Einmal nicht geklaut werden."]
@@ -174,16 +174,17 @@ func _reiten(delta: float) -> void:
 		return
 	var f: Node3D = da.kruemel
 	f.visible = not (p == main.local_player and p.first_person)
-	f.global_position = p.global_position + Vector3(0, 1.28, 0) + Basis(Vector3.UP, p.yaw) * Vector3(0, 0, 0.16)
+	f.global_position = p.global_position + Vector3(0, 0.55, 0) + Basis(Vector3.UP, p.yaw) * Vector3(0, 0, 0.42)
 	f.rotation.y = p.yaw - (haus().node as Node3D).rotation.y
 	f.bewegen(delta, "winkt")
 	f.teile.LegL.rotation.x = 1.4
 	f.teile.LegR.rotation.x = 1.4
 	if fmod(ritt.t, 9.0) < delta:
-		f.sagen(tr(["SCHNELLER!", "Hü, Holzpferd!", "Von hier oben bist du kahl.", "Ich bin der König der Bäume!", "Links! Nein, das andere Links!"][int(ritt.t / 9.0) % 5]), 4.0)
+		var satz: String = tr(["SCHNELLER!", "Hü, Holzpferd!", "Von hier oben bist du kahl.", "Ich bin der König der Bäume!", "Links! Nein, das andere Links!"][int(ritt.t / 9.0) % 5])
 		main.play_sfx("quiek", f.global_position, -7.0, 1.4)
-		if not f.visible:
-			main.notify_local(tr("Krümel auf deinen Schultern hält ein Schild hoch: \"%s\"") % f.schild.text)
+		f.still()
+		if p == main.local_player:   # als Meldung: über dem Spieler soll nichts schweben
+			main.notify_local(tr("Krümel auf deinem Rücken hält dir ein Schild vor die Nase: \"%s\"") % satz)
 
 
 # ---------------------------------------------------------------- Geburtstag

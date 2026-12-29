@@ -441,6 +441,9 @@ func selbsttest() -> Array:
 func posen() -> void:
 	if node == null:
 		errichten(false)
+	pose("waschhaus_leine", Vector3(2.6, 0.2, 5.6), Vector3(1.6, 1.4, 1.5), 0.0, func():
+		main.day_time = 0.45
+		main.prog["klima"] = main.prog.get("klima", {}).merged({"tage": 3}, true))
 	pose("waschhaus", Vector3(0.4, 0.2, -6.5), Vector3(-0.2, 1.6, 0), 0.0, func():
 		main.day_time = 0.45
 		daten("wasch")["funde"] = 40)

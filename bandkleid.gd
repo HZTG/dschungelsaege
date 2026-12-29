@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
 		var k: MeshInstance3D = koepfe[w]
 		if not is_instance_valid(k):
 			continue
-		k.visible = an
+		k.visible = an and not (w == SATZ.RONNY and int(main.dorf.ronny_fig.look.get("hut", -1)) >= 0)   # Update 217: er trägt schon einen Hut
 		if an and int(k.get_meta("satz", -1)) != satz_da:
 			k.set_meta("satz", satz_da)
 			k.mesh = main.glb_mesh(BUEHNE.GLB, "Kopf%d" % satz_da)
