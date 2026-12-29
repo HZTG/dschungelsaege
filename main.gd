@@ -8457,7 +8457,7 @@ func _monkey_step(i: int, dt: float) -> void:
 	var m: Dictionary = monkeys[i]
 	if m.state == "griff":  # jemand hat ihn am Schwanz (schleichen.gd)
 		return
-	if funktionen.affenbande.steht(m):  # Update 163: hackt nach oder winkt
+	if funktionen.ufo.alle_fort() or funktionen.affenbande.steht(m):  # Update 163: hackt nach oder winkt. Runde 215: alle im Ufo
 		m.cd = maxf(0.0, m.cd - dt)
 		return
 	m.cd = maxf(0.0, m.cd - dt)
