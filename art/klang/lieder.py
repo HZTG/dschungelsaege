@@ -8,6 +8,7 @@ Akkorde: je Takt eine Stufe der Tonleiter, / teilt den Takt, M m 7 ändern die A
 Muster: ein Zeichen je Achtel. Gitarre D ab, U auf, B Basston, 1 bis 4 einzelne Saite. Bass 1 Grundton, 5 Quinte, 8 Oktave,
 3 Terz, L Schritt zum nächsten Akkord. Marimba 1 bis 6 Akkordtöne von unten nach oben, 8 Zweiklang. Trommeln siehe GM."""
 import os, struct, sys
+import re
 import hart_lieder
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -459,7 +460,7 @@ def gd_schreiben():
         for l in LIEDER:
             f.write('\t{"t": "%s", "bpm": %d, "wie": "%s", "n": "%s"},\n' % (l["t"], l["bpm"], l["wie"], als_text(l)))
         for l in hart_lieder.HART:             # Runde 216: "hart" schaltet in bandhart.gd auf verzerrte Gitarre
-            f.write('\t{"t": "%s", "bpm": %d, "wie": "%s", "hart": true, "n": "%s"},\n' % (l["t"], l["bpm"], l["wie"], als_text(l)))
+            f.write('\t{"t": "%s", "bpm": %d, "wie": "%s", "hart": true, "stil": "%s", "n": "%s"},\n' % (l["t"], l["bpm"], l["wie"], re.split("[.!]", l["wie"])[0], als_text(l)))
         f.write("]\n")
 
 

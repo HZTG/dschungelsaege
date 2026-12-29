@@ -11,11 +11,11 @@ const AFFEN := [Vector3(1.9, 0, -3.3), Vector3(1.9, 0, 3.3), Vector3(3.1, 0, -4.
 const AFFE_GR := 1.15
 const SPRINGER := 3
 const SCHUESSE := 8              # vier fürs Feuerwerk, vier Fontänen
-const FUNKEN := 40
+const FUNKEN := 64
 const SPAENE := 16
 const BOXEN := [Vector3(5.6, 0, -4.4), Vector3(5.6, 0, 4.4)]
 const FONTAENEN := [Vector3(4.3, 0.1, -2.6), Vector3(4.3, 0.1, 2.6), Vector3(5.0, 0.1, -3.7), Vector3(5.0, 0.1, 3.7)]
-const RIESE := Vector3(15.5, 0, 0)
+const RIESE := Vector3(15.5, 0, 2.7)   # schaut neben der Gitarre über das Dach
 const NOTEN := 8
 const HART_FARBEN := [Color(1.0, 0.16, 0.1), Color(1.0, 0.55, 0.1), Color(0.55, 0.2, 1.0), Color(0.2, 0.55, 1.0)]
 
@@ -64,6 +64,7 @@ func _multi(mesh: Mesh, n: int, m: Material, eigen := true) -> MultiMesh:
 	mm.instance_count = n
 	for i in n:
 		mm.set_instance_color(i, Color.WHITE)
+		mm.set_instance_transform(i, Transform3D())   # am Anfang stehen dort lauter Nullen
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.material_override = m

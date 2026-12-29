@@ -23,8 +23,8 @@ void vertex() {
 			p += d * 0.05;
 			gr = t > 0.0 && z < 0.3 ? 0.07 : 0.0;
 		} else {
-			p += d * (2.6 + 0.9 * z) * (1.0 - exp(-3.2 * s)) + vec3(0.0, -0.9 * s * s, 0.0);
-			gr = 0.32 * max(0.0, 1.0 - s / (1.5 + 0.8 * z)) * (0.6 + 0.4 * sin(TIME * 40.0 + z * 90.0));
+			p += d * (3.2 + 1.2 * z) * (1.0 - exp(-3.2 * s)) + vec3(0.0, -0.9 * s * s, 0.0);
+			gr = 0.5 * max(0.0, 1.0 - s / (1.5 + 0.8 * z)) * (0.6 + 0.4 * sin(TIME * 40.0 + z * 90.0));
 		}
 	} else {   // Fontäne: jeder Funke fliegt immer wieder, so lange der Schuss dauert
 		float s = fract(t * 1.7 + z) / 1.7;
