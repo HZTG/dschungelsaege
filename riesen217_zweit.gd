@@ -94,6 +94,7 @@ func _lauf() -> void:
 	var frage := PhysicsRayQueryParameters3D.create(r.w(Vector3(0, 1.2, -5)), r.w(Vector3(0, 1.2, 0)))
 	var tr_: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(frage)
 	_pruef(not tr_.is_empty() and tr_.collider.has_meta("riese_id"), "der Stamm ist fest und hackbar (%s)" % [tr_.get("collider")])
+	r.last_ms.clear()
 	r.st()["an"] = 0.999
 	r.sperr = 0.0
 	r.req_hack(false)
