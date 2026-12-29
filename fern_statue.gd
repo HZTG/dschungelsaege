@@ -20,6 +20,7 @@ var schild_: Label3D
 
 func _init() -> void:
 	_spaet("statue", 22, 3.6, "Die Statue, die heimlich zappelt", "Lumi: Eine goldene Statue! Wie echt. Moment. Stand die eben nicht andersherum?")
+	bote_ = ["ziege", "br_brummig", 1.1, "Du hast nichts gesehen! Statuen laufen nicht herum! Ich war … der Wind."]
 	schritte = 5
 	pause = 2.4
 	ende_s = 14.0

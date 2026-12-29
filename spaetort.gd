@@ -13,6 +13,7 @@ signal gehoert(was: String, d: Array)   # jede Meldung vom Host, auch ohne Bild 
 const MODELL := preload("res://modelle_spaet.gd")
 const NAH := 72.0
 const RUHIG := 150.0          # so lange nichts Neues in der Zone, dann zeigt Lumi hin
+const WEG_SICHT := 24.0       # so weit vom Weg sieht man einen Ort noch
 const DINGE_S := 45.0         # Sichtweite kleiner Teile
 
 var schritte := 4             # so oft [E], das letzte Mal ist der Höhepunkt
@@ -26,6 +27,8 @@ var sperre := 0.0             # alle: gerade läuft etwas
 var frei_ab := 0.0            # Host
 var wesen := []
 var plauder := 4.0
+var bote_ := []               # [Tier oder Ding, Stimme, Höhe, was er unterwegs sagt]
+var lauf := {}                # der Bote, der gerade da ist: {n, w, b: Blase, t, ziel}
 
 
 func _spaet(a: String, zone: int, r: float, nm: String, satz: String) -> void:
@@ -34,28 +37,59 @@ func _spaet(a: String, zone: int, r: float, nm: String, satz: String) -> void:
 	ruf_spaet = RUHIG
 
 
-## Der Platz mit dem größten Abstand zu allem anderen am Weg: dort war bisher am längsten nichts
+## Alles in Zone z, wozu man stehen bleibt: Entdeckungen, Orte, Leute, Musiker, Ecken
+static func sehenswert(m: Node, z: int, ohne := []) -> Array:
+	var sp: Node = m.draussen.spaet
+	var f: Node = m.funktionen
+	var o := []
+	for k in sp.DINGE:
+		if sp.zn(k) == z:
+			o.append(sp.ort(k).p)
+	var ww: Dictionary = sp.wald_orte()
+	for k in ww:
+		if int(sp.WALDWUNSCH[k][0]) == z:
+			o.append(ww[k].p)
+	for x_ in f.module:
+		if x_.get("wild") and int(x_.wild) == z and not x_ in ohne and x_.node and m.prog.get("fk_platz", {}).has(str(x_.node.name)):
+			var q: Array = m.prog.fk_platz[str(x_.node.name)]
+			o.append(Vector3(q[0], 0, q[1]))
+	o.append(f.zonenleute.ort(z).p)
+	o.append(f.musikanten.pos(z))
+	for k in m.draussen.ecken.kreise():
+		if m.zone_at(k[0]) == z:
+			o.append(k[0])
+	return o
+
+
+static func am_weg(m: Node, k: int, q: float) -> Vector3:
+	return m._at_q(m.trail_angle(k, m._eucl_c(m._at_q(m.trail_angle(k, q), q))), q)
+
+
+## Zuerst ein Weg, an dem in dieser Zone noch gar nichts steht, dort möglichst weit weg von allem anderen
 func suche(z: int, r: float) -> Dictionary:
 	var meiden := _meide(z)
+	var da := sehenswert(main, z, [self])
 	var best := {}
 	var gut := -INF
 	for k in main.TRAILS:
+		var leer: bool = range(0, 11).all(func(t):
+			var w: Vector3 = main._flat(am_weg(main, k, lerpf(main.ZR[z - 1], main.ZR[z], t / 10.0)))
+			return da.all(func(o): return main._flat(o).distance_to(w) > WEG_SICHT))
 		for f in [0.24, 0.32, 0.4, 0.48, 0.56, 0.64, 0.72]:
-			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
-			var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
-			var weg: Vector3 = main._at_q(a, q)
+			var weg := am_weg(main, k, lerpf(main.ZR[z - 1], main.ZR[z], f))
+			var a: float = main.trail_angle(k, main._eucl_c(weg))
 			var quer := Vector3(-sin(a), 0, cos(a))
 			for seite in [1.0, -1.0]:
 				var p: Vector3 = weg + quer * seite * (r + 3.0)
 				if not _platz_frei(p, r, z, meiden):
 					continue
 				var luft := 60.0
-				for m in meiden:
-					if m[0] != Vector3.INF:
-						luft = minf(luft, main._flat(p).distance_to(main._flat(m[0])) - float(m[1]))
+				for o in da:
+					luft = minf(luft, main._flat(p).distance_to(main._flat(o)))
 				var n: int = main._trees_near(p, r + 2.0).size()
-				if luft - n * 1.5 > gut:
-					gut = luft - n * 1.5
+				var wert := luft - n * 1.5 + (100.0 if leer else 0.0)
+				if wert > gut:
+					gut = wert
 					best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n}
 	return best if not best.is_empty() else super(z, r)
 
@@ -78,8 +112,8 @@ func teil(nm: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0, ry 
 
 
 ## Ein Tier auf zwei Beinen. Rückgabe: {n, k: Kopf, al, ar: Arme, was: Haltung ...}
-func tier(art_: String, pos: Vector3, ry := 0.0, gr := 1.0, stimme := "br_tier", hoch := 1.0) -> Dictionary:
-	var n := gelenk(pos)
+func tier(art_: String, pos: Vector3, ry := 0.0, gr := 1.0, stimme := "br_tier", hoch := 1.0, eltern: Node3D = null) -> Dictionary:
+	var n := gelenk(pos, eltern)
 	n.rotation.y = ry
 	n.scale = Vector3.ONE * gr
 	var dick: float = MODELL.TIERE[art_].get("dick", 1.0)
@@ -88,7 +122,8 @@ func tier(art_: String, pos: Vector3, ry := 0.0, gr := 1.0, stimme := "br_tier",
 	teil("t_%s_kopf" % art_, Vector3.ZERO, w.k)
 	for a in ["al", "ar"]:
 		teil("t_%s_arm" % art_, Vector3.ZERO, w[a])
-	wesen.append(w)
+	if eltern == null:
+		wesen.append(w)
 	return w
 
 
@@ -200,6 +235,80 @@ func tafel(text: String, pos: Vector3, ry := 0.0, breit := false, size := 34, fa
 	var l: Label3D = fk.schild(t, text, Vector3(0, 1.5 if breit else 1.25, -0.1), size, farbe, PI)
 	l.visibility_range_end = DINGE_S
 	return l
+
+
+# ---------------------------------------------------------------- Der Bote: an jedem anderen Weg der Zone kommt ab und zu jemand von hier vorbei
+
+## Host (waldregie.gd): Spieler p läuft weit weg auf einem anderen Weg herum, schick ihm jemanden entgegen
+func bote(p: Node) -> bool:
+	if node == null or not node.visible or main._flat(p.global_position).distance_to(node.position) < 45.0:
+		return false
+	var o: Vector3 = fk.waldregie.buehne(p.global_position, 9.0, 16.0, 0.8, Vector3(-sin(p.yaw), 0, -cos(p.yaw)))
+	if o == Vector3.INF:
+		return false
+	bote_fx.rpc(o, p.peer_id)
+	return true
+
+
+@rpc("authority", "call_local", "reliable")
+func bote_fx(o: Vector3, s: int) -> void:
+	var p = main._player(s)
+	if headless or p == null or not lauf.is_empty() or main._flat(main.local_player.global_position).distance_to(o) > 55.0:
+		return
+	var n := Node3D.new()
+	main.add_child(n)
+	n.position = o
+	var w := {}
+	if str(bote_[0]).begins_with("d_"):
+		teil(bote_[0], Vector3.ZERO, n, 1.3)
+	else:
+		w = tier(bote_[0], Vector3.ZERO, 0.0, 1.0, bote_[1], bote_[2], n)
+	var hin: Vector3 = main._flat(p.global_position)
+	var b: Label3D = fk.blase(n, 2.1)
+	lauf = {"n": n, "w": w, "b": b, "t": 0.0, "ziel": hin + (o - hin).normalized() * 2.6, "s": 0}
+	main.chips(o + Vector3(0, 0.3, 0), Color(0.45, 0.65, 0.3), 16)
+	main.play_sfx("raschel", o, 2.0)
+
+
+func _laeufer(delta: float) -> void:
+	var n: Node3D = lauf.n
+	lauf.t += delta
+	var ziel_: Vector3 = lauf.ziel
+	var d: Vector3 = ziel_ - main._flat(n.position)
+	var rennt: bool = d.length() > 0.2 and lauf.t < 16.0
+	if rennt:
+		n.position += d.normalized() * minf(d.length(), delta * 4.2)
+		n.position.y = 0.22 * absf(sin(lauf.t * 11.0))
+		n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 9.0))
+	else:
+		n.position.y = 0.04 * absf(sin(lauf.t * 6.0))
+		if lauf.s == 0:
+			lauf.s = 1
+			lauf.t = 5.0
+			lauf.b.text = bote_[3]
+			lauf.b.visible = true
+			main.play_sfx(bote_[1], n.position + Vector3(0, 1, 0), 2.0, bote_[2])
+			if main._flat(main.local_player.global_position).distance_to(n.position) < 14.0 and fk.wegvogel.ziel == Vector3.INF:
+				fk.wegvogel.zeig(node.position)
+		elif lauf.s == 1 and lauf.t > 10.0:
+			lauf.s = 2
+			lauf.b.visible = false
+			lauf.ziel = main._flat(n.position) + main._flat(node.position - n.position).normalized() * 7.0
+		elif lauf.s == 2:
+			main.chips(n.position + Vector3(0, 0.5, 0), Color(0.45, 0.65, 0.3), 20)
+			main.play_sfx("pop", n.position, 0.0)
+			n.queue_free()
+			lauf = {}
+			return
+	if not lauf.w.is_empty():
+		lauf.w.was = "zappelt" if rennt else "zeigt"
+		leben(lauf.w, delta)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if not lauf.is_empty():
+		_laeufer(delta)
 
 
 # ---------------------------------------------------------------- Ablauf

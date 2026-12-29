@@ -18,6 +18,7 @@ var gast: Dictionary = {}
 
 func _init() -> void:
 	_spaet("klo", 19, 4.4, "Schlange vor dem Pilz-Klo", "Lumi: Da vorne steht eine lange Schlange. Keine echte. Und alle tanzen so komisch auf der Stelle.")
+	bote_ = ["d_pilz_1", "br_hell", 1.2, "Aus dem Weg! Ist hier irgendwo noch ein Klo? Unseres ist seit GESTERN besetzt!"]
 	schritte = 5
 	pause = 3.6
 	ende_s = 12.0

@@ -4,7 +4,7 @@ extends "res://tier_zweit.gd"
 ## im Spielstand stehen (ZONENZWEI ...). --zonenweg misst nur, wie viel an den sieben Wegen jeder Zone steht, und hört dann auf.
 
 const NAMEN := ["panda", "igel", "krebse", "sauna", "kraehen", "optiker", "klo", "echo", "karate", "statue", "tv", "esel", "zoll"]
-const SEHEN := 24.0            # so weit vom Weg sieht man einen Ort noch
+const ORT := preload("res://spaetort.gd")
 
 var durch := false
 
@@ -114,38 +114,19 @@ func _hin(m: Node, l: Vector3) -> void:
 func _wege() -> void:
 	var neu := NAMEN.map(func(a): return fk.get("fern_" + a))
 	for i in 600:   # die Plätze suchen sich nach und nach
-		if fk.module.all(func(m): return not m is preload("res://fernort.gd") or m.node == null or m.node.visible):
+		if fk.module.all(func(m): return m.get("sicht") == null or m.node == null or m.node.visible):
 			break
 		await _warte(0.1)
-	var sp: Node = main.draussen.spaet
 	for z in range(1, main.MAX_ZONE + 1):
-		var alt_: Array = []
-		for k in sp.DINGE:
-			if sp.zn(k) == z:
-				alt_.append(sp.ort(k).p)
-		for k in sp.WALDWUNSCH:
-			if int(sp.WALDWUNSCH[k][0]) == z and sp.wald_orte().has(k):
-				alt_.append(sp.wald_orte()[k].p)
-		for m in fk.module:
-			if m.get("wild") and int(m.wild) == z and m.node and m.node.visible and not m in neu:
-				alt_.append(m.node.position)
-		alt_.append(fk.zonenleute.ort(z).p)
-		alt_.append(fk.musikanten.pos(z))
-		for k in main.draussen.ecken.kreise():
-			if main.zone_at(k[0]) == z:
-				alt_.append(k[0])
+		var alt_: Array = ORT.sehenswert(main, z, neu)
 		var dazu: Array = neu.filter(func(m): return m.wild == z).map(func(m): return m.node.position)
 		print("WEGE Zone %d Orte %d Länge %.0f m | leere Wege %d -> %d | längste Lücke %.0f -> %.0f m | %s" % ([z, alt_.size(), _laenge(z)] + _luecke(z, alt_, dazu)))
-
-
-func _punkt(k: int, q: float) -> Vector3:
-	return main._at_q(main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q))), q)
 
 
 func _laenge(z: int) -> float:
 	var l := 0.0
 	for k in main.TRAILS:
-		l += _punkt(k, main.ZR[z - 1]).distance_to(_punkt(k, main.ZR[z]))
+		l += ORT.am_weg(main, k, main.ZR[z - 1]).distance_to(ORT.am_weg(main, k, main.ZR[z]))
 	return l / main.TRAILS
 
 
@@ -157,13 +138,13 @@ func _luecke(z: int, alt_: Array, dazu: Array) -> Array:
 	for k in main.TRAILS:
 		for v in 2:
 			var orte: Array = alt_ if v == 0 else alt_ + dazu
-			var nah: Array = orte.filter(func(o): return range(0, 101, 4).any(func(t): return main._flat(o).distance_to(main._flat(_punkt(k, lerpf(main.ZR[z - 1], main.ZR[z], t / 100.0)))) < SEHEN))
+			var nah: Array = orte.filter(func(o): return range(0, 101, 4).any(func(t): return main._flat(o).distance_to(main._flat(ORT.am_weg(main, k, lerpf(main.ZR[z - 1], main.ZR[z], t / 100.0)))) < ORT.WEG_SICHT))
 			if nah.is_empty():
 				leer[v] += 1
 			var luft := 0.0
 			for t in range(0, 101, 2):
-				var p := _punkt(k, lerpf(main.ZR[z - 1], main.ZR[z], t / 100.0))
-				if not nah.any(func(o): return main._flat(o).distance_to(main._flat(p)) < SEHEN):
+				var p := ORT.am_weg(main, k, lerpf(main.ZR[z - 1], main.ZR[z], t / 100.0))
+				if not nah.any(func(o): return main._flat(o).distance_to(main._flat(p)) < ORT.WEG_SICHT):
 					luft += _laenge(z) / 50.0
 					lang[v] = maxf(lang[v], luft)
 				else:

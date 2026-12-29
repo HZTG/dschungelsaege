@@ -43,13 +43,15 @@ func vorrat() -> Array:
 	if fk.waldzufall.offen():
 		v += ["szene", "szene", "szene", "szene"]
 	v += ["wanderer", "wanderer"]
+	if int(main.unlocked_zone) >= 13:  # Runde 219: jemand von den neuen Orten läuft vorbei (spaetort.gd)
+		v += ["bote", "bote"]
 	if fk.riesenspecht.offen() and not main.is_night() and main.day_time < 0.7 and uhr - letzt_specht > 900.0:
 		v.append("specht")
 	return v
 
 
 func naechstes() -> String:
-	var l := vorrat().filter(func(a): return a != zuletzt.back() if a in ["szene", "wanderer"] and not zuletzt.is_empty() else not a in zuletzt)
+	var l := vorrat().filter(func(a): return a != zuletzt.back() if a in ["szene", "wanderer", "bote"] and not zuletzt.is_empty() else not a in zuletzt)
 	var a: String = l.pick_random()
 	zuletzt = (zuletzt + [a]).slice(-MERKT)
 	return a
@@ -89,6 +91,9 @@ func starte(a: String, p: Node) -> bool:
 			return true
 		"wanderer":
 			return fk.wanderer.komm(p)
+		"bote":
+			var dort: Array = fk.module.filter(func(m): return m.has_method("bote") and m.wild == main.zone_at(p.global_position))
+			return not dort.is_empty() and dort[0].bote(p)
 		"hutsturm":
 			main._send_team(0, "Hui, ein Windstoß! Er hat Hüte dabei. Fangt sie!")
 			return boe(p, 4, 4)

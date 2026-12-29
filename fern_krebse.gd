@@ -17,6 +17,7 @@ var ordnung: Array = [0, 1, 2, 3, 4, 5, 6]
 
 func _init() -> void:
 	_spaet("krebse", 15, 4.2, "Makler Schnipp und die Wohnungskrebse", "Lumi: Da vorne ziehen Krebse um. Alle auf einmal. Und der Möbelwagen fehlt.")
+	bote_ = ["d_krebs_0", "br_kind", 1.7, "Nicht gucken! Ich bin zwischen zwei Wohnungen! Weißt du ein Haus für mich?"]
 	schritte = 5
 	pause = 6.6
 	ende_s = 12.0

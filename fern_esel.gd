@@ -15,6 +15,7 @@ var zug := 0.0                # gespannt, 1 = ganz lang
 
 func _init() -> void:
 	_spaet("esel", 24, 4.0, "Das garantiert echte Einhorn", "Lumi: Ein EINHORN! Ein echtes! Es … kaut Heu und hat einen Gummi unter dem Kinn.")
+	bote_ = ["esel", "br_affe", 0.75, "Psst. Hast du mein Horn gesehen? Ich meine … es fliegt manchmal weg. Wie bei Einhörnern üblich."]
 	schritte = 5
 	pause = 2.6
 	ende_s = 11.0

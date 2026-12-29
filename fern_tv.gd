@@ -20,6 +20,7 @@ var dran := -1
 
 func _init() -> void:
 	_spaet("tv", 23, 4.2, "Sternen-Fernsehen", "Lumi: Zwei Eulen auf einem Sofa, und davor flimmert ein Baumstamm. Ich glaube, da läuft gerade die Werbung.")
+	bote_ = ["spieler", "br_hektisch", 1.4, "Werbepause! Ich habe vier Minuten! Komm fernsehen, sonst schaut nur die Eule zu!"]
 	schritte = 5
 	pause = 4.0
 	ende_s = 11.5

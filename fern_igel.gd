@@ -16,6 +16,7 @@ var fund_: MeshInstance3D
 
 func _init() -> void:
 	_spaet("igel", 14, 4.0, "Ingo und der Laubhaufen", "Lumi: Da fegt jemand den Wald. Den GANZEN Wald. Und er schimpft mit jedem Blatt einzeln.")
+	bote_ = ["igel", "br_hektisch", 1.25, "Hast du ein Blatt gesehen? Braun, eckig, hört auf den Namen 4711? Komm mit fegen!"]
 	schritte = 6
 	pause = 1.7
 	ende_s = 10.0

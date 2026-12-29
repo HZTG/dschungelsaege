@@ -21,6 +21,7 @@ var trick := 0
 
 func _init() -> void:
 	_spaet("panda", 13, 4.2, "Panda Pauls Nichtstun-Meisterschaft", "Lumi: Psst. Da vorne passiert gerade nichts. Und zwar sehr gründlich.")
+	bote_ = ["panda", "br_verschlafen", 0.8, "Paul schickt mich. Also … er IST ich. Ich laufe hier nur, damit mal jemand läuft. Komm nichts tun!"]
 	schritte = 1
 	fokus = Vector3(0, 0.9, -0.3)
 	danke = "Paul schiebt dir mit dem Fuß etwas herüber. Aufstehen wäre zu viel verlangt."

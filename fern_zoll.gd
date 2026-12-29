@@ -20,6 +20,7 @@ var stand_: Label3D
 
 func _init() -> void:
 	_spaet("zoll", 25, 4.2, "Zoll an der Uralt-Grenze", "Lumi: Da steht eine Schranke mitten im Wald. Links ist nichts, rechts ist nichts. Und ein Dachs passt auf.")
+	bote_ = ["dachs", "br_tief", 1.15, "HALT! Sie wollten doch gerade zur Grenze! Nicht? Dann wollen Sie es jetzt. Mitkommen!"]
 	schritte = 5
 	pause = 3.8
 	ende_s = 11.0

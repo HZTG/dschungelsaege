@@ -16,6 +16,7 @@ var kelle: Node3D
 
 func _init() -> void:
 	_spaet("sauna", 16, 4.6, "Sigis Vulkan-Sauna", "Lumi: Puh! Da vorne sitzen welche freiwillig im Dampf. In Handtüchern. Und einer schimpft über Zugluft.")
+	bote_ = ["frosch", "br_verschlafen", 1.4, "Puh! Ich lüfte nur kurz mein Handtuch. Kommst du mit schwitzen?"]
 	schritte = 5
 	pause = 3.0
 	ende_s = 11.0

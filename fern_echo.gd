@@ -17,6 +17,7 @@ var manni: Dictionary
 
 func _init() -> void:
 	_spaet("echo", 20, 4.0, "Das freche Echo", "Lumi: Ruf mal was! Hier gibt es ein Echo. Aber pass auf, es hat gestern meine Frisur beleidigt.")
+	bote_ = ["murmel", "br_mann", 1.35, "Mittagspause! Wenn du gleich HALLO rufst und keiner antwortet: Ich esse gerade. Äh. Ich bin NICHT das Echo."]
 	schritte = 5
 	pause = 4.4
 	ende_s = 12.0

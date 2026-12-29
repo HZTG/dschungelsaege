@@ -17,6 +17,7 @@ var tafel_: Label3D
 
 func _init() -> void:
 	_spaet("optiker", 18, 4.0, "Dr. Blinzels Brillenladen", "Lumi: Da hängt ein Schild: Augenarzt. Und der Arzt redet gerade mit einem Stein.")
+	bote_ = ["maulwurf", "br_opa", 1.25, "Ah, Herr Laternenpfahl! Der Laden ist gleich da drüben. Oder dahinter. Oder ich."]
 	schritte = 5
 	pause = 3.4
 	ende_s = 10.0

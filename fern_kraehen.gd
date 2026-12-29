@@ -17,6 +17,7 @@ var tafel_: Label3D
 
 func _init() -> void:
 	_spaet("kraehen", 17, 4.0, "Trauerfeier für ein Butterbrot", "Lumi: Vier Krähen in Schwarz. Und alle weinen. Leise jetzt, zieh die Mütze ab.")
+	bote_ = ["kraehe", "br_frau", 1.1, "Krah! Bist du auch zur Trauerfeier eingeladen? Es gibt … Butterbrot. Also: gab."]
 	schritte = 4
 	pause = 3.6
 	ende_s = 12.5

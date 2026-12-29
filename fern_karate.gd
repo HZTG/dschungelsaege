@@ -22,6 +22,7 @@ var laeuft := false           # alle
 
 func _init() -> void:
 	_spaet("karate", 21, 4.0, "Karate bei Meister Maus", "Lumi: HAAA! Hast du das gehört? Da vorne schreit eine Maus Bretter an.")
+	bote_ = ["maus", "br_opa", 1.5, "HAAA! … Entschuldigung, ich dachte, du bist ein Brett. Komm mit, ich zeige dir ein echtes."]
 	schritte = 1
 	ende_s = 10.5
 	reich = 3.6
