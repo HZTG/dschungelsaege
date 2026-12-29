@@ -311,7 +311,7 @@ func hinweis_fx(i: int, wem: int) -> void:
 	if headless or i < 0 or i >= GANG or main.local_player == null or (wem != 0 and wem != main._my_id()):
 		return
 	main.funktionen.wegvogel.zeig(ort(i).p)
-	main.notify_local(tr(ORTE[i][5]) + " " + tr("Folge dem bunten Vogel!"))
+	main.notify_local(tr(ORTE[i][5]) + " " + tr("Folge den Pfeilen am Boden!"))
 	main.play_sfx("funkeln", null, -6.0)
 
 

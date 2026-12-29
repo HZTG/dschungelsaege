@@ -197,6 +197,7 @@ const GAST_SCHRITTE := [
 	[0, "Ab in den grünen Kreis! Das Geld gehört euch allen.", "muehle", "sold", "verkaufen"],
 	[0, "Fällen, bauen, Quatsch machen: Du darfst hier alles! Viel Spaß!", "", "zeit", "folgen"],
 ]
+const LUMI_H := 1.4          # Schulterhöhe
 const FREUND_NAH := 9.0
 const FREUND_WEIT := 160.0   # weiter schickt Lumi keinen zu Fuß
 const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läufst du. Zieh weit über den Kreis hinaus, dann rennst du."],
@@ -1032,41 +1033,26 @@ func _dicker(p: Vector3) -> int:
 	return best
 
 
-func _schwebe_h(k: String) -> float:
-	match k:
-		"baum", "dick", "gastbaum":
-			return clampf(main.tree_h(ziel_baum) * 0.45, 2.0, 5.0) if ziel_baum >= 0 else 3.0
-		"hebel", "stamm", "buch", "schmiede":
-			return 1.8
-		"meinbaum", "talent":
-			return 6.0
-	return 4.5
-
-
-## Lumi fliegt voraus, bleibt im Bild, kreist am Ziel (wie im alten Tutorial)
+## Lumi ist nie über oder dicht vor dir (Runde 217): nah am Ziel wartet sie dort daneben, sonst ist sie rechts von dir auf Schulterhöhe
 func _lumi_fliegen(delta: float) -> void:
-	var lp = main.local_player
-	var p: Vector3 = lp.global_position
-	var t := Time.get_ticks_msec() * 0.001
-	var want: Vector3
-	var zk: String = schritte[schritt()][2]
-	if ziel == Vector3.INF or zk == "mega":
-		want = p - lp.global_basis.z * 2.2 - lp.global_basis.x * 1.0 + Vector3(0, 2.0, 0)
-	else:
-		var flat := Vector3(ziel.x - p.x, 0, ziel.z - p.z)
-		if flat.length() > 8.0:
-			var dir := flat.normalized()
-			var cam := get_viewport().get_camera_3d()
-			var cf := Vector3(-cam.global_basis.z.x, 0, -cam.global_basis.z.z).normalized() if cam else dir
-			var cr := Vector3(cf.z, 0, -cf.x) * -1.0
-			if dir.dot(cf) > 0.5:
-				want = p + dir * 6.0 + Vector3(0, 2.4, 0)
-			else:
-				want = p + cf * 4.5 + cr * signf(dir.dot(cr) + 0.001) * 3.0 + Vector3(0, 2.6, 0)
-		else:
-			want = ziel + Vector3(cos(t * 1.5) * 1.6, _schwebe_h(zk), sin(t * 1.5) * 1.6)
-	want.y += sin(t * 3.0) * 0.18
+	var p: Vector3 = main.local_player.global_position
+	var weg: Vector3 = main._flat(ziel - p) if ziel != Vector3.INF else Vector3.INF
+	var want := _neben_dir()
+	if weg != Vector3.INF and weg.length() < 14.0 and not weit_weg():
+		var am_baum: bool = ziel_baum >= 0 and main._flat(main.tree_pos(ziel_baum)).distance_to(main._flat(ziel)) < 0.5
+		var r: float = main.tree_r(ziel_baum) + 1.3 if am_baum else 1.9
+		var zu: Vector3 = weg.normalized() if weg.length() > 0.5 else -main.local_player.global_basis.z
+		want = Vector3(ziel.x, p.y + LUMI_H, ziel.z) + zu.cross(Vector3.UP) * r + zu * 0.4
+	want.y += sin(Time.get_ticks_msec() * 0.003) * 0.12
 	_fee_hin(want, delta, 3.0)
+
+
+func _neben_dir() -> Vector3:
+	var lp = main.local_player
+	var cam := get_viewport().get_camera_3d()
+	var vor := Vector3(-cam.global_basis.z.x, 0, -cam.global_basis.z.z) if cam and not lp.mob else Vector3(0, 0, -1)
+	vor = vor.normalized() if vor.length() > 0.1 else Vector3(0, 0, -1)
+	return lp.global_position + vor.cross(Vector3.UP) * 2.3 + vor * (3.0 if lp.first_person else 0.5) + Vector3(0, LUMI_H, 0)
 
 
 func _ruheplatz(t: float) -> Vector3:

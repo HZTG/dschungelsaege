@@ -375,6 +375,13 @@ func _malen() -> void:
 		if q.distance_to(c) < rin - 5.0:
 			karte.draw_rect(Rect2(q - Vector2(5, 5), Vector2(10, 10)), Color(0.95, 0.7, 0.4))
 			karte.draw_rect(Rect2(q - Vector2(5, 5), Vector2(10, 10)), DUNKEL, false, 1.5)
+	if m.hud2 and m.hud2.ziel != Vector3.INF and m._flat(m.hud2.ziel).distance_to(m._flat(pos)) > 7.0:  # Runde 217: dein Ziel, weit weg am Rand
+		var q: Vector2 = auf.call(m.hud2.ziel)
+		if q.distance_to(c) > rin - 7.0:
+			q = c + (q - c).normalized() * (rin - 7.0)
+		karte.draw_circle(q, 7.5, DUNKEL)
+		karte.draw_circle(q, 6.0, Color(1.0, 0.8, 0.2))
+		karte.draw_circle(q, 2.5, DUNKEL)
 	# Mitspieler: Punkte in der Farbe ihres Schilds, weit weg am Rand
 	var peers: Array = m.players_node.get_children().map(func(p): return p.peer_id)
 	for p in m.players_node.get_children():
