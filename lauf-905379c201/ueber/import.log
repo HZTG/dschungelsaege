@@ -2220,7 +2220,7 @@ _update_scan_actions: begin: Scanning actions... steps: 1614
 	_update_scan_actions: step 1612: titel.jpg
 	_update_scan_actions: step 1613: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 15
+reimport: begin: (Re)Importing Assets steps: 14
 	reimport: step 0: Preparing files to reimport...
 	reimport: step 1: Preparing files to reimport...
 	reimport: step 2: Preparing files to reimport...
@@ -2235,35 +2235,17 @@ reimport: begin: (Re)Importing Assets steps: 15
 	reimport: step 11: Preparing files to reimport...
 	reimport: step 12: Preparing files to reimport...
 	reimport: step 13: Preparing files to reimport...
-	reimport: step 14: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
-preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
-	preload_reimporting_scene: step 0: Analyzing scene [empty]
-	preload_reimporting_scene: step 1: Preparation done.
-preload_reimporting_scene: end
 	reimport: step 0: sm_affe.png
-	reimport: step 1: sm_flamingo.png
-	reimport: step 2: sm_hai.png
 	reimport: step 3: sm_huhn.png
 	reimport: step 4: sm_igel.png
 	reimport: step 5: sm_kaktus.png
-	reimport: step 6: sm_klo.png
-	reimport: step 7: sm_kuerbis.png
 	reimport: step 8: sm_kugel.png
 	reimport: step 9: sm_mond.png
-	reimport: step 10: sm_opa.png
 	reimport: step 11: sm_pilz.png
 	reimport: step 12: sm_stumpf.png
 	reimport: step 13: sm_zwerg.png
-	reimport: step 14: camp215.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 15: Finalizing Asset Import...
+	reimport: step 14: Finalizing Asset Import...
 reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 594
 	update_script_paths_documentation: step 0: plugin.gd
@@ -2861,7 +2843,7 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 592: zwischen2.gd
 	update_script_paths_documentation: step 593: zwischen.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 15
+reimport: begin: (Re)Importing Assets steps: 14
 	reimport: step 0: Executing post-reimport operations...
 reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
