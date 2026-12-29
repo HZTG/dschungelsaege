@@ -17,8 +17,8 @@ const SITZ := Vector3(0, 0.12, 0.35)
 const RENN_MAX := 170.0
 const TAFEL := Vector3(6.2, 0, -1.2)
 const PODEST := Vector3(-9.0, 0, -12.0)
-const STUFEN := [Vector3(0, 1.1, 0), Vector3(-1.35, 0.8, 0), Vector3(1.35, 0.5, 0)]
-const JUBEL := ["Schneller! SCHNELLER!", "Achtung, Huhn!", "Ich habe auf die Banane gesetzt!", "Bremsen ist was für Bretter!"]
+const STUFEN := [Vector3(0, 1.05, 0), Vector3(-1.35, 0.73, 0), Vector3(1.35, 0.47, 0)]
+const JUBEL := ["Schneller! SCHNELLER!", "Achtung, Huhn!", "Ich halte zur Banane!", "Bremsen ist was für Bretter!"]
 
 var modus := 0                 # 0 Rennen, 1 Zeitfahrt
 var modus_neu := 0
@@ -438,7 +438,7 @@ func neu(war: String) -> void:
 	elif phase != "rennen":
 		if war == "rennen":
 			_weg_damit()
-			if node:
+			if node and phase == "ende":
 				_affen_treppe()
 			if node and bin_dabei():
 				_siegerplatz()
@@ -465,7 +465,8 @@ func _weg_damit() -> void:
 	geister = []
 	fahrer = []
 	for a in treppe:
-		a.n.queue_free()
+		if is_instance_valid(a.n):   # das Tal kann schon weg sein
+			a.n.queue_free()
 	treppe = []
 	for s in spieler:
 		var p = main._player(s)
@@ -868,7 +869,7 @@ func _bild_ende(delta: float) -> void:
 		var k: Camera3D = fk.feld.kam
 		var o := welt(PODEST)
 		k.fov = 50.0
-		var ziel := Transform3D(Basis(), o + Vector3(sin(uhr * 0.35) * 2.5, 1.9, -6.8)).looking_at(o + Vector3(0, 1.2 if main.mobile else 0.7, 0), Vector3.UP)
+		var ziel := Transform3D(Basis(), o + Vector3(sin(uhr * 0.35) * 2.5, 1.9, -6.8)).looking_at(o + Vector3(0, 2.1 if main.mobile else 0.7, 0), Vector3.UP)
 		k.global_transform = ziel if uhr < 0.1 else k.global_transform.interpolate_with(ziel, minf(delta * 5.0, 1.0))
 	for e in d[1]:
 		var p = main._player(e[0]) if e[0] > 0 else null

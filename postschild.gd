@@ -27,10 +27,12 @@ func bauen() -> void:
 	var mi: MeshInstance3D = fk.teil(node, "kuller216", "PoSchild", Vector3.ZERO)
 	mi.material_override = main.zonen.blick_stoff
 	mi.visibility_range_end = 90.0
-	l = fk.schild(node, "", Vector3(0, 1.62, -0.08), 40, Color(0.24, 0.13, 0.05))
-	klein = fk.schild(node, "", Vector3(0, 1.1, -0.08), 21, Color(0.4, 0.24, 0.12))
+	l = fk.schild(node, "", Vector3(0, 1.62, -0.08), 40, Color(1, 0.95, 0.82))
+	klein = fk.schild(node, "", Vector3(0, 1.1, -0.08), 21, Color(1, 0.84, 0.5))
 	for x in [l, klein]:
 		x.width = 520.0
+		x.outline_size = 10   # hell mit Rand: lesbar in Sonne und Schatten
+		x.outline_modulate = Color(0.2, 0.1, 0.04)
 		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		x.visibility_range_end = 45.0
 	fk.kiste(node, Vector3(1.9, 0.08, 0.3), Vector3(0, 0.52, -0.2), Color(0.62, 0.43, 0.26))

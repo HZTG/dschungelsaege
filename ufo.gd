@@ -12,7 +12,7 @@ const BRINGT_S := 75.0
 const HOCH := 13.0
 const ANDENKEN := ["ein Stein vom Mars", "eine Schneekugel mit Weltall drin", "ein Wackel-Alien"]
 const LOS := ["Urlaub! Tschüss, Holzfäller!", "Platz da, ich will ans Fenster!", "Hat jemand die Zahnbürste?", "Das ist bestimmt der Bus.", "Fünf Sterne! Ich sehe sie schon!"]
-const MECKER := ["Fünf Minuten! Ich habe für zwei Wochen gepackt!", "Im Weltall gibt es KEINE Bananen. Nur graue Würfel.", "Und dann haben sie mir den Bauch vermessen. Dreimal!", "Ich saß neben Bobo. Die GANZE Zeit.", "Null Sterne. Null! Und draußen waren tausende."]
+const MECKER := ["Fünf Minuten! Ich habe für zwei Wochen gepackt!", "Im Weltall gibt es KEINE Bananen. Nur graue Klötze.", "Und dann haben sie mir den Bauch vermessen. Dreimal!", "Ich saß neben Bobo. Die GANZE Zeit.", "Null Sterne. Null! Und draußen waren tausende."]
 const TROST := ["Hmpf. Na gut. Du riechst wenigstens nach Wald.", "Danke. Drück mich noch mal.", "Hast du eine Banane? Egal. Danke.", "Ich fahre nie wieder weg. Bis morgen.", "Den Haarreif behalte ich aber."]
 
 var phase := ""                # "", "holt", "weg", "bringt"

@@ -203,7 +203,7 @@ func weiss(k: String, sonst: Variant) -> Variant:
 func tafel(an: bool, breit := 760.0, hoch := 120.0) -> void:
 	schau_zeigen(an, breit, hoch)
 	if an and schau and main.mobile and schau.visible:
-		var w := minf(breit, main.ui_root.size.x - 240.0)
+		var w := minf(breit, main.ui_root.size.x - 240.0 if fk.feld.wer == self else main.ui_root.size.x * 0.44)
 		schau.offset_left = -w * 0.5
 		schau.offset_right = w * 0.5
 		schau.offset_top = (12.0 if fk.feld.wer == self else 104.0) - main.ui_root.size.y   # sonst liegen oben rechts die Knöpfe
