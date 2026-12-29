@@ -13,7 +13,7 @@ const WARTET := 7.0            # so lange darf man wippen
 const NOTEN_S := 4.6
 const JURY := ["Quaks", "Dr. Glibber", "Tante Unke"]
 const LOB := ["ZEHN! Ich bin NASS! Ich bin GLÜCKLICH!", "Das Wasser ist weg! Wo ist das Wasser?", "Ich habe eine Träne im Auge. Oder Chlor."]
-const GEHT := ["Ganz nett. Meine Oma kann das auch. Im Schlaf.", "Ein Punkt Abzug für die Badehose.", "Solide. Wie ein Sack Kartoffeln."]
+const GEHT := ["Ganz nett. Mein Kartoffelsalat kann das auch.", "Ein Punkt Abzug für die Badehose.", "Solide. Wie ein Sack Kartoffeln."]
 const BAUCH := ["AUA! Das tat ja MIR weh!", "Bauchplatscher! Zehn Punkte für den Mut, minus acht für alles.", "Man hat es bis in den Whirlpool gehört."]
 
 var figs: Array = []

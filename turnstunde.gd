@@ -9,7 +9,7 @@ const LIEGT := 2.4
 const FLAMINGOS := ["Rosalinde", "Pinky", "Schorsch"]
 const FALLT := ["Uuuund weg!", "Der Boden hat angefangen!", "Ich wollte sowieso sitzen!", "Mein Knie war dagegen!"]
 const RUFE := [[0.4, "Rechtes Bein hoch! Das ANDERE rechte!", 0.0], [6.0, "Und jetzt winken!", 0.5], [11.0, "Und jetzt niesen! HATSCHI!", -1.0], [16.0, "Bauch rein! Beide Bäuche!", 0.7], [22.0, "An etwas Schönes denken! Nicht an Kuchen!", -0.7],
-	[28.0, "Es kommt ein Windstoß! Den habe ich bestellt!", 1.1], [35.0, "Lächeln! Das ist kein Lächeln, Schorsch!", -0.6], [42.0, "Und jetzt husten! Gemeinsam!", 1.0], [50.0, "Meine Oma steht länger! Sie ist ein Hocker!", -0.9], [58.0, "Nicht zittern! Das macht ihr doch mit Absicht!", 1.1], [67.0, "Nur noch ein bisschen! Ich lüge!", -1.1]]
+	[28.0, "Es kommt ein Windstoß! Den habe ich bestellt!", 1.1], [35.0, "Lächeln! Das ist kein Lächeln, Schorsch!", -0.6], [42.0, "Und jetzt husten! Gemeinsam!", 1.0], [50.0, "Mein Hocker steht länger! Der hat drei Beine!", -0.9], [58.0, "Nicht zittern! Das macht ihr doch mit Absicht!", 1.1], [67.0, "Nur noch ein bisschen! Ich lüge!", -1.1]]
 
 var lehrerin := {}
 var flam: Array = []
