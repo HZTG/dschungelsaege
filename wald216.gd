@@ -109,3 +109,38 @@ func baeume_um(o: Vector3, r: float, zustand: int) -> Array:
 				if main.t_state[i] == zustand and main._flat(o).distance_to(main.tree_pos(i)) < r:
 					out.append(i)
 	return out
+
+
+## Freie Stelle für etwas, das nur kurz da ist (Auftritte, Wanderer, Hüte). stelle() sucht einen Platz für immer und findet in den ersten Zonen fast
+## keinen (von 300 Punkten neben dem Weg nur 2). Hier zählt nur, was wirklich im Weg steht: Körper, Stämme, hohe Stümpfe, Wasser, Schienen, Orte
+func buehne(p: Vector3, von: float, bis: float, r: float, ri := Vector3.ZERO) -> Vector3:
+	var form := SphereShape3D.new()
+	form.radius = r
+	var frage := PhysicsShapeQueryParameters3D.new()
+	frage.shape = form
+	var raum: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	for v in 90:
+		var w := randf() * TAU
+		if ri != Vector3.ZERO:
+			w = atan2(ri.z, ri.x) + randf_range(-1.0, 1.0) * (1.0 if v < 60 else 3.0)
+		var q: Vector3 = main._flat(p) + Vector3(cos(w), 0, sin(w)) * randf_range(von, bis)
+		var z: int = main.zone_at(q)
+		if z < 1 or z > int(main.unlocked_zone) or main._blocked(q, z) or main._dist_c(q) < main.ZR[0] + 8.0 or _am_tor(q) or main.draussen.bahn.frei_halten(q, r) or fk.frei_halten(q):
+			continue
+		if not main._trees_near(q, r).is_empty() or baeume_um(q, r + 0.4, 1).any(func(i): return main.tree_h(i) * 0.12 > 0.35 or r < 1.0):
+			continue
+		frage.transform = Transform3D(Basis(), q + Vector3(0, r + 0.25, 0))
+		if raum.intersect_shape(frage, 1).is_empty():
+			return q
+	return Vector3.INF
+
+
+## Für Prüfung und Bilder: ein Stück Waldweg in Zone z, neben dem Platz ist
+func wegstelle(z := 2, platz := 2.0) -> Vector3:
+	for f in [0.5, 0.35, 0.65, 0.8, 0.25]:
+		for k in main.TRAILS:
+			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
+			var o: Vector3 = main._at_q(main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q))), q)
+			if buehne(o, 5.0, 9.0, platz) != Vector3.INF and buehne(o, 10.0, 17.0, platz) != Vector3.INF:
+				return o
+	return main._at_q(main.trail_angle(1, lerpf(main.ZR[z - 1], main.ZR[z], 0.5)), lerpf(main.ZR[z - 1], main.ZR[z], 0.5))

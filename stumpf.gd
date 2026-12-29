@@ -401,6 +401,7 @@ func posen() -> void:
 			fund_fx(i, w, main._my_id(), 0, 0)
 			await get_tree().create_timer(2.2).timeout])
 	main.shot_posen.append(["stumpf_wachsen", func():
+		main.unlocked_zone = maxi(2, main.unlocked_zone)
 		var o: Vector3 = main._at_q(main.trail_angle(1, lerpf(main.ZR[1], main.ZR[2], 0.4)), lerpf(main.ZR[1], main.ZR[2], 0.4))
 		var b: Array = main._trees_near(o, 18.0)
 		main._pose(o, main.tree_pos(b[0]), 0.1)
