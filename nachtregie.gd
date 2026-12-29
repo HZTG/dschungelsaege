@@ -4,7 +4,7 @@ extends "res://wald216.gd"
 ## Lichtstrahl über den Bäumen, Geräusche aus der Richtung, der bunte Vogel, ein Zeichen auf Kompass und kleiner Karte.
 ## Stand: prog.wald216.nacht {Abenteuer: wie oft geschafft, zuletzt: Nummer, mond...}. Schlafen und Zeit gehören anderen Dateien, hier wird nur gelesen.
 
-const REIHE_N := ["schlafwandler", "gespenst", "polarlicht", "nachtparty"]
+const REIHE_N := ["schlafwandler", "gespenst", "polarlicht", "nachtparty", "mondleiter"]
 const AB_ZONE := {"schlafwandler": 1, "gespenst": 1, "polarlicht": 1, "nachtparty": 1, "mondleiter": 2}
 const GEWICHT := {"schlafwandler": 3, "gespenst": 2, "polarlicht": 2, "nachtparty": 4, "mondleiter": 1}
 const RUF_S := 9.0
@@ -80,7 +80,7 @@ func _host() -> void:
 
 
 func stoert() -> bool:
-	return main.anfangs_ruhe() or int(main.cfg.tut) < int(main.tutor.basis) or main.world_event != "" or main.grossmomente and main.grossmomente.belegt() or fk.ringnacht.an() or fk.im_lied()
+	return main.anfangs_ruhe() or int(main.cfg.tut) < int(main.tutor.basis) or main.world_event != "" or fk.mond.t >= 0.0 or main.grossmomente and main.grossmomente.belegt() or fk.ringnacht.an() or fk.im_lied()
 
 
 func aussuchen() -> String:
