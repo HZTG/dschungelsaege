@@ -628,6 +628,7 @@ func _holen(mesh: Mesh) -> void:
 func _vergessen() -> void:
 	if not eilig:
 		geholt.clear()
+		FERN.gemerkt.clear()
 
 
 func _geholt(mesh: Mesh, s: int) -> Array:
