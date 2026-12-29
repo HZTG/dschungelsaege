@@ -22,7 +22,7 @@ var von_camp := false
 
 func _init() -> void:
 	glb = "res://models/winter.glb"
-	_fern("wintertal", 2, 4.4, "Das Wintertal", "Lumi: Brr! Da vorne kommt kalte Luft aus dem Wald. Hat da jemand einen Kühlschrank offen gelassen?")
+	_fern("wintertal", 2, 5.0, "Das Wintertal", "Lumi: Brr! Da vorne kommt kalte Luft aus dem Wald. Hat da jemand einen Kühlschrank offen gelassen?")
 	eigen_bild = "sz_wintertal"
 
 
@@ -99,12 +99,31 @@ func heim() -> void:
 
 # ---------------------------------------------------------------- Das Tal
 
+var _stoff: ShaderMaterial
+
+
+## wie zonen.blick_stoff, nur mit kühlem Lichtrand
+func stoff() -> ShaderMaterial:
+	if _stoff == null or not _stoff in main.zonen.blick_stoffe:
+		_stoff = main.zonen.blick_stoff.duplicate()
+		_stoff.set_shader_parameter("rand", Vector3(0.45, 0.65, 1.0))
+		main.zonen.blick_stoffe.append(_stoff)
+	return _stoff
+
+
+## unwetter.licht: im Tal ist die Luft klar und blau statt sandgelb
+func luft(hell: float) -> void:
+	if tal and main.local_player and innen(main.local_player.global_position):
+		main.env_res.fog_light_color = main.env_res.fog_light_color.lerp(Color(0.66, 0.8, 0.98) * hell, 0.85)
+		main.sun.light_color = main.sun.light_color.lerp(Color(0.93, 0.96, 1.0), 0.7 * hell)
+
+
 ## Modelle mit w_ kommen aus wintermodelle.gd, alle anderen aus winter.glb (Winterinsel)
 func stueck(name_: String, pos: Vector3, eltern: Node3D, gr := 1.0, ry := 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	if name_.begins_with("w_"):
 		mi.mesh = MODELLE.netz(name_)
-		mi.material_override = main.zonen.blick_stoff
+		mi.material_override = stoff()
 	else:
 		mi.mesh = main.glb_mesh(glb, name_)
 	mi.position = pos
@@ -151,7 +170,7 @@ func _landschaft() -> void:
 		for i in N.x:
 			hoch.append(hoehe(ab_ + Vector2(i, j) * FELD, punkte))
 	var B := MODELLE.B
-	var schnee: Array = ["eef4fb", "e4edf7", "f6f9fd", "dbe7f3"].map(func(c): return B.f(c))
+	var schnee: Array = ["d3e3fb", "c9dcf8", "dbe9fd", "bfd4f3"].map(func(c): return B.f(c))
 	var fels: Array = ["8fa0b4", "7d8ea3"].map(func(c): return B.f(c))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -206,7 +225,7 @@ func _landschaft() -> void:
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, i * 2.4).scaled(Vector3.ONE * (1.1 + 0.7 * absf(sin(i * 3.3)))), baeume[i]))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = main.zonen.blick_stoff
+	mmi.material_override = stoff()
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tal.add_child(mmi)
 	_schneefall()
@@ -357,7 +376,7 @@ func probe() -> Array:
 
 
 func bilder() -> Array:
-	return [["wintertal_tor", Vector3(1.6, 0.3, -9.5), Vector3(0, 1.8, 0), 0.42, Callable(), 0.1]]
+	return [["wintertal_tor", Vector3(0.6, 0.3, -7.4), Vector3(0, 2.4, 0), 0.42, Callable(), 0.1]]
 
 
 func posen() -> void:

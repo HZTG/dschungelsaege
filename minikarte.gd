@@ -285,6 +285,8 @@ func _malen() -> void:
 		"grotte":
 			_grotte(auf, c, rin, m.cave_of(pos))
 		"hoehle", "tal":
+			if m.funktionen.wintertal.innen(pos):
+				karte.draw_circle(c, rin, Color(0.84, 0.9, 0.98))
 			for k in (m.funktionen.wintertal if m.funktionen.wintertal.innen(pos) else m.funktionen.kullertal if ort == "tal" else m.funktionen.sockenland if m.funktionen.sockenland.innen(pos) else m.funktionen.riesentraum if m.funktionen.riesentraum.innen(pos) else m.funktionen.kopfhoehle).karte_innen():
 				var q: Vector2 = auf.call(k[0])
 				if q.distance_to(c) + k[1] * sc < rin:

@@ -7,6 +7,7 @@ uniform float tag = 1.0;
 uniform vec4 streif = vec4(0.0);  // w_5: Streifen quer zur Länge (Goldkäfer), a = Stärke
 uniform vec4 ton = vec4(0.0);     // w_5: Gegenfarbe zur Zone, a = Stärke
 uniform float ton_bis = 99.0;      // nur bis zu dieser Höhe (Zone 22: der Stumpf, die Axt bleibt golden)
+uniform vec3 rand = vec3(1.0, 0.95, 0.82);  // Runde 217: im Wintertal bläulich, sonst sieht Schnee gelb aus
 #include "res://shaders/holzwelt.gdshaderinc"
 varying vec3 lp;
 varying vec3 ln;
@@ -31,5 +32,5 @@ void fragment() {
 	ALBEDO = mix(col, COLOR.rgb, g);
 	EMISSION = col * mix(0.05, 0.14, tag) + COLOR.rgb * g * mix(1.9, 1.0, tag) * (0.85 + 0.15 * sin(TIME * 1.6 + lp.y));
 	// w_5: heller Lichtrand, damit besondere Dinge sich vom Wald in ihrer eigenen Farbe abheben
-	EMISSION += vec3(1.0, 0.95, 0.82) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * mix(0.18, 0.5, tag);
+	EMISSION += rand * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * mix(0.18, 0.5, tag);
 }

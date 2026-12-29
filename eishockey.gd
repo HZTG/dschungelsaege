@@ -577,7 +577,8 @@ func selbsttest() -> Array:
 	puck = Vector2.ZERO
 	pv = Vector2(9, 11)
 	for i in 400:
-		puck_schritt(0.02)
+		if puck_schritt(0.02) >= 0:   # über die Bande ins Tor, auch schön
+			break
 		if absf(puck.x) > LANG or absf(puck.y) > BREIT:
 			f.append("eishockey: der Puck verlässt das Feld")
 			break

@@ -65,7 +65,7 @@ func aufbau() -> void:
 	regal.rotation.y = -PI * 0.5
 	modell("w_regal", Vector3.ZERO, regal)
 	fk.kollision(regal, [[Vector3(4.8, 3.0, 0.8), Vector3(0, 1.5, 0)]])
-	schild_ = fk.schild(regal, "", Vector3(0, 2.95, -0.09), 58, Color(1, 0.97, 0.88))
+	schild_ = fk.schild(regal, "", Vector3(0, 3.1, -0.09), 58, Color(1, 0.97, 0.88))
 	if headless:
 		return
 	for l in LOECHER:

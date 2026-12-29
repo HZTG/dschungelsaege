@@ -81,7 +81,7 @@ func aufbau() -> void:
 	fk.teil(schnecke, "tiere216", "SchneckeK", Vector3.ZERO, 0.0, 2.2)
 	fk.teil(schnecke, "tiere216", "SchneckeAugen", Vector3(0, 0.5, -0.75), 0.0, 2.2)
 	fk.teil(schnecke, "tiere216", "SchneckenHaus2", Vector3.ZERO, 0.0, 2.2)
-	var t := modell("w_schild", Vector3(-2.8, 0, 1.5), node, 1.0, -0.5)
+	var t := modell("w_schild", Vector3(-2.8, 0, 1.5), node, 1.0, PI + 0.3)
 	tafel_ = fk.schild(t, "", Vector3(0, 1.55, -0.13), 44, Color(0.3, 0.16, 0.06))
 	_schild()
 	_hin(0.0)

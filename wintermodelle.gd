@@ -3,7 +3,7 @@ extends RefCounted
 ## netz(Name) gibt das fertige Netz (einmal gebaut, dann gemerkt). Vorne = -Z.
 
 const B := preload("res://baukasten.gd")
-const SCHNEE := "eef4fb"
+const SCHNEE := "dce9fc"
 const EIS := "a9d8ee"
 const HOLZ := "8a5a38"
 const HELL := "c99a5b"
@@ -125,7 +125,7 @@ static func _bau(b: B, nm: String) -> void:
 			for y in [0.35, 1.15, 1.95]:
 				b.kiste(Vector3(0, y, 0), Vector3(4.7, 0.12, 0.74), f.call(HELL))
 			b.kiste(Vector3(0, 1.35, 0.33), Vector3(4.6, 2.6, 0.06), f.call("a9764a"))
-			b.kiste(Vector3(0, 2.95, 0), Vector3(3.4, 0.6, 0.14), f.call(BLAU))
+			b.kiste(Vector3(0, 3.08, 0), Vector3(3.4, 0.62, 0.14), f.call(BLAU))
 			b.kiste(Vector3(0, 2.72, 0), Vector3(5.0, 0.14, 0.95), s, Vector3.ZERO, 0.92)
 		"fund":
 			_fund(b, nm.get_slice("_", 2).to_int())
@@ -155,16 +155,17 @@ static func _bau(b: B, nm: String) -> void:
 			b.kiste(Vector3(0, 3.44, 0), Vector3(4.0, 0.16, 0.26), s, Vector3.ZERO, 0.9)
 		# ---------------------------------------------------- Iglu
 		"block":
-			b.kiste(Vector3(0, 0.25, 0), Vector3(1.05, 0.48, 0.55), f.call("dceaf6"), Vector3.ZERO, 0.94)
+			b.kiste(Vector3(0, 0.25, 0), Vector3(1.05, 0.48, 0.55), f.call("cfe0f8"), Vector3.ZERO, 0.94)
 		"stapel":
 			for k in 9:
-				b.kiste(Vector3(-1.1 + 1.12 * (k % 3), 0.25 + 0.5 * floorf(k / 3.0), 0.12 * (k % 2)), Vector3(1.05, 0.48, 0.55), f.call("dceaf6"), Vector3(0, 0.05 * (k % 3 - 1), 0), 0.94)
+				b.kiste(Vector3(-1.1 + 1.12 * (k % 3), 0.25 + 0.5 * floorf(k / 3.0), 0.12 * (k % 2)), Vector3(1.05, 0.48, 0.55), f.call("cfe0f8"), Vector3(0, 0.05 * (k % 3 - 1), 0), 0.94)
 		"tunnel":
 			for k in 7:
 				var w := PI * (k + 0.5) / 7.0
 				for z in 3:
-					b.kiste(Vector3(cos(w) * 1.05, sin(w) * 1.25, -0.6 * z), Vector3(0.3, 0.62, 0.58), f.call("dceaf6"), Vector3(0, 0, w), 0.95)
-			b.kiste(Vector3(0, 0.9, 0.35), Vector3(1.8, 1.8, 0.05), f.call("16324a"))
+					b.kiste(Vector3(cos(w) * 1.05, sin(w) * 1.25, -0.6 * z), Vector3(0.3, 0.62, 0.58), f.call("cfe0f8"), Vector3(0, 0, w), 0.95)
+			b.kiste(Vector3(0, 0.4, 0.35), Vector3(1.7, 0.8, 0.05), f.call("16324a"))
+			b.kiste(Vector3(0, 0.55, 0.34), Vector3(1.0, 1.1, 0.05), f.call("16324a"))
 		"tasse":
 			b.rohr([Vector3(0, 0, 0), Vector3(0, 0.28, 0)], [0.13, 0.15], 8, f.call(ROT))
 			b.rohr([Vector3(0, 0.27, 0), Vector3(0, 0.3, 0)], [0.13, 0.13], 8, f.call("6b3b1e"))
@@ -204,8 +205,8 @@ static func _bau(b: B, nm: String) -> void:
 				var u := k / 8.0
 				b.kiste(Vector3(0, 3.2 * (1.0 - u) * (1.0 - u) + 0.15, -4.6 * u), Vector3(1.1, 0.14, 0.75), f.call(EIS), Vector3(-0.75 * (1.0 - u), 0, 0))
 				for x in [-0.6, 0.6]:
-					b.kiste(Vector3(x, 3.2 * (1.0 - u) * (1.0 - u) + 0.35, -4.6 * u), Vector3(0.14, 0.4, 0.75), f.call("dceaf6"), Vector3(-0.75 * (1.0 - u), 0, 0))
-			b.kiste(Vector3(0, 1.55, 0.6), Vector3(1.4, 3.1, 0.8), f.call("dceaf6"))
+					b.kiste(Vector3(x, 3.2 * (1.0 - u) * (1.0 - u) + 0.35, -4.6 * u), Vector3(0.14, 0.4, 0.75), f.call("cfe0f8"), Vector3(-0.75 * (1.0 - u), 0, 0))
+			b.kiste(Vector3(0, 1.55, 0.6), Vector3(1.4, 3.1, 0.8), f.call("cfe0f8"))
 		# ---------------------------------------------------- Bob
 		"bob":   # hohler Stamm, oben offen, auf Kufen
 			var ro: Array = []
