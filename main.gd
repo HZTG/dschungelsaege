@@ -970,6 +970,10 @@ func _ready() -> void:
 			var ez: Node = load("res://ehe_zweit.gd").new()
 			ez.main = self
 			add_child(ez)
+		elif arg == "--leute219zwei":  # Runde 219: Quatschplatz und Antworten zu zweit
+			var lz: Node = load("res://leute219_zweit.gd").new()
+			lz.main = self
+			add_child(lz)
 		elif arg == "--riesezwei":  # Runde 217: Wander-Riesen und Malplatz zu zweit
 			var rz: Node = load("res://riesen217_zweit.gd").new()
 			rz.main = self
