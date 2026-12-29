@@ -127,7 +127,7 @@ func _schrift(delta: float) -> void:
 		_neu(was)
 	var frei_: bool = main.overlay_kind == "" and fk.spiel() == null and not fk.im_lied()
 	var lang := satz.length() / ZEICHEN_S
-	schau_zeigen(frei_ and satz != "" and satz_t < lang + 4.5, 760.0, 92.0)
+	schau_zeigen(frei_ and satz != "" and satz_t < lang + 4.5, 760.0, 92.0 if satz.length() > 44 else 60.0)
 	if frei_ and satz_t < lang and int(satz_t * 9.0) != int((satz_t - delta) * 9.0):
 		main.play_sfx("klack", main.local_player.global_position, -20.0, randf_range(1.7, 2.1))
 	elif satz_t >= lang and satz_t - delta < lang:
@@ -407,6 +407,7 @@ func posen() -> void:
 	for w in ["pult", "schrift", "fenster"]:
 		main.shot_posen.append(["erzaehler_" + w, func():
 			main.prog["sondertag"] = {"tag": tag(), "art": "luege", "vor": 0}
+			alle = true
 			fk.sondertag.acc = 0.0
 			main.day_time = 0.45
 			for i in 30:

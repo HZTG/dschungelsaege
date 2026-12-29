@@ -132,6 +132,8 @@ func front(k: String) -> Array:
 			if t.is_empty() or absf(t.normal.y) > 0.5:
 				continue
 			var gut: float = v.dot(t.position - o) - absf(x) * 0.15 + (0.1 if y > 0.8 else 0.0)
+			if k in str(t.collider.get_path()):   # nicht das Schild davor, sondern das Ding selbst
+				gut += 4.0
 			if gut > best:
 				best = gut
 				fronten[k] = [t.position, main._flat(t.normal).normalized()]
@@ -244,8 +246,8 @@ func _axt_sagt(p: Node3D, k: String, z: int) -> void:
 		g.set_meta("stimme", ["oma", 1.4])
 		an.add_child(g)
 		for s in [-1.0, 1.0]:
-			for q in [-0.07, -0.25]:
-				var a := neu219("RdAuge", g, Vector3(s * 0.075, 0.86, q), 0.42)
+			for q in [-0.05, -0.17]:
+				var a := neu219("RdAuge", g, Vector3(s * 0.055, 0.72, q), 0.3)
 				a.rotation.y = -s * PI / 2
 	g.visible = true
 	rede(g, 1.1, text, 2.4 + text.length() * 0.05)
@@ -397,7 +399,9 @@ func posen() -> void:
 			var s: String = k
 			if k == "baum":
 				o = fk.stumpf.wegstelle(1)
-				var i: int = main._trees_near(o, 16.0)[0]
+				var nahe: Array = main._trees_near(o, 16.0)
+				nahe.sort_custom(func(a, b): return main.tree_pos(a).distance_to(o) < main.tree_pos(b).distance_to(o))
+				var i: int = nahe[0]
 				s = "b%d" % i
 				n = (o - main.tree_pos(i)).normalized()
 				o = main.tree_pos(i) + n * main.tree_r(i)

@@ -475,7 +475,7 @@ func posen() -> void:
 			if riesenbaum(k) and main.t_zone[k] == 2:
 				i = k
 				break
-		main._pose(main.tree_pos(i) + Vector3(0, 0.1, 3.2), main.tree_pos(i) + Vector3(0, 0.7, 0), 0.0)
+		main._pose(main.tree_pos(i) + Vector3(0, 0.1, 2.3), main.tree_pos(i) + Vector3(0, 0.7, 0), 0.0)
 		await get_tree().create_timer(5.0).timeout])
 	main.shot_posen.append(["verkehrt_hand", func():
 		var t := target(main.local_player.global_position)

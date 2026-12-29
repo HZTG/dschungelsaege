@@ -955,6 +955,10 @@ func _ready() -> void:
 			var fz7: Node = load("res://freunde217_zweit.gd").new()
 			fz7.main = self
 			add_child(fz7)
+		elif arg == "--verrzwei":  # Runde 219: Knopf, Kopierer, Sofa und die drei verrückten Tage zu zweit
+			var vz9: Node = load("res://verr219_zweit.gd").new()
+			vz9.main = self
+			add_child(vz9)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
