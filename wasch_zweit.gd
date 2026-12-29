@@ -59,6 +59,7 @@ func _lauf() -> void:
 		await get_tree().create_timer(1.0).timeout
 	await get_tree().create_timer(5.0).timeout
 	fk = main.funktionen
+	main.baustellen.alle = true   # der Holzhof steht, sonst fehlt der Laster
 	if multiplayer.is_server():
 		main.unlocked_zone = 6
 		main.prog["wasch"] = {}
@@ -93,13 +94,13 @@ func _gast() -> void:
 		fk.waschbande.req_kerze.rpc_id(1)
 	await _bis("alle Kerzen aus, ein Fund mehr", func(): return fk.waschbande.gefeiert() and h.funde() == 1)
 	fk.waschbande.req_fam.rpc_id(1, "kruemel")
-	await _bis("Krümel reitet auf dem Gast", func(): return int(fk.waschbande.ritt.get("id", 0)) == ich)
+	await _bis("Flitzi reitet auf dem Gast", func(): return int(fk.waschbande.ritt.get("id", 0)) == ich)
 	await _hin(main.FIRE_POS + Vector3(-20, 0, 6))
 	bitte.rpc_id(1, "klau")
 	await _bis("Ronny klaut", func(): return fk.waschtour.ev.get("art", "") == "klau")
 	fk.waschtour.req_tour.rpc_id(1, "wt_fang")
 	await _bis("gefangen, zweiter Fund", func(): return h.funde() == 2)
-	if fk.waschtour.main.laster.node and main.baustellen.steht("holzhof"):
+	if main.laster.node:
 		await _hin(main.laster.node.global_transform * Vector3(-3.0, 0, -2.6))
 		bitte.rpc_id(1, "laster")
 		await _bis("Ronny steht am Laster", func(): return fk.waschtour.ev.get("art", "") == "laster")

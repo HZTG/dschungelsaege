@@ -4,7 +4,7 @@ extends Node
 ## - Cousin Klemm plant alles und hat für alles ein Formular (du bekommst eine Banane, mit Antrag)
 ## - Cousin Klau klaut aus Versehen, sogar deinen Hut, und bringt ihn zurück ("Reflex.")
 ## - Cousin Dieter hat Hunger, versteht nichts und hält sein Schild verkehrt herum (halber Keks: doppelt so stark)
-## - Baby Krümel will auf deinem Rücken reiten
+## - Baby Flitzi will auf deinem Rücken reiten
 ## Sie sind jeden dritten Camp-Tag da und immer, wenn Ronny Geburtstag feiert. Das ist jeden vierten Tag, "zum fünften Mal in diesem Monat".
 ## Geburtstag: fünf Kerzen, jeder bläst eine aus. Danach Kuchen für alle, und Ronny packt ein Geschenk aus, das er sich selbst geklaut hat.
 ## Host: prog.wasch.kerzen (noch an), prog.wasch.feier (Camp-Tag, an dem fertig gefeiert ist). Alles andere rechnet jeder Rechner selbst.
@@ -24,7 +24,7 @@ const LEUTE := {
 		["Schöne Taschen hast du. Offen, oder?", "Ich war es nicht. Was war es denn?", "Halt mal kurz. Danke. Meins.", "Ich kann jederzeit aufhören. Deine Uhr?"]],
 	"dieter": ["Cousin Dieter", {"ob": 9, "ho": 9, "sc": 10, "hut": 8, "tr": 2, "ja": 0, "kb": 100, "ta": 0}, Vector3(0.1, 0, -2.4), 0.1, 1.08, "isst", "[E] Mit Dieter teilen",
 		["HUNGER", "Was steht auf meinem Schild?", "Ich bin der Plan, oder?", "Kann man das essen? Zu spät."]],
-	"kruemel": ["Baby Krümel", {"ob": 1, "ho": 8, "sc": 6, "hut": 9, "tr": 2, "ja": 0, "ta": 0}, Vector3(1.0, 0, -3.3), 0.0, 0.52, "", "[E] Krümel huckepack nehmen",
+	"kruemel": ["Baby Flitzi", {"ob": 1, "ho": 8, "sc": 6, "hut": 9, "tr": 2, "ja": 0, "ta": 0}, Vector3(1.0, 0, -3.3), 0.0, 0.52, "", "[E] Flitzi huckepack nehmen",
 		["HOCH! HOCH! HOCH!", "Nochmal!", "Ich bin schon fast zwei!", "Hab Pipi."]],
 }
 const GESCHENKE := ["Ein Pömpel! Den hatte ich mir selbst geklaut!", "Socken. Meine eigenen. Von gestern.", "Leeres Papier! Das Beste kommt zum Schluss!", "Ein Stein. Er sieht aus wie Dieter. Danke, Dieter.", "Ein Gutschein: Einmal nicht geklaut werden."]
@@ -36,7 +36,7 @@ var da := {}                  # Schlüssel -> Figur
 var torte: Node3D
 var kerzen_n: MeshInstance3D
 var act := {}                 # Schlüssel -> {was, t, id}: was eine Figur gerade tut
-var ritt := {}                # Krümel sitzt auf: {id, t}
+var ritt := {}                # Flitzi sitzt auf: {id, t}
 var spruch_t := 3.0
 var probe := ""               # Kontrollbild und Prüfung: "besuch" oder "feier"
 
@@ -157,14 +157,14 @@ func _figur(k: String, f: Node3D, delta: float) -> void:
 	f.bewegen(delta, "tanzt" if geburtstag() and gefeiert() and k != "dieter" else was)
 
 
-# ---------------------------------------------------------------- Krümel reitet
+# ---------------------------------------------------------------- Flitzi reitet
 
 func _reiten(delta: float) -> void:
 	ritt.t += delta
 	var p: Node3D = main._player(int(ritt.id))
 	if p == null or ritt.t > RITT_S or haus().node == null:
 		if p and p == main.local_player:
-			main.notify_local(tr("Krümels Schild: \"NOCHMAL! NOCHMAL! NOCHMAL!\""))
+			main.notify_local(tr("Flitzis Schild: \"NOCHMAL! NOCHMAL! NOCHMAL!\""))
 		if da.has("kruemel") and is_instance_valid(da.kruemel):
 			da.kruemel.position = LEUTE.kruemel[2]
 			da.kruemel.rotation = Vector3.ZERO
@@ -184,7 +184,7 @@ func _reiten(delta: float) -> void:
 		main.play_sfx("quiek", f.global_position, -7.0, 1.4)
 		f.still()
 		if p == main.local_player:   # als Meldung: über dem Spieler soll nichts schweben
-			main.notify_local(tr("Krümel auf deinem Rücken hält dir ein Schild vor die Nase: \"%s\"") % satz)
+			main.notify_local(tr("Flitzi auf deinem Rücken hält dir ein Schild vor die Nase: \"%s\"") % satz)
 
 
 # ---------------------------------------------------------------- Geburtstag
@@ -304,7 +304,7 @@ func fam_fx(id: int, k: String, frei: bool) -> void:
 	if k == "kruemel":
 		ritt = {"id": id, "t": 0.0}
 		if ich and frei:
-			main.notify_local("Krümel lenkt an deinen Ohren. Du läufst schneller.")
+			main.notify_local("Flitzi lenkt an deinen Ohren. Du läufst schneller.")
 		return
 	act[k] = {"id": id, "t": 0.0, "s": {"klau": 8.0, "gisela": 4.0}.get(k, 4.0)}
 	if headless or not da.has(k):
