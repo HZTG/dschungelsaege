@@ -28,7 +28,7 @@ var kopf_s: CollisionShape3D
 
 
 func _init() -> void:
-	ab = 5
+	ab = 7
 	bis_zone = 9
 	frei = 5.0
 	tempo = 0.9
