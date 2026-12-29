@@ -7,7 +7,7 @@ extends "res://zielmodul.gd"
 const FIGUREN := preload("res://figuren.gd")
 const GLB := "fest215"
 const RINGE := [30.0, 34.0, 38.0, 43.0, 48.0, 54.0, 60.0, 66.0]
-const SICHT := 60.0
+const SICHT := 38.0
 const LAUF := 3.4
 const SPUR_WEIT := [8.0, 12.0, 16.0, 10.0, 14.0, 6.5, 19.0]
 const REIHE_ORT := [Vector3(-2.2, 0, 1.3), Vector3(-0.75, 0, 1.3), Vector3(0.75, 0, 1.3), Vector3(2.2, 0, 1.3)]
