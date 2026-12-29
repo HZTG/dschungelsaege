@@ -873,7 +873,7 @@ func spalten() -> int:
 
 func _leiste() -> void:
 	var z: Array = main.interact.ziel if main.interact else []
-	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode and not (main.mobile and z.size() > 2 and str(z[0]) == "halle")  # dort liegen die Knöpfe vom Tisch
+	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode and not (main.mobile and main.local_player and main.local_player.haende_voll()) and not (main.mobile and z.size() > 2 and str(z[0]) == "halle")  # dort liegen die Knöpfe vom Tisch
 	if not bar.visible:
 		return
 	bar.columns = spalten()

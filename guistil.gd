@@ -759,24 +759,26 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 		b.set_meta("finger", main.FINGER_ENG)
 		b.add_theme_font_size_override("font_size", 18)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_reiter_passend.call_deferred(r)
+	_reiter_passend(r)
 
 
-## Lange (englische) Reiter: kleinere Schrift und schmaler Rand statt abgeschnitten
+## Jeder Reiter so breit wie sein (übersetztes) Wort. Reicht der Platz nicht, werden Rand und Schrift kleiner, abgeschnitten wird nichts
 func _reiter_passend(r: HBoxContainer) -> void:
-	if not is_instance_valid(r) or not r.is_inside_tree():
-		return
 	var platz: float = breite() - 64.0
-	for gr in [17, 16]:
-		if r.get_combined_minimum_size().x <= platz:
-			return
+	for stufe in [[18, 0.0], [17, 8.0], [16, 6.0]]:
+		var summe := -6.0
 		for b: Button in r.get_children():
-			b.add_theme_font_size_override("font_size", gr)
-			for z in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-				var sb: StyleBox = b.get_theme_stylebox(z).duplicate()
-				sb.content_margin_left = 6
-				sb.content_margin_right = 6
-				b.add_theme_stylebox_override(z, sb)
+			b.add_theme_font_size_override("font_size", stufe[0])
+			if stufe[1] > 0.0:
+				for z in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+					var sb: StyleBox = b.get_theme_stylebox(z).duplicate()
+					sb.content_margin_left = stufe[1]
+					sb.content_margin_right = stufe[1]
+					b.add_theme_stylebox_override(z, sb)
+			b.custom_minimum_size.x = ceilf(fett().get_string_size(b.atr(b.text), HORIZONTAL_ALIGNMENT_LEFT, -1, stufe[0]).x + b.get_theme_stylebox("normal").get_minimum_size().x + 6.0)  # 6: mit scharfer Schrift ist ein Wort etwas breiter als gemessen
+			summe += b.custom_minimum_size.x + 6.0
+		if summe <= platz:
+			return
 
 
 ## Knopf-Leiste unten am Bildschirm für die Bücher (Blättern, Kapitel, Schließen)
