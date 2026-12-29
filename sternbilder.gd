@@ -18,6 +18,7 @@ const BILDER := [
 	["der Hut", [[-0.8, 0.2], [-0.35, 0.25], [-0.3, 0.8], [0.3, 0.8], [0.35, 0.25], [0.8, 0.2], [-0.8, 0.2]]]]
 
 var stoff: StandardMaterial3D
+var schrift: StandardMaterial3D
 var bilder_n: Array = []      # je Name {n: Knoten, s: Schild}
 var stand_ := ""
 var auf_t := -1.0             # das Aufgehen läuft
@@ -73,7 +74,7 @@ func _process(delta: float) -> void:
 		bilder_n[i].n.visible = u > 0.0
 		bilder_n[i].n.scale = Vector3.ONE * lerpf(1.35, 1.0, u)
 		(bilder_n[i].n as MeshInstance3D).transparency = 1.0 - u
-		bilder_n[i].s.modulate.a = u
+		bilder_n[i].s.visible = u > 0.5
 		if auf_t >= 0.0 and u > 0.0 and getan < i:
 			getan = i
 			main.play_sfx("funkeln", null, -2.0, 0.8 + 0.06 * i)
@@ -108,11 +109,14 @@ func _bauen_himmel() -> void:
 		stoff.cull_mode = BaseMaterial3D.CULL_DISABLED
 		stoff.disable_fog = true
 		stoff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		schrift = stoff.duplicate()
+		schrift.vertex_color_use_as_albedo = false
+		schrift.albedo_color = Color(1.0, 0.9, 0.55)
 	var weit: float = minf(WEIT, main.local_player.cam.far * 0.8)
 	var l := namen()
 	for i in l.size():
 		var w := TAU * i / maxi(l.size(), 4) + 0.35
-		var hoch := deg_to_rad(33.0 + 9.0 * (i % 2))
+		var hoch := deg_to_rad(27.0 + 9.0 * (i % 2))
 		var r := Vector3(sin(w) * cos(hoch), sin(hoch), -cos(w) * cos(hoch))
 		var mi := MeshInstance3D.new()
 		mi.mesh = _netz(bild_nr(i), weit)
@@ -121,15 +125,18 @@ func _bauen_himmel() -> void:
 		mi.position = r * weit
 		node.add_child(mi)
 		mi.basis = Basis.looking_at(r, Vector3.UP)
-		var s := Label3D.new()
-		s.font = main.font_bold
-		s.text = l[i]
-		s.font_size = 64
-		s.pixel_size = weit * 0.00062
-		s.modulate = Color(1.0, 0.93, 0.68)
-		s.outline_modulate = Color(0.1, 0.1, 0.3, 0.0)
-		s.shaded = false
-		s.position = mi.position + Vector3(0, -weit * 0.045, 0)
+		var t := TextMesh.new()   # kein Label3D: das verschluckt nachts der Nebel
+		t.font = main.font_bold
+		t.text = l[i]
+		t.font_size = 40
+		t.depth = 0.0
+		t.curve_step = 4.0
+		t.pixel_size = weit * 0.0011
+		t.material = schrift
+		var s := MeshInstance3D.new()
+		s.mesh = t
+		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		s.position = mi.position + Vector3(0, -weit * 0.13, 0)
 		node.add_child(s)
 		s.basis = Basis.looking_at(r, Vector3.UP)
 		bilder_n.append({"n": mi, "s": s})
@@ -138,7 +145,7 @@ func _bauen_himmel() -> void:
 
 ## Linien und Sterne eines Bilds als flache Vierecke
 func _netz(nr: int, weit: float) -> ArrayMesh:
-	var gr := weit * 0.17
+	var gr := weit * 0.2
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var p: Array = BILDER[nr][1].map(func(q): return Vector3((q[0]) * gr, (q[1] - 0.45) * gr, 0))
@@ -147,11 +154,11 @@ func _netz(nr: int, weit: float) -> ArrayMesh:
 			st.set_color(col)
 			st.add_vertex(v)
 	for i in p.size() - 1:
-		var q: Vector3 = (p[i + 1] - p[i]).normalized().cross(Vector3.BACK) * gr * 0.007
-		eck.call(p[i] - q, p[i] + q, p[i + 1] + q, Color(0.7, 0.82, 1.0, 0.55))
-		eck.call(p[i] - q, p[i + 1] + q, p[i + 1] - q, Color(0.7, 0.82, 1.0, 0.55))
+		var q: Vector3 = (p[i + 1] - p[i]).normalized().cross(Vector3.BACK) * gr * 0.012
+		eck.call(p[i] - q, p[i] + q, p[i + 1] + q, Color(0.7, 0.82, 1.0, 0.8))
+		eck.call(p[i] - q, p[i + 1] + q, p[i + 1] - q, Color(0.7, 0.82, 1.0, 0.8))
 	for i in p.size():
-		var r := gr * (0.065 if i % 3 == 0 else 0.045)
+		var r := gr * (0.13 if i % 3 == 0 else 0.09)
 		for k in 4:   # vier Zacken
 			var a := PI / 2 * k
 			var d := Vector3(cos(a), sin(a), 0)
@@ -187,5 +194,5 @@ func posen() -> void:
 		main.day_time = 0.0
 		main.world_event = ""
 		main.draussen.klima.force = "trocken"
-		main._pose(Vector3(main.CENTER.x, 0.2, main.CENTER.z + 14.0), Vector3(main.CENTER.x + 20.0, 0.2, main.CENTER.z - 60.0), 0.5)
+		main._pose(Vector3(main.CENTER.x, 0.2, main.CENTER.z + 14.0), Vector3(main.CENTER.x + 20.0, 0.2, main.CENTER.z - 60.0), 0.42)
 		await get_tree().create_timer(3.0).timeout])

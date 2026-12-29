@@ -139,7 +139,7 @@ class Dorf extends "res://verb_ding.gd":
 		boje.visible = pegel > 2.6
 		boje.position.y = pegel + 0.06 * sin(uhr * 1.3)
 		boje.rotation = Vector3(0.06 * sin(uhr * 1.1), 0, 0.07 * sin(uhr * 0.9) + 0.35 * bim * sin(uhr * 11.0))
-		var auf := smoothstep(0.0, 3.5, otto_t) * (1.0 - smoothstep(OTTO - 5.0, OTTO, otto_t))
+		var auf := 0.0 if pegel < 2.2 else smoothstep(0.0, 3.5, otto_t) * (1.0 - smoothstep(OTTO - 5.0, OTTO, otto_t))
 		otto.visible = auf > 0.0
 		if not otto.visible:
 			return

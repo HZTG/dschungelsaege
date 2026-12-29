@@ -12,7 +12,7 @@ const STRICK := 7.0           # Sekunden, so lange klappern die Nadeln
 const R := 1.05
 const FUSS := Vector3(0, 0, -3.3)
 const PLAUSCH := ["Eins rechts, eins links, eins fallen lassen. Hoppla.", "Früher habe ich mit Zahnstochern gestrickt. Ihr nennt sie Telefonmasten.", "Der Wald ist so praktisch. Überall Stricknadeln!",
-	"Psst. Es soll eine Überraschung werden. Er hat Schuhgröße dreihundert.", "Oh, ein Holzfäller! Fällst du mir mal eine dünnere Nadel?", "Sitz ruhig, Kind. Nicht auf der Maus. Ach, das ist ja ein Bär."]
+	"Psst. Es soll eine Überraschung werden. Er hat Schuhgröße dreihundert.", "Oh, ein Holzfäller! Fällst du mir mal eine dünnere Nadel?", "Setz dich ruhig, Kind. Nicht auf den Igel! Ach, das ist ja ein Bär."]
 const DANKE := ["Danke, Kleines! Die Wolle ist heute wieder wild.", "Da ist sie ja! Sie wollte sicher zum Bach.", "So ein starker kleiner Mensch!", "Prima. Jetzt nicht reden, ich zähle Maschen."]
 const MUEDE := "Meine Finger schlafen schon. Hörst du sie schnarchen? Komm nach der nächsten Nacht im Camp wieder."
 const FERTIG := ["Fertig! Eine Socke für den Riesen in Zone 13. Er liegt immer ohne Socken im Tal. Geh mal gucken!", "Die zweite! Jetzt hat er zwei warme Füße. Und ich habe endlich Ruhe vor dem Zähneklappern."]
@@ -35,7 +35,7 @@ var ruhe_t := 0.0             # Host
 
 
 func _init() -> void:
-	_fern("karla", 15, 7.0, "Karla mit dem Strickzeug", "Lumi: Klick, klack, klick, klack. Das klingt wie Stricknadeln. Sehr, sehr große Stricknadeln.")
+	_fern("karla", 15, 7.0, "Karla mit dem Strickzeug", "Lumi: Klapp, klack, klapp, klack. Das klingt wie Stricknadeln. Sehr, sehr große Stricknadeln.")
 
 
 func tag() -> int:

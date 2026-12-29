@@ -6,6 +6,7 @@ extends "res://zielmodul.gd"
 ## Der Host zählt Schafe und Kitzeln. Stand: main.prog.traum {n: gezählte Schafe, m: zu Ende geträumt}
 
 const M := preload("res://modelle216.gd")
+const LOOKS := preload("res://lookliste.gd")
 const FIGUREN := preload("res://figuren.gd")
 const TIEF := -3400.0
 const START := Vector3(0, 0.3, 17.0)
@@ -21,7 +22,7 @@ const RUNDE := 14.0                   # so lange braucht ein Schaf für seine Ru
 const LOHN := 4.0
 const KISSEN := [Vector3(7.5, 0, 9.0), Vector3(11.5, 0, 3.0), Vector3(12.0, 0, -4.0), Vector3(-5.0, 0, 13.0), Vector3(-13.0, 0, -4.5)]
 const FARBEN := [["c8b6f0", "b9a2ea", "f2c4de"], ["a9dcef", "8fcbe6", "f6e2a6"], ["f5bccb", "eda6bb", "cfe9b8"]]   # jede Nacht träumt er in anderen Farben
-const KLEIN := ["Psst! Der Berg da schnarcht. Und ich komme nicht an die Zehen!", "Du bist so groß wie ich! Seltsam. Ich war doch immer groß.", "Kitzel du mal. Mich hat das letztes Mal auch geweckt.", "Kommt dir der Berg auch so bekannt vor?"]
+const KLEIN := ["Psst! Der Berg da schnarcht. Und ich komme nicht an die Zehen!", "Du bist so groß wie ich! Seltsam. Ich war doch immer groß.", "Kitzel du mal. Das hat mich letztes Mal auch geweckt.", "Kommt dir der Berg auch so bekannt vor?"]
 const LACHT := ["Hihi!", "Hihihi! Nicht da!", "Hahaha! Aufhören!", "HOHOHO! Wer kitzelt mich?", "HAHAHA! Ist ja gut, ich steh auf!"]
 const WACH := ["Ich habe geträumt, ich wäre klein. Und du warst ein Riese. Verrückt, oder?", "Schon wieder der Traum mit dem Berg, der aussieht wie du!", "Hast du auch von Schafen geträumt? Eins davon trug eine Axt."]
 
@@ -165,6 +166,10 @@ func _bauen_innen() -> void:
 	gross = FIGUREN.bauen(main, innen_, "holz", ZEHEN, 0.0, lp.skin, "", main.look.aussehen(fk.ich(), lp.skin, lp))
 	(gross.n as Node3D).set_meta("darf_rein", true)
 	gross.n.scale = Vector3.ONE * GROSS
+	var haut: Color = LOOKS.HAUT[LOOKS.wert(main.look.aussehen(fk.ich(), lp.skin, lp), "hf")][1]
+	for bein in [gross.bein_l, gross.bein_r]:   # im Traum hat man die Schuhe aus
+		var kasten: AABB = (bein as MeshInstance3D).mesh.get_aabb()
+		_stk("tr_fuss_" + haut.to_html(false), Vector3(kasten.get_center().x, kasten.position.y - 0.02, 0.0), maxf(1.0, kasten.size.x / 0.3), 0.0, bein)
 	blase_g = fk.blase(innen_, 0.0)
 	blase_g.pixel_size *= 2.0
 	blase_g.visible = false

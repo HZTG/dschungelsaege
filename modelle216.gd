@@ -317,6 +317,16 @@ static func _knochen(b: B, i: int) -> void:
 # ---------------------------------------------------------------- Der Traum des Riesen
 
 static func _traum(b: B, nm: String) -> void:
+	if nm.begins_with("tr_fuss_"):   # ein nackter Fuß in deiner Hautfarbe, Sohle im Ursprung, Zehen nach -Z
+		var h := Color(nm.get_slice("_", 2))
+		b.kugel(Vector3(0, 0.12, 0.06), 0.17, h, 9, 6, Vector3(1.0, 0.8, 1.0))
+		b.kugel(Vector3(0, 0.11, -0.12), 0.18, h, 9, 6, Vector3(1.05, 0.68, 1.15))
+		b.kugel(Vector3(0, 0.02, -0.14), 0.13, h.lerp(Color(1.0, 0.72, 0.72), 0.45), 8, 5, Vector3(1.1, 0.4, 0.9))   # rosa Ballen
+		b.kugel(Vector3(0, 0.02, 0.09), 0.1, h.lerp(Color(1.0, 0.72, 0.72), 0.45), 8, 5, Vector3(1.1, 0.4, 1.0))
+		b.rohr([Vector3(0, 0.12, 0.06), Vector3(0, 0.34, 0.04)], [0.15, 0.15], 9, h)
+		for i in 5:
+			b.kugel(Vector3(-0.14 + 0.07 * i, 0.1, -0.34 + 0.012 * absf(i - 2.0) * absf(i - 2.0)), 0.05 if i % 4 else 0.058, h.lightened(0.12), 7, 5, Vector3(0.85, 1.0, 1.1))
+		return
 	match nm:
 		"tr_wolke":
 			for e in [[0, 0, 0, 1.0], [0.9, -0.1, 0.1, 0.7], [-0.95, -0.12, 0, 0.75], [0.2, 0.35, 0.2, 0.7], [0, -0.1, -0.6, 0.6]]:
