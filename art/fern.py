@@ -9,6 +9,7 @@ import numpy as np
 
 FEHLER, WINZIG = 0.045, 0.11  # in Metern. Ab wann die Form gilt, steht in fern.gd KANTE
 PLATZ = 450e3    # ungepackt (geschätzt), macht etwa 270 KB: die App-Datei hat kaum Luft, die meisten gesparten Dreiecke je Byte zuerst
+BUNT = 14        # mehr Farben auf einer Fläche: das Modell bleibt genau
 LOHNT = 0.75      # höchstens so viel darf übrig bleiben, sonst lohnt keine eigene Form
 
 def lesen(pfad):
@@ -17,11 +18,12 @@ def lesen(pfad):
         n = struct.unpack_from("<I", d, p)[0]; p += 4
         k = json.loads(d[p:p + n]); p += n
         fl = []
-        for ecken, idx, netz, cull, farbe in k["flaechen"]:
+        for ecken, idx, netz, cull in k["flaechen"]:
             v = np.frombuffer(d, "<f4", ecken * 3, p).reshape(-1, 3).astype(float); p += ecken * 12
             nn = np.frombuffer(d, "<f4", ecken * 3, p).reshape(-1, 3).astype(float); p += ecken * 12
+            g = np.frombuffer(d, "<f4", ecken * 3, p).reshape(-1, 3); p += ecken * 12
             i = np.frombuffer(d, "<i4", idx, p).reshape(-1, 3); p += idx * 4
-            fl.append((v, nn, i, netz, int(cull), farbe))
+            fl.append((v, nn, i, netz, int(cull), g))
         nutzen = min(k["mal"], 12) * max(0, min(1, (k["sicht"] - 20) / 60))  # was man nur aus der Nähe sieht, bekommt keine
         yield k["name"], nutzen, fl
 
@@ -127,9 +129,16 @@ def modell(a):
     return name, mal, sum(len(x[2]) for x in fl), stufe(fl, FEHLER, WINZIG)
 
 def stufe(fl, fehler, winzig):
+    teile = []  # [Fläche, Farbe, Dreiecke]: bunt bemalte Flächen (Zeltstreifen) je Farbe einzeln, sonst verlaufen die Farben
+    for s, x in enumerate(fl):
+        if not len(x[2]): continue
+        g = np.round(x[5][x[2]].mean(1) / 0.1) * 0.1
+        farben, welche = np.unique(g, axis=0, return_inverse=True); welche = welche.reshape(-1)
+        if len(farben) > BUNT: return 0, None
+        teile += [(s, [round(float(c), 2) for c in x[5][x[2][welche == k]].mean((0, 1))], x[2][welche == k]) for k in range(len(farben))]
     V, F, S, ab = [], [], [], 0
-    for s, (v, n, t, netz, cull, _) in enumerate(fl):
-        if not len(t): continue
+    for nr, (s, _, t) in enumerate(teile):
+        v, _, _, netz, cull, _ = fl[s]
         u, inv = np.unique(np.round(v, 4), axis=0, return_inverse=True); inv = inv.reshape(-1); t2 = inv[t]
         t2 = t2[(t2[:, 0] != t2[:, 1]) & (t2[:, 1] != t2[:, 2]) & (t2[:, 0] != t2[:, 2])]
         t2 = t2[np.unique(np.sort(t2, 1), axis=0, return_index=True)[1]] if cull == 2 else t2
@@ -139,13 +148,13 @@ def stufe(fl, fehler, winzig):
             if (p.max(0) - p.min(0)).max() < winzig: continue
             p, tt = ziehen(p, tt, fehler)
             if not len(tt): continue
-            V.append(p); F.append(tt + ab); S += [s] * len(tt); ab += len(p)
+            V.append(p); F.append(tt + ab); S += [nr] * len(tt); ab += len(p)
     if not V: return 0, None
     V, F, S = np.vstack(V), np.vstack(F), np.array(S)
-    da = sichtbar(V, F, np.array([fl[s][3] for s in S]), np.array([fl[s][4] != 0 for s in S]))
+    da = sichtbar(V, F, np.array([fl[teile[s][0]][3] for s in S]), np.array([fl[teile[s][0]][4] != 0 for s in S]))
     F, S = F[da], S[da]
-    aus = []
-    for s in range(len(fl)):  # Dreiecke einer Ebene hintereinander: fern.gd gibt ihnen gemeinsame Ecken
+    aus = [[len(x[0]), []] for x in fl]
+    for s, (flaeche, farbe, _) in enumerate(teile):  # Dreiecke einer Ebene hintereinander: fern.gd gibt ihnen gemeinsame Ecken
         f = F[S == s]; ecken, orte, idx = {}, [], []
         ins = inseln(len(V), f) if len(f) else None
         fn = np.cross(V[f[:, 1]] - V[f[:, 0]], V[f[:, 2]] - V[f[:, 0]]); fn = np.round(fn / np.maximum(np.linalg.norm(fn, axis=1), 1e-12)[:, None], 1) + 0.0
@@ -154,13 +163,13 @@ def stufe(fl, fehler, winzig):
             for j in t[k:] + t[:k]:
                 if j not in ecken: ecken[j] = len(orte); orte.append([round(float(x) * 100) for x in V[j]])
                 idx.append(ecken[j])
-        aus.append([len(fl[s][0]), fl[s][5], [x for o in orte for x in o], idx])
+        if idx: aus[flaeche][1].append((farbe, [x for o in orte for x in o], idx))
     return len(F), aus
 
 def auswahl(erg):
     platz, gut = PLATZ, {}
-    gross = {n: sum(len(f[2]) * 0.73 + len(f[3]) * 0.9 + 20 for f in x[1]) for n, x in erg.items()}
-    for n in sorted(erg, key=lambda n: erg[n][0] / gross[n], reverse=True):
+    gross = {n: sum(len(o) * 0.73 + len(i) * 0.9 + 20 for f in x[1] for _, o, i in f[1]) for n, x in erg.items()}
+    for n in sorted(erg, key=lambda n: erg[n][0] / max(gross[n], 1), reverse=True):
         if erg[n][0] > 0 and gross[n] <= platz:
             platz -= gross[n]; gut[n] = erg[n]
     return gut
@@ -171,11 +180,12 @@ def schreiben(pfad, erg):
     kopf, spuren = {}, [[], [], [], []]
     for name in sorted(erg):
         kopf[name] = []
-        for ecken, farbe, orte, idx in erg[name][1]:
-            kopf[name].append([ecken, *farbe, len(orte) // 3, len(idx)])
-            for k in range(3): spuren[k].append(np.diff(np.array(orte[k::3], int), prepend=0))
-            i = np.array(idx, int)
-            if len(i): spuren[3].append(np.maximum.accumulate(np.concatenate([[-1], i]))[:-1] + 1 - i)
+        for ecken, stuecke in erg[name][1]:
+            kopf[name].append([ecken] + [[*farbe, len(orte) // 3, len(idx)] for farbe, orte, idx in stuecke])
+            for _, orte, idx in stuecke:
+                for k in range(3): spuren[k].append(np.diff(np.array(orte[k::3], int), prepend=0))
+                i = np.array(idx, int)
+                spuren[3].append(np.maximum.accumulate(np.concatenate([[-1], i]))[:-1] + 1 - i)
     k = json.dumps(kopf, separators=(",", ":")).encode()
     roh = struct.pack("<I", len(k)) + k
     for sp in spuren:

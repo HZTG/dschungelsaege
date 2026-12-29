@@ -30,10 +30,13 @@ static func _lesen() -> void:
 	var d := 0
 	for name in kopf:
 		_formen[name] = []
-		for k: Array in kopf[name]:  # [Ecken der genauen Fläche, r, g, b, Orte, Dreiecks-Ecken]
-			_formen[name].append([int(k[0]), Color(k[1], k[2], k[3]), o, o + int(k[4]), d, d + int(k[5])])
-			o += int(k[4])
-			d += int(k[5])
+		for k: Array in kopf[name]:  # [Ecken der genauen Fläche, je Farbe [r, g, b, Orte, Dreiecks-Ecken]]
+			var stuecke := []
+			for f: Array in k.slice(1):
+				stuecke.append([Color(f[0], f[1], f[2]), o, o + int(f[3]), d, d + int(f[4])])
+				o += int(f[3])
+				d += int(f[4])
+			_formen[name].append([int(k[0]), stuecke])
 
 
 static func hat(mesh: Mesh) -> bool:
@@ -54,19 +57,38 @@ static func flaeche(mesh: Mesh, s: int) -> Array:
 	var kurz := [mesh.resource_name, s]
 	if gemerkt.has(kurz):
 		return gemerkt[kurz]
-	var orte := PackedVector3Array()
-	var v := Vector3i.ZERO
-	for i in range(form[s][2], form[s][3]):
-		v += Vector3i(_spuren[0][i], _spuren[1][i], _spuren[2][i])
-		orte.append(Vector3(v) * 0.01)
 	var ecken := PackedVector3Array()
 	var normalen := PackedVector3Array()
+	var gemalt := PackedColorArray()
 	var idx := PackedInt32Array()
+	for f in form[s][1]:
+		_auspacken(f, ecken, normalen, idx)
+		var ab := gemalt.size()
+		gemalt.resize(ecken.size())
+		for i in range(ab, ecken.size()):
+			gemalt[i] = f[0]
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = ecken
+	arr[Mesh.ARRAY_COLOR] = gemalt
+	arr[Mesh.ARRAY_NORMAL] = normalen
+	arr[Mesh.ARRAY_COLOR] = MIX.farben(arr, mesh.get_aabb())
+	arr[Mesh.ARRAY_INDEX] = idx
+	gemerkt[kurz] = arr
+	return arr
+
+
+static func _auspacken(f: Array, ecken: PackedVector3Array, normalen: PackedVector3Array, idx: PackedInt32Array) -> void:
+	var orte := PackedVector3Array()
+	var v := Vector3i.ZERO
+	for i in range(f[1], f[2]):
+		v += Vector3i(_spuren[0][i], _spuren[1][i], _spuren[2][i])
+		orte.append(Vector3(v) * 0.01)
 	var hoch := 0
 	var ebene := Vector3.ZERO
 	var schon := {}  # Ort -> Ecke, solange es in derselben Ebene weitergeht
 	var drei := [0, 0, 0]
-	for i in range(form[s][4], form[s][5], 3):
+	for i in range(f[3], f[4], 3):
 		for j in 3:
 			drei[j] = hoch - _spuren[3][i + j]
 			hoch = maxi(hoch, drei[j] + 1)
@@ -83,17 +105,6 @@ static func flaeche(mesh: Mesh, s: int) -> Array:
 				ecken.append(orte[drei[j]])
 				normalen.append(ebene)
 			idx.append(e)
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = ecken
-	var farben: PackedColorArray = MIX.farben(arr, mesh.get_aabb())
-	for i in farben.size():
-		farben[i] *= form[s][1]
-	arr[Mesh.ARRAY_NORMAL] = normalen
-	arr[Mesh.ARRAY_COLOR] = farben
-	arr[Mesh.ARRAY_INDEX] = idx
-	gemerkt[kurz] = arr
-	return arr
 
 
 ## Datei da, Formen kleiner als das Echte und innerhalb seiner Maße

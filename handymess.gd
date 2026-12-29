@@ -275,30 +275,33 @@ func _fernliste() -> void:
 			continue
 		summe += n * wer[m]
 		print("FERN %s %s %d x%d" % [m.resource_path.get_slice("::", 0).get_file(), m.resource_name, n, wer[m]])
-		var kopf := JSON.stringify({"name": m.resource_name, "mal": wer[m], "sicht": weit.get(m, 60.0), "flaechen": flaechen.map(func(x): return [x[0].size(), x[2].size(), x[3], x[4], x[5]])}).to_utf8_buffer()
+		var kopf := JSON.stringify({"name": m.resource_name, "mal": wer[m], "sicht": weit.get(m, 60.0), "flaechen": flaechen.map(func(x): return [x[0].size(), x[2].size(), x[3], x[4]])}).to_utf8_buffer()
 		f.store_32(kopf.size())
 		f.store_buffer(kopf)
 		for x in flaechen:
 			f.store_buffer(x[0].to_byte_array())
 			f.store_buffer(x[1].to_byte_array())
+			f.store_buffer(x[5].to_byte_array())
 			f.store_buffer(x[2].to_byte_array())
 	print("FERN Summe ", summe)
 	get_tree().quit()
 
 
-## Farbe je Ecke außer dem Verlauf aus mixfarben.gd: das Mittel davon
-func _nur_gemalt(a: Array, m: ArrayMesh) -> Array:
+## Farbe je Ecke ohne den Verlauf aus mixfarben.gd
+func _nur_gemalt(a: Array, m: ArrayMesh) -> PackedVector3Array:
+	var aus := PackedVector3Array()
+	aus.resize(a[Mesh.ARRAY_VERTEX].size())
+	aus.fill(Vector3.ONE)
 	if a[Mesh.ARRAY_COLOR] == null:
-		return [1.0, 1.0, 1.0]
+		return aus
 	var ohne := []
 	ohne.resize(Mesh.ARRAY_MAX)
 	ohne[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX]
 	var soll := preload("res://mixfarben.gd").farben(ohne, m.get_aabb())
-	var s := Vector3.ZERO
 	for i in soll.size():
 		var c: Color = a[Mesh.ARRAY_COLOR][i]
-		s += Vector3(c.r / soll[i].r, c.g / soll[i].g, c.b / soll[i].b) / soll.size()
-	return [snappedf(s.x, 0.01), snappedf(s.y, 0.01), snappedf(s.z, 0.01)]
+		aus[i] = Vector3(c.r / soll[i].r, c.g / soll[i].g, c.b / soll[i].b)
+	return aus
 
 
 ## Runde 216 (--handymess --campab --pixel): wie viel der Zeichenzeit geht für Bildpunkte weg, und welcher Stoff ist der teure? Jeder Stoff wird
