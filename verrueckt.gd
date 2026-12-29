@@ -75,10 +75,7 @@ func tick(pn: String, peer: int) -> bool:
 	var alle: Array = b.aexte_von(pn)
 	if alle.is_empty() or main.unlocked_zone < 2:
 		return false
-	var stark := 0.0
-	for a in alle:
-		if int(a.m) < AB:
-			stark = maxf(stark, b.tempo_dmg(a))
+	var stark := _stark(pn)
 	var neu := false
 	for a in alle:
 		if int(a.m) >= AB and absf(float(a.get("k", 0.0)) - stark) > stark * 0.0001:
@@ -86,9 +83,22 @@ func tick(pn: String, peer: int) -> bool:
 			neu = true
 	for i in N:
 		if geschafft(i, pn) and not alle.any(func(a): return int(a.m) == AB + i):
-			b.geben(peer, {"id": 0, "m": AB + i, "s": 2, "z": 1, "st": 0, "w": 1.0, "t": {}, "k": stark}, main._player(peer).global_position if main._player(peer) else Vector3.ZERO, "verrueckt")
+			gib(AB + i, pn, peer)
 			return true   # eine nach der anderen
 	return neu
+
+
+## Host: die Axt mit Modell m gehört ihm, so stark wie seine beste andere
+func gib(m: int, pn: String, peer: int) -> void:
+	main.beute.geben(peer, {"id": 0, "m": m, "s": 2, "z": 1, "st": 0, "w": 1.0, "t": {}, "k": _stark(pn)}, main._player(peer).global_position if main._player(peer) else Vector3.ZERO, "verrueckt")
+
+
+func _stark(pn: String) -> float:
+	var stark := 0.0
+	for a in main.beute.aexte_von(pn):
+		if int(a.m) < AB:
+			stark = maxf(stark, main.beute.tempo_dmg(a))
+	return stark
 
 
 # ---------------------------------------------------------------- Klang und Wirkung
