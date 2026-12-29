@@ -769,7 +769,7 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- Was kommt als Nächstes?
 
-## Update 200: genau ein nächstes Ziel für die Band, [Satz, Ort für den bunten Vogel oder Vector3.INF]
+## Update 200: genau ein nächstes Ziel für die Band, [Satz, Ort für den Wegweiser oder Vector3.INF]
 func naechstes() -> Array:
 	var z: int = main.unlocked_zone
 	var kann: Array = fk.musikanten.lieder()
