@@ -129,6 +129,7 @@ var cheer_t := 0.0
 var pose_w := 0.0
 var last_pos := Vector3.ZERO
 var shake_amt := 0.0
+var ratter := 0.0           # Runde 214: so stark rüttelt der Motor der Kettensäge (hackton.gd): 0.16 Leerlauf, 0.45 Vollgas, 1 im Holz
 var weak: Node3D             # leuchtender Schwachpunkt am Stamm (nur lokal)
 var weak_key := ""
 var weak_pos := Vector3.ZERO
@@ -609,6 +610,10 @@ func _kamera_stoss(delta: float) -> void:
 	cam.h_offset = kick.x + (sin(wackel_t * 47.0) + 0.6 * sin(wackel_t * 71.0 + 1.3)) * a * 0.6
 	cam.v_offset = kick.y + (sin(wackel_t * 53.0 + 0.7) + 0.6 * sin(wackel_t * 83.0)) * a * 0.6
 	cam.rotation.z = kick.z + sin(wackel_t * 41.0) * a * 0.06
+	if ratter > 0.3 and main.cfg.shake and not main.cfg.sanft:  # die Säge zieht am Bild, klein genug, dass man noch gut zielt
+		var r := (ratter - 0.3) * 0.012
+		cam.h_offset += sin(wackel_t * 97.0) * r
+		cam.v_offset += (sin(wackel_t * 113.0 + 1.0) + 0.7 * sin(wackel_t * 23.0)) * r
 
 
 ## Neuer Schlag hat getroffen (Mitspieler: sein Treffer kam gerade an). cd 0 = Takt des Werkzeugs.
@@ -728,6 +733,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			main.funktionen.zeigen.an("ping")  # Update 216: tippen = zeigen, halten = Sprüche
 
 
+var gesendet := []
+var steht := 0
+
+
 func _physics_process(delta: float) -> void:
 	var mp := multiplayer.multiplayer_peer
 	if mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
@@ -748,7 +757,12 @@ func _physics_process(delta: float) -> void:
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0) + 64 * int(kopf))
+			var st := [position, yaw + koerper_ab, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0) + 64 * int(kopf)]
+			steht += 1
+			if st != gesendet or steht >= 5:   # wer still steht, meldet sich nur viermal pro Sekunde
+				steht = 0
+				gesendet = st
+				callv("rpc", ["sync_state"] + st)
 	else:
 		if kipp_t < 1.0:
 			_kipp_schritt(delta)
@@ -829,27 +843,88 @@ func _kipp_schritt(delta: float) -> void:
 		pivot.rotation = Vector3(pitch, yaw, 0)
 
 
-## Handy: Kurz auf die Axt getippt, dann hackt sie von allein weiter, bis der Baum fällt oder man weggeht oder wegschaut
-const WEITER_SEK := 0.35
+## Handy: Einmal auf die Axt getippt, dann hackt sie von allein weiter, bis man weggeht oder den Knopf lange hält.
+## Runde 214 (Adrian: der Hacken-Knopf nervt am meisten): Sie bleibt an ihrem Baum, auch wenn man sich umschaut oder ein anderer davor rutscht.
+## Man darf schon beim Hinlaufen tippen, und nach dem Fallen geht es am nächsten Baum gleich weiter.
+const WEITER_SEK := 0.8        # so lange darf das Ziel kurz weg sein
+const WEITER_SUCHT := 4.0      # so lange wartet sie auf den nächsten Baum
+const FEST_VORN := 1.0         # aus den eigenen Augen (Bogenmaß): schaut man weiter weg, macht sie nur Pause
 var weiter := false
-var weiter_key := ""
 var weiter_t := 0.0
+var weiter_sucht := true       # noch kein Ziel, oder es ist gerade gefallen
+var fest: Object               # das Ding, an dem gerade gehackt wird
+var fest_key := ""
+var fest_ort := Vector3.INF    # dort drin steckt die Axt
+var koerper_ab := 0.0          # so weit dreht sich die Figur vom Blick weg zu ihrem Baum
 func weiter_hacken() -> void:
-	weiter = main.aim_info.get("near", false) and _axt_frei()
-	weiter_key = str(main.aim_info.get("key", ""))
+	weiter = _axt_frei()
 	weiter_t = 0.0
+	weiter_sucht = not is_instance_valid(fest)
 
 
 func _weiter_pruefen(delta: float) -> void:
 	if not weiter:
 		return
-	weiter_t = 0.0 if main.aim_info.get("near", false) else weiter_t + delta
-	var key: String = str(main.aim_info.get("key", weiter_key))
-	if key != weiter_key:  # daneben steht ein anderer Baum: nur hinüber, solange der erste noch steht
-		weiter = key_is_tree(weiter_key) and main.tree_info(int(weiter_key.substr(1))).get("alive", false)
-		weiter_key = key
-	if weiter_t > WEITER_SEK or not _playing() or not _axt_frei():
+	if not _playing() or not _axt_frei():
 		weiter = false
+		return
+	if _in_reichweite(_fest_treffer()):
+		weiter_t = 0.0
+		weiter_sucht = false
+		return
+	if not weiter_sucht and _fest_gefallen():
+		weiter_sucht = true
+		weiter_t = 0.0
+	weiter_t += delta
+	weiter = weiter_t < (WEITER_SUCHT if weiter_sucht else WEITER_SEK)
+
+
+func _fest_gefallen() -> bool:
+	return not main.tree_info(int(fest_key.substr(1))).get("alive", false) if key_is_tree(fest_key) else not is_instance_valid(fest)
+
+
+## Strahl aus der Brust zu dem Ding, an dem man gerade hackt. Leer, wenn es weg, gefallen oder verdeckt ist
+func _fest_treffer() -> Dictionary:
+	if not is_instance_valid(fest) or _fest_gefallen():
+		return {}
+	var von := global_position + basis.y
+	var hin := fest_ort + (fest_ort - von).normalized() * 0.5
+	var q := PhysicsRayQueryParameters3D.create(von, hin, 1 | 2, [get_rid()])
+	var h := get_world_3d().direct_space_state.intersect_ray(q)
+	return h if h.get("collider") == fest else {}
+
+
+func _fest_halten(hit: Dictionary) -> void:
+	fest = hit.collider
+	fest_key = "t%d" % fest.get_meta("tree_index") if fest.has_meta("tree_index") else ""
+	fest_ort = hit.position + (hit.position - global_position - basis.y).normalized() * 0.3
+
+
+## Am Handy bleibt die Axt an ihrem Baum, bis er fällt, man weggeht oder neu tippt
+func _fest_oder(hit: Dictionary) -> Dictionary:
+	if not main.mobile or mob:
+		return hit
+	if not chopping:
+		if not weiter:
+			fest = null
+		return hit
+	if (klick_neu or Input.is_action_just_pressed("chop")) and _in_reichweite(hit):  # frisch getippt: das, worauf man schaut
+		fest = null
+	var alt := _fest_treffer()
+	if _in_reichweite(alt):
+		if first_person and absf(angle_difference(yaw, _yaw_nach(alt.position))) > FEST_VORN:
+			chopping = false
+			return hit
+		return hit if hit.get("collider") == fest and _in_reichweite(hit) else alt
+	if _in_reichweite(hit):
+		_fest_halten(hit)
+	elif weiter and not _gedrueckt("chop"):  # noch nicht da: nicht in die Luft hauen
+		chopping = false
+	return hit
+
+
+func _yaw_nach(ort: Vector3) -> float:
+	return atan2(global_position.x - ort.x, global_position.z - ort.z)
 
 
 ## Seine Verbindung ist weg oder sein Spiel steht: netzwelt.gd räumt die Figur nach kurzer Zeit weg
@@ -860,6 +935,12 @@ func schlaeft() -> bool:
 ## Im Zug, im Laster, auf Floß und Lore: da bewegt sich das Ding, nicht die Figur
 func _faehrt_mit() -> bool:
 	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
+
+
+## Auf Floß, Lore, Laster und unter Wasser steckt die Axt weg
+func haende_voll() -> bool:
+	var wrack = main.draussen.insel.wrack if main.draussen and main.draussen.insel else null
+	return _faehrt_mit() or is_local() and wrack != null and wrack.taucht
 
 
 ## Lampe, Name und Krone: reicht jedes achte Mal (Update 214, zahlt die neuen Bewegungen)
@@ -878,7 +959,9 @@ func _schild() -> void:
 
 
 func _update_visuals(delta: float) -> void:
-	model.rotation.y = yaw + (PI if has_meta("front") else 0.0)  # front: nur fuer Bilder, Figur schaut in die Kamera
+	var zum_baum: bool = is_local() and chopping and is_instance_valid(fest) and not first_person and not kopf
+	koerper_ab = lerp_angle(koerper_ab, angle_difference(yaw, _yaw_nach(fest_ort)) if zum_baum else 0.0, minf(1.0, delta * 14.0))
+	model.rotation.y = yaw + koerper_ab + (PI if has_meta("front") else 0.0)  # front: nur fuer Bilder, Figur schaut in die Kamera
 	schild_n = (schild_n + 1) % 8
 	if schild_n == 1:
 		_schild()
@@ -1004,8 +1087,8 @@ func _update_visuals(delta: float) -> void:
 		weapon_pivot.visible = not chopping
 	if chopping and has_saw:
 		swing += delta * 25.0
-		arm_r.rotation.x = 1.2 + sin(swing * 2.0) * (0.06 if im_holz() else 0.03)
-		arm_l.rotation.x = 1.05
+		arm_r.rotation.x = 1.2 + sin(swing * 2.0) * (0.10 if im_holz() else 0.03)
+		arm_l.rotation.x = 1.05 + sin(swing * 2.0 + 0.6) * (0.08 if im_holz() else 0.02)
 		bew.elle = Vector2(0.5, 0.3)
 	elif chopping or stuck or absf(hub) > 0.03:  # beidhändig, der ganze Körper geht mit
 		bew.hacken(maxf(hub, 0.0), maxf(-hub, 0.0), moved < 0.5 and not riding, ride_y)
@@ -1140,7 +1223,8 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 		bob = -absf(sin(walk_t)) * 0.022
 		side = sin(walk_t) * 0.012
 	bob -= maxf(bew.duck, 0.0) * 0.07 + clampf(bew.vy * 0.006, -0.03, 0.03) * bew.luft   # die Hand hängt beim Abheben nach und federt bei der Landung
-	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
+	var jit: float = randf_range(-0.03, 0.03) * ratter if has_saw else 0.0  # Kettensäge rüttelt, im Holz am stärksten
+	view_pivot.rotation.z += randf_range(-0.02, 0.02) * ratter if has_saw else 0.0
 	var g: float = minf(1.0, delta * 12.0)
 	view_pivot.position.x = lerpf(view_pivot.position.x, vm_ort.x + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
 	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, vm_ort.y + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
@@ -1504,10 +1588,10 @@ func _local_chop(delta: float) -> void:
 		return
 	chopping = (weiter or _gedrueckt("chop")) and main.steuert() and squash_t <= 0.0 and _axt_frei()
 	var clicked := (klick_neu or Input.is_action_just_pressed("chop")) and chopping
+	var hit := _fest_oder(_magnet(_aim(MOB_REACH if mob else 8.0)))
 	klick_neu = false
 	if chopping and chop_timer <= 0.0:
 		klick.erase("chop")
-	var hit := _magnet(_aim(MOB_REACH if mob else 8.0))
 	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
@@ -1589,6 +1673,7 @@ func _local_chop(delta: float) -> void:
 	if info.get("hard", "") != "":
 		main.aim_text += "\n" + info.hard
 	if info.locked:
+		weiter = false
 		main.aim_text = info.msg
 		_hide_weak()
 		return
@@ -1605,7 +1690,7 @@ func _local_chop(delta: float) -> void:
 	if stuck:  # v33: Axt steckt fest, nur ein frischer Klick reisst sie raus (zaehlt als kritischer Treffer)
 		chopping = false
 		main.aim_text = "Die Axt steckt fest!  Klick, um sie rauszureißen"
-		if not clicked:
+		if not clicked and not (weiter and chop_timer <= 0.0):  # am Handy zieht sie sich beim Weiterhacken von allein heraus
 			return
 		stuck = false
 		chop_timer = main.tool_cd()
@@ -1619,9 +1704,11 @@ func _local_chop(delta: float) -> void:
 		if main.saw_hot_hit():
 			return
 		if key.begins_with("e") and (not main.wz2.hat("spitz") or info.get("hard", "") != ""):  # Update 115: Erzfels
+			weiter = false
 			main.wz2.klonk(hit.position)
 			return
 		if key.begins_with("z") and not main.wz2.hat("spitz"):  # Update 86: die Axt prallt am Steinbaum ab
+			weiter = false
 			main.wz2.klonk(hit.position)
 			return
 		var crit: bool = _weak_ab(hit.position) < (0.45 if key.begins_with("t") else 0.8) * (1.4 if main.mobile and not mob else 1.0) * (2.2 if main.has_buff("joint") else 1.0)

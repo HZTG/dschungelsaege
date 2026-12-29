@@ -1,15 +1,18 @@
 extends Node
 ## Update 217 (Adrian: "jeder brabbelt anders, aber kein Roboter-Brabbeln"): wer eine Sprechblase zeigt, brabbelt dazu. Der Text bleibt immer dabei.
-## Die Stimmen sind fertige Aufnahmen aus art/klang/geraeusche.py (br_<Stimme>, errechnet): ganze Sätze am Stück, nichts wird aus Silben geklebt.
-## sprechblasen.gd meldet neue Sätze, hier kommt je Satz eine passende Aufnahme: kurz, lang oder Frage (hebt sich am Ende).
+## Runde 214 ("Zu sehr nach Roboter"): neue Stimmen aus art/klang/reden.py und mund.py, ein durchgerechneter Mund mit Zunge, Lippen und Atem.
+## Je Figur eine Datei br_<Stimme> mit elf Aufnahmen hintereinander (STELLEN in klaenge/liste.gd), jede ein ganzer Satz am Stück.
+## sprechblasen.gd meldet neue Sätze, hier kommt je Satz eine passende Aufnahme: kurz, lang, Frage, Ausruf oder Lachen.
 ## Es reden höchstens zwei zugleich. Aus: Einstellungen > Klang, dazu Regler "Effekte" und das Urteil aus klangliste.gd.
 
 const WEIT := 16.0           # weiter weg brabbelt keiner
 const LAUT := -9.0
 const WIEDER := 45000        # ms: derselbe Satz aus derselben Blase ist so lange stumm
-const SAETZE := 8            # Aufnahmen je Stimme: 0-1 kurz, 2-5 Satz, 6-7 Frage
+const STELLEN := preload("res://klaenge/liste.gd").STELLEN
+const SAETZE := 11           # Aufnahmen je Stimme: 0-1 kurz, 2-5 Satz, 6-7 Frage, 8-9 Ausruf, 10 lachen (müde: gähnen, brummig: brummeln)
+const LACHT := ["haha", "hihi", "hoho", "hehe", "höhö", "kicher", "gähn", "hmpf", "uaah"]
 const MENSCH := ["mann", "brummig", "frau", "hektisch", "hell", "opa", "tief", "verschlafen", "oma"]
-const ALLE := ["mann", "brummig", "frau", "hektisch", "hell", "opa", "tief", "verschlafen", "oma", "kind", "tier", "affe"]
+const ALLE := ["mann", "brummig", "frau", "hektisch", "hell", "opa", "tief", "verschlafen", "oma", "kind", "tier", "affe", "waschbaer"]
 ## Leute der Zonen 1 bis 25 (zonentexte.gd), zu Hause und als Besuch im Camp
 const ZONE := ["mann", "mann", "tief", "kind", "hektisch", "frau", "brummig", "hell", "oma", "mann", "hektisch", "hell", "tief", "frau", "frau", "mann", "hektisch", "brummig",
 	"mann", "oma", "verschlafen", "frau", "brummig", "verschlafen", "hell", "opa"]
@@ -18,12 +21,12 @@ const MODELL := {"Affe": "affe", "Kalle": "affe", "Momo": "affe", "GastOma": "om
 	"Opa": "opa", "Lampenopa": "opa", "Herr": "opa", "SkMara": "frau", "SkBruno": "tief", "Kasi": "mann", "Fritz": "verschlafen", "Fine": "verschlafen", "Beni": "brummig", "Mika": "frau", "Palma": "oma", "Pepe": "kind",
 	"Kuller": "tief", "Hannes": "brummig", "Trude": "oma", "Fiete": "brummig", "Dachs": "tief", "Igel": "kind", "Has": "hell", "Baer": "tief", "Fleder": "tier", "Otter": "mann", "Mila": "tier", "Biber": "hektisch",
 	"Kroete": "verschlafen", "Tapir": "brummig", "Gans": "tier", "Huhn": "tier", "Kueken": "kind", "Pingu": "tier", "Ferkel": "tier", "Frosch": "tier", "Krabbe": "tier", "Tukan": "tier", "Papagei": "tier", "Eule": "opa",
-	"Riese": "tief", "Drache": "tief", "Elefant": "tief", "Nk": "tief", "Mond": "verschlafen", "Witz": "opa", "Lehr": "mann", "Oma": "oma", "Dino": "kind", "Wasch": "tier", "Wb": "tier",
+	"Riese": "tief", "Drache": "tief", "Elefant": "tief", "Nk": "tief", "Mond": "verschlafen", "Witz": "opa", "Lehr": "mann", "Oma": "oma", "Dino": "kind", "Wasch": "waschbaer", "Wb": "waschbaer",
 	"Kunde0": "mann", "Kunde1": "frau", "Kunde2": "opa", "Kunde3": "hell", "Kunde4": "tief", "Kunde5": "brummig", "Helfer5": "mann", "Helfer6": "hektisch", "Helfer7": "frau"}
 
 var main: Node
 var schnatter := [Vector3.INF, -9999]   # wo und wann (ms) zuletzt ein Affe geschnattert hat
-var kanal := []              # zwei Stimmen: {pl, b: Label3D, folge: [Nummern], ton, name}
+var kanal := []              # zwei Stimmen: {pl, b: Label3D, folge: [Nummern], ton, name, bis: Ende der Aufnahme in s}
 
 
 func _ready() -> void:
@@ -33,8 +36,7 @@ func _ready() -> void:
 		pl.max_distance = WEIT + 8.0
 		pl.max_db = -3.0
 		add_child(pl)
-		var k := {"pl": pl, "b": null, "folge": [], "ton": 1.0, "name": ""}
-		pl.finished.connect(_weiter.bind(k))
+		var k := {"pl": pl, "b": null, "folge": [], "ton": 1.0, "name": "", "bis": 0.0}
 		kanal.append(k)
 
 
@@ -66,6 +68,8 @@ func neu(b: Label3D, weit: float) -> void:
 	k.ton = st[1]
 	k.b = b
 	k.folge = folge(b.text)
+	if k.folge.size() in [1, 2] and k.folge[-1] < 6 and randf() < 0.12:
+		k.folge.append(10)  # ab und zu lacht oder gähnt einer von selbst hinterher
 	_spiel(k)
 
 
@@ -82,19 +86,24 @@ func takt() -> void:
 				k.b = null
 		else:
 			k.pl.global_position = k.b.global_position
+			if k.pl.playing and k.pl.get_playback_position() > k.bis:  # danach kommen 0,35 s Stille, dann schon die nächste Aufnahme
+				k.pl.stop()
+				_weiter(k)
 
 
 func _spiel(k: Dictionary) -> void:
 	var st: AudioStream = main.sfx.get(k.name)
 	var urteil: float = main.KLANGLISTE.db(main, k.name)
-	if k.folge.is_empty() or not st is AudioStreamRandomizer or urteil <= main.KLANGLISTE.STUMM:
+	if k.folge.is_empty() or st == null or urteil <= main.KLANGLISTE.STUMM:
 		k.b = null
 		return
-	k.pl.stream = (st as AudioStreamRandomizer).get_stream(k.folge.pop_front())
+	var wo: Array = STELLEN[k.name][k.folge.pop_front()]
+	k.pl.stream = st
+	k.bis = wo[0] + wo[1]
 	k.pl.volume_db = LAUT + urteil + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0))
-	k.pl.pitch_scale = k.ton * randf_range(0.97, 1.03)
+	k.pl.pitch_scale = k.ton * randf_range(0.96, 1.04)
 	k.pl.global_position = k.b.global_position
-	k.pl.play()
+	k.pl.play(maxf(0.0, wo[0] - 0.02))
 
 
 func _weiter(k: Dictionary) -> void:
@@ -124,18 +133,30 @@ static func _worte(t: String) -> String:
 static func folge(t: String) -> Array:
 	var aus := []
 	var satz := ""
-	for z in _worte(t) + ".":
+	var worte := _worte(t)
+	var lustig := LACHT.any(func(l): return l in worte.to_lower())
+	for z in worte + ".":
 		satz += z
 		if not z in ".!?\n":
 			continue
 		var n := satz.length()
 		if n > 2 and aus.size() < 4:
-			if z == "?":
+			if lustig:
+				aus.append(10)
+				lustig = false
+			elif z == "?":
 				aus.append(6 if n < 22 else 7)
+			elif z == "!":
+				aus.append(8 if n < 14 else 9)
 			else:
-				aus.append(0 if n < 7 else (1 if n < 14 else ([2, 4].pick_random() if n < 34 else [3, 5].pick_random())))
+				aus.append(0 if n < 7 else (1 if n < 14 else _anders([2, 4] if n < 34 else [3, 5], aus)))
 		satz = ""
 	return aus
+
+
+## nie zweimal hintereinander derselbe Satz
+static func _anders(wahl: Array, vor: Array) -> int:
+	return wahl.filter(func(x): return vor.is_empty() or x != vor[-1]).pick_random()
 
 
 ## [Stimme, eigene Tonlage] der Figur. Jede Figur behält ihre: sie hängt am Modell und am Platz, nicht am Zufall
@@ -191,9 +212,9 @@ func selbsttest() -> Array:
 	var f := []
 	var liste: Dictionary = preload("res://klaenge/liste.gd").LISTE
 	for s in ALLE + ZONE + MODELL.values():
-		if int(liste.get("br_" + s, 0)) != SAETZE:
+		if not liste.has("br_" + s) or STELLEN.get("br_" + s, []).size() != SAETZE:
 			f.append("brabbeln: Stimme %s fehlt" % s)
-	if folge("Hm.") != [0] or folge("Hast du mich gesehen?") != [6] or folge("Wer hat denn hier die ganze Zeit gehackt?") != [7] or folge("Opa Ewald:\n[E] reden") != [] or folge("A. Bb! Ccc? Dddd. Eeee. Ffff. Gggg.").size() != 4:
+	if folge("Hm.") != [0] or folge("Hast du mich gesehen?") != [6] or folge("Wer hat denn hier die ganze Zeit gehackt?") != [7] or _anders([2, 4], [6, 4]) != 2 or folge("Los!") != [8] or folge("Haha!") != [10] or folge("Opa Ewald:\n[E] reden") != [] or folge("A. Bb! Ccc? Dddd. Eeee. Ffff. Gggg.").size() != 4:
 		f.append("brabbeln: Sätze %s" % [folge("Hast du mich gesehen?")])
 	if _worte("Noch 12 Sekunden") != _worte("Noch 11 Sekunden") or _worte("Berta:\nHallo!") != "Hallo!":
 		f.append("brabbeln: Worte")
