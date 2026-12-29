@@ -123,6 +123,8 @@ func _campab() -> void:
 	for a in args:
 		if a.begins_with("--stufen="):
 			stufen = Array(a.substr(9).split(",")).map(func(x): return int(x))
+	if main.mobile:
+		main.tempo.probe = 2  # sonst laufen die Nebensachen und fernen Orte hier anders als im Spiel
 	get_viewport().disable_3d = true
 	await get_tree().create_timer(30.0).timeout
 	for i in 3:  # zwei Runden von netze.gd in Ruhe zu Ende laufen lassen: am PC mit dem Handy-Renderer dauern sie sonst Minuten

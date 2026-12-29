@@ -93,6 +93,7 @@ var stoff_nr := 0
 var pause := 3.0
 var geholt := {}             # [Modell, Fläche] -> Ecken. Aus dem Grafikchip zurückholen hält ihn jedes Mal an, darum jede nur einmal je Runde
 var geholt_n := 0
+var spaete := 0           # so viele stehen noch nicht in der Datei
 var geholt_wer := {}      # nur Messung: was mitten im Spiel aus dem Grafikchip kam -> wie oft
 var geholt_us := 0
 var geholt_mal := 0
@@ -232,6 +233,9 @@ func _runde() -> void:
 				await get_tree().process_frame
 				ende = Time.get_ticks_usec() + _schritt()
 	_vergessen()
+	if speicher_an and spaete >= SPAETE_AB and speicher_auftrag < 0:  # Runde 217: Talentbaum und Häuser kamen erst nach dem Laden dran, jedes Mal wieder aus dem Grafikchip
+		spaete = 0
+		speicher_auftrag = WorkerThreadPool.add_task(_datei_schreiben.bind(SPEICHER % main.VERSION, gespeichert.duplicate()), false, "Flächen merken")
 	baut = false
 
 
@@ -646,9 +650,11 @@ func _geholt(mesh: Mesh, s: int) -> Array:
 		geholt_n += 1
 		if fertig:  # Runde 217: mitten im Spiel. Wer hier fehlte, wurde in jeder Runde (alle 20 Sekunden) neu geholt, bis zu fünfmal je Sekunde ein Halt für den Grafikchip
 			var n := _name(mesh, s)
-			geholt_wer[n if n != "" else mesh.get_class()] = int(geholt_wer.get(n if n != "" else mesh.get_class(), 0)) + 1
-			if n != "" and main.mobile:
+			var wer := n if n != "" else "ohne Namen %d|%d mit %d Ecken" % [mesh.get_instance_id(), s, geholt[schluessel][Mesh.ARRAY_VERTEX].size()]
+			geholt_wer[wer] = int(geholt_wer.get(wer, 0)) + 1
+			if n != "" and main.mobile and mesh is ArrayMesh and geholt[schluessel][Mesh.ARRAY_NORMAL] != null:
 				gespeichert[n] = geholt[schluessel]
+				spaete += 1
 	return geholt[schluessel]
 
 
@@ -658,6 +664,7 @@ func _geholt(mesh: Mesh, s: int) -> Array:
 ## Flächen stehen beim nächsten Mal in einer Datei. Sie gilt für eine Version, der erste Start nach einem Update schreibt sie neu.
 const SPEICHER := "user://flaechen_%d.bin"
 const SPEICHER_NEU_AB := 100  # so viele neue Flächen, dann lohnt Schreiben
+const SPAETE_AB := 40
 var gespeichert := {}         # Name -> die vier Listen, die _flaeche braucht (Plätze wie bei surface_get_arrays)
 var speicher_auftrag := -1    # WorkerThreadPool
 var speicher_an: bool = OS.has_feature("template") and OS.has_feature("mobile") or "--flaechen" in OS.get_cmdline_user_args()  # beim Entwickeln ändern sich Modelle ohne neue Version
@@ -710,7 +717,7 @@ func _speicher_schreiben() -> void:
 			gespeichert[n] = geholt[k]
 			neue += 1
 	if neue >= SPEICHER_NEU_AB:
-		speicher_auftrag = WorkerThreadPool.add_task(_datei_schreiben.bind(SPEICHER % main.VERSION, gespeichert), false, "Flächen merken")
+		speicher_auftrag = WorkerThreadPool.add_task(_datei_schreiben.bind(SPEICHER % main.VERSION, gespeichert.duplicate()), false, "Flächen merken")  # eine Kopie: im Spiel kommen noch welche dazu
 	# Runde 212: gespeichert bleibt. Was erst nach dem Laden dazukommt (Tore, Baustellen), müsste sonst doch wieder einzeln aus dem Grafikchip
 
 
