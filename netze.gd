@@ -63,7 +63,10 @@ class Netz:
 	var an := 0                 # Teile, die gerade zu sehen sind
 	var laden := false          # hinter dem Ladebild gebaut (nur für die Messung)
 
+const SCHRIFT := preload("res://schriftnetz.gd")
+
 var main: Node
+var schrift: Node            # die Schilder (schriftnetz.gd)
 var netze: Array[Netz] = []
 var teile: Array[Teil] = []
 var teil_zu := {}            # Knoten-Nummer -> Teil
@@ -132,6 +135,12 @@ func laden(nebenbei := Callable()) -> void:
 	while baut:
 		await get_tree().process_frame
 	_speicher_da()
+	var schilder: bool = main.mobile and not "--ohne-schriftnetz" in OS.get_cmdline_user_args()
+	if schilder:
+		schrift = SCHRIFT.new()
+		schrift.main = main
+		add_child(schrift)
+		await schrift.merken()
 	await _runde()
 	var ruhe := get_tree().create_timer(RUHE_EILIG)
 	if nebenbei.is_valid():
@@ -140,6 +149,8 @@ func laden(nebenbei := Callable()) -> void:
 		await ruhe.timeout
 	if not baut:
 		await _runde()
+	if schilder:
+		await schrift.bauen()
 	if main.funktionen:
 		main.funktionen.bandheld.ruhe.saal.vorab(main)  # Runde 210: sonst stünde das Bild beim ersten Lied
 	eilig = false
@@ -200,6 +211,8 @@ func _runde() -> void:
 			var feld: float = FELD_WEIT if main.mobile and (weit <= 0.0 or weit >= 120.0) else FELD
 			gruppen.get_or_add([floori(m.x / feld), floori(m.z / feld), x.cast_shadow, weit, 0.0 if main.mobile else x.visibility_range_end_margin], []).append(x)
 	_vergessen()
+	if main.mobile:
+		gruppen = _reste(gruppen)
 	for g in gruppen:
 		if await verschmelzen(gruppen[g], true) == null:
 			for x in gruppen[g]:  # steht allein
@@ -214,6 +227,23 @@ func _runde() -> void:
 				ende = Time.get_ticks_usec() + _schritt()
 	_vergessen()
 	baut = false
+
+
+## Runde 215 (Handy): Was in seinem Feld und seiner Sichtweite fast allein steht, war je Teil ein Aufruf. Solche Reste kommen in ein Netz mit
+## der weitesten Sicht, das kostet nur ein paar Dreiecke mehr
+func _reste(gruppen: Dictionary) -> Dictionary:
+	var gut := {}
+	for g in gruppen:
+		var flaechen: int = gruppen[g].reduce(func(n, x): return n + (x.mesh.get_surface_count() if is_instance_valid(x) and x.mesh else 0), 0)
+		if flaechen >= MIN_FLAECHEN:
+			gut[g] = gruppen[g]
+			continue
+		var x: MeshInstance3D = gruppen[g][0]
+		if not is_instance_valid(x) or not x.is_inside_tree():
+			continue
+		var m: Vector3 = x.global_transform * x.get_aabb().get_center()
+		gut.get_or_add(["rest", floori(m.x / FELD_WEIT), floori(m.z / FELD_WEIT), g[2]], []).append_array(gruppen[g])
+	return gut
 
 
 ## Netze, deren Teile es alle nicht mehr gibt (Tore werden nur in der Nähe gebaut)
@@ -271,7 +301,7 @@ func _unberuehrt(mi: MeshInstance3D) -> bool:
 ## Shader-Art eines Materials ("" = passt nicht ins Netz: durchsichtig, eigener Shader, Bild nach UV ...)
 func art(ma: Material) -> String:
 	var m := ma as StandardMaterial3D
-	if m == null or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL \
+	if m == null or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.shading_mode == BaseMaterial3D.SHADING_MODE_PER_VERTEX \
 			or m.next_pass != null or m.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED or m.render_priority != 0 or m.no_depth_test or m.grow \
 			or m.normal_enabled or m.rim_enabled or m.ao_enabled or m.clearcoat_enabled or m.backlight_enabled or m.subsurf_scatter_enabled \
 			or m.vertex_color_is_srgb or m.uv1_world_triplanar or m.metallic_texture or m.roughness_texture or m.emission_texture \
@@ -282,6 +312,8 @@ func art(ma: Material) -> String:
 		_kacheln()
 		if not schicht_zu.has(m.albedo_texture) or not m.uv1_triplanar or m.uv1_triplanar_sharpness != 1.0 or m.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST:
 			return ""
+	if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:  # Runde 215: die grauen Pokale an der Rangtafel waren 19 Aufrufe
+		return "" if m.emission_enabled else "cull_%s, unshaded" % ["back", "front", "disabled"][m.cull_mode]
 	return "cull_%s, diffuse_%s, specular_%s" % [["back", "front", "disabled"][m.cull_mode], ["burley", "lambert", "lambert_wrap", "toon"][m.diffuse_mode], ["schlick_ggx", "toon", "disabled"][m.specular_mode]]
 
 
@@ -338,7 +370,7 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	var n := 0
 	for mi in mis:
 		n += mi.mesh.get_surface_count() if is_instance_valid(mi) and mi.mesh else 0
-	if n < MIN_FLAECHEN:
+	if n < (2 if main.mobile else MIN_FLAECHEN):
 		return null
 	var ende := Time.get_ticks_usec() + _schritt()
 	var netz := Netz.new()
@@ -432,8 +464,14 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array(), PackedVector3Array(), PackedVector3Array()])
 	var ab: int = f[0].size()
 	var ecken: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var normalen := PackedVector3Array()
+	if arr[Mesh.ARRAY_NORMAL] != null:
+		normalen = arr[Mesh.ARRAY_NORMAL]
+	else:  # ohne Licht (unshaded) hat manches Modell keine
+		normalen.resize(ecken.size())
+		normalen.fill(Vector3.UP)
 	f[0].append_array(xf * ecken)
-	f[1].append_array(Transform3D(xf.basis.inverse().transposed(), Vector3.ZERO) * (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array))
+	f[1].append_array(Transform3D(xf.basis.inverse().transposed(), Vector3.ZERO) * normalen)
 	var farben := PackedColorArray()
 	if arr[Mesh.ARRAY_COLOR] != null:
 		farben = arr[Mesh.ARRAY_COLOR]
@@ -443,7 +481,7 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 	f[2].append_array(farben)
 	if main.mobile:  # für den Handy-Shader, siehe netz.gdshader
 		f[5].append_array(Transform3D(Basis.from_scale(kachel * Vector3(1, -1, 1)), Vector3.ZERO) * ecken)
-		f[6].append_array(arr[Mesh.ARRAY_NORMAL])
+		f[6].append_array(normalen)
 	var nr := PackedFloat32Array()
 	nr.resize(ecken.size())
 	nr.fill(zeile)

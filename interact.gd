@@ -38,7 +38,6 @@ var text := ""
 var geht := false
 var zaehlen := false       # Ziel-Sonde (campcheck.gd): auch merken, ob irgendetwas genau im Fadenkreuz lag
 var kreuz_da := false
-var kette := false         # main._interact_target läuft gerade als Rückfall
 var seit_ms := 0
 var e_ms := -9999
 var an_ms := -9999         # wann und wo der Hinweis zuletzt berechnet wurde
@@ -119,15 +118,19 @@ func _nur_abstand() -> Array:
 
 func _sammeln(pos: Vector3) -> void:
 	var jetzt := Time.get_ticks_msec()
-	if jetzt - nah_ms < 500 and pos.distance_squared_to(nah_ort) < 25.0:
+	if jetzt - nah_ms < (SAMMELN_HOECHSTENS if main.mobile else 500) and pos.distance_squared_to(nah_ort) < 25.0:
 		return
 	nah_ms = jetzt
 	nah_ort = pos
 	nah = []
-	for s in fest:
-		if _da(s.wo) and _ort(s.wo).distance_to(pos) < UMKREIS:
-			nah.append(s)
+	_punkte_fest()
 	_punkte(pos)
+
+
+func _punkte_fest() -> void:
+	for s in fest:
+		if _da(s.wo) and _ort(s.wo).distance_to(nah_ort) < UMKREIS:
+			nah.append(s)
 
 
 func _da(wo) -> bool:
@@ -508,10 +511,8 @@ func suche() -> Array:
 		best = _wald(lp, pos)
 	if best.key.is_empty() and main.handwerk:  # Kettensäge pflegen geht überall, wenn sonst nichts im Blick ist
 		best = {"key": main.handwerk.target(pos)}
-	if best.key.is_empty() and not (main.baustellen and main.baustellen.zu_bei(pos, 6.0)):  # Module, die nur in der alten Kette stehen
-		kette = true
-		best = {"key": main._interact_target(), "w": 1.0, "p": Vector3.INF, "kreuz": false, "spot": {}}
-		kette = false
+	if best.key.is_empty() and main.spiel and not (main.baustellen and main.baustellen.zu_bei(pos, 6.0)):  # Runde 215: der Würfeltisch gilt auch, ohne ihn anzusehen. Alle anderen Module sind oben schon gefragt, hier kamen sie ein zweites Mal dran
+		best = {"key": main.spiel.target(pos), "w": 1.0, "p": Vector3.INF, "kreuz": false, "spot": {}}
 	_setze(best)
 	return ziel
 
@@ -532,6 +533,24 @@ const VORAB_MS := 700       # älter gilt nicht (hinweis() ruht zum Beispiel in 
 var vorab := {}            # Modul -> [Ziel, blick()-Punkte, wann]
 var vorab_offen: Array = []
 var vorab_je := 0
+## Runde 215: auch die Orte im Umkreis kommen reihum dran, alle auf einmal waren alle halbe Sekunde der größte Teilschritt
+const SAMMELN_NEU := 400          # ms, ab dann neu suchen
+const SAMMELN_HOECHSTENS := 1500  # älter gilt nicht
+var sammel_offen: Array = []
+var sammel_nah: Array = []
+var sammel_ort := Vector3.INF
+
+
+func _sammel_schritt() -> void:
+	var alt := [nah, nah_ort]
+	nah = sammel_nah
+	nah_ort = sammel_ort
+	(sammel_offen.pop_front() as Callable).call()
+	if sammel_offen.is_empty():
+		nah_ms = Time.get_ticks_msec()
+		return
+	nah = alt[0]
+	nah_ort = alt[1]
 
 
 func vorab_schritt(d: float) -> void:
@@ -543,10 +562,22 @@ func vorab_schritt(d: float) -> void:
 			return
 		var weg := _nur_abstand()
 		vorab_offen = main._blick_module().filter(func(m): return m != null and m != main.funktionen and not m in weg and m.has_method("target")) + (main.funktionen.module if main.funktionen else [])
+		if Time.get_ticks_msec() - nah_ms > SAMMELN_NEU:
+			sammel_nah = []
+			sammel_ort = lp.global_position
+			sammel_offen = [_punkte_fest, _punkte_camp.bind(sammel_ort), _punkte_module, _punkte_wesen, _punkte_welt.bind(sammel_ort), _punkte_bauteile]
 		vorab_je = ceili(vorab_offen.size() * clampf(d / VORAB_S, 0.1, 0.5))
+	if not sammel_offen.is_empty():
+		_sammel_schritt()
 	for i in mini(vorab_je, vorab_offen.size()):
 		var m: Object = vorab_offen.pop_back()
 		vorab[m] = [fragen(m, lp.global_position), gemerkt.duplicate(), Time.get_ticks_msec()]
+
+
+## Schon gefragt und nichts da? Das ist bei fast allen Modulen so
+func vorab_leer(m: Object) -> bool:
+	var v: Array = vorab.get(m, [])
+	return not v.is_empty() and v[0].is_empty() and Time.get_ticks_msec() - int(v[2]) < VORAB_MS
 
 
 ## Ziel eines Moduls, danach stehen seine blick()-Punkte in gemerkt
@@ -561,6 +592,7 @@ func fragen(m: Object, pos: Vector3) -> Array:
 
 func vorab_weg() -> void:
 	vorab.clear()
+	sammel_offen.clear()
 	vorab_offen.clear()
 
 
@@ -578,7 +610,7 @@ func _kandidaten(pos: Vector3) -> Array:
 	var i := 0
 	for m in main._blick_module():
 		i += 1
-		if m == null or m in weg:
+		if m == null or vorab_leer(m) or m in weg:
 			continue
 		var t: Array = fragen(m, pos) if m.has_method("target") else []
 		if not t.is_empty():
