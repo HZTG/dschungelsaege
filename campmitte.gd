@@ -623,13 +623,42 @@ func innen_check() -> Array:
 func posen() -> void:
 	var c: Vector3 = main._flat(main.CENTER)
 	var sp: Array = main.shot_posen
+	var flug := Camera3D.new()
+	flug.fov = 60.0
+	flug.far = 400.0
+	main.add_child(flug)
+	var start: Vector3 = main._flat(main.SPAWN)
+	for r in [["nord", Vector3(0, 0, -1)], ["ost", Vector3(1, 0, 0)], ["sued", Vector3(0, 0, 1)], ["west", Vector3(-1, 0, 0)]]:  # der erste Blick nach dem Start
+		sp.append(["mitte_" + r[0], func():
+			main.day_time = 0.5
+			main.ui_root.visible = false
+			main._pose(start + Vector3(0, 0.3, 0), start + r[1] * 9.0, -0.03)
+			await get_tree().create_timer(0.6).timeout])
+	for h in [["oben", Vector3(0, 31, 4)], ["schraeg", Vector3(-3, 11, 25)]]:
+		sp.append(["mitte_" + h[0], func():
+			main.local_player.position = start + Vector3(0, 0.3, 0)
+			flug.look_at_from_position(c + h[1], c)
+			flug.current = true
+			await get_tree().create_timer(0.6).timeout])
 	for z in [1, 5, 12, 25]:
 		sp.append(["ableger%d" % z, func():
+			flug.current = false
+			main.local_player.cam.current = true
 			main.day_time = 0.5
 			probe_zone = z
 			_wachsen(false)
-			main._pose(c + Vector3(-1.5, 0.3, 11), c + Vector3(0, 3.0, -7), 0.05)
+			main._pose(baum.global_transform * Vector3(2.5, 0.3, -9.0), baum.global_position, 0.12)
 			await get_tree().create_timer(0.4).timeout])
+	sp.append(["ableger_oben", func():
+		flug.look_at_from_position(baum.global_transform * Vector3(-8, 15, -15), baum.global_position + Vector3(0, 3, 0))
+		flug.current = true
+		await get_tree().create_timer(0.6).timeout
+		probe_zone = 0
+		main.ui_root.visible = true
+		_liste_nah()])
+	sp.append(["mitte_ende", func():
+		flug.current = false
+		main.local_player.cam.current = true])
 	for e in [["suchen", "SuchPfahl"], ["farben", "Farbtoepfe"], ["bilder", "VorherHeute"]]:
 		var n: Node3D = orte[e[1]]
 		sp.append(["cm_" + e[0], func():
@@ -656,3 +685,21 @@ func vorherbild() -> void:
 		main.day_time = 0.5
 		main.local_player.position = LP.MITTE + Vector3(0, 0.5, 60)
 		cam.current = true])
+
+
+func _liste_nah() -> void:  # TEMP
+	var d := {}
+	for mi in main.find_children("*", "GeometryInstance3D", true, false):
+		if not mi.is_visible_in_tree() or mi is Label3D or mi is CPUParticles3D or mi is MultiMeshInstance3D:
+			continue
+		var w: AABB = mi.global_transform * mi.get_aabb()
+		if w.size.length() > 30.0 or Vector2(w.get_center().x, w.get_center().z - 270.0).length() > 24.0:
+			continue
+		var p: Node = mi
+		while p.get_parent() != main and p.get_parent().get_parent() != main:
+			p = p.get_parent()
+		var k := str(main.get_path_to(p))
+		d[k] = w if not d.has(k) else (d[k] as AABB).merge(w)
+	for k in d:
+		var w: AABB = d[k]
+		print("NAH %s x %.1f..%.1f z %.1f..%.1f h %.1f" % [k, w.position.x, w.end.x, w.position.z, w.end.z, w.end.y])

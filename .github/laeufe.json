@@ -1,0 +1,1 @@
+[{"name":"bilder","bild":true,"minuten":20,"args":"--host --port=7000 --shot --spass=campmitte --wait=25"}]
