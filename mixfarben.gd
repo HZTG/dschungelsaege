@@ -18,3 +18,13 @@ static func farben(arr: Array, ab: AABB) -> PackedColorArray:
 		var c := UNTEN.lerp(OBEN, smoothstep(0.0, 1.0, (vs[i].y - lo) / h))
 		cs[i] = c * alt[i] if alt != null and alt.size() == vs.size() else c
 	return cs
+
+
+## Update 217: Augen und Mund für gesicht.gd. Steht hier, weil modell_import.gd beim allerersten Import nichts laden darf, was selbst Modelle braucht
+const AUGEN := ["EyeWhite", "Pupil"]
+const MUND := ["Mouth", "Lips"]
+static func kasten_um(ps: PackedVector3Array) -> AABB:
+	var b := AABB(ps[0], Vector3.ZERO)
+	for p in ps:
+		b = b.expand(p)
+	return b

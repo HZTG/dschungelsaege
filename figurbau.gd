@@ -269,7 +269,7 @@ static func _lesen(me: Mesh) -> Array:
 	if not _teile.has(me):
 		var l := []
 		for si in me.get_surface_count():
-			var arr := me.surface_get_arrays(si)
+			var arr := preload("res://flaechen.gd").lies(me, si, true)
 			var m := me.surface_get_material(si)
 			var idx = arr[Mesh.ARRAY_INDEX]
 			var c := Color.WHITE

@@ -20875,7 +20875,7 @@ func rune_spots(m: Mesh) -> Array:
 		return _rune_spot_cache[m]
 	var pts := PackedVector3Array()
 	for si in m.get_surface_count():
-		for p in m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+		for p in preload("res://flaechen.gd").lies(m, si, true)[Mesh.ARRAY_VERTEX]:
 			if p.z < -0.07:
 				pts.append(p)
 	var out := []
