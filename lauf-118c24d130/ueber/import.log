@@ -2239,8 +2239,8 @@ reimport: begin: (Re)Importing Assets steps: 14
 	reimport: step 0: sm_affe.png
 	reimport: step 1: sm_flamingo.png
 	reimport: step 2: sm_hai.png
-	reimport: step 4: sm_igel.png
-	reimport: step 5: sm_kaktus.png
+	reimport: step 3: sm_huhn.png
+	reimport: step 6: sm_klo.png
 	reimport: step 7: sm_kuerbis.png
 	reimport: step 8: sm_kugel.png
 	reimport: step 9: sm_mond.png
@@ -2774,6 +2774,46 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 520: wackelturm.gd
 	update_script_paths_documentation: step 521: waechter.gd
 	update_script_paths_documentation: step 522: waechter_trick.gd
+SCRIPT ERROR: Parse Error: Identifier "lauf" not declared in the current scope.
+          at: GDScript::reload (res://waechter_zweit.gd:15)
+SCRIPT ERROR: Parse Error: Identifier "tag" not declared in the current scope.
+          at: GDScript::reload (res://waechter_zweit.gd:21)
+SCRIPT ERROR: Parse Error: Function "_dazu()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:54)
+SCRIPT ERROR: Parse Error: Function "_setzen()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:64)
+SCRIPT ERROR: Parse Error: Function "_dazu()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:74)
+SCRIPT ERROR: Parse Error: Function "_dann()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:77)
+SCRIPT ERROR: Parse Error: Function "_dann()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:79)
+SCRIPT ERROR: Parse Error: Function "_dann()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:90)
+SCRIPT ERROR: Parse Error: Function "_dann()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:93)
+SCRIPT ERROR: Parse Error: Function "_dann()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:97)
+SCRIPT ERROR: Parse Error: Identifier "fertig" not declared in the current scope.
+          at: GDScript::reload (res://waechter_zweit.gd:99)
+SCRIPT ERROR: Parse Error: Identifier "getan" not declared in the current scope.
+          at: GDScript::reload (res://waechter_zweit.gd:124)
+SCRIPT ERROR: Parse Error: Function "_dann()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:136)
+SCRIPT ERROR: Parse Error: Function "_setzen()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:146)
+SCRIPT ERROR: Parse Error: Function "_druecke()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:168)
+SCRIPT ERROR: Parse Error: Function "_setzen()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:248)
+SCRIPT ERROR: Parse Error: Identifier "fertig_mit" not declared in the current scope.
+          at: GDScript::reload (res://waechter_zweit.gd:251)
+SCRIPT ERROR: Parse Error: Function "_setzen()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:258)
+SCRIPT ERROR: Parse Error: Function "_setzen()" not found in base self.
+          at: GDScript::reload (res://waechter_zweit.gd:270)
+ERROR: Failed to load script "res://waechter_zweit.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 523: waechter_zweit.gd
 	update_script_paths_documentation: step 524: waldding.gd
 	update_script_paths_documentation: step 525: waldklein.gd
