@@ -549,6 +549,8 @@ const KAM_BODEN := 0.55
 func _fahrt_weit() -> float:
 	if main.laster and main.laster.platz_von(peer_id) >= 0:
 		return 2.2
+	if main.funktionen and main.funktionen.sofa and main.funktionen.sofa.platz_von(peer_id) >= 0:   # Runde 219
+		return 1.8
 	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
 		return 1.5
 	if main.funktionen and main.funktionen.bandtour.cam_alt > 0.0:
@@ -936,7 +938,7 @@ func schlaeft() -> bool:
 
 ## Im Zug, im Laster, auf Floß und Lore: da bewegt sich das Ding, nicht die Figur
 func _faehrt_mit() -> bool:
-	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
+	return ride_t >= 0.0 or main.laster and main.laster.platz_von(peer_id) >= 0 or main.funktionen and main.funktionen.sofa and main.funktionen.sofa.platz_von(peer_id) >= 0 or main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0
 
 
 ## Auf Floß, Lore, Laster und unter Wasser steckt die Axt weg
@@ -1029,7 +1031,7 @@ func _update_visuals(delta: float) -> void:
 	var faehrt := _faehrt_mit()
 	if faehrt:
 		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
-	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0 or main.funktionen and main.funktionen.sofa and main.funktionen.sofa.platz_von(peer_id) >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
 	bew.vor(delta, faehrt or bank)
 	var ride_y := grund_y() + (sitz_y if bank else 0.0) - sink
 	arm_l.scale = Vector3.ONE  # arm_zu macht sie an einem dicken Bauch länger
@@ -1318,6 +1320,8 @@ func _local_move(delta: float) -> void:
 		yaw -= look.x * ps
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
+		return
+	if main.funktionen and main.funktionen.sofa.faehrt_mich(self, delta):  # Runde 219: sitzt auf dem fahrenden Sofa
 		return
 	if main.draussen and main.draussen.bahn.faehrt_mich(self):  # Update 172: sitzt in der Waldbahn
 		return

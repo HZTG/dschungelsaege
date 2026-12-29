@@ -99,6 +99,7 @@ func _process(delta: float) -> void:
 	beine(0.7 if l.halt < 0 else 0.0)
 	var t := Time.get_ticks_msec() * 0.001
 	var kopf: Node3D = w.kopf
+	w.n.scale = Vector3.ONE * 1.25 * fk.verkehrt.gr   # Runde 219: am Verkehrten Tag haushoch
 	# Hühner nicken beim Gehen: der Kopf schnellt vor und bleibt dann stehen, bis der Körper nachkommt
 	var u := fposmod(schritt_t / PI, 1.0)
 	kopf.position.z = -0.17 - ((smoothstep(0.0, 0.22, u) - u) * 0.11 if l.halt < 0 else 0.0)
@@ -168,7 +169,7 @@ func note(n: int) -> String:
 
 
 func target(_pos: Vector3) -> Array:
-	if w.is_empty() or not w.n.visible or redet() or not fk.nah(w.n, 3.6):
+	if w.is_empty() or not w.n.visible or redet() or fk.verkehrt.riesig() or not fk.nah(w.n, 3.6):
 		return []
 	return ["huhn"] if fk.schaut(w.n.global_position + Vector3(0, 0.7, 0), 3.4, 0.9) else []
 

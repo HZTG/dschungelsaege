@@ -58,6 +58,7 @@ static var FORM := {
 	"emma": {"*": 9}, "wummbo": {"n": 0}, "affenteam": {"l": 5, "p": 0}, "affenurlaub": {"s": 4, "k": 0},
 	"tiername": {"*": ""}, "tierton": {"*": [["", ""]]},
 	"fest217": {"tag": 0, "bis": 6, "art": "", "wer": {"*": 0}},   # Runde 217
+	"verr219": {"*": {"*": 0}},   # Runde 219
 	"wald216": {"*": {"*": 0}}, "neu216": [""], "fotoraetsel": {"id": 0, "von": "", "p": [0, 0], "b": [0, 0, 0], "tag": "", "gef": ""}, "affenwurf": {"b": {"*": 0}, "w": ["", 0]}, "wackelturm": {"r": ["", 0], "h": {"*": 0}}, "schnecken": {"*": 0}, "kapimehr": {"bau": 1, "an": [""]},
 	"tagding": {"tag": 0, "art": "", "x": 0, "z": 0, "r": 0, "vor": [""]},
 	"zeitkapsel": {"*": {"i": 5, "item": "", "text": "", "tag": 0, "zone": 0, "baeume": 0}},

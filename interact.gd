@@ -409,6 +409,8 @@ func _zustand(pos: Vector3) -> Array:
 		return tn
 	if main.laster and main.laster.platz_von(me) >= 0:
 		return ["laster", "aus"]
+	if main.funktionen and main.funktionen.sofa.platz_von(me) >= 0:  # Runde 219
+		return ["fk", main.funktionen.sofa.name, "ab"]
 	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
 		return ["c3", main.draussen.bahn, "aus"]
 	if main.funktionen and main.funktionen.bandtour.faehrt_mit():  # sonst galt [Absteigen] dem Haus, an dem man vorbeifährt

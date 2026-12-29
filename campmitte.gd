@@ -27,7 +27,7 @@ const FARBEN := [["Wie am Anfang", Color.TRANSPARENT], ["Rot", Color(0.9, 0.25, 
 	["Türkis", Color(0.2, 0.75, 0.7)], ["Blau", Color(0.24, 0.5, 0.92)], ["Lila", Color(0.62, 0.38, 0.88)], ["Weiß", Color(0.95, 0.93, 0.88)]]
 ## Jeder Ort hat sein eigenes Bild im Wegweiser (Häuser und eigene Bäume teilen sich eins, die Nummer am Namen fällt weg)
 const BILD := {
-	"AbreissKalender": "u_zeit", "SchlafBaum": "wk_haengematte",
+	"AbreissKalender": "u_zeit", "ErzaehlerPult": "f_buch", "SchlafBaum": "wk_haengematte",
 	"schmiede": "st_schmiede", "WerkzeugWand": "wk_hammer", "werkbank": "st_werkbank", "SaegeBank": "tool3", "truhe": "st_holzlager", "RohstoffRegal": "item_harz", "ErzBank": "wz_spitzhacke",
 	"AxtStaender": "tool0", "schreinerei": "st_schreinerei", "muehle": "st_muehle", "Windrad": "wahl_0_0", "garage": "au_garage2", "erfinder": "st_erfinder", "Koehlerplatz": "item_kohle",
 	"Kohlenmeiler": "w_feuer", "HolzTurm": "au_muehle3", "Uebungsstamm": "ab_riese", "KarrenStand": "au_muehle2", "MessTafel": "f_messen", "Papiermuehle": "item_seite", "Harzkueche": "au_huette4",
@@ -51,7 +51,7 @@ const BILD := {
 }
 const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer", "mitte"]
 ## Sätze für Orte, die weder Bucht noch Baustelle sind
-const WOZU := {"SchlafBaum": "Schlafen, bis es hell wird", "AbreissKalender": "Such dir einen verrückten Tag aus", "BilderWand": "Bilder von allen, die hier mitgemacht haben", "ZettelBrett": "Zettel aufhängen und Klatsch von gestern lesen", "TeamBrett": "Wo ist wer? Winken und schenken", "Kreidetafel": "Bonus für einen Abend am Feuer",
+const WOZU := {"SchlafBaum": "Schlafen, bis es hell wird", "ErzaehlerPult": "Hier wird gelogen, dass sich die Balken biegen", "AbreissKalender": "Such dir einen verrückten Tag aus", "BilderWand": "Bilder von allen, die hier mitgemacht haben", "ZettelBrett": "Zettel aufhängen und Klatsch von gestern lesen", "TeamBrett": "Wo ist wer? Winken und schenken", "Kreidetafel": "Bonus für einen Abend am Feuer",
 	"Aufgaben": "Neue Aufträge für das Team", "TippsPult": "Alles zum Nachlesen", "Kartentisch": "Die Weltkarte zum Anfassen", "RitzTafel": "Namen, die ihr in Bäume geritzt habt", "VorherHeute": "Das Camp am ersten Tag und jetzt", "Schaukasten": "Falter und Leuchtpilze",
 	"Lesepult": "Euer Tagebuch", "Erinnerungstruhe": "Andenken an alte Runden", "Post": "Jeden Tag ein neuer Brief", "SuchPfahl": "Hier findest du jeden Ort", "Farbtoepfe": "Fahnen und Tore anmalen", "Radio": "Musik an oder aus", "Ente": "Wie viele Gummi-Enten habt ihr?",
 	"RundenChor": "Alte Runden singen ein Lied", "GastPlatz": "Abends sitzt hier ein Gast", "Karaoke": "Singen mit der Band", "Ableger": "Ein Kind vom Mega-Baum", "ErinnerungsEcke": "Hier hängt, was ihr alles gefunden habt", "EntdeckerWand": "Bilder vom ganzen Wald, und was noch fehlt",

@@ -38,7 +38,10 @@ func _plaetze(fk: Node) -> Array:
 		main.prog["fk_platz"] = {}
 		for m in l:
 			m.such_ab = 0
-			if not m._finden():
+			var da: bool = m._finden()
+			for v in l.size():        # Runde 219: verr219.gd lässt erst alle anderen suchen
+				da = da or m._finden()
+			if not da:
 				f.append("Lauf %d: kein Platz für %s in Zone %d" % [lauf, m.node.name, m.wild])
 		var fp: Dictionary = main.prog.fk_platz
 		for a in l:

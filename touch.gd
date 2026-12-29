@@ -367,6 +367,8 @@ func _sonder() -> Array:
 		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen", "schleichen"]}, ruhe]
 	if m.laster and m.laster.platz_von(ich) >= 0:
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
+	if m.funktionen and m.funktionen.sofa.platz_von(ich) >= 0:  # Runde 219
+		return [{"statt": "benutzen", "text": "Abspringen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if m.draussen and m.draussen.bahn.platz_von(ich) >= 0:  # Update 172: Waldbahn
 		var heizt: bool = m.draussen.bahn.platz_von(ich) < 3
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Pfeife"}, {"statt": "axt", "text": "Kohle", "bild": "", "act": "chop"} if heizt else {"weg": ["axt"]}, {"weg": ["schleichen"]}, ruhe]
@@ -596,7 +598,7 @@ func _sicht_folgen() -> void:
 ## Am Steuer steht die Kamera hinter dem Laster, am Fernrohr im Rohr
 func _eigene_kamera() -> bool:
 	var m = main
-	return (m.laster and m.laster.platz_von(m._my_id()) >= 0) or (m.bauwerk and m.bauwerk.rohr_an) or (m.funktionen and m.funktionen.garten.fernrohr_an)
+	return (m.laster and m.laster.platz_von(m._my_id()) >= 0) or (m.funktionen and m.funktionen.sofa.platz_von(m._my_id()) >= 0) or (m.bauwerk and m.bauwerk.rohr_an) or (m.funktionen and m.funktionen.garten.fernrohr_an)
 
 
 ## Vor einem Automaten oder Tisch: dort hängen Schilder, die nichts verdecken darf (meldungen.gd, tutorial.gd)
@@ -1670,7 +1672,7 @@ func selbsttest() -> Array:
 	if fenster.size.x < 600:  # ohne Bildschirm ist das Fenster nur 64 Punkte groß, da liegt alles übereinander
 		fenster.size = Vector2i(1200, 540)
 		main._ui_groesse()
-	await warte.call(0.3)
+	await warte.call(0.6)  # die Kamera dreht sich nach dem Fenster eines Tests davor noch 0,45 s zur Station
 	if lage() != "spiel":
 		return ["touch: Lage %s statt spiel" % lage()]
 	var reden: String = main.interact.mit_taste(tr("[E] Mit %s reden") % "Opa")
