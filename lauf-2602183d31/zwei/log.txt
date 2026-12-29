@@ -1,17 +1,17 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 216
-Bäume: 223350  ms: 8429
-Welt gebaut in 19341 ms
+Bäume: 223350  ms: 13991
+Welt gebaut in 29952 ms
 WINTERZWEI Host ok   der Kühlschrank steht im Wald
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 216
-Bäume: 223350  ms: 9124
-Welt gebaut in 19902 ms
+Bäume: 223350  ms: 14462
+Welt gebaut in 30946 ms
 WINTERZWEI Host ok   Gast ist im Tal
 WINTERZWEI Host ok   Bob zu zweit
-WINTERZWEI Host ok   Bob ist zu Ende: [30.7, true, 0]
+WINTERZWEI Host ok   Bob ist zu Ende: [31.0, true, 0]
 WINTERZWEI Host ok   Bob: beide haben denselben Stand
 WINTERZWEI Host ok   Schlitten zu zweit
 WINTERZWEI Host ok   Schlitten ist zu Ende: [true, 16.9]
@@ -19,22 +19,22 @@ WINTERZWEI Host ok   Schlitten: beide haben denselben Stand
 WINTERZWEI Host ok   Eishockey zu zweit
 WINTERZWEI Host ok   Eishockey ist zu Ende: [1, 0, 3, 0]
 WINTERZWEI Host ok   Eishockey: beide haben denselben Stand
-WINTERZWEI Messung: der Bob beim Gast im Mittel 7.77 m neben dem echten, 95 von 100 Mal unter 14.82 m (3329 Werte)
-WINTERZWEI Host FEHLT der Bob ist bei beiden am selben Ort
+WINTERZWEI Messung: der Bob beim Gast im Mittel 0.02 m neben dem echten, 95 von 100 Mal unter 0.15 m (3365 Werte)
+WINTERZWEI Host ok   der Bob ist bei beiden am selben Ort
 WINTERZWEI Host ok   der Gast baut am Iglu
-WINTERZWEI Host ok   der Gast angelt: { "8": 1 }
+WINTERZWEI Host ok   der Gast angelt: { "0": 1 }
 WINTERZWEI Host ok   der Gast fragt Herrn Flocke
 WINTERZWEI Host ok   Iglu und Angeln: beide haben denselben Stand
-WINTERZWEI ENDE FAIL ["der Bob ist bei beiden am selben Ort"]
+WINTERZWEI ENDE OK
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
 ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
-ERROR: 89 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
-ERROR: 9 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 79 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 186 resources still in use at exit (run with --verbose for details).
+ERROR: 175 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
@@ -42,16 +42,16 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmal
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
 ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
-ERROR: 89 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
-ERROR: 9 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 79 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 186 resources still in use at exit (run with --verbose for details).
+ERROR: 175 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=320
+FERTIG code=0 sekunden=347
