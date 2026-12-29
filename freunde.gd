@@ -532,7 +532,7 @@ func _fill_zuschauen() -> void:
 		return
 	for p in fr:
 		var pid := int(str(p.name))
-		g.kachel(body, "helfer0", Color(0.6, 0.85, 0.5), g.roh(p.player_name), "Ist gerade in Zone %d." % main.zone_at(p.global_position), [["Zuschauen", true, func(): start_spec(pid)], ["Zu mir holen", true, func(): req_pull.rpc_id(1, pid)]], "card", -1, true)
+		g.kachel(body, "helfer0", Color(0.6, 0.85, 0.5), g.roh(p.player_name), "Ist gerade in Zone %d." % main.zone_at(p.global_position), [["Zuschauen", true, func(): start_spec(pid)], ["Hinsausen", true, func(): main.funktionen.zumfreund.hin(pid)], ["Zu mir holen", true, func(): req_pull.rpc_id(1, pid)]], "card", -1, true)
 	g.hinweis(body, "Zurück geht es mit [Leertaste] oder [Esc].")
 	g.hinweis(body, "Steckt jemand fest? Dann hol ihn zu dir.")
 

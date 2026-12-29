@@ -937,6 +937,10 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
+		elif arg == "--freundezwei":  # Runde 217: Kalender, Schlafbaum, Maulwurf-Tunnel, Faulpelz, Macher und Wochenend-Fest zu zweit
+			var fz7: Node = load("res://freunde217_zweit.gd").new()
+			fz7.main = self
+			add_child(fz7)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
@@ -16727,7 +16731,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", "fk_GoldPlatten": "ein_goldwand", "fk_StrassenMusik": "mu_banjo", "fk_VogelBand": "vogel_pavo", "fk_InselKonzert": "f_pokal", "fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_TagWahl": "u_zeit", "fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", "fk_GoldPlatten": "ein_goldwand", "fk_StrassenMusik": "mu_banjo", "fk_VogelBand": "vogel_pavo", "fk_InselKonzert": "f_pokal", "fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -19504,7 +19508,8 @@ func _draw_compass() -> void:
 	var peers := players_node.get_children().map(func(p): return p.peer_id)
 	for p in players_node.get_children():
 		if p != local_player:
-			marks.append([p.global_position, p.player_name, SCHILD.farbe(peers, p.peer_id).lightened(0.25)])  # wie das Schild über dem Kopf
+			var fern := int(_flat(p.global_position).distance_to(_flat(me)))
+			marks.append([p.global_position, "%s  %d m" % [p.player_name, fern] if fern < 3000 else str(p.player_name), SCHILD.farbe(peers, p.peer_id).lightened(0.25), false])  # wie das Schild über dem Kopf, Runde 217: immer mit Namen
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
 		marks.append([hud2.ziel, "▼ " + tr(hud2.ziel_name), Color(0.5, 1.0, 0.4), true])
 	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
@@ -19515,14 +19520,14 @@ func _draw_compass() -> void:
 		var x := _compass_x(atan2(-d.x, -d.z), yaw, w)
 		if x < 0.0 and m.size() > 3:  # Runde 214: liegt das Ziel hinter einem, steht am Rand, wo herum man sich drehen muss
 			var li := wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI) > 0.0
-			namen.append([-1.0, 0.0 if li else w, ("◀ %s" if li else "%s ▶") % tr(hud2.ziel_name), m[2], int(15 * k)])
+			namen.append([-1.0 if m[3] else -0.5, 0.0 if li else w, ("◀ %s" if li else "%s ▶") % (tr(hud2.ziel_name) if m[3] else m[1]), m[2], int((15 if m[3] else 13) * k)])
 		if x >= 0.0:
 			var mc: Color = m[2]
 			compass.draw_circle(Vector2(x, 4 * k), 3.0 * k, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
 			var mitte := absf(x - w * 0.5)
 			if m.size() > 3:
 				compass.draw_circle(Vector2(x, h * 0.5), 6.0 * k, Color(mc, 0.9))
-				namen.append([-1.0, x, m[1], mc, int(15 * k)])
+				namen.append([-1.0 if m[3] else -0.5, x, m[1], mc, int((15 if m[3] else 13) * k)])
 			elif mitte < w * 0.18:
 				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
 	# nach den Punkten, sonst verdeckt das Ziel das N

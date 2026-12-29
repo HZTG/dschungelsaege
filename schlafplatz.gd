@@ -1,0 +1,418 @@
+extends "res://freunde217.gd"
+## Runde 217: der Schlafbaum mit vier Hängematten. [E] = hineinlegen, loslaufen = aufstehen. Schlafen nachts alle, die im Spiel sind, rauscht die Nacht
+## vorbei und es wird hell. Allein geht das sofort. Ist noch jemand wach, holt ihn eine Eule ins Bett: Sie steht mit ihrem Schild vor ihm auf dem Boden und meckert. Sie fliegt nicht und läuft nicht hinterher.
+## Der Host vergibt die Plätze (liege = {Spieler: Platz}) und zählt. Belohnung gibt es keine, nur einen Traum.
+
+const PLATZ := AABB(Vector3(-2.7, 0.1, -2.7), Vector3(5.4, 5.0, 5.4))
+const RINGE := []
+const HOCH := 1.45
+const AB := 1.58              # Mitte der Matte bis zum Stamm
+const VON := 0.8              # Nacht wie main.is_night, aber ohne Sonnenfinsternis
+const MORGEN := 0.262
+const RAUSCH_S := 5.0
+const TRAUM := ["Du hast geträumt, du wärst ein Brett. Alle haben dich gut behandelt.", "Du hast geträumt, die Affen räumen auf. Dann bist du lieber aufgewacht.",
+	"Du hast von einem Baum geträumt. Er hat von dir geträumt. Peinlich.", "Du hast im Traum Bäume gefällt. Zählt leider nicht.", "Du hast geschnarcht. Zwei Bäume sind umgefallen."]
+const RUF := ["Schuhu! %s, ab ins Bett!", "Schuhu! Alle schlafen, nur %s nicht!", "%s! Deine Hängematte weint schon!", "Ich bin die Eule. ICH darf wach sein. Du nicht, %s!"]
+const GAEHN := ["Endlich Ruhe. Ich fange dann mal an zu singen.", "Vier Matten. Und keiner fragt, ob ich eine will.", "Pst! Hier wird geschlafen. Meistens von mir."]
+
+var liege := {}               # alle Rechner: Spieler -> Platz
+var matten: Array = []
+var eule: Node3D              # wohnt im Baum
+var tafel: Label3D
+var muetzen := {}             # Spieler -> Mütze
+var rufer := {}               # Spieler, die noch wach sind -> {n: Eule vor ihm, t, nr}
+var ruhig_s := 0.0            # Host: so lange schlafen schon alle
+var rausch := {}              # {von, weit, t}
+var kam: Camera3D
+var war_ich := false
+var rede_s := 6.0
+var rausch_ms := -99999
+var tafel_t := 0.0
+
+
+func _init() -> void:
+	titel = "Schlafbaum"
+
+
+func nacht() -> bool:
+	return main.day_time > VON or main.day_time < 0.25
+
+
+func bauen() -> void:
+	node = Node3D.new()
+	node.name = "SchlafBaum"
+	main.add_child(node)
+	ding("SchlafBaum", node)
+	var boxen := [[Vector3(1.0, 3.6, 1.0), Vector3(0, 1.8, 0)]]
+	for k in 4:
+		var d := richtung(k)
+		var m := ding("MatteRot", node, d * AB + Vector3(0, HOCH, 0))
+		m.rotation.y = atan2(-d.x, -d.z)
+		matten.append(m)
+		boxen.append([Vector3(0.24, 1.9, 0.24), d * 2.55 + Vector3(0, 0.95, 0)])
+	fk.kollision(node, boxen)
+	if not headless:
+		eule = fk.teil(node, "tiere", "Eule", Vector3(0.75, 2.62, -0.75), 0.0, 0.9)
+		eule.rotation.y = 0.3
+		var ast: MeshInstance3D = fk.rolle(node, 0.06, 1.1, Vector3(0.52, 2.6, -0.52), Color(0.43, 0.27, 0.15), 6)
+		ast.rotation = Vector3(0, PI / 4, PI / 2)
+	tafel = fk.schild(node, "", Vector3(0, 2.1, -0.66), 26, Color(1, 0.95, 0.8))
+	tafel.outline_size = 8
+	tafel.width = 330.0
+	tafel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fk.verstecken(self)
+
+
+func richtung(k: int) -> Vector3:
+	var w := PI / 4.0 + k * PI / 2.0
+	return Vector3(cos(w), 0, -sin(w))
+
+
+## Host: wer ist noch wach?
+func wache() -> Array:
+	return alle_spieler().keys().filter(func(i): return not liege.has(i))
+
+
+func _process(delta: float) -> void:
+	if main == null or not main.in_game or main.prog.is_empty() or main.local_player == null or main.draussen == null:
+		return
+	uhr += delta
+	var da := laeuft() and ort_da()
+	var spieler := alle_spieler()
+	for i in liege.keys():
+		if not spieler.has(i) and i > 0:   # unter 0 nur in der Prüfung
+			liege.erase(i)
+			_muetze(i, false)
+	if multiplayer.is_server() and da:
+		_host(delta)
+	if not rausch.is_empty():
+		_rauschen(delta)
+	if war_ich != liege.has(ich_id()):
+		war_ich = not war_ich
+		_kamera(war_ich)
+	if headless:
+		return
+	_eulen(delta, spieler)
+	if not da or not hier(40.0):
+		return
+	for k in 4:
+		var voll: bool = k in liege.values()
+		matten[k].rotation.z = (0.09 if voll else 0.03) * sin(uhr * 1.3 + k)
+	eule.rotation.y = 0.3 + 0.7 * sin(uhr * 0.5) if liege.is_empty() else 0.3
+	eule.scale.y = 0.9 * (1.0 + 0.02 * sin(uhr * 2.0))
+	tafel_t -= delta
+	if tafel_t < 0.0:
+		tafel_t = 0.5
+		var w := wache()
+		tafel.text = "" if liege.is_empty() else (tr("Gute Nacht!") if w.is_empty() else tr("Noch wach: %s") % ", ".join(w.map(func(i): return main._pname(i)))) if nacht() else tr("Mittagsschlaf")
+	rede_s -= delta
+	if rede_s < 0.0:
+		rede_s = randf_range(14.0, 26.0)
+		if not liege.is_empty():
+			ton("sz_schnarch", wo(Vector3(0, 1.5, 0)), -6.0, randf_range(0.8, 1.3))
+		elif fk.nah(node, 9.0):
+			sagt({"n": node, "blase": _eulenblase()}, 3.6, tr(GAEHN.pick_random()), 3.6)
+	schau_zeigen(liege.has(ich_id()), 620.0, 96.0)
+
+
+var _ebl: Label3D
+func _eulenblase() -> Label3D:
+	if _ebl == null:
+		_ebl = fk.blase(eule, 1.25)
+	return _ebl
+
+
+func malen(c: Control, g: Vector2) -> void:
+	brett(c, Rect2(Vector2.ZERO, g))
+	var w := wache()
+	var t := tr("Du schläfst. Lauf los, dann stehst du auf.")
+	if nacht() and not w.is_empty():
+		t = tr("%d von %d schlafen. Noch wach: %s") % [liege.size(), liege.size() + w.size(), ", ".join(w.map(func(i): return main._pname(i)))]
+	schrift(c, t, Vector2(16, 40), 22, Color(1, 0.95, 0.82), g.x - 32.0, HORIZONTAL_ALIGNMENT_CENTER)
+	schrift(c, tr("Schlafen alle, wird es sofort Morgen.") if nacht() else tr("Es ist noch hell. Ein Nickerchen geht immer."), Vector2(16, 74), 17, Color(0.85, 0.9, 1.0), g.x - 32.0, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+# ---------------------------------------------------------------- Host
+
+func _host(delta: float) -> void:
+	if not rausch.is_empty():
+		return
+	ruhig_s = ruhig_s + delta if nacht() and not liege.is_empty() and wache().is_empty() else 0.0
+	if ruhig_s > 2.2:
+		ruhig_s = 0.0
+		nacht_fx.rpc(main.day_time, fposmod(MORGEN - main.day_time, 1.0), randi() % TRAUM.size())
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_liegen(an: bool) -> void:
+	var s: int = main._sender()
+	if not multiplayer.is_server():
+		return
+	if not an:
+		if liege.has(s):
+			liege.erase(s)
+			stand_fx.rpc(liege, s)
+		return
+	if liege.has(s) or not node.visible or not darf(s, node.global_position, 7.0, 500):
+		return
+	for k in 4:
+		if not k in liege.values():
+			liege[s] = k
+			stand_fx.rpc(liege, s)
+			var w := wache()
+			if nacht() and not w.is_empty():
+				main._send_team(0, "%s liegt im Schlafbaum. Noch wach: %s." % [main._pname(s), ", ".join(w.map(func(i): return main._pname(i)))])
+			return
+	main._tell(s, "Alle Hängematten sind voll. Die Eule bietet dir einen Ast an.")
+
+
+func fuer_neue(id: int) -> void:
+	if not liege.is_empty():
+		stand_fx.rpc_id(id, liege, 0)
+
+
+# ---------------------------------------------------------------- Alle Rechner
+
+@rpc("authority", "call_local", "reliable")
+func stand_fx(d: Dictionary, wer: int) -> void:
+	liege = d.duplicate()
+	for i in alle_spieler():
+		_muetze(i, liege.has(i))
+	if headless or wer == 0:
+		return
+	ton("creak" if liege.has(wer) else "boing", wo(Vector3(0, 1.4, 0)), -6.0, 1.2)
+
+
+func _muetze(i: int, an: bool) -> void:
+	if an == muetzen.has(i):
+		return
+	var p = main._player(i)
+	if an:
+		muetzen[i] = null
+		if p == null:
+			return
+		if not headless:
+			muetzen[i] = ding("Nachtmuetze", p.head, Vector3(0, 0.24, 0.02), 1.25)
+		fk.team.quatsch.tun[i] = {"art": "fn", "t": 0.0, "dauer": 1e9, "f": _liegt}
+		return
+	var m = muetzen[i]
+	muetzen.erase(i)
+	if is_instance_valid(m):       # die Mütze hüpft vom Kopf und segelt davon
+		var o: Vector3 = m.global_position
+		m.reparent(main)
+		bogen(m, o, main._flat(o) + Vector3(randf_range(-1.5, 1.5), 0.1, randf_range(-1.5, 1.5)), 0.9, 0.7)
+		fort(m, 2.5)
+	if p:
+		if fk.team.quatsch.tun.get(i, {}).get("dauer", 0.0) == 1e9:
+			fk.team.quatsch.tun.erase(i)
+		p.model.rotation = Vector3.ZERO
+		p.model.position = Vector3.ZERO
+
+
+## Auf dem Rücken in der Matte, der Kopf liegt außen auf dem Kissen
+func _liegt(p: Node3D, t: float) -> void:
+	if not liege.has(p.peer_id):
+		return
+	var d: Vector3 = (node.global_basis * richtung(liege[p.peer_id])).normalized()
+	var hoch := Vector3.UP.rotated(d, 0.09 * sin(uhr * 1.3 + liege[p.peer_id]))
+	var s: Vector3 = p.model.scale
+	p.model.global_basis = Basis(d.cross(-hoch) * s.x, d * s.y, -hoch * s.z)
+	p.model.global_position = node.global_position + Vector3(0, HOCH - 0.2, 0) + d * (AB - 0.92)
+	p.leg_l.rotation = Vector3(0.22, 0, -0.08)
+	p.leg_r.rotation = Vector3(0.12, 0, 0.08)
+	p.arm_l.rotation = Vector3(0.75 + 0.05 * sin(t * 1.6), 0, 0.42)
+	p.arm_r.rotation = Vector3(0.75 + 0.05 * sin(t * 1.6), 0, -0.42)
+	p.head.rotation = Vector3(0.25, 0.25 * sin(t * 0.4), 0)
+
+
+## player.gd: die Figur bleibt liegen, bis sie loslaufen oder springen will
+func haelt(p: CharacterBody3D) -> bool:
+	if not liege.has(p.peer_id):
+		return false
+	if p.riding or rausch.is_empty() and p._playing() and (Input.is_action_just_pressed("jump") or Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.5):
+		aufstehen()
+		return false
+	p.global_position = neben(liege[p.peer_id])
+	p.velocity = Vector3.ZERO
+	return true
+
+
+## Boden neben der Matte: hier steht der Körper für die Physik, und hier steigt man aus
+func neben(k: int) -> Vector3:
+	return node.global_position + (node.global_basis * richtung(k).rotated(Vector3.UP, 0.62)).normalized() * 2.0 + Vector3(0, 0.1, 0)
+
+
+func aufstehen() -> void:
+	liege.erase(ich_id())
+	_muetze(ich_id(), false)
+	req_liegen.rpc_id(1, false)
+
+
+## Blick von vorn auf den ganzen Baum, so sieht man, wer schon liegt
+func _kamera(an: bool) -> void:
+	if headless:
+		return
+	var lp = main.local_player
+	if an:
+		set_meta("ego", lp.first_person)
+		if lp.first_person:
+			lp.toggle_view()
+		kam = Camera3D.new()
+		kam.fov = 58.0
+		main.add_child(kam)
+		kam.look_at_from_position(wo(Vector3(2.2, 3.3, -6.6)), wo(Vector3(0, 1.5, 0)))
+		kam.make_current()
+	elif is_instance_valid(kam):
+		kam.queue_free()
+		lp.cam.make_current()
+		if get_meta("ego", false) and not lp.first_person:
+			lp.toggle_view()
+	if not an:
+		schau_zeigen(false)
+
+
+## Die Nacht rauscht vorbei: jeder Rechner dreht selbst an der Uhr, am Ende sagt der Host die genaue Zeit
+@rpc("authority", "call_local", "reliable")
+func nacht_fx(von: float, weit: float, z: int) -> void:
+	rausch = {"von": von, "weit": weit, "t": 0.0, "z": z}
+	ton("huhu", wo(Vector3(0, 2.6, 0)) if node else null, 0.0, 0.9)
+
+
+func _rauschen(delta: float) -> void:
+	rausch.t += delta / RAUSCH_S
+	var k := smoothstep(0.0, 1.0, minf(1.0, rausch.t))
+	main.day_time = fposmod(float(rausch.von) + float(rausch.weit) * k, 1.0)
+	if rausch.t < 1.0:
+		return
+	var z: int = rausch.z
+	rausch = {}
+	if multiplayer.is_server():
+		main.sync_time.rpc(main.day_time, main.zeit())
+		liege = {}
+		stand_fx.rpc(liege, 0)
+	if headless:
+		return
+	ton("huhn", wo(Vector3(0, 2.0, 0)), 0.0, 1.0)
+	main.show_banner("GUTEN MORGEN!", TRAUM[(z + ich_id()) % TRAUM.size()])
+
+
+# ---------------------------------------------------------------- Die Eule holt alle, die noch wach sind
+
+const EULE_S := 14.0          # so lange bleibt sie stehen
+const EULE_PAUSE := 26.0
+
+func _eulen(delta: float, spieler: Dictionary) -> void:
+	var soll: Array = [] if liege.is_empty() or not nacht() or not rausch.is_empty() else spieler.keys().filter(func(i): return not liege.has(i))
+	for i in rufer.keys():
+		if not i in soll:
+			if rufer[i].n:
+				fort(rufer[i].n)
+			rufer.erase(i)
+	for i in soll:
+		var p: Node3D = spieler[i]
+		if i == ich_id() and (not main.tutor.fertig() or fk.im_lied() or main.film.an) or not rufer.has(i) and ich_ab(p.global_position) > 50.0:
+			continue
+		var r: Dictionary = rufer.get_or_add(i, {"n": null, "t": 1.0, "nr": 0})
+		r.t -= delta
+		if r.n:
+			r.n.rotation.z = 0.05 * sin(uhr * 4.0)
+			if r.t < EULE_PAUSE or main._flat(r.n.global_position).distance_to(main._flat(p.global_position)) > 9.0:
+				r.t = minf(r.t, EULE_PAUSE)
+				r.erase("blase")
+				fort(r.n)
+				r.n = null
+		elif r.t < 0.0 and p.is_on_floor():
+			r.t = EULE_PAUSE + EULE_S
+			r.nr += 1
+			var vorn: Vector3 = -main._flat(Vector3(sin(p.yaw), 0, cos(p.yaw))).normalized()
+			var n := Node3D.new()
+			main.add_child(n)
+			n.set_meta("darf_rein", true)
+			fk.teil(n, "tiere", "Eule", Vector3.ZERO, 0.0, 1.1)
+			ding("EulenSchild", n, Vector3(0.62, 0.86, 0.0))
+			fk.schild(n, "INS BETT!", Vector3(0.62, 0.86, -0.07), 25, Color(0.35, 0.16, 0.08))
+			n.global_position = main._flat(p.global_position) + vorn * 2.6 + Vector3(0, p.global_position.y, 0)
+			n.rotation.y = atan2(vorn.x, vorn.z)
+			plopp(n)
+			r.n = n
+			sagt(r, 1.7, tr(RUF[(r.nr + i) % RUF.size()]) % main._pname(i), 5.0)
+			ton("huhu", n.global_position, -2.0, 1.1)
+
+
+# ---------------------------------------------------------------- [E]
+
+func target(p: Vector3) -> Array:
+	if not node.visible or liege.has(ich_id()) or main._flat(p).distance_to(main._flat(node.global_position)) > 4.6 or not fk.schaut(wo(Vector3(0, 1.4, 0)), 4.6, 0.55):
+		return []
+	return ["rein"]
+
+
+func prompt(_t: Array) -> String:
+	return "[E] Schlafen, bis es hell wird" if nacht() else "[E] In die Hängematte legen"
+
+
+func use(_t: Array) -> void:
+	req_liegen.rpc_id(1, true)
+
+
+func selbsttest() -> Array:
+	var f := []
+	var alt := [node.visible, main.local_player.global_position, main.day_time, liege.duplicate()]
+	node.visible = true
+	liege = {}
+	main.local_player.global_position = node.global_position + Vector3(0, 0, 3)
+	main.day_time = 0.9
+	ms.clear()
+	req_liegen(true)
+	if not liege.has(ich_id()):
+		f.append("schlafplatz: legt sich nicht hin")
+	liege[-7] = 1
+	var h: int = wache().size()
+	liege.erase(-7)
+	var n := 0
+	while rausch.is_empty() and n < 60:
+		n += 1
+		_host(0.1)
+	if h != 0 or rausch.is_empty():
+		f.append("schlafplatz: Nacht geht allein nicht vorbei (%d wach)" % h)
+	var klima: Node = main.draussen.klima
+	var t0: int = klima.tage()
+	klima.letzt_t = main.day_time
+	for i in 60:
+		if not rausch.is_empty():
+			_rauschen(0.1)
+			klima._process(0.0)
+	if absf(main.day_time - MORGEN) > 0.01 or klima.tage() != t0 + 1 or not liege.is_empty():
+		f.append("schlafplatz: Morgen %.3f, Tage +%d, liegt %s" % [main.day_time, klima.tage() - t0, liege])
+	main.prog.klima["tage"] = t0
+	main.local_player.global_position += Vector3(40, 0, 0)
+	ms.clear()
+	req_liegen(true)
+	if not liege.is_empty():
+		f.append("schlafplatz: geht von weit weg")
+	node.visible = alt[0]
+	main.local_player.global_position = alt[1]
+	main.day_time = alt[2]
+	klima.letzt_t = alt[2]
+	liege = alt[3]
+	return f
+
+
+func posen() -> void:
+	main.shot_posen.append(["schlaf_tag", func():
+		main.day_time = 0.45
+		await get_tree().create_timer(3.5).timeout
+		main._pose(wo(Vector3(2.0, 0.1, -6.0)), wo(Vector3(0, 1.6, 0)), 0.0)
+		await get_tree().create_timer(1.2).timeout])
+	main.shot_posen.append(["schlaf_nacht", func():
+		main.day_time = 0.85
+		main._pose(wo(Vector3(0, 0.1, -4.0)), wo(Vector3(0, 1.6, 0)), 0.0)
+		ruhig_s = -30.0
+		req_liegen(true)
+		await get_tree().create_timer(2.0).timeout])
+	main.shot_posen.append(["schlaf_eule", func():
+		aufstehen()
+		main._pose(wo(Vector3(-1.0, 0.1, -9.0)), wo(Vector3(0, 1.6, 0)), 0.0)
+		liege = {-5: 0}
+		await get_tree().create_timer(2.4).timeout
+		liege = {-5: 0}])

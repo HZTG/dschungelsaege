@@ -42,7 +42,7 @@ func offen() -> bool:
 
 
 func _regen() -> bool:
-	return probe or main.draussen.klima.regnet()
+	return probe or main.unwetter.regen > 0.2 and int(main.cfg.get("tut", 0)) >= main.tutor.basis  # was man wirklich sieht, und nicht mitten in Lumis ersten Schritten
 
 
 ## Wer steht gerade im Regen? Unter einem Dach, im Kullertal, in der Höhle und beim Fahren warten sie draußen
@@ -152,7 +152,7 @@ func _paar(id: int, delta: float) -> void:
 	var ich_vorn: bool = p == main.local_player and p.first_person
 	var ziel: Vector3 = p.global_position + Vector3(0, HOCH + (float(p.bau.g) - 1.0) * 1.6 if "bau" in p else HOCH, 0)
 	if ich_vorn:   # aus den eigenen Augen: ein Stück voraus, am oberen Bildrand
-		ziel += -main._flat(p.blick().basis.z).normalized() * 1.5 + Vector3(0, -0.1, 0)
+		ziel += -main._flat(p.blick().basis.z).normalized() * 0.75
 	var t := Time.get_ticks_msec() * 0.001
 	var weich := smoothstep(0.0, 1.0, float(e.da))
 	ziel += (e.seite as Vector3) * (1.0 - weich) + Vector3(0, sin(t * 2.6 + id) * 0.05, 0)

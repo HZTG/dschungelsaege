@@ -8,6 +8,7 @@ const SCHRITT_ZEIT := 45.0   # bei einem Bild pro Sekunde (Bilder ohne Grafikkar
 
 var main: Node
 var t := 0.0
+var versuch := 0
 var fehler := []
 var alt_fenster := ""
 var alt_meldung := " | "
@@ -21,6 +22,17 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ab="):  # erst ab diesem Schritt
 			tu.setze(int(a.substr(5)) - 1)
+	if main.touch == null:  # Runde 217: am PC nur ansehen, die Finger gibt es dort nicht
+		for i in tu.n():
+			tu.setze(i)
+			await _warte(0.6)
+			if tu.ziel != Vector3.INF:
+				_hin(tu.ziel, 4.0)
+			await _warte(2.0)
+			print("TUTLAUF PC Schritt %d  %s  [%s]" % [i + 1, tr(tu._satz()), main.interact.text])
+			await _bild("%02d" % (i + 1))
+		get_tree().quit(0)
+		return
 	var lp = main.local_player
 	var ab := 0.0
 	var alt := ""
@@ -39,6 +51,7 @@ func _ready() -> void:
 		if hier != alt:
 			alt = hier
 			ab = t
+			versuch = 0
 			print("TUTLAUF %5.0f s  Schritt %d/%d  %s  %s" % [t, i + 1, tu.n(), tu.bau_k, tr(tu.bau_satz if tu.bau_k != "" else d[1])])
 			if i < 9 or tu.bau_k != "":
 				await _bild("%02d%s" % [i + 1, tu.bau_k])
@@ -129,7 +142,8 @@ func _tu(bed: String, zk: String) -> void:
 			if z == Vector3.INF:
 				await _hacken(main._worker_find_tree(lp.global_position))
 				return
-			_hin(z, 4.0)
+			_hin(z, 4.0, versuch * 1.1)  # steht ein Baum im Weg: beim nächsten Mal von einer anderen Seite
+			versuch += 1
 			await _vor(1.2)
 			await _warte(1.0)
 		"karre", "upgbaum":
