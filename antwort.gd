@@ -166,6 +166,16 @@ func ansprechen(wer: Node3D, nm := "", hoch := 3.05, sofort := false) -> void:
 		antworten_zeigen()
 
 
+## Eine bestimmte Frage stellen (Schlüssel aus den Texten), zum Beispiel der Streit im Camp
+func stellen(id: String, wer: Node3D, hoch := 3.05) -> void:
+	if offen():
+		return
+	g = {"wer": wer, "id": id, "hoch": hoch, "spaeter": false}
+	_sagen(T.D[id].f, 14.0)
+	if main.mobile:
+		antworten_zeigen()
+
+
 func _sagen(text: String, sek: float) -> void:
 	var s := tr(text)
 	fk.gerede.sagt(g.wer, s % fk.ich() if "%s" in s else s, sek, g.hoch)

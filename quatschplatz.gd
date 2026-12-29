@@ -528,6 +528,8 @@ func _dinge(delta: float) -> void:
 			m.rotation.y = atan2(-e[1].x, -e[1].z)
 		elif e[1].length() > 0.6:
 			m.rotation += Vector3(3, 2, 1) * delta
+	if not weg.is_empty():
+		_verzaubert(delta)
 	if headless:
 		return
 	var x := t()
@@ -542,8 +544,6 @@ func _dinge(delta: float) -> void:
 			main.chips(lp.global_position, Color(0.8, 0.75, 0.6), 6)
 	if not hund.is_empty():
 		_hund_laeuft(delta, x)
-	if not weg.is_empty():
-		_verzaubert(delta)
 
 
 ## player.gd fragt beim Springen: Steht hier die unsichtbare Leiter?
@@ -847,6 +847,8 @@ func folge_fx(i: int, wer: String, sid: int, m: Dictionary) -> void:
 	if headless or leute.is_empty():
 		if lauf.z.a[i][3] == "leiter":
 			leiter_bis = t() + LEITER_S
+		elif lauf.z.a[i][3] == "zauberweg" and sid == main._my_id():
+			_hinzaubern()
 		return
 	_folge(i, wer)
 
@@ -1043,6 +1045,9 @@ func selbsttest() -> Array:
 	tramp_bis = -1.0
 	hund = {}
 	lauf = {}
+	if weg.is_empty():
+		f.append("quatsch: niemand weggezaubert")
+	weg = {}
 	p.global_position = wo
 	main.money = geld
 	main.prog = alt
