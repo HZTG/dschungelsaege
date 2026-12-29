@@ -7,6 +7,8 @@ const BREIT := 660.0         # Bildpunkte bis zum Umbruch
 const PX := 0.0031
 const STIEL := 0.86
 const GROSS := 2.1           # höchstens so viel größer, wenn man weit weg steht
+const NACHBAR := 5.0         # so nah halten nie zwei gleichzeitig ein großes Schild hoch
+static var _offen: Array = []   # sichtbare Schilder, das neueste zuletzt
 static var _creme: StandardMaterial3D
 static var _holz: StandardMaterial3D
 
@@ -19,6 +21,7 @@ var stiel: MeshInstance3D
 var _alt := ""
 var _hoch := 0.4
 var _auf := 0.0               # 0..1 klappt hoch
+var _voll := 1.0              # 0 = gesenkt, weil daneben jemand Neueres sagt
 
 
 static func neu(m: Node, eltern: Node3D, pfote: Vector3) -> Label3D:
@@ -75,7 +78,23 @@ func _notification(was: int) -> void:
 		if an and not is_processing():
 			_auf = 0.0
 			_alt = ""
+		_offen.erase(self)
+		if an:
+			_offen.append(self)
 		set_process(an)
+	elif was == NOTIFICATION_EXIT_TREE:
+		_offen.erase(self)
+
+
+## Hält gleich daneben jemand ein neueres Schild hoch?
+func _ueberholt() -> bool:
+	for i in range(_offen.size() - 1, -1, -1):
+		var o: Node3D = _offen[i]
+		if o == self:
+			return false
+		if o.global_position.distance_to(global_position) < NACHBAR:
+			return true
+	return false
 
 
 func _process(delta: float) -> void:
@@ -84,9 +103,12 @@ func _process(delta: float) -> void:
 		return
 	if text != _alt:
 		_passend()
+		_offen.erase(self)
+		_offen.append(self)
+	_voll = move_toward(_voll, 0.0 if _ueberholt() else 1.0, delta * 5.0)
 	_auf = minf(1.0, _auf + delta * 5.0)
 	var zu := cam.global_position - global_position
-	var gr := clampf(Vector2(zu.x, zu.z).length() / 6.0, 1.0, GROSS) * (0.3 + 0.7 * ease(_auf, 0.4))
+	var gr := clampf(Vector2(zu.x, zu.z).length() / 6.0, 0.6, GROSS) * lerpf(0.25, 1.0, _voll) * (0.3 + 0.7 * ease(_auf, 0.4))
 	position = hand + Vector3(0, (STIEL + _hoch * 0.5) * gr, 0)
 	global_basis = Basis.from_euler(Vector3(0, atan2(zu.x, zu.z), PI if kopfueber else 0.05 * sin(Time.get_ticks_msec() * 0.003))).scaled(Vector3.ONE * gr)
 
