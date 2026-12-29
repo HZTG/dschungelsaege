@@ -11,6 +11,7 @@ const MIX := preload("res://mixfarben.gd")
 static var _formen := {}  # Modellname -> je Fläche [Ecken der genauen Fläche, Farbe, Orte von, bis, Dreiecke von, bis]
 static var _spuren: Array[PackedInt32Array] = []
 static var _gelesen := false
+static var gemerkt := {}   # [Modellname, Fläche] -> fertige Listen, solange hinter dem Ladebild gebaut wird (netze._vergessen leert es)
 
 
 static func _lesen() -> void:
@@ -50,6 +51,9 @@ static func flaeche(mesh: Mesh, s: int) -> Array:
 	var form: Array = _formen.get(mesh.resource_name, [])
 	if form.size() != mesh.get_surface_count() or form[s][0] != mesh.surface_get_array_len(s):
 		return []
+	var kurz := [mesh.resource_name, s]
+	if gemerkt.has(kurz):
+		return gemerkt[kurz]
 	var orte := PackedVector3Array()
 	var v := Vector3i.ZERO
 	for i in range(form[s][2], form[s][3]):
@@ -88,6 +92,7 @@ static func flaeche(mesh: Mesh, s: int) -> Array:
 	arr[Mesh.ARRAY_NORMAL] = normalen
 	arr[Mesh.ARRAY_COLOR] = farben
 	arr[Mesh.ARRAY_INDEX] = idx
+	gemerkt[kurz] = arr
 	return arr
 
 
