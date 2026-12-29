@@ -1,0 +1,174 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 213
+Bäume: 223350  ms: 8522
+Welt gebaut in 15687 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 213
+Bäume: 223350  ms: 8846
+Welt gebaut in 16083 ms
+VIERERZWEI Host ok   Ada ist da
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 213
+Dschungelsäge Version 213
+Bäume: 223350  ms: 10036
+Welt gebaut in 18827 ms
+Bäume: 223350  ms: 10191
+Welt gebaut in 19219 ms
+VIERERZWEI Host ok   zwei kommen zugleich mit demselben Namen und heißen Ben und Ben 2
+VIERERZWEI Host ok   Ada sieht vier Figuren: ["Ada", 4, false]
+VIERERZWEI Host ok   Ben sieht vier Figuren: ["Ben", 4, false]
+VIERERZWEI Host ok   Ben 2 sieht vier Figuren: ["Ben 2", 4, true]
+VIERERZWEI Host ok   Ada hat eine gute Axt: 81 % von der des Gastgebers
+VIERERZWEI Host ok   noch einmal nachgesehen gibt keine zweite Axt
+VIERERZWEI Host ok   Ben hat eine gute Axt: 81 % von der des Gastgebers
+VIERERZWEI Host ok   noch einmal nachgesehen gibt keine zweite Axt
+VIERERZWEI Host ok   Ben 2 hat eine gute Axt: 81 % von der des Gastgebers
+VIERERZWEI Host ok   noch einmal nachgesehen gibt keine zweite Axt
+VIERERZWEI Host ok   einer spielt am Handy
+VIERERZWEI Host ok   beim Schenken wird nichts mehr und nichts weniger: 4 Stühle, 34 Nüsse
+VIERERZWEI Host ok   jeder hat, was er geschenkt bekam
+VIERERZWEI Host ok   Adas Holz trägt jetzt Cleo: [[2, 6.0, 2], [3, 7.0], [1, 5.0]]
+VIERERZWEI Host ok   am Handy steht dasselbe: [2, 3]
+VIERERZWEI Host ok   [E] am Freund findet ihn, das Fenster Schenken geht auf: [3, <null>, "fk_Team", "SCHENKEN"]
+VIERERZWEI Host ok   von weitem liegt es unter dem Baum
+VIERERZWEI Host ok   Cleo packt beide Stühle aus
+VIERERZWEI Host ok   zwei ärgern Cleo zugleich, einer kommt durch, Cleo ärgert den Gastgeber: [242174435, 1], Abstand 1.6 und 1.3
+VIERERZWEI Host ok   Ada sieht beide Streiche: [2, "wolke", "ballon"]
+VIERERZWEI Host ok   Ben sieht beide Streiche: [2, "wolke", "ballon"]
+VIERERZWEI Host ok   Ben 2 sieht beide Streiche: [2, "wolke", "ballon"]
+VIERERZWEI Host ok   Cleo schüttelt ihn ab
+VIERERZWEI Host ok   Ben hat Streiche aus, bei ihm klebt nichts
+VIERERZWEI Host ok   alle sehen den Riesen wackeln: 91923 von 95867, am Handy 91922.6855625619
+VIERERZWEI Host ok   der Riese fällt zu viert
+VIERERZWEI Riese nach 33 s
+VIERERZWEI Host ok   Ada hat mitgehackt
+VIERERZWEI Host ok   auch bei Ada ist er gefallen
+VIERERZWEI Host ok   Ben hat mitgehackt
+VIERERZWEI Host ok   auch bei Ben ist er gefallen
+VIERERZWEI Host ok   Ben 2 hat mitgehackt
+VIERERZWEI Host ok   auch bei Ben 2 ist er gefallen
+VIERERZWEI Host ok   Auftrag zu viert: ein Stempel, einmal Lohn (40.7 von 40.7)
+VIERERZWEI Host ok   drei Nüsse bleiben übrig (3)
+VIERERZWEI Host ok   Tauziehen steht
+VIERERZWEI Host ok   alle vier stehen am Seil: [17146983, 78346594, 242174435, 1] lauf
+VIERERZWEI Host ok   das Tauziehen ist entschieden, gewonnen: true
+VIERERZWEI Host ok   Ada sieht dasselbe Ende: ["ende", true]
+VIERERZWEI Host ok   Ben sieht dasselbe Ende: ["ende", true]
+VIERERZWEI Host ok   Ben 2 sieht dasselbe Ende: ["ende", true]
+VIERERZWEI Host FEHLT alle vier spielen: { 1: [0, 0, 0, 0], 17146983: [3, 1, 0, 2500], 78346594: [1, 2, 0, 3918] }
+VIERERZWEI Host FEHLT Ada hört dieselbe Stelle: [3, "Mondlicht im Harzeimer", true, 4641], Host bei 4704
+VIERERZWEI Host FEHLT Ben hört dieselbe Stelle: [3, "Mondlicht im Harzeimer", true, 4697], Host bei 4771
+VIERERZWEI Host FEHLT Ben 2 hört dieselbe Stelle: [3, "Mondlicht im Harzeimer", true, 4770], Host bei 4838
+VIERERZWEI Host FEHLT Trinkgeld für vier, jeder einmal (142.0), auf der Tafel: 3
+VIERERZWEI Host ok   Host schickt 13.8 KB je Sekunde und Gast, bekommt 3.3. Rechenzeit je Bild: Mitte 10.2 ms, 99 von 100 unter 38.9 ms
+VIERERZWEI Host ok   die Strecke liegt
+VIERERZWEI Host ok   Ada fährt die Lok, Ben heizt: { 0: 17146983, 1: 78346594 }
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+VIERERZWEI Host ok   Cleo ist ordentlich gegangen
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 213
+Bäume: 223350  ms: 10456
+Welt gebaut in 19512 ms
+VIERERZWEI Host ok   Cleo ist bereit
+VIERERZWEI Host ok   sie heißt wie vorher und hat alles: Ben 2, 5 Stühle
+VIERERZWEI Host ok   sie sieht den angehackten Riesen und die offene Zone: [true, 8600000.0, 11, true]
+VIERERZWEI Host ok   sie sieht die Bahn da, wo sie fährt: [{ 0: 17146983, 1: 78346594 }, 102.0, 0.0], Host [{ 0: 17146983, 1: 78346594 }, 102.0, 0.0]
+VIERERZWEI Host ok   sie liest, was ohne sie passiert ist, und bekommt ihren Anteil: [[["Ada", 200]], 5, 11, 7, 5]
+VIERERZWEI Host ok   ihre Gast-Axt passt wieder zur Zone, es bleibt eine: [{ "id": 1, "m": 2, "s": 2, "z": 11, "st": 3, "w": 1.0, "t": { "harz": 1.0 }, "gast": 1 }]
+VIERERZWEI Wiederkommen fertig nach 16 s
+VIERERZWEI Host ok   drei Gäste sind bis zum Schluss da
+Menü: Lumberjack15 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+Menü: Lumberjack15 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+Menü: Lumberjack15 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+ERROR: Unable to send packet on channel 0, max channels: 0
+   at: send (modules/enet/enet_packet_peer.cpp:62)
+ERROR: Unable to send packet on channel 0, max channels: 0
+   at: send (modules/enet/enet_packet_peer.cpp:62)
+ERROR: Unable to send packet on channel 0, max channels: 0
+   at: send (modules/enet/enet_packet_peer.cpp:62)
+ERROR: Unable to send packet on channel 0, max channels: 0
+   at: send (modules/enet/enet_packet_peer.cpp:62)
+ERROR: Unable to send packet on channel 0, max channels: 0
+   at: send (modules/enet/enet_packet_peer.cpp:62)
+ERROR: Unable to send packet on channel 0, max channels: 0
+   at: send (modules/enet/enet_packet_peer.cpp:62)
+Dschungelsäge Version 213
+Dschungelsäge Version 213
+Dschungelsäge Version 213
+VIERERZWEI Aufhören dauert 0.3 s, Kopie bestätigt: 3 von 3
+VIERERZWEI Host ok   alle drei haben die Welt
+VIERERZWEI Host ok   das Geld steht im Spielstand: 427.7
+VIERERZWEI Host ok   alle drei stehen im Spielstand: { "Ada": 0, "Ben": 0, "Ben 2": 5 }
+Menü: 
+Dschungelsäge Version 213
+Bäume: 223350  ms: 14185
+Welt gebaut in 16969 ms
+Bäume: 223350  ms: 14306
+Welt gebaut in 17083 ms
+Bäume: 223350  ms: 14328
+Welt gebaut in 17198 ms
+VIERERZWEI Host ok   das Menü steht
+Bäume: 223350  ms: 14352
+Welt gebaut in 17349 ms
+VIERERZWEI Host ok   das Menü steht
+VIERERZWEI Host ok   das Menü steht
+VIERERZWEI Host ok   das Menü steht
+VIERERZWEI Host ok   Ben 2 steht im Menü: Lumberjack15 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+ERROR: RPC 'gast_fertig' on yourself is not allowed by selected mode.
+   at: rpcp (modules/multiplayer/scene_rpc_interface.cpp:478)
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 4 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 4 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+VIERERZWEI Host ok   Ben steht im Menü: Lumberjack15 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+ERROR: RPC 'gast_fertig' on yourself is not allowed by selected mode.
+   at: rpcp (modules/multiplayer/scene_rpc_interface.cpp:478)
+VIERERZWEI Host ok   Ada steht im Menü: Lumberjack15 hat aufgehört. Unter Welten kannst du selbst weiterspielen.
+ERROR: RPC 'gast_fertig' on yourself is not allowed by selected mode.
+   at: rpcp (modules/multiplayer/scene_rpc_interface.cpp:478)
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+VIERERZWEI ENDE FAIL ["alle vier spielen: { 1: [0, 0, 0, 0], 17146983: [3, 1, 0, 2500], 78346594: [1, 2, 0, 3918] }", "Ada hört dieselbe Stelle: [3, \"Mondlicht im Harzeimer\", true, 4641], Host bei 4704", "Ben hört dieselbe Stelle: [3, \"Mondlicht im Harzeimer\", true, 4697], Host bei 4771", "Ben 2 hört dieselbe Stelle: [3, \"Mondlicht im Harzeimer\", true, 4770], Host bei 4838", "Trinkgeld für vier, jeder einmal (142.0), auf der Tafel: 3"]
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 4 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 4 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=282
