@@ -43,7 +43,7 @@ func _lauf() -> void:
 		await _warte(1.0)
 		get_tree().quit()
 		return
-	main.unlocked_zone = 6
+	main.unlocked_zone = 9
 	main.sync_prog.rpc(main.prog)
 	main.money = 1e6
 	# der Host hat schon etwas vorgesprochen, bevor der Gast kommt
@@ -54,7 +54,7 @@ func _lauf() -> void:
 	ts._schreiben(ts.kennwort(b), b)
 	await ts._schicken(tid, ts.kennwort(b), b)
 	_pruef(ts.toene(tid).size() == 1, "Host hat vorgesprochen")
-	_pruef(await _bis(func(): return fk.emma.da() and fk.wummbo.da(), 60.0), "Emma und Wummbo haben einen Weg")
+	_pruef(await _bis(func(): return fk.emma.da() and fk.wummbo.da(), 200.0), "Emma und Wummbo haben einen Weg")
 	var alt := OS.get_environment("XDG_DATA_HOME")
 	OS.set_environment("XDG_DATA_HOME", ProjectSettings.globalize_path("user://") + "gast")
 	OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--join=127.0.0.1", "--port=" + str(main.PORT), "--tiere215zwei"])

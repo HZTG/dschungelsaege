@@ -346,5 +346,6 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	foto_da("emma", Vector3(5.6, 0.0, -4.6), Vector3(0, 0, -0.4), 0.45, Callable(), 0.12)
-	foto_da("emma_korb", Vector3(4.2, 0.0, 0.4), Vector3(0, 0, 0.0), 0.45, Callable(), 0.06)
+	foto_da("emma_korb", Vector3(5.2, 0.0, 0.4), Vector3(0, 0, 0.0), 0.45, Callable(), 0.12)
+	foto_da("emma", Vector3(6.6, 0.0, -7.4), Vector3(0, 0, -0.4), 0.45, Callable(), 0.12)
+	foto_da("emma_seite", Vector3(-8.5, 0.0, -3.0), Vector3(0, 0, -0.4), 0.45, Callable(), 0.12)

@@ -477,7 +477,7 @@ const SPASS_TIPPS := [
 	["affenurlaub", "Tipp: Die Affen machen Urlaub in eurem Camp. Erfüllt ihnen fünf Wünsche, dann schreiben sie eine Postkarte."],
 	["emma", "Tipp: Tante Emma trägt ihren Laden auf dem Panzer durch den Wald. Einkaufen kannst du nur, wenn du neben ihr herläufst."],
 	["emma", "Tipp: Tante Emma hat jeden Camp-Tag andere Ware. Jeder zehnte Einkauf ist geschenkt."],
-	["wummbo", "Tipp: Ab Zone 4 zieht der Wummbo durch den Wald. Er ist so groß wie ein Haus. Klettert hinauf und reist mit!"],
+	["wummbo", "Tipp: Ab Zone 7 zieht der Wummbo durch den Wald. Er ist so groß wie ein Haus. Klettert hinauf und reist mit!"],
 	["wummbo", "Tipp: Legt sich der Wummbo hin, krault ihn alle zusammen hinterm Ohr. Dann purzelt Obst von seinem Rücken."],
 	["tierstimme", "Tipp: Geh nah an ein Tier. Du kannst ihm einen Namen geben und etwas vorsprechen. Es sagt es dir später mit seiner Stimme nach."],
 	["fern_domino", "Tipp: In Zone 6 steht das große Domino: eine lange Reihe toter Stämme. Schubs den ersten, dann rumpelt es durch die halbe Zone."],
