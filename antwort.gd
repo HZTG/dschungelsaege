@@ -13,6 +13,7 @@ const SPERRE := 0.35         # wer gerade noch hackt, tippt nichts aus Versehen
 const KLEIN := 300.0         # Breite am PC
 const GROSS := 380.0         # Breite am Handy
 const DAUMEN := 66.0
+const UNTER_GELD := 148.0   # am Handy: darüber stehen Geld, Rucksack und Level, auch wenn sie gerade eingeklappt sind
 
 var kasten: VBoxContainer
 var cb := Callable()         # (Nummer) nach dem Drücken
@@ -43,7 +44,7 @@ func zeigen(antworten: Array, f: Callable, wo: Node3D) -> void:
 		kasten.add_theme_constant_override("separation", 10 if main.mobile else 6)
 		main.ui_root.add_child(kasten)
 	var breit := GROSS if main.mobile else KLEIN
-	kasten.position = Vector2(14, main.ui_root.size.y * (0.2 if main.mobile else 0.57))
+	kasten.position = Vector2(14, maxf(UNTER_GELD, main.stats_panel.get_rect().end.y + 10.0) if main.mobile else main.ui_root.size.y * 0.57)
 	kasten.size = Vector2(breit, 0)
 	for i in antworten.size():
 		kasten.add_child(_knopf(i, antworten[i], breit))
@@ -66,6 +67,8 @@ func _knopf(i: int, text: String, breit: float) -> Button:
 		sb.bg_color.a = 1.0
 		sb.content_margin_left = 14
 		sb.content_margin_right = 10
+		sb.content_margin_top = 3
+		sb.content_margin_bottom = 3
 		b.add_theme_stylebox_override(st, sb)
 	b.pressed.connect(druecken.bind(i))
 	return b

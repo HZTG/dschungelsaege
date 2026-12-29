@@ -7352,7 +7352,7 @@ func sync_team(data: Array, msg: String) -> void:
 			boni_frisch()
 		season_earned = float(data[17])
 	if msg != "" and not _leise(msg) and not meld.aufheben(msg, [msg], true):
-		notify_local(msg)
+		meld.neuigkeit(msg)
 
 
 ## Update 162 Ruhiger Modus: nur was mich betrifft oder die Antwort auf meinen Klick

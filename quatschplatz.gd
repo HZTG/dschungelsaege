@@ -83,6 +83,11 @@ func _init() -> void:
 	PLATZ = AABB(Vector3(-3.35, 0.1, -2.0), Vector3(6.7, 3.4, 4.75))
 
 
+## Läuft hier eine Nummer, und ich sehe zu? (meldungen.gd)
+func nummer_hier() -> bool:
+	return node != null and not lauf.is_empty() and fk.nah(node, 12.0)
+
+
 func tag() -> int:
 	return int(main.draussen.klima.tage())
 

@@ -13,7 +13,7 @@ const UMKREIS := 18.0                 # wer so nah ist, kann im Lied noch dazuko
 const GROSS := 9.5                    # größer ist es ein Haus, eine Straße oder der Boden
 const NACHT := Color(0.05, 0.075, 0.19)
 const NACHT_PC := Color(0.02, 0.03, 0.085)  # der große Zeichner am PC macht den Himmel heller
-const STADT := ["BewerberBank", "Geschichten", "GitarrenStand", "Ableger"]  # Runde 210: stand nah am Feuer, gehört aber zur Stadt (100 Zeichen-Aufrufe)
+const STADT := ["BuehnenPlan", "BewerberBank", "Geschichten", "GitarrenStand", "Ableger"]  # Runde 210: stand nah am Feuer, gehört aber zur Stadt (100 Zeichen-Aufrufe)
 const HANDY_TANZ := 2                 # am Handy tanzen im Saal nur so viele aus dem Camp mit: jeder kostet 30 Zeichen-Aufrufe
 const VORN := -4.5                    # weiter vorn steht nur, wer mitspielt: dort sind die Knöpfe
 const RUNDE_S := 2.0                  # so oft wird nachgesehen, wer dazugekommen oder weggegangen ist
@@ -210,6 +210,14 @@ func _pruefen(g: GeometryInstance3D) -> void:
 		_hinaus(g)
 
 
+## Der Sprung ins Publikum fängt an oder hört auf (bandsprung.gd): alles einmal neu ansehen
+func neu_pruefen() -> void:
+	if an:
+		for g in liste:
+			if is_instance_valid(g) and g.is_inside_tree():
+				_pruefen(g)
+
+
 func _hinaus(g: GeometryInstance3D) -> void:
 	if g.layers & BIT:
 		g.layers &= ~BIT
@@ -236,7 +244,7 @@ func gehoert(g: GeometryInstance3D) -> bool:
 		return false
 	var b: AABB = g.global_transform * g.get_aabb()
 	var fuss := _fuss(g, b.get_center())
-	if maxf(b.size.x, b.size.z) > GROSS or _weg(fuss) > NAH:
+	if maxf(b.size.x, b.size.z) > GROSS or _weg(fuss) > NAH or main.funktionen.bandsprung.im_weg(innen * fuss - MITTE):
 		return false
 	return (innen * fuss).x > VORN or main.players_node.is_ancestor_of(g)
 

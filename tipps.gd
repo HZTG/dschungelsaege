@@ -439,7 +439,7 @@ func _process(delta: float) -> void:
 		return
 	warte -= delta
 	var m = main
-	var frei: bool = m.meld.frei() and m.meld.schlange.is_empty() and m.overlay_kind == "" and not m.build_mode and not m.film.an and m.unlocked_zone >= 2 and (m.tutor == null or m.tutor.fertig()) \
+	var frei: bool = m.meld.frei() and m.meld.beschaeftigt() == "" and m.meld.schlange.is_empty() and m.overlay_kind == "" and not m.build_mode and not m.film.an and m.unlocked_zone >= 2 and (m.tutor == null or m.tutor.fertig()) \
 			and m.world_event == "" and not m.grossmomente.belegt()
 	still = still + delta if frei else 0.0
 	if warte > 0.0 or still < RUHE:

@@ -1,6 +1,6 @@
 extends "res://verr219.gd"
 ## Runde 219 (Idee i44): am Erzähler-Tag (sondertag "luege") tippt eine Schreibmaschine unten im Bild mit, was du tust, und sie lügt.
-## Der Erzähler (Affe Fabius) sitzt an seinem Pult an der Oststraße. Widersprich ihm: drei Sätze, stimmt oder gelogen? Drei Mal richtig,
+## Der Erzähler (Affe Fabius) sitzt an seinem Pult an der Oststraße. Widersprich ihm: drei Sätze über dich und deine Freunde, stimmt oder gelogen? Drei Mal richtig,
 ## dann muss er eine wahre Seite schreiben. An anderen Tagen tippt die Maschine auf Tastendruck einen einzigen Satz.
 ## Was die Schrift sagt, rechnet jeder für sich. Fragen und Antworten kennt nur der Host. prog.verr219.wahr {Name: wahre Seiten}
 
@@ -27,9 +27,9 @@ const WAHR := ["Na gut. %s ist wirklich ziemlich schlau.", "Die Wahrheit: %s hat
 const MURMELT := ["Kapitel neun. Der Held stolpert. Sehr gut.", "Ein Punkt. Nein, zwei Punkte. Das wird spannend!", "Stör mich nicht, ich lüge gerade.", "Wie schreibt man Wahrheit? Egal, brauche ich nie."]
 const FALSCH := ["Ha! Reingefallen!", "Falsch! Das schreibe ich auf. Dreimal."]
 const RICHTIG := ["Woher weißt du das?!", "Psst. Nicht so laut."]
-## [Satz, stimmt er?]
-const FEST := [["Ein Oktopus hat drei Herzen.", 1], ["Otter halten sich beim Schlafen an den Pfoten.", 1], ["Bambus ist ein Gras.", 1], ["Flamingos sind rosa, weil sie kleine Krebse essen.", 1], ["Ein Faultier kommt nur etwa einmal in der Woche vom Baum.", 1],
-	["Ein Krokodil kann die Zunge herausstrecken.", 0], ["Pinguine leben am Nordpol.", 0], ["Ein Tukan-Schnabel ist aus Stein.", 0], ["Fledermäuse sind Vögel.", 0], ["Ein Regenwurm hat zwei Augen.", 0]]
+## Freche Lügen über den Spieler. Das zweite %s ist ein Mitspieler. Tierfakten weiß Professor Uhu (besserwisser.gd), hier geht es nur um euch
+const FRECH := ["Du hast noch nie einen Baum gefällt. Die legen sich alle freiwillig hin, sobald sie dich riechen.", "Du nennst deine Axt nachts Schatzi. Sie heißt aber Bernd.", "Du hast heute %d Hühner geküsst. Eins davon hat sich beschwert.", "Dein Bart ist angeklebt. Mit Honig. Deshalb die Bienen.", "Du bist eigentlich %d Waschbären in einem Hemd."]
+const FRECH_FREUND := ["%s ist in Wahrheit drei Pinguine in einem Mantel.", "%s trägt heute deine Unterhose. Du trägst die von Fritz.", "%s zahlt dir jeden Tag fünf Bananen, damit du so tust, als wärt ihr Freunde."]
 const RUNDEN := 3
 
 var affe := {}
@@ -235,34 +235,49 @@ func taste_fx(s: int, z: int) -> void:
 		rede(pult, 2.0, t % main._pname(s) if "%s" in t else t, 4.5))
 
 
-## Host: drei Sätze ziehen. Zwei über euer Camp, einer über die Welt
+## Host: drei Sätze über dich und deine Freunde ziehen, einer davon darf eine freche Lüge sein
 @rpc("any_peer", "call_local", "reliable")
 func req_quiz() -> void:
 	var s: int = main._sender()
 	if not node.visible or str(fk.sondertag.st().get("art", "")) != "luege" or not darf(s, node.global_position, 6.0, 400):
 		return
-	var l := _camp_saetze(s)
+	var l := _saetze(s)
 	l.shuffle()
-	l = l.slice(0, RUNDEN - 1)
-	var f: Array = FEST.pick_random()
-	l.insert(randi() % (l.size() + 1), [f[0], [], f[1] == 1])
+	l = l.slice(0, RUNDEN)
+	if randf() < 0.6:
+		l[randi() % RUNDEN] = _frech(s)
 	quiz[s] = {"l": l, "i": 0, "r": 0}
 	frage_fx.rpc_id(s, 0, l[0][0], l[0][1], -1)
 
 
-## Sätze über euch, jeder zufällig wahr oder gelogen
-func _camp_saetze(s: int) -> Array:
-	var baeume := int(main.stats.get(main._pname(s), {}).get("baeume", 0))
-	var tag_: bool = not main.is_night()
-	var viele: int = main.players_node.get_child_count()
-	var w := [randf() < 0.5, randf() < 0.5, randf() < 0.5, randf() < 0.5]
-	var g := int(main.money)
-	return [
-		["Du hast schon mehr als %d Bäume gefällt.", [int(baeume * 0.6) - 1 if w[0] and baeume > 1 else baeume * 2 + 4], w[0] and baeume > 1],
-		["Euer Team hat gerade mehr als %d Geld.", [g / 2 if w[1] and g > 1 else g * 3 + 50], w[1] and g > 1],
-		["Im Camp sind gerade genau %d Spieler.", [viele if w[2] else viele + 1 + randi() % 2], w[2]],
-		["Draußen ist es gerade dunkel." if w[3] != tag_ else "Draußen ist es gerade hell.", [], w[3]],
-	]
+func _freund(s: int) -> String:
+	var l: Array = main.players_node.get_children().filter(func(p): return p.peer_id != s)
+	return "" if l.is_empty() else main._pname(l.pick_random().peer_id)
+
+
+func _frech(s: int) -> Array:
+	var fr := _freund(s)
+	var solo: Array = FRECH.slice(int(int(main.stats.get(main._pname(s), {}).get("baeume", 0)) == 0))   # wer noch keinen Baum hat, für den wäre der erste Satz wahr
+	var t: String = (solo if fr == "" or randf() < 0.5 else FRECH_FREUND).pick_random()
+	return [t, [fr] if "%s" in t else ([randi_range(3, 9)] if "%d" in t else []), false]
+
+
+## Sätze über dich mit echten Zahlen, jeder zufällig wahr oder gelogen: [Satz, Werte, stimmt er]
+func _saetze(s: int) -> Array:
+	var ich_: String = main._pname(s)
+	var alles: Dictionary = main.stats.get(ich_, {})
+	var tag_: Dictionary = fk.team.rueck.seither(ich_)
+	var l := []
+	for e in [["Du hast heute %d Bäume gefällt.", int(tag_.get("baeume", 0)), 9], ["Du bist heute %d Meter gelaufen. Ohne Pause! Fast.", int(tag_.get("laufen", 0)), 700],
+			["Du hast insgesamt schon %d Bäume auf dem Gewissen.", int(alles.get("baeume", 0)), 40], ["Die Affen haben dir schon %d Mützen vom Kopf geklaut.", int(alles.get("hutklau", 0)), 4],
+			["Du hast schon %d Mal jemanden geschubst. Aus Liebe, sagst du.", int(alles.get("schubser", 0)), 5], ["Ihr habt gerade %d Geld. Und trotzdem hast du dieselbe Hose an.", int(main.money), 500]]:
+		var wahr := randf() < 0.5
+		l.append([e[0], [e[1] if wahr else e[1] * randi_range(3, 5) + int(e[2])], wahr])   # die Lüge ist weit daneben, sonst müsste man mitzählen
+	var fr := _freund(s)
+	if fr != "":
+		var mehr: bool = int(fk.team.rueck.seither(fr).get("baeume", 0)) > int(tag_.get("baeume", 0))
+		l.append(["%s hat heute mehr Bäume gefällt als du. Peinlich.", [fr], mehr])
+	return l
 
 
 ## stand: -1 = Anfang, 0 = die letzte Antwort war falsch, 1 = richtig
@@ -280,7 +295,7 @@ func frage_fx(nr_: int, text: String, werte: Array, stand_: int) -> void:
 
 func fill() -> void:
 	main.overlay_title.text = "Stimmt das?"
-	main.overlay_help.text = "Der Erzähler sagt drei Sätze. Erwisch ihn beim Lügen! Drei richtige Antworten, dann muss er die Wahrheit schreiben."
+	main.overlay_help.text = "Der Erzähler sagt drei Sätze über dich. Erwisch ihn beim Lügen! Drei richtige Antworten, dann muss er die Wahrheit schreiben."
 	var body: Node = main.overlay_body
 	if frage.is_empty():
 		main.guistil.hinweis(body, "Der Erzähler spannt noch Papier ein.")
@@ -384,8 +399,8 @@ func selbsttest() -> Array:
 				req_antwort(i, true)      # dieselbe Frage zählt nur einmal
 	if int(stand("wahr").get(main._pname(1), 0)) != int((merk[0] if merk[0] else {}).get("wahr", {}).get(main._pname(1), 0)) + 1:
 		f.append("erzaehler: wahre Seiten %s" % stand("wahr"))
-	for w in _camp_saetze(1):
-		if tr(w[0]).count("%d") != w[1].size():
+	for w in _saetze(1) + FRECH.map(func(t): return [t, [3] if "%d" in t else []]) + FRECH_FREUND.map(func(t): return [t, ["Ole"]]):
+		if tr(w[0]).count("%") != w[1].size() or w[0].count("%") != w[1].size():
 			f.append("erzaehler: Werte %s" % str(w))
 	alt.clear()
 	_anlass(0.1)
@@ -424,7 +439,7 @@ func posen() -> void:
 				_neu("hieb")
 				await get_tree().create_timer(2.4).timeout
 			elif w == "fenster":
-				frage_fx(1, "Du hast schon mehr als %d Bäume gefällt.", [120], 1)
+				frage_fx(1, "Du hast heute %d Bäume gefällt.", [12], 1)
 				await get_tree().create_timer(0.6).timeout
 			else:
 				taste_fx(1, 2)

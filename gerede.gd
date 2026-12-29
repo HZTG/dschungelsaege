@@ -164,6 +164,7 @@ func saetze() -> Array:
 		out.append(tr("Die waren schon in Zone %d. Ich traue mich nicht mal bis zur Hecke." % main.unlocked_zone))
 	out.append_array(main.draussen.megawelt.saetze())
 	out.append_array(preload("res://runde_gedaechtnis.gd").saetze(main).map(func(t): return tr(t)))
+	out.append_array(fk.bandgross.saetze())
 	if main.is_night():
 		out.append(tr("So spät noch wach? Hut ab."))
 	return out

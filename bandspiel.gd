@@ -212,7 +212,7 @@ func _radio(delta: float) -> void:
 func _zuhoeren(delta: float) -> void:
 	if not hinweis_da and not main.meld._lernt():  # der erste Baum geht vor
 		hinweis_da = true
-		main.notify_local("Fritz' Band spielt!  Jeder hat seine eigene Stimme: Tiki flötet, Rosi singt, Ronny zupft den Bass, Bongo trommelt und Quaki rasselt.")
+		main.meld.neuigkeit("Fritz' Band spielt!  Jeder hat seine eigene Stimme: Tiki flötet, Rosi singt, Ronny zupft den Bass, Bongo trommelt und Quaki rasselt.")
 	gehoert += delta
 	if gehoert > 20.0 and multiplayer.is_server():
 		main.book_add("band")

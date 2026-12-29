@@ -1,13 +1,16 @@
 extends "res://spassort.gd"
-## Runde 219: "Eine größere Bühne", das nächste große gemeinsame Sparziel nach dem Bibber-Ei (riesenei.gd). Am Lagerfeuer vor der Bühne steht der Bauplan.
+## Runde 219: "Eine größere Bühne". Ab Zone 3 steht am Lagerfeuer vor der Bühne der Bauplan, und das Camp schwärmt davon (gerede.gd).
+## Die erste Stufe ist billig und geht sofort. Danach hat das Bibber-Ei (riesenei.gd) Vorrang, die anderen vier kommen, wenn es geschlüpft ist.
 ## Jeder darf jederzeit etwas dazulegen (Geld aus der gemeinsamen Kasse), jedes Mal liegt ein Balken mehr auf dem Stapel. Sind acht beisammen, baut Fritz
 ## die nächste von fünf Stufen, und die sieht man im ganzen Camp: zwei Türme, das große Dach mit dem Namen der Band, die Boxenwand, die Riesen-Gitarre
 ## und zuletzt zwei hölzerne Affen mit Becken. Je Stufe kommen mehr Tiere ins Publikum, und im Hut liegt etwas mehr.
-## Alles hängt am Konzert-Bogen (dorf.gd). Stand: main.prog.bandgross {s: Stufen, o: Balken, tag: 1 = angesagt, wer: letzter Name, w: {Name: Balken}}
+## Alles hängt am Konzert-Bogen (dorf.gd). Stand: main.prog.bandgross {s: Stufen, o: Balken, tag: 1 = Plan angesagt, 2 = nach dem Ei angesagt, wer: letzter Name, w: {Name: Balken}}
 
 const BK := preload("res://baukasten.gd")
 const JE := 8
-const PREIS := 50.0             # x Holzwert je Balken, 40 Balken bis zur fertigen Bühne
+const AB_ZONE := 3
+const PREIS := 50.0             # x Holzwert je Balken
+const PREIS_ERST := 20.0        # für die erste Stufe: zusammen etwa ein Zehntel von einer neuen Zone
 const MEHR := 0.03              # so viel mehr Trinkgeld je Stufe
 const ORT := Vector3(1.4, 0, 6.2)   # vom Lagerfeuer aus, am Weg zur Bühne
 const PLATZ := AABB(Vector3(-1.1, 0, -0.9), Vector3(2.2, 2.3, 1.7))
@@ -43,16 +46,16 @@ func stufe() -> int:
 
 
 func offen() -> bool:
-	return alle or fk.bandheld.offen() and int(main.unlocked_zone) >= 9
+	return alle or fk.bandheld.offen() and int(main.unlocked_zone) >= AB_ZONE
 
 
-## Gespart wird erst, wenn das Ei geschlüpft ist: ein großes Ziel nach dem anderen
+## Nach der ersten Stufe ist erst das Ei dran: ein großes Ziel nach dem anderen
 func darf() -> bool:
-	return fk.riesenei.geschluepft()
+	return stufe() == 0 or fk.riesenei.geschluepft()
 
 
 func preis() -> float:
-	return maxf(100.0, snappedf(fk.preis(PREIS), 10.0))
+	return maxf(100.0, snappedf(fk.preis(PREIS_ERST if stufe() == 0 else PREIS), 10.0))
 
 
 ## bandhut.gd
@@ -99,11 +102,25 @@ func dazulegen(s: int) -> bool:
 
 
 func _host() -> void:
-	if darf() and offen() and int(daten().tag) == 0:
-		var d := daten()
-		d.tag = 1
-		main.prog["bandgross"] = d
-		main._send_team(0, "Das Ei ist geschlüpft, und Fritz hat schon wieder einen Plan: eine größere Bühne! Der Bauplan steht am Lagerfeuer vor der Bühne.")
+	if not offen():
+		return
+	var d := daten()
+	var ei: bool = fk.riesenei.geschluepft()
+	if int(d.tag) >= (2 if ei else 1):
+		return
+	d.tag = 2 if ei else 1
+	main.prog["bandgross"] = d
+	main._send_team(0, "Das Ei ist geschlüpft, und Fritz hat schon wieder einen Plan: Die Bühne soll noch größer werden! Der Bauplan steht am Lagerfeuer." if ei else "Fritz träumt von einer größeren Bühne! Sein Bauplan steht am Lagerfeuer vor der Bühne. Legt zusammen!")
+
+
+## Was die Leute im Camp dazu sagen (gerede.gd), schon übersetzt
+func saetze() -> Array:
+	if not offen() or stufe() >= STUFEN.size():
+		return []
+	var l := ["Eine Bühne mit zwei Türmen! Fritz malt sie überall hin. Gestern sogar auf mein Brot.", "Legt doch mal einen Balken für die Bühne dazu. Ich würde ja, aber ich habe zwei linke Pfoten.", "Wenn die größere Bühne steht, stelle ich mich ganz nach vorn. Und singe mit. Ihr wurdet gewarnt."]
+	if stufe() > 0:
+		l = ["Habt ihr die Türme an der Bühne gesehen? Ich wohne jetzt im linken.", "Die Bühne soll noch viel größer werden. Aber erst muss das Ei in Zone 9 schlüpfen, sagt Fritz."] if not darf() else ["Fritz will die Bühne noch größer bauen. Bald braucht sie eine eigene Postleitzahl."]
+	return l.map(func(t): return tr(t))
 
 
 # ---------------------------------------------------------------- Alle Rechner
@@ -319,7 +336,10 @@ func _stufe_bauen(i: int) -> Node3D:
 # ---------------------------------------------------------------- Benutzen
 
 func target(_p: Vector3) -> Array:
-	return ["plan"] if node and node.visible and fk.schaut(node.global_transform * Vector3(0, 1.3, 0.1), 3.6, 0.8) else []
+	if not node or not node.visible or not fk.schaut(node.global_transform * Vector3(0, 1.3, 0.1), 3.6, 0.8):
+		return []
+	var wiesel: Node3D = fk.bandmanager.node   # wer den Manager ansieht, will nicht den Bauplan
+	return [] if wiesel.visible and fk.nah(wiesel, 12.0) and main.interact.blick(wiesel.global_position + Vector3(0, 1.2, 0)) > main.interact.blick(node.global_transform * Vector3(0, 1.3, 0.1), self) else ["plan"]
 
 
 func prompt(_t: Array) -> String:
@@ -339,7 +359,7 @@ func fill() -> void:
 	if s >= STUFEN.size():
 		g.hinweis(o, "Die größte Bühne im ganzen Wald steht. Und ihr habt sie bezahlt!")
 	elif not darf():
-		g.hinweis(o, "Ein großes Ziel nach dem anderen: Erst muss das Bibber-Ei in Zone 9 schlüpfen. Dann legt Fritz los.")
+		g.hinweis(o, "Ein großes Ziel nach dem anderen: Erst muss das Bibber-Ei in Zone 9 schlüpfen. Dann baut Fritz weiter.")
 	else:
 		g.hinweis(o, "Alle sparen zusammen. Jeder Balken kostet etwas aus der gemeinsamen Kasse, und acht Balken sind eine Stufe.")
 		var p := preis()
@@ -360,16 +380,23 @@ func selbsttest() -> Array:
 	var f := []
 	var merk := [main.prog.get("bandgross"), main.prog.get("riesenei"), main.money, main.unlocked_zone]
 	var ich: int = main._my_id()
-	main.unlocked_zone = maxi(9, main.unlocked_zone)
+	main.unlocked_zone = AB_ZONE
 	main.prog.erase("bandgross")
 	main.prog.erase("riesenei")
 	main.money = 1.0e12
-	if dazulegen(ich):
-		f.append("bandgross: man spart schon vor dem Ei")
-	main.prog["riesenei"] = {"da": 1}
 	_host()
 	if int(daten().tag) != 1:
-		f.append("bandgross: keine Ansage")
+		f.append("bandgross: keine Ansage in Zone 3")
+	for i in JE + 1:
+		dazulegen(ich)
+	if stufe() != 1 or darf() or int(daten().o) != 0 or saetze().is_empty():
+		f.append("bandgross: vor dem Ei geht genau eine Stufe (%s)" % [daten()])
+	main.prog["riesenei"] = {"da": 1}
+	_host()
+	if int(daten().tag) != 2:
+		f.append("bandgross: keine Ansage nach dem Ei")
+	main.prog.erase("bandgross")
+	main.money = 1.0e12
 	var g := preis()
 	if dazulegen(987654) or not dazulegen(ich) or absf(main.money - 1.0e12 + g) > 1.0 or int(daten().o) != 1:
 		f.append("bandgross: der erste Balken %s" % [daten()])
