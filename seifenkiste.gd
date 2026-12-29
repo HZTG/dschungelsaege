@@ -96,8 +96,7 @@ func aufbau() -> void:
 		b.basis = Basis(Vector3.UP, b.basis.get_euler().y)
 		b.visibility_range_end = 0.0
 		for s in [0.0, PI]:
-			var l: Label3D = fk.schild(b, tr(a[1]), Vector3(0, 4.75, -0.13 if s == 0.0 else 0.13), 150, Color(0.75, 0.2, 0.14))
-			l.rotation.y = s if s != 0.0 else l.rotation.y
+			var l: Label3D = fk.schild(b, tr(a[1]), Vector3(0, 4.75, -0.13 if s == 0.0 else 0.13), 150, Color(0.75, 0.2, 0.14), PI - s)
 			l.visibility_range_end = 140.0
 	for k in 2:
 		var l: Transform3D = BAHN.lage(BAHN.ziel() - 6.0 - k * 8.0, 9.0)
@@ -114,6 +113,9 @@ func aufbau() -> void:
 		sch.rotation.y = l.basis.get_euler().y + PI
 		fk.schild(sch, tr(e[1]), Vector3(0, 1.62, -0.08), 62, Color(0.75, 0.2, 0.14))
 		fk.schild(sch, tr("Eng! Matschig! Schnell!"), Vector3(0, 1.2, -0.08), 34, Color(0.24, 0.13, 0.05))
+	var fels := _t("HiFels", Vector3.ZERO, strecke_n)   # das Felsentor der Abkürzung
+	fels.transform = BAHN.lage(20.0, 0.0, true)
+	fels.position.y -= 0.9
 	_dinge()
 	_tafel()
 	if phase == "rennen":
@@ -156,7 +158,9 @@ func _tafel() -> void:
 	var p: Array = weiss("pokal", {}).get(main._pname(ich_id()), [0, 0, 0])
 	for r in 3:
 		for i in mini(int(p[r]), 7):
-			modell("KuPokal%d" % r, Vector3(-1.35 + i * 0.45, [1.8, 1.1, 0.4][r], -0.02), regal_n).set_meta("pokal", true)
+			var k := modell("KuPokal0", Vector3(-1.35 + i * 0.45, [1.8, 1.1, 0.4][r], -0.02), regal_n)
+			k.material_override = fk.mat([Color(1.0, 0.78, 0.22), Color(0.82, 0.86, 0.9), Color(0.82, 0.5, 0.28)][r])
+			k.set_meta("pokal", true)
 
 
 func mein_wagen() -> Array:

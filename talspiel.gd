@@ -206,6 +206,9 @@ func tafel(an: bool, breit := 760.0, hoch := 120.0) -> void:
 		schau.offset_right = w * 0.5
 		schau.offset_top = 12.0 - main.ui_root.size.y
 		schau.offset_bottom = schau.offset_top + hoch
+	elif an and schau and schau.visible and fk.feld.wer == self:   # die Leiste unten ist weg, da ist Platz
+		schau.offset_top += 104.0
+		schau.offset_bottom += 104.0
 
 
 func hinstellen(p: Vector3, schau_zu: Vector3) -> void:
@@ -223,7 +226,9 @@ func namen(l: Array) -> String:
 func bild_pose(nm: String, von: Vector3, auf_: Vector3, neig: float, tun := Callable(), nach := 1.2) -> void:
 	main.shot_posen.append([nm, func():
 		await fk.kullertal.fuer_bild()
+		for n in fk.kullertal.SPIELE:
+			fk.get(n).stand("", [], [], 0.0)
+		main._pose(welt(von), welt(auf_), neig)
 		if tun.is_valid():
 			await tun.call()
-		main._pose(welt(von), welt(auf_), neig)
 		await get_tree().create_timer(nach).timeout])

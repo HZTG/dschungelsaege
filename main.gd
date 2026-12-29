@@ -894,6 +894,10 @@ func _ready() -> void:
 			var tz: Node = load("res://tier_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--rennenzwei":  # Runde 215: Kullertal, Rennen, Yeti und Ufo mit einem Gast
+			var rz5: Node = load("res://rennen_zweit.gd").new()
+			rz5.main = self
+			add_child(rz5)
 		elif arg == "--tiere215zwei":  # Runde 215: Namen, Aufnahmen und die großen Tiere mit einem Gast
 			var tz5: Node = load("res://tiere_zweit.gd").new()
 			tz5.main = self

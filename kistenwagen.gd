@@ -277,6 +277,7 @@ func bauen(teil: Callable) -> void:
 		1:
 			teil.call("QuProp", Vector3.ZERO, bau)
 			blatt = teil.call("QuBlatt", Vector3(0, 1.75, 1.4), bau)
+			blatt.scale = Vector3.ONE * 0.72
 		2:
 			teil.call("QuSchirm", Vector3(0, 0.4, 1.0), bau)
 		3:
