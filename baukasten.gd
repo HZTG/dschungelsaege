@@ -126,6 +126,14 @@ func scheibe(p: Array, dick: float, col: Color, x := 0.0) -> void:
 		viereck(v.call(p[i], -1.0), v.call(p[j], -1.0), v.call(p[j], 1.0), v.call(p[i], 1.0), hell(col, 0.85), innen)
 
 
+## Ein anderes Modell verschoben und gedreht dazutun
+func dazu(b, xf: Transform3D) -> void:
+	for i in b.ecken.size():
+		ecken.append(xf * b.ecken[i])
+		norm.append((xf.basis * b.norm[i]).normalized())
+		farben.append(b.farben[i])
+
+
 ## Auge: weiße Kugel mit Pupille in Blickrichtung
 func auge(m: Vector3, r: float, vorn := Vector3.FORWARD) -> void:
 	kugel(m, r, f("fbfbf6"), 8, 5)

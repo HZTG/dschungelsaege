@@ -6,9 +6,11 @@ extends "res://einfallort.gd"
 ##   Zone 20 fern_schafe.gd   vier Wolkenschafe ins Gehege treiben
 ##   Zone 21 fern_kranich.gd  zusammen einen Kranich falten: er fliegt los und zeigt einen geheimen Ort
 ## Update 214 dazu: Zone 1 fern_tilda.gd (Tilda Tausendfuß und ihre Stiefel), Zone 3 fern_streit.gd (zwei Bäume streiten), Zone 5 fern_netz.gd (Trampolin-Netz), Zone 6 fern_domino.gd (das große Domino)
+## Runde 216 dazu: Zone 11 fern_axtbaum.gd (ein Baum mit einer Axt), Zone 14 fern_zeit.gd (falsche Zeitmaschine), Zone 15 fern_karla.gd (Riesin mit Strickzeug), Zone 17 fern_skelett.gd (Riesenskelett)
 ## Der Platz kommt wie bei einfallort.gd einmal vom Host (prog.fk_platz). Der Ort ist da, sobald die Zone offen ist, gebaut wird nur in der Nähe.
 ## Der Host entscheidet alles (req_tat -> tat). Bleibendes steht in prog.fern {art: {r: Runde, e: entdeckt, ...}}, jede Runde fängt es neu an.
 
+const MODELLE216 := preload("res://modelle216.gd")
 const SICHT := 130.0
 const FUND := 10.0            # x Holzwert, einmal je Runde
 const LOHN := 5.0             # x Holzwert, je Spieler einmal am Camp-Tag
@@ -233,6 +235,21 @@ func fx_rpc(was: String, d: Array) -> void:
 func fern(mesh: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(glb, mesh)
+	mi.material_override = main.zonen.blick_stoff
+	mi.position = pos
+	mi.scale = Vector3.ONE * gr
+	mi.visibility_range_end = SICHT + 40.0
+	if mi.mesh.get_aabb().size.length() * gr < 1.6:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 70.0
+	(eltern if eltern else drin).add_child(mi)
+	return mi
+
+
+## Runde 216: dasselbe mit einem Netz aus modelle216.gd (im Code gebaut, keine Datei)
+func bau(nm: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = MODELLE216.netz(nm)
 	mi.material_override = main.zonen.blick_stoff
 	mi.position = pos
 	mi.scale = Vector3.ONE * gr
