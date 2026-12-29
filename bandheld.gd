@@ -155,7 +155,7 @@ func meine_zeit() -> float:
 
 # ---------------------------------------------------------------- Lieder
 
-const FEST := 24                # so viele Lieder kann die Band von Anfang an
+const FEST := 29                # so viele Lieder kann die Band von Anfang an
 
 const ALT := 10                 # so viele eigene Lieder hatte sie vor Update 215
 

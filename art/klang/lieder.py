@@ -8,6 +8,7 @@ Akkorde: je Takt eine Stufe der Tonleiter, / teilt den Takt, M m 7 ändern die A
 Muster: ein Zeichen je Achtel. Gitarre D ab, U auf, B Basston, 1 bis 4 einzelne Saite. Bass 1 Grundton, 5 Quinte, 8 Oktave,
 3 Terz, L Schritt zum nächsten Akkord. Marimba 1 bis 6 Akkordtöne von unten nach oben, 8 Zweiklang. Trommeln siehe GM."""
 import os, struct, sys
+import hart_lieder
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 WURZEL = os.path.join(HIER, "..", "..")
@@ -409,7 +410,7 @@ def zahl(x):
 
 def als_text(l):
     """Format von jukebox.gd text_notes(): @Stimme:Instrument, %Takt:Schlag, !Anschlag, Note-Dauer, R = Pause, a+b zusammen"""
-    st, lang, _ = bauen(l)
+    st, lang, _ = hart_lieder.bauen(l, sys.modules[__name__]) if "bass" in l else bauen(l)
     out = ["%%%d:%s" % (l.get("takt", 4), zahl(l.get("schlag", 1.0)))]
     for k, noten in st.items():
         out.append("@%s:%d" % ("9" if k == TROMMEL else k[0], k[1]))
@@ -457,6 +458,8 @@ def gd_schreiben():
         f.write("static var SONGS := [\n")
         for l in LIEDER:
             f.write('\t{"t": "%s", "bpm": %d, "wie": "%s", "n": "%s"},\n' % (l["t"], l["bpm"], l["wie"], als_text(l)))
+        for l in hart_lieder.HART:             # Runde 216: "hart" schaltet in bandhart.gd auf verzerrte Gitarre
+            f.write('\t{"t": "%s", "bpm": %d, "wie": "%s", "hart": true, "n": "%s"},\n' % (l["t"], l["bpm"], l["wie"], als_text(l)))
         f.write("]\n")
 
 
