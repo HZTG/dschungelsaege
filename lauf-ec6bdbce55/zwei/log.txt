@@ -1,0 +1,80 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 11554
+Welt gebaut in 21560 ms
+RENNENZWEI Host ok   Fass und Yeti stehen im Wald
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 12299
+Welt gebaut in 22755 ms
+RENNENZWEI Host ok   Gast ist im Tal
+RENNENZWEI Host ok   Limbo zu zweit
+RENNENZWEI Host ok   Limbo ist zu Ende
+RENNENZWEI Host ok   beide kamen durch: [2, 0, [["Mango", 52], ["Lumberjack27", 69], ["Fips", 74], ["Lumberjack27 2", 89], ["Bobo", 92]]]
+RENNENZWEI Host ok   Limbo: beide haben denselben Stand
+RENNENZWEI Host ok   Stille Post zu zweit
+RENNENZWEI Host ok   der Satz ist durch das Rohr
+RENNENZWEI Host ok   er steht auf dem Schild: The big cap gripes at three pyjamas while glancing.
+RENNENZWEI Host ok   Stille Post: beide haben denselben Stand
+RENNENZWEI Host ok   Malen zu zweit
+RENNENZWEI Host ok   drei Bilder, bei beiden Punkt für Punkt gleich (3 von 3)
+RENNENZWEI Host ok   Malen: beide haben denselben Stand
+RENNENZWEI Host ok   zu zweit in der Kuh
+RENNENZWEI Host ok   Knut ist am Ziel, längste Reihe 54 Schritte
+RENNENZWEI Host ok   Knut steht bei beiden gleich
+RENNENZWEI Host ok   Kuh: beide haben denselben Stand
+RENNENZWEI Host ok   Fahrrad-Räder aus Holz gebaut
+RENNENZWEI Host ok   Rennen: zwei Leute und zwei Affen
+RENNENZWEI Host ok   Gast sieht vier Wagen
+RENNENZWEI Host ok   alle im Ziel
+RENNENZWEI Ergebnis [[-2, "Fips", 42.824796333332], [1, "Lumberjack27", 43.5581003333321], [-1, "Bobo", 44.9913763333321], [1325768691, "Lumberjack27 2", 45.4813540000018]]
+RENNENZWEI Host ok   beide haben eine Zeit
+RENNENZWEI Messung: fremder Wagen im Mittel 0.11 m neben dem echten, 95 von 100 Mal unter 0.49 m, Ruckeln je Bild 95 von 100 Mal unter 0.001 m, höchstens 0.08 m (5225 und 1928 Werte)
+RENNENZWEI Host ok   der fremde Wagen fährt nah am echten
+RENNENZWEI Host ok   zwei Bestzeiten und zwei Geister gespeichert
+RENNENZWEI Host ok   Rennen: beide haben denselben Stand
+RENNENZWEI Host ok   Zeitfahrt gegen 2 Geister
+RENNENZWEI Host ok   Zeitfahrt läuft
+RENNENZWEI Host ok   Aussteigen mittendrin
+RENNENZWEI Host ok   Gast startet, der Host ist im Wald
+RENNENZWEI Host ok   alle kommen an: [0, [[-2, "Fips", 43.9583333333315], [-3, "Mango", 47.6083333333313], [-1, "Bobo", 48.4749999999979], [1325768691, "Lumberjack27 2", 48.6666666666645]]]
+RENNENZWEI Host ok   Yeti gefunden, Socke liegt 39 m weiter
+RENNENZWEI Host ok   Gast zieht, trägt und zieht dem Yeti die Socke an
+RENNENZWEI Host ok   beim Gast hat er auch warme Füße
+RENNENZWEI Host ok   Ufo findet einen Platz
+RENNENZWEI Host ok   beim Gast sind alle Affen weg
+RENNENZWEI Host ok   Ufo kommt zurück
+RENNENZWEI Host ok   Gast tröstet alle fünf, Andenken da
+RENNENZWEI Host ok   die Affen sind wieder im Wald
+RENNENZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 89 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 9 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 169 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 15 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 89 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 9 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 169 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=372
