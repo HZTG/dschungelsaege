@@ -362,7 +362,7 @@ static func _licht(mi: MeshInstance3D, nr: int) -> float:
 			_tex_mittel[m.albedo_texture] = im.get_pixel(0, 0).srgb_to_linear()
 		c *= _tex_mittel[m.albedo_texture]
 	if m.vertex_color_use_as_albedo:
-		var a := me.surface_get_arrays(si)
+		var a := preload("res://flaechen.gd").lies(me, si, true)
 		if a[Mesh.ARRAY_COLOR] != null:
 			c *= a[Mesh.ARRAY_COLOR][a[Mesh.ARRAY_INDEX][nr * 3] if a[Mesh.ARRAY_INDEX] != null else nr * 3]
 	return c.get_luminance()

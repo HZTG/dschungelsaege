@@ -1416,7 +1416,7 @@ func _local_move(delta: float) -> void:
 			var fwd := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
 			velocity.x = velocity.x * 0.5 + fwd.x * GLIDE_SPEED * 0.5
 			velocity.z = velocity.z * 0.5 + fwd.z * GLIDE_SPEED * 0.5
-	if is_local() and Input.is_action_pressed("jump") and _playing() and main.werkstatt and main.werkstatt.at_ladder(global_position):
+	if is_local() and Input.is_action_pressed("jump") and _playing() and main.werkstatt and (main.werkstatt.at_ladder(global_position) or main.funktionen.quatschplatz.leiter_da(global_position)):  # auch die unsichtbare Leiter (Runde 219)
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)

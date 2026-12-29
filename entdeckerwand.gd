@@ -55,7 +55,7 @@ func liste(feld: int) -> Array:
 		a.append(["a", "Affen-Dorf", "affenkoenig", af.AB_ZONE, af.q() > 0, tr("Im Wald gibt es ein Dorf, in dem nur Affen wohnen. Ihr Baumhaus ist kaputt.")])
 		for m in [fk.fern_mammut, fk.fern_popcorn, fk.fern_pilz, fk.fern_schafe, fk.fern_kranich, fk.fern_streit, fk.fern_netz, fk.fern_domino, fk.fern_tilda, fk.vogelband, fk.fern_schlange, fk.fern_ameisenbaer, fk.fern_kroko, fk.fern_maschine, fk.fern_axtbaum, fk.fern_zeit, fk.fern_karla, fk.fern_skelett]:  # Runde 210
 			a.append(["f%d" % m.wild, m.name_da, "sz_fern%d" % m.wild, m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
-		for m in [fk.kullertal, fk.yeti, fk.wintertal]:  # Runde 215, 217
+		for m in [fk.kullertal, fk.yeti, fk.wintertal, fk.kurbad]:  # Runde 215, 217
 			a.append(["q" + m.art, m.name_da, m.bild_name(), m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
 		for m in fk.module:  # Update 216: mehrere Orte teilen sich eine Zone, darum der eigene Name als Schlüssel
 			if m is Fern216:
@@ -105,7 +105,7 @@ func wo_ist(k: String) -> Vector3:
 				if m.get("name_da") != null and m.wild == n:
 					return m.node.position if m.node.visible else Vector3.INF
 		"q":
-			for m in [fk.kullertal, fk.yeti, fk.wintertal]:
+			for m in [fk.kullertal, fk.yeti, fk.wintertal, fk.kurbad]:
 				if m.art == k.substr(1):
 					return m.node.position if m.node.visible else Vector3.INF
 		"g":

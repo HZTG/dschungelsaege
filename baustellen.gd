@@ -1039,7 +1039,7 @@ func _puppe(k: String, stufe := 0) -> Dictionary:
 		netze.resize(BAENDER)
 		var mesh: Mesh = v[0]
 		for si in mesh.get_surface_count():
-			var arr := mesh.surface_get_arrays(si)
+			var arr := preload("res://flaechen.gd").lies(mesh, si)
 			if arr.is_empty() or arr[Mesh.ARRAY_VERTEX] == null:
 				continue
 			var punkte: PackedVector3Array = (v[1] as Transform3D) * (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)

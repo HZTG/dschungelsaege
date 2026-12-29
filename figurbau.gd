@@ -269,7 +269,7 @@ static func _lesen(me: Mesh) -> Array:
 	if not _teile.has(me):
 		var l := []
 		for si in me.get_surface_count():
-			var arr := me.surface_get_arrays(si)
+			var arr := preload("res://flaechen.gd").lies(me, si, true)
 			var m := me.surface_get_material(si)
 			var idx = arr[Mesh.ARRAY_INDEX]
 			var c := Color.WHITE
@@ -339,7 +339,7 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 			continue
 		stuecke.append([_lesen(main.glb_mesh(_datei(e[0]), e[0])), e[1], e[2], e[3], e[4], Transform3D.IDENTITY, _rolle(teil, e[0])])
 	for e in extra:
-		stuecke.append([_lesen(main.glb_mesh(e.datei, e.netz)), Color.WHITE, Color.WHITE, 0, e.get("wie", ""), e.get("ort", Transform3D.IDENTITY), _rolle(teil, e.netz)])
+		stuecke.append([_lesen(e.mesh if e.has("mesh") else main.glb_mesh(e.datei, e.netz)), Color.WHITE, Color.WHITE, 0, e.get("wie", ""), e.get("ort", Transform3D.IDENTITY), _rolle(teil, e.netz)])
 	for st in stuecke:
 		var wie: String = st[4]
 		var tr: Transform3D = st[5]
