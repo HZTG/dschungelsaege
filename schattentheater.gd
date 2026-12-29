@@ -435,7 +435,7 @@ func _ueberraschung(delta: float) -> void:
 			var w := smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(0.62, 0.92, u))
 			kulisse.transform = Transform2D(w * w * 1.35, Vector2(165, 90)) * Transform2D(0.0, Vector2(-165, -90))
 		"dunkel":
-			stoff.set_shader_parameter("an", hell * (1.0 if u < 0.12 and fmod(eff_t, 0.1) < 0.05 or u > 0.88 else 0.0))
+			stoff.set_shader_parameter("flacker", 1.0 if u < 0.12 and fmod(eff_t, 0.1) < 0.05 or u > 0.88 else 0.05)
 		"riese":
 			var g := 1.0 + 0.62 * smoothstep(0.0, 0.25, u) * (1.0 - smoothstep(0.8, 1.0, u)) * (1.0 + 0.04 * sin(eff_t * 22.0))
 			kulisse.transform = Transform2D(0.0, Vector2(g, g), 0.0, Vector2(0, 90.0 * (1.0 - g)))
@@ -1497,25 +1497,7 @@ func posen() -> void:
 		main.day_time = 0.45
 		main._pose(node.global_transform * Vector3(0.6, 0.1, -9.5), node.global_transform * Vector3(0, 2.4, 0), 0.06)
 		await warte.call(1.5)])
-	for k in REIHE.size():
-		main.shot_posen.append(["schatten_f%d_%s" % [k, REIHE[k]], func():
-			main.day_time = 0.8
-			if not spiele:
-				main.local_player.global_position = node.global_transform * Vector3(0, 0, -0.6)
-				req_platz()
-			ziel = Vector2(-10, 6)
-			figur_waehlen(k)
-			hand[0].zg = 1.15
-			drueckt = false
-			await warte.call(1.4)
-			drueckt = true
-			await warte.call(0.45 / float(FIGUR[REIHE[k]][6]))
-			hand[0].ph = 0.5
-			set_process(false)
-			await warte.call(0.3)
-			set_process(true)
-			drueckt = false])
-	for s in [[0, 0], [1, 4], [4, 0], [5, 3], [6, 1], [6, 2], [7, 2]]:
+	for s in [[1, 4], [7, 2]]:
 		main.shot_posen.append(["schatten_stueck_%d_%d" % s, func():
 			main.day_time = 0.8
 			if not spiele:
@@ -1548,6 +1530,25 @@ func posen() -> void:
 		heft.neu(self)
 		main._fill_overlay()
 		await warte.call(0.5)])
+	for k in REIHE.size():
+		main.shot_posen.append(["schatten_f%d_%s" % [k, REIHE[k]], func():
+			main.day_time = 0.8
+			main.open_overlay("")
+			if not spiele:
+				main.local_player.global_position = node.global_transform * Vector3(0, 0, -0.6)
+				req_platz()
+			ziel = Vector2(-10, 6)
+			figur_waehlen(k)
+			hand[0].zg = 1.15
+			drueckt = false
+			await warte.call(1.4)
+			drueckt = true
+			await warte.call(0.45 / float(FIGUR[REIHE[k]][6]))
+			hand[0].ph = 0.5
+			set_process(false)
+			await warte.call(0.3)
+			set_process(true)
+			drueckt = false])
 	main.shot_posen.append(["schatten_wunsch", func():
 		main.open_overlay("")
 		req_platz()
