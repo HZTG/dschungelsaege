@@ -2,7 +2,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 
-uniform int art = 0;          // 1 Trommelaffe, 2 Springaffe, 3 Riese, 4 Boxenturm, 5 Holzteil auf dem Boden
+uniform int art = 0;          // 1 Trommelaffe, 2 Springaffe, 3 Riese, 4 Boxenturm, 5 Holzteil auf dem Boden, 6 Topf
 uniform float kraft = 0.0;    // Riese: wie wach (0 bis 1). Boxenturm: wie stark er gerade pumpt
 uniform float seit = 9.0;     // Holzteil: Sekunden seit dem letzten tiefen Ton
 varying vec3 lp;
@@ -40,6 +40,8 @@ void vertex() {
 		float w = seit * 9.0 * step(0.001, h);
 		VERTEX.xy = mat2(vec2(cos(w), sin(w)), vec2(-sin(w), cos(w))) * VERTEX.xy;
 		VERTEX.y += h;
+	} else if (art == 6 && lose) {   // Wasser im Topf: steigt und springt beim Überlaufen hoch
+		VERTEX.y += INSTANCE_CUSTOM.x * 0.12 + INSTANCE_CUSTOM.y * 1.1 * max(0.0, 1.0 - length(VERTEX.xz) * 2.6);
 	}
 }
 

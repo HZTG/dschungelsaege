@@ -130,6 +130,8 @@ func _draw() -> void:
 	var unten := g.y * 0.24
 	if karte_t > 0.0 and karte.has("titel"):
 		unten = _karte(g)
+	elif b.fk.bandmehr.frage.malen(self, g):
+		pass
 	elif l == null and b.ueb == null and not wahl.da():
 		_text(tr("Erst spielt die Vorband. Danach seid ihr dran!" if b.fk.konzert.band_wartet() else "Gleich geht es los!"), Vector2(g.x * 0.5, g.y * 0.24), 34, CREME, true)
 	if wahl.da():

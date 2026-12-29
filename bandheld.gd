@@ -16,6 +16,7 @@ const INSTR := {SATZ.FRITZ: ["Gitarre", "item_gitarre", "Fritz"], SATZ.RONNY: ["
 	SATZ.FINE: ["Marimba", "mu_trichter", "Fine"], SATZ.TIKI: ["Flöte", "mu_floete", "Tiki"]}
 const INSTR_DAZU := {10: ["Pauke", "mu_trommel", "Dudo"], 11: ["Kleine Flöte", "mu_floete", "Ivo"], 12: ["Gesang", "mw_herz", "Hanni"], 13: ["Banjo", "mu_banjo", "Olli"], 14: ["Glöckchen", "bm_frieda", "Frieda"], 15: ["Tuba", "mu_tuba", "Basti"]}  # Update 198
 ## Spieler-Ende der Bahnen, vom Feuer aus: drei nebeneinander, zwei an den Seiten. Alle zeigen zur Band
+const INSTR_216 := {16: ["Singende Säge", "bi_saege", ""], 17: ["Taktstock", "bi_taktaxt", ""]}   # Runde 216 (bandmehr.gd)
 const SPUR := [Vector3(-9.0, 0, 0), Vector3(-7.3, 0, 3.1), Vector3(-7.3, 0, -3.1), Vector3(-1.4, 0, 6.4), Vector3(-1.4, 0, -5.9)]
 const TOUR := [Vector3(-4.6, 0, 0), Vector3(-3.0, 0, 3.1), Vector3(-3.0, 0, -3.1), Vector3(-0.8, 0, 6.4), Vector3(-0.8, 0, -5.9)]
 const BAND_X := 5.7
@@ -109,6 +110,7 @@ func instrumente() -> Dictionary:
 	for w in INSTR_DAZU:
 		if fk.bandsuche.dabei(w - BN.DAZU):
 			out[w] = INSTR_DAZU[w]
+	out.merge(INSTR_216)
 	for z in fk.klangholz.habe():
 		out[BN.HOLZ + z] = [fk.klangholz.titel(fk.klangholz.AB + z), fk.klangholz.bild(fk.klangholz.AB + z), ""]
 	return out
@@ -197,7 +199,7 @@ func fuer_lied(n: PackedInt32Array) -> PackedInt32Array:
 
 ## Bestimmt gerade jemand anderes, was gespielt wird?
 func fremd() -> bool:
-	return fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.bandtour.unterwegs()
+	return fk.bandmehr.frage.an or fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.bandtour.unterwegs()
 
 
 func _spiel_lied(i: int, s := 1) -> void:
@@ -565,6 +567,7 @@ func _getroffen(s: int, e: Array, genau: bool, stumm: bool) -> void:
 		zauber.gold_bis[s] = Time.get_ticks_msec() + 900
 	n.treffer(e[1], genau, e[3])
 	fk.bandshow.getroffen(s, e[5])
+	fk.bandmehr.getroffen(s, e[1])
 	if e[4] >= 0:
 		n.treffer(e[4], genau, e[3])
 	if wer[s][0] >= BN.DAZU:  # Update 198: in der Band spielt das sonst niemand, der Ton kommt immer vom Finger
@@ -585,6 +588,7 @@ func schief(s: int) -> bool:
 	schief_ms = jetzt + SCHIEF_MS
 	fk.banddschungel.ohren_zu()
 	fk.bandshow.daneben()
+	fk.bandmehr.daneben()
 	var w: int = wer[s][0]
 	var wo: Vector3 = bahnen[s].n.global_position + Vector3(0, 1, 0)
 	var l: RefCounted = bahnen[s].l
@@ -602,6 +606,8 @@ func schief(s: int) -> bool:
 func _eigener_ton(w: int, e: Array, wo: Vector3) -> void:
 	if w >= BN.HOLZ:
 		fk.campmusik.klinge(fk.klangholz.AB + w - BN.HOLZ, e[5], wo, -2.0, clampi(e[6], 200, 2000))
+	elif INSTR_216.has(w):
+		fk.bandmehr.ton(w, e[1], e[5], e[6], wo)
 	else:
 		fk.bandsuche._ton(w - BN.DAZU, (0 if e[1] < 2 else 1) if w == BN.DAZU else e[5], wo, -4.0, e[6])
 
@@ -766,6 +772,10 @@ func druck(s: int, an: bool) -> void:
 	if b == null:
 		return
 	b.n.taste(s, an)
+	if fk.bandmehr.frage.an:
+		if an:
+			fk.bandmehr.frage.druck(s)
+		return
 	var l: RefCounted = ueb if ueb else b.l
 	if l == null:
 		return
@@ -943,12 +953,14 @@ func arme(p: Node) -> bool:
 				eig.visible = true
 		return false
 	var w: int = wer[p.peer_id][0] if str_.is_empty() else str_.w
-	var art: int = w + 1000 * fk.bandbuch.stuecke(p.player_name).size()  # neuer Schmuck: Instrument neu bauen
+	var art: int = w + 1000 * fk.bandbuch.stuecke(p.player_name).size() + (500 if w == 17 and fk.bandmehr.gold_stock(p.player_name) else 0)  # neuer Schmuck: Instrument neu bauen
 	if alt == null or int(alt.get_meta("w")) != art:
 		if alt:
 			alt.queue_free()
 			alt.name = "weg"
 		alt = _instrument(w)
+		if INSTR_216.has(w):
+			fk.bandmehr.instrument(alt, w, p.player_name)
 		alt.name = "BandInstrument"
 		alt.set_meta("w", art)
 		fk.bandbuch.schmuck(alt, w, p.player_name)
@@ -985,6 +997,10 @@ func arme(p: Node) -> bool:
 		12:  # singt: ein Arm hält das Mikrofon, der andere schwingt mit
 			l = Vector3(-0.7, 1.0 + 0.5 * maxf(li, re), -0.35)
 			r = Vector3(0.12, 1.2, -0.5)
+		16, 17:
+			var h: Array = fk.bandmehr.haende(alt, w, stoss)
+			l = h[0]
+			r = h[1]
 		_:  # Trommeln und Marimba: beide Hände schlagen
 			l = Vector3(-0.2 - 0.1 * stoss[0], 1.12 - 0.26 * li, -0.55)
 			r = Vector3(0.2 + 0.1 * stoss[3], 1.12 - 0.26 * re, -0.55)
@@ -1006,6 +1022,8 @@ func _instrument(w: int) -> Node3D:
 		n.add_child(brust)
 		fk.klangholz.modell(brust, fk.klangholz.AB + w - BN.HOLZ)
 		fk.klangholz.vorbereiten(fk.klangholz.AB + w - BN.HOLZ)
+		return n
+	if INSTR_216.has(w):
 		return n
 	match w:
 		10:
@@ -1070,6 +1088,7 @@ func _fill_platz() -> void:
 	g.hinweis(o, "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Tipp auf das Feld, sobald eine auf dem Knopf liegt." if main.mobile else "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Liegt eine auf dem Knopf, drückst du D, F, J oder K.")
 	fk.bandkampf.kachel(o)
 	fk.bandkleid.kachel(o)
+	fk.bandmehr.kachel(o)
 	var ra: GridContainer = g.raster(o)
 	if fk.buehne.offen():
 		g.hinweis(o, fk.buehne.satz())
