@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"},{"name":"npc","bild":true,"minuten":20,"args":"--host --port=7000 --shot --deutsch --spass=schlafwandler"}]
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"}]
