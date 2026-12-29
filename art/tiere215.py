@@ -1,5 +1,5 @@
 # Runde 215 Tiere: Kuschelschlange Kordula, Krokodil Knirsch, Herr Schnorchel, Tante Emmas Laden, der Wummbo, Bananenmaschine und Affenurlaub
-# -> models/tiere215.glb, icons/sz_fern2.png, sz_fern4.png, sz_fern10.png. Vorne = +Y (Godot -Z). Alpha 0 = leuchtet. Vorschau: python art/tiere215.py Ordner
+# -> models/tiere215.glb, icons/sz_fern2.png, sz_fern4.png, sz_fern8.png, sz_fern10.png. Vorne = +Y (Godot -Z). Alpha 0 = leuchtet. Vorschau: python art/tiere215.py Ordner
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit183 import *
@@ -164,6 +164,10 @@ for sx in (-1, 1):
     n.rohr([(sx * 1.75, -1.9, 4.75), (sx * 1.72, -1.93, 4.5)], [.02, .02], 4, SEIL); n.kugel((sx * 1.72, -1.93, 4.38), .13, 8, 5, glut(lin('ffdc8a')))
 for y in (-1.75, 1.75): brett(n, (0, y, 5.0), X, HOCH, (2.9, .12, .1), HOLZ)
 stange(n, (0, -1.85, 5.72), (0, 1.85, 5.72), .06, HOLZ, 6); brett(n, (0, 1.86, 4.72), X, HOCH, (1.9, .5, .07), CREME); fertig(n, "EmLaden")
+n = neu(54)                                                              # hängender Korb, Drehpunkt oben an der Markise
+for sx in (-1, 1): [n.rohr([(sx * .02, sy * .02, 0), (sx * .05, sy * .3, -2.75)], [.014, .014], 4, SEIL) for sy in (-1, 1)]
+n.loft([[Vector((math.cos(a) * .24 * f, math.sin(a) * .38 * f, z)) for a in (i * TAU / 12 for i in range(12))] for z, f in ((-3.05, .8), (-2.72, 1.0))], bunt(HELL, HOLZ), False, True); n.loft([[Vector((math.cos(a) * .24 * f, math.sin(a) * .38 * f, z)) for a in (i * TAU / 12 for i in range(12))][::-1] for z, f in ((-3.0, .75), (-2.72, .95))], hell(HOLZ, .7), False)
+n.rohr([(math.cos(a) * .24, math.sin(a) * .38, -2.72) for a in (i * TAU / 12 for i in range(13))], [.03] * 13, 4, HOLZ); fertig(n, "EmKorb")
 n = neu(51); n.loft([n.ring((0, 0, z), r, 12, 0) for z, r in ((-.2, .17), (-.12, .13), (.04, .1), (.1, .03))], GOLD, True); n.klump((0, 0, -.2), .045, HOLZ2); fertig(n, "EmGlocke")
 n = neu(52)                                                              # Brille, Haarknoten und Halstuch für Trudes Kopf
 for s in (-1, 1): n.rohr([(s * .3 + math.cos(a) * .2, 0, math.sin(a) * .2) for a in (i * TAU / 12 for i in range(13))], [.026] * 13, 5, GOLD)
@@ -272,6 +276,7 @@ if __name__ == "__main__":
         2: [("KoGlied%d" % (i % 2), T(kringel(i)) @ R(.42 * i, 4, 'Z') @ S(.5)) for i in range(34)] + [("KoKopf", T((1.5, 1.6, 1.9)) @ R(-.3, 4, 'Z') @ S(.62)), ("KoSchal0", T((1.35, 1.2, 1.75)) @ R(-.5, 4, 'X') @ S(.55)), ("KoSchal1", T((1.3, 1.0, 1.6)) @ R(-.5, 4, 'X') @ S(.55))],
         4: [("ScLeib", EINS), ("ScKopf", T((0, 1.0, 1.25))), ("ScSchlauch", T((0, 1.72, 1.18))), ("ScSchwanz", T((0, -.95, 1.0))), ("ScBeutel", T((0, -.1, 1.35)) @ S(.42)), ("ScLaub", T((.3, 2.9, 0)))] + [("ScBein", T((x, y, .8))) for x in (-.3, .3) for y in (-.6, .5)],
         10: krok,
+        8: [("MaBoden", EINS), ("MaKessel", EINS), ("MaTeile", EINS), ("MaRad", T((.62, .86, 2.05)))] + [("MaHebel", T((x, .8, .3))) for x in (-1.45, -.5, .5, 1.45)],
         90: [("WuLeib", EINS), ("WuKopf", T((0, 3.7, 4.5))), ("WuSchwanz", T((0, -4.0, 4.4)))] + [("WuBein", T((x, y, 3.0))) for x in (-1.45, 1.45) for y in (-2.3, 2.2)],
         91: [("EmLaden", EINS), ("MaBoden", T((6, 0, 0))), ("MaKessel", T((6, 0, 0))), ("MaTeile", T((6, 0, 0))), ("MaRad", T((6, .9, 2.0))), ("UrLiege", T((10, 0, 0))), ("UrSchirm", T((11, 0, 0))), ("FuTafel", T((12.8, 0, 0))), ("FuPokal", T((14, 0, 0))), ("UrKoffer", T((10, 1.4, 0)))],
     }
