@@ -157,7 +157,7 @@ func bauen() -> void:
 	main.add_child(node)
 	# Wand für die Gegenüberstellung, mit Strichen für die Größe
 	fk.kiste(node, Vector3(6.0, 2.5, 0.12), Vector3(0, 1.3, 2.2), Color(0.55, 0.36, 0.2))
-	for i in 5:
+	for i in 4:
 		fk.kiste(node, Vector3(5.8, 0.05, 0.02), Vector3(0, 0.45 + i * 0.45, 2.13), Color(0.95, 0.9, 0.78))
 	for x in [-2.95, 2.95]:
 		fk.kiste(node, Vector3(0.2, 2.75, 0.24), Vector3(x, 1.37, 2.2), Color(0.36, 0.22, 0.12))
@@ -598,35 +598,7 @@ func selbsttest() -> Array:
 	return f
 
 
-func _zahl() -> Array:
-	await get_tree().create_timer(3.0).timeout
-	var a := 0
-	var d := 0
-	for i in 12:
-		await get_tree().process_frame
-		a += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
-		d += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-	return [a / 12, d / 12]
-
-
 func posen() -> void:
-	main.shot_posen.append(["mess", func():
-		var hz: Node = fk.hochzeit
-		while not node.visible or not hz.node.visible:
-			await get_tree().create_timer(0.5).timeout
-		main.day_time = 0.45
-		for e in [["camp_mitte", main.CENTER + Vector3(0, 1, 0), main.CENTER + Vector3(20, 1, 0), null], ["traubogen_nah", hz.node.global_transform * Vector3(0.7, 0.1, -6), hz.node.global_transform * Vector3(0, 1.3, 0.4), hz.node], ["detektei_nah", node.global_transform * Vector3(0.6, 0.1, -7), node.global_transform * Vector3(0, 1.2, 0.6), node], ["traubogen_45m", hz.node.global_transform * Vector3(0.7, 0.1, -45), hz.node.global_transform * Vector3(0, 1.3, 0.4), hz.node]]:
-			main._pose(e[1], e[2], -0.05)
-			var mit: Array = await _zahl()
-			var ohne := []
-			if e[3]:
-				e[3].visible = false
-				var pf: bool = (e[3] == node)
-				(self if pf else hz).set_process(false)
-				ohne = await _zahl()
-				(self if pf else hz).set_process(true)
-				e[3].visible = true
-			print("GEWICHT ", e[0], " mit ", mit, " ohne ", ohne)])
 	var ma = main
 	main.shot_posen.append(["dackel_reihe", func():
 		ma.day_time = 0.45
