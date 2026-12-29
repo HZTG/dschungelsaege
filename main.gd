@@ -220,11 +220,12 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			col = mix(col, rs, step(0.14, fract(lauf)) * frei);
 		}
 	}
-	if (schnee > 0.0 && d < 100.0) {
-		float weg_s = lm.r + welle * 0.6;
+	if (schnee > 0.0 && d < 210.0) {  // Runde 217: bis in Zone 3, nach außen nur noch Flecken, die Waldwege bleiben frei
+		float weg_s = max(lm.r + welle * 0.6, dirt * step(camp_r, d));
 		float hof_s = lm.g + welle;
-		float liegt = schnee * smoothstep(98.0, 84.0, d + noise(pp * 0.3) * 12.0) * (1.0 - step(0.44, weg_s));
+		float liegt = schnee * (1.0 - step(0.44, weg_s)) * step(smoothstep(120.0, 205.0, d), noise(pp * 0.16 + 3.0) * 0.75 + noise(pp * 0.9) * 0.25);
 		liegt *= mix(1.0, 0.85 * step(0.3, noise(pp * 1.3)), step(0.5, hof_s));  // vor den Türen nur ein Hauch
+		liegt = max(liegt, schnee * 0.8 * step(d, 104.0) * step(0.6, noise(pp * 0.3 + 9.0) * 0.7 + noise(pp * 1.7) * 0.3));  // auch auf den Wegen bleibt hier und da etwas liegen
 		vec3 decke = mix(vec3(0.6, 0.71, 0.9), vec3(0.84, 0.9, 0.98), floor(n * 5.0) / 5.0 + 0.2);
 		decke = mix(decke, vec3(0.95, 0.97, 1.0), step(0.2, weg_s));  // der Wall vom Schaufeln
 		col = mix(col, decke, clamp(liegt, 0.0, 1.0));
@@ -933,6 +934,10 @@ func _ready() -> void:
 			var rz5: Node = load("res://rennen_zweit.gd").new()
 			rz5.main = self
 			add_child(rz5)
+		elif arg == "--winterzwei":  # Runde 217: Wintertal mit einem Gast
+			var wt: Node = load("res://winter_zweit.gd").new()
+			wt.main = self
+			add_child(wt)
 		elif arg == "--tiere215zwei":  # Runde 215: Namen, Aufnahmen und die großen Tiere mit einem Gast
 			var tz5: Node = load("res://tiere_zweit.gd").new()
 			tz5.main = self
@@ -965,10 +970,18 @@ func _ready() -> void:
 			var ez: Node = load("res://ehe_zweit.gd").new()
 			ez.main = self
 			add_child(ez)
+		elif arg == "--riesezwei":  # Runde 217: Wander-Riesen und Malplatz zu zweit
+			var rz: Node = load("res://riesen217_zweit.gd").new()
+			rz.main = self
+			add_child(rz)
 		elif arg == "--waldvier":  # Update 216: die neuen Sachen im Wald zu viert
 			var wv: Node = load("res://wald216_zweit.gd").new()
 			wv.main = self
 			add_child(wv)
+		elif arg == "--nachtzwei":  # Runde 217: Abenteuer der Nacht zu dritt
+			var nz3: Node = load("res://nacht_zweit.gd").new()
+			nz3.main = self
+			add_child(nz3)
 		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
 			var wz4: Node = load("res://wald_zweit.gd").new()
 			wz4.main = self
@@ -16226,11 +16239,15 @@ var fish_spot := Vector3.ZERO
 var fish_mark: Label3D
 
 
-func fish_start() -> void:
+var fish_gast: Node             # Runde 217: wer sonst angeln lässt (eisangeln.gd), null = der Angelteich
+
+
+func fish_start(wo := Vector3.INF, gast: Node = null) -> void:
 	if local_player == null or fish_state != "":
 		return
 	var tp: Vector3 = station_pos.teich
-	fish_spot = tp + Vector3(randf_range(-2.2, 2.2), 0.14, randf_range(-2.5, 0.8))
+	fish_gast = gast
+	fish_spot = wo if gast else funktionen.eis.loch() if funktionen and funktionen.eis.teich_zu() else tp + Vector3(randf_range(-2.2, 2.2), 0.14, randf_range(-2.5, 0.8))
 	if fish_rod == null:
 		fish_rod = Node3D.new()
 		add_child(fish_rod)
@@ -16281,10 +16298,13 @@ func fish_pull() -> void:
 		"cast", "wait":
 			fish_stop("Zu früh gezogen! Der Fisch ist weg. Warte auf das rote !")
 		"bite":
-			req_fish.rpc_id(1)
+			if fish_gast:
+				fish_gast.gezogen(fish_bob.global_position)
+			else:
+				req_fish.rpc_id(1)
+				_fish_jump(fish_bob.global_position)
 			chips(fish_bob.global_position, Color(0.6, 0.85, 1.0), 18)
 			play_sfx("spritz", fish_bob.global_position, 4.0, 1.0)
-			_fish_jump(fish_bob.global_position)
 			fish_stop("")
 
 
@@ -19499,6 +19519,10 @@ func _draw_compass() -> void:
 		var wid: int = waechter._waechter_id()
 		if wid >= 0:
 			marks.append([specials[wid].pos, "Wächter", Color(0.4, 1.0, 0.8)])  # Update 72
+	if funktionen and funktionen.riesen217 and me.x < CAVE_X - 200.0:  # Runde 217
+		var ri: Array = funktionen.riesen217.kompass()
+		if not ri.is_empty():
+			marks.append(ri)
 	var peers := players_node.get_children().map(func(p): return p.peer_id)
 	for p in players_node.get_children():
 		if p != local_player:
@@ -19506,6 +19530,9 @@ func _draw_compass() -> void:
 			marks.append([p.global_position, "%s  %d m" % [p.player_name, fern] if fern < 3000 else str(p.player_name), SCHILD.farbe(peers, p.peer_id).lightened(0.25), false])  # wie das Schild über dem Kopf, Runde 217: immer mit Namen
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
 		marks.append([hud2.ziel, "▼ " + tr(hud2.ziel_name), Color(0.5, 1.0, 0.4), true])
+	var nz: Array = funktionen.nachtregie.zeichen() if funktionen else []
+	if not nz.is_empty() and me.x < CAVE_X - 200.0:
+		marks.append([nz[0], "▼ " + tr(nz[1]), nz[2], true])  # Runde 217: was heute Nacht los ist
 	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
 	for m in marks:
 		var d: Vector3 = m[0] - me
@@ -19514,7 +19541,7 @@ func _draw_compass() -> void:
 		var x := _compass_x(atan2(-d.x, -d.z), yaw, w)
 		if x < 0.0 and m.size() > 3:  # Runde 214: liegt das Ziel hinter einem, steht am Rand, wo herum man sich drehen muss
 			var li := wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI) > 0.0
-			namen.append([-1.0 if m[3] else -0.5, 0.0 if li else w, ("◀ %s" if li else "%s ▶") % (tr(hud2.ziel_name) if m[3] else m[1]), m[2], int((15 if m[3] else 13) * k)])
+			namen.append([-1.0 if m[3] else -0.5, 0.0 if li else w,("◀ %s" if li else "%s ▶") % (tr(hud2.ziel_name) if m[3] else m[1].trim_prefix("▼ ")), m[2], int((15 if m[3] else 13) * k)])
 		if x >= 0.0:
 			var mc: Color = m[2]
 			compass.draw_circle(Vector2(x, 4 * k), 3.0 * k, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
@@ -19967,12 +19994,19 @@ func footstep(pos: Vector3, speed: float) -> void:
 		kind = "holz" if f.z > -1857.0 else "schnee"
 	elif f.distance_to(INSELN[3].pos) < INSELN[3].r:
 		kind = "schnee"
+	elif funktionen and funktionen.eis and funktionen.eis.boden(pos) == "eis":   # Runde 217: die Kufen kratzen leise
+		play_sfx("step_sand", null, -22.0, randf_range(1.5, 1.8))
+		return
+	elif pos.x < -3500.0 and funktionen and funktionen.eis and funktionen.eis.boden(pos) == "schnee":
+		kind = "schnee"
 	elif pos.y > 0.25:
 		kind = "holz"
 	elif f.distance_to(INSELN[2].pos) < INSELN[2].r:
 		kind = "stein"
 	elif LP.auf_strasse(f) or (absf(f.z - CENTER.z) < 2.8 and absf(f.x - CENTER.x) < 82.0):
 		kind = "erde"
+	elif funktionen and funktionen.eis and funktionen.eis.boden(pos) == "schnee":
+		kind = "schnee"
 	elif zn in BODEN_ART:
 		kind = BODEN_ART[zn]
 	play_sfx("step_" + kind, null, -16.0 + minf(speed, 10.0) * 0.4, randf_range(0.85, 1.15))

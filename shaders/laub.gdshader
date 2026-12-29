@@ -9,6 +9,7 @@ uniform sampler2DArray laube : source_color, filter_nearest_mipmap, repeat_enabl
 uniform vec4 tint : source_color = vec4(1.0);  // Jahreszeit
 uniform float wind = 1.0;       // 0 = windstill, >1 = Sturm
 uniform float tag = 1.0;
+global uniform float camp_schnee;  // Runde 217: im Winter liegt auch auf den Bäumen rund ums Camp Schnee
 #include "res://shaders/holzwelt.gdshaderinc"
 #include "res://shaders/tanz.gdshaderinc"
 #include "res://shaders/sturm.gdshaderinc"
@@ -25,6 +26,7 @@ varying vec3 wnrm;
 varying vec3 rund;
 varying vec4 cust;
 varying float seed;
+varying float winter;
 #ifdef HANDY  // Runde 202 (handytempo.gd): was je Baum oder je Ecke gleich ist, rechnet am Handy die Ecke und nicht jeder Bildpunkt
 varying vec3 grund;
 varying vec4 bluete;   // Farbe, a = Menge
@@ -47,6 +49,7 @@ void vertex() {
 	vec3 origin = faellt ? ruhe[3].xyz : MODEL_MATRIX[3].xyz;
 	seed = hash(floor(origin.xz * 1.7));
 	cust = INSTANCE_CUSTOM;
+	winter = camp_schnee * step(distance(origin.xz, vec2(0.0, 270.0)), 150.0 + 60.0 * seed);
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float weit = clamp(length(VERTEX) - 0.25, 0.0, 1.0);  // am Stamm fest, außen beweglich
 	float gust = 0.55 + 0.45 * sin(TIME * 0.45 - origin.x * 0.018 - origin.z * 0.011);
@@ -71,7 +74,7 @@ void vertex() {
 	grund = COLOR.rgb * mix(vec3(1.0), jahr(cust), step(0.5, COLOR.a) * (1.0 - leer)) * vec3(0.92 + 0.16 * seed, 0.95 + 0.1 * fract(seed * 7.3), 0.9 + 0.12 * fract(seed * 3.1));
 	bluete.rgb = cust.b > 0.0 ? 0.62 + 0.38 * cos(TAU * (cust.a + vec3(0.0, 0.33, 0.67))) : mix(vec3(1.0, 0.62, 0.78), vec3(1.0, 0.95, 0.9), step(0.95, seed));
 	bluete.a = max(cust.b, step(0.9, seed) * step(cust.r, 0.01));
-	rand = vec3((1.0 - step(0.5, COLOR.a)) * max(cust.g, 0.0) * mix(1.5, 0.5, tag), max(cust.g, 0.0) * 0.6 * step(0.8, cust.r), leer);
+	rand = vec3((1.0 - step(0.5, COLOR.a)) * max(cust.g, 0.0) * mix(1.5, 0.5, tag), max(cust.g, 0.0) * 0.6 * step(0.8, cust.r), max(leer, winter));
 	flach_n = (VIEW_MATRIX * vec4(wnrm, 0.0)).xyz;
 	rund = (VIEW_MATRIX * vec4(rund, 0.0)).xyz;
 #endif
@@ -119,7 +122,7 @@ void fragment() {
 	float bl = max(cust.b, step(0.9, seed) * step(cust.r, 0.01));
 	vec3 bf = cust.b > 0.0 ? 0.62 + 0.38 * cos(TAU * (cust.a + vec3(0.0, 0.33, 0.67))) : mix(vec3(1.0, 0.62, 0.78), vec3(1.0, 0.95, 0.9), step(0.95, seed));
 	col = mix(col, bf * (0.55 + 0.45 * t.r), step(0.5, t.a * bl));
-	col = mix(col, vec3(0.93, 0.96, 1.0) * (0.86 + 0.14 * t.r), schnee * step(0.42, n.y + (hash(floor(uv * 3.0)) - 0.5) * 0.5));
+	col = mix(col, vec3(0.93, 0.96, 1.0) * (0.86 + 0.14 * t.r), max(schnee, winter) * step(0.42, n.y + (hash(floor(uv * 3.0)) - 0.5) * 0.5));
 	col = aus_holz(col, wpos, n);
 	ALBEDO = col;
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(n, rund, 0.55), 0.0)).xyz);
