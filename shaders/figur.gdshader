@@ -2,18 +2,12 @@ shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;
 // Runde 218: ein Stoff für die ganze Figur (figurbau.gd). Jedes Gelenk ist ein Netz mit einer Fläche, egal was man anhat.
 // COLOR = Farbe (sRGB), COLOR.a = Höhe für "oben hell, unten dunkler". CUSTOM0 = zweite Farbe, .a = Muster-Feld.
-// Update 214: UV.x = Körnung-Feld + 10 * Rolle (figurbau.ROLLE): so beugen sich Ellbogen und Knie, Augen blinzeln und der Bart
-// schwingt, ohne ein Teil oder einen Zeichen-Aufruf mehr. Die Werte dafür (haltung) setzt bewegung.gd. UV.y = wie locker der Umhang hier hängt (0 = fest).
+// UV.x = Körnung-Feld, UV.y = wie locker der Umhang hier hängt (0 = fest).
 uniform sampler2DArray kacheln : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float wehen = 0.0;   // 0 steht .. 1 rennt
 uniform vec4 beize : source_color = vec4(0.0);   // Holztafel (mitspieler.gd): so viel Holzfarbe liegt darüber, dazu überall Maserung
 uniform float lupf = 0.0;    // 1 = sitzt oder reitet: der Umhang liegt hinten auf
 
-// Arm, Bein: Beugung, Höhe des Gelenks. Kopf: Zeit bis zum Blinzeln (unter 0 = Augen zu), Mund offen, Bart nach vorn, Bart zur Seite
-instance uniform vec4 haltung = vec4(0.0);
-
-const float AUGE_Y = 0.112;   // Augen und Mund im Kopf-Raum (art/figur218.py: EZ, MZ)
-const float MUND_Y = -0.105;
 const vec3 OBEN = vec3(1.0, 0.97, 0.9);
 const vec3 UNTEN = vec3(0.58, 0.58, 0.64);
 
@@ -30,29 +24,8 @@ void vertex() {
 	ort = VERTEX;
 	nor = NORMAL;
 	zwei = vec4(lin(CUSTOM0.rgb), CUSTOM0.a);
-	float rolle = floor(UV.x * 0.1 + 0.001);
-	feld = UV.x - rolle * 10.0;
+	feld = UV.x;
 	COLOR.rgb = lin(COLOR.rgb);
-	if (rolle == 1.0) {
-		float a = haltung.x * smoothstep(haltung.y + 0.05, haltung.y - 0.05, VERTEX.y);
-		mat2 d = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
-		VERTEX.yz = d * (VERTEX.yz - vec2(haltung.y, 0.0)) + vec2(haltung.y, 0.0);
-		NORMAL.yz = d * NORMAL.yz;
-	} else if (rolle == 2.0 && beize.a == 0.0) {
-		float t = fract((TIME + haltung.x) / 3.9) * 3.9;
-		float zu = haltung.x < 0.0 ? 1.0 : max(1.0 - abs(t - 0.1) / 0.1, 0.0) + max(1.0 - abs(t - 2.5) / 0.09, 0.0) * step(0.5, fract((TIME + haltung.x) / 11.7));
-		VERTEX.y = mix(VERTEX.y, AUGE_Y - 0.02 + (VERTEX.y - AUGE_Y) * 0.12, min(zu * 1.4, 1.0));
-		COLOR.rgb = mix(COLOR.rgb, vec3(0.03, 0.02, 0.02), step(0.95, zu * 1.4));  // zu: ein dunkler Strich
-	} else if (rolle == 3.0) {
-		VERTEX.y += haltung.y * (VERTEX.y > MUND_Y ? 0.008 : -0.045);
-	} else if (rolle == 4.0) {
-		float tief = clamp((-0.12 - VERTEX.y) * 2.2, 0.0, 1.2);
-		VERTEX.z += (VERTEX.z < 0.0 ? -haltung.z : haltung.z) * tief;
-		VERTEX.x += haltung.w * tief;
-		VERTEX.y += haltung.y * 0.018 * step(VERTEX.y, MUND_Y);
-	} else if (rolle == 5.0) {
-		VERTEX.y += haltung.y * 0.014;
-	}
 	float w = UV.y;
 	if (w > 0.0) {
 		VERTEX.z += w * w * (wehen * 0.5 + lupf * 0.45) + w * sin(TIME * (2.0 + wehen * 7.0) + VERTEX.x * 5.0 + w * 3.0) * (0.012 + 0.035 * wehen);

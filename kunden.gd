@@ -10,7 +10,6 @@ var headless := false
 const FIGUREN := preload("res://figuren.gd")
 const GLB := "res://models/kunden.glb"  # art/kunden.py
 const SPEED := 2.2
-const SCHWUNG := preload("res://schwung.gd")
 const REICH := 2.4
 const SPRUECHE := [
 	["Hallo Kindchen! Ich hätte so gern was Schönes für meine Stube.", "Mein Rücken freut sich über alles Gemütliche!", "Hast du auch genug gegessen?"],
@@ -239,12 +238,9 @@ func _tick(key: String, f: Dictionary, delta: float) -> void:
 	var ph: float = t0 * 2.0 + f.phase
 	var y := 0.0
 	var rz := 0.0
-	# so schnell wie der Weg, sonst rutschen die Füße; kurze Beine trippeln
-	var bein: float = maxf(f.beine[0].position.y, 0.25) if not f.beine.is_empty() else 0.5
-	var gang: float = t0 * SCHWUNG.takt(SPEED, bein, 0.55, 1.3) + f.phase
 	if lauf:
-		y = -bein * (1.0 - cos(0.55 * sin(gang))) * 0.7   # rollt über das gerade Bein
-		rz = sin(gang) * 0.07
+		y = absf(sin(t0 * 9.0 + f.phase)) * 0.08
+		rz = sin(t0 * 9.0 + f.phase) * 0.06
 	elif f.zustand == "jubel":
 		y = absf(sin(f.jubel_t * 9.0)) * 0.45
 	else:
@@ -252,9 +248,7 @@ func _tick(key: String, f: Dictionary, delta: float) -> void:
 	if f.hopp > 0.0:
 		f.hopp -= delta
 		y += sin(f.hopp / 0.6 * PI) * 0.3
-	FIGUREN.schritt(f.beine, gang, 0.55 if lauf else 0.0)
-	f.mesh.rotation.x = lerpf(f.mesh.rotation.x, -0.07 if lauf else 0.0, minf(1.0, delta * 6.0))
-	f.mesh.rotation.y = lerpf(f.mesh.rotation.y, sin(gang) * 0.09 if lauf else sin(ph * 0.31) * 0.08, minf(1.0, delta * 10.0))   # die Schultern gehen mit
+	FIGUREN.schritt(f.beine, t0 * 9.0 + f.phase, 0.65 if lauf else 0.0)
 	f.mesh.position.y = y
 	f.mesh.rotation.z = rz
 	f.mesh.scale = Vector3(1.0, 1.0 + sin(ph) * 0.01, 1.0)
