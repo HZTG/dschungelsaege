@@ -27,6 +27,7 @@ var sperre := 0.0             # alle: gerade läuft etwas
 var frei_ab := 0.0            # Host
 var wesen := []
 var plauder := 4.0
+var fest_ := []               # was sich nie bewegt, kommt in ein Netz
 var bote_ := []               # [Tier oder Ding, Stimme, Höhe, was er unterwegs sagt]
 var lauf := {}                # der Bote, der gerade da ist: {n, w, b: Blase, t, ziel}
 
@@ -109,6 +110,11 @@ func teil(nm: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0, ry 
 		mi.visibility_range_end = DINGE_S
 	(eltern if eltern else drin).add_child(mi)
 	return mi
+
+
+## Ein Teil, das für immer so stehen bleibt
+func fest(nm: String, pos := Vector3.ZERO, gr := 1.0, ry := 0.0) -> void:
+	fest_.append([nm, Transform3D(Basis(Vector3.UP, ry) * gr, pos)])
 
 
 ## Ein Tier auf zwei Beinen. Rückgabe: {n, k: Kopf, al, ar: Arme, was: Haltung ...}
@@ -231,7 +237,9 @@ func spieler_sagt(s: int, text: String, sek := 2.0) -> void:
 
 
 func tafel(text: String, pos: Vector3, ry := 0.0, breit := false, size := 34, farbe := Color(0.36, 0.16, 0.08)) -> Label3D:
-	var t := teil("d_tafel_%d" % int(breit), pos, null, 1.0, ry)
+	fest("d_tafel_%d" % int(breit), pos, 1.0, ry)
+	var t := gelenk(pos)
+	t.rotation.y = ry
 	var l: Label3D = fk.schild(t, text, Vector3(0, 1.5 if breit else 1.25, -0.1), size, farbe, PI)
 	l.visibility_range_end = DINGE_S
 	return l
@@ -315,8 +323,15 @@ func _process(delta: float) -> void:
 
 func aufbau() -> void:
 	wesen = []
+	fest_ = []
 	sperre = 0.0
 	bauen_()
+	if not fest_.is_empty():
+		var mi := MeshInstance3D.new()
+		mi.mesh = MODELL.fest(fest_)
+		mi.material_override = main.zonen.blick_stoff
+		mi.visibility_range_end = sicht + 30.0
+		drin.add_child(mi)
 	for w in wesen:
 		leben(w, 1.0)
 
@@ -464,11 +479,25 @@ func posen() -> void:
 		var cb: Callable = main.shot_posen[i][1]
 		main.shot_posen[i][1] = func():
 			await cb.call()
-			var ruf := []
-			for an in [true, false]:
-				drin.visible = an
-				for k in 4:
+			var ruf := [[], []]
+			for v in 10:   # hin und her, sonst zählt mit, was in der Welt gerade dazukommt
+				drin.visible = v % 2 == 0
+				for k in 3:
 					await get_tree().process_frame
-				ruf.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+				ruf[v % 2].append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 			drin.visible = true
+			for v in 2:
+				ruf[v].sort()
+				ruf[v] = ruf[v][2]
 			print("SPAETORT z%d %s zeichnen=%d davon eigen=%d (%.1f %%)" % [wild, main.shot_posen[i][0], ruf[0], ruf[0] - ruf[1], 100.0 * (ruf[0] - ruf[1]) / ruf[1]])
+	main.shot_posen.append(["ik_" + art, func():   # TEMP
+		var k: Array = {"panda": [Vector3(0.9, 0, -2.6), Vector3(0, 0.9, 0.3)], "igel": [Vector3(-1.2, 0, -3.4), Vector3(-1.1, 0.8, 0)], "krebse": [Vector3(-2.4, 0, -2.4), Vector3(-2.2, 0.6, 0.3)], "sauna": [Vector3(0.5, 0, -3.4), Vector3(0.6, 1.1, 0)], "kraehen": [Vector3(0, 0, -3.2), Vector3(0, 1.1, 0.3)], "optiker": [Vector3(0, 0, -2.7), Vector3(0, 1.3, 0.5)], "klo": [Vector3(0.3, 0, -3.2), Vector3(0.3, 1.1, 0.5)], "echo": [Vector3(0, 0, -4.2), Vector3(0, 1.4, 0)], "karate": [Vector3(1.0, 0, -2.7), Vector3(1.2, 1.1, 0.7)], "statue": [Vector3(0.4, 0, -3.4), Vector3(0, 1.8, 0)], "tv": [Vector3(0, 0, -0.3), Vector3(0, 1.5, 2.2)], "esel": [Vector3(0, 0, -3.2), Vector3(0, 1.5, 0)], "zoll": [Vector3(-1.6, 0, -2.3), Vector3(-1.7, 1.5, 0.6)]}[art]
+		main._pose(wo(k[0]), wo(k[1]), 0.0)
+		await get_tree().create_timer(16.0).timeout
+		if art == "statue":
+			call("_stehen", 1)
+		plauder = 99.0
+		_blase_t = 0.01
+		main.local_player.hand.visible = false
+		main._pose(wo(k[0]), wo(k[1]), 0.0)
+		await get_tree().create_timer(0.3).timeout])

@@ -31,7 +31,7 @@ func _init() -> void:
 
 func bauen_() -> void:
 	auf = 0.0
-	teil("d_zollhaus", Vector3(-1.9, 0, 0.6))
+	fest("d_zollhaus", Vector3(-1.9, 0, 0.6))
 	dachs = tier("dachs", Vector3(-1.9, 0.25, 0.75), 0.0, 1.15, "br_tief", 1.15)
 	dachs.hut = 2.0
 	dachs.was = "stolz"
@@ -39,7 +39,7 @@ func bauen_() -> void:
 	schranke = gelenk(Vector3(-0.25, 0.95, -0.6))
 	teil("d_schranke", Vector3.ZERO, schranke)
 	for px in [-0.25, 3.2]:
-		teil("d_pfosten", Vector3(px, 0, -0.6))
+		fest("d_pfosten", Vector3(px, 0, -0.6))
 	stand_ = tafel("", Vector3(2.6, 0, 0.9), -0.4, true, 32)
 	fundsache = teil("d_kram_0", Vector3.ZERO, null, 1.15)
 	fundsache.visible = false

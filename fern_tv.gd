@@ -31,12 +31,12 @@ func _init() -> void:
 
 func bauen_() -> void:
 	eulen = []
-	teil("d_fernseher", Vector3(0, 0, 2.0))
-	teil("d_sofa", Vector3(0, 0, -1.3), null, 1.0, PI)
+	fest("d_fernseher", Vector3(0, 0, 2.0))
+	fest("d_sofa", Vector3(0, 0, -1.3), 1.0, PI)
 	for i in 2:
 		var e := tier(["eule", "eule2"][i], Vector3(-0.72 + 1.3 * i, 0.4, -1.2), PI, [1.1, 1.0][i], ["br_brummig", "br_oma"][i], [1.0, 1.2][i])
 		eulen.append(e)
-	teil("d_fernbedienung", Vector3(1.6, 1.12, -1.35), null, 1.2, 0.4)
+	fest("d_fernbedienung", Vector3(1.6, 1.12, -1.35), 1.2, 0.4)
 	maus = tier("spieler", BUEHNE, 0.0, 0.85, "br_hektisch", 1.4)
 	hut = teil("d_hut_0", Vector3(0, 0.56, 0), maus.k)
 	maus.hut = 1.9

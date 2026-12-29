@@ -43,7 +43,7 @@ func bauen_() -> void:
 	frei_ = []
 	ordnung = _lesen()
 	makler = teil("d_krebs_1", Vector3(-2.75, 0, 0.1), null, 1.25, -0.45)
-	teil("d_koffer", Vector3(-2.2, 0, -0.45), null, 1.1, 0.3)
+	fest("d_koffer", Vector3(-2.2, 0, -0.45), 1.1, 0.3)
 	for i in 4:
 		var n := gelenk(_platz_k(i))
 		teil("d_krebs_0", Vector3.ZERO, n)

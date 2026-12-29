@@ -27,7 +27,7 @@ func _init() -> void:
 
 
 func bauen_() -> void:
-	teil("d_fels_0")
+	fest("d_fels_0")
 	klappe = teil("d_fels_1", Vector3(0, 0, -0.62), null, 1.25)
 	manni = tier("murmel", Vector3(0, 0.0, 0.05), 0.0, 0.95, "br_mann", 1.35)
 	teil("d_megafon", Vector3(0, -0.52, -0.12), manni.ar)

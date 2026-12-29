@@ -33,11 +33,11 @@ func laenge() -> float:
 
 func bauen_() -> void:
 	pokale = []
-	teil("d_liege", Vector3(0, 0, 0.6))
+	fest("d_liege", Vector3(0, 0, 0.6))
 	paul = tier("panda", Vector3(0, 0.42, 0.05), 0.0, 1.15, "br_verschlafen", 0.8)
 	paul.neig = Vector3(1.12, 0, 0)
 	for i in 4:
-		teil("d_matte_%d" % i, Vector3(-2.55 + 1.7 * i, 0, -2.0 - 0.35 * (1.0 if i in [1, 2] else 0.0)), null, 0.9, [0.35, 0.1, -0.1, -0.35][i])
+		fest("d_matte_%d" % i, Vector3(-2.55 + 1.7 * i, 0, -2.0 - 0.35 * (1.0 if i in [1, 2] else 0.0)), 0.9, [0.35, 0.1, -0.1, -0.35][i])
 	anzeige = tafel("", Vector3(2.5, 0, 1.3), -0.35, true, 30)
 	for i in 6:
 		pokale.append(teil("d_pokal", Vector3(-1.4 - 0.42 * (i % 3), 0.0, 1.0 + 0.5 * (i / 3)), null, 0.9))
