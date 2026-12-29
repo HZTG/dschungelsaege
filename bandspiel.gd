@@ -94,6 +94,8 @@ func _ton(w: int, n: int, dauer: int, m: int) -> void:
 		return
 	if main.band_pause() or not nah(HOER if w != SATZ.FRITZ else 160.0):
 		return
+	if main.funktionen and main.funktionen.bandshow.leise(w):
+		return
 	var ich: int = main.funktionen.bandheld.stimme(w) if main.funktionen else 0  # Update 184: spielt ein Mensch diese Stimme?
 	if ich == 2:
 		return
@@ -237,6 +239,8 @@ func bild(delta: float) -> void:
 	for w in 7:
 		var an: bool = juke.dran(w) if juke.playing else (w in [SATZ.BONGO, SATZ.QUAKI] or not radio)
 		bereit[w] = move_toward(bereit[w], 1.0 if an and not pause and spielt(w) and main.funktionen.bandheld.stimme(w) == 0 else 0.0, delta * 3.0)
+	if hart.an:   # Runde 216: bei den harten Liedern schütteln alle die Köpfe
+		nick *= 3.2
 	_fritz(delta, nick, wiege)
 	_bongo(nick)
 	_ronny(nick, wiege)

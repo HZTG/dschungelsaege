@@ -22,6 +22,7 @@ var title := ""
 var playing := false
 var daten := PackedInt32Array()  # Lied, wie es durchs Netz geht (für Spieler, die später dazukommen)
 var lied := {}             # fertiger Satz (bandsatz.gd): Ereignisse, Schläge, Akkorde, Melodie
+var nach := 0              # Runde 216: so viele ms bleibt das Lied nach dem letzten Ton noch da (Schlusswirbel, bandshow.gd)
 var beat_ms := 500         # Länge des Schlags, der gerade läuft
 signal song_finished
 
@@ -423,7 +424,7 @@ func _process(_delta: float) -> void:
 		if now - ev[idx] < 250:  # verpasste Töne (Ruckler) nicht alle auf einmal spielen
 			ton_an.emit(ev[idx + 1], ev[idx + 2], ev[idx + 3], ev[idx + 4])
 		idx += SATZ.FELD
-	if idx >= ev.size() and now > int(lied.ende) + 1200:
+	if idx >= ev.size() and now > int(lied.ende) + 1200 + nach:
 		playing = false
 		if auto:
 			auto = false  # Fritz' eigenes Geklimper: kein Wunsch zu Ende

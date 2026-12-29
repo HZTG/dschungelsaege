@@ -72,14 +72,18 @@ func _neu() -> void:
 	if stimme == null:
 		return
 	if an:
-		stimme.global_position = main.drum_p + Vector3(0, 1.2, 0)
-		stimme.play()
-		spur = stimme.get_stream_playback()
+		_stimme_an()
 	elif spur:
 		stimme.stop()
 		spur = null
 	klingt = {}
 	aus = []
+
+
+func _stimme_an() -> void:
+	stimme.global_position = main.drum_p + Vector3(0, 1.2, 0)
+	stimme.play()
+	spur = stimme.get_stream_playback()
 
 
 ## Kommt dieser Ton von hier? w, m wie in bandspiel._ton
@@ -89,6 +93,8 @@ func meins(w: int, m: int) -> bool:
 
 func _process(_delta: float) -> void:
 	if not an:
+		if spur:
+			_ausklingen()
 		return
 	if not juke.playing or main.band_pause():
 		stille()
@@ -102,7 +108,7 @@ func _process(_delta: float) -> void:
 	while idx < ev.size() and ev[idx] <= now + VOR:
 		var w := ev[idx + 1]
 		var m := ev[idx + 4]
-		if now - ev[idx] < 120 and meins(w, m) and main.bandspiel.nah(main.bandspiel.HOER):
+		if now - ev[idx] < 120 and meins(w, m) and not main.funktionen.bandshow.leise(w) and main.bandspiel.nah(main.bandspiel.HOER):
 			var ich: int = main.funktionen.bandheld.stimme(w)
 			if ich != 2 and (ich == 1 or main.bandspiel.spielt(w)):
 				klang_an(w, ev[idx + 2], ev[idx + 3], m, 2.5 if ich == 1 else 0.0, ev[idx] - now)
@@ -112,7 +118,10 @@ func _process(_delta: float) -> void:
 
 ## Von Fingern ausgelöst (Üben, freies Spiel, Schlusswirbel): sofort. false = dieser Ton klingt wie immer
 func sofort(w: int, n: int, dauer: int, m: int, lauter: float) -> bool:
-	if spur == null or not meins(w, m):
+	if stimme and w == SATZ.RONNY and not an and main.funktionen.bandshow.solo_wer > 0:   # im Bass-Solo dröhnt er in jedem Lied
+		if spur == null:
+			_stimme_an()
+	elif spur == null or not meins(w, m):
 		return false
 	klang_an(w, n, dauer, m, lauter, 0)
 	return true
