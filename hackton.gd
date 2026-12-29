@@ -266,10 +266,11 @@ func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol:
 		WorkerThreadPool.wait_for_task_completion(bett_aufgabe)
 		bett_aufgabe = -1
 		betten[bett_will] = bett_fertig
-	var nah := _musik_nah()
+	var stumm: bool = main.funktionen != null and main.funktionen.sondertag.an == "stumm"  # Runde 216: da spielt nur das Klavier
+	var nah := _musik_nah() or stumm
 	wald.schritt(delta, nah or z == 0 or stille_t > 0.0 or main.film.an or main.draussen.wald.lied_pl.playing or main.eigenklang.pl.playing or main.funktionen.bandheld.spiele)
 	var leiser := 0.0 if wald.an() else (0.35 if nah else 1.0)
-	if stille_t > 0.0:  # Update 158: der Wald hält den Atem an, bevor ein dicker Baum kippt
+	if stille_t > 0.0 or stumm:  # Update 158: der Wald hält den Atem an, bevor ein dicker Baum kippt
 		stille_t -= delta
 		for pl in bett_pl + pad_pl:
 			pl.volume_db = minf(pl.volume_db, -46.0)
