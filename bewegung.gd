@@ -17,6 +17,7 @@ var phase := randf() * 40.0    # jeder blinzelt und atmet für sich
 var t := 0.0
 var ort := Vector3.INF
 var yaw_alt := 0.0
+const FEDER := 0.05            # bei langen Bildern schaukeln sich die Federn sonst bis unendlich auf, und die Figur ist weg
 var dreht := 0.0
 var g := 0.0                   # 0 steht, 1 läuft
 var tempo := 0.0
@@ -107,6 +108,7 @@ func _springen(delta: float, faehrt: bool) -> void:
 		luft_t = 0.0
 		fall = 0.0
 	luft = move_toward(luft, 1.0 if luft_t > 0.06 else 0.0, delta * 9.0)
+	delta = minf(delta, FEDER)
 	duck_v += (-duck * 230.0 - duck_v * 17.0) * delta
 	duck = clampf(duck + duck_v * delta, -0.12, 0.85)
 
@@ -342,6 +344,7 @@ func nach(delta: float, haltung: String, lage: int, fremd: bool) -> void:
 
 func _nachschwingen(delta: float, fremd: bool) -> void:
 	var frei := 0.0 if fremd else 1.0
+	delta = minf(delta, FEDER)
 	neig_v += ((0.02 + 0.013 * tempo) * g * clampf(richt.y * 1.5, -0.7, 1.0) - neig) * 95.0 * delta - neig_v * 11.0 * delta
 	neig += neig_v * delta
 	var s := sin(p.walk_t) * g
@@ -389,3 +392,12 @@ func _hand(griff: Node3D, arm: Node3D, beugt: float, seite: float) -> void:
 		n.transform = Transform3D(u.basis, u * Vector3(0, -ELLE, 0)) * (m[0] as Transform3D)
 		m[1] = n.transform
 		n.set_meta("in_hand", m)
+
+
+## Auch bei sehr langen Bildern (Ruckeln) muss die Figur ganz bleiben
+static func selbsttest(spieler: Node3D) -> Array:
+	var b = load("res://bewegung.gd").new(spieler)
+	b.duck_v = 17.0
+	for i in 200:
+		b._springen(0.25, false)
+	return [] if absf(b.duck_v) < 1.0 else ["bewegung: die Feder schaukelt sich auf (%s)" % b.duck_v]

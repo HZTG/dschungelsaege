@@ -603,6 +603,7 @@ func stoss(kraft: float) -> void:
 
 
 func _kamera_stoss(delta: float) -> void:
+	delta = minf(delta, 0.05)   # unter 17 Bildern je Sekunde würde die Feder sonst immer weiter ausschlagen
 	kick_v += (-kick * 420.0 - kick_v * 26.0) * delta
 	kick += kick_v * delta
 	shake_amt = maxf(0.0, shake_amt - delta * (1.1 + shake_amt * 2.0))
