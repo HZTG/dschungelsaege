@@ -51,8 +51,106 @@ func posen(m: Node) -> void:
 		for z in ["vorn", "seite", "hinten", "last", "rennen", "hacken", "sitzen", "reiten", "gitarre", "camp", "holz", "jubel", "gesicht"]:
 			main.shot_posen.append(["figur_%s_%d" % [z, g], _bild.bind(z, g)])
 	main.shot_posen.append(["figur_alle", _bild.bind("alle", 0)])
+	for was in STREIFEN:
+		main.shot_posen.append(["zug_" + was, _streifen.bind(was)])
+	main.shot_posen.append(["zug_tiere", _tiere])
 	for s in 2:
 		main.shot_posen.append(["figur_wand%d" % s, _wand.bind(-1.0 if s == 0 else 1.0)])
+
+
+## Update 214: Bildfolgen. Dieselbe Figur zwölfmal nebeneinander, jede ein Stück weiter in der Bewegung: [Start in Sekunden, Abstand, Meter je Sekunde]
+const STREIFEN := {"gehen": [2.0, 0.06, 2.5], "laufen": [2.0, 0.042, 6.5], "rennen": [2.0, 0.037, 10.5], "seite": [2.0, 0.06, 5.0], "halt": [1.0, 0.045, 0.0], "hacken": [2.0, 0.04, 0.0],
+	"springen": [1.0, 0.09, 0.0], "tragen": [2.0, 0.06, 5.0], "sitzen": [2.0, 0.5, 0.0], "jubel": [0.05, 0.07, 0.0], "pausen": [2.2, 0.0, 0.0], "reden": [1.0, 0.05, 0.0]}
+const DT := 1.0 / 60.0
+
+
+func _streifen(was: String) -> void:
+	await _bild("vorn", 0)
+	var st: Array = STREIFEN[was]
+	var t0 := Time.get_ticks_usec()
+	var n := 0
+	for i in LEUTE.size():
+		var p: Node3D = main._player(201 + i)
+		p.set_physics_process(false)
+		p.player_name = "Holzer"
+		p.kleiden(main.look.aussehen("Holzer", 0, p))
+		p.yaw = {"hacken": -1.1, "springen": -1.1, "seite": 0.0, "pausen": 0.0, "reden": 0.0, "sitzen": -0.6, "jubel": -0.3}.get(was, -PI / 2)
+		main.carry[p.peer_id] = 3 if was == "tragen" else 0
+		main.rucksack3d.am_guertel[p.peer_id] = []
+		p.chopping = false
+		p.walk_t = 0.0
+		var ziel: float = st[0] + st[1] * i
+		var t := 0.0
+		p.position = o + Vector3(0, 0, 3)
+		while t < ziel:
+			t += DT
+			var v: float = st[2]
+			if was == "halt":
+				v = 8.0 if t < 1.0 else 0.0
+			p.position += Vector3(1, 0, 0) * v * DT
+			if was == "springen":
+				var u := t - 1.0
+				p.position.y = o.y + maxf(0.0, 5.5 * u - 8.0 * u * u) if u > 0.0 else o.y
+			p.chopping = was == "hacken"
+			p.idle_next = 99.0
+			p.idle_t = t
+			p.idle_kind = "sitzen" if was == "sitzen" else (["", "schulter", "gaehnen", "pfeifen", "strecken", "kratzen", "bart", "wippen", "fliege", "schauen", "schulter", "schauen"][i] if was == "pausen" else "")
+			if was == "jubel" and t <= DT:
+				p.cheer_t = 1.1
+			if was == "reden" and p.get("bew"):
+				p.bew.redet = 1.0
+			p._update_visuals(DT)
+			n += 1
+		var y: float = p.position.y - o.y
+		p.position = o + Vector3((5.5 - i) * 1.15, y, 0)
+	var us := float(Time.get_ticks_usec() - t0) / maxi(1, n)
+	t0 = Time.get_ticks_usec()
+	var x := 0.0
+	for i in 200000:
+		x += sin(x + i)
+	print("STREIFEN %s: %.1f us je Figur und Bild, Vergleichsschleife %.1f ms" % [was, us, (Time.get_ticks_usec() - t0) * 0.001])  # Rechner sind verschieden schnell
+	kam.fov = 34.0
+	kam.look_at_from_position(o + Vector3(0, 1.9, -13.2), o + Vector3(0, 1.0, 0), Vector3.UP)
+	await main.get_tree().create_timer(0.4).timeout
+
+
+## Oben Waschbären, darunter Affen, jedes ein Stück weiter in der Bewegung
+func _tiere() -> void:
+	await _bild("vorn", 0)
+	for i in LEUTE.size():
+		main._player(201 + i).position.y = -50.0
+	var wb: Node = main.funktionen.waschbaer
+	for i in 8:
+		var steht: bool = i > 3
+		var x := (3.5 - i) * 1.6
+		var n := _halt(Vector3(x, 1.9, 1.5), -PI / 2 if not steht else -0.5)
+		var v: Node3D = wb.bauen_figur(n)
+		var c := {"pause": 3.6 * (i - 3) - 1.0} if steht else {}
+		var affe := {"parts": {}, "vis": Node3D.new(), "node": _halt(Vector3(x, 0, 0), -PI / 2 if not steht else -0.5), "hop": float(i), "tempo": 0.0, "hold": i == 3}
+		affe.node.add_child(affe.vis)
+		for pn in ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = main.glb_mesh("res://models/affe.glb", pn)
+			mi.position = main.glb_pos("res://models/affe.glb", pn)
+			affe.vis.add_child(mi)
+			affe.parts[pn] = mi
+		for k in 60 + i * 5:
+			wb._haltung(c, v, v.get_meta("t"), DT, {"tempo": 0.0 if steht else 5.5, "lauf": not steht, "graebt": false, "bass": false, "auf": false, "g": 70.0, "sk": 1.0, "ts": k * DT, "satt": false})
+			affe.tempo = 0.0 if steht else 6.0
+			if steht:
+				main.affen.rast(affe, DT)
+			else:
+				main.Gang.affe(affe, DT, true)
+	kam.look_at_from_position(o + Vector3(0, 2.2, -13.2), o + Vector3(0, 1.4, 0), Vector3.UP)
+	await main.get_tree().create_timer(0.4).timeout
+
+
+func _halt(p: Vector3, ry: float) -> Node3D:
+	var n := Node3D.new()
+	main.add_child(n)
+	n.position = o + p
+	n.rotation.y = ry
+	return n
 
 
 ## Holzbilder im Camp (mitspieler.gd)
@@ -143,11 +241,33 @@ func _takt() -> void:
 
 # ================================================================ Selbsttest
 
+## Update 214: Füße bleiben am Boden und rutschen nicht, Federn kommen zur Ruhe
+static func _bewegung_pruefen(main: Node) -> Array:
+	var f := []
+	var p = main.local_player
+	if p == null:
+		return f
+	var b = p.bew.get_script().new(p)
+	if absf(b._reicht(0.55, 0.0, 0.0) - 0.55) > 0.001 or b._reicht(0.55, 0.9, 0.9) >= 0.55 or b._reicht(0.55, 0.0, 1.2) >= 0.55:
+		f.append("bewegung: Sohle am Boden")
+	var s = preload("res://schwung.gd").new()
+	var groesstes := 0.0
+	for i in 240:
+		s.tick(1.0 / 60.0, 6.0 if i > 0 and i < 60 else 0.0, 0.5 if i > 30 else 0.0)
+		groesstes = maxf(groesstes, absf(s.nick))
+	if groesstes < 0.05 or absf(s.nick) > 0.01 or absf(s.gier) > 0.01:
+		f.append("schwung: Feder %.3f %.3f %.3f" % [groesstes, s.nick, s.gier])
+	if absf(s.takt(2.0, 0.5, 0.5, 1.0) - TAU / (sin(0.5))) > 0.01 or s.takt(50.0, 0.3, 0.3) > 24.0:
+		f.append("schwung: Takt")
+	return f
+
+
 static func selbsttest(main: Node) -> Array:
 	var f := []
 	var lo: Node = main.look
 	var who: String = lo.ich()
 	var alt := [main.prog.get("look", {}).duplicate(true), main.prog.get("look_da", {}).duplicate(true), main.money, main.unlocked_zone, main.stats.get(who, {}).duplicate()]
+	f.append_array(_bewegung_pruefen(main))
 	# Schichten bleiben Schichten: weiter außen bleibt bei jedem Körper weiter außen
 	for b in [-1.0, 0.0, 1.0]:
 		for s in [-1.0, 1.0]:

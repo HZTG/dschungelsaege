@@ -46,7 +46,8 @@ f.add("Head", *brille(GLAS, RAND, f.kopf_obj))
 f.add("Torso", schale(f, TUCH, 1.02, 1.3, 0.03, n=10), schale(f, TUCH, 0.85, 1.05, 0.025, bogen=VORN, n=6))
 beugen(f, 0.3, 0.25)
 hd = nach_beugen((0.36, 0.06, 0.6), 0.3)
-f.add("Torso", loft_pfad([(Vector((hd.x, hd.y + 0.02, 0.0)), 0.025, 0.025), (Vector((hd.x, hd.y + 0.01, hd.z + 0.05)), 0.025, 0.025)], WD, 6),
+f.lang = 0.16  # Frau Moos hatte zu kurze Beine
+f.add("Torso", loft_pfad([(Vector((hd.x, hd.y + 0.02, -f.lang)), 0.025, 0.025), (Vector((hd.x, hd.y + 0.01, hd.z + 0.05)), 0.025, 0.025)], WD, 6),
       box((0.06, 0.18, 0.05), (hd.x, hd.y - 0.04, hd.z + 0.07), WD, 0.01))
 out.append(f.fertig(einzeln="Kunde0"))
 # 1 Kapitaen Krumm: dicker Bauch, blauer Mantel mit Goldknöpfen, Mütze mit Schirm, grauer Kurzbart, Pfeife, verschmitzt
@@ -61,6 +62,7 @@ f.add("Head", loft_z([(H + 0.15, 0.25, 0.25, 0.25, -0.01), (H + 0.27, 0.27, 0.27
       loft_pfad([(Vector((0.08, 0.22, H - 0.13)), 0.015, 0.015), (Vector((0.1, 0.36, H - 0.15)), 0.015, 0.015)], BROWN, 5),
       loft_z([(H - 0.16, 0.035, 0.035, 0.035, 0.38), (H - 0.06, 0.04, 0.04, 0.04, 0.38)], BROWN, 6, x=0.1))
 f.add("Torso", *knoepfe(f, GOLD, (0.72, 0.86, 1.0, 1.12), x=-0.08), *knoepfe(f, GOLD, (0.72, 0.86, 1.0, 1.12), x=0.08))
+f.lang = 0.15  # Kapitän Kork hatte zu kurze Beine
 out.append(f.fertig(einzeln="Kunde1"))
 # 2 Baron von Ast: groß und dünn, Frack, goldene Weste, Zylinder, Monokel, Zwirbelbart, stolz
 TAIL = mat("Frack", (0.15, 0.12, 0.2)); VEST = mat("Weste", (0.8, 0.62, 0.2))

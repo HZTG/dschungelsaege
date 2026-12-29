@@ -277,7 +277,7 @@ func anim(m: Dictionary, delta: float) -> bool:
 		pa.AffeArmL.rotation = Vector3(0.5, 0, -0.2)
 		m.vis.rotation.x = -0.2 * smoothstep(0.5, 0.75, h)
 		pa.AffeKopf.rotation = Vector3(0.1, sin(t * 0.9) * 0.2, 0)
-		m.vis.position.y = 0.0
+		m.vis.position.y = main.Gang.BODEN
 	else:
 		pa.AffeArmR.rotation = Vector3(2.8, 0, 0.3 + sin(t * 11.0) * 0.45)
 		pa.AffeArmL.rotation = Vector3(0, 0, -0.2)

@@ -790,6 +790,12 @@ func _pill_tick() -> void:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
 	if karte and karte.is_visible_in_tree():  # Meldung oder Lumi haben ihn vielleicht erst dahinter geschoben
 		ort = _neben_karte(ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)), pill.size, Rect2(karte.position, karte.size * karte.scale))
+	if m.mobile and m.touch and not schuss:  # Runde 214: nie unter einem Knopf, sonst fehlt der halbe Satz
+		for b in m.touch.knoepfe:
+			var kn: Rect2 = m.touch._flaeche(b)
+			kn.position += m.touch.global_position - root.global_position
+			if kn.grow(6.0).intersects(Rect2(ort - pill.size * 0.5, pill.size)):
+				ort.x = kn.end.x + pill.size.x * 0.5 + 8.0 if kn.get_center().x < mitte.x else kn.position.x - pill.size.x * 0.5 - 8.0
 	if m.mobile and m.touch and m.touch.am_tisch():  # Glücks-Halle: das Schild oben und die Walzen bleiben frei
 		ort = Vector2(mitte.x, bild.y + m.touch.TISCH_Y - 50.0 - pill.size.y * 0.5)  # zwischen Tisch und Knöpfen
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()

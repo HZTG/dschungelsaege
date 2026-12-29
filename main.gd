@@ -894,6 +894,10 @@ func _ready() -> void:
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
 			add_child(kz)
+		elif arg == "--viererzwei":  # Update 214: eine echte Freundesrunde, Gastgeber und drei Gäste
+			var vz4: Node = load("res://vierer_zweit.gd").new()
+			vz4.main = self
+			add_child(vz4)
 		elif arg == "--schattenzwei":  # Update 213: Schattentheater zu dritt
 			var tz: Node = load("res://schatten_zweit.gd").new()
 			tz.main = self
@@ -2925,6 +2929,8 @@ func _detail_tex(sm: StandardMaterial3D, glatt := false) -> void:
 ## Seit Update 173 macht das schon modell_import.gd, hier landen nur noch Modelle ohne diesen Import.
 ## Das Mesh bleibt dasselbe Objekt (nur neu befüllt), damit alle, die es schon halten, den Mix auch zeigen.
 const Mix := preload("res://mixfarben.gd")
+const Gang := preload("res://affengang.gd")  # Update 214
+const GESICHT := preload("res://gesicht.gd")   # Update 214: blinzeln und reden
 
 
 func mix_mesh(me: Mesh) -> void:
@@ -2989,6 +2995,8 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 							_detail_tex(sm, path.contains("werkzeug") or path.contains("waffen") or path.contains("aexte") or path.contains("beute"))
 				if not path.contains("baeume"):  # Bäume haben ihre eigene Schattierung
 					mix_mesh(c.mesh)
+					if not path.contains("figur218"):  # die Spieler-Figuren blinzeln in shaders/figur.gdshader
+						GESICHT.anziehen(c.mesh)
 		root.free()
 		_glb_cache[path] = d
 	if node_name == "":  # nur vorab laden (menues._welt_aufraeumen)
@@ -4173,7 +4181,7 @@ const UMGEBUNG := ["z_wind", "z_laub", "z_tropf", "z_summ", "z_grollen", "z_gril
 
 ## Regler für diesen Klang, 0 bis 1
 func klang_regler(name: String) -> float:
-	var um: bool = name in UMGEBUNG or name.begins_with("bett_") or (name.begins_with("l_") and name != "l_motor")
+	var um: bool = name in UMGEBUNG or name.begins_with("bett_") or (name.begins_with("l_") and name != "l_motor" and not name.begins_with("l_saege"))
 	return float(cfg.umgebung if um else cfg.sfx) / 100.0
 
 
@@ -5561,12 +5569,12 @@ func open_overlay(kind: String) -> void:
 		play_sfx("pop", null, -6.0, 0.8)
 		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
 		var gr: float = guistil.groesse() if guistil else menu_s()
-		overlay.scale = Vector2.ONE * 0.94 * gr
+		overlay.scale = Vector2.ONE * 0.95 * gr
 		overlay.rotation = 0.0
 		overlay.modulate.a = 0.0
 		var tw := overlay.create_tween().set_parallel().set_ignore_time_scale()  # läuft auch in der Pause
-		tw.tween_property(overlay, "scale", Vector2.ONE * gr, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(overlay, "modulate:a", 1.0, 0.15)
+		tw.tween_property(overlay, "scale", Vector2.ONE * gr, 0.28).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)  # sanft, ohne Nachfedern
+		tw.tween_property(overlay, "modulate:a", 1.0, 0.18)
 	overlay_layer.move_to_front()
 	if kind != "" and was == "" and station_pos.has(kind) and local_player and not (schrank and schrank.aktiv):
 		# Update 87 (Testlauf): die Kamera dreht sich zur Station, sie steht dann links neben dem Fenster-Blatt
@@ -8398,12 +8406,17 @@ func _server_tick(delta: float) -> void:
 	monkey_send_acc += delta
 	if monkey_send_acc >= 0.1:
 		monkey_send_acc = 0.0
+		var nr := PackedByteArray()
 		var pos := PackedVector3Array()
 		var st := PackedByteArray()
-		for m in monkeys:
+		for i in monkeys.size():
+			var m: Dictionary = monkeys[i]
+			if m.get("fern", false) and (uhr_takt + i) % 10 != 0:   # weit weg von allen: einmal pro Sekunde reicht (Handy als Gastgeber, vier Leute)
+				continue
+			nr.append(i)
 			pos.append(m.pos)
 			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0) + funktionen.affenbande.bits(m))
-		sync_monkeys.rpc(pos, st)
+		sync_monkeys.rpc(nr, pos, st)
 		uhr_takt += 1
 		if uhr_takt % 10 == 0:   # nicht nach Bildern zählen: zusammen mit dem Affen-Takt konnte das je nach Bildrate ausfallen
 			sync_time.rpc(day_time, zeit())
@@ -8543,9 +8556,11 @@ func _monkey_step(i: int, dt: float) -> void:
 
 
 @rpc("authority", "unreliable_ordered")
-func sync_monkeys(pos: PackedVector3Array, st: PackedByteArray) -> void:
-	for i in mini(monkeys.size(), mini(pos.size(), st.size())):
-		var m: Dictionary = monkeys[i]
+func sync_monkeys(nr: PackedByteArray, pos: PackedVector3Array, st: PackedByteArray) -> void:
+	for i in mini(nr.size(), mini(pos.size(), st.size())):
+		if nr[i] >= monkeys.size():
+			continue
+		var m: Dictionary = monkeys[nr[i]]
 		var to: Vector3 = pos[i] - m.pos
 		if to.length() > 0.05:
 			m.node.rotation.y = atan2(-to.x, -to.z) + wende
@@ -10643,7 +10658,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -16859,23 +16874,7 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 		affen.rast(m, delta)
 		return
 	m["sitzt"] = 0.0
-	m.hop += delta * clampf(m.tempo * 4.5, 5.0, 19.0)  # Beine so schnell wie der Weg, sonst rutschen die Füße
-	var t: float = m.hop
-	var geht := minf(m.tempo, 1.0)
-	var sw := sin(t) * (0.95 if fast else 0.75) * geht
-	vis.rotation.z = lerpf(vis.rotation.z, 0.0, minf(1.0, delta * 8.0))
-	vis.position.y = absf(sin(t)) * (0.18 if fast else 0.08) * geht
-	vis.rotation.x = -0.25 * geht if fast else 0.0  # beim Rennen nach vorne gebeugt
-	pa.AffeBeinL.rotation.x = sw
-	pa.AffeBeinR.rotation.x = -sw
-	if m.hold:  # Beute mit beiden Armen ueber dem Kopf
-		pa.AffeArmL.rotation = Vector3(-2.9, 0, -0.25)
-		pa.AffeArmR.rotation = Vector3(-2.9, 0, 0.25)
-	else:
-		pa.AffeArmL.rotation = Vector3(-sw * 1.1, 0, -0.15)
-		pa.AffeArmR.rotation = Vector3(sw * 1.1, 0, 0.15)
-	pa.AffeSchwanz.rotation.y = sin(t * 0.7) * 0.6
-	pa.AffeKopf.rotation = Vector3(sin(t * 2.0) * 0.06, sin(t * 0.37) * 0.35, 0)
+	Gang.affe(m, delta, fast)
 
 
 # ---------------------------------------------------------------- v15: Inventar mit Reitern (Rucksack / Aufgaben / Sammelbuch / Rangliste)
@@ -19492,20 +19491,23 @@ func _draw_compass() -> void:
 		if p != local_player:
 			marks.append([p.global_position, p.player_name, SCHILD.farbe(peers, p.peer_id).lightened(0.25)])  # wie das Schild über dem Kopf
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
-		marks.append([hud2.ziel, "▼ " + hud2.ziel_name, Color(0.5, 1.0, 0.4), true])
+		marks.append([hud2.ziel, "▼ " + tr(hud2.ziel_name), Color(0.5, 1.0, 0.4), true])
 	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
 	for m in marks:
 		var d: Vector3 = m[0] - me
 		if Vector2(d.x, d.z).length() < 6.0:
 			continue
 		var x := _compass_x(atan2(-d.x, -d.z), yaw, w)
+		if x < 0.0 and m.size() > 3:  # Runde 214: liegt das Ziel hinter einem, steht am Rand, wo herum man sich drehen muss
+			var li := wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI) > 0.0
+			namen.append([-1.0, 0.0 if li else w, ("◀ %s" if li else "%s ▶") % tr(hud2.ziel_name), m[2], int(15 * k)])
 		if x >= 0.0:
 			var mc: Color = m[2]
 			compass.draw_circle(Vector2(x, 4 * k), 3.0 * k, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
 			var mitte := absf(x - w * 0.5)
 			if m.size() > 3:
 				compass.draw_circle(Vector2(x, h * 0.5), 6.0 * k, Color(mc, 0.9))
-				namen.append([-1.0, x, m[1], mc, int(14 * k)])
+				namen.append([-1.0, x, m[1], mc, int(15 * k)])
 			elif mitte < w * 0.18:
 				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
 	# nach den Punkten, sonst verdeckt das Ziel das N
@@ -19634,16 +19636,8 @@ func _fill_team() -> void:
 		if p == local_player:
 			continue
 		any = true
-		var kn := []
 		var pid := int(str(p.name))
-		for k in my_inv:
-			if int(my_inv[k]) > 0 and ITEMS.has(k) and kn.size() < 5:
-				var item: String = k
-				kn.append(["%s (%d)" % [ITEMS[k].name, int(my_inv[k])], true, func(): req_gift.rpc_id(1, pid, item)])
-		var c: PanelContainer = guistil.kachel(overlay_body, "helfer0", Color(0.6, 0.85, 0.5), guistil.roh(p.player_name), "Liegt dann verpackt unter dem Geschenke-Baum im Camp." if not kn.is_empty() else "Dein Rucksack ist leer. Du hast nichts zum Schenken.", [])
-		var kr: GridContainer = guistil.raster(guistil.spalte(c), 3)
-		for q in kn:
-			guistil.knopf(kr, q[0], q[1], q[2])
+		guistil.kachel(overlay_body, "helfer0", Color(0.6, 0.85, 0.5), guistil.roh(p.player_name), "Alles aus deinem Rucksack. Am schnellsten geht es, wenn ihr nebeneinander steht.", [["Etwas schenken", true, func(): funktionen.team.schenken.auf(pid)]], "card", -1, true)
 	if not any:
 		guistil.kachel(overlay_body, "helfer0", Color(0.6, 0.85, 0.5), "Noch keiner da", "Lade Freunde ein! Der Code steht im Esc-Menü.", [], "card_off")
 	funktionen.team.quatsch.fuellen_schalter(overlay_body)
@@ -19695,21 +19689,6 @@ func emote_fx(peer: int, i: int) -> void:
 	tw.tween_interval(2.2)
 	tw.tween_property(l, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(l.queue_free)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func req_gift(to: int, item: String) -> void:
-	if not multiplayer.is_server() or not ITEMS.has(item):
-		return
-	var sender := _sender()
-	var have: int = inv.get(sender, {}).get(item, 0)
-	if have <= 0 or to == sender or _player(to) == null:
-		return
-	inv[sender][item] = have - 1
-	_send_inv(sender)
-	freunde.wrap(sender, to, item)  # Update 63: liegt verpackt unterm Geschenke-Baum
-	_send_team(0, "%s hat ein Geschenk für %s unter den Geschenke-Baum gelegt!" % [_pname(sender), _pname(to)])
-	emote_fx.rpc(sender, 4)
 
 
 # ---- Erfolge im Tagebuch
