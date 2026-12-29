@@ -480,8 +480,8 @@ func _gackern(delta: float, t: float) -> void:
 		var k := _koerper(huhn)
 		if k:
 			main.play_sfx("huhn", k.global_position, 0.0, randf_range(0.8, 1.1))
-			if randf() < 0.6:
-				main.float_text(k.global_position + Vector3(0, 2.4, 0), tr(["GACK!", "Gaaack?", "BOOOOOK!", "Ich lege gleich ein Ei!"].pick_random()), GOLD, 60)
+			if huhn < 0 and randf() < 0.6:   # über Spielern schwebt nichts, die gackern nur
+				rede(figs[-1 - huhn], 2.0, ["GACK!", "Gaaack?", "BOOOOOK!", "Ich lege gleich ein Ei!"].pick_random(), 1.8)
 
 
 # ---------------------------------------------------------------- Taste
