@@ -14,6 +14,10 @@ config/features=PackedStringArray("4.4")
 
 general/text_to_speech=true
 
+[compression]
+
+formats/zstd/compression_level.editor_hint=22
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
