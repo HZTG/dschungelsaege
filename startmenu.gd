@@ -725,7 +725,7 @@ func bericht() -> void:
 	rolle.custom_minimum_size = Vector2(590, 110 if main.mobile else 220)
 	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	k.add_child(rolle)
-	var t: Label = main.guistil._label(rolle, bericht_text, 15, main.guistil.INK)
+	var t: Label = main.guistil._label(rolle, bericht_text, 16, main.guistil.INK)
 	t.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1094,7 +1094,7 @@ func _tasten(v: VBoxContainer) -> void:
 		kappe.add_theme_stylebox_override("panel", sb)
 		kappe.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		g.add_child(kappe)
-		main.guistil._label(kappe, t[0] if main.mobile else _taste(t[0]), 17, main.guistil.INK, true)
+		main.guistil._label(kappe, t[0] if main.mobile else _taste(t[0]), 17, main.guistil.INK_KNOPF, true)
 		var l: Label = main._lbl(g, 18, Color(1, 0.96, 0.86))
 		l.text = t[1]
 		l.custom_minimum_size = Vector2(160, 0)
