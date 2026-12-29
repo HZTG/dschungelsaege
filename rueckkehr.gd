@@ -491,7 +491,7 @@ func _ohne_kachel(ob: Control, e: Dictionary, j: Dictionary) -> void:
 	if int(j.get("w", 0)) > int(e.get("w", 0)):
 		t.append(tr("Alle hacken jetzt mit besserem Werkzeug: %s.") % tr(main.TOOL_TIERS[main.tool_tier()].name))
 	if int(j.get("l", 0)) > int(e.get("l", 0)) and int(gruss.get("punkte", 0)) > 0:
-		t.append(tr("Euer Level ist %d. Du kannst %d Punkte verteilen.") % [int(j.l), int(gruss.punkte)])
+		t.append(tr("Euer Level ist %d. Punkte zum Verteilen: %d.") % [int(j.l), int(gruss.punkte)])
 	if int(gruss.get("anteil", 0)) > 0:
 		t.append(tr("Dein Anteil: %d Axt-Splitter für die Schmiede.") % int(gruss.anteil))
 	g.kachel(ob, "st_gbaum", g.GOLD, "Das ist ohne dich passiert", "\n".join(t), [], "card_max", -1, true)
