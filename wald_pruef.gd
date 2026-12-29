@@ -17,7 +17,7 @@ func _ready() -> void:
 			nur = Array(a.get_slice("=", 1).split(","))
 	f.append_array(main.geschichten.selbsttest_auftrag())
 	for m in fk.module:
-		if str(m.get_meta("wo")) in (nur if not nur.is_empty() else fk.WALD214 + fk.NEU216):
+		if str(m.get_meta("wo")) in (nur if not nur.is_empty() else fk.WALD214 + fk.NEU216 + fk.WEG219):
 			var g: Array = m.selbsttest()
 			print("WALDTEST %s %s" % [m.get_meta("wo"), g])
 			f.append_array(g)
@@ -49,6 +49,7 @@ func _plaetze(fk: Node) -> Array:
 					if Vector2(pa[0] - pb[0], pa[1] - pb[1]).length() < a.radius + b.radius:
 						f.append("%s und %s stehen ineinander" % [a.node.name, b.node.name])
 		l.shuffle()
+		l = l.filter(func(m): return not m.has_method("_auftritt")) + l.filter(func(m): return m.has_method("_auftritt"))   # Runde 219: die warten auf die anderen
 	print("WALDTEST Plätze: %d Orte" % l.size())
 	main.prog["fk_platz"] = alt[0]
 	main.unlocked_zone = alt[1]
