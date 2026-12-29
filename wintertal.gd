@@ -26,6 +26,15 @@ func _init() -> void:
 	eigen_bild = "sz_wintertal"
 
 
+## Auch vor der offenen Tür ist frei: vom Waldweg aus sieht man den Kühlschrank leuchten
+func ort_da() -> bool:
+	var alt := gerodet
+	var da := super()
+	if da and gerodet != alt and multiplayer.is_server():
+		fk._roden(node, AABB(Vector3(-3.6, 0, -11.0), Vector3(7.2, 5.0, 7.0)))
+	return da
+
+
 func mitte() -> Vector3:
 	return MITTE
 
