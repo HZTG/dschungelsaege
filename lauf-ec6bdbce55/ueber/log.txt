@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 214
-Bäume: 223350  ms: 11118
-Welt gebaut in 19371 ms
+Bäume: 223350  ms: 11101
+Welt gebaut in 19532 ms
 U109CHECK STAT 1166 Teile, 0 Wegstücke, 11 Kandidaten
 U109CHECK ende 0 Treffer, ohne Weg: []
 U109CHECK laternen an Wegen 92 am Platz 6
