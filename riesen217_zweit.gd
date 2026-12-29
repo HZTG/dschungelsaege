@@ -80,6 +80,9 @@ func _lauf() -> void:
 		await _gast()
 		return
 	main.unlocked_zone = 4
+	if "--vier" in OS.get_cmdline_user_args():
+		await _vier()
+		return
 	await _bis("der Malplatz steht", func(): return fk.axtmalplatz.node != null, 60.0)
 	for m in [main.beute.verrueckt, fk.axtmalplatz, r]:
 		var f: Array = m.selbsttest()
@@ -153,7 +156,41 @@ func _laufen() -> void:
 		_pruef(absf(h) < 0.15, "der Moosweg trägt bei %.0f m (Abstand %.2f)" % [e, h])
 
 
+## --riesezwei --vier: drei Gäste kommen dazu, alle vier hacken ohne Pause. Wie lange dauert ein Riese?
+func _vier() -> void:
+	r.naechst = 9999.0
+	_pruef(r.probe(0, 2), "ein Riese steht")
+	var pids := []
+	var war := OS.get_environment("XDG_DATA_HOME")
+	for i in 3:
+		OS.set_environment("XDG_DATA_HOME", OS.get_user_data_dir().path_join("riesevier_%d" % i))
+		pids.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--", "--join=127.0.0.1", "--port=%d" % main.PORT, "--riesezwei", "--vier"]))
+	if war == "":
+		OS.unset_environment("XDG_DATA_HOME")
+	else:
+		OS.set_environment("XDG_DATA_HOME", war)
+	await _bis("vier Spieler sind da", func(): return main.players_node.get_child_count() == 4, 240.0)
+	_hin(r.w(Vector3(0, 0, -3.6)))
+	await _bis("alle hacken mit", func(): return r.hackt.size() == 3, 60.0)
+	r.st()["an"] = 0.0
+	r.st()["zz"] = 0
+	var t: float = await _hacken(500.0)
+	_pruef(r.ph() == 2 and t > 170.0 and t < 330.0, "zu viert gefällt nach %.0f s ohne Pause" % t)
+	print("RIESEZWEI ENDE %s" % ("OK" if fehler.is_empty() else "FAIL %s" % [fehler]))
+	await _warte(3.0)
+	for pid in pids:
+		if OS.is_process_running(pid):
+			OS.kill(pid)
+	get_tree().quit()
+
+
 func _gast() -> void:
+	if "--vier" in OS.get_cmdline_user_args():
+		await _bis("der Gast sieht den Riesen", func(): return r.ph() == 1, 60.0)
+		_hin(r.w(Vector3(randf_range(-3.0, 3.0), 0, -3.4)))
+		await _warte(1.0)
+		await _hacken(600.0)
+		return
 	await _bis("der Gast sieht den liegenden Riesen im Stand", func(): return r.ph() == 2, 30.0)
 	_hin(r.w(Vector3(4, 0, -4)))
 	await _bis("und als Bild mit Boden", func(): return r.fig != null and r.fig.liegt and r.gross != null, 10.0)

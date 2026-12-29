@@ -449,7 +449,7 @@ func _arm(i: int, z: Vector3) -> void:
 	d = d.normalized()
 	var k := (l1 * l1 - l2 * l2 + lang * lang) / (2.0 * lang)
 	var h := sqrt(maxf(0.0, l1 * l1 - k * k))
-	var aus := Vector3(-0.8 if i == 0 else 0.8, -0.6, 0.15)
+	var aus := Vector3(-0.8 if i == 0 else 0.8, -0.6, 0.15) if not liegt else Vector3(0, -0.3, -1)   # im Liegen ragt kein Ellbogen auf den Moosweg
 	aus = (aus - d * aus.dot(d)).normalized()
 	var e := o + d * k + aus * h
 	(a[1] as Node3D).transform = Transform3D(Basis.looking_at(e - o, Vector3.UP if absf((e - o).normalized().y) < 0.98 else Vector3.BACK), o)
