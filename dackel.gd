@@ -157,7 +157,7 @@ func bauen() -> void:
 	main.add_child(node)
 	# Wand für die Gegenüberstellung, mit Strichen für die Größe
 	fk.kiste(node, Vector3(6.0, 2.5, 0.12), Vector3(0, 1.3, 2.2), Color(0.55, 0.36, 0.2))
-	for i in 5:
+	for i in 4:
 		fk.kiste(node, Vector3(5.8, 0.05, 0.02), Vector3(0, 0.45 + i * 0.45, 2.13), Color(0.95, 0.9, 0.78))
 	for x in [-2.95, 2.95]:
 		fk.kiste(node, Vector3(0.2, 2.75, 0.24), Vector3(x, 1.37, 2.2), Color(0.36, 0.22, 0.12))
