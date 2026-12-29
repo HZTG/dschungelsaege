@@ -301,7 +301,7 @@ const FERN := 60.0
 const ORT_WEIT := 90.0
 const ORT_VIERTEL := 4
 ## Diese bleiben immer in jedem Bild: schalten sich selbst ab, fahren oder fliegen von ihrem Ort weg, oder haben anderswo einen Innenraum
-const ORT_NIE := ["bandshow", "bandkleid", "mieter", "glutaxt", "gaertner", "hochzeit", "inselkonzert", "kullertal", "schattentheater", "opaaxt", "campmusik", "kugelbahn", "wippe", "spieluhr", "nussknacker", "gasthuette", "hauke_tag",
+const ORT_NIE := ["bandshow", "bandkleid", "bandaxt", "bandhaare", "bandsprung", "bandzugabe", "mieter", "glutaxt", "gaertner", "hochzeit", "inselkonzert", "kullertal", "schattentheater", "opaaxt", "campmusik", "kugelbahn", "wippe", "spieluhr", "nussknacker", "gasthuette", "hauke_tag",
 	"karaoke", "drachen", "bandtour", "laster", "tukanpost", "emma", "wummbo", "fern_loch", "fern_loch10", "fern_loch13", "affennest", "ufo", "team", "bretter", "seefische", "tierhof", "festwiese"]
 ## Ohne Ort in der Welt: haben ohnehin eine eigene Uhr von 0,1 s und mehr und zeichnen nichts, was sich dazwischen bewegt
 const NUR_UHR := ["abendfeuer", "abenteuer", "aufgabenzettel", "ausguck", "bau6", "campleben", "campwege", "fuhrpark", "gepaeck", "hackspass", "haenger", "bandhut", "hausstufen", "helfersitze",
