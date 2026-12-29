@@ -71,7 +71,7 @@ func _kommt(peer: int, von: Vector3) -> void:
 	_fort()
 	var f: Dictionary = Figuren.bauen(main, main, "affe", von)
 	var last := Node3D.new()  # der Stamm liegt quer auf beiden Armen
-	last.position = Vector3(0, 0.8, 0.52)
+	last.position = Vector3(0, 0.8, -0.52)
 	(f.k as Node3D).add_child(last)
 	sp.nest._teil(last, "winter", "Sitzstamm", Vector3(0, -0.2, 0), Vector3.ZERO, 0.52)
 	for t in [["Schleife", Vector3(0, 0.2, 0), 1.5]]:
@@ -87,8 +87,8 @@ func _kommt(peer: int, von: Vector3) -> void:
 	b.rotation.z = PI / 2.0
 	b.material_override = _rot()
 	last.add_child(b)
-	f.arm_l.rotation.x = -1.35
-	f.arm_r.rotation.x = -1.35
+	f.arm_l.rotation.x = 1.35
+	f.arm_r.rotation.x = 1.35
 	affe = {"f": f, "last": last, "zu": peer, "t": 0.0, "weg": -1.0, "wort": -1}
 	blase_ = main.funktionen.blase(f.n, 2.1)
 	ton("kicher", von, 0.0, 1.2)
@@ -128,10 +128,12 @@ func _laufen(delta: float) -> void:
 		var schritt: float = minf(8.5 if zu.length() > 7.0 else 5.0, zu.length() * 4.0) * delta
 		n.global_position = main._flat(n.global_position) + zu.normalized() * schritt
 		n.global_position.y = main._ground_y(n.global_position, 0.0)
-	n.rotation.y = lerp_angle(n.rotation.y, atan2(zu.x, zu.z), minf(1.0, delta * 9.0))
+	n.rotation.y = lerp_angle(n.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 9.0))
 	(affe.f.k as Node3D).position.y = absf(sin(affe.t * 9.0)) * (0.16 if geht else 0.03)
+	affe.f.bein_l.rotation.x = sin(affe.t * 13.0) * 0.8 if geht else 0.0
+	affe.f.bein_r.rotation.x = -affe.f.bein_l.rotation.x
 	if affe.weg >= 0.0:
-		affe.f.arm_r.rotation.x = -2.6
+		affe.f.arm_r.rotation.x = 2.6
 		affe.f.arm_r.rotation.z = 0.5 * sin(affe.t * 11.0)
 		return
 	var w := int(affe.t / 3.5)

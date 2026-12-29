@@ -327,6 +327,7 @@ func _werfen(i: int, yaw: float) -> void:
 		var da: Vector3 = main.wurf._ziel(p, vor * 9.0, true)  # hier kommt er wieder herunter
 		orbit_fx.rpc(i, g.peer, yaw, (da if da != Vector3.INF else von + vor * 1.2) + Vector3(0, main.monkeys[i].get("boden", 0.0), 0))
 		main._send_team(0, "%s hat einen Affen bis zu den Sternen geschleudert!" % main._pname(g.peer))
+		main.geschichten.auftrag("affe", 1)
 		return
 	var ziel: Vector3 = von + vor * weit
 	var dieb := -1
@@ -419,12 +420,16 @@ func _host(dt: float) -> void:
 					return
 				if g.t >= g.dauer:
 					var meter: float = main._flat(g.nach - g.von).length()
+					if g.peer != 0 and meter >= 30.0:
+						main.geschichten.auftrag("affe", 1)
 					if g.peer != 0 and meter > 20.0:
 						main._tell(g.peer, "Weitwurf! Der Affe ist %d Meter weit geflogen." % int(round(meter)))
+						main.funktionen.affenwurf.wald(g.peer, meter)
 					start_fx.rpc(i, "busch" if g.busch else "sitz", g.peer, g.nach)
 					return
 			"orbit":
 				if g.t >= ORBIT_DA:
+					main.funktionen.sternaffe.gelandet(g.peer, g.nach)
 					start_fx.rpc(i, "sitz", g.peer, g.nach)
 					return
 			_:
@@ -686,6 +691,7 @@ func _orbit_bild(i: int, g: Dictionary, m: Dictionary, delta: float) -> void:
 		sch.position.y = 1.0
 		m.node.add_child(sch)
 		m.schirm = sch
+		main.funktionen.sternaffe.in_die_hand(m, g.nach)  # Update 214
 		main.play_sfx("wusch", m.pos, -4.0, 0.7)
 	elif g.schritt == 3 and g.t > ORBIT_DA - 3.2:
 		g.schritt = 4
@@ -701,6 +707,9 @@ func _orbit_bild(i: int, g: Dictionary, m: Dictionary, delta: float) -> void:
 
 
 func _schirm_weg(m: Dictionary) -> void:
+	if m.has("mitbringsel"):
+		m.mitbringsel.queue_free()
+		m.erase("mitbringsel")
 	if m.has("schirm"):
 		m.schirm.queue_free()
 		m.erase("schirm")

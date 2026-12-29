@@ -7,7 +7,7 @@ extends Node
 ## Modelle: art/funde.py
 
 const LP := preload("res://lagerplan.gd")
-const Figuren := preload("res://figuren.gd")
+const BAU := preload("res://figurbau.gd")
 const PLATZ := AABB(Vector3(-8, 0.1, -3), Vector3(16, 4.2, 6))
 const WAND := AABB(Vector3(-2.6, 0.1, -0.6), Vector3(5.2, 4.2, 1.2))
 const BILDER := 8
@@ -29,7 +29,7 @@ var uhr := 0.0
 var seite := 0
 var sig := ""
 var neu_da := {}              # frisch dazugekommen: Bild und Hütte ploppen auf
-static var _holz := {}
+static var _holz: ShaderMaterial
 
 
 func leute() -> Dictionary:
@@ -158,47 +158,28 @@ func _platz() -> void:
 	main.lager_platz(node, PLATZ)
 
 
-## Alles Holz: Farbe der Figur, halb ins Holz gemischt, mit Maserung
-func _holz_stoff(von: Material, sk: int) -> Material:
-	var nm := von.resource_name if von else ""
-	var s: Dictionary = main.SKINS[sk]
-	var c: Color = von.albedo_color if von is BaseMaterial3D else HOLZ
-	match nm:
-		"Shirt":
-			c = (s.a as Color).lerp(s.b, 0.25)
-		"Hat":
-			c = s.hat
-		"Beard", "BeardLight":
-			c = s.get("beard", Color(0.42, 0.18, 0.06))
-	c = c.lerp(HOLZ, 0.3)
-	var key := c.to_html()
-	if not _holz.has(key):
-		var m := StandardMaterial3D.new()
-		m.albedo_color = c
-		m.albedo_texture = load("res://textures/mix_holz_glatt.png")
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		m.uv1_triplanar = true
-		m.uv1_scale = Vector3.ONE * 0.5
-		m.vertex_color_use_as_albedo = true
-		m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-		_holz[key] = m
-	return _holz[key]
+## Alles Holz: die Farben der Figur, zu einem Drittel ins Holz gemischt, mit Maserung
+func _holz_stoff() -> Material:
+	if not _holz:
+		_holz = BAU.stoff().duplicate()
+		_holz.set_shader_parameter("beize", Color(HOLZ, 0.3))
+	return _holz
 
 
 ## Geschnitztes Brustbild: Kopf, Schultern und Arme der Figur, flach gedrückt wie ein Relief
-func _bueste(parent: Node3D, sk: int, stoff: Material = null) -> Node3D:
+func _bueste(parent: Node3D, a: Dictionary, stoff: Material = null) -> Node3D:
 	var n := Node3D.new()
 	parent.add_child(n)
 	var box := AABB()
+	var netze := BAU.netze(main, a)  # Runde 218: jeder hängt mit seinem eigenen Aussehen da
+	var orte := BAU.gelenke(BAU.koerper(a))
 	for t in ["Torso", "Head", "ArmL", "ArmR"]:
 		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh(Figuren.HOLZ, t)
-		mi.position = main.glb_pos(Figuren.HOLZ, t)
+		mi.mesh = netze[t]
+		mi.position = orte[t]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = 45.0
-		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, stoff if stoff else _holz_stoff(mi.mesh.surface_get_material(i), sk))
+		mi.material_override = stoff if stoff else _holz_stoff()
 		n.add_child(mi)
 		var b := mi.transform * mi.mesh.get_aabb()
 		box = b if box.size == Vector3.ZERO else box.merge(b)
@@ -229,7 +210,7 @@ func _auffrischen() -> void:
 				b.sk = -2
 				if b.bueste:
 					b.bueste.queue_free()
-				b.bueste = _bueste(b.n, 0, fk.umriss())
+				b.bueste = _bueste(b.n, main.look.aussehen(""), fk.umriss())
 				var frage := tr("Wer kommt noch?")
 				b.name.pixel_size = minf(0.0045, 0.74 / main.font_bold.get_string_size(frage, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x)
 				b.name.text = frage
@@ -238,12 +219,13 @@ func _auffrischen() -> void:
 			continue
 		var wer: String = alle[k]
 		var sk := clampi(int(leute()[wer].get("sk", 0)), 0, main.SKINS.size() - 1)
-		if b.wer != wer or b.sk != sk:
+		var a: Dictionary = main.look.aussehen(wer, sk)
+		if b.wer != wer or b.sk != a.hash():
 			b.wer = wer
-			b.sk = sk
+			b.sk = a.hash()
 			if b.bueste:
 				b.bueste.queue_free()
-			b.bueste = _bueste(b.n, sk)
+			b.bueste = _bueste(b.n, a)
 			b.name.pixel_size = 0.0045 * minf(1.0, 9.0 / maxf(1.0, wer.length()))
 			if neu_da.has(wer) and not headless:
 				_plopp(b.n)

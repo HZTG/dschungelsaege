@@ -144,7 +144,7 @@ func tabelle(z: int) -> Array:
 	if not _tab.has(z):
 		var d: Dictionary = ZONE[z]
 		var t := []
-		for e in [["Gras", GRAS * d.w[0], d.g, Vector2(0.8, 1.4)], ["Farn", FARN * d.w[1], d.l, Vector2(0.9, 1.7)], ["Busch", BUSCH * d.w[2], d.l, Vector2(0.8, 1.7)]] + d.x:
+		for e in [["Gras", GRAS * d.w[0], d.g.map(main.gras_satt), Vector2(0.8, 1.4)], ["Farn", FARN * d.w[1], d.l, Vector2(0.9, 1.7)], ["Busch", BUSCH * d.w[2], d.l, Vector2(0.8, 1.7)]] + d.x:
 			if e[1] > 0.0:
 				t.append([e[0], e[1] * (1.0 if e[0] == "Gras" else MEHR), e[2], e[3], SICHT_GRAS if e[0] == "Gras" else SICHT, WIESE.get(e[0], 1.0)])
 		if z == 1:  # dichter Buschsaum am Camp-Rand (siehe block)

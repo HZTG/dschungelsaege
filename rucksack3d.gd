@@ -344,7 +344,7 @@ func _guertel_bild(p: Node3D, ks: Array) -> void:
 	for i in ks.size():
 		var k: String = ks[i]
 		var h := Node3D.new()
-		h.position = HAKEN[i]
+		p.am_rumpf(h, HAKEN[i])
 		koerper.add_child(h)
 		var schnur := MeshInstance3D.new()  # kleine Schlaufe
 		var cm := CylinderMesh.new()

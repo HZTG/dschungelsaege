@@ -159,7 +159,8 @@ const TIPPS := {
 		"Tipp: Helfer steigen durch Arbeit bis Level 10. Die Farbe vom Halstuch zeigt es: weiß, grün, blau, gold.",
 	],
 	"schrank": [
-		"Tipp: Im Wohnviertel steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
+		"Tipp: Im Wohnviertel steht ein Kleiderschrank. Dort änderst du Gesicht, Körper, Kleidung, Haare und Hut und siehst dich dabei von allen Seiten.",
+		"Tipp: Manchmal hängt in einem Baum ein Kleidungsstück. Hackst du ihn um, gehört es dir. Du findest es dann unter \"Mein Look\".",
 	],
 	3: [
 		"Tipp: An der Werkzeug-Wand bei der Schmiede gibt es ab Zone 3 die Spitzhacke (Steinbäume, Erz +50 %) und ab Zone 5 die Zwei-Mann-Säge für dicke Bäume.",

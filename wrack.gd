@@ -259,7 +259,7 @@ func schwimmt(p: CharacterBody3D, delta: float) -> bool:
 				_aufs_floss(p, FLOSS)
 			elif land.length() < insel.ort.R + 0.9:
 				_aufs_floss(p, land.normalized() * (insel.ort.R - 1.2))
-	p.pivot.position.y = 1.65 if p.first_person else 2.0
+	p.pivot.position.y = p.auge_y()
 	p.pivot.rotation = Vector3(p.MOB_PITCH, 0, 0) if p.mob else Vector3(p.pitch, p.yaw, 0)
 	return true
 

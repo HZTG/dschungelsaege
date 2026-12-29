@@ -46,7 +46,7 @@ func licht(day: float) -> void:
 		e.fog_light_color = e.fog_light_color.lerp(Color(0.82, 0.86, 0.88), 0.7 * day + 0.2)
 		main.sun.light_energy *= 0.7
 	else:
-		e.fog_density = move_toward(e.fog_density, (0.0042 + 0.002 * deep) * (main.draussen.spaet.dinge[25].dunst() if main.draussen else 1.0) + (main.zonen.nebel if main.zonen else 0.0) + (main.funktionen.wetterwette.dunst() if main.funktionen and main.funktionen.wetterwette else 0.0), main.licht_dt * 0.01)  # Update 127
+		e.fog_density = move_toward(e.fog_density, (0.0042 + 0.002 * deep) * (main.draussen.spaet.dinge[25].dunst() if main.draussen else 1.0) + (main.zonen.nebel if main.zonen else 0.0) + (main.funktionen.wetterwette.dunst() if main.funktionen and main.funktionen.wetterwette else 0.0) + main.unwetter.dunst(), main.licht_dt * 0.01)  # Update 127
 	if main.world_event == "finsternis":
 		var k := finster_k()
 		main.sun.light_energy *= 1.0 - 0.9 * k
@@ -284,7 +284,9 @@ func _mond(dt: float) -> void:
 		dir = (dir + Vector3(0, 0.4, 0)).normalized()
 	mond.global_position = cam.global_position + dir * 330.0
 	mond.look_at(cam.global_position, Vector3.UP)
-	mond.scale = Vector3.ONE * (1.25 if vollmond() and not fin else 1.0)
+	mond.scale = Vector3.ONE * (main.funktionen.ringnacht.mond_gross() if vollmond() and not fin else 1.0)  # Update 214: in der Ringnacht riesig
+	if main.funktionen.ringnacht.zwinker > 0.0:
+		mond.scale.y *= 1.0 - 0.85 * absf(sin(main.funktionen.ringnacht.zwinker / 1.6 * TAU))
 
 
 # ---------------------------------------------------------------- Pilzringe

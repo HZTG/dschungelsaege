@@ -6,7 +6,7 @@ const BN := preload("res://bandnoten.gd")
 const ART := preload("res://bandart.gd")
 const SATZ := preload("res://bandsatz.gd")
 const ANDERS := 0.15        # so viele Scheiben unterscheiden zwei Instrumente mindestens (Anteil, Zeit oder Saite oder lang oder doppelt)
-const WENIG := 0.49         # Zahl der Scheiben gemessen an der Bahn ohne Eigenart
+const WENIG := 0.43         # Zahl der Scheiben gemessen an der Bahn ohne Eigenart, die freie Stelle (Runde 215) zählt dabei mit
 const VIEL := 1.4
 
 
@@ -51,7 +51,7 @@ static func pruefen(lieder: Array, zeigen := false) -> Array:
 
 
 static func _norm(lied: Dictionary, w: int, stufe: int) -> int:
-	return BN._ausduennen(BN._pausen_fuellen(BN._anschlaege(lied, w), lied), lied.schlag, BN.ABSTAND[stufe]).size()
+	return BN.auswahl(lied, w, stufe).size()
 
 
 static func _eine(nm: String, b: Array, lied: Dictionary, w: int, stufe: int, alt: int) -> Array:
@@ -59,6 +59,11 @@ static func _eine(nm: String, b: Array, lied: Dictionary, w: int, stufe: int, al
 	var norm := _norm(lied, w, stufe)
 	if b.size() < 8 or b.size() < norm * WENIG or b.size() > maxi(12, int(norm * VIEL)) or b.size() < alt * 0.8:
 		f.append("bandart %s hat %d Scheiben statt %d (leichter: %d)" % [nm, b.size(), norm, alt])
+	var leichter := _norm(lied, w, stufe - 1) if stufe > 0 else norm
+	if norm < leichter or norm > leichter * 2.1 or stufe == 3 and norm <= _norm(lied, w, 0):   # Runde 212: "Jetzt kommen mehr Scheiben" muss stimmen, aber nie auf einmal das Dreifache
+		f.append("bandart %s springt von %d auf %d Scheiben" % [nm, leichter, norm])
+	if stufe == 3 and ART.fuer(w).has("nur") and b.size() < BN.bahn(lied, w, 0).size() * 1.1:   # Runde 215
+		f.append("bandart %s hat kaum mehr Scheiben als auf der leichtesten Stufe (%d, %d)" % [nm, b.size(), BN.bahn(lied, w, 0).size()])
 	var gleich := 0
 	var doppelt := 0
 	for i in b.size():

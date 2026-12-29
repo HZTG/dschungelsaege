@@ -390,30 +390,27 @@ func _kachel(r: Node, k: String) -> void:
 		gewaehlt = k
 		angesehen(k)
 		_neu())
-	b.custom_minimum_size = KACHEL
+	var flach: bool = not main.mobile  # am PC stehen oben mehr Knöpfe: so passen drei ganze Reihen ins Bild
+	b.custom_minimum_size = Vector2(KACHEL.x, 92) if flach else KACHEL
 	b.toggle_mode = true
 	b.button_pressed = k == gewaehlt
 	b.tooltip_text = tr(main.ITEMS[k].name)
-	for z in ["normal", "hover", "pressed", "hover_pressed"]:
-		var sb: StyleBoxFlat = g.kachel_sb("card_max" if z.contains("pressed") else "card")
-		if z.contains("pressed"):
-			sb.border_color = g.GOLD
-			sb.set_border_width_all(5)
-		b.add_theme_stylebox_override(z, sb)
+	var an := k == gewaehlt
+	g.papier_knopf(b, "card_max" if an else "card", Color(0.45, 0.72, 0.25, float(an)), 5.0)
 	var t := TextureRect.new()
 	t.texture = main.icon_tex("item_" + k)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.position = Vector2(23, 6)
-	t.size = Vector2(72, 72)
+	t.position = Vector2(31, 2) if flach else Vector2(23, 6)
+	t.size = Vector2(56, 56) if flach else Vector2(72, 72)
 	t.set_meta("med", true)
 	b.add_child(t)
 	var n: Label = g._label(b, tr(main.ITEMS[k].name), 16, g.INK, true)
 	n.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	n.offset_top = -46
+	n.offset_top = -40 if flach else -46
 	n.offset_left = 5
 	n.offset_right = -5
-	n.offset_bottom = -6
+	n.offset_bottom = -4 if flach else -6
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

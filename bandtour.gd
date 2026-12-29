@@ -219,7 +219,7 @@ func hindernis(z: int) -> String:
 		return "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder."
 	if fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.campfest.laeuft():
 		return "Im Camp wird gerade gefeiert. Danach kann der Wagen losfahren."
-	return ""
+	return fk.bandheld.mitten_drin()
 
 
 @rpc("any_peer", "call_local", "reliable")
