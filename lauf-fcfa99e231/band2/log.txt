@@ -1,14 +1,14 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 214
-Bäume: 223350  ms: 10542
-Welt gebaut in 20444 ms
+Bäume: 223350  ms: 10281
+Welt gebaut in 19902 ms
 BANDZWEI Host ok   alle neuen Orte sind verteilt
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 214
-Bäume: 223350  ms: 10478
-Welt gebaut in 20497 ms
+Bäume: 223350  ms: 9935
+Welt gebaut in 19933 ms
 BANDZWEI Host ok   Mia ist da
 BANDZWEI Host ok   Fritz baut das erste Teil an
 BANDZWEI Mia ok   erstes Teil der Bühne ist angekommen
@@ -64,76 +64,76 @@ BANDZWEI Mia ok   Runde 2 zählt
 BANDZWEI Mia ok   ist mit Nachspielen dran
 BANDZWEI Mia ok   hat alle Töne gehört: 4
 BANDZWEI Mia ok   Runde 3 zählt
-BANDZWEI Host ok   Mia hat drei Runden nachgespielt { "runde": 3, "ban": 3, "ph": "gut", "wer": 357904665, "von": 0, "n": 4, "k": 4, "rek": 0 }
+BANDZWEI Host ok   Mia hat drei Runden nachgespielt { "runde": 3, "ban": 3, "ph": "gut", "wer": 843726499, "von": 0, "n": 4, "k": 4, "rek": 0 }
 BANDZWEI Host ok   der Gastgeber steigt ein, und kein Lied fängt an
 BANDZWEI Host ok   der Gastgeber darf vorspielen
 BANDZWEI Mia ok   ist mit Nachspielen dran
 BANDZWEI Mia ok   hat alle Töne gehört: 3
-BANDZWEI Host ok   Mia hat dem Gastgeber nachgespielt { "runde": 4, "ban": 3, "ph": "gut", "wer": 357904665, "von": 1, "n": 3, "k": 3, "rek": 0, "nach": 357904665 }
+BANDZWEI Host ok   Mia hat dem Gastgeber nachgespielt { "runde": 4, "ban": 3, "ph": "gut", "wer": 843726499, "von": 1, "n": 3, "k": 3, "rek": 0, "nach": 843726499 }
 BANDZWEI Mia ok   hat die Hände frei
 BANDZWEI Host ok   ohne Spieler hört es auf
-BANDZWEI Mia ok   huhnhaus steht auch hier auf Platz 48
+BANDZWEI Mia ok   huhnhaus steht auch hier auf Platz 47
 BANDZWEI Mia ok   huhnhaus ist auch hier entdeckt
-BANDZWEI Host ok   huhnhaus in Zone 25 entdeckt
+BANDZWEI Host ok   huhnhaus in Zone 24 entdeckt
 BANDZWEI Host ok   huhnhaus: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   falter steht auch hier auf Platz 35
+BANDZWEI Mia ok   falter steht auch hier auf Platz 21
 BANDZWEI Mia ok   falter ist auch hier entdeckt
-BANDZWEI Host ok   falter in Zone 18 entdeckt
+BANDZWEI Host ok   falter in Zone 11 entdeckt
 BANDZWEI Host ok   falter: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   glas steht auch hier auf Platz 26
+BANDZWEI Mia ok   glas steht auch hier auf Platz 38
 BANDZWEI Mia ok   glas ist auch hier entdeckt
-BANDZWEI Host ok   glas in Zone 14 entdeckt
+BANDZWEI Host ok   glas in Zone 20 entdeckt
 BANDZWEI Host ok   glas: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   maulwurf steht auch hier auf Platz 29
+BANDZWEI Mia ok   maulwurf steht auch hier auf Platz 43
 BANDZWEI Mia ok   kennt das Loch vom Maulwurf
 BANDZWEI Mia ok   maulwurf ist auch hier entdeckt
-BANDZWEI Host ok   maulwurf in Zone 15 entdeckt
+BANDZWEI Host ok   maulwurf in Zone 22 entdeckt
 BANDZWEI Host ok   maulwurf: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   katapult steht auch hier auf Platz 39
+BANDZWEI Mia ok   katapult steht auch hier auf Platz 28
 BANDZWEI Mia ok   katapult ist auch hier entdeckt
-BANDZWEI Host ok   katapult in Zone 20 entdeckt
+BANDZWEI Host ok   katapult in Zone 15 entdeckt
 BANDZWEI Host ok   katapult: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   ballonigel steht auch hier auf Platz 30
+BANDZWEI Mia ok   ballonigel steht auch hier auf Platz 33
 BANDZWEI Mia ok   ballonigel ist auch hier entdeckt
-BANDZWEI Host ok   ballonigel in Zone 16 entdeckt
+BANDZWEI Host ok   ballonigel in Zone 17 entdeckt
 BANDZWEI Host ok   ballonigel: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   froschchor steht auch hier auf Platz 21
+BANDZWEI Mia ok   froschchor steht auch hier auf Platz 27
 BANDZWEI Mia ok   froschchor ist auch hier entdeckt
-BANDZWEI Host ok   froschchor in Zone 11 entdeckt
+BANDZWEI Host ok   froschchor in Zone 14 entdeckt
 BANDZWEI Host ok   froschchor: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   nachmacher steht auch hier auf Platz 23
+BANDZWEI Mia ok   nachmacher steht auch hier auf Platz 26
 BANDZWEI Mia ok   nachmacher ist auch hier entdeckt
-BANDZWEI Host ok   nachmacher in Zone 12 entdeckt
+BANDZWEI Host ok   nachmacher in Zone 14 entdeckt
 BANDZWEI Host ok   nachmacher: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   windrad steht auch hier auf Platz 40
+BANDZWEI Mia ok   windrad steht auch hier auf Platz 48
 BANDZWEI Mia ok   windrad ist auch hier entdeckt
-BANDZWEI Host ok   windrad in Zone 21 entdeckt
+BANDZWEI Host ok   windrad in Zone 25 entdeckt
 BANDZWEI Host ok   windrad: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   schnecken steht auch hier auf Platz 46
+BANDZWEI Mia ok   schnecken steht auch hier auf Platz 36
 BANDZWEI Mia ok   schnecken ist auch hier entdeckt
-BANDZWEI Host ok   schnecken in Zone 24 entdeckt
+BANDZWEI Host ok   schnecken in Zone 19 entdeckt
 BANDZWEI Host ok   schnecken: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   schaukel steht auch hier auf Platz 43
+BANDZWEI Mia ok   schaukel steht auch hier auf Platz 45
 BANDZWEI Mia ok   schaukel ist auch hier entdeckt
-BANDZWEI Host ok   schaukel in Zone 22 entdeckt
+BANDZWEI Host ok   schaukel in Zone 23 entdeckt
 BANDZWEI Host ok   schaukel: genau einmal belohnt (2.50)
-BANDZWEI Mia ok   elefant steht auch hier auf Platz 36
+BANDZWEI Mia ok   elefant steht auch hier auf Platz 31
 BANDZWEI Mia ok   elefant ist auch hier entdeckt
-BANDZWEI Host ok   elefant in Zone 19 entdeckt
+BANDZWEI Host ok   elefant in Zone 16 entdeckt
 BANDZWEI Host ok   elefant: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   riesenei steht auch hier auf Platz 32
+BANDZWEI Mia ok   riesenei steht auch hier auf Platz 25
 BANDZWEI Mia ok   riesenei ist auch hier entdeckt
-BANDZWEI Host ok   riesenei in Zone 17 entdeckt
+BANDZWEI Host ok   riesenei in Zone 13 entdeckt
 BANDZWEI Host ok   riesenei: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   turm steht auch hier auf Platz 25
+BANDZWEI Mia ok   turm steht auch hier auf Platz 23
 BANDZWEI Mia ok   turm ist auch hier entdeckt
-BANDZWEI Host ok   turm in Zone 13 entdeckt
+BANDZWEI Host ok   turm in Zone 12 entdeckt
 BANDZWEI Host ok   turm: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   karussell steht auch hier auf Platz 28
+BANDZWEI Mia ok   karussell steht auch hier auf Platz 40
 BANDZWEI Mia ok   karussell ist auch hier entdeckt
-BANDZWEI Host ok   karussell in Zone 15 entdeckt
+BANDZWEI Host ok   karussell in Zone 21 entdeckt
 BANDZWEI Host ok   karussell: genau einmal belohnt (1.00)
-BANDZWEI Mia ok   leuchtturm steht auch hier auf Platz 34
+BANDZWEI Mia ok   leuchtturm steht auch hier auf Platz 35
 BANDZWEI Mia ok   leuchtturm ist auch hier entdeckt
 BANDZWEI Host ok   leuchtturm in Zone 18 entdeckt
 BANDZWEI Host ok   leuchtturm: genau einmal belohnt (1.00)
@@ -142,7 +142,7 @@ BANDZWEI Mia ok   uboot ist auch hier entdeckt
 BANDZWEI Host ok   uboot in Zone 22 entdeckt
 BANDZWEI Host ok   uboot: genau einmal belohnt (1.00)
 BANDZWEI Host ok   Runde 3 hat neue Orte
-BANDZWEI Mia ok   drache steht auch hier auf Platz 34
+BANDZWEI Mia ok   drache steht auch hier auf Platz 35
 BANDZWEI Mia ok   drache ist auch hier entdeckt
 BANDZWEI Host ok   drache in Zone 18 entdeckt
 BANDZWEI Host ok   drache: genau einmal belohnt (1.00)
@@ -154,7 +154,7 @@ BANDZWEI Mia ok   fünf Stempel
 BANDZWEI Mia ok   derselbe Ort geht nur einmal
 BANDZWEI Mia ok   neues Fragezeichen auf der Karte
 BANDZWEI Host ok   ein Stempel, auch wenn man dreimal drückt
-BANDZWEI Host ok   Wanderstab: genau einmal belohnt (3.50)
+BANDZWEI Host FEHLT Wanderstab: genau einmal belohnt (4.50)
 BANDZWEI Host ok   Mila zeigt den letzten unbekannten Ort
 BANDZWEI Host ok   Karussell steht
 BANDZWEI Mia ok   Karussell steht auch hier
@@ -189,8 +189,8 @@ BANDZWEI Mia ok   Gastgeber hat die Tuba
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 214
-Bäume: 223350  ms: 11387
-Welt gebaut in 22342 ms
+Bäume: 223350  ms: 10930
+Welt gebaut in 22703 ms
 BANDZWEI Host ok   Ben ist da
 BANDZWEI Ben ok   Konzert läuft schon: haupt, Vorgruppe 23
 BANDZWEI Ben ok   Grotten-Fest läuft noch
@@ -205,12 +205,12 @@ BANDZWEI Ben ok   ballonigel: Stand 4
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
-ERROR: 60 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
-ERROR: 71 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 93 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
 ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 164 resources still in use at exit (run with --verbose for details).
+ERROR: 183 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
@@ -224,23 +224,23 @@ BANDZWEI Mia ok   Sterne vom Konzert
 BANDZWEI Host ok   Konzert zu Ende
 BANDZWEI Host ok   Platz ist leer
 BANDZWEI Mia ok   Konzert ist auch hier vorbei
-BANDZWEI Mia FEHLT es geht los
-BANDZWEI Host FEHLT Mia schickt die Band los, Trude kommt mit: 
-BANDZWEI Mia FEHLT vier Plätze, zwei davon auf Trude
-BANDZWEI Mia FEHLT sitzt hinten
-BANDZWEI Host FEHLT zwei sitzen hinten am Wagen []
-BANDZWEI Host FEHLT die Band fährt
+BANDZWEI Mia ok   es geht los
+BANDZWEI Host ok   Mia schickt die Band los, Trude kommt mit: laden  
+BANDZWEI Mia ok   vier Plätze, zwei davon auf Trude
+BANDZWEI Mia ok   sitzt hinten
+BANDZWEI Host ok   zwei sitzen hinten am Wagen [1, 843726499]
+BANDZWEI Host ok   die Band fährt
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 214
-Bäume: 223350  ms: 11340
-Welt gebaut in 22338 ms
+Bäume: 223350  ms: 11157
+Welt gebaut in 23373 ms
 BANDZWEI Host ok   Lena ist da
 BANDZWEI Lena ok   die Band ist unterwegs, Trude auch
 BANDZWEI Lena ok   die Band fährt hier denselben Weg
-BANDZWEI Lena FEHLT sitzt auf Trude
+BANDZWEI Lena ok   sitzt auf Trude
 BANDZWEI Lena ok   in Zone 11 ist Trudes Platz leer
-BANDZWEI Host FEHLT Lena reitet auf Trude [1358059200]
+BANDZWEI Host ok   Lena reitet auf Trude [1, 843726499, 1217731286]
 BANDZWEI Host ok   angekommen
 BANDZWEI Host ok   alle sind abgestiegen
 BANDZWEI Mia ok   die Band spielt am Rastlager
@@ -252,16 +252,16 @@ BANDZWEI Host ok   Kasse für 3 Leute einmal: 1263
 BANDZWEI Host ok   wieder daheim
 BANDZWEI Mia ok   die Band ist wieder da
 BANDZWEI Host ok   beide sind fertig
-BANDZWEI ENDE FAIL ["Olli: genau einmal belohnt (1.83)", "Mia schickt die Band los, Trude kommt mit: ", "zwei sitzen hinten am Wagen []", "die Band fährt", "Lena reitet auf Trude [1358059200]", "sitzt auf Trude", "es geht los", "vier Plätze, zwei davon auf Trude", "sitzt hinten"]
+BANDZWEI ENDE FAIL ["Olli: genau einmal belohnt (1.83)", "Wanderstab: genau einmal belohnt (4.50)"]
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
-ERROR: 60 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
-ERROR: 71 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 93 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
 ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 164 resources still in use at exit (run with --verbose for details).
+ERROR: 183 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
@@ -270,12 +270,12 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmal
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
-ERROR: 60 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
-ERROR: 71 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 93 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
 ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 164 resources still in use at exit (run with --verbose for details).
+ERROR: 183 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
@@ -284,15 +284,15 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmal
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
-ERROR: 60 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
-ERROR: 71 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 93 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
 ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 164 resources still in use at exit (run with --verbose for details).
+ERROR: 183 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=477
+FERTIG code=0 sekunden=419
