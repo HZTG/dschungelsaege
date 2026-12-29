@@ -1166,31 +1166,46 @@ func _einzeln() -> void:
 	PhysicsServer3D.set_active(false)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	main.process_mode = Node.PROCESS_MODE_DISABLED
-	var lauf := func(c: Callable) -> Array:
-		var a := []
+	await get_tree().create_timer(20.0).timeout  # was noch über mehrere Bilder verteilt lief
+	var lauf := func(c: Callable) -> Array:  # abwechselnd ein Bild mit und eins ohne
+		var a := [[], []]
 		var b := []
 		var vor := 0
-		for i in 26:
+		for i in 64:
 			await get_tree().process_frame
 			var t := Time.get_ticks_usec()
-			if i > 4:
-				a.append(t - vor)
+			if i > 3:
+				a[i % 2].append(t - vor)
 			vor = t
-			c.call()
-			b.append(Time.get_ticks_usec() - t)
-		a.sort()
-		b.sort()
-		return [a[a.size() / 2], b[b.size() / 2]]
-	var leer: Array = await lauf.call(func(): pass)
-	print("KERN leeres Bild %d us" % leer[0])
+			if i % 2 == 0:
+				c.call()
+				b.append(Time.get_ticks_usec() - t)
+		for l in [a[0], a[1], b]:
+			l.sort()
+		return [a[1][15] - a[0][15], b[16], a[0][15]]
 	var ganz := {}
 	var danach := {}
 	for k in proben:
 		var x: Array = await lauf.call(proben[k])
-		ganz["%s (%d×)" % [k, je[k].size()] if je.has(k) else k] = x[0] - leer[0]
-		danach[k] = x[0] - leer[0] - x[1]
-	print("KERN einzeln us=%d %s" % [ganz.values().reduce(func(x, y): return x + y, 0), _oben(ganz, 90)])
-	print("KERN davon danach in Godot us=%d %s" % [danach.values().reduce(func(x, y): return x + y, 0), _oben(danach, 60)])
+		ganz["%s (%d×)" % [k, je[k].size()] if je.has(k) else k] = x[0]
+		danach[k] = x[0] - x[1]
+		if k.begins_with("nichts"):
+			print("KERN leeres Bild %d us" % x[2])
+	print("KERN einzeln us=%d %s" % [ganz.values().reduce(func(x, y): return x + y, 0), _oben(ganz, 110)])
+	print("KERN davon danach in Godot us=%d %s" % [danach.values().reduce(func(x, y): return x + y, 0), _oben(danach, 70)])
+	get_viewport().disable_3d = false
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	for wo in [main.SPAWN + Vector3(0, 0.5, 0), main.CENTER + Vector3(0, 0.5, 6)]:
+		main._pose(wo, main.CENTER, 0.0)
+		main.zonen.sofort(wo)
+		var ms := []
+		for i in 40:
+			await get_tree().process_frame
+			ms.append(RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu())
+		ms.sort()
+		print("KERN Welt zeichnen, Teil des Prozessors %.2f ms" % ms[20])
+	get_viewport().disable_3d = true
 	PhysicsServer3D.set_active(true)
 	main.process_mode = Node.PROCESS_MODE_INHERIT
 
