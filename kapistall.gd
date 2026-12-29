@@ -228,7 +228,7 @@ func prompt(t: Array) -> String:
 			if _anderes_tier():
 				return "[E] Auf Kapi aufsteigen"
 			if main.kapi_lvl() >= main.KAPI_MAX:
-				return "Kapi Stufe %d (max)  ·  [H] reiten" % main.kapi_lvl()
+				return tr("[E] Kapi streicheln  ·  [H] reiten")
 			return "[E] %s: %s" % ["Kapi kaufen" if main.kapi_lvl() == 0 else "Kapi Stufe %d" % (main.kapi_lvl() + 1), main.fmt(main.transport_price("kapi"))]
 	return ""
 
@@ -249,6 +249,27 @@ func use(t: Array) -> void:
 					main.notify_local("Kapis gibt es ab Zone %d." % int(main.TRANSPORT_ZONE.kapi))
 					return
 				main.req_buy.rpc_id(1, "kapi")
+				return
+			var n = _kapi_nr()   # alles gekauft: jetzt wird nur noch gestreichelt
+			if n >= 0:
+				var p: Vector3 = kapis[n].n.global_position
+				kapis[n].warte = 4.0
+				kapis[n].ziel = kapis[n].n.position
+				main.chips(p + Vector3(0, 1.0, 0), Color(1, 0.45, 0.6), 12)
+				main.play_sfx("kapi", p, -4.0)
+				main.play_sfx("herz", p, -6.0)
+
+
+func _kapi_nr() -> int:
+	for i in kapis.size():
+		if kapis[i].n.visible and fk.schaut(kapis[i].n.global_position + Vector3(0, 0.6, 0), 4.0, 0.93):
+			return i
+	return -1
+
+
+func angesehen() -> String:
+	var i := _kapi_nr()
+	return "kapi%d" % i if i >= 0 else ""
 
 
 ## Update 170: Wer zuletzt auf Strauß oder Schildkröte saß, steigt hier wieder auf Kapi um

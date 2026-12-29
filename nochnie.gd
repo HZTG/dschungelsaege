@@ -52,6 +52,8 @@ static func alle(m: Node) -> Array:
 		["bienen", "item_honig", "Honig ernten", "Moritz wartet auf der Bienenwiese beim Camp.", war.call("bienen")],
 		["riesenkunst", "hammer", "Eine Riesen-Skulptur sägen", "Im Camp stehen drei große Sockel. Bring deine Säge mit.", war.call("riese")],
 		["laden", "item_stuhl", "Etwas ins Schaufenster stellen", "Der kleine Laden steht im Viertel Handel.", war.call("laden")],
+		["dackel", "kn_lupe", "Einen Fall lösen", "Inspektor Wurst sitzt vor seiner Detektei im Camp. Jeden Tag ist etwas anderes weg.", int(p.get("dackel", {}).get("n", 0)) > 0],
+		["hochzeit", "torte", "Bei einer Hochzeit helfen", "Am Traubogen im Camp warten zwei auf Bananen, Blumen und Ringe.", int(p.get("hochzeit", {}).get("camp", {}).get("n", 0)) > 0 or not p.get("hochzeit", {}).get("paare", []).is_empty()],
 		["biber", "st_holzlager", "Den Bibern Holz bringen", "Die drei Biber wohnen gleich neben dem Camp.", war.call("biber")]]:
 		var n: Node = fk.get(e[0])
 		var da: bool = n.offen() and n.node != null and n.node.visible
