@@ -26,6 +26,7 @@ static var FORM := {
 	"zf": {"*": [0, 0, 0]}, "eigene_lieder": [{"t": "", "by": "", "i": 40, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
 	"quest": {"z": 25, "n": 0, "k": 0, "a": 5, "b": 10, "soll": 0, "mal": 3}, "pfad": {"jid": 0, "p": 0, "got": 10, "s": 0}, "gross": {"day": "", "n": 0, "have": 0}, "auf": [{"k": "", "z": 25, "i": "", "n": 0, "have": 0}],
 	"schneeball": {"w": 0, "l": 0, "neu": 1}, "rodeln": {"rek": [0, ""], "neu": 1}, "kuerbisball": {"sp": 0, "w": 0}, "flagge": {"px": "", "an": 1, "wer": ""}, "fotowett": {"w": 0, "ein": [{"id": 0, "von": "", "p": [10, 10, 10]}], "herz": {"*": 0}, "sieg": [{"id": 0, "von": "", "th": 0, "p": 0}]},
+	"winter": {"fang": {"*": 0}, "stoepsel": 0, "lob": 0, "dackel": [0, ""], "schnecke": 0, "iglu": 24, "bob": [0, ""], "hockey": {"n": 0, "v": 0, "r": 3}},
 	"kuller": {"limbo": [0, ""], "satz": [[19], [19], ""], "post": 0, "bild": ["", 25, ""], "gemalt": 0, "kuh": [0, "", 0], "teil": {"*": 0}, "wagen": {"*": [5]}, "pokal": {"*": [0, 0, 0]}, "zeit": {"*": 0}, "geist": {"*": [0, [5], "", 4000]}}, "ufo": {"t": 0, "n": 0},
 	"spass169": {"da": [""], "t": 0}, "witz": {"n": 0, "s": 0}, "teich168": {"*": 0}, "fern": {"*": {"*": 0}}, "sternaffe": {"n": 0, "a": 63, "wer": ""}, "versteck": {"*": 0}, "domino214": [0.0], "stiefel214": [0], "knochen": {"z": [25], "n": 12, "f": "", "p": 0}, "traum": {"n": 0, "m": 0}, "riesenei": {"s": 10, "o": 5, "tag": 0, "da": 1, "n": 0, "w": {"*": 0}}, "sterne": 0, "abenteuer": [""], "flasche": {"n": 0, "b": [0], "frage": 0, "tag": 0, "ph": "", "von": ""}, "drachen": {"m": {"*": ""}, "rek": [0, ""]}, "ruhe": {"fig": [0]}, "mond168": {"*": 0}, "karaoke": {"*": [0, ""]}, "bowling": {"rek": [0, ""]}, "kasi": {"w": 0, "l": 0, "hut": "", "tag": 0, "zul": [""], "st": {"*": 0}}, "tauziehen": {"w": 0, "l": 0},
 	"geschenke": [{"to": "", "from": "", "item": "", "n": 999}], "da": {"*": {"t": 0, "e": {"b": 0, "h": 0, "z": MAX_ZONE, "l": 0, "m": 0, "w": 300, "f": {"*": 0}}}},
@@ -39,18 +40,21 @@ static var FORM := {
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
 	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
+	"mieter": {"*": [3, 0, 0]},
 	"bettbaum": {"*": {"tag": 0, "n": 0, "w": 0}},
 	"fundbuero": {"h": [[0]], "i": {"*": 0}, "frag": {"*": 0}},
 	"schmuck": {"*": ""}, "schmuck_da": [""],
-	"sondertag": {"tag": 0, "art": "", "vor": 0, "n": 0, "wer": {"*": 0}},
+	"sondertag": {"tag": 0, "art": "", "vor": 0, "n": 0, "wer": {"*": 0}, "wahl": 1, "morgen": ""},
 	"hoehle": {"f": 1, "wer": {"*": 1}},
 	"schatten": {"w": 0, "st": {"*": [0]}, "tag": 0,
 "mal": 0, "eigen": {"*": [{"n": 7, "e": 5, "b": [[7, 17, 9, 9, 5]]}]}},
+	"wasch": {"look": {"*": 0}, "funde": 0, "leine": 0, "feier": 0, "kerzen": 5, "ktag": 0, "feste": 0, "raub": 0, "raube": 0},   # Update 217: Ronnys Bude
 	"rudi": {"k": 13, "ok": 1, "tag": 0, "n": 0, "m": [0], "l": [[0, 0]], "wer": {"*": 0}, "b": 0, "v": 0, "pf": "", "von": "", "o": [0]}, "eis": {"*": [""]}, "erfinder": {"p": {"*": ""}, "n": 0, "tag": 0}, "pizza": {"tag": 0, "ok": 1, "b": [""], "n": 0}, "flohzirkus": {"*": [0]}, "chamaeleon": {"tag": 0, "x": 0, "z": 0, "r": 0, "art": "", "wer": [""], "n": {"*": 0}},
 	"zank": {"tag": 0, "s": 0, "wer": ""},
 	"scheuche": {"wer": "", "sk": 0, "hut": 0, "n": 0, "tag": 0},
 	"emma": {"*": 9}, "wummbo": {"n": 0}, "affenteam": {"l": 5, "p": 0}, "affenurlaub": {"s": 4, "k": 0},
 	"tiername": {"*": ""}, "tierton": {"*": [["", ""]]},
+	"fest217": {"tag": 0, "bis": 6, "art": "", "wer": {"*": 0}},   # Runde 217
 	"wald216": {"*": {"*": 0}}, "neu216": [""], "fotoraetsel": {"id": 0, "von": "", "p": [0, 0], "b": [0, 0, 0], "tag": "", "gef": ""}, "affenwurf": {"b": {"*": 0}, "w": ["", 0]}, "wackelturm": {"r": ["", 0], "h": {"*": 0}}, "schnecken": {"*": 0}, "kapimehr": {"bau": 1, "an": [""]},
 	"tagding": {"tag": 0, "art": "", "x": 0, "z": 0, "r": 0, "vor": [""]},
 	"zeitkapsel": {"*": {"i": 5, "item": "", "text": "", "tag": 0, "zone": 0, "baeume": 0}},
@@ -62,7 +66,8 @@ static var FORM := {
 	"dackel": {"tag": 0, "sp": 3, "hu": 7, "raus": 31, "gel": 1, "n": 0},
 	"stube": {"*": {"auf": 1, "tag": 0, "mt": 0, "mn": 0, "zt": 0, "zs": 5, "sk": 0, "st": 0}},
 	"look": {"*": preload("res://lookliste.gd").form()}, "look_da": {"*": [""]},
-	"beute": {"*": {"a": [{"id": 0, "m": 36, "s": 4, "z": 0, "st": 0, "w": 0, "t": {"*": 0}, "gast": 1}], "eq": 0, "n": 0, "opa_n": {"*": 0}}},
+	"riesen217": {"n": 0, "art": 3, "zone": 25, "x": 0, "z": 0, "ry": 0, "ph": 2, "an": 1, "tag": 0, "alter": 0, "k": 15, "zz": 2, "d": {"h": [2], "s": 0, "f": 1}},
+	"malaxt": {"*": [16777215, 16777215, 16777215, 8, 16777215]}, "beute": {"*": {"a": [{"id": 0, "m": 39, "s": 4, "z": 0, "st": 0, "w": 0, "t": {"*": 0}, "gast": 1}], "eq": 0, "n": 0, "opa_n": {"*": 0}}},
 }
 
 static var ordner := "user://kopien"

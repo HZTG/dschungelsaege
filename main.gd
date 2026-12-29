@@ -220,11 +220,12 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			col = mix(col, rs, step(0.14, fract(lauf)) * frei);
 		}
 	}
-	if (schnee > 0.0 && d < 100.0) {
-		float weg_s = lm.r + welle * 0.6;
+	if (schnee > 0.0 && d < 210.0) {  // Runde 217: bis in Zone 3, nach außen nur noch Flecken, die Waldwege bleiben frei
+		float weg_s = max(lm.r + welle * 0.6, dirt * step(camp_r, d));
 		float hof_s = lm.g + welle;
-		float liegt = schnee * smoothstep(98.0, 84.0, d + noise(pp * 0.3) * 12.0) * (1.0 - step(0.44, weg_s));
+		float liegt = schnee * (1.0 - step(0.44, weg_s)) * step(smoothstep(120.0, 205.0, d), noise(pp * 0.16 + 3.0) * 0.75 + noise(pp * 0.9) * 0.25);
 		liegt *= mix(1.0, 0.85 * step(0.3, noise(pp * 1.3)), step(0.5, hof_s));  // vor den Türen nur ein Hauch
+		liegt = max(liegt, schnee * 0.8 * step(d, 104.0) * step(0.6, noise(pp * 0.3 + 9.0) * 0.7 + noise(pp * 1.7) * 0.3));  // auch auf den Wegen bleibt hier und da etwas liegen
 		vec3 decke = mix(vec3(0.6, 0.71, 0.9), vec3(0.84, 0.9, 0.98), floor(n * 5.0) / 5.0 + 0.2);
 		decke = mix(decke, vec3(0.95, 0.97, 1.0), step(0.2, weg_s));  // der Wall vom Schaufeln
 		col = mix(col, decke, clamp(liegt, 0.0, 1.0));
@@ -925,10 +926,18 @@ func _ready() -> void:
 			var tz: Node = load("res://tier_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--waschzweit":  # Update 217: Ronny und seine Bande zu zweit
+			var wa2: Node = load("res://wasch_zweit.gd").new()
+			wa2.main = self
+			add_child(wa2)
 		elif arg == "--rennenzwei":  # Runde 215: Kullertal, Rennen, Yeti und Ufo mit einem Gast
 			var rz5: Node = load("res://rennen_zweit.gd").new()
 			rz5.main = self
 			add_child(rz5)
+		elif arg == "--winterzwei":  # Runde 217: Wintertal mit einem Gast
+			var wt: Node = load("res://winter_zweit.gd").new()
+			wt.main = self
+			add_child(wt)
 		elif arg == "--tiere215zwei":  # Runde 215: Namen, Aufnahmen und die großen Tiere mit einem Gast
 			var tz5: Node = load("res://tiere_zweit.gd").new()
 			tz5.main = self
@@ -937,6 +946,14 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
+		elif arg == "--gastzwei":  # Runde 217: ein ganz neuer Freund kommt in eine Welt, die schon läuft
+			var gz: Node = load("res://gast_zweit.gd").new()
+			gz.main = self
+			add_child(gz)
+		elif arg == "--freundezwei":  # Runde 217: Kalender, Schlafbaum, Maulwurf-Tunnel, Faulpelz, Macher und Wochenend-Fest zu zweit
+			var fz7: Node = load("res://freunde217_zweit.gd").new()
+			fz7.main = self
+			add_child(fz7)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
@@ -953,6 +970,10 @@ func _ready() -> void:
 			var ez: Node = load("res://ehe_zweit.gd").new()
 			ez.main = self
 			add_child(ez)
+		elif arg == "--riesezwei":  # Runde 217: Wander-Riesen und Malplatz zu zweit
+			var rz: Node = load("res://riesen217_zweit.gd").new()
+			rz.main = self
+			add_child(rz)
 		elif arg == "--waldvier":  # Update 216: die neuen Sachen im Wald zu viert
 			var wv: Node = load("res://wald216_zweit.gd").new()
 			wv.main = self
@@ -10801,7 +10822,7 @@ func schatten_weit() -> float:
 func _save_settings() -> void:
 	var cf := ConfigFile.new()
 	for k in cfg:
-		cf.set_value("einstellungen", k, cfg[k])
+		cf.set_value("einstellungen", k, tutor.tut_merken() if k == "tut" and tutor else cfg[k])
 	SPEICHER.cfg_schreiben(cf, SETTINGS_PATH)
 
 
@@ -16129,9 +16150,9 @@ func _parrot_visuals(delta: float) -> void:
 			pa.t += delta
 			flying = true
 			if pa.t < 0.7:  # hin
-				target = pa.fly_to + Vector3(0, 0.6 + sin(pa.t * 4.5) * 1.5, 0)
+				target = pa.fly_to + Vector3(0, 0.4, 0)
 			elif pa.t < 1.6:  # zurueck
-				target = shoulder + Vector3(0, sin((pa.t - 0.7) * 3.5) * 1.5, 0)
+				target = shoulder + Vector3(0, 0, 0)
 			else:
 				pa.fly_to = Vector3.INF
 		var k := clampf(delta * (9.0 if flying else 20.0), 0.0, 1.0)
@@ -16139,8 +16160,8 @@ func _parrot_visuals(delta: float) -> void:
 		n.global_position = n.global_position.lerp(target, k)
 		if not flying and n.global_position.distance_to(shoulder) < 1.5:
 			n.global_position = shoulder  # sitzt fest auf der Schulter, kein Hinterherschweben beim Rennen/Springen
-		# in der Ego-Sicht den eigenen Papagei nur beim Fliegen zeigen (sonst klebt er im Bild)
-		n.visible = flying or not (pl == local_player and pl.first_person)
+		# in der Ego-Sicht den eigenen Papagei gar nicht zeigen (er klebte im Bild)
+		n.visible = not (pl == local_player and pl.first_person)
 		var mv := n.global_position - prev
 		if flying and Vector2(mv.x, mv.z).length() > 0.01:
 			n.rotation.y = atan2(-mv.x, -mv.z)
@@ -16213,11 +16234,15 @@ var fish_spot := Vector3.ZERO
 var fish_mark: Label3D
 
 
-func fish_start() -> void:
+var fish_gast: Node             # Runde 217: wer sonst angeln lässt (eisangeln.gd), null = der Angelteich
+
+
+func fish_start(wo := Vector3.INF, gast: Node = null) -> void:
 	if local_player == null or fish_state != "":
 		return
 	var tp: Vector3 = station_pos.teich
-	fish_spot = tp + Vector3(randf_range(-2.2, 2.2), 0.14, randf_range(-2.5, 0.8))
+	fish_gast = gast
+	fish_spot = wo if gast else funktionen.eis.loch() if funktionen and funktionen.eis.teich_zu() else tp + Vector3(randf_range(-2.2, 2.2), 0.14, randf_range(-2.5, 0.8))
 	if fish_rod == null:
 		fish_rod = Node3D.new()
 		add_child(fish_rod)
@@ -16268,10 +16293,13 @@ func fish_pull() -> void:
 		"cast", "wait":
 			fish_stop("Zu früh gezogen! Der Fisch ist weg. Warte auf das rote !")
 		"bite":
-			req_fish.rpc_id(1)
+			if fish_gast:
+				fish_gast.gezogen(fish_bob.global_position)
+			else:
+				req_fish.rpc_id(1)
+				_fish_jump(fish_bob.global_position)
 			chips(fish_bob.global_position, Color(0.6, 0.85, 1.0), 18)
 			play_sfx("spritz", fish_bob.global_position, 4.0, 1.0)
-			_fish_jump(fish_bob.global_position)
 			fish_stop("")
 
 
@@ -16727,7 +16755,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", "fk_GoldPlatten": "ein_goldwand", "fk_StrassenMusik": "mu_banjo", "fk_VogelBand": "vogel_pavo", "fk_InselKonzert": "f_pokal", "fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_TagWahl": "u_zeit", "fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", "fk_GoldPlatten": "ein_goldwand", "fk_StrassenMusik": "mu_banjo", "fk_VogelBand": "vogel_pavo", "fk_InselKonzert": "f_pokal", "fk_Fundbuero": "fund_helm", "fk_ZonenLeute": "f_sprechen", "fk_BandBuch": "band", "fk_BandWahl": "item_gitarre", "fk_EntdeckerWand": "eck_kenner", "fk_Fuhrpark": "st_laster", "ruckel": "f_zahnrad", "handytest": "f_zahnrad", "ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -17656,7 +17684,6 @@ func _workers_visual(bild_dt: float) -> void:
 var tut_flags := {}
 var tut_fee: Node3D
 var tut_wings: Array = []
-var tut_crumbs: Array = []
 
 
 ## Update 75: Lumi in der Welt ansprechen ([E] in ihrer Naehe)
@@ -17692,7 +17719,7 @@ func lumi_say(txt: String) -> void:
 		tutor.sagen(txt)
 
 
-## Lumi und ihre Leuchtpunkte (tutorial.gd steuert sie)
+## Lumi (tutorial.gd steuert sie)
 func _tut_build() -> void:
 	tut_fee = Node3D.new()
 	add_child(tut_fee)
@@ -17745,20 +17772,6 @@ func _tut_build() -> void:
 	sp.scale_amount_max = 1.2
 	sp.position = Vector3(0, 0.2, 0)
 	tut_fee.add_child(sp)
-	# Kleine goldene Pfeile auf dem Boden: der Weg zum Ziel (bis Update 157 blasse Scheiben, eine lag immer vor den Füßen)
-	var cm := _cyl(0.24, 0.24, 0.04, 3)
-	var cmat := StandardMaterial3D.new()
-	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	cmat.albedo_color = Color(1, 0.95, 0.4, 0.95)
-	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cm.material = cmat
-	tut_crumbs.clear()
-	for i in 12:
-		var c := MeshInstance3D.new()
-		c.mesh = cm
-		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(c)
-		tut_crumbs.append(c)
 
 
 ## "[E]" usw. als gelbe Tastenkappe
@@ -18339,7 +18352,7 @@ func _use_map(peer: int) -> void:
 		_give(peer, "karte", 1)
 		return
 	ping_fx.rpc_id(peer, 0, best, "SCHATZ: " + what)
-	_tell(peer, "Die Karte zeigt: %s. Folge dem bunten Vogel!" % what)
+	_tell(peer, "Die Karte zeigt: %s. Folge den Pfeilen am Boden!" % what)
 
 
 func _fill_schreinerei() -> void:
@@ -19501,10 +19514,15 @@ func _draw_compass() -> void:
 		var wid: int = waechter._waechter_id()
 		if wid >= 0:
 			marks.append([specials[wid].pos, "Wächter", Color(0.4, 1.0, 0.8)])  # Update 72
+	if funktionen and funktionen.riesen217 and me.x < CAVE_X - 200.0:  # Runde 217
+		var ri: Array = funktionen.riesen217.kompass()
+		if not ri.is_empty():
+			marks.append(ri)
 	var peers := players_node.get_children().map(func(p): return p.peer_id)
 	for p in players_node.get_children():
 		if p != local_player:
-			marks.append([p.global_position, p.player_name, SCHILD.farbe(peers, p.peer_id).lightened(0.25)])  # wie das Schild über dem Kopf
+			var fern := int(_flat(p.global_position).distance_to(_flat(me)))
+			marks.append([p.global_position, "%s  %d m" % [p.player_name, fern] if fern < 3000 else str(p.player_name), SCHILD.farbe(peers, p.peer_id).lightened(0.25), false])  # wie das Schild über dem Kopf, Runde 217: immer mit Namen
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
 		marks.append([hud2.ziel, "▼ " + tr(hud2.ziel_name), Color(0.5, 1.0, 0.4), true])
 	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
@@ -19515,14 +19533,14 @@ func _draw_compass() -> void:
 		var x := _compass_x(atan2(-d.x, -d.z), yaw, w)
 		if x < 0.0 and m.size() > 3:  # Runde 214: liegt das Ziel hinter einem, steht am Rand, wo herum man sich drehen muss
 			var li := wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI) > 0.0
-			namen.append([-1.0, 0.0 if li else w, ("◀ %s" if li else "%s ▶") % tr(hud2.ziel_name), m[2], int(15 * k)])
+			namen.append([-1.0 if m[3] else -0.5, 0.0 if li else w, ("◀ %s" if li else "%s ▶") % (tr(hud2.ziel_name) if m[3] else m[1]), m[2], int((15 if m[3] else 13) * k)])
 		if x >= 0.0:
 			var mc: Color = m[2]
 			compass.draw_circle(Vector2(x, 4 * k), 3.0 * k, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
 			var mitte := absf(x - w * 0.5)
 			if m.size() > 3:
 				compass.draw_circle(Vector2(x, h * 0.5), 6.0 * k, Color(mc, 0.9))
-				namen.append([-1.0, x, m[1], mc, int(15 * k)])
+				namen.append([-1.0 if m[3] else -0.5, x, m[1], mc, int((15 if m[3] else 13) * k)])
 			elif mitte < w * 0.18:
 				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
 	# nach den Punkten, sonst verdeckt das Ziel das N
@@ -19968,12 +19986,19 @@ func footstep(pos: Vector3, speed: float) -> void:
 		kind = "holz" if f.z > -1857.0 else "schnee"
 	elif f.distance_to(INSELN[3].pos) < INSELN[3].r:
 		kind = "schnee"
+	elif funktionen and funktionen.eis and funktionen.eis.boden(pos) == "eis":   # Runde 217: die Kufen kratzen leise
+		play_sfx("step_sand", null, -22.0, randf_range(1.5, 1.8))
+		return
+	elif pos.x < -3500.0 and funktionen and funktionen.eis and funktionen.eis.boden(pos) == "schnee":
+		kind = "schnee"
 	elif pos.y > 0.25:
 		kind = "holz"
 	elif f.distance_to(INSELN[2].pos) < INSELN[2].r:
 		kind = "stein"
 	elif LP.auf_strasse(f) or (absf(f.z - CENTER.z) < 2.8 and absf(f.x - CENTER.x) < 82.0):
 		kind = "erde"
+	elif funktionen and funktionen.eis and funktionen.eis.boden(pos) == "schnee":
+		kind = "schnee"
 	elif zn in BODEN_ART:
 		kind = BODEN_ART[zn]
 	play_sfx("step_" + kind, null, -16.0 + minf(speed, 10.0) * 0.4, randf_range(0.85, 1.15))
@@ -22339,10 +22364,11 @@ func tukan_fx(peer: int, msg: String) -> void:
 		parts[pn] = mi
 	t.scale = Vector3.ONE * 1.3
 	var start: Vector3 = p.global_position + Vector3(-18, 16, -10)
+	var vorn := Vector3(-sin(p.yaw), 0, -cos(p.yaw)) * 2.4 + Vector3(0, 0.05, 0)
 	t.global_position = start
 	var tw := t.create_tween()
 	tw.tween_method(func(v: float):
-		var target: Vector3 = p.global_position + Vector3(0.8, 2.6, 0) if is_instance_valid(p) else start
+		var target: Vector3 = p.global_position + vorn if is_instance_valid(p) else start
 		var pos := start.lerp(target, v) + Vector3(0, sin(v * PI) * 3.0, 0)
 		var dir := target - start
 		t.global_position = pos
@@ -22351,9 +22377,9 @@ func tukan_fx(peer: int, msg: String) -> void:
 		parts.TukanFluegelL.rotation.z = flap
 		parts.TukanFluegelR.rotation.z = -flap, 0.0, 1.0, 2.0)
 	tw.tween_callback(func(): play_sfx("bird", t.global_position, 0.0, 0.7))
-	tw.tween_method(func(v: float):  # flattert ueber dem Kopf
+	tw.tween_method(func(v: float):  # steht vor ihm am Boden (Runde 217: nichts flattert mehr über dem Kopf)
 		if is_instance_valid(p):
-			t.global_position = p.global_position + Vector3(0.8, 2.6 + sin(v * 12.0) * 0.15, 0)
+			t.global_position = p.global_position + vorn
 		var flap := sin(Time.get_ticks_msec() * 0.04) * 0.9
 		parts.TukanFluegelL.rotation.z = flap
 		parts.TukanFluegelR.rotation.z = -flap, 0.0, 1.0, 2.5)

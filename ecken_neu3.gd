@@ -321,6 +321,11 @@ class Turm extends "res://ecken_neu.gd":
 	func _init() -> void:
 		wach = true
 
+	func sagen(text: String, wo: Vector3, sek := 3.5) -> void:   # Update 217: Waschbären halten Schilder hoch
+		if _b == null and not headless and node:
+			_b = preload("res://waschschild.gd").neu(main, node, wo + Vector3(0.3, -1.0, 0))
+		super(text, wo, sek)
+
 	func stand() -> Array:
 		return [hn]
 

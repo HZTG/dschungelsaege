@@ -129,7 +129,7 @@ func tick(k: int, w: Dictionary, hw: Dictionary, delta: float) -> bool:
 	if L.helfer == k:
 		w.pos = main._flat(L.node.global_transform * L.helfer_sitz())
 		w.yaw = L.node.rotation.y
-	if L.fahrer != 0:  # ein Spieler fährt: wer drinsitzt, bleibt sitzen, sonst wartet er am Parkplatz
+	if L.fahrer != 0 or L.helfer == L.RONNY:  # ein Spieler fährt (oder der Waschbär): wer drinsitzt, bleibt sitzen, sonst wartet er am Parkplatz
 		tempo = 0.0
 		t = 0.0
 		if L.helfer != k:

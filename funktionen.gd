@@ -68,7 +68,7 @@ var affentheater: Node
 var affenbande: Node
 var waschbaer: Node
 var tierbuch: Node
-var wegvogel: Node          # fliegt voraus, statt "877 m südwestlich"
+var wegvogel: Node          # Wegweiser: Pfeile am Boden und Rauch am Ziel, statt "877 m südwestlich"
 var campmitte: Node         # Update 159: Ableger, Such-Pfahl, Camp-Farben, Vorher und heute
 var bandheld: Node           # Update 184: mit der Band auf der Notenbahn spielen
 var waldtanz: Node          # Update 170 Band: Bäume wippen, wenn richtig gut gespielt wird
@@ -90,7 +90,7 @@ var strassenmusik: Node  # Runde 215: im Wald spielen, wer vorbeikommt, bleibt s
 var goldplatten: Node    # Runde 215: Goldene Schallplatten im eigenen Haus
 var banddschungel: Node    # Runde 210: zwölf scheue Tiere hören am Rand vom Konzertsaal zu
 var bandkleid: Node         # Runde 216: Bühnenkleidung für Spieler und Band
-var bandmehr: Node          # Runde 216: Singende Säge, Dirigent, Konzert im Regen, Stummfilm, Frage und Antwort
+var bandmehr: Node          # Runde 216: Singende Säge, Dirigent, Konzert im Regen, Frage und Antwort
 var bandshow: Node          # Runde 216: Schlusswirbel, trommelnde Affen, Licht im Takt, Feuerwerk, der Waldriese
 var bandwahl: Node         # Runde 207: Noch einmal, Aussuchen oder Überraschung nach jedem Lied
 var buehne: Node           # Update 198: die Bühne wächst mit den Band-Sternen
@@ -161,8 +161,13 @@ var rudi: Node
 var erfinder215: Node
 var pizza: Node
 var eisdiele: Node
+var waschhaus: Node         # Update 217: Ronnys Bude, Anziehen, Waschsalon
+var waschbande: Node        # seine Familie, Geburtstag
+var waschtour: Node         # was Ronny unterwegs anstellt
+var waschraub: Node         # der große Keks-Raub
+var axtmalplatz: Node
+var riesen217: Node
 var chamaeleon: Node
-var regenbats: Node
 var flohzirkus: Node
 var konzertplakat: Node
 var nachtwaechter: Node
@@ -191,6 +196,7 @@ var zweisaege: Node
 var fotoraetsel: Node
 var kapimehr: Node
 var affenstreich: Node
+var mieter: Node               # Runde 217: der Affe, dessen Wohnung du gefällt hast
 var tierstimme: Node        # Runde 215: Tieren Namen geben und etwas vorsprechen
 var zeigen: Node            # zeigen und kurze Sprüche für alle
 var wippe: Node             # vv-mitte: große Wünsche im Camp (mitfahrt.gd)
@@ -198,6 +204,14 @@ var karussell: Node
 var klausi: Node
 var elefant: Node
 var feld: Node              # Runde 215: ein Spiel nimmt sich die ganze Steuerung
+var wintertal: Node         # Runde 217: hinter dem Kühlschrank im Wald liegt immer Schnee, die Spiele dort: winterspiel.gd
+var eis: Node
+var eisangeln: Node
+var schneemann: Node
+var dackelschlitten: Node
+var iglu: Node
+var bobfahrt: Node
+var eishockey: Node
 var kullertal: Node         # Runde 215: Festplatz am Kullerberg, die Spiele dort: talspiel.gd
 var limbo: Node
 var stillepost: Node
@@ -280,6 +294,12 @@ var stempelheft: Node            # Update 216
 var schatzkarte: Node            # Update 216
 var gaertner: Node            # Update 216
 var lichtung216: Node            # Update 216
+var tagwahl: Node            # Runde 217 Mit Freunden (Grundlage freunde217.gd): Abreißkalender
+var macher: Node             # der Baum mit der Ritzung
+var zumfreund: Node          # hin(peer): der Maulwurf-Tunnel zum Freund
+var schlafplatz: Node        # Hängematten, die Nacht verschlafen
+var faulpelz: Node           # wer nur herumsteht
+var wochenende: Node         # das Fest am Samstag und Sonntag
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -292,11 +312,11 @@ const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05,
 "handschlag": 1.03, "ehe": 1.05, "torte215": 1.06}
 const NEU216 := ["lichtung216", "gaertner", "schatzkarte", "stempelheft", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "fern_telefon", "wanderer", "tagesbaum", "waldregie", "glutaxt", "stumpf"]  # Update 216 "Mehr zu entdecken" (wald_pruef.gd)
-const SPASS := ["bandshow", "bandmehr", "bandkleid", "kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "goldplatten",
+const SPASS := ["bandshow", "bandmehr", "bandkleid", "wintertal", "kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "goldplatten",
 "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine", "fern_axtbaum", "fern_zeit", "fern_karla", "fern_skelett", "knochen", "riesentraum", "riesenei", "sternbilder", "abenteuer"]
-const EINFALL := ["limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "wanderer", "tagesbaum", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
-"schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "regenbats", "chamaeleon", "eisdiele", "pizza", "erfinder215", "rudi", "waldregie", "glutaxt", "stumpf"]  # Update 168 ohne festen Ort, nur für --spass=
+const EINFALL := ["mieter", "tagwahl", "macher", "zumfreund", "schlafplatz", "faulpelz", "wochenende", "eis", "eisangeln", "schneemann", "dackelschlitten", "iglu", "bobfahrt", "eishockey", "limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "wanderer", "tagesbaum", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
+"schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "chamaeleon", "eisdiele", "waschhaus", "waschbande", "waschtour", "waschraub", "axtmalplatz", "riesen217", "pizza", "erfinder215", "rudi", "waldregie", "glutaxt", "stumpf"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_maulwurf", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
@@ -327,12 +347,14 @@ func _ready() -> void:
 			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"],
 			["campkatze", "res://campkatze.gd", "CampKatze"], ["huhnchef", "res://huhnchef.gd", "HuhnChef"], ["vogelscheuche", "res://vogelscheuche.gd", "Vogelscheuche"], ["konzertplakat", "res://konzertplakat.gd", "KonzertPlakate"], ["nachtwaechter", "res://nachtwaechter.gd", "NachtWaechter"], ["sondertag", "res://sondertag.gd", "SonderTag"], ["schmuckplatz", "res://schmuckplatz.gd", "SchmuckPlatz"], ["campwurf", "res://campwurf.gd", "CampWurfLogik"], ["dorffest", "res://dorffest.gd", "DorfFestLogik"], ["bettbaum", "res://bettbaum.gd", "BettBaum"], ["statue", "res://statue.gd", "StatueSpieler"], ["fundbuero", "res://fundbuero.gd", "Fundbuero"], ["marotten", "res://marotten.gd", "Marotten"], ["campstreit", "res://campstreit.gd", "Campstreit"], ["schattentheater", "res://schattentheater.gd", "SchattenTheater"],
 			["ringnacht", "res://ringnacht.gd", "RingNacht"],
+			["mieter", "res://mieter.gd", "MieterLogik"],
 			["rudi", "res://rudi.gd", "EichelHaus"],
 			["erfinder215", "res://erfinder215.gd", "ErfinderBuehne"],
 			["pizza", "res://pizza.gd", "PizzaOfen"],
 			["eisdiele", "res://eisdiele.gd", "Eisdiele"],
+			["waschhaus", "res://waschhaus.gd", "RonnysBude"], ["waschbande", "res://waschbande.gd", "WaschBande"], ["waschtour", "res://waschtour.gd", "WaschTour"], ["waschraub", "res://waschraub.gd", "WaschRaub"],
+			["axtmalplatz", "res://axtmalplatz.gd", "AxtMalplatz"],
 			["chamaeleon", "res://chamaeleon.gd", "Chamaeleon"],
-			["regenbats", "res://regenbats.gd", "RegenSchirm"],
 			["flohzirkus", "res://flohzirkus.gd", "Flohzirkus"],
 			["wegdinge", "res://wegdinge.gd", "WegDinge"],
 			["sternaffe", "res://sternaffe.gd", "SternAffe"],
@@ -365,6 +387,14 @@ func _ready() -> void:
 			["riesenspecht", "res://riesenspecht.gd", "Riesenspecht"],
 			["feld", "res://feld.gd", "Feld"],
 			["kullertal", "res://kullertal.gd", "KullertalLogik"],
+			["wintertal", "res://wintertal.gd", "WintertalLogik"],
+			["eis", "res://eis.gd", "EisUndSpuren"],
+			["eisangeln", "res://eisangeln.gd", "EisAngeln"],
+			["schneemann", "res://schneemann.gd", "SchneemannFlocke"],
+			["dackelschlitten", "res://dackelschlitten.gd", "DackelSchlitten"],
+			["iglu", "res://iglu.gd", "IgluBau"],
+			["bobfahrt", "res://bobfahrt.gd", "BobFahrt"],
+			["eishockey", "res://eishockey.gd", "EisHockey"],
 			["limbo", "res://limbo.gd", "Limbo"],
 			["stillepost", "res://stillepost.gd", "StillePost"],
 			["postschild", "res://postschild.gd", "PostSchildLogik"],
@@ -399,6 +429,8 @@ func _ready() -> void:
 			["stempelheft", "res://stempelheft.gd", "Stempelheft"],
 			["schatzkarte", "res://schatzkarte.gd", "SchatzKarte216"],
 			["gaertner", "res://gaertner.gd", "Gaertner216"],
+			["tagwahl", "res://tagwahl.gd", "TagWahl"], ["macher", "res://macher.gd", "Macher"], ["zumfreund", "res://zumfreund.gd", "ZumFreund"], ["schlafplatz", "res://schlafplatz.gd", "SchlafPlatz"], ["faulpelz", "res://faulpelz.gd", "Faulpelz"], ["wochenende", "res://wochenende.gd", "Wochenende"],
+			["riesen217", "res://riesen217.gd", "Riesen217"],
 			["lichtung216", "res://lichtung216.gd", "Lichtung216"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
@@ -486,6 +518,8 @@ func ereignis(s: int, art: String) -> void:
 func on_fell(s: int, idx: int) -> void:
 	letzter.gefaellt(s, idx)  # Update 214
 	stumpf.gefaellt(s, idx)  # Update 216
+	mieter.gefaellt(s, idx)  # Runde 217
+	main.netzwelt.gefaellt(idx)
 	natur.on_fell(s, idx)
 	zonenleute.on_fell(s, idx)
 	museum.on_fell(s, idx)
@@ -539,6 +573,17 @@ func target(pos: Vector3) -> Array:
 
 
 const SPASS_TIPPS := [
+	["mieter", "Tipp: An deinem Baum im Camp wohnt jetzt ein Affe. Klopf jeden Tag an, dann zahlt er Miete und richtet sich ein."],
+	["zumfreund", "Tipp: Dein Freund ist weit weg? Öffne die Karte und tippe ihn an. Maulwurf Berta zieht dich durch ihren Tunnel genau zu ihm."],
+	["schlafplatz", "Tipp: Im Schlafbaum hinter dem Rucksack-Laden hängen vier Hängematten. Schlafen nachts alle, wird es sofort Morgen."],
+	["faulpelz", "Tipp: Steh nicht zu lange herum! Sonst schläfst du ein, und dann bauen Vögel ein Nest auf deinem Kopf."],
+	["wochenende", "Tipp: Am Samstag und am Sonntag ist auf der Fest-Wiese in Zone 1 richtig was los. Allein macht es Spaß, zusammen noch mehr."],
+	["tagwahl", "Tipp: Am Abreißkalender hinter dem Rucksack-Laden suchst du dir einen verrückten Tag aus, für heute oder für morgen. Ausschalten geht dort auch."],
+	["wintertal", "Tipp: Hinter dem großen Kühlschrank in Zone 2 ist immer Winter. Frosti in der Eisdiele hat auch eine Hintertür dorthin."],
+	["bobfahrt", "Tipp: Im Bob lehnen sich alle gegen die Kurve. Klettert der Stamm zu hoch an die Wand, fahrt ihr kopfüber weiter."],
+	["dackelschlitten", "Tipp: Turbo schnappt nur zu, wenn die Wurst genau vor seiner Nase hängt. Dann überholt er sogar eine Schnecke."],
+	["eishockey", "Tipp: Sitzt ein Pinguin auf dem Puck, dann rempel ihn an. Das ist erlaubt. Glauben wir."],
+	["schneemann", "Tipp: Herr Flocke im Wintertal ist nur mittags nett. Dann verschenkt er etwas, einmal am Tag."],
 	["kullertal", "Tipp: Im Kullertal baut ihr Seifenkisten und rast den Berg hinunter. Allein fährst du gegen Affen oder gegen den Geist von Opa Ewald."],
 	["seifenkiste", "Tipp: Beim Seifenkisten-Rennen füllt jede Seife den Schub. Links am Rand geht es nach der dritten langen Kurve zur Abkürzung."],
 	["limbo", "Tipp: Beim Limbo gewinnt, wer am längsten wartet. Aber nicht zu lange!"],
@@ -653,6 +698,8 @@ const SPASS_TIPPS := [
 	["fern_krimi", "Tipp: In Zone 11 hat jemand einen Kuchen gegessen. Frag alle drei, dann zeig auf den Dieb."],
 	["stempelheft", "Tipp: In jeder Zone steht ein Pult mit einem Stempel für dein Heft. Eine volle Reihe bringt ein Geschenk."],
 	["schatzkarte", "Tipp: Mach eine Schatzkarte im Rucksack auf. Bleib kurz stehen, dann siehst du den Plan. Am roten Kreuz wird gegraben."],
+	["riesen217", "Tipp: Irgendwo am Waldweg steht ein Wander-Riese. Hackt ihn zusammen um, danach könnt ihr bis zum nächsten Tag auf ihm herumlaufen."],
+	["riesen217", "Tipp: Auf einem gefallenen Riesen ziehen winzige Leute ein. Sie streiten sich um die besten Plätze. Schlichte, dann werden ihre Häuser schön."],
 	["lichtung216", "Tipp: Die wandernde Lichtung steht jeden Tag woanders. In der Mitte liegt immer etwas Neues. Schau auf die Weltkarte."],
 	["wanderstempel", "Tipp: Geh noch einmal zu einem geheimen Ort, den du schon kennst. Die Maus Mila stempelt ihn ab und zeigt dir einen neuen."],
 ]
@@ -720,9 +767,12 @@ const NEUORT_TIPPS := [
 	["kopfhoehle", "Tipp: In Zone 4 steht am Waldweg ein Baum auf dem Kopf. Klettere hinein, darunter wachsen die Bäume von der Decke."],
 	["kopfhoehle", "Tipp: In der Kopfüber-Höhle fallen Bäume nach oben. Folge dem Stamm mit den Augen, dann weißt du, wo dein Holz ankommt."],
 	["flohzirkus", "Tipp: Direktor Zick zieht mit seinem Flohzirkus durchs Camp. Bleib bei ihm stehen, wenn er anhält. Zu sehen gibt es nichts, aber das ist großartig."],
-	["regenbats", "Tipp: Wenn es regnet, kommen Zita und Zora mit einem Blatt geflogen. Schau nach oben und tratsche mit."],
 	["chamaeleon", "Tipp: Irgendwo im Camp steht jeden Tag Karl, das Chamäleon. Er tut so, als wäre er ein Ding. Achte auf Dinge mit Augen."],
+	["waschhaus", "Tipp: Ronny der Waschbär wohnt am Westtor. Dort kannst du ihn anziehen, vom Hut bis zu den Schuhen."],
+	["waschhaus", "Tipp: Ronny wäscht alles, was herumliegt. Schau mal an seine Leine: Vielleicht hängt da dein Geld. Oder Opa."],
+	["waschhaus", "Tipp: An der Tafel neben Ronnys Bude plant ihr jeden Camp-Tag einen Keks-Raub. Jedes Mal klappt etwas anderes nicht."],
 	["eisdiele", "Tipp: In der Eisdiele im Camp gibt es Eis mit Harz, Moos und Affe. Jede Sorte wirkt ein bisschen anders."],
+	["axtmalplatz", "Tipp: Am Axt-Malplatz bei der Werkstatt malst du dir deine eigene Axt an. Klinge, Stiel, Griff und Muster, und deine Freunde sehen es."],
 	["pizza", "Tipp: In der Köhlerei steht ein Tisch für Pizza. Du darfst wirklich alles darauflegen, sogar einen alten Stiefel."],
 	["erfinder215", "Tipp: Auf der Erfinder-Bühne lernst du den Beruf Erfinder. Bau eine Maschine und schau, was sie wirklich tut."],
 	["rudi", "Tipp: Pumpel, das Eichhörnchen, hat Schulden. Fast jeden Camp-Tag geht seine Geschichte weiter. Schau unter Was wartet auf dich."],
@@ -762,7 +812,7 @@ func spass_tipps() -> Array:
 	if int(main.unlocked_zone) >= 4:
 		t.append("Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
 	t.append("Tipp: Spielst du richtig gut mit der Band, tanzen die Bäume rund ums Camp mit.")  # Update 170
-	t.append("Tipp: Folge dem bunten Vogel, er kennt den Weg.")  # Update 169
+	t.append("Tipp: Verlaufen? Bleib kurz stehen, dann zeigen dir Pfeile am Boden den Weg.")  # Update 169
 	if rodeln and rodeln.offen():  # Update 170
 		t.append("Tipp: Beim Rodeln auf der Winterinsel sammelst du Glocken. [E] gibt Schwung, und Schneemännern weichst du besser aus.")
 	for x in [[24, "Tipp: Die Kristall-Orgel in Zone 24 kannst du selbst spielen. Nimm ein Lied auf, dann spielt es zu Hause auch die Band."], [22, "Tipp: Gib dem Goldkäfer Obst. Dann trägt er bis zu vier Leute durch den Wald."],
@@ -781,7 +831,7 @@ func spass_tipps() -> Array:
 
 ## Update 169: läuft gerade ein Spiel, bei dem [E] und Linksklick nur dorthin gehören? null = nein
 func spiel() -> Node:
-	for m in [affenwurf, wackelturm, schnecken, zweisaege, karaoke, bowling, tauziehen, kuerbisball, rodeln, schneeball, campwurf, drachen, ruhebank, festwiese, bandsuche]:
+	for m in [affenwurf, wackelturm, schnecken, zweisaege, karaoke, bowling, tauziehen, kuerbisball, rodeln, schneeball, campwurf, eishockey, drachen, ruhebank, festwiese, bandsuche]:
 		if m and m.taste() != "":
 			return m
 	return null
@@ -1251,7 +1301,7 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
-	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr, eisdiele, erfinder215]:
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr, eisdiele, waschhaus, axtmalplatz, erfinder215]:
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
@@ -1261,7 +1311,7 @@ func selbsttest() -> Array:
 	f.append_array(aufstellen.selbsttest())
 	f.append_array(waldplatz.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
-		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr, eisdiele, erfinder215]:
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant, kugelbahn, wolkenmaschine, nussknacker, seifenblasen, spiegelhaus, minicamp, spieluhr, eisdiele, waschhaus, axtmalplatz, erfinder215]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()

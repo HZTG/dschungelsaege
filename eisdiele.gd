@@ -138,6 +138,10 @@ func fuellen() -> void:
 	var frei_ := kenner(fk.ich())
 	kopf("EISDIELE", icon, "Such dir bis zu drei Kugeln aus. Deine Waffel steht auf der Theke.")
 	var g: Node = main.guistil
+	if fk.wintertal.offen():   # Runde 217
+		g.kachel(main.overlay_body, "sz_wintertal", Color(0.6, 0.85, 1.0), "Frostis Hintertür", "Dahinter liegt das Wintertal: Bob, Eishockey, Iglu, und immer Schnee.", [["Hindurch!", true, func():
+			main.open_overlay("")
+			fk.wintertal.rein()]])
 	var preis: float = 0.0 if frei_ else fk.preis(PREIS) * kugeln.size()
 	var oben: Array = [["Alles weg", not kugeln.is_empty(), _leeren], ["Nehmen!", not kugeln.is_empty(), _bestellen] + ([] if frei_ else [preis])]
 	g.kachel(main.overlay_body, icon, Color(1.0, 0.62, 0.77), tr("%d von 3 Kugeln") % kugeln.size(), tr("Für Eis-Kenner kostet es nichts mehr.") if frei_ else tr("Probiert: %d von %d Sorten") % [probiert(fk.ich()).size(), SORTEN.size() + TAGES.size()], oben)
@@ -271,14 +275,14 @@ func _gag(id: int, g: Dictionary, delta: float) -> void:
 		return
 	if headless or not fk.nah(p, 40.0):
 		return
-	var kopf_: Vector3 = p.global_position + Vector3(0, 2.7, 0)
+	var kopf_: Vector3 = p.global_position + Vector3(0, 0.1 if g.art == "wolke" else 2.4, 0)  # die Wolke klebt unter den Füßen
 	if g.art == "wolke":
 		if g.n == null:
 			g.n = Node3D.new()
 			main.add_child(g.n)
 			fk.teil(g.n, "camp213", "MarWolke", Vector3.ZERO, 0.0, 1.4)
-			g.n.position = kopf_ + Vector3(0, 2.0, 0)
-		g.n.position = g.n.position.lerp(kopf_ + Vector3(0, 0.35 + sin(t() * 2.0) * 0.06, 0), minf(1.0, delta * 3.0))
+			g.n.position = kopf_
+		g.n.position = g.n.position.lerp(kopf_ + Vector3(0, sin(t() * 2.0) * 0.04, 0), minf(1.0, delta * 14.0))
 	if g.takt > 0.0:
 		return
 	g.takt = randf_range(4.0, 6.5)
