@@ -11,7 +11,7 @@ const FLAECHE := AABB(Vector3(-4.8, 0.1, -11.0), Vector3(17.0, 6.0, 13.2))   # h
 const KREISE := [-1.2, 3.7, 8.6]   # drei Kreise entlang der Fläche müssen frei sein
 const KREIS_R := 3.1
 const ARBEIT := 105.0          # Sekunden Hacken, bis er fällt
-const JE_FREUND := 205.0       # so viel mehr für jeden, der mithackt
+const JE_FREUND := 250.0       # so viel mehr für jeden, der mithackt
 const ERST_S := 120.0          # Spielzeit nach den ersten Schritten bis zum ersten
 const RUHE_S := 540.0         # und nach jedem, der weg ist
 const LIEGT_S := 600.0         # so lange liegt er mindestens, auch wenn der Tag gleich um ist
@@ -528,8 +528,8 @@ func _abgleich() -> void:
 	fig = BAU.new()
 	node.add_child(fig)
 	fig.bauen(main, art())
-	bl = fk.blase(node, BAU.GES + 1.5)
-	bl.position.z = -2.4
+	bl = fk.blase(node, 0.0)
+	bl.position = Vector3(2.9, 3.9, -2.0)   # neben ihm: oben in der Mitte steht seine Lebensleiste
 	bl.set_meta("stimme", [["opa", 0.8], ["hektisch", 0.75], ["brummig", 0.8], ["tief", 0.85]][art()])
 	bl2 = fk.blase(node, 1.6)
 	zu = false
