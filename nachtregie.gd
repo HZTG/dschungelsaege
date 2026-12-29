@@ -8,6 +8,7 @@ const REIHE_N := ["schlafwandler", "gespenst", "polarlicht", "nachtparty", "mond
 const AB_ZONE := {"schlafwandler": 1, "gespenst": 1, "polarlicht": 1, "nachtparty": 1, "mondleiter": 2}
 const GEWICHT := {"schlafwandler": 3, "gespenst": 2, "polarlicht": 2, "nachtparty": 4, "mondleiter": 1}
 const RUF_S := 9.0
+const VERSUCHE := 1200        # Punkte je Größe, bevor es enger werden darf
 const STRAHL := "shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform vec3 farbe : source_color = vec3(1.0);
@@ -25,6 +26,7 @@ var war_nacht := false
 var warte := 14.0             # Host: so lange nach Einbruch der Nacht
 var dran := ""                # alle: das läuft gerade
 var gewesen := false          # Host: heute war schon etwas
+var such := {}                # Host: Suche nach einem Platz, siehe _suchen
 var takt := 0.0
 var ruf_t := 3.0
 var strahl: MeshInstance3D
@@ -32,11 +34,17 @@ var strahl_da := 0.0
 
 
 func bauen() -> void:
-	pass
+	genau = true
 
 
 func modul_(nm := dran) -> Node:
 	return fk.get(nm) if nm in REIHE_N else null
+
+
+## Steht hier gerade ein Abenteuer? Dann stellt sich kein Wanderer hinein (wald216.buehne)
+func hier(p: Vector3, r: float) -> bool:
+	var m := modul_()
+	return m != null and m.laeuft() and m.o_().distance_to(p) < m.radius_n + r
 
 
 ## Kompass, kleine Karte und Weltkarte: [Ort, Name, Farbe] oder leer
@@ -55,6 +63,8 @@ func _process(delta: float) -> void:
 		if takt <= 0.0:
 			takt = 0.5
 			_host()
+		if not such.is_empty():
+			_weitersuchen()
 	if not headless and (dran != "" or strahl_da > 0.0):
 		_zeigen(delta)
 
@@ -76,7 +86,9 @@ func _host() -> void:
 	warte = 8.0
 	if main.day_time > 0.1 and main.day_time < 0.8 or stoert():   # so kurz vor dem Morgen fängt nichts mehr an
 		return
-	starte(aussuchen())
+	if such.is_empty():
+		var nm := aussuchen()
+		such = {"nm": nm, "r": modul_(nm).radius_n, "v": 0}
 
 
 func stoert() -> bool:
@@ -99,9 +111,35 @@ func aussuchen() -> String:
 	return topf.pick_random() if not topf.is_empty() else l[0]
 
 
-## Host: ein freier Platz, 35 bis 80 Meter neben jemandem
-func platz(r: float) -> Vector3:
+## Host: sucht einen freien Platz 35 bis 80 Meter neben jemandem, jedes Bild nur ein paar Punkte, sonst ruckelt es. Im dichten Wald lieber etwas
+## enger als gar nicht. such = {nm, r, v (Versuche)}
+func _suchen(ms_je_bild := 1.5) -> Vector3:
 	var WF := preload("res://wegfrei.gd")
+	var ende := Time.get_ticks_usec() + int(ms_je_bild * 1000.0)
+	var m := modul_(such.nm)
+	while Time.get_ticks_usec() < ende:
+		such.v += 1
+		if such.v > VERSUCHE:
+			such.v = 0
+			such.r -= 0.7
+			if such.r < m.kleinster:
+				such = {}
+				return Vector3.INF
+		if such.v % 30 == 1 or not such.has("p"):
+			such["p"] = _von_wo()
+		var weit: Array = [[35.0, 60.0], [30.0, 80.0], [20.0, 160.0]][such.v * 3 / (VERSUCHE + 1)]
+		var w := randf() * TAU
+		var q: Vector3 = such.p + Vector3(cos(w), 0, sin(w)) * randf_range(weit[0], weit[1])
+		if such.v % 2 == 0:               # die Hälfte gleich neben einem Weg, da kommt man gut hin
+			q = WF.auf_pfad(main, randi() % main.TRAILS, main._dist_c(q)) + Vector3(cos(w), 0, sin(w)) * randf_range(such.r, 16.0)
+			if such.p.distance_to(q) > weit[1] * 1.3 or such.p.distance_to(q) < weit[0] * 0.7:
+				continue
+		if passt(q, such.r) and not main._on_trail(q, such.r * 0.7):
+			return q
+	return Vector3.INF
+
+
+func _von_wo() -> Vector3:
 	var l := im_wald()
 	var p: Node = l.pick_random() if not l.is_empty() else main.players_node.get_children().pick_random()
 	var pp: Vector3 = main._flat(p.global_position)
@@ -110,36 +148,29 @@ func platz(r: float) -> Vector3:
 	if l.is_empty():                 # alle im Camp: am Waldrand, wo es jeder sieht
 		var ri: Vector3 = (pp - main.CENTER).normalized() if pp.distance_to(main.CENTER) > 1.0 else Vector3.FORWARD
 		pp = main.CENTER + ri * (main.ZR[0] + 2.0)
-	for weit in [[35.0, 60.0], [30.0, 80.0], [20.0, 110.0]]:
-		for v in 6:
-			var w := randf() * TAU
-			var q: Vector3 = pp + Vector3(cos(w), 0, sin(w)) * randf_range(weit[0], weit[1])
-			var z: int = main.zone_at(q)
-			if z < 1 or z > int(main.unlocked_zone):
-				continue
-			if v % 2 == 0:               # die Hälfte gleich neben einem Weg, da kommt man gut hin
-				q = WF.auf_pfad(main, randi() % main.TRAILS, main._dist_c(q))
-				if pp.distance_to(q) > weit[1] * 1.3 or pp.distance_to(q) < weit[0] * 0.7:
-					continue
-			var o := buehne(q, 0.0, 22.0, r)
-			if o != Vector3.INF and not main._on_trail(o, r * 0.7):
-				return o
-	return Vector3.INF
+	return pp
 
 
+## Host. o = nur für Prüfung und Bilder: hier in der Nähe, sofort
 func starte(nm: String, o := Vector3.INF) -> bool:
 	var m := modul_(nm)
 	if o != Vector3.INF:
+		such = {"nm": nm, "r": m.radius_n, "v": 0}
 		o = buehne(o, 0.0, 26.0, m.radius_n)
-	m.platz_r = m.radius_n
-	if o == Vector3.INF:
-		o = platz(m.radius_n)
-	while o == Vector3.INF and m.platz_r - 0.7 >= m.kleinster:      # im dichten Wald lieber etwas enger als gar nicht
-		m.platz_r -= 0.7
-		o = platz(m.platz_r)
+		for mal in 5:
+			if such.is_empty():
+				such = {"nm": nm, "r": m.radius_n, "v": 0}
+			while o == Vector3.INF and not such.is_empty():
+				o = _suchen(50.0)
 	if o == Vector3.INF:
 		return false
-	var d: Dictionary = m.anfang(o)
+	m.platz_r = float(such.get("r", m.radius_n))
+	such = {}
+	return _beginn(nm, o)
+
+
+func _beginn(nm: String, o: Vector3) -> bool:
+	var d: Dictionary = modul_(nm).anfang(o)
 	if d.is_empty():
 		return false
 	gewesen = true
@@ -147,6 +178,20 @@ func starte(nm: String, o := Vector3.INF) -> bool:
 	merke("nacht", "weg_" + nm, int(stand("nacht").get("weg_" + nm, 0)) + 1)
 	an_fx.rpc(nm, d, true)
 	return true
+
+
+## Host, jedes Bild solange gesucht wird
+func _weitersuchen() -> void:
+	var nm: String = such.nm
+	var o := _suchen()
+	if o == Vector3.INF:
+		return
+	var m := modul_(nm)
+	m.platz_r = such.r
+	such = {}
+	if gewesen or dran != "" or not main.is_night() or stoert():
+		return
+	_beginn(nm, o)
 
 
 func vorbei(nm: String) -> void:
@@ -241,13 +286,24 @@ func selbsttest() -> Array:
 	main.unlocked_zone = 5
 	main.day_time = 0.9
 	var n := 0
-	for i in 10:
-		main.local_player.global_position = (wegstelle(1 + i % 3) if i < 8 else main.CENTER) + Vector3(0, 0.3, 0)
-		if platz(3.6) != Vector3.INF:
+	var bilder := 0
+	for i in 12:
+		main.local_player.global_position = (wegstelle(1 + i % 4) if i < 9 else main.CENTER) + Vector3(0, 0.3, 0)
+		such = {"nm": ["nachtparty", "mondleiter", "gespenst"][i % 3], "r": modul_(["nachtparty", "mondleiter", "gespenst"][i % 3]).radius_n, "v": 0}
+		var o := Vector3.INF
+		while o == Vector3.INF and not such.is_empty():
+			o = _suchen()
+			bilder += 1
+		if o != Vector3.INF:
 			n += 1
-	print("NACHTREGIE Platz gefunden: %d von 10" % n)
-	if n < 7:
-		f.append("nachtregie findet nur %d von 10 Plätzen" % n)
+			var t0 := Time.get_ticks_usec()
+			modul_(such.nm).platz_r = such.r
+			modul_(such.nm).anfang(o)
+			print("NACHTREGIE %s Radius %.1f, Aufbau %.1f ms" % [such.nm, such.r, (Time.get_ticks_usec() - t0) / 1000.0])
+		such = {}
+	print("NACHTREGIE Platz gefunden: %d von 12, im Schnitt %d Bilder zu 1,5 ms" % [n, bilder / 12])
+	if n < 10:
+		f.append("nachtregie findet nur %d von 12 Plätzen" % n)
 	for a in REIHE_N:
 		if aussuchen() != a:
 			f.append("nachtregie: %s statt %s" % [aussuchen(), a])

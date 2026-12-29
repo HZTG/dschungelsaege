@@ -21,6 +21,10 @@ var bau := {}                # gebaute Sachen, bau.n = der Knoten am Ort
 var t_ := 0.0                # Host: Zeit in diesem Abschnitt
 
 
+func bauen() -> void:
+	genau = true
+
+
 func laeuft() -> bool:
 	return not st.is_empty()
 

@@ -8,6 +8,7 @@ const GO := "res://models/waldorte214.glb"
 const GW := "res://models/wald214.glb"
 
 var uhr := 0.0
+var genau := false            # buehne: auch festen Orten ausweichen, die noch nicht gebaut sind (große Sachen, Runde 217)
 var ms := {}                  # Host: Spieler -> letzter Griff
 
 
@@ -114,25 +115,36 @@ func baeume_um(o: Vector3, r: float, zustand: int) -> Array:
 ## Freie Stelle für etwas, das nur kurz da ist (Auftritte, Wanderer, Hüte). stelle() sucht einen Platz für immer und findet in den ersten Zonen fast
 ## keinen (von 300 Punkten neben dem Weg nur 2). Hier zählt nur, was wirklich im Weg steht: Körper, Stämme, hohe Stümpfe, Wasser, Schienen, Orte
 func buehne(p: Vector3, von: float, bis: float, r: float, ri := Vector3.ZERO) -> Vector3:
-	var form := SphereShape3D.new()
-	form.radius = r
-	var frage := PhysicsShapeQueryParameters3D.new()
-	frage.shape = form
-	var raum: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	for v in 90:
 		var w := randf() * TAU
 		if ri != Vector3.ZERO:
 			w = atan2(ri.z, ri.x) + randf_range(-1.0, 1.0) * (1.0 if v < 60 else 3.0)
 		var q: Vector3 = main._flat(p) + Vector3(cos(w), 0, sin(w)) * randf_range(von, bis)
-		var z: int = main.zone_at(q)
-		if z < 1 or z > int(main.unlocked_zone) or main._blocked(q, z) or main._dist_c(q) < main.ZR[0] + 8.0 or _am_tor(q) or main.draussen.bahn.frei_halten(q, r) or fk.frei_halten(q):
-			continue
-		if not main._trees_near(q, r).is_empty() or baeume_um(q, r + 0.4, 1).any(func(i): return main.tree_h(i) * 0.12 > 0.35 or r < 1.0):
-			continue
-		frage.transform = Transform3D(Basis(), q + Vector3(0, r + 0.25, 0))
-		if raum.intersect_shape(frage, 1).is_empty():
+		if passt(q, r):
 			return q
 	return Vector3.INF
+
+
+## Ein Punkt: ist hier Platz? Bäume zuerst, daran scheitern die meisten
+func passt(q: Vector3, r: float) -> bool:
+	var z: int = main.zone_at(q)
+	if z < 1 or z > int(main.unlocked_zone) or main._dist_c(q) < main.ZR[0] + 8.0 or not main._trees_near(q, r).is_empty():
+		return false
+	if main._blocked(q, z) or _am_tor(q) or main.draussen.bahn.frei_halten(q, r) or fk.frei_halten(q) or genau and _belegt(q, r, z):
+		return false
+	if baeume_um(q, r + 0.4, 1).any(func(i): return main.tree_h(i) * 0.12 > 0.35 or r < 1.0):
+		return false
+	var form := SphereShape3D.new()
+	form.radius = r
+	var frage := PhysicsShapeQueryParameters3D.new()
+	frage.shape = form
+	frage.transform = Transform3D(Basis(), q + Vector3(0, r + 0.25, 0))
+	return main.get_world_3d().direct_space_state.intersect_shape(frage, 1).is_empty()
+
+
+## Runde 217: feste Orte, die von hier aus noch gar nicht gebaut sind (Ecken, Entdeckungen, Posten, Leute, Pilzringe), und was heute Nacht dort steht
+func _belegt(q: Vector3, r: float, z: int) -> bool:
+	return main.draussen.spaet.frei_halten(q, r) or main.draussen.posten.frei_halten(q) or not main.zonen._frei_hash(q, r) or fk.waldplatz.belegt(q, r) or z < fk.zonenleute.LEUTE.size() and main._flat(fk.zonenleute.ort(z).p).distance_to(q) < r + 1.6 or fk.nachtregie.hier(q, r)
 
 
 ## Für Prüfung und Bilder: ein Stück Waldweg in Zone z, neben dem Platz ist

@@ -80,6 +80,8 @@ var stoffe: Array = []
 var pflanzen: Array = []      # was gerade steht: [Ort, Zeit des letzten Klangs]
 var wellen: Array = []        # [x, z, Alter, Stärke]
 var takt := 0.0
+var neu := []                # das Feld, das gerade entsteht, und wie weit es ist
+var schritt := 0
 var gehoert := {}             # diese Nacht schon berührt (nur ich)
 var ton_nr := 0
 
@@ -117,8 +119,14 @@ func _process(delta: float) -> void:
 	wellen = wellen.filter(func(w): return w[2] < 3.6)
 	_werte()
 	if not fehlt.is_empty():
-		var f: Vector2i = fehlt.pop_front()
-		felder[f] = _feld(f)
+		# jedes Bild nur ein Grüppchen, sonst ruckelt es am Handy
+		neu.append_array(_gruppe(fehlt[0], schritt))
+		schritt += 1
+		if schritt < gruppen():
+			return
+		felder[fehlt.pop_front()] = neu
+		neu = []
+		schritt = 0
 		if fehlt.is_empty():
 			_zusammen()
 
@@ -137,7 +145,7 @@ func _takt() -> void:
 		var m := Vector2i(floori(p.x / g), floori(p.z / g))
 		if m != mitte:
 			mitte = m
-			fehlt.clear()
+			_vergiss()
 			for dx in range(-2, 3):
 				for dz in range(-2, 3):
 					if not felder.has(m + Vector2i(dx, dz)):
@@ -197,23 +205,40 @@ func lied_fx(o: Vector3) -> void:
 
 # ---------------------------------------------------------------- Wo sie wachsen
 
+func gruppen() -> int:
+	return 5 if main.mobile else 7
+
+
+func _vergiss() -> void:
+	fehlt.clear()
+	neu = []
+	schritt = 0
+
+
 func _feld(f: Vector2i) -> Array:
+	var out := []
+	for h in gruppen():
+		out.append_array(_gruppe(f, h))
+	return out
+
+
+## Grüppchen aus zwei bis drei Pflanzen
+func _gruppe(f: Vector2i, h: int) -> Array:
 	var g := feld_gr()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(f) + 217
+	rng.seed = hash(Vector3i(f.x, f.y, h)) + 217
 	var out := []
-	for h in 5 if main.mobile else 7:           # Grüppchen aus zwei bis drei Pflanzen
-		var m := Vector3((f.x + rng.randf()) * g, 0, (f.y + rng.randf()) * g)
-		var art := rng.randi() % 4 == 0
-		for k in 2 if main.mobile else 3:
-			var o := m + Vector3(rng.randf_range(-1.7, 1.7), 0, rng.randf_range(-1.7, 1.7))
-			var gr := rng.randf_range(0.75, 1.35) * (1.25 if k == 0 else 0.85)
-			var dreh := rng.randf() * TAU
-			var ph := rng.randf()
-			var z: int = main.zone_at(o)
-			if z < 1 or z >= ZONE.size() or main._dist_c(o) < main.ZR[0] + 1.0 or main._on_trail(o, 1.9) or main._blocked(o, z, true) or not main._trees_near(o, 0.75).is_empty() or main.draussen.frei_halten(o) or fk.frei_halten(o):
-				continue
-			out.append([ZONE[z][2 if art else 0], Transform3D(Basis(Vector3.UP, dreh).scaled(Vector3.ONE * gr), o), ZONE[z][3 if art else 1], ph])
+	var m := Vector3((f.x + rng.randf()) * g, 0, (f.y + rng.randf()) * g)
+	var art := rng.randi() % 4 == 0
+	for k in 2 if main.mobile else 3:
+		var o := m + Vector3(rng.randf_range(-1.7, 1.7), 0, rng.randf_range(-1.7, 1.7))
+		var gr := rng.randf_range(0.75, 1.35) * (1.25 if k == 0 else 0.85)
+		var dreh := rng.randf() * TAU
+		var ph := rng.randf()
+		var z: int = main.zone_at(o)
+		if z < 1 or z >= ZONE.size() or main._dist_c(o) < main.ZR[0] + 1.0 or main._on_trail(o, 1.9) or main._blocked(o, z, true) or not main._trees_near(o, 0.75).is_empty() or main.draussen.frei_halten(o) or fk.frei_halten(o):
+			continue
+		out.append([ZONE[z][2 if art else 0], Transform3D(Basis(Vector3.UP, dreh).scaled(Vector3.ONE * gr), o), ZONE[z][3 if art else 1], ph])
 	return out
 
 
@@ -306,7 +331,7 @@ func _leeren() -> void:
 	mitte = Vector2i(99999, 0)
 	felder.clear()
 	pflanzen.clear()
-	fehlt.clear()
+	_vergiss()
 	wellen.clear()
 
 

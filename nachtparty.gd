@@ -344,8 +344,10 @@ func aufbau() -> void:
 	bau["dj"] = dj
 	var k := Node3D.new()
 	n.add_child(k)
-	k.position.y = 3.6
+	k.position = Vector3(1.75, 2.9, -hinten)          # auf einem Mast neben dem Pult, nicht über den Tänzern
+	fk.rolle(n, 0.06, 1.7, Vector3(1.75, 0.85, -hinten), Color(0.2, 0.18, 0.25), 6)
 	var ku := ding("Glitzerkugel", k, Vector3.ZERO, 1.1)
+	ku.rotation.z = PI
 	ku.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bau["kugel"] = k
 	var pilze := []
@@ -363,7 +365,7 @@ func aufbau() -> void:
 	fk.teil(tuer, "ecken", "Igel", Vector3.ZERO, 0.0, 0.8).material_override = main.zonen.blick_stoff
 	bau["tuer"] = tuer
 	_gaeste()
-	bau["strahlen"] = _strahlen(k)
+	bau["strahlen"] = _strahlen(n, k.position)
 	bau["runde_t"] = 0.0
 	bau["dunkel"] = 0.0
 	bau["ich_gut"] = false
@@ -382,19 +384,19 @@ func _pilz_stoff(i: int) -> Material:
 		for c in [Color(1.0, 0.35, 0.8), Color(0.35, 0.95, 1.0), Color(1.0, 0.85, 0.3)]:
 			var m := ShaderMaterial.new()
 			m.shader = Shader.new()
-			m.shader.code = "shader_type spatial;\nrender_mode unshaded, shadows_disabled, cull_disabled;\nuniform vec3 farbe : source_color;\nuniform float hell = 1.0;\nvoid fragment() { ALBEDO = COLOR.rgb * mix(vec3(0.35), farbe * hell, step(COLOR.a, 0.5)); }"
+			m.shader.code = "shader_type spatial;\nrender_mode unshaded, shadows_disabled, cull_disabled;\nuniform vec3 farbe : source_color;\nuniform float hell = 1.0;\nvoid fragment() { ALBEDO = mix(COLOR.rgb, vec3(1.0), 0.6) * mix(farbe * hell * 0.45 + 0.1, farbe * hell * 1.2, step(COLOR.a, 0.5)); }"
 			m.set_shader_parameter("farbe", c)
 			_pilze.append(m)
 	return _pilze[i]
 
 
 ## bunte Lichtbahnen von der Kugel zum Boden: ein Netz, additiv, kein Licht
-func _strahlen(k: Node3D) -> MeshInstance3D:
+func _strahlen(n: Node3D, von: Vector3) -> MeshInstance3D:
 	var sf := SurfaceTool.new()
 	sf.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 6:
 		var w := i * TAU / 6.0
-		var ziel := Vector3(cos(w), 0, sin(w)) * boden_r() * 0.85 + Vector3(0, -3.5, 0)
+		var ziel := Vector3(cos(w), 0, sin(w)) * boden_r() * 0.75 + Vector3(0, 0.1, 0) - von
 		var q := Vector3(-sin(w), 0, cos(w)) * 0.55
 		var c := Color.from_hsv(i / 6.0, 0.7, 1.0)
 		for e in [[Vector3.ZERO, 0.75], [ziel - q, 0.0], [ziel + q, 0.0]]:
@@ -411,7 +413,8 @@ func _strahlen(k: Node3D) -> MeshInstance3D:
 	m.albedo_color = Color(1, 1, 1, 0.3)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	k.add_child(mi)
+	n.add_child(mi)
+	mi.position = von
 	return mi
 
 
@@ -431,6 +434,7 @@ func _gaeste() -> void:
 		match arten[i]:
 			"affe":
 				e["f"] = main.FIGUREN.bauen(main, b, "affe")
+				e.hoch = 1.85
 				_anzug(e.f.kopf, i)
 			"baer":
 				ding("TanzBaer", b, Vector3.ZERO, 0.8)
@@ -489,6 +493,7 @@ func bewegen(delta: float) -> void:
 	bau.kugel.rotation.y += delta * 0.9 * hell
 	bau.kugel.scale = Vector3.ONE * maxf(0.01, hell)
 	bau.strahlen.visible = hell > 0.5
+	bau.strahlen.rotation.y = sin(uhr * 1.7) * 0.14
 	for m in _pilze:
 		m.set_shader_parameter("hell", (0.35 + 0.5 * hell) * (1.0 + 0.6 * schlag))
 	for i in bau.pilze.size():
@@ -735,8 +740,9 @@ func posen() -> void:
 		setze({"ph": "dunkel", "schreck": 0})
 		passiert("psst", [0])
 		vorn.call(8.0, -0.03)
-		await get_tree().create_timer(2.4).timeout
-		t_ = 0.0, 3)
+		for i in 8:
+			t_ = 0.0
+			await get_tree().create_timer(0.3).timeout, 3)
 	for i in 6:
 		bild_vor("party_m%d" % i, func():
 			st.mo = i
