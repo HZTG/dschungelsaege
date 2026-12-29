@@ -1,0 +1,53 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 10341
+Welt gebaut in 21795 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 10548
+Welt gebaut in 22371 ms
+ROCKZWEI Host ok    ein Gast ist da
+ROCKZWEI Gast ok    der Name steht auch bei mir
+ROCKZWEI Host ok    der Gast hat der Band einen Namen gegeben
+ROCKZWEI Host ok    der Gast ist angemalt
+ROCKZWEI Gast ok    mein Gesicht ist angemalt
+ROCKZWEI Host ok    der Gast hat unterschrieben
+ROCKZWEI Gast ok    der Vertrag gilt
+ROCKZWEI Host ok    der Gast hat acht Balken bezahlt, eine Stufe steht
+ROCKZWEI Host ok    der Gast steht an der Bahn
+ROCKZWEI Host ok    der Host spielt auch mit
+ROCKZWEI Host ok    ein Lied läuft
+ROCKZWEI Gast ok    ich stehe an der Bahn
+ROCKZWEI Gast ok    beide spielen
+ROCKZWEI Gast ok    Pause
+ROCKZWEI Host ok    der Gast will das Duell
+ROCKZWEI Gast ok    Duell an
+ROCKZWEI Host ok    der Gast springt ins Publikum
+ROCKZWEI Host ok    so lange fängt kein Lied an
+ROCKZWEI Gast ok    ich fliege
+ROCKZWEI Host ok    er steht wieder
+ROCKZWEI Host FEHLT der Gast erfüllt den Zettel
+ROCKZWEI Gast FEHLT zwei Zettel sind da
+ROCKZWEI Host FEHLT der Gast hat die Haare geschüttelt
+ROCKZWEI Host ok    das Duell ist gewonnen
+ROCKZWEI Host FEHLT Zettel und Vertrag zählen das Lied einmal ({ "n": 0, "rad": 1 }, { "i": 2, "n": 0, "rest": 2, "alt": [2] })
+ROCKZWEI Gast FEHLT mein Wunschlied läuft
+ROCKZWEI Host ok    das Publikum will eine Zugabe
+ROCKZWEI Gast ok    ich sehe die Kellen
+ROCKZWEI Gast ok    bei mir wird es dunkel
+ROCKZWEI Gast ok    die Zugabe läuft auch bei mir
+ROCKZWEI Host ok    die Zugabe läuft
+ROCKZWEI Host ok    die Zugabe ist gezählt
+ROCKZWEI Gast ok    gleicher Stand wie der Host
+ROCKZWEI Gast ok    die Stufe steht
+ROCKZWEI Host ok    der Gast ist fertig
+ROCKZWEI ENDE FAIL ["der Gast erfüllt den Zettel", "der Gast hat die Haare geschüttelt", "Zettel und Vertrag zählen das Lied einmal ({ \"n\": 0, \"rad\": 1 }, { \"i\": 2, \"n\": 0, \"rest\": 2, \"alt\": [2] })", "zwei Zettel sind da", "mein Wunschlied läuft"]
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=123
