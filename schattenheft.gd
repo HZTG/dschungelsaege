@@ -31,6 +31,8 @@ func partner(th: Node, a: int) -> Array:
 func fill(th: Node) -> void:
 	var body: VBoxContainer = th.main.overlay_body
 	th.kopf("PINOS PROGRAMMHEFT", "Such dir ein Stück aus oder schreib dein eigenes. Abends schaut Publikum zu.")
+	th.main.overlay_icon.texture = th.main.icon_tex("sh_affe")
+	th.main.overlay_icon.visible = true
 	th.main.guistil.reiter(body, ["Programm", "Mein Stück"], reiter, func(i):
 		reiter = i
 		if i == 1 and bau.is_empty():
@@ -53,7 +55,7 @@ func _programm(th: Node, body: Node) -> void:
 	var da: Array = th.main.prog.get("schatten", {}).get("st", {}).get(th.fk.ich(), []).map(func(x): return int(x))
 	for k in SK.STUECKE.size():
 		var s: Array = SK.STUECKE[k]
-		g.kachel(r, th.main.icon_tex("sh_" + s[2][0][2]), g.GOLD, s[0], th.tr("Schon aufgeführt!") if k in da else th.tr("Noch nie gespielt. Sechs Bilder und ein Schluss, den keiner erwartet."), [["Aufführen", th.st.m == "frei", _los.bind(th, k, "", 0)]], "card_max" if k in da else "card")
+		g.kachel(r, "sh_" + s[2][0][2], g.GOLD, s[0], th.tr("Schon aufgeführt!") if k in da else th.tr("Noch nie gespielt. Sechs Bilder und ein Schluss, den keiner erwartet."), [["Aufführen", th.st.m == "frei", _los.bind(th, k, "", 0)]], "card_max" if k in da else "card")
 	var alle: Dictionary = th.main.prog.get("schatten", {}).get("eigen", {})
 	if alle.values().any(func(l): return not l.is_empty()):
 		g.leiste(body, "Selbst geschrieben")
@@ -70,7 +72,7 @@ func _programm(th: Node, body: Node) -> void:
 					reiter = 1
 					th.main._fill_overlay()])
 				kn.append(["Weg damit", true, func(): th.req_eigen.rpc_id(1, i, {})])
-			g.kachel(r, th.main.icon_tex("sh_" + s[2][0][2]), g.GOLD, th.titel(s), th.tr("Von %s · %d Bilder") % [nm, s[2].size()], kn, "card")
+			g.kachel(r, "sh_" + s[2][0][2], g.GOLD, th.titel(s), th.tr("Von %s · %d Bilder") % [nm, s[2].size()], kn, "card")
 
 
 func _baukasten(th: Node, body: Node) -> void:

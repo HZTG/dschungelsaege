@@ -415,7 +415,7 @@ func req_anklage(i: int) -> void:
 	main.sync_prog.rpc(main.prog)
 	urteil_fx.rpc(i, true, main._pname(id), geld)
 	if RANG.any(func(r): return int(r[0]) == int(s.n)):
-		main.campfest.feiern(tr("Neuer Dienstgrad bei der Detektei Wurst: %s!") % tr(rang(int(s.n))), false)
+		fk.campfest.feiern(tr("Neuer Dienstgrad bei der Detektei Wurst: %s!") % tr(rang(int(s.n))), false)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -517,6 +517,8 @@ func fill() -> void:
 	var f := heute()
 	var d: Array = DING[f.ding]
 	kopf("DETEKTEI WURST", tr("Dienstgrad: %s. Gelöste Fälle: %d.") % [tr(rang(int(s.n))), int(s.n)])
+	main.overlay_icon.texture = main.icon_tex("kn_lupe")
+	main.overlay_icon.visible = true
 	if int(s.gel) == 1:
 		var nm: String = tr(f.taeter[1])
 		g.hinweis(body, tr("Fall gelöst: %s war es. %s ist wieder da.") % [nm, _gross(tr(d[1]))])
@@ -527,12 +529,12 @@ func fill() -> void:
 	for i in 2:
 		spur.append(tr(SPUR[spur_name(i)][0]) if int(s.sp) >> i & 1 else tr("noch nicht gefunden"))
 	var r: GridContainer = g.raster(body)
-	g.kachel(r, main.icon_tex("kn_lupe"), g.GOLD, "Spuren", tr("Erste Spur: %s.\nZweite Spur: %s.") % spur + ("\n" + tr("Lauf dem Dackel hinterher, er riecht sie schon.") if int(s.sp) != 3 else ""), [], "card_max" if int(s.sp) == 3 else "card")
+	g.kachel(r, "kn_lupe", g.GOLD, "Spuren", tr("Erste Spur: %s.\nZweite Spur: %s.") % spur + ("\n" + tr("Lauf dem Dackel hinterher, er riecht sie schon.") if int(s.sp) != 3 else ""), [], "card_max" if int(s.sp) == 3 else "card")
 	var hu := []
 	for i in HUEHNER.size():
 		if int(s.hu) >> i & 1:
 			hu.append("%s: %s" % [HUEHNER[i], aussage(i)])
-	g.kachel(r, main.icon_tex("huhn") if ResourceLoader.exists("res://icons/huhn.png") else main.icon_tex("f_sprechen"), g.GOLD, "Hühner", "\n".join(hu) if not hu.is_empty() else tr("Vorn sitzen drei Zeuginnen. Frag sie!"), [], "card_max" if hu.size() == 3 else "card")
+	g.kachel(r, "f_sprechen", g.GOLD, "Hühner", "\n".join(hu) if not hu.is_empty() else tr("Vorn sitzen drei Zeuginnen. Frag sie!"), [], "card_max" if hu.size() == 3 else "card")
 	g.leiste(body, "Wer war es?")
 	if int(s.sp) != 3:
 		g.hinweis(body, "Der Inspektor will erst beide Spuren sehen. Danach dürft ihr jemanden anklagen.")
@@ -541,7 +543,7 @@ func fill() -> void:
 		var e: Array = WURST if i == 4 else TAETER[f.leute[i]]
 		var raus: bool = int(s.raus) >> i & 1 == 1
 		var t := tr("Füße: %s. Hat oft dabei: %s. Eher %s.") % [tr(SPUR[e[2]][0]), tr(SPUR[e[3]][0]), tr("groß") if e[4] else tr("klein")]
-		g.kachel(r, main.icon_tex("f_sprechen"), g.GOLD, str(e[1]) if i == 4 else "%d. %s" % [i + 1, tr(e[1])], tr("War es nicht. Ist jetzt beleidigt.") if raus else t, [] if raus else [["Du warst es!", int(s.sp) == 3, func(): req_anklage.rpc_id(1, i)]], "card_off" if raus else "card")
+		g.kachel(r, "f_sprechen", g.GOLD, str(e[1]) if i == 4 else "%d. %s" % [i + 1, tr(e[1])], tr("War es nicht. Ist jetzt beleidigt.") if raus else t, [] if raus else [["Du warst es!", int(s.sp) == 3, func(): req_anklage.rpc_id(1, i)]], "card_off" if raus else "card")
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -602,6 +604,8 @@ func posen() -> void:
 	var ma = main
 	main.shot_posen.append(["dackel_reihe", func():
 		ma.day_time = 0.45
+		while not node.visible:
+			await get_tree().create_timer(0.5).timeout
 		ma.prog["dackel"] = {"tag": tag(), "sp": 1, "hu": 2, "raus": 0, "gel": 0, "n": 3}
 		ma._pose(node.global_transform * Vector3(0.6, 0.1, -5.2), node.global_transform * Vector3(0, 1.2, 0.6), -0.1)
 		await get_tree().create_timer(1.6).timeout

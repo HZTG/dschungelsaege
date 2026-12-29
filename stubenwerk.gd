@@ -91,12 +91,15 @@ func schild(nm: String) -> String:
 ## Erster freier Platz für ein Möbel, hinten zuerst. [] = keiner, dann liegt es in der Möbelkiste
 func freier_platz(d: Dictionary, k: String, st: int) -> Array:
 	var e: Node = fk.einrichten
-	for z in range(20, -18, -2):
-		for x in [0, 4, -4, 8, -8, 12, -12, 15, -15, 17, -17]:
-			for r in [0, 1, 3]:
-				var l := [x * 0.1, z * 0.1, r]
-				if e.passt(d, k, l, st) == "":
-					return l
+	for wand in [true, false]:              # erst an die Wände, nur im vollen Haus mitten ins Zimmer
+		for z in range(20, -18, -2):
+			for x in [0, 4, -4, 8, -8, 12, -12, 15, -15, 17, -17]:
+				for r in [0, 1, 3]:
+					if wand and (z < 13 if r == 0 else absi(x) < 12):
+						continue
+					var l := [x * 0.1, z * 0.1, r]
+					if e.passt(d, k, l, st) == "":
+						return l
 	return []
 
 
@@ -644,9 +647,10 @@ func posen() -> void:
 		ma.prog["hausplatz"] = [fk.ich()]
 		ma.prog["stube"] = {fk.ich(): {"auf": 1, "tag": tag(), "mt": -1, "mn": 6, "zt": -1, "zs": REIF}}
 		ma.haus.auffrischen()
+		while ma.haus.grund[0].node.position == Vector3.ZERO:
+			await get_tree().create_timer(0.5).timeout
 		await get_tree().create_timer(1.6).timeout
 		var t: Transform3D = ma.haus.grund[0].node.global_transform
-		print("STUBE ", t, ma.haus.namen(), ma.haus.grund.size())
 		var h: Vector3 = ma.haus.HAUS_POS
 		ma._pose(t * (h + Vector3(0.2, 0.16, -1.5)), t * (h + Vector3(-0.1, 0.9, 1.6)), -0.12)
 		await get_tree().create_timer(1.0).timeout])
