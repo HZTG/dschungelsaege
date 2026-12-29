@@ -547,7 +547,7 @@ func malen(c: Control, g: Vector2) -> void:
 
 
 func target(_p: Vector3) -> Array:
-	if node == null or not phase in ["", "warte"] or bin_dabei() or main.fish_state != "":
+	if node == null or not phase in ["", "warte"] or bin_dabei() or main.fish_state != "" or not fk.eisangeln.target(_p).is_empty():
 		return []
 	return ["spiel"] if fk.schaut(welt(Vector3(0, 1.0, 0)), 9.0, 0.55) or fk.schaut(welt(Vector3(0, 2.0, -BREIT - 0.9)), 6.0, 0.6) or fk.schaut(welt(Vector3(-LANG, 1.0, 0)), 5.0, 0.6) or fk.schaut(welt(Vector3(0, 0.8, BREIT)), 6.0, 0.6) else []
 

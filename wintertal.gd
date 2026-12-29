@@ -26,6 +26,15 @@ func _init() -> void:
 	eigen_bild = "sz_wintertal"
 
 
+## Auch vor der offenen Tür ist frei: vom Waldweg aus sieht man den Kühlschrank leuchten
+func ort_da() -> bool:
+	var alt := gerodet
+	var da := super()
+	if da and gerodet != alt and multiplayer.is_server():
+		fk._roden(node, AABB(Vector3(-3.6, 0, -11.0), Vector3(7.2, 5.0, 7.0)))
+	return da
+
+
 func mitte() -> Vector3:
 	return MITTE
 
@@ -385,7 +394,8 @@ func posen() -> void:
 	main.shot_posen.append(["wintertal_platz", func():
 		await fuer_bild()
 		main._pose(MITTE + Vector3(3, 0.2, 31), MITTE + Vector3(-1, 0, 0), 0.02)
-		await get_tree().create_timer(1.0).timeout])
+		await get_tree().create_timer(1.0).timeout
+		print("MESS wintertal_platz Aufrufe ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " Dreiecke ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))])
 	main.shot_posen.append(["wintertal_nacht", func():
 		await fuer_bild()
 		main.day_time = 0.9
