@@ -8,11 +8,13 @@ func _init() -> void:
 
 
 ## Was Ada gerade tut: [Schritt, Bedingung, Ziel]
-const LAGE := "[main.tutor.schritt(), main.tutor.gast, main.tutor.ziel, main.tutor.fertig(), main.tutor.tut_merken(), main.prog.get(\"mieter\", {}).get(main._pname(ich), [0])[0]]"
+func lage() -> Array:
+	var tu: Node = main.tutor
+	return [tu.schritt(), tu.gast, tu.ziel, tu.fertig(), tu.tut_merken(), main.funktionen.mieter.stand(main.my_name)[0]]
 
 
 func _lage(gast_: int) -> Array:
-	var l = await _sieht(gast_, LAGE)
+	var l = await _sieht(gast_, "lage()")
 	return l if l is Array else [-1, str(l), Vector3.INF, false, -1, -1]
 
 
