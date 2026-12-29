@@ -259,7 +259,7 @@ func _spiel() -> Array:
 		_k("springen", "ru", Vector2(-240, -62), 42, "Springen", "kn_springen", {"act": "jump"}),
 		_k("benutzen", "ru", BENUTZEN, 58 if gross else 42, wort(m.interact.text), "kn_benutzen", {"act": "interact", "hell": gross, "blass": not da}),
 		_k("schleichen", "lu", Vector2(306, -234), 34, "Schleichen", "kn_schleichen", {"act": "schleichen", "bleibt": true, "blass": not affe}),
-		_k("menue", "ro", _oben(0), 36, "Menü", "f_zahnrad", {"taste": KEY_ESCAPE}), kn_mehr,
+		_k("menue", "ro", _oben(0), 36, "Aufhören" if m.funktionen and m.funktionen.feld.frei else "Menü", "kn_zurueck" if m.funktionen and m.funktionen.feld.frei else "f_zahnrad", {"taste": KEY_ESCAPE, "hell": m.funktionen and m.funktionen.feld.frei != null}), kn_mehr,
 		_k("tafel", "ro", _oben(2), 36, "Tafel", "ht_tafel", {"act": "holztafel"}),
 		_k("karte", "ro", _oben(3), 36, "Karte", "ht_karte", {"act": "weltkarte"}),
 		_k("sicht", "ro", _oben(4), 36, naechste[0], naechste[1], {"tu": ansicht_weiter})]

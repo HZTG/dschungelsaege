@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 216  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 217  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -10926,7 +10926,7 @@ func _fps_grenze(hz: float) -> int:
 		return mini(n, tempo.LEISE) if n > 0 else tempo.LEISE
 	if mobile and tempo.gang > 0:  # Update 213: gleichmäßig statt mal schnell, mal langsam
 		return mini(n, tempo.gang) if n > 0 else tempo.gang
-	return maxi(n, ceili(hz)) if cfg.vsync and n >= 120 and not mobile else n
+	return maxi(n, ceili(hz)) if n >= 120 and not mobile else n   # Update 218: auch ohne VSync, 120 Bilder auf 144 oder 165 Hz ruckeln beim Umschauen
 
 
 const MENUE_HOECHSTENS := 1.15  # im Hauptmenü stehen Titel, Tafel und Figur nebeneinander, größer passt das nicht ins Bild
@@ -16357,7 +16357,7 @@ func _fish_tick(delta: float) -> void:
 				return
 	fish_bob.global_position = bob
 	fish_mark.visible = fish_state == "bite"
-	fish_mark.global_position = local_player.global_position + Vector3(0, 3.0, 0)
+	fish_mark.global_position = fish_spot + Vector3(0, 0.9, 0)   # an der Pose, nicht über dem Kopf
 	var mid := (tip + bob) / 2.0
 	fish_line.global_position = mid
 	if tip.distance_to(bob) > 0.05:

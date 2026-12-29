@@ -132,9 +132,9 @@ func _baum(p: Node3D) -> int:
 func _opfer(k: String, id: int) -> Node3D:
 	match k:
 		"opa":
-			return main.dorf.opa if main.dorf.opa.visible else null
+			return main.dorf.opa if main.dorf.opa and main.dorf.opa.visible else null
 		"berta":
-			return main.dorf.berta if main.dorf.berta.is_visible_in_tree() else null
+			return main.dorf.berta if main.dorf.berta and main.dorf.berta.is_visible_in_tree() else null
 	return main._player(id)
 
 

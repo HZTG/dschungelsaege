@@ -4,6 +4,7 @@ extends "res://zielmodul.gd"
 ## Das Spiel hat: knopf(code, gedrückt), raus(), finger(touch) und, wenn es will, maus(weg).
 
 var wer: Node = null
+var frei: Node = null          # ein Spiel, in dem man selbst läuft: nur Esc gehört ihm (talspiel.frei)
 var kam: Camera3D
 var war_ego := false
 var weg_: Array = []           # so lange sind Ziel-Karte und Knopfleiste weg, das Spiel braucht den Platz
@@ -61,6 +62,11 @@ func lass(m: Node) -> void:
 
 
 func _input(e: InputEvent) -> void:
+	if wer == null and frei != null and not headless and main.overlay_kind == "":
+		if e is InputEventKey and e.pressed and not e.echo and (e.physical_keycode == KEY_ESCAPE or e.keycode == KEY_ESCAPE) or e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_BACK:
+			frei.raus()
+			get_viewport().set_input_as_handled()
+		return
 	if wer == null or headless or main.overlay_kind != "":
 		return
 	if e is InputEventKey:

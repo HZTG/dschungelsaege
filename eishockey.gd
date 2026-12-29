@@ -446,6 +446,10 @@ func bild(delta: float) -> void:
 	tafel(bin_dabei() and phase != "", 560.0, 100.0)
 
 
+func frei() -> bool:
+	return true
+
+
 ## Während des Spiels bleibt man in der Bande
 func _in_der_bande() -> void:
 	var lp = main.local_player
@@ -543,6 +547,8 @@ func malen(c: Control, g: Vector2) -> void:
 		unten = tr("Er sitzt auf dem Puck! Rempel ihn an!")
 	elif absf(tor_z) > 0.5:
 		unten = tr("Sie haben ihr Tor verschoben!")
+	if not main.mobile and phase in ["bully", "lauf"]:
+		unten += "  ·  " + tr("Esc: Aufhören")
 	schrift(c, unten, Vector2(0, 84), 20, creme, g.x, mitte)
 
 

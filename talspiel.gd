@@ -61,6 +61,11 @@ func neu(_war: String) -> void:
 
 # ---------------------------------------------------------------- Runde
 
+## Spiele, in denen man selbst herumläuft: Esc oder "Aufhören" führt hinaus (feld.gd, touch.gd)
+func frei() -> bool:
+	return false
+
+
 func bin_dabei() -> bool:
 	return ich_id() in spieler
 
@@ -122,6 +127,10 @@ func stand(ph: String, wer: Array, dd: Array, seit: float) -> void:
 	neu(war)
 	if not bin_dabei() or ph == "":
 		fk.feld.lass(self)
+	if frei() and bin_dabei() and ph != "":
+		fk.feld.frei = self
+	elif fk.feld.frei == self:
+		fk.feld.frei = null
 
 
 func fuer_neue(id: int) -> void:
