@@ -631,14 +631,15 @@ func _puls() -> void:
 			if is_instance_valid(g[0]):
 				g[0].set_process(true)
 		main.tempo.gebremst.clear()
-		for f in main.tempo.funken:
-			if is_instance_valid(f):
-				f.process_mode = Node.PROCESS_MODE_INHERIT
 		main.tempo.probe = stufe
 		main.tempo.gesucht = false
 		main._pose(ab, mitte, 0.0)
 		await get_tree().create_timer(2.0).timeout
 		await _roh("camp " + ["", "wie 213", "wie 214"][stufe], ab, mitte)
+		var je_g := {}
+		for g in main.tempo.gebremst:
+			je_g[(g[0].get_script() as Script).resource_path.get_file()] = g[4]
+		print("MESSPULS Nebensachen im Spiel us=%d (alle Bilder zusammen) %s" % [je_g.values().reduce(func(x, y): return x + y, 0), _oben(je_g, 40)])
 	main._pose(ab, mitte, 0.0)
 	await get_tree().create_timer(1.0).timeout
 	var je := {}
@@ -652,13 +653,6 @@ func _puls() -> void:
 		var k: String = (n.get_script() as Script).resource_path.get_file()
 		je[k] = int(je.get(k, 0)) + (Time.get_ticks_usec() - t) / 40
 	print("MESSPULS us=%d %s" % [je.values().reduce(func(x, y): return x + y, 0), _oben(je, 100)])
-	var einzeln := {}  # was die Nebensachen je Aufruf kosten, gemessen über drei Sekunden Spielzeit
-	for g in main.tempo.gebremst.filter(func(e): return is_instance_valid(e[0])):
-		var tz := Time.get_ticks_usec()
-		for i in 120:
-			g[0]._process(0.025)
-		einzeln[(g[0].get_script() as Script).resource_path.get_file() + str(g[3])] = (Time.get_ticks_usec() - tz) / 120
-	print("MESSPULS Nebensachen %d us=%d %s" % [einzeln.size(), einzeln.values().reduce(func(x, y): return x + y, 0), _oben(einzeln, 110)])
 	for q in [2, 0, 2, 0]:
 		main.cfg.quality = q
 		var tz := Time.get_ticks_usec()

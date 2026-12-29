@@ -24081,8 +24081,6 @@ func _perf_knoten(x: Node, weit: float) -> void:
 		if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):
 			x.set_meta("perf", true)
 			x.visibility_range_end = clampf(20.0 + 12.0 * x.lifetime * x.initial_velocity_max, 30.0, 110.0)  # Rauch weiter als Funken
-		if mobile and not x.one_shot and x.visibility_range_end > 0.0:
-			tempo.funken.append(x)
 
 
 ## Runde 201: Am Handy nicht alle 10 Sekunden durch 16 000 Knoten gehen, sondern nur durch die, die seitdem dazukamen
