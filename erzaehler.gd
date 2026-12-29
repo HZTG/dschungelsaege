@@ -5,6 +5,7 @@ extends "res://verr219.gd"
 ## Was die Schrift sagt, rechnet jeder für sich. Fragen und Antworten kennt nur der Host. prog.verr219.wahr {Name: wahre Seiten}
 
 const PLATZ := AABB(Vector3(-1.8, 0.1, -1.2), Vector3(3.8, 2.4, 2.4))
+const RINGE := []
 const BLATT := Vector3(0, 0.95, -0.3)
 const ZEICHEN_S := 32.0        # so schnell wird getippt
 const MIN_S := 7.0             # so lange steht ein Satz mindestens
@@ -81,11 +82,14 @@ func ich_name() -> String:
 
 
 func _process(delta: float) -> void:
-	if not laeuft() or headless:
+	if not laeuft():
+		return
+	var steht := ort_da()
+	if headless:
 		return
 	uhr += delta
 	_schrift(delta)
-	if not ort_da() or not hier(30.0):
+	if not steht or not hier(30.0):
 		return
 	var da := heute("luege")
 	affe.n.visible = da

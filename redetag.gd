@@ -51,6 +51,7 @@ var an_ := false
 var still := 3.0
 var zuletzt := ["", ""]
 var such := 0.0
+var leer_t := 0.0
 var axt_tag := -1              # für diesen Tag sind die Wünsche gezogen
 var liste: Array = []          # drei Nummern aus WUNSCH
 var stufe := 0
@@ -80,6 +81,12 @@ func _process(delta: float) -> void:
 	uhr += delta
 	_wuensche(delta)
 	_gesichter()
+	leer_t -= delta
+	if leer_t < 0.0:
+		leer_t = 20.0
+		for n in fronten.keys():
+			if fronten[n].is_empty():
+				fronten.erase(n)
 	still -= delta
 	such -= delta
 	if still > 0.0 or such > 0.0 or main.overlay_kind != "":
@@ -139,6 +146,7 @@ func front(k: String) -> Array:
 				fronten[k] = [t.position, main._flat(t.normal).normalized()]
 	if fronten.has(k):
 		return fronten[k]
+	fronten[k] = []                # steht noch nicht: in 20 Sekunden wieder nachsehen
 	return []
 
 
