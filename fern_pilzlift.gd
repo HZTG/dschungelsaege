@@ -23,7 +23,7 @@ var steht_t := 0.0
 
 
 func _init() -> void:
-	_neu("pilzlift", 3, 4.6, "Pilz-Aufzug", "Lumi: Da steht ein Pilz, der ist höher als ein Haus. Und an der Seite steht: Bitte einsteigen!", "lift")
+	_neu("pilzlift", 3, 3.7, "Pilz-Aufzug", "Lumi: Da steht ein Pilz, der ist höher als ein Haus. Und an der Seite steht: Bitte einsteigen!", "lift")
 
 
 func aufbau() -> void:
