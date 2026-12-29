@@ -492,8 +492,7 @@ func _laternen_mesh() -> void:
 		fern.append(t[-2])
 	lat_mesh = _verschmelzen(t)
 	var weit := _verschmelzen(fern)
-	var arr := range(weit.get_surface_count()).map(func(s): return weit.surface_get_arrays(s))
-	lat_mesh.set_meta("fern", [arr, arr])
+	lat_mesh.set_meta("fern", range(weit.get_surface_count()).map(func(s): return weit.surface_get_arrays(s)))
 
 
 func _lat_feld(p: Vector3) -> Variant:

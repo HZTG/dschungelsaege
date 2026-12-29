@@ -7,7 +7,7 @@ nie sieht (Innenräume, Rückseiten, was in der Wand steckt)."""
 import sys, json, struct, heapq, multiprocessing
 import numpy as np
 
-STUFEN = [(0.03, 0.08), (0.07, 0.14)]  # FEHLER, WINZIG in Metern. Ab wann sie gelten, steht in fern.gd KANTEN
+FEHLER, WINZIG = 0.045, 0.11  # in Metern. Ab wann die Form gilt, steht in fern.gd KANTE
 PLATZ = 450e3    # ungepackt (geschätzt), macht etwa 270 KB: die App-Datei hat kaum Luft, die meisten gesparten Dreiecke je Byte zuerst
 LOHNT = 0.75      # höchstens so viel darf übrig bleiben, sonst lohnt keine eigene Form
 
@@ -124,7 +124,7 @@ def sichtbar(V, F, ob, beide):
 
 def modell(a):
     name, mal, fl = a
-    return name, mal, sum(len(x[2]) for x in fl), [stufe(fl, f, w) for f, w in STUFEN]
+    return name, mal, sum(len(x[2]) for x in fl), stufe(fl, FEHLER, WINZIG)
 
 def stufe(fl, fehler, winzig):
     V, F, S, ab = [], [], [], 0
@@ -158,53 +158,38 @@ def stufe(fl, fehler, winzig):
     return len(F), aus
 
 def auswahl(erg):
-    """Je Byte die meisten gesparten Dreiecke zuerst. Die feine Stufe allein gilt überall in der Ferne, neben der groben nur noch auf dem ersten Drittel"""
-    platz, gut = PLATZ, [{} for _ in STUFEN]
-    gross = [{n: sum(len(f[2]) * 0.73 + len(f[3]) * 0.9 + 20 for f in x[-1]) for n, x in e.items()} for e in erg]
-    def wert(st, n):
-        alt, neu, mal, _ = erg[st][n]
-        if st == 0: return (alt - neu) * mal * (0.35 if n in gut[1] else 1) / gross[0][n]
-        return ((gut[0][n][1] if n in gut[0] else alt) - neu) * mal * 0.65 / gross[1][n]
-    offen = {(st, n) for st, e in enumerate(erg) for n in e}
-    while offen:
-        w, st, n = max((wert(st, n), st, n) for st, n in offen)
-        if w <= 0: break
-        offen.discard((st, n))
-        if gross[st][n] <= platz:
-            platz -= gross[st][n]; gut[st][n] = erg[st][n]
+    platz, gut = PLATZ, {}
+    gross = {n: sum(len(f[2]) * 0.73 + len(f[3]) * 0.9 + 20 for f in x[1]) for n, x in erg.items()}
+    for n in sorted(erg, key=lambda n: erg[n][0] / gross[n], reverse=True):
+        if erg[n][0] > 0 and gross[n] <= platz:
+            platz -= gross[n]; gut[n] = erg[n]
     return gut
 
 def schreiben(pfad, erg):
     """[Länge][Kopf als JSON][x][y][z][Dreiecke], alles als Unterschied zum Nachbarn (packt sich kleiner), das Ganze mit zstd. Liest fern.gd"""
     import zstandard
-    kopf, spuren = [], [[], [], [], []]
-    for st in range(len(STUFEN)):
-        kopf.append({})
-        for name in sorted(erg[st]):
-            kopf[st][name] = []
-            for ecken, farbe, orte, idx in erg[st][name][-1]:
-                kopf[st][name].append([ecken, *farbe, len(orte) // 3, len(idx)])
-                for k in range(3): spuren[k].append(np.diff(np.array(orte[k::3], int), prepend=0))
-                i = np.array(idx, int)
-                if len(i): spuren[3].append(np.maximum.accumulate(np.concatenate([[-1], i]))[:-1] + 1 - i)
+    kopf, spuren = {}, [[], [], [], []]
+    for name in sorted(erg):
+        kopf[name] = []
+        for ecken, farbe, orte, idx in erg[name][1]:
+            kopf[name].append([ecken, *farbe, len(orte) // 3, len(idx)])
+            for k in range(3): spuren[k].append(np.diff(np.array(orte[k::3], int), prepend=0))
+            i = np.array(idx, int)
+            if len(i): spuren[3].append(np.maximum.accumulate(np.concatenate([[-1], i]))[:-1] + 1 - i)
     k = json.dumps(kopf, separators=(",", ":")).encode()
     roh = struct.pack("<I", len(k)) + k
     for sp in spuren:
         b = np.concatenate(sp).astype("<i4").tobytes(); roh += struct.pack("<I", len(b)) + b
     open(pfad, "wb").write(struct.pack("<I", len(roh)) + zstandard.ZstdCompressor(level=22, write_content_size=True).compress(roh))
-    print([len(x) for x in kopf], "Modelle,", len(open(pfad, "rb").read()), "Bytes")
+    print(len(kopf), "Modelle,", len(open(pfad, "rb").read()), "Bytes")
 
 if __name__ == "__main__":
     alle = list(lesen(sys.argv[1])); nur = sys.argv[3:]
     if nur: alle = [a for a in alle if a[0] in nur]
-    erg = [{} for _ in STUFEN]; summe = [0] * (len(STUFEN) + 1)
+    erg = {}
     with multiprocessing.Pool(3) as pool:
-        for name, mal, alt, st in pool.imap_unordered(modell, alle, 1):
-            vor = alt; summe[0] += alt * mal
-            for i, (neu, aus) in enumerate(st):
-                if aus is not None and neu <= vor * LOHNT:
-                    erg[i][name] = (alt, neu, mal, aus); vor = neu
-                summe[i + 1] += vor * mal
-            print("%-44s %6d -> %s" % (name, alt, [x[0] for x in st]), flush=True)
-    print("Summe", summe)
+        for name, mal, alt, (neu, aus) in pool.imap_unordered(modell, alle, 1):
+            if aus is not None and neu <= alt * LOHNT:
+                erg[name] = ((alt - neu) * mal, aus)
+            print("%-44s %6d -> %6d" % (name, alt, neu), flush=True)
     schreiben(sys.argv[2], auswahl(erg))
