@@ -234,6 +234,7 @@ const BAU := {
 	"BauSuedOst": [5.7, 337.0, 90.0, 3.2, 1.9],
 	"BauSuedWest": [-5.7, 337.0, -90.0, 3.2, 1.9],
 	"BauOst": [66.0, 276.6, 0.0, 3.2, 1.9],
+	"AxtMalplatz": [60.8, 304.6, 0.0, 2.6, 2.4, "Axt-Malplatz", "handwerk"],  # Runde 217
 	"BauGasse": [53.5, 304.6, 0.0, 3.2, 1.9],
 }
 ## Runde 215: acht runde Steinplätze für eigene Sachen (schmuckplatz.gd), gut zu sehen vom Weg aus: [x, z, Drehung, Breite, Tiefe]
