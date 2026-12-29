@@ -463,8 +463,14 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array(), PackedVector3Array(), PackedVector3Array()])
 	var ab: int = f[0].size()
 	var ecken: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var normalen := PackedVector3Array()
+	if arr[Mesh.ARRAY_NORMAL] != null:
+		normalen = arr[Mesh.ARRAY_NORMAL]
+	else:  # ohne Licht (unshaded) hat manches Modell keine
+		normalen.resize(ecken.size())
+		normalen.fill(Vector3.UP)
 	f[0].append_array(xf * ecken)
-	f[1].append_array(Transform3D(xf.basis.inverse().transposed(), Vector3.ZERO) * (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array))
+	f[1].append_array(Transform3D(xf.basis.inverse().transposed(), Vector3.ZERO) * normalen)
 	var farben := PackedColorArray()
 	if arr[Mesh.ARRAY_COLOR] != null:
 		farben = arr[Mesh.ARRAY_COLOR]
@@ -474,7 +480,7 @@ func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, x
 	f[2].append_array(farben)
 	if main.mobile:  # für den Handy-Shader, siehe netz.gdshader
 		f[5].append_array(Transform3D(Basis.from_scale(kachel * Vector3(1, -1, 1)), Vector3.ZERO) * ecken)
-		f[6].append_array(arr[Mesh.ARRAY_NORMAL])
+		f[6].append_array(normalen)
 	var nr := PackedFloat32Array()
 	nr.resize(ecken.size())
 	nr.fill(zeile)

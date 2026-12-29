@@ -133,7 +133,8 @@ func bauen() -> void:
 	var bild := await _packen(stuecke, wohin)
 	if bild == null:
 		return
-	print("Schriftnetz: %d Schilder von %d" % [teile.size(), main.find_children("*", "Label3D", true, false).size()])
+	if "--handymess" in OS.get_cmdline_user_args():
+		print("Schriftnetz: %d Schilder von %d, Buchstaben-Bild %s" % [teile.size(), main.find_children("*", "Label3D", true, false).size(), bild_groesse])
 	var gruppen := {}
 	for t in teile:
 		var l = t[0]
@@ -205,7 +206,6 @@ func _packen(stuecke: Dictionary, wohin: Dictionary) -> Texture2D:
 		p.x += k[1].size.x + LUFT
 		reihe = maxi(reihe, k[1].size.y)
 	bild_groesse = Vector2i(BREIT, (p.y + reihe + LUFT + 255) / 256 * 256)
-	print("Schriftnetz: %d Buchstaben, Bild %s" % [ks.size(), bild_groesse])
 	if bild_groesse.y > HOCH:
 		return null
 	var bild := Image.create(bild_groesse.x, bild_groesse.y, false, Image.FORMAT_LA8)
@@ -284,8 +284,6 @@ func _feld(teile: Array, stuecke: Dictionary, bild: Texture2D, art: String) -> v
 		RenderingServer.instance_geometry_set_visibility_range(f.inst, 0.0, sicht, 0.0, 0.0, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
 	RenderingServer.instance_geometry_set_cast_shadows_setting(f.inst, RenderingServer.SHADOW_CASTING_SETTING_OFF)
 	felder.append(f)
-	if "--handymess" in OS.get_cmdline_user_args():
-		print("Schriftnetz Feld %s Schilder %d, Sicht %.0f, %s" % [art, neue.size(), sicht, kasten])
 	for s in neue:
 		schilder.append(s)
 		s.l.visibility_changed.connect(_sichtbar.bind(s))
@@ -314,9 +312,6 @@ func _zeigen(s: Schild, an: bool) -> void:
 
 
 func _loslassen(s: Schild) -> void:
-	if "--handymess" in OS.get_cmdline_user_args():
-		var n := _stand(s.l)
-		print("Schriftnetz los: %s %s" % [s.l.text.left(20).replace("\n", "/"), range(n.size()).filter(func(i): return n[i] != s.stand[i]).map(func(i): return [i, s.stand[i], n[i]])])
 	s.fertig = true
 	_zeigen(s, false)
 	RenderingServer.instance_set_layer_mask(s.l.get_instance(), s.l.layers)
