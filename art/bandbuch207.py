@@ -83,10 +83,11 @@ def sch8():  # Runde 215: Blitz
     return [flach([(-0.012, 0.08), (0.04, 0.08), (0.014, 0.018), (0.048, 0.018), (-0.03, -0.09), (-0.006, -0.012), (-0.042, -0.012)], m("SchmuckBlitz", 1.0, 0.82, 0.15, emit=(0.4, 0.28, 0.02)), 0.035)]
 def sch9():  # Mond
     return [flach([(math.cos(a) * 0.075, math.sin(a) * 0.075) for a in [math.radians(x) for x in range(60, 301, 24)]] + [(math.cos(a) * 0.062 + 0.032, math.sin(a) * 0.062) for a in [math.radians(x) for x in range(284, 75, -26)]], m("SchmuckMond", 0.86, 0.9, 1.0, emit=(0.16, 0.2, 0.34)), 0.035)]
-for k, f in enumerate((sch0, sch1, sch2, sch3, sch4, sch5, sch6, sch7, sch8, sch9)): N(oese() + f(), "Schmuck%d" % k)
+def sch10():  # Runde 216: kleine E-Gitarre für die harten Lieder
+    r = m("SchmuckGitarre", 0.86, 0.1, 0.14, emit=(0.2, 0.01, 0.02)); h = m("SchmuckHals", 0.24, 0.15, 0.1)
+    return [flach([(x, z + 0.05) for x, z in ((-0.055, -0.12), (0.0, -0.135), (0.06, -0.115), (0.056, -0.07), (0.04, -0.055), (0.06, -0.01), (0.036, 0.0), (0.012, -0.035), (-0.02, -0.03), (-0.045, 0.015), (-0.064, -0.005), (-0.042, -0.06))], r, 0.03), box((0.018, 0.036, 0.12), (0.0, 0, -0.07), h), box((0.036, 0.036, 0.03), (0.004, 0, -0.012), h), box((0.05, 0.038, 0.01), (0.0, 0, -0.15), GOLD)]
+for k, f in enumerate((sch0, sch1, sch2, sch3, sch4, sch5, sch6, sch7, sch8, sch9, sch10)): N(oese() + f(), "Schmuck%d" % k)
 export(os.path.join(W, "models", "bandbuch207.glb"), out)
 d = {o.name: o for o in out}
-for k in range(10):
+for k in ([int(a) for a in sys.argv[1:]] or range(11)):
     p = os.path.join(W, "icons", "bb_%d.png" % k); render_icon(p, [d["Schmuck%d" % k]], 256, cam_dir=(0.25, 1.9, 0.2)); quadrat(p)
-if len(sys.argv) > 1:
-    render_icon(sys.argv[1], [d["BuchPult"], d["Buch"]], 500, cam_dir=(0.5, 1.7, 1.3))

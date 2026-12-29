@@ -120,7 +120,7 @@ func im_weg(p: Vector3) -> bool:
 		var o: Vector3 = (bahnen[s].n as Node3D).global_transform.affine_inverse() * p
 		if absf(o.x) < 1.7 and o.z > -5.8 and o.z < 2.6:
 			return true
-	return false
+	return fk.bandshow.im_weg(p)
 
 
 ## bandspiel.gd: 0 = der Musiker spielt selbst, 1 = ein Spieler trifft, 2 = ein Spieler hat danebengegriffen
@@ -155,7 +155,7 @@ func meine_zeit() -> float:
 
 # ---------------------------------------------------------------- Lieder
 
-const FEST := 24                # so viele Lieder kann die Band von Anfang an
+const FEST := 29                # so viele Lieder kann die Band von Anfang an
 
 const ALT := 10                 # so viele eigene Lieder hatte sie vor Update 215
 
@@ -564,6 +564,7 @@ func _getroffen(s: int, e: Array, genau: bool, stumm: bool) -> void:
 	if e[3]:
 		zauber.gold_bis[s] = Time.get_ticks_msec() + 900
 	n.treffer(e[1], genau, e[3])
+	fk.bandshow.getroffen(s, e[5])
 	if e[4] >= 0:
 		n.treffer(e[4], genau, e[3])
 	if wer[s][0] >= BN.DAZU:  # Update 198: in der Band spielt das sonst niemand, der Ton kommt immer vom Finger
@@ -583,6 +584,7 @@ func schief(s: int) -> bool:
 		return false
 	schief_ms = jetzt + SCHIEF_MS
 	fk.banddschungel.ohren_zu()
+	fk.bandshow.daneben()
 	var w: int = wer[s][0]
 	var wo: Vector3 = bahnen[s].n.global_position + Vector3(0, 1, 0)
 	var l: RefCounted = bahnen[s].l
@@ -772,7 +774,7 @@ func druck(s: int, an: bool) -> void:
 			l.los(s)
 			tat.rpc(LOS, -1, int(l.punkte), l.serie)
 		return
-	if ueb == null and frei.druck(s, l):
+	if ueb == null and (fk.bandshow.wirbel_druck(s, l) or frei.druck(s, l)):
 		return
 	var stumm: bool = not l.voll
 	var r: Array = l.druck(s, meine_zeit())
@@ -884,7 +886,7 @@ func _bahn_tick(s: int, delta: float) -> void:
 		if ueb:
 			b.n.bild(ueb_t, ueb, PackedInt32Array(), delta)
 		return
-	if ich and b.l and not b.fertig and (not juke.playing or b.key != juke.start_ms or not b.l.noten.is_empty() and t > b.l.noten[-1][0] + b.l.noten[-1][2] + 1300.0):
+	if ich and b.l and not b.fertig and (not juke.playing or b.key != juke.start_ms or not b.l.noten.is_empty() and t > b.l.noten[-1][0] + b.l.noten[-1][2] + 1300.0 and not fk.bandshow.wartet(t)):
 		_abrechnen(b)
 	if juke.playing and not juke.auto and not juke.lied.is_empty() and b.key != juke.start_ms:
 		b.key = juke.start_ms
@@ -1067,6 +1069,7 @@ func _fill_platz() -> void:
 		g.hinweis(o, "Gerade spielt die Band \"%s\". Du steigst einfach mit ein." % main.juke.title)
 	g.hinweis(o, "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Tipp auf das Feld, sobald eine auf dem Knopf liegt." if main.mobile else "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Liegt eine auf dem Knopf, drückst du D, F, J oder K.")
 	fk.bandkampf.kachel(o)
+	fk.bandkleid.kachel(o)
 	var ra: GridContainer = g.raster(o)
 	if fk.buehne.offen():
 		g.hinweis(o, fk.buehne.satz())

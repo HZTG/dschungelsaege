@@ -270,7 +270,7 @@ func kipp_fx(ab_lage: int, d: Vector2) -> void:
 	uhr = 0.0
 	if headless:
 		return
-	ton("hk_krach" if main.sfx.has("hk_krach") else "rumpel", wo(ort(ab_lage, 0)), 0.0)
+	ton("hk_krach_0" if main.sfx.has("hk_krach_0") else "rumpel", wo(ort(ab_lage, 0)), 0.0)
 	ton("rumpel", node.global_position, 0.0, 1.1)
 	var r := Vector3(d.x, 0, d.y).normalized()
 	for i in range(ab_lage + 1, stapel.size()):

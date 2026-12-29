@@ -48,7 +48,7 @@ func ende() -> void:
 	an = false
 	saal.ende()
 	if main.mobile:
-		Engine.physics_ticks_per_second = 60
+		Engine.physics_ticks_per_second = main.tempo.physik()
 	for g in langsam:
 		if is_instance_valid(g[0]):
 			g[0].set_process(true)
