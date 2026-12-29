@@ -1528,7 +1528,7 @@ func posen() -> void:
 		await warte.call(0.8)])
 	main.shot_posen.append(["schatten_baukasten", func():
 		heft.neu(self)
-		main._fill_overlay()
+		fk.oeffnen(self)
 		await warte.call(0.5)])
 	for k in REIHE.size():
 		main.shot_posen.append(["schatten_f%d_%s" % [k, REIHE[k]], func():

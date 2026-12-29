@@ -12,7 +12,7 @@ const KOEPFE := preload("res://campstreit.gd").KOEPFE
 const GLB := "fest215"
 const TAG_S := 720.0
 const RINGE := [30.0, 34.0, 38.0, 43.0, 48.0, 54.0, 60.0, 66.0]
-const SICHT := 55.0
+const SICHT := 38.0
 const NAH := 9.0
 const RUDI := Vector3(0, 0, 1.45)
 const VORN := [Vector3(-0.62, 0, 0.35), Vector3(0.62, 0, 0.35)]
@@ -826,8 +826,6 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	kopf("TRAUBOGEN", "Hier wird geheiratet. Mit Ringen aus Holz und einer Torte aus Bananen.")
-	main.overlay_icon.texture = main.icon_tex("torte")
-	main.overlay_icon.visible = true
 	g.reiter(body, ["Brautpaar im Camp", "Wir beide"], reiter_, func(i):
 		reiter_ = i
 		main._fill_overlay())

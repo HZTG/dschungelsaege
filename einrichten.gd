@@ -51,7 +51,7 @@ const SACHEN := {
 	"goldwand": ["Plattenwand", 0, "w", "Deine Goldenen Schallplatten. Leg eine auf!"],  # nicht zu bauen, goldplatten.gd schenkt sie
 	# Runde 215: vom Affen-Flohmarkt (KAUF), geliefert wird in die Möbelkiste
 	"bananenlampe": ["Bananenlampe", 0, "b", "Leuchtet reif. Bitte nicht schälen."],
-	"kaesetisch": ["Käsetisch", 0, "b", "In einem Loch wohnt eine Maus. Sie zahlt keine Miete."],
+	"kaesetisch": ["Käsetisch", 0, "b", "In einem Loch wohnt ein Käfer. Er zahlt keine Miete."],
 	"wolkensofa": ["Wolkensofa", 0, "b", "Weich wie eine Wolke. Regnet nur dienstags."],
 	"kaktus": ["Kaktus-Garderobe", 0, "b", "Er heißt Señor Autsch. Jacken hält er gern, Hände nicht."],
 	"donut": ["Donut-Sessel", 0, "b", "Mit echten Streuseln. Man klebt ein wenig."],

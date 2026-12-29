@@ -31,8 +31,6 @@ func partner(th: Node, a: int) -> Array:
 func fill(th: Node) -> void:
 	var body: VBoxContainer = th.main.overlay_body
 	th.kopf("PINOS PROGRAMMHEFT", "Such dir ein Stück aus oder schreib dein eigenes. Abends schaut Publikum zu.")
-	th.main.overlay_icon.texture = th.main.icon_tex("sh_affe")
-	th.main.overlay_icon.visible = true
 	th.main.guistil.reiter(body, ["Programm", "Mein Stück"], reiter, func(i):
 		reiter = i
 		if i == 1 and bau.is_empty():
@@ -103,7 +101,7 @@ func _baukasten(th: Node, body: Node) -> void:
 	g.knopf(r, "Bild weg", bau.b.size() > 1, func():
 		bau.b.remove_at(bild)
 		th.main._fill_overlay())
-	g.knopf(r, "Würfeln", true, func():
+	g.knopf(r, "Durchschütteln", true, func():
 		bau.b[bild] = zufall(th)
 		th.main.play_sfx("wuerfel", null, -8.0, 1.0)
 		th.main._fill_overlay())

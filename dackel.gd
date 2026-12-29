@@ -7,7 +7,7 @@ extends "res://zielmodul.gd"
 const FIGUREN := preload("res://figuren.gd")
 const GLB := "fest215"
 const RINGE := [30.0, 34.0, 38.0, 43.0, 48.0, 54.0, 60.0, 66.0]
-const SICHT := 60.0
+const SICHT := 38.0
 const LAUF := 3.4
 const SPUR_WEIT := [8.0, 12.0, 16.0, 10.0, 14.0, 6.5, 19.0]
 const REIHE_ORT := [Vector3(-2.2, 0, 1.3), Vector3(-0.75, 0, 1.3), Vector3(0.75, 0, 1.3), Vector3(2.2, 0, 1.3)]
@@ -517,8 +517,6 @@ func fill() -> void:
 	var f := heute()
 	var d: Array = DING[f.ding]
 	kopf("DETEKTEI WURST", tr("Dienstgrad: %s. Gelöste Fälle: %d.") % [tr(rang(int(s.n))), int(s.n)])
-	main.overlay_icon.texture = main.icon_tex("kn_lupe")
-	main.overlay_icon.visible = true
 	if int(s.gel) == 1:
 		var nm: String = tr(f.taeter[1])
 		g.hinweis(body, tr("Fall gelöst: %s war es. %s ist wieder da.") % [nm, _gross(tr(d[1]))])
@@ -600,7 +598,35 @@ func selbsttest() -> Array:
 	return f
 
 
+func _zahl() -> Array:
+	await get_tree().create_timer(3.0).timeout
+	var a := 0
+	var d := 0
+	for i in 12:
+		await get_tree().process_frame
+		a += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		d += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	return [a / 12, d / 12]
+
+
 func posen() -> void:
+	main.shot_posen.append(["mess", func():
+		var hz: Node = fk.hochzeit
+		while not node.visible or not hz.node.visible:
+			await get_tree().create_timer(0.5).timeout
+		main.day_time = 0.45
+		for e in [["camp_mitte", main.CENTER + Vector3(0, 1, 0), main.CENTER + Vector3(20, 1, 0), null], ["traubogen_nah", hz.node.global_transform * Vector3(0.7, 0.1, -6), hz.node.global_transform * Vector3(0, 1.3, 0.4), hz.node], ["detektei_nah", node.global_transform * Vector3(0.6, 0.1, -7), node.global_transform * Vector3(0, 1.2, 0.6), node], ["traubogen_45m", hz.node.global_transform * Vector3(0.7, 0.1, -45), hz.node.global_transform * Vector3(0, 1.3, 0.4), hz.node]]:
+			main._pose(e[1], e[2], -0.05)
+			var mit: Array = await _zahl()
+			var ohne := []
+			if e[3]:
+				e[3].visible = false
+				var pf := (e[3] == node)
+				(self if pf else hz).set_process(false)
+				ohne = await _zahl()
+				(self if pf else hz).set_process(true)
+				e[3].visible = true
+			print("GEWICHT ", e[0], " mit ", mit, " ohne ", ohne)])
 	var ma = main
 	main.shot_posen.append(["dackel_reihe", func():
 		ma.day_time = 0.45
