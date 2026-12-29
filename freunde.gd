@@ -307,10 +307,10 @@ func _host_tick(delta: float) -> void:
 	var step := walk_acc >= 1.0
 	for p in main.players_node.get_children():
 		var pid := int(str(p.name))
-		var m: Array = moved.get(pid, [p.global_position, now])
-		var d: float = main._flat(m[0]).distance_to(main._flat(p.global_position))
+		var m: Array = moved.get_or_add(pid, [p.global_position, now])   # Runde 217: ohne Merken blieb der Abstand immer null, "Meter gelaufen" und Rausziehen gingen nie
+		var d: float = main._flat(m[0]).distance_to(main._flat(p.global_position)) if step else 0.0
 		if d > 1.0:
-			if step and d < 40.0:  # Teleport zaehlt nicht
+			if d < 40.0:  # Teleport zaehlt nicht
 				main._stat(pid, "laufen", d)
 			moved[pid] = [p.global_position, now]
 	if step:

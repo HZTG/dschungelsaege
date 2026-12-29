@@ -6,7 +6,7 @@ const PLATZ := AABB(Vector3(-1.7, 0.1, -2.2), Vector3(3.4, 3.2, 4.0))
 const SAETZE := [
 	"Pst! A. hat das Spiel gebaut. Ich habe nur die Fehler gemacht.",
 	"A. sagt: Es ist fast fertig. Das sagt A. seit einem Jahr.",
-	"Nicht anfassen! Das ist die Taste für die Bäume. Drückt man sie, sind es Kühe.",
+	"Nicht anfassen! Der Knopf macht die Bäume. Noch einmal, und es sind Kühe.",
 	"Ich tippe hier alles. Auch das hier. Und das. Und das auch.",
 	"A. wollte ein Spiel ohne Affen. Dann kam ich.",
 	"Du bist gar nicht eingeplant! Seite 12: Hier schaut nie jemand nach.",

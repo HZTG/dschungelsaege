@@ -73,7 +73,7 @@ static func fest_an(wt: int) -> bool:
 
 ## Samstag und Sonntag etwas Verschiedenes, und nächste Woche wieder: drei Sachen, zwei Tage, also wandert es
 static func art_von(etag: int) -> String:
-	var woche := floori((etag + 4) / 7.0)          # Tag 0 der Uhr war ein Donnerstag
+	var woche := floori((etag + 5) / 7.0)          # Tag 0 der Uhr war ein Donnerstag, hier fängt die Woche am Samstag an
 	return ARTEN[posmod(woche * 2 + (1 if posmod(etag + 4, 7) == 0 else 0), ARTEN.size())]
 
 
@@ -388,7 +388,7 @@ func _schluss(gut: bool) -> void:
 			var sache: String = {"kapi": "honig", "tafel": "banane", "huhn": "kokos"}[art]
 			main._give(p.peer_id, sache, 3)
 			main._tell(p.peer_id, "Fest geschafft! +%s Geld, %d %s" % [main.fmt(g), 3, main.sache(sache, 3)])
-		main.sync_prog.rpc(main.prog)
+		main._send_team(0, "")   # erst jetzt ist aller Lohn in der Kasse
 	lage.rpc("ende", art, 0.0, ziel, punkte, zustand, {}, saat)
 	gag_fx.rpc("gut" if gut else "knapp", punkte, 0)
 	in_sek(9.0, func():

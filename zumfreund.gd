@@ -91,7 +91,7 @@ func _loch(o: Vector3, ry: float, spruch: String) -> Node3D:
 	fk.rolle(n, 0.8, 0.05, Vector3(0, 0.02, 0), Color(0.1, 0.07, 0.05), 12)
 	for k in 7:
 		var h := ding("WoSchlamm", n, Vector3(cos(k * 0.9) * 0.95, 0.06, sin(k * 0.9) * 0.95), 0.75)
-		h.rotation = Vector3(-PI / 2, 0, k * 1.7)
+		h.rotation = Vector3(PI / 2, 0, k * 1.7)
 	var m := ding("Maulwurf", n, Vector3(0.95, -0.12, 0.5), 0.8, "wald216")
 	sagt({"n": m, "blase": fk.blase(m, 1.5)}, 1.5, tr(spruch), 3.2)
 	plopp(n, 1.0, 0.25)
@@ -112,7 +112,7 @@ func tunnel_fx(peer: int, a: Vector3, b: Vector3, dur: float, z: int) -> void:
 	main.add_child(hu)
 	hu.set_meta("darf_rein", true)
 	for k in 3:                   # der Hügel, der durch den Wald saust, und zwei kleinere dahinter
-		ding("WoSchlamm", hu, Vector3(0, 0.05, k * 1.0), 2.0 - k * 0.5).rotation = Vector3(-PI / 2, 0, k * 2.0)
+		ding("WoSchlamm", hu, Vector3(0, 0.05, k * 1.0), 2.6 - k * 0.6).rotation = Vector3(PI / 2, 0, k * 2.0)
 	hu.global_position = a
 	hu.rotation.y = atan2(-ri.x, -ri.z)
 	hu.visible = false
@@ -230,7 +230,11 @@ func posen() -> void:
 		bildkamera(Vector3(5.0, 2.2, 295.5), Vector3(2, 0.7, 300))
 		await get_tree().create_timer(0.55).timeout])
 	main.shot_posen.append(["zumfreund_huegel", func():
-		await get_tree().create_timer(1.6).timeout
+		for x in fahrten:
+			x.t = 0.99
+		await get_tree().create_timer(0.4).timeout
+		tunnel_fx(ich_id(), Vector3(2, 0.2, 300), Vector3(0, 0.2, 240), 8.0, 0)
+		await get_tree().create_timer(1.8).timeout
 		var o: Vector3 = fahrten[0].huegel.global_position if not fahrten.is_empty() else Vector3(2, 0, 290)
 		bildkamera(o + Vector3(1.5, 2.4, 3.5), o)
 		await get_tree().create_timer(0.1).timeout])
