@@ -919,7 +919,7 @@ func _erfuellt(bed: String, zk: String) -> bool:
 		"sicht":
 			return main.touch != null and main.touch.ansicht() != ab_sicht
 		"freund":
-			return ziel == Vector3.INF and step_t > 4.0 or ziel != Vector3.INF and main._flat(lp.global_position).distance_to(main._flat(ziel)) < FREUND_NAH
+			return ziel == Vector3.INF and step_t > 8.0 or ziel != Vector3.INF and main._flat(lp.global_position).distance_to(main._flat(ziel)) < FREUND_NAH
 		"felled":
 			return main.tut_flags.get("felled", false)
 		"dick":

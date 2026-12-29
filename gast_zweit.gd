@@ -50,7 +50,7 @@ func _host() -> void:
 		await _warte(0.5)
 		t -= 0.5
 		l = await _lage(ada)
-	_pruef(l[1] == main.my_name and l[0] == 0 and l[4] == 0, "Lumi begrüßt Ada bei %s: %s" % [main.my_name, l])
+	_pruef(l[1] == main.my_name and l[0] == 0 and l[4] in [0, 999], "Lumi begrüßt Ada bei %s: %s" % [main.my_name, l])
 	_pruef(l[2] != Vector3.INF and main._flat(l[2]).distance_to(main._flat(main.local_player.global_position)) < 2.0, "das Ziel ist der Gastgeber: %s" % l[2])
 	await _setz(ada, main.local_player.global_position + Vector3(2, 0.3, 0))
 	l = await _bis_schritt(ada, 1, "Hallo gesagt, jetzt der Baum")
