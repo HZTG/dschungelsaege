@@ -441,7 +441,7 @@ func besetzt(s: Array, laeuft_: bool) -> void:
 		ton("st_hmpf", sofa.global_position, 0.0, 0.8)
 		wackel = 0.5
 		if jetzt == 0:
-			main.notify_local("Du lenkst. Eine Bremse gibt es nicht. Festhalten!" if main.mobile else "Du lenkst: [W] lässt den Motor an, [A] und [D] lenken. Eine Bremse gibt es nicht.")
+			main.notify_local("Du lenkst! Nach vorn, dann springt der Motor an. Eine Bremse gibt es nicht.")
 		else:
 			main.notify_local("Lehn dich nach links und rechts, dann lenkst du ein bisschen mit!")
 	else:

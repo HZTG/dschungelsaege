@@ -202,7 +202,7 @@ func target(p: Vector3) -> Array:
 
 
 func prompt(t: Array) -> String:
-	return "[E] Dem Erzähler widersprechen" if t[0] == "frage" else "[E] Eine Taste drücken"
+	return "[E] Dem Erzähler widersprechen" if t[0] == "frage" else "[E] Die Schreibmaschine antippen"
 
 
 func use(t: Array) -> void:
