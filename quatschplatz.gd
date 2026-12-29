@@ -645,7 +645,7 @@ func _wirkung(was: String, wen: int) -> void:
 				if fremd == main.local_player and was != "tanzen":
 					fremd.velocity.y = 9.0
 				elif opfer == main._my_id():
-					main.emote_fx.rpc(opfer, 6)
+					main.req_emote.rpc_id(1, 6)
 			else:
 				_tun(wen, was)
 			if was == "umfallen":
