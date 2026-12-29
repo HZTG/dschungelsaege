@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 213
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 11131
-Welt gebaut in 19693 ms
+Bäume: 223350  ms: 16896
+Welt gebaut in 27990 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -563,11 +563,11 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS start_ms=35179 lade_ms=21879 speicher=563 MB hoechstens=564 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS start_ms=25027 lade_ms=16417 speicher=562 MB hoechstens=564 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -594,46 +594,11 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESSPULS Helfer 8, Knoten 16611
-MESSROH camp ohne Drosseln je Bild 17.78 ms (davon Anzeige malen 7.66), Physik-Schritt 1.04 ms, 783 Bilder, 900 Schritte
-MESSROH camp wie 213 je Bild 19.94 ms (davon Anzeige malen 7.36), Physik-Schritt 1.86 ms, 662 Bilder, 901 Schritte
-MESSROH camp wie 214 je Bild 15.62 ms (davon Anzeige malen 6.67), Physik-Schritt 0.88 ms, 880 Bilder, 901 Schritte
-MESSPULS us=4174 main.gd 1984, hud2.gd 278, kreise.gd 86, schrift.gd 66, taverne.gd 62, leben.gd 54, raten.gd 50, interact.gd 47, jukebox.gd 45, spaetzonen.gd 44, dorf.gd 42, ecken.gd 42, wettbewerb.gd 41, zucht.gd 41, helfermarkt.gd 39, netze.gd 37, camptiere.gd 30, kunden.gd 30, fern_tilda.gd 28, zonenleute.gd 27, campmusik.gd 27, koehlerei.gd 27, campstreit.gd 25, bauwerk.gd 22, karawane.gd 21, sprechblasen.gd 21, badehaus.gd 21, tutorial.gd 20, welt3.gd 19, schleichen.gd 19, feierabend.gd 18, holz2.gd 17, halle.gd 16, affen.gd 16, tiere.gd 15, garten.gd 15, wunder.gd 15, bienen.gd 14, talentbaum.gd 14, welt6.gd 14, campleute.gd 13, huhnchef.gd 13, werkstatt.gd 13, welt2.gd 13, duell.gd 13, minen2.gd 13, zonen.gd 12, faehig.gd 12, waldzonen.gd 11, waechter.gd 11, papier.gd 11, wachhund.gd 10, skulpturen.gd 10, wuensche.gd 10, biber.gd 10, posten.gd 10, meinbaum.gd 10, waldneu.gd 9, klausi.gd 9, gasthuette.gd 9, campkatze.gd 8, riesenkunst.gd 8, vogelscheuche.gd 8, laden.gd 8, tierfutter.gd 7, meldungen.gd 7, feste.gd 7, tierhof.gd 7, bandbuch.gd 7, flohmarkt.gd 7, fern_domino.gd 7, spiel.gd 7, kasduell.gd 7, kapistall.gd 6, fahrer.gd 6, stammkunden.gd 6, berufe.gd 6, seefische.gd 6, festwiese.gd 6, totems.gd 6, zeitung.gd 6, look.gd 6, tukanpost.gd 6, affenwurf.gd 6, hotbar.gd 6, kapitel.gd 6, vogelband.gd 6, waldradio.gd 5, rucksack3d.gd 5, forst.gd 5, haus.gd 5, haende.gd 5, laster.gd 5, leuchtturm.gd 5, holzhof.gd 5, fern_streit.gd 5, fundbuero.gd 5, kurs.gd 5, beute.gd 4, wackelturm.gd 4
-MESSPULS Nebensachen 106 us=825 taverne.gd0 62, dorf.gd0 43, leben.gd0 42, ecken.gd0 41, tiere.gd0 36, wettbewerb.gd0 33, helfermarkt.gd0 33, kunden.gd0 28, camptiere.gd0 27, zonenleute.gd0 26, koehlerei.gd0 23, welt3.gd0 23, campstreit.gd2 21, rueckkehr.gd2 20, bauwerk.gd4 19, zonen.gd0 16, feierabend.gd0 15, holz2.gd2 15, affen.gd0 15, garten.gd0 15, wunder.gd0 15, talentbaum.gd0 13, faehig.gd0 13, welt6.gd0 13, welt2.gd0 12, werkstatt.gd0 12, campleute.gd0 12, minen2.gd0 11, posten.gd0 10, waldzonen.gd0 10, meinbaum.gd0 9, wuensche.gd2 9, waldneu.gd0 8, tierfutter.gd0 7, feste.gd0 7, flohmarkt.gd0 7, spiel.gd0 7, fahrer.gd2 6, kapistall.gd2 6, totems.gd2 5, stammkunden.gd0 5, kurs.gd2 5, holzhof.gd2 5, forst.gd2 5, lustig.gd2 4, bodenbild.gd2 4, haus.gd2 4, ausbau.gd2 3, helfersitze.gd2 3, campmitte.gd2 2, brunnen.gd2 2, wetterwette.gd4 2, karawane.gd0 2, andenken.gd4 2, fuhrpark.gd2 2, campjahr.gd2 2, orte6.gd2 2, bretter.gd2 2, spassrekorde.gd2 2, flasche.gd4 1, witzbaum.gd4 1, konzertplakat.gd2 1, flagge.gd1 1, wanderstempel.gd2 1, fotoraetsel.gd2 1, zeitkapsel.gd4 1, pakete.gd2 1, finale.gd2 1, entdeckerwand.gd4 1, rangtafel.gd2 1, zunft.gd2 1, museum.gd0 1, zonentor.gd2 1, lagerhaus.gd2 1, klima.gd2 1, viertel.gd4 1, polaroid.gd2 1, regal.gd2 1, sammler.gd2 1, helferherz.gd2 1, fotowett.gd4 1, aufgabenzettel.gd2 0, campschmuck.gd0 0, kisten6.gd2 0, schneeberg.gd4 0, bettbaum.gd2 0, campwege.gd2 0, frage.gd2 0, trupp.gd2 0, opaspur.gd2 0, insel_ort.gd2 0, runde_jahr.gd2 0, ausguck.gd4 0, luecken.gd2 0, rueckgabe.gd2 0, erkundung.gd4 0, mitspieler.gd2 0, hausstufen.gd2 0, natur.gd2 0, morgenrot.gd2 0, tiefe.gd2 0, waschbaer.gd2 0, tierbuch.gd2 0, notizbuch.gd2 0, burg.gd2 0, erfahrung.gd2 0
-MESSPULS takten je Bild 870 us
-MESSPULS main _update_price_board 285, _server_tick 232, P:player.gd 191, _affen_schritt 147, _update_hud 130, _workers_tick 92, _band_anim 58, _stream_chunks 25, _update_daylight 21, _local_auto 12, _altar_tick 10, _lan_tick 8, _parrot_visuals 4, _geheim_tick 4, P:spaetzonen.gd 3, _koenig_anim 3, P:leben.gd 3, P:ecken.gd 3, _rollen_tick 3, _update_bodies 2, _specials_tick 2, _camp2_tick 2, _parrot_tick 1, _event_tick 1, P:verborgen.gd 1, _mine_tick 1, _jz_tick 1, _ents_anim 1, _footprints_tick 1, _squirrels_tick 1, _erf_tick 1, P:main.gd 0, _ship_tick 0, P:fundwerk.gd 0, _market_tick 0, _fab_tick 0, _track_money 0, _interest_tick 0, _posten_tick 0, _koenig_tick 0, _build_tick 0, P:grossmomente.gd 0, P:zonen.gd 0, P:team.gd 0, _heat_tick 0, _insel_tick 0, _fish_tick 0, _radio_out_tick 0, P:quatsch.gd 0, _feuer_flackern 0, _animate_ship 0, _animate_fab 0, _combo_tick 0, _animate_sloth 0, _animate_menu 0, _update_pings 0, _maus_in_ruhe 0
-MESSPULS Ziele us=1596 hinweis allein 1107, draussen.gd 68, museum.gd 36, zonenleute.gd 27, schleichen.gd 21, taverne.gd 20, wippe.gd 14, karussell.gd 13, camptiere.gd 13, geschichten.gd 13, dorf.gd 13, spieluhr.gd 11, klausi.gd 11, welt6.gd 9, bauwerk.gd 9, spiegelhaus.gd 9, badehaus.gd 8, holz2.gd 8, koehlerei.gd 7, pakete.gd 6, garten.gd 6, campstreit.gd 5, campmitte.gd 5, stationen.gd 5, team.gd 5, campleben.gd 5, elefant.gd 5, kugelbahn.gd 5, wuensche.gd 5, nussknacker.gd 5, gitarre.gd 4, kapistall.gd 4, wolkenmaschine.gd 4, einrichten.gd 4, minen2.gd 4, werkstatt.gd 4, seifenblasen.gd 4, wetterwette.gd 3, duell.gd 3, seefische.gd 3, goldplatten.gd 3, feste.gd 3, laster.gd 3, kunden.gd 3, wetterhaus.gd 2
-MESSHUD puls hinweis 992, m_update_price_board 297, m_server_tick 200, _pill_tick 188, p_physics_process 186, m_workers_visual 180, _ziel_tick 139, m_band_anim 61, p_update_visuals 59, p_local_move 54, m_update_hud 47, p_local_chop 42, _blick_namen 33, mmoney_mult 30, m_stream_chunks 26, m_update_daylight 25, affen 22, lampen 19, m_altar_tick 12, m_local_auto 12, mbag_cap 6, p_idle_anim 6, schriftbreite 5, m_parrot_visuals 4, p_viewmodel 4, _ruhig_tick 4, m_update_goal 3, m_koenig_anim 3, _geld_tick 3, m_geheim_tick 3, pweich 2, p_kamera_stoss 2, m_clock 2, m_update_bodies 2, m_ents_anim 1, m_jz_tick 1, _ring_tick 1, m_mine_tick 1, m_footprints_tick 1, m_camp2_tick 1, m_squirrels_tick 0, m_posten_tick 0, m_rollen_tick 0, m_fish_tick 0, p_weiter_pruefen 0, p_local_shoot 0, _erklaeren 0, _code_zeile 0, p_transport_visuals 0, m_feuer_flackern 0, m_build_tick 0, m_build_bar_tick 0, mis_night 0, m_erf_tick 0, mmill_mult 0, m_heat_tick 0, m_lan_tick 0, m_update_pings 0, m_insel_tick 0, m_radio_out_tick 0
-MESSZIEL puls _kandidaten 971, ratenrechnen 910, suche 897, funktionen.gd 544, raten_baum 437, raten_werkzeug 257, raten_spass 187, draussen.gd 85, raten_stationen 77, raten_camp 55, _zustand 40, raten_plaetze 40, dorf.gd 36, schleichen.gd 28, holz2.gd 21, geschichten.gd 20, helfermarkt.gd 17, feste.gd 16, minen2.gd 15, welt6.gd 14, bauwerk.gd 13, kunden.gd 12, werkstatt.gd 11, koehlerei.gd 11, tiere.gd 9, campleben.gd 8, welt3.gd 8, stationen.gd 7, laster.gd 6, werkzeuge2.gd 5
-MESSSKRIPT puls us=4285 main.gd 2321, hud2.gd 292, jukebox.gd 230, interact.gd 126, kreise.gd 108, gerede.gd 99, sprechblasen.gd 63, spaetzonen.gd 62, klausi.gd 61, netze.gd 41, zucht.gd 38, schrift.gd 37, fern_tilda.gd 32, campmusik.gd 32, tutorial.gd 26, badehaus.gd 24, halle.gd 20, schleichen.gd 19, huhnchef.gd 17, duell.gd 17, bienen.gd 16, look.gd 15, waechter.gd 14, skulpturen.gd 12, gasthuette.gd 12, biber.gd 12, papier.gd 12, riesenkunst.gd 10, campkatze.gd 10, laden.gd 9, eigenklang.gd 9, kasduell.gd 9, meldungen.gd 9, raten.gd 9, waldradio.gd 9, kapitel.gd 8, verborgen.gd 8, tierhof.gd 8, fern_domino.gd 8, berufe.gd 8, tukanpost.gd 8, affenwurf.gd 8, hotbar.gd 8, seefische.gd 7, haende.gd 7, gitarre.gd 7, affenbande.gd 7, vogelscheuche.gd 7, vogelband.gd 7, rucksack3d.gd 7, quatsch.gd 6, nachtleben.gd 6, leuchtturm.gd 6, zeitung.gd 6, fundbuero.gd 6, fern_streit.gd 6, laster.gd 6, festwiese.gd 6, spiel6.gd 6, beute.gd 6, wetterhaus.gd 5, wackelturm.gd 5, werkbank2.gd 5, baustellen.gd 5, P:ecken.gd 5, amboss.gd 5, bahn.gd 5, komfort.gd 5, P:spaetzonen.gd 5, fern_netz.gd 5, handwerk.gd 5, stationen.gd 4, wippe.gd 4, karaoke.gd 4, kapimehr.gd 4, wachhund.gd 4, unwetter.gd 4, musikanten.gd 4, riesenspecht.gd 4, rathaus.gd 4, seifenblasen.gd 4, funktionen.gd 4, inseldorf.gd 3, schnecken.gd 3, spieluhr.gd 3, minicamp.gd 3, spiegelhaus.gd 3, rivale.gd 3, hausbesuch.gd 3, karussell.gd 3
+MESSPULS Helfer 8, Knoten 16608
+MESSROH camp ohne Drosseln je Bild 20.97 ms (davon Anzeige malen 9.22), Physik-Schritt 1.09 ms, 662 Bilder, 896 Schritte
+MESSROH camp wie 213 je Bild 23.78 ms (davon Anzeige malen 8.36), Physik-Schritt 1.06 ms, 585 Bilder, 895 Schritte
+SCRIPT ERROR: Invalid assignment of property or key 'process_mode' with value of type 'int' on a base object of type 'previously freed'.
+          at: _puls (res://handymess.gd:635)
 SNAP mess
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
@@ -654,4 +619,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 5 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=174
+FERTIG code=0 sekunden=184
