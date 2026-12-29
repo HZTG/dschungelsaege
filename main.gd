@@ -16129,9 +16129,9 @@ func _parrot_visuals(delta: float) -> void:
 			pa.t += delta
 			flying = true
 			if pa.t < 0.7:  # hin
-				target = pa.fly_to + Vector3(0, 0.6 + sin(pa.t * 4.5) * 1.5, 0)
+				target = pa.fly_to + Vector3(0, 0.4, 0)
 			elif pa.t < 1.6:  # zurueck
-				target = shoulder + Vector3(0, sin((pa.t - 0.7) * 3.5) * 1.5, 0)
+				target = shoulder + Vector3(0, 0, 0)
 			else:
 				pa.fly_to = Vector3.INF
 		var k := clampf(delta * (9.0 if flying else 20.0), 0.0, 1.0)
@@ -16139,8 +16139,8 @@ func _parrot_visuals(delta: float) -> void:
 		n.global_position = n.global_position.lerp(target, k)
 		if not flying and n.global_position.distance_to(shoulder) < 1.5:
 			n.global_position = shoulder  # sitzt fest auf der Schulter, kein Hinterherschweben beim Rennen/Springen
-		# in der Ego-Sicht den eigenen Papagei nur beim Fliegen zeigen (sonst klebt er im Bild)
-		n.visible = flying or not (pl == local_player and pl.first_person)
+		# in der Ego-Sicht den eigenen Papagei gar nicht zeigen (er klebte im Bild)
+		n.visible = not (pl == local_player and pl.first_person)
 		var mv := n.global_position - prev
 		if flying and Vector2(mv.x, mv.z).length() > 0.01:
 			n.rotation.y = atan2(-mv.x, -mv.z)
@@ -22339,10 +22339,11 @@ func tukan_fx(peer: int, msg: String) -> void:
 		parts[pn] = mi
 	t.scale = Vector3.ONE * 1.3
 	var start: Vector3 = p.global_position + Vector3(-18, 16, -10)
+	var vorn := Vector3(-sin(p.yaw), 0, -cos(p.yaw)) * 2.4 + Vector3(0, 0.05, 0)
 	t.global_position = start
 	var tw := t.create_tween()
 	tw.tween_method(func(v: float):
-		var target: Vector3 = p.global_position + Vector3(0.8, 2.6, 0) if is_instance_valid(p) else start
+		var target: Vector3 = p.global_position + vorn if is_instance_valid(p) else start
 		var pos := start.lerp(target, v) + Vector3(0, sin(v * PI) * 3.0, 0)
 		var dir := target - start
 		t.global_position = pos
@@ -22351,9 +22352,9 @@ func tukan_fx(peer: int, msg: String) -> void:
 		parts.TukanFluegelL.rotation.z = flap
 		parts.TukanFluegelR.rotation.z = -flap, 0.0, 1.0, 2.0)
 	tw.tween_callback(func(): play_sfx("bird", t.global_position, 0.0, 0.7))
-	tw.tween_method(func(v: float):  # flattert ueber dem Kopf
+	tw.tween_method(func(v: float):  # steht vor ihm am Boden (Runde 217: nichts flattert mehr über dem Kopf)
 		if is_instance_valid(p):
-			t.global_position = p.global_position + Vector3(0.8, 2.6 + sin(v * 12.0) * 0.15, 0)
+			t.global_position = p.global_position + vorn
 		var flap := sin(Time.get_ticks_msec() * 0.04) * 0.9
 		parts.TukanFluegelL.rotation.z = flap
 		parts.TukanFluegelR.rotation.z = -flap, 0.0, 1.0, 2.5)
