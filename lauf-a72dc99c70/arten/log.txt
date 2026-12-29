@@ -1,0 +1,54 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 216
+Bäume: 223350  ms: 10131
+Welt gebaut in 21202 ms
+ARTEN   0 kontur      89 % Scheiben  lang   0 % (   0 ms)  doppelt  34 %  starker Schlag  87 %  Handwechsel  44 %
+ARTEN   2 grund       90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  84 %  Handwechsel  44 %
+ARTEN   1 kontur      90 % Scheiben  lang   0 % (   0 ms)  doppelt  18 %  starker Schlag  86 %  Handwechsel  60 %
+ARTEN   6 hand        89 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  77 %  Handwechsel  99 %
+ARTEN   3 kontur      89 % Scheiben  lang  27 % ( 764 ms)  doppelt   0 %  starker Schlag  87 %  Handwechsel  46 %
+ARTEN  10 motiv       87 % Scheiben  lang   0 % (   0 ms)  doppelt  33 %  starker Schlag  88 %  Handwechsel  74 %
+ARTEN  11 triller     90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  87 %  Handwechsel  87 %
+ARTEN  12 takt        72 % Scheiben  lang  71 % ( 848 ms)  doppelt   0 %  starker Schlag  90 %  Handwechsel  27 %
+ARTEN  13 motiv       90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  83 %
+ARTEN  14 spiegel     90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  87 %  Handwechsel  75 %
+ARTEN  15 umta        90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  84 %  Handwechsel  72 %
+ARTEN  16 motiv       71 % Scheiben  lang  71 % ( 854 ms)  doppelt   0 %  starker Schlag  91 %  Handwechsel  34 %
+ARTEN  17 motiv       87 % Scheiben  lang   0 % (   0 ms)  doppelt  24 %  starker Schlag  90 %  Handwechsel  29 %
+ARTEN 103 motiv       71 % Scheiben  lang  71 % ( 855 ms)  doppelt   0 %  starker Schlag  91 %  Handwechsel  33 %
+ARTEN 107 hand        72 % Scheiben  lang  71 % ( 852 ms)  doppelt   0 %  starker Schlag  91 %  Handwechsel  98 %
+ARTEN 113 motiv       73 % Scheiben  lang  36 % ( 827 ms)  doppelt   0 %  starker Schlag  90 %  Handwechsel  50 %
+ARTEN 120 motiv       71 % Scheiben  lang  71 % ( 855 ms)  doppelt   0 %  starker Schlag  91 %  Handwechsel  49 %
+ARTEN 109 hand        88 % Scheiben  lang   0 % (   0 ms)  doppelt  33 %  starker Schlag  89 %  Handwechsel  99 %
+ARTEN 112 motiv       88 % Scheiben  lang   0 % (   0 ms)  doppelt  33 %  starker Schlag  89 %  Handwechsel  99 %
+ARTEN 121 motiv       88 % Scheiben  lang   0 % (   0 ms)  doppelt  33 %  starker Schlag  89 %  Handwechsel  49 %
+ARTEN 125 mitte       88 % Scheiben  lang   0 % (   0 ms)  doppelt  33 %  starker Schlag  89 %  Handwechsel  49 %
+ARTEN 102 motiv       90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  49 %
+ARTEN 106 motiv       90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  27 %
+ARTEN 108 motiv       90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  49 %
+ARTEN 111 motiv       90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  34 %
+ARTEN 119 motiv       90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  49 %
+ARTEN 124 motiv       90 % Scheiben  lang   0 % (   0 ms)  doppelt   0 %  starker Schlag  94 %  Handwechsel  62 %
+ARTEN 101 motiv       87 % Scheiben  lang   0 % (   0 ms)  doppelt  24 %  starker Schlag  90 %  Handwechsel  98 %
+ARTEN 105 takt        87 % Scheiben  lang   0 % (   0 ms)  doppelt  24 %  starker Schlag  90 %  Handwechsel  27 %
+ARTEN 114 motiv       87 % Scheiben  lang   0 % (   0 ms)  doppelt  24 %  starker Schlag  90 %  Handwechsel  98 %
+ARTEN 117 motiv       87 % Scheiben  lang   0 % (   0 ms)  doppelt  24 %  starker Schlag  90 %  Handwechsel  50 %
+ARTEN 118 motiv       87 % Scheiben  lang   0 % (   0 ms)  doppelt  24 %  starker Schlag  90 %  Handwechsel  50 %
+ARTEN 123 motiv       87 % Scheiben  lang   0 % (   0 ms)  doppelt  24 %  starker Schlag  90 %  Handwechsel  49 %
+ARTEN 104 grund       58 % Scheiben  lang  80 % (1015 ms)  doppelt   0 %  starker Schlag  95 %  Handwechsel  45 %
+ARTEN 110 motiv       58 % Scheiben  lang  80 % (1015 ms)  doppelt   0 %  starker Schlag  95 %  Handwechsel  49 %
+ARTEN 115 motiv       58 % Scheiben  lang  80 % (1015 ms)  doppelt   0 %  starker Schlag  95 %  Handwechsel  98 %
+ARTEN 116 motiv       58 % Scheiben  lang  80 % (1015 ms)  doppelt   0 %  starker Schlag  95 %  Handwechsel  98 %
+ARTEN 122 kontur      58 % Scheiben  lang  80 % (1015 ms)  doppelt   0 %  starker Schlag  95 %  Handwechsel  44 %
+ARTEN am ähnlichsten: 0.19 Blütenfall Instrument 122 Stufe 0 / 104
+BANDARTEN 80 Lieder OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=197
