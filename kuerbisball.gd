@@ -165,6 +165,8 @@ func _affe_schritt(a: Dictionary, d: float) -> void:
 			ziel += Vector2(-vor * 0.6, 1.0 if a.p.y > b.y else -1.0)
 	if a.seite == 1 and kasi_da():
 		schnell *= lerpf(0.8, 1.25, fk.kasduell.staerke())
+	elif fk.affenteam.gegner(a.seite):  # Runde 215
+		schnell *= fk.affenteam.staerke()
 	var hin: Vector2 = ziel - a.p
 	a.v = (a.v as Vector2).lerp(hin.limit_length(1.0) * schnell, minf(1.0, d * 5.0))
 	a.p = (a.p + a.v * d).clamp(Vector2(-LANG, -BREIT), Vector2(LANG, BREIT))
@@ -306,6 +308,7 @@ func _ende(sieger: int) -> void:
 		main.money += g
 		main._give(l[0], "banane", 2 if int(l[1]) == sieger else 1)
 		main._tell(l[0], "Für dich: %s und Bananen." % main.fmt(g))
+	fk.affenteam.gespielt(sieger)
 	stand.rpc("ende", leute, tore_n, sieger)
 	if wertung:
 		fk.kasduell.gewertet("kuerbisball", tore_n[0], tore_n[1])

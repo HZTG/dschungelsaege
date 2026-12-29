@@ -13,6 +13,9 @@ func messen() -> void:
 	if "--campab" in OS.get_cmdline_user_args():
 		await _campab()
 		return
+	if "--fernliste" in OS.get_cmdline_user_args():
+		await _fernliste()
+		return
 	if "--zielzeit" in OS.get_cmdline_user_args():
 		await _zielzeit()
 		return
@@ -112,7 +115,8 @@ func _campab() -> void:
 			await get_tree().process_frame
 		main.netze.fertig = true
 	get_viewport().disable_3d = false
-	print("CAMPAB Runden fertig")
+	print("CAMPAB Runden fertig, start_ms %d, lade_ms %d, Speicher %.0f MB (höchstens %.0f), Bildspeicher %.0f MB, davon Texturen %.0f" % [int(Engine.get_meta("start_ms", 0)), int(Engine.get_meta("lade_ms")), OS.get_static_memory_usage() / 1048576.0,
+		OS.get_static_memory_peak_usage() / 1048576.0, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	var z1: Array = main.zonen.bild_pose(1, "weg")
 	var orte := {"start": [main.SPAWN + Vector3(0, 1, 0), c]}
@@ -120,6 +124,9 @@ func _campab() -> void:
 		orte["mitte%d" % i] = [c + Vector3(0, 0, 6), c + Vector3(0, 0, 6) + Vector3(20, 0, 0).rotated(Vector3.UP, i * PI / 2)]
 	orte["rand"] = [c + Vector3(0, 0, 44), c]
 	orte["zone1"] = [z1[0] + Vector3(0, 0.1, 0), z1[1]]
+	if "--nacht" in args:
+		orte["nacht_start"] = orte.start
+		orte["nacht_mitte"] = orte.mitte1
 	orte["zone1b"] = [z1[0] + Vector3(0, 0.1, 0), z1[0] * 2.0 - z1[1]]
 	var vp := get_viewport().get_viewport_rid()
 	var zahl := func(n: int) -> Array:
@@ -136,7 +143,7 @@ func _campab() -> void:
 		for wo in orte:
 			if not _dran(wo):
 				continue
-			main.day_time = 0.45
+			main.day_time = 0.98 if wo.begins_with("nacht") else 0.45
 			main.world_event = ""
 			main._pose(orte[wo][0], orte[wo][1], 0.0)
 			main.zonen.sofort(orte[wo][0])
@@ -171,6 +178,8 @@ func _campab() -> void:
 				await zahl.call(3)
 				get_viewport().get_texture().get_image().save_png("user://snap_campab_%s_q%d.png" % [wo, q])
 				main.ui_root.visible = true
+			if "--pixel" in args:
+				await _pixelkosten(wo, q)
 			if "--wer" in args:
 				await _wer_wirklich(wo, z, zahl)
 			get_tree().paused = false
@@ -197,11 +206,17 @@ func _zielzeit() -> void:
 				c.call()
 				je[k] = int(je.get(k, 0)) + Time.get_ticks_usec() - t
 			it.vorab_weg()
+			it.nah_ms = -9999
 			var t0 := Time.get_ticks_usec()
 			for i in 12:
 				var t1 := Time.get_ticks_usec()
+				var orte_da: Callable = it.sammel_offen[0] if it.sammel_offen.size() else Callable()
+				var offen: Array = it.vorab_offen.duplicate()
 				it.vorab_schritt(0.02)
-				spitze = maxi(spitze, Time.get_ticks_usec() - t1)
+				t1 = Time.get_ticks_usec() - t1
+				spitze = maxi(spitze, t1)
+				if t1 > 1200:
+					print("ZIELZEIT Schritt %d in %d us: %s, %s" % [i, t1, orte_da, offen.slice(it.vorab_offen.size()).map(func(m): return m.get_script().resource_path.get_file())])
 			je["vorab zusammen"] = int(je.get("vorab zusammen", 0)) + Time.get_ticks_usec() - t0
 			it.nah_ms = -9999
 			takt.call("_sammeln", it._sammeln.bind(pos))
@@ -225,6 +240,111 @@ func _zielzeit() -> void:
 	for k in je:
 		je[k] = je[k] / mal
 	print("ZIELZEIT us je Mal: %s, längster Teilschritt %d, fest %d" % [_oben(je, 30), spitze, it.fest.size()])
+
+
+## Runde 216 (--headless --handymess --fernliste): welche Modelle im Camp lohnen eine Fern-Form? werkzeug: art/fern.py liest user://fern_ein.bin
+func _fernliste() -> void:
+	const AB_DREIECKE := 300  # alle zusammen
+	get_viewport().disable_3d = true
+	main.ausbau.voll()
+	main.unlocked_zone = 9
+	await get_tree().create_timer(15.0).timeout
+	var wer := {}
+	for g in main.find_children("*", "GeometryInstance3D", true, false):
+		var m: Mesh = g.mesh if g is MeshInstance3D else (g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else null)
+		if m is ArrayMesh and m.resource_path.begins_with("res://models/") and m.get_blend_shape_count() == 0 and not m.resource_path.contains("baeume") and (g is MultiMeshInstance3D or g.skin == null) \
+				and main._flat(g.global_position).distance_to(main.CENTER) < main.netze.UMKREIS:
+			wer[m] = int(wer.get(m, 0)) + 1
+	for st in main.campschmuck.stellen:  # stecken in den gebackenen Stücken
+		wer[main.campschmuck._netz(st[0])] = int(wer.get(main.campschmuck._netz(st[0]), 0)) + 1
+	for v in 3:  # die Hecke zeichnet Kopien davon
+		wer[main.glb_mesh("res://models/hecke_weit.glb", "HeckeWeit%d" % v)] = 40
+	var f := FileAccess.open("user://fern_ein.bin", FileAccess.WRITE)
+	var summe := 0
+	for m: ArrayMesh in wer:
+		var n := 0
+		var flaechen := []
+		for s in m.get_surface_count():
+			var a := m.surface_get_arrays(s)
+			var ma := m.surface_get_material(s)
+			n += m.surface_get_array_index_len(s) / 3
+			flaechen.append([a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_INDEX], main.netze.art(ma) != "", ma.cull_mode if ma is BaseMaterial3D else 0, _nur_gemalt(a, m)])
+		if n * wer[m] < AB_DREIECKE:
+			continue
+		summe += n * wer[m]
+		print("FERN %s %s %d x%d" % [m.resource_path.get_slice("::", 0).get_file(), m.resource_name, n, wer[m]])
+		var kopf := JSON.stringify({"name": m.resource_name, "mal": wer[m], "flaechen": flaechen.map(func(x): return [x[0].size(), x[2].size(), x[3], x[4], x[5]])}).to_utf8_buffer()
+		f.store_32(kopf.size())
+		f.store_buffer(kopf)
+		for x in flaechen:
+			f.store_buffer(x[0].to_byte_array())
+			f.store_buffer(x[1].to_byte_array())
+			f.store_buffer(x[2].to_byte_array())
+	print("FERN Summe ", summe)
+	get_tree().quit()
+
+
+## Farbe je Ecke außer dem Verlauf aus mixfarben.gd: das Mittel davon
+func _nur_gemalt(a: Array, m: ArrayMesh) -> Array:
+	if a[Mesh.ARRAY_COLOR] == null:
+		return [1.0, 1.0, 1.0]
+	var ohne := []
+	ohne.resize(Mesh.ARRAY_MAX)
+	ohne[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX]
+	var soll := preload("res://mixfarben.gd").farben(ohne, m.get_aabb())
+	var s := Vector3.ZERO
+	for i in soll.size():
+		var c: Color = a[Mesh.ARRAY_COLOR][i]
+		s += Vector3(c.r / soll[i].r, c.g / soll[i].g, c.b / soll[i].b) / soll.size()
+	return [snappedf(s.x, 0.01), snappedf(s.y, 0.01), snappedf(s.z, 0.01)]
+
+
+## Runde 216 (--handymess --campab --pixel): wie viel der Zeichenzeit geht für Bildpunkte weg, und welcher Stoff ist der teure? Jeder Stoff wird
+## einmal gegen eine glatte Farbe getauscht. Auf einem Rechner ohne Grafikkarte ist die Zeit ungefähr die Zahl der Rechen-Schritte.
+func _pixelkosten(wo: String, q: int) -> void:
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var ms := func() -> float:
+		var a := []
+		for i in 9:
+			await get_tree().process_frame
+			if i > 2:
+				a.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+		a.sort()
+		return a[1]
+	var glatt := StandardMaterial3D.new()
+	glatt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glatt.albedo_color = Color(0.4, 0.4, 0.3)
+	var baeume: Array = main.find_children("*", "MultiMeshInstance3D", true, false).filter(func(g): return g.material_override is ShaderMaterial and g.is_visible_in_tree())
+	var alt := {}
+	var umgebung: Environment = main.env_res
+	var himmel := umgebung.background_mode
+	var fein: float = get_viewport().scaling_3d_scale
+	var netze: Array = main.netze.netze
+	var boden: MeshInstance3D = main.boden_bild.boden
+	var stoff := boden.material_override
+	var schatten: bool = main.sun.shadow_enabled
+	var ganz: float = await ms.call()
+	var proben := {
+		"ein Viertel der Bildpunkte": [func(): get_viewport().scaling_3d_scale = fein * 0.5, func(): get_viewport().scaling_3d_scale = fein],
+		"Himmel": [func(): umgebung.background_mode = Environment.BG_COLOR, func(): umgebung.background_mode = himmel],
+		"Boden": [func(): boden.material_override = glatt, func(): boden.material_override = stoff],
+		"Netze": [func(): netze.map(func(n): RenderingServer.instance_geometry_set_material_override(n.inst, glatt.get_rid())), func(): netze.map(func(n): RenderingServer.instance_geometry_set_material_override(n.inst, RID()))],
+		"Netze ganz weg": [func(): netze.map(func(n): RenderingServer.instance_set_visible(n.inst, false)), func(): netze.map(func(n): RenderingServer.instance_set_visible(n.inst, n.an > 0))],
+		"Bäume und Pflanzen": [func():
+			for g in baeume:
+				alt[g] = g.material_override
+				g.material_override = glatt, func():
+			for g in baeume:
+				g.material_override = alt[g]],
+		"Schatten": [func(): main.sun.shadow_enabled = false, func(): main.sun.shadow_enabled = schatten],
+		"Nebel": [func(): umgebung.fog_enabled = false, func(): umgebung.fog_enabled = true],
+	}
+	for k in proben:
+		proben[k][0].call()
+		var ohne: float = await ms.call()
+		proben[k][1].call()
+		print("PIXEL %s q%d %s spart %.1f von %.1f ms (%d %%)" % [wo, q, k, ganz - ohne, ganz, roundi(100.0 * (ganz - ohne) / ganz)])
 
 
 func _wer_wirklich(wo: String, ganz: Array, zahl: Callable) -> void:

@@ -24,6 +24,7 @@ var headless := DisplayServer.get_name() == "headless"
 var orte: Array = []        # feste Stellen für den Schmuck
 var schmuck: Array = []
 var zeit := -1              # welche Jahreszeit gerade steht
+var schnee := -1.0           # -1: noch nicht gesetzt (die Zahl im Shader überlebt den Wechsel der Welt)
 var luft: CPUParticles3D
 var mini_n := -1
 var minis: Array = []
@@ -75,6 +76,7 @@ func _halb(d: float) -> void:
 	if p.distance_to(main.FIRE_POS) < 90.0:
 		_schmuck()
 		_garten()
+	_schnee()
 	var key := str(main.prog.get("stuehle", {}))
 	if key != stuhl_key:
 		stuhl_key = key
@@ -95,13 +97,13 @@ func _halb(d: float) -> void:
 func plaetze() -> Array:
 	var out := []
 	var c: Vector3 = main._flat(main.FIRE_POS)
-	for r in [LP.PLATZ_R - 0.4, LP.PLATZ_R + 1.2, LP.PLATZ_R + 2.6, LP.PLATZ_R + 4.0]:
-		for k in 40:
-			var a := k * TAU / 40.0
+	for r in [LP.PLATZ_R - 0.4, LP.PLATZ_R + 1.2, LP.PLATZ_R + 2.6, LP.PLATZ_R + 4.0, LP.PLATZ_R + 5.4]:
+		for k in 120:
+			var a := k * TAU / 120.0
 			var p := c + Vector3(cos(a), 0, sin(a)) * float(r)
-			if absf(p.x - c.x) < 4.6 or absf(p.z - c.z) < 4.6 or main.lplan.flaeche(p, "", 0.75) != "" or main.lplan.deko_nah(p, 0.75):
+			if absf(p.x - c.x) < 4.6 or absf(p.z - c.z) < 4.6 or main.lplan.flaeche(p, "", 0.75) != "" or main.lplan.deko_nah(p, 0.6):
 				continue
-			if LP.davor(p) or out.any(func(q): return q.distance_to(p) < 3.6) or _laterne(p):
+			if LP.davor(p) or out.any(func(q): return q.distance_to(p) < 3.2) or _laterne(p):
 				continue
 			out.append(p)
 			if out.size() >= 10:
@@ -163,6 +165,15 @@ func _schmuck() -> void:
 	luft.initial_velocity_max = 0.6
 	if not erst:
 		main.notify_local(TEXT[z])
+
+
+## Runde 215: im Winter liegt Schnee auf Boden, Dächern und Büschen. Das sind nur zwei Zahlen für die Shader, kein einziges neues Teil
+func _schnee() -> void:
+	var s := 1.0 if jahreszeit() == 3 else 0.0
+	if s != schnee:
+		schnee = s
+		RenderingServer.global_shader_parameter_set("camp_schnee", s)
+		main.boden_mat.set_shader_parameter("schnee", s)
 
 
 func _schneehaufen(p: Vector3, i: int) -> MeshInstance3D:

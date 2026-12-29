@@ -9,7 +9,7 @@ const KACHEL := 32.0        # Meter
 const FERN_N := 1024
 const JE_BILD := 4          # nahe Kacheln je Bild, von den groben eine
 const UEBERNEHMEN := ["holzwelt", "nacht", "licht"]
-const NEU_BEI := ["lager", "rand_farbe", "abgabe", "ztint", "zpatch"]
+const NEU_BEI := ["lager", "rand_farbe", "abgabe", "ztint", "zpatch", "schnee"]
 const SHADER := """
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;
