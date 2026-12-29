@@ -432,7 +432,7 @@ func finger(t: Control) -> Array:
 		return [t._k("schieb", "ru", Vector2(-160, -150), 122, "Schieben!", "", {"tu": schieben, "hell": true})]
 	if phase != "fahrt":
 		return []
-	var gr := Vector2(minf(330.0, t.size.x * 0.25), 270)
+	var gr := Vector2(minf(280.0, t.size.x * 0.22), 180)
 	return [t._k("lenk_l", "lu", Vector2(gr.x * 0.5 + 18, -gr.y * 0.5 - 18), 100, "Links", "", {"act": "move_left", "kachel": gr}),
 		t._k("lenk_r", "ru", Vector2(-gr.x * 0.5 - 18, -gr.y * 0.5 - 18), 100, "Rechts", "", {"act": "move_right", "kachel": gr})]
 

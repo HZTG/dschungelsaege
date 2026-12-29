@@ -93,6 +93,8 @@ var stoff_nr := 0
 var pause := 3.0
 var geholt := {}             # [Modell, Fläche] -> Ecken. Aus dem Grafikchip zurückholen hält ihn jedes Mal an, darum jede nur einmal je Runde
 var geholt_n := 0
+var spaete := 0           # so viele stehen noch nicht in der Datei
+var geholt_wer := {}      # nur Messung: was mitten im Spiel aus dem Grafikchip kam -> wie oft
 var geholt_us := 0
 var geholt_mal := 0
 var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
@@ -231,6 +233,9 @@ func _runde() -> void:
 				await get_tree().process_frame
 				ende = Time.get_ticks_usec() + _schritt()
 	_vergessen()
+	if speicher_an and spaete >= SPAETE_AB and speicher_auftrag < 0:  # Runde 217: Talentbaum und Häuser kamen erst nach dem Laden dran, jedes Mal wieder aus dem Grafikchip
+		spaete = 0
+		speicher_auftrag = WorkerThreadPool.add_task(_datei_schreiben.bind(SPEICHER % main.VERSION, gespeichert.duplicate()), false, "Flächen merken")
 	baut = false
 
 
@@ -243,11 +248,12 @@ func _reste(gruppen: Dictionary) -> Dictionary:
 		if flaechen >= MIN_FLAECHEN or g is Node:
 			gut[g] = gruppen[g]
 			continue
-		var x: MeshInstance3D = gruppen[g][0]
-		if not is_instance_valid(x) or not x.is_inside_tree():
+		var teile_da: Array = gruppen[g].filter(func(y): return is_instance_valid(y) and y.is_inside_tree())  # Runde 217: inzwischen abgebaut
+		if teile_da.is_empty():
 			continue
+		var x: MeshInstance3D = teile_da[0]
 		var m: Vector3 = x.global_transform * x.get_aabb().get_center()
-		gut.get_or_add(["rest", floori(m.x / FELD_WEIT), floori(m.z / FELD_WEIT), g[2]], []).append_array(gruppen[g])
+		gut.get_or_add(["rest", floori(m.x / FELD_WEIT), floori(m.z / FELD_WEIT), g[2]], []).append_array(teile_da)
 	return gut
 
 
@@ -638,10 +644,20 @@ func _geholt(mesh: Mesh, s: int) -> Array:
 		if not alt.is_empty() and _passt(alt, mesh, s):
 			geholt[schluessel] = alt
 			return alt
+		if mesh is PrimitiveMesh and not mesh.flip_faces:  # Runde 217: Kisten und Zylinder rechnet Godot selbst aus, dafür muss der Grafikchip nicht anhalten
+			geholt[schluessel] = mesh.get_mesh_arrays()
+			return geholt[schluessel]
 		var t0 := Time.get_ticks_usec()
 		geholt[schluessel] = mesh.surface_get_arrays(s)
 		geholt_us += Time.get_ticks_usec() - t0
 		geholt_n += 1
+		if fertig:  # Runde 217: mitten im Spiel. Was hier ankommt, hält den Grafikchip bis zu fünfmal je Sekunde an, bisher nach jedem Spielstart wieder
+			var n := _name(mesh, s)
+			var wer := n if n != "" else "ohne Namen %d|%d mit %d Ecken" % [mesh.get_instance_id(), s, geholt[schluessel][Mesh.ARRAY_VERTEX].size()]
+			geholt_wer[wer] = int(geholt_wer.get(wer, 0)) + 1
+			if n != "" and main.mobile and mesh is ArrayMesh and geholt[schluessel][Mesh.ARRAY_NORMAL] != null:
+				gespeichert[n] = geholt[schluessel]
+				spaete += 1
 	return geholt[schluessel]
 
 
@@ -651,13 +667,15 @@ func _geholt(mesh: Mesh, s: int) -> Array:
 ## Flächen stehen beim nächsten Mal in einer Datei. Sie gilt für eine Version, der erste Start nach einem Update schreibt sie neu.
 const SPEICHER := "user://flaechen_%d.bin"
 const SPEICHER_NEU_AB := 100  # so viele neue Flächen, dann lohnt Schreiben
+const SPAETE_AB := 20
 var gespeichert := {}         # Name -> die vier Listen, die _flaeche braucht (Plätze wie bei surface_get_arrays)
 var speicher_auftrag := -1    # WorkerThreadPool
 var speicher_an: bool = OS.has_feature("template") and OS.has_feature("mobile") or "--flaechen" in OS.get_cmdline_user_args()  # beim Entwickeln ändern sich Modelle ohne neue Version
 
 
 static func _name(mesh: Mesh, s: int) -> String:
-	return "%s|%d" % [mesh.resource_path, s] if mesh.resource_path.begins_with("res://") else ""
+	var von: String = mesh.resource_path if mesh.resource_path.begins_with("res://") else str(mesh.get_meta("quelle", ""))  # Runde 217: umgefärbte Kopien und zerlegte Figuren haben keinen eigenen Pfad
+	return "%s|%d" % [von, s] if von != "" else ""
 
 
 static func _passt(alt: Array, mesh: Mesh, s: int) -> bool:
@@ -703,7 +721,7 @@ func _speicher_schreiben() -> void:
 			gespeichert[n] = geholt[k]
 			neue += 1
 	if neue >= SPEICHER_NEU_AB:
-		speicher_auftrag = WorkerThreadPool.add_task(_datei_schreiben.bind(SPEICHER % main.VERSION, gespeichert), false, "Flächen merken")
+		speicher_auftrag = WorkerThreadPool.add_task(_datei_schreiben.bind(SPEICHER % main.VERSION, gespeichert.duplicate()), false, "Flächen merken")  # eine Kopie: im Spiel kommen noch welche dazu
 	# Runde 212: gespeichert bleibt. Was erst nach dem Laden dazukommt (Tore, Baustellen), müsste sonst doch wieder einzeln aus dem Grafikchip
 
 
@@ -1064,6 +1082,9 @@ func _speicher_test() -> Array:
 	b[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO])
 	if _passt(b, me, 0) or _name(me, 0) != "":
 		f.append("flächen: fremde Fläche genommen")
+	me.set_meta("quelle", "kiste|1")
+	if _name(me, 2) != "kiste|1|2":
+		f.append("flächen: Kopie ohne Namen")
 	var h := FileAccess.open(pfad, FileAccess.WRITE)
 	h.store_string("kaputt")
 	h.close()
