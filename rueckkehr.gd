@@ -13,6 +13,7 @@ const NEUES_S := 3 * 3600         # Runde 209: ab so viel Pause drei Dinge zum A
 const NOCHNIE := preload("res://nochnie.gd")
 const TAG_AB_S := 6 * 3600        # Update 213: ab so viel Pause und an einem neuen Tag erzählt das Fenster auch von den Helfern
 const TAKT := 5.0
+var fest_nr := 0
 const ANTEIL_JE := 40              # Update 214: von je so vielen Bäumen der anderen bekommt man einen Axt-Splitter, wenn man wiederkommt
 const ANTEIL_MAX := 12
 ## Kleine Ziele: Menge in Zone 0, wächst mit der Zone. Gezählt wird ab dem Morgen (zaehlen, aus main.prog_event)
@@ -761,7 +762,9 @@ func _process(delta: float) -> void:
 		return
 	acc = 0.0
 	daten("da")
-	_festhalten()
+	fest_nr += 1
+	if fest_nr % 12 == 1:  # Runde 217: zählt das ganze Spiel durch und hielt ein Handy alle fünf Sekunden an, einmal in der Minute genügt
+		_festhalten()
 	_host()
 
 

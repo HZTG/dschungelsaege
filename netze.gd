@@ -93,6 +93,7 @@ var stoff_nr := 0
 var pause := 3.0
 var geholt := {}             # [Modell, Fläche] -> Ecken. Aus dem Grafikchip zurückholen hält ihn jedes Mal an, darum jede nur einmal je Runde
 var geholt_n := 0
+var geholt_wer := {}      # nur Messung: was mitten im Spiel aus dem Grafikchip kam -> wie oft
 var geholt_us := 0
 var geholt_mal := 0
 var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
@@ -643,6 +644,11 @@ func _geholt(mesh: Mesh, s: int) -> Array:
 		geholt[schluessel] = mesh.surface_get_arrays(s)
 		geholt_us += Time.get_ticks_usec() - t0
 		geholt_n += 1
+		if fertig:  # Runde 217: mitten im Spiel. Wer hier fehlte, wurde in jeder Runde (alle 20 Sekunden) neu geholt, bis zu fünfmal je Sekunde ein Halt für den Grafikchip
+			var n := _name(mesh, s)
+			geholt_wer[n if n != "" else mesh.get_class()] = int(geholt_wer.get(n if n != "" else mesh.get_class(), 0)) + 1
+			if n != "" and main.mobile:
+				gespeichert[n] = geholt[schluessel]
 	return geholt[schluessel]
 
 
