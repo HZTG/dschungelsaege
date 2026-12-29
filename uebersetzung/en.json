@@ -20428,14 +20428,12 @@
 "Rock-Stern": "Rock Star",
 "Schmetterling": "Butterfly",
 "Wilde Streifen": "Wild Stripes",
-"Totenkopf-Lächeln": "Skull Smile",
 "Kunterbunt": "All Colors",
 "Gesicht anmalen": "Paint your face",
 "Du bist angemalt: %s. Alle können es sehen.": "Your face is painted: %s. Everyone can see it.",
 "Streifen, Stern oder Blitz: Mal dir für die Bühne das Gesicht an.": "Stripes, a star or lightning: paint your face for the stage.",
 "GESICHT ANMALEN": "PAINT YOUR FACE",
 "Abwaschen": "Wash off",
-"Fertig, ab auf die Bühne!": "Done, off to the stage!",
 "Zugabe! Im Hut landet das Doppelte.": "Encore! The hat fills up with double.",
 "Eure erste Zugabe! Das Publikum will gar nicht nach Hause.": "Your first encore! The crowd doesn't want to go home at all.",
 "Das war eure Zugabe Nummer %d!": "That was your encore number %d!",
@@ -20569,5 +20567,6 @@
 "Tipp: Ist das Bibber-Ei geschlüpft, spart ihr zusammen auf eine größere Bühne. Der Bauplan steht am Lagerfeuer vor der Bühne.": "Tip: Once the Shiver Egg has hatched, you save together for a bigger stage. The plan stands by the campfire in front of the stage.",
 "Tipp: Vor der Bühne steht ein Wiesel im Anzug. Lies lieber, was klein im Vertrag steht!": "Tip: A weasel in a suit stands in front of the stage. Better read the fine print!",
 "Tipp: Beim Mitspielen kannst du die Haare schütteln. Triffst du genau den Schlag, jubelt das Publikum und im Hut landet mehr.": "Tip: You can shake your hair while playing. Hit the beat exactly and the crowd cheers and the hat gets fuller.",
-"Tipp: An den harten Stellen vom Lied macht das Publikum Pogo. Schaffst du eine lange Serie, rastet es völlig aus!": "Tip: At the hard parts of a song the crowd starts a mosh pit. Manage a long streak and it goes completely wild!"
+"Tipp: An den harten Stellen vom Lied macht das Publikum Pogo. Schaffst du eine lange Serie, rastet es völlig aus!": "Tip: At the hard parts of a song the crowd starts a mosh pit. Manage a long streak and it goes completely wild!",
+"Totenkopf": "Skull"
 }
