@@ -2545,12 +2545,12 @@ reimport: begin: (Re)Importing Assets steps: 13
 	reimport: step 1: sz_fern_z14.png
 	reimport: step 3: sz_fern_z16.png
 	reimport: step 4: sz_fern_z17.png
-	reimport: step 5: sz_fern_z18.png
 	reimport: step 6: sz_fern_z19.png
 	reimport: step 7: sz_fern_z20.png
-	reimport: step 8: sz_fern_z21.png
+	reimport: step 9: sz_fern_z22.png
 	reimport: step 10: sz_fern_z23.png
 	reimport: step 11: sz_fern_z24.png
+	reimport: step 12: sz_fern_z25.png
 	reimport: step 13: Finalizing Asset Import...
 reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 753
