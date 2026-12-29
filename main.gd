@@ -20476,6 +20476,7 @@ const ROLES := [
 	["traeger", "Träger", "für jeden verkauften Stamm", "+1 % schneller laufen", "st_rucksack"],
 	["angler", "Angler", "für jeden Fang", "+3 % Geld beim Angeln", "item_fisch"],
 	["koehler", "Köhler", "für jede Holzkohle", "+1 Kohle je 5 Stufen", "item_kohle"],  # Update 113
+	["erfinder", "Erfinder", "für jede gebaute Maschine", "neue Maschinen und Antriebe", "f_zahnrad"],  # Runde 215: erfinder215.gd
 ]
 const ROLE_MAX := 25
 const HW_LVL_MAX := 10  # Helfer-Plan: eine Stufe, Level 1 bis 10, jedes Level 5 % schneller

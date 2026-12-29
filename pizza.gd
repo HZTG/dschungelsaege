@@ -1,5 +1,5 @@
 extends "res://zielmodul.gd"
-## Pizza aus dem Köhlerofen, ab Zone 2: Auf dem Tisch in der Köhlerei belegt man eine Pizza mit bis zu fünf Sachen, auch mit solchen, die nicht
+## Pizza aus dem Köhlerofen, sobald die Köhlerei steht: Auf dem Tisch in der Köhlerei belegt man eine Pizza mit bis zu fünf Sachen, auch mit solchen, die nicht
 ## daraufgehören (Stiefel, Kohle, Gummi-Ente aus dem eigenen Rucksack). Sie fliegt in den Ofen, backt BACK_S Sekunden und liegt dann in acht
 ## Stücken auf dem Tisch. Jeder darf bis zu drei Stücke essen. Je nach Belag gibt es Kraft oder Bauchgrummeln, immer einen Namen und einen Spruch.
 ## Jeden Camp-Tag wünscht sich jemand zwei bestimmte Sachen, dafür gibt es ein kleines Trinkgeld. Die Affen holen, was übrig bleibt.
@@ -41,7 +41,7 @@ var gebaut := ""
 
 
 func offen() -> bool:
-	return int(main.unlocked_zone) >= AB_ZONE
+	return int(main.unlocked_zone) >= AB_ZONE and not main.baustellen.zu("Koehlerplatz")   # die Köhlerei kann noch eine Baustelle sein
 
 
 func tag() -> int:
