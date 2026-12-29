@@ -9,7 +9,7 @@ const REIHEN := [[8, 2.9, 0.0, 1.0], [7, 2.75, 0.62, 1.0], [5, 2.05, 1.22, 1.0],
 const STAPEL := Vector3(5.6, 0, 2.6)
 const HALLE := Vector3(0, 0, 260)       # weit weg vom Tal, so groß wie eine Turnhalle
 const HALLE_R := 15.0
-const JAMES := ["Der Herr wünschen? Wir haben Kakao, Kakao und warmen Kakao.", "Bitte Schuhe ausziehen. Nein, doch nicht. Bitte wieder anziehen.", "Außen drei Meter, innen dreißig. Fragen Sie nicht. Es ist Eis.", "Wir hatten auch ein Schwimmbad. Es ist zugefroren. Alles ist zugefroren.", "Das Sofa ist echt. Der Gast darauf auch. Er bewegt sich nur nicht.", "Miete? Zahlen Sie in Fisch."]
+const JAMES := ["Was darf es sein? Wir haben Kakao, Kakao und warmen Kakao.", "Bitte Schuhe ausziehen. Nein, doch nicht. Bitte wieder anziehen.", "Außen drei Meter, innen dreißig. Fragen Sie nicht. Es ist Eis.", "Wir hatten auch ein Schwimmbad. Es ist zugefroren. Alles ist zugefroren.", "Das Sofa ist echt. Der Gast darauf auch. Er bewegt sich nur nicht.", "Miete? Zahlen Sie in Fisch."]
 
 var steine: Array = []
 var kuppel: Node3D
