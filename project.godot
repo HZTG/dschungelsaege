@@ -40,6 +40,13 @@ scene={
 [physics]
 common/physics_ticks_per_second=120
 
+[shader_globals]
+
+camp_schnee={
+"type": "float",
+"value": 0.0
+}
+
 [rendering]
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="mobile"

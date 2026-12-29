@@ -230,7 +230,17 @@ const BAU := {
 	"BauSuedWest": [-5.7, 337.0, -90.0, 3.2, 1.9],
 	"BauOst": [66.0, 276.6, 0.0, 3.2, 1.9],
 	"BauGasse": [53.5, 304.6, 0.0, 3.2, 1.9],
+	# Runde 215: acht runde Steinplätze für eigene Sachen (schmuckplatz.gd): zwei am Feuer, die anderen am Ende der Wege, wo man hinschaut
+	"SchmuckFeuerOst": [8.0, 257.5, 147.0, 2.7, 2.5],
+	"SchmuckFeuerWest": [-11.0, 280.0, -48.0, 2.7, 2.5],
+	"SchmuckSued": [8.5, 304.0, 53.0, 2.7, 2.5],
+	"SchmuckSpass": [60.0, 246.0, 30.0, 2.7, 2.5],
+	"SchmuckWohnen": [-61.0, 235.5, -150.0, 2.7, 2.5],
+	"SchmuckHandwerk": [57.2, 304.6, 24.0, 2.7, 2.5],
+	"SchmuckHandel": [-60.5, 304.5, -24.0, 2.7, 2.5],
+	"SchmuckOsttor": [66.5, 265.0, 150.0, 2.7, 2.5],
 }
+const SCHMUCK := ["SchmuckFeuerOst", "SchmuckFeuerWest", "SchmuckSued", "SchmuckSpass", "SchmuckWohnen", "SchmuckHandwerk", "SchmuckHandel", "SchmuckOsttor"]
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
 	[-36.0, 216.0, -90.0, 6.0, 5.0],

@@ -30,6 +30,7 @@ const FLACH_AB := 3        # so viele Flächen muss ein Modell haben, damit Zusa
 const FLACH_MAX := 500     # mehr verschiedene Modelle fasst das Spiel nicht zusammen (Speicher)
 const PRO_BILD_FLACH := 10
 const SPALTEN := 7         # Bildpunkte je Zeile der Daten-Textur
+const SCHNEE_AUF := ["Roof", "Dach", "Shingle", "Schindel", "Thatch", "Reed", "Leaf", "Laub", "Bush"]  # Runde 215: darauf bleibt im Winter Schnee liegen (camp_schnee)
 const KACHELN := ["grund", "haut", "haar", "holz_glatt", "rinde", "dach", "stroh", "planken", "stein", "blatt", "fell", "leder", "metall", "stoff", "erde", "papier"]
 
 ## Ein Teil (MeshInstance3D) in einem Netz
@@ -317,7 +318,7 @@ func _shader(a: String) -> Shader:
 func _stand(m: StandardMaterial3D) -> Array:
 	var e := (m.emission if opengl else m.emission.srgb_to_linear()) * m.emission_energy_multiplier if m.emission_enabled else Color.BLACK
 	var a := m.albedo_color if opengl else m.albedo_color.srgb_to_linear()
-	return [Color(a.r, a.g, a.b, schicht_zu.get(m.albedo_texture, 0)), Color(m.roughness, m.metallic, m.metallic_specular, 0),
+	return [Color(a.r, a.g, a.b, schicht_zu.get(m.albedo_texture, 0)), Color(m.roughness, m.metallic, m.metallic_specular, 1.0 if SCHNEE_AUF.any(func(w): return m.resource_name.contains(w)) else 0.0),
 		Color(e.r, e.g, e.b, 1.0 if m.vertex_color_use_as_albedo else 0.0), Color(m.uv1_scale.x, m.uv1_scale.y, m.uv1_scale.z, 0)]
 
 
@@ -789,7 +790,7 @@ func _auffrischen() -> void:
 func _zeile(t: Teil, z: Array) -> void:
 	var s: Array = stoffe[z[1]].stand
 	t.netz.bild.set_pixel(3, z[0], s[0])
-	t.netz.bild.set_pixel(4, z[0], Color(s[1].r, s[1].g, s[1].b, 1.0 if t.an else 0.0))
+	t.netz.bild.set_pixel(4, z[0], Color(s[1].r, s[1].g, s[1].b, 1.0 + s[1].a if t.an else 0.0))
 	t.netz.bild.set_pixel(5, z[0], s[2])
 	t.netz.bild.set_pixel(6, z[0], s[3])
 
