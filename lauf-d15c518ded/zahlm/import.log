@@ -2542,7 +2542,7 @@ reimport: begin: (Re)Importing Assets steps: 13
 	reimport: step 12: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 	reimport: step 0: sz_fern_z13.png
-	reimport: step 1: sz_fern_z14.png
+	reimport: step 2: sz_fern_z15.png
 	reimport: step 3: sz_fern_z16.png
 	reimport: step 4: sz_fern_z17.png
 	reimport: step 5: sz_fern_z18.png
