@@ -1087,8 +1087,6 @@ func _fill_platz() -> void:
 		g.hinweis(o, "Gerade spielt die Band \"%s\". Du steigst einfach mit ein." % main.juke.title)
 	g.hinweis(o, "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Tipp auf das Feld, sobald eine auf dem Knopf liegt." if main.mobile else "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Liegt eine auf dem Knopf, drückst du D, F, J oder K.")
 	fk.bandkampf.kachel(o)
-	fk.bandkleid.kachel(o)
-	fk.bandmehr.kachel(o)
 	var ra: GridContainer = g.raster(o)
 	if fk.buehne.offen():
 		g.hinweis(o, fk.buehne.satz())
@@ -1102,6 +1100,8 @@ func _fill_platz() -> void:
 		g.kachel(ra, i[1], g.GOLD, i[0], "Hier spielt schon %s." % g.roh(da) if da != "" else preload("res://bandart.gd").satz(w), [["Nehmen", da == "", func():
 			main.open_overlay("")
 			req_platz.rpc_id(1, w, int(main.cfg.get("band_stufe", 0)), wahl, not bool(main.cfg.get("band_geuebt", false)))]])
+	fk.bandmehr.kachel(o)   # Runde 216: unter den Instrumenten, die kommen zuerst
+	fk.bandkleid.kachel(o)
 
 
 ## Was unter einem Lied steht: die eigenen Sterne, sonst wer vorn auf der Tafel ist
