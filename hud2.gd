@@ -899,6 +899,11 @@ func _blick_namen(delta: float) -> void:
 		namen_alle = get_tree().get_nodes_in_group("wname").filter(func(l): return l is Label3D and (l.visibility_range_end <= 0.0 or l.global_position.distance_to(cp) < l.visibility_range_end + 5.0))
 		for i in mini(3, kand.size()):
 			namen_an[kand[i][1]] = true
+		for lb: Label3D in namen_alle:  # Runde 215: ganz durchsichtig kostete jeder Name trotzdem zwei Zeichen-Aufrufe
+			var stumm: bool = lb.modulate.a == 0.0 and lb.outline_modulate.a == 0.0 and not namen_an.has(lb)
+			if stumm != lb.has_meta("stumm"):
+				lb.set_meta("stumm", true) if stumm else lb.remove_meta("stumm")
+				RenderingServer.instance_set_layer_mask(lb.get_instance(), 0 if stumm else lb.layers)
 	var k := clampf(delta * 8.0, 0.0, 1.0)
 	for l in namen_alle:  # weiter weg zeichnet Godot sie ohnehin nicht
 		if is_instance_valid(l):
