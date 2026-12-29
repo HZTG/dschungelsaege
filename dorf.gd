@@ -106,6 +106,13 @@ func _band() -> void:
 	ronny.add_child(rk)
 	ronny_fig = WASCH.neu(main, rk, WASCH.RONNY)   # Update 217: dieselbe Figur wie in seiner Bude, mit allem, was man ihm anzieht
 	ronny_arm = ronny_fig.am_bass()
+	rk.position.y = 0.3      # Update 219: er ist jetzt klein und braucht einen Baumstumpf, um an den Bass zu kommen
+	var st := CylinderMesh.new()
+	st.top_radius = 0.36
+	st.bottom_radius = 0.42
+	st.height = 0.3
+	st.radial_segments = 9
+	main._part(ronny, st, main._mat(Color(0.5, 0.33, 0.18)), Vector3(0, 0.15, 0))
 	bass_n = Node3D.new()
 	bass_n.position = Vector3(0.3, 0, -0.44)  # Figuren-Baukasten: echte Größe (1.9 m), Lage wie BASS_ORT/BASS_ROT in art/dorf.py
 	bass_n.rotation = Vector3(0.1, 0, 0.32)

@@ -1029,7 +1029,8 @@ func selbsttest() -> Array:
 		f.append("rinde %.2f" % main.money)
 	main.combo.erase(1)
 	main._combo_hit(1, 100000)
-	if main._combo_hit(1, 104000) < 1.009:
+	main._combo_hit(1, 104000)
+	if int(main.combo[1][0]) != 2:
 		f.append("atem")
 	main.prog.upg = {}
 	var k0: float = main.crit_mult()

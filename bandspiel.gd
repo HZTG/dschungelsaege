@@ -282,7 +282,7 @@ func _ronny(nick: float, wiege: float) -> void:
 	var b := bereit[SATZ.RONNY]
 	var h: SATZ.Hand = hand[SATZ.RONNY * 2 + 1]
 	d.ronny_arm.rotation.x = lerpf(-0.12, 0.14 - 0.2 * h.hoehe(130), b)  # zupft beim Ton, holt davor aus
-	d.ronny.get_child(0).position.y = 0.035 * (1.0 - nick) * (0.4 + 0.6 * b) if juke.playing and spielt(SATZ.RONNY) else 0.0
+	d.ronny.get_child(0).position.y = 0.3 + (0.035 * (1.0 - nick) * (0.4 + 0.6 * b) if juke.playing and spielt(SATZ.RONNY) else 0.0)  # 0.3: Baumstumpf
 	d.bass_n.rotation.z = 0.32 + 0.02 * wiege * b
 
 
