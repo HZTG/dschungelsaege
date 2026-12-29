@@ -3,13 +3,18 @@ extends "res://campwesen.gd"
 ## - Mondtag: alles ist leicht. Man springt dreimal so hoch und schwebt herunter, Stämme heben ab und treiben langsam davon, ein Riesenmond
 ##   steht am Taghimmel. Verloren geht nichts: jeder Stamm treibt höchstens ABTRIEB Meter weit, lässt sich dort aufheben und sinkt abends zurück.
 ## - Rückwärtstag (ganz selten): alle laufen rückwärts und verabschieden sich zur Begrüßung.
-## Daten: main.prog.sondertag {tag, art: "" / "mond" / "rueck", vor: letzter besonderer Tag}. main.wende = PI am Rückwärtstag (wer läuft, dreht sich um).
+## - Kerbentag (Update 216): die weiche Stelle springt immer von unten nach oben. Triffst du beide nacheinander, fliegt ein Keil aus dem Baum.
+##   Zusammen KEILE am Tag, dann gibt es ein kleines Fest, und wer die meisten hat, ist Kerben-König.
+## Daten: main.prog.sondertag {tag, art: "" / "mond" / "rueck" / "kerbe", n: Keile heute, wer: {Name: Keile}, vor: letzter besonderer Tag}. main.wende = PI am Rückwärtstag (wer läuft, dreht sich um).
 
 const AB_ZONE := 3
 const AB_TAG := 4
 const PAUSE := 5                 # so viele Tage bleibt es danach mindestens normal
 const MOND := 0.14
 const RUECK := 0.025             # Wunsch: "Ganz selten"
+const KERBE := 0.16
+const KEILE := 30
+const KEIL_K := 0.1              # so viel vom Baum nimmt ein Keil mit
 const HOCH := 3.0
 const LEICHT := 0.5              # Schwerkraft im Mondsprung
 const DECKE := 6.0               # Zäune und Tore sind 7 m hoch, darüber springt niemand
@@ -49,6 +54,8 @@ func _host() -> void:
 			main._send_team(0, "Heute ist Mondtag! Alles ist federleicht: Springt mal, und passt auf eure Stämme auf!")
 		"rueck":
 			main._send_team(0, "Tschüss zusammen! Heute ist Rückwärtstag. Alle laufen verkehrt herum.")
+		"kerbe":
+			main._send_team(0, "Heute ist Kerbentag! Triff die weiche Stelle unten und dann oben, dann fliegt ein Keil heraus. Schafft ihr zusammen dreißig?")
 
 
 static func wuerfeln(zufall: float, her: int) -> String:
@@ -56,7 +63,102 @@ static func wuerfeln(zufall: float, her: int) -> String:
 		return ""
 	if zufall < RUECK:
 		return "rueck"
-	return "mond" if zufall < RUECK + MOND else ""
+	if zufall < RUECK + MOND:
+		return "mond"
+	return "kerbe" if zufall < RUECK + MOND + KERBE else ""
+
+
+# ---------------------------------------------------------------- Kerbentag (Update 216)
+
+var oben := false                # hier: wo die weiche Stelle gerade sitzt
+var getroffen := 0               # lokal: Treffer unten und oben hintereinander
+var keil_baum := -1
+var keil_ms := {}                # Host
+
+
+## player._place_weak: so hoch sitzt die Stelle heute, abwechselnd unten und oben
+func kerb_hoehe(normal: float, h: float) -> float:
+	if an != "kerbe" or h < 3.0:
+		return normal
+	return minf(1.95, h * 0.5) if oben else 0.75
+
+
+## player.gd, nach jedem eigenen Hieb an einem Baum
+func kerb_hieb(idx: int, crit: bool, pos: Vector3) -> void:
+	if an != "kerbe":
+		return
+	if idx != keil_baum:
+		keil_baum = idx
+		getroffen = 0
+	if not crit:
+		getroffen = 0
+		return
+	oben = not oben
+	getroffen += 1
+	if getroffen % 2 == 0:
+		req_keil.rpc_id(1, idx, pos)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_keil(idx: int, pos: Vector3) -> void:
+	var s: int = main._sender()
+	var p = main._player(s)
+	if not multiplayer.is_server() or p == null or str(st().get("art", "")) != "kerbe" or idx < 0 or idx >= main.t_state.size() or main.t_state[idx] != 0 or main._tz_locked(idx):
+		return
+	if main._flat(p.global_position).distance_to(main.tree_pos(idx)) > main.tree_r(idx) + 4.5 or Time.get_ticks_msec() - int(keil_ms.get(s, -9999)) < 500:
+		return
+	keil_ms[s] = Time.get_ticks_msec()
+	var wer: Dictionary = st().get_or_add("wer", {})
+	var nm: String = main._pname(s)
+	wer[nm] = int(wer.get(nm, 0)) + 1
+	var n := int(st().get("n", 0)) + 1
+	main.prog.sondertag["n"] = n
+	keil_fx.rpc(idx, pos.clamp(main.tree_pos(idx) - Vector3(4, 0, 4), main.tree_pos(idx) + Vector3(4, 5, 4)), main._flat(p.global_position), n)
+	if main.t_size[idx] < 2:
+		main._damage_tree(s, idx, main.tree_max_hp(idx) * KEIL_K, p.global_position)
+	if n == KEILE:
+		var beste: String = wer.keys().reduce(func(a, b): return a if int(wer[a]) >= int(wer[b]) else b)
+		main.money += fk.preis(20.0)
+		for q in main.players_node.get_children():
+			main._give(q.peer_id, "keil", 2)
+		main._send_team(0, "%d Keile! %s ist heute der Kerben-König. +%s Geld, und jeder bekommt zwei Spaltkeile." % [n, beste, main.fmt(fk.preis(20.0))])
+		koenig_fx.rpc(beste)
+	if n % 5 == 0:
+		main.sync_prog.rpc(main.prog)
+
+
+@rpc("authority", "call_local", "reliable")
+func keil_fx(idx: int, pos: Vector3, von: Vector3, n: int) -> void:
+	if headless or main.local_player.global_position.distance_to(pos) > 40.0:
+		return
+	var k := MeshInstance3D.new()
+	k.mesh = PrismMesh.new()
+	(k.mesh as PrismMesh).size = Vector3(0.34, 0.42, 0.3)
+	k.material_override = fk.mat(Color(0.93, 0.74, 0.47))
+	k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	main.add_child(k)
+	var aus: Vector3 = (von - main.tree_pos(idx)).normalized().rotated(Vector3.UP, randf_range(-0.7, 0.7))
+	var hin: Vector3 = main._flat(pos) + aus * randf_range(1.6, 2.6) + Vector3(0, 0.16, 0)
+	var tw := k.create_tween()
+	tw.tween_method(func(t: float):
+		k.global_position = pos.lerp(hin, t) + Vector3(0, sin(t * PI) * 1.4, 0)
+		k.rotation = Vector3(t * 9.0, t * 4.0, 0), 0.0, 1.0, 0.6)
+	tw.tween_callback(func(): main.play_sfx("holzblock", hin, 0.0, 1.2))
+	tw.tween_interval(6.0)
+	tw.tween_property(k, "scale", Vector3.ONE * 0.01, 0.3)
+	tw.tween_callback(k.queue_free)
+	main.play_sfx("knack", pos, 3.0, 1.1)
+	main.play_sfx("pluck", pos, 2.0, 0.8 + 0.05 * (n % 8))
+	main.float_text(pos + Vector3(0, 0.7, 0), tr("KEIL!  %d von %d") % [mini(n, KEILE), KEILE], Color(1, 0.85, 0.4), 60)
+
+
+@rpc("authority", "call_local", "reliable")
+func koenig_fx(beste: String) -> void:
+	if headless:
+		return
+	main.show_banner("KERBEN-KÖNIG: " + beste.to_upper(), "Alle Keile sind geschlagen. Die Bäume klatschen.")
+	main.play_fanfare()
+	main.confetti_at(main.local_player.global_position + Vector3(0, 2.2, 0))
 
 
 # ---------------------------------------------------------------- Alle Rechner
@@ -196,11 +298,37 @@ func saetze() -> Array:
 
 func selbsttest() -> Array:
 	var f := []
-	var z := {"": 0, "mond": 0, "rueck": 0}
+	var z := {"": 0, "mond": 0, "rueck": 0, "kerbe": 0}
 	for i in 1000:
 		z[wuerfeln(i / 1000.0, 9)] += 1
-	if z.rueck < 10 or z.rueck > 40 or z.mond < 80 or z.mond > 200 or wuerfeln(0.0, 2) != "":
+	if z.rueck < 10 or z.rueck > 40 or z.mond < 80 or z.mond > 200 or z.kerbe < 100 or wuerfeln(0.0, 2) != "":
 		f.append("sondertag würfelt %s" % z)
+	var merk := [an, oben, main.prog.get("sondertag"), main.money, main.inv.duplicate(true), main.local_player.global_position]
+	an = "kerbe"
+	oben = false
+	var tief_ := kerb_hoehe(1.2, 9.0)
+	for k in main.t_state.size():
+		if main.t_state[k] == 0 and main.t_zone[k] == 1 and main.t_size[k] == 1:
+			main.prog["sondertag"] = {"tag": tag(), "art": "kerbe", "vor": tag()}
+			main.local_player.global_position = main.tree_pos(k) + Vector3(main.tree_r(k) + 1.0, 0.2, 0)
+			var hp: float = main.t_hp[k]
+			kerb_hieb(k, true, main.tree_pos(k) + Vector3(0, 1, 0))
+			if kerb_hoehe(1.2, 9.0) <= tief_:
+				f.append("kerbentag: die Stelle springt nicht nach oben")
+			kerb_hieb(k, true, main.tree_pos(k) + Vector3(0, 1, 0))
+			if int(st().get("n", 0)) != 1 or main.t_hp[k] >= hp:
+				f.append("kerbentag: kein Keil (%s)" % st())
+			main.t_hp[k] = hp
+			main._set_tree_visual(k)
+			break
+	main.prog["sondertag"] = merk[2]
+	if merk[2] == null:
+		main.prog.erase("sondertag")
+	an = merk[0]
+	oben = merk[1]
+	main.money = merk[3]
+	main.inv = merk[4]
+	main.local_player.global_position = merk[5]
 	var v := 5.5
 	var normal := v * v / 32.0
 	var h := pow(mondsprung(0.0, v, 16.0), 2.0) / (32.0 * LEICHT)

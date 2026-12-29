@@ -80,12 +80,13 @@ func _process(delta: float) -> void:
 		_code_zeile()
 		_ziel_tick()
 		_ruhig_tick(0.4)
-	var malen: bool = Engine.get_process_frames() % (4 if main.mobile else 3) == 0  # nicht jedes Bild neu malen
-	if logs and malen:
+	mal_nr += 1
+	var malen: bool = mal_nr % (4 if main.mobile else 3) == 0  # nicht jedes Bild neu malen
+	if logs and (malen if not main.mobile else mal_nr % 4 == 0 and _logs_neu()):
 		logs.queue_redraw()
-	if buffs and malen:
+	if buffs and (malen if not main.mobile else mal_nr % 12 == 1):
 		buffs.queue_redraw()
-	if uhr and malen:
+	if uhr and (malen if not main.mobile else mal_nr % 60 == 2):  # der Tag läuft langsam
 		uhr.queue_redraw()
 	_erklaeren()
 	if leiste:
@@ -332,6 +333,18 @@ func _geld_tick() -> void:
 
 
 # ---------------------------------------------------------------- Rucksack
+
+var mal_nr := 0
+var logs_war := [-1, -1]
+
+
+## Runde 214: am Handy nur neu malen, wenn sich die Stämme ändern (ein voller Rucksack pulsiert weiter)
+func _logs_neu() -> bool:
+	var ist := [int(main.bag_cap()), int(main.carry.get(main._my_id(), 0))]
+	var neu: bool = ist != logs_war or ist[1] >= ist[0]
+	logs_war = ist
+	return neu
+
 
 func _logs_draw() -> void:
 	var m = main
@@ -584,14 +597,23 @@ func _ring_tick() -> void:
 	var inf: Dictionary = main.aim_info
 	var an: bool = not inf.is_empty() and main.overlay_kind == "" and not main.build_mode
 	ring.visible = an
-	ring.queue_redraw()
+	if an:
+		ring.queue_redraw()
 	if kreuz:
-		kreuz.queue_redraw()
+		var gold: bool = _kreuz_gold()
+		if gold != kreuz_war:  # Runde 214: sieht sonst in jedem Bild gleich aus
+			kreuz_war = gold
+			kreuz.queue_redraw()
+
+
+var kreuz_war := false
+func _kreuz_gold() -> bool:
+	return not main.aim_info.is_empty() or (main.interact.geht and main.prompt_label.text != "")
 
 
 ## Fadenkreuz: vier kurze Striche mit Luecke und Punkt, dunkel umrandet. Zielt man auf etwas, wird es golden und enger.
 func _kreuz_draw() -> void:
-	var ziel: bool = not main.aim_info.is_empty() or (main.interact.geht and main.prompt_label.text != "")
+	var ziel := _kreuz_gold()
 	var gap := 3.0 if ziel else 4.5
 	var ln := 5.0
 	var col := Color(1.0, 0.85, 0.4) if ziel else Color(1, 1, 1, 0.92)
@@ -695,6 +717,11 @@ static func _neben_karte(ort: Vector2, gr: Vector2, karte: Rect2) -> Vector2:
 
 
 ## Der Hinweis hängt als Taste mit Text über dem Ding in der Welt (interact.gd). Grau ohne Taste = geht gerade nicht, mit Grund.
+var pill_form := []
+var pill_felder: Array = []
+var pill_frisch := 0
+
+
 func _pill_tick() -> void:
 	var m = main
 	var p: String = m.prompt_label.text
@@ -715,7 +742,13 @@ func _pill_tick() -> void:
 		pill_lbl.text = t
 		pill_lbl.custom_minimum_size.x = minf(330.0, m.font_bold.get_string_size(tr(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 14.0)
 	pill_lbl.modulate = Color.WHITE if it.geht else Color(0.78, 0.78, 0.76)
-	pill.reset_size()
+	var form := [t, pill_taste.visible, tr(t)]
+	if form != pill_form:
+		pill_form = form
+		pill_frisch = 4
+	if pill_frisch > 0:  # nur nach einem neuen Text, sonst rechnet Godot die Größe in jedem Bild neu
+		pill_frisch -= 1
+		pill.reset_size()
 	var bild: Vector2 = root.size
 	var mitte := bild * 0.5
 	var wo: Vector3 = it.oben()
@@ -727,12 +760,13 @@ func _pill_tick() -> void:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
 		var blasen: Node = m.funktionen.sprechblasen if m.funktionen else null
 		if blasen:
-			var felder: Array = [Rect2(mitte - Vector2(16, 22), Vector2(32, 44))]
-			for l in blasen.schilder:
-				var r: Rect2 = blasen.schrift_rect(cam, l)
-				if r.size.y > 20.0 and r.size.y < bild.y * 0.4:
-					felder.append(Rect2(r.position - root.global_position, r.size))
-			ort.y = _unter_schrift(ort, pill.size, felder, bild.y - 200.0)
+			if pill_felder.is_empty() or not m.mobile or mal_nr % 4 == 0:  # Runde 214: am Handy reicht das zehnmal pro Sekunde
+				pill_felder = [Rect2(mitte - Vector2(16, 22), Vector2(32, 44))]
+				for l in blasen.schilder:
+					var r: Rect2 = blasen.schrift_rect(cam, l)
+					if r.size.y > 20.0 and r.size.y < bild.y * 0.4:
+						pill_felder.append(Rect2(r.position - root.global_position, r.size))
+			ort.y = _unter_schrift(ort, pill.size, pill_felder, bild.y - 200.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) in ["ritzen", "wuerfel"]:
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt; am Spieltisch das Schild darüber
 	if schuss:
@@ -756,6 +790,12 @@ func _pill_tick() -> void:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
 	if karte and karte.is_visible_in_tree():  # Meldung oder Lumi haben ihn vielleicht erst dahinter geschoben
 		ort = _neben_karte(ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)), pill.size, Rect2(karte.position, karte.size * karte.scale))
+	if m.mobile and m.touch and not schuss:  # Runde 214: nie unter einem Knopf, sonst fehlt der halbe Satz
+		for b in m.touch.knoepfe:
+			var kn: Rect2 = m.touch._flaeche(b)
+			kn.position += m.touch.global_position - root.global_position
+			if kn.grow(6.0).intersects(Rect2(ort - pill.size * 0.5, pill.size)):
+				ort.x = kn.end.x + pill.size.x * 0.5 + 8.0 if kn.get_center().x < mitte.x else kn.position.x - pill.size.x * 0.5 - 8.0
 	if m.mobile and m.touch and m.touch.am_tisch():  # Glücks-Halle: das Schild oben und die Walzen bleiben frei
 		ort = Vector2(mitte.x, bild.y + m.touch.TISCH_Y - 50.0 - pill.size.y * 0.5)  # zwischen Tisch und Knöpfen
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()

@@ -209,8 +209,7 @@ func _process(delta: float) -> void:
 	if rauch_m.emitting:  # dicker weißer Rauch, am Ende dünn und bläulich = fertig
 		rauch_m.color = Color(0.82, 0.82, 0.8, 0.6).lerp(Color(0.55, 0.65, 0.85, 0.3), smoothstep(0.7, 1.0, pm))
 	var os: String = d.o.s
-	var pizza: bool = main.funktionen != null and main.funktionen.pizza.backt()
-	rauch_o.emitting = pizza or os != "leer" and os != "fertig_kohle" and os != "fertig_ziegel"
+	rauch_o.emitting = os != "leer" and os != "fertig_kohle" and os != "fertig_ziegel"
 	glut.visible = rauch_o.emitting
 	licht_o.visible = glut.visible
 	licht_o.light_energy = 1.0 + 0.3 * sin(anim_t * 5.0)

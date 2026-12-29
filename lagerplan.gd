@@ -176,9 +176,6 @@ const PLAN := {
 	"SchneckenRennen": [48.0, 312.0, 180.0, 8.4, 5.0, "Schneckenrennen", "spass"],
 	"TukanPost": [-4.0, 244.0, -90.0, 2.0, 1.2, "Tukan-Post", "spass"],
 	"FotoRaetsel": [9.0, 244.0, 0.0, 2.0, 1.2, "Foto-Rätsel", "spass"],
-	"ErfinderBuehne": [-56.0, 247.1, 0.0, 6.0, 5.0, "Erfinder-Bühne", "wohnen"],  # Runde 215
-	"EichelHaus": [-12.5, 262.0, -90.0, 2.0, 2.0, "Pumpels Eichel", "wohnen"],  # Runde 215: erst nach dem Nussfest
-	"Eisdiele": [61.0, 244.0, 0.0, 2.8, 2.0, "Eisdiele", "spass"],  # Runde 215
 	"KapiKarren": [-12.0, 258.0, 180.0, 1.8, 3.8, "Kapi-Karren", "wohnen"],
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
@@ -237,6 +234,7 @@ const BAU := {
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
 	[-36.0, 216.0, -90.0, 6.0, 5.0],
+	[-56.0, 247.1, 0.0, 6.0, 5.0],
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {

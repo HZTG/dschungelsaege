@@ -184,9 +184,6 @@ func wartet() -> Array:
 	dazu.call("Kohlenmeiler", str(ko.get("m", {}).get("s", "")) == "fertig", "item_kohle", "Holzkohle ist fertig", "Brich den Kohlenmeiler auf.")
 	dazu.call("Koehlerplatz", str(ko.get("o", {}).get("s", "")).begins_with("fertig_"), "item_kohle", "Der Ofen ist fertig", "Räum ihn in der Köhlerei aus.")
 	dazu.call("Museum", not fk.museum.spendbar_lokal().is_empty(), "item_fossil", "Neues fürs Museum", "Du hast ein Stück dabei, das dort noch fehlt.")
-	var ru: Array = fk.rudi.wartet()   # Runde 215: das Eichhörnchen mit Schulden
-	if not ru.is_empty():
-		out.append(["eck_nuss", ru[0], ru[1], ""])
 	if int(main.my_inv.get("glueck", 0)) > 0:
 		out.append(["item_glueck", "Eine Glückskarte", "Sie wartet in deinem Rucksack.", ""])
 	if main.pstat_free(main._my_id()) > 0:
