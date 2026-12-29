@@ -200,6 +200,8 @@ func probe() -> Array:
 func bilder() -> Array:
 	var b := ["kahn", Vector3(0, 0, -11.0), Vector3(0, 1, -5.0), 0.45, Callable(), 0.0]
 	b[4] = func():
-		b[1] = pfad(plan()[0]) + Vector3(1.6, 0, -4.4)
-		b[2] = pfad(plan()[0]) + Vector3(0, 0.6, 0)
+		while plan()[2] or absf(plan()[0]) < 5.0:   # am Ende vom Weg steht es kurz
+			await get_tree().process_frame
+		b[1] = pfad(plan()[0] - 6.0 * signf(plan()[0])) + Vector3(0, 0, -1.0)
+		b[2] = pfad(plan()[0]) + Vector3(0, 1.0, 0)
 	return [b, ["kahn_neck", Vector3(-1.0, 0, -8.6), Vector3(0.6, 2.2, 0), 0.45, foto("wach", [1], 2.6), 0.12]]

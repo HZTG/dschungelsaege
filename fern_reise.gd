@@ -213,8 +213,8 @@ func bilder() -> Array:
 		_zeigen()
 		while not plan()[1] or plan()[2] > 4.0:
 			await get_tree().process_frame
-		b[1] = pfad(plan()[0]) + Vector3(1.4, 0, -4.6)
-		b[2] = pfad(plan()[0]) + Vector3(0, 0.3, 0.6)
+		b[1] = pfad(plan()[0] - 4.8) + Vector3(0, 0, -0.9)
+		b[2] = pfad(plan()[0]) + Vector3(0, 0.5, 0.2)
 		main._pose(wo(b[1]), wo(b[2]), 0.0)
 		await get_tree().create_timer(1.6).timeout
 	var c := ["reise_schild", Vector3(0.6, 0, -5.6), Vector3(0, 0, 0), 0.45, func(): _zeigen(), 0.0]

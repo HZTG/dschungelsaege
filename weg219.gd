@@ -328,3 +328,22 @@ func foto(was: String, d: Array, sek: float) -> Callable:
 	return func():
 		fx(was, d)
 		await get_tree().create_timer(sek).timeout
+
+
+## Dazu bei jedem Bild: Zeichen-Aufrufe mit und ohne den Auftritt (WEGZAHL)
+func posen() -> void:
+	var ab: int = main.shot_posen.size()
+	super()
+	for i in range(ab, main.shot_posen.size()):
+		var cb: Callable = main.shot_posen[i][1]
+		var nm: String = main.shot_posen[i][0]
+		main.shot_posen[i][1] = func():
+			await cb.call()
+			var n := []
+			for an in [true, false, true]:
+				if drin:
+					drin.visible = an
+				for k in 4:
+					await get_tree().process_frame
+				n.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			print("WEGZAHL %s mit %d, ohne %d" % [nm, n[0], n[1]])
