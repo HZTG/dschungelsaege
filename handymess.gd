@@ -161,27 +161,10 @@ func _campab() -> void:
 			for f in felder:
 				RenderingServer.instance_set_visible(f.inst, false)
 			var ohne: Array = await zahl.call(2)
-			main.ui_root.visible = false
-			get_viewport().debug_draw = Viewport.DEBUG_DRAW_OVERDRAW  # jede Lage macht das Bild heller
-			await zahl.call(3)
-			var lagen0 := get_viewport().get_texture().get_image()
 			for g in durch:
 				RenderingServer.instance_set_layer_mask(g.get_instance(), g.layers)
 			for f in felder:
 				RenderingServer.instance_set_visible(f.inst, true)
-			await zahl.call(3)
-			var lagen1 := get_viewport().get_texture().get_image()
-			lagen1.save_png("user://lagen_%s_q%d.png" % [wo, q])
-			get_viewport().debug_draw = Viewport.DEBUG_DRAW_DISABLED
-			main.ui_root.visible = true
-			var hell := func(im: Image) -> float:
-				im.resize(64, 36, Image.INTERPOLATE_TRILINEAR if im.has_mipmaps() else Image.INTERPOLATE_LANCZOS)
-				var h := 0.0
-				for y in 36:
-					for x in 64:
-						h += im.get_pixel(x, y).get_luminance()
-				return h / 2304.0
-			print("CAMPAB %s q%d Lagen fest %.3f, mit Durchsichtigem %.3f (Helligkeit)" % [wo, q, hell.call(lagen0), hell.call(lagen1)])
 			print("CAMPAB %s q%d Durchsichtiges %d Aufrufe, Körper wach %d, Paare %d" % [wo, q, z[0] - ohne[0], Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS), Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS)])
 			if "--bilder" in args:
 				main.ui_root.visible = false

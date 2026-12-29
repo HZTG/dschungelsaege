@@ -429,10 +429,10 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	return netz
 
 
-## Handy: statt neun Sichtweiten je Feld nur drei Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
+## Handy: statt neun Sichtweiten je Feld nur vier Klassen, jede Klasse ist ein Zeichen-Aufruf. 0 heißt immer zu sehen
 func _klasse(weit: float) -> float:
 	var w: float = weit / main.PERF_STUFE[clampi(int(main.cfg.quality), 0, 3)]
-	for k in [61.0, 120.0]:  # Runde 215: 30 ist weg. Ein Netz ist bis zu seinem Rand da, ob 15 oder 30 m war fast dasselbe, nur ein Aufruf mehr
+	for k in [30.0, 61.0, 120.0]:
 		if w > 0.0 and w <= k:
 			return k
 	return 0.0 if w <= 0.0 else 999.0
