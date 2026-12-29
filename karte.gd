@@ -338,7 +338,7 @@ func _freund(p: Node3D) -> Vector2:
 ## Update 159: ein Gebäude auf der Karte antippen, dann führen Pfeile am Boden dorthin
 func _antippen(q: Vector2) -> void:
 	var freunde: Array = main.players_node.get_children().filter(func(p): return p != main.local_player and _freund(p).distance_to(q) < 38.0)
-	if not freunde.is_empty():   # Runde 217: Freund antippen, der Tukan trägt dich hin
+	if not freunde.is_empty():   # Runde 217: Freund antippen, der Maulwurf bringt dich hin
 		freunde.sort_custom(func(a, b): return _freund(a).distance_to(q) < _freund(b).distance_to(q))
 		main.funktionen.zumfreund.hin(freunde[0].peer_id)
 		return
@@ -736,7 +736,7 @@ func _malen() -> void:
 			blatt.draw_circle(q + Vector2(0, -4), 6.0, PAPIER)
 			blatt.draw_arc(q + Vector2(0, 11), 9.0, PI, TAU, 12, PAPIER, 5.0)
 			_text(p.player_name, q + Vector2(0, -28), 20, TINTE)
-			_text("Antippen: hinfliegen", q + Vector2(0, 38), 14, TINTE)
+			_text("Antippen: hinsausen", q + Vector2(0, 38), 14, TINTE)
 	# Kopf und Hilfe
 	var links: float = m.ui_root.offset_left + (120.0 if m.mobile else 14.0)  # Platz für Kamera-Loch und Zurück-Knopf
 	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0 + m.ui_root.offset_right, 44)), Color(0.36, 0.24, 0.12, 0.92))

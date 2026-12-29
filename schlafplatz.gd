@@ -1,6 +1,6 @@
 extends "res://freunde217.gd"
 ## Runde 217: der Schlafbaum mit vier Hängematten. [E] = hineinlegen, loslaufen = aufstehen. Schlafen nachts alle, die im Spiel sind, rauscht die Nacht
-## vorbei und es wird hell. Allein geht das sofort. Ist noch jemand wach, holt ihn eine Eule ins Bett: Sie setzt sich auf seinen Kopf und meckert.
+## vorbei und es wird hell. Allein geht das sofort. Ist noch jemand wach, holt ihn eine Eule ins Bett: Sie steht mit ihrem Schild vor ihm auf dem Boden und meckert. Sie fliegt nicht und läuft nicht hinterher.
 ## Der Host vergibt die Plätze (liege = {Spieler: Platz}) und zählt. Belohnung gibt es keine, nur einen Traum.
 
 const PLATZ := AABB(Vector3(-2.7, 0.1, -2.7), Vector3(5.4, 5.0, 5.4))
@@ -20,11 +20,12 @@ var matten: Array = []
 var eule: Node3D              # wohnt im Baum
 var tafel: Label3D
 var muetzen := {}             # Spieler -> Mütze
-var rufer := {}               # Spieler, die noch wach sind -> {n, t}
+var rufer := {}               # Spieler, die noch wach sind -> {n: Eule vor ihm, t, nr}
 var ruhig_s := 0.0            # Host: so lange schlafen schon alle
 var rausch := {}              # {von, weit, t}
 var kam: Camera3D
 var war_ich := false
+var mein_platz := 0
 var rede_s := 6.0
 var rausch_ms := -99999
 var tafel_t := 0.0
@@ -56,9 +57,9 @@ func bauen() -> void:
 		eule.rotation.y = 0.3
 		var ast: MeshInstance3D = fk.rolle(node, 0.06, 1.1, Vector3(0.52, 2.6, -0.52), Color(0.43, 0.27, 0.15), 6)
 		ast.rotation = Vector3(0, PI / 4, PI / 2)
-	tafel = fk.schild(node, "", Vector3(0, 2.1, -0.66), 26, Color(1, 0.95, 0.8))
+	tafel = fk.schild(node, "", Vector3(0, 2.15, -0.72), 40, Color(1, 0.95, 0.8))
 	tafel.outline_size = 8
-	tafel.width = 330.0
+	tafel.width = 420.0
 	tafel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fk.verstecken(self)
 
@@ -205,6 +206,8 @@ func _muetze(i: int, an: bool) -> void:
 	if p:
 		if fk.team.quatsch.tun.get(i, {}).get("dauer", 0.0) == 1e9:
 			fk.team.quatsch.tun.erase(i)
+		if i == ich_id() and main._flat(p.global_position).distance_to(main._flat(liegt_wo(mein_platz))) < 0.5:
+			p.global_position = neben(mein_platz)
 		p.model.rotation = Vector3.ZERO
 		p.model.position = Vector3.ZERO
 
@@ -217,7 +220,7 @@ func _liegt(p: Node3D, t: float) -> void:
 	var hoch := Vector3.UP.rotated(d, 0.09 * sin(uhr * 1.3 + liege[p.peer_id]))
 	var s: Vector3 = p.model.scale
 	p.model.global_basis = Basis(d.cross(-hoch) * s.x, d * s.y, -hoch * s.z)
-	p.model.global_position = node.global_position + Vector3(0, HOCH - 0.2, 0) + d * (AB - 0.92)
+	p.model.global_position = liegt_wo(liege[p.peer_id]) + Vector3(0, HOCH - 0.2, 0)
 	p.leg_l.rotation = Vector3(0.22, 0, -0.08)
 	p.leg_r.rotation = Vector3(0.12, 0, 0.08)
 	p.arm_l.rotation = Vector3(0.75 + 0.05 * sin(t * 1.6), 0, 0.42)
@@ -232,12 +235,17 @@ func haelt(p: CharacterBody3D) -> bool:
 	if p.riding or rausch.is_empty() and p._playing() and (Input.is_action_just_pressed("jump") or Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.5):
 		aufstehen()
 		return false
-	p.global_position = neben(liege[p.peer_id])
+	mein_platz = liege[p.peer_id]
+	p.global_position = liegt_wo(mein_platz)   # die ganze Figur, denn player.weich() setzt das Bild jedes Mal wieder über den Körper
 	p.velocity = Vector3.ZERO
 	return true
 
 
-## Boden neben der Matte: hier steht der Körper für die Physik, und hier steigt man aus
+func liegt_wo(k: int) -> Vector3:
+	return node.global_position + (node.global_basis * richtung(k)).normalized() * (AB - 0.92)
+
+
+## Boden neben der Matte: hier steigt man aus
 func neben(k: int) -> Vector3:
 	return node.global_position + (node.global_basis * richtung(k).rotated(Vector3.UP, 0.62)).normalized() * 2.0 + Vector3(0, 0.1, 0)
 
@@ -260,7 +268,7 @@ func _kamera(an: bool) -> void:
 		kam = Camera3D.new()
 		kam.fov = 58.0
 		main.add_child(kam)
-		kam.look_at_from_position(wo(Vector3(2.2, 3.3, -6.6)), wo(Vector3(0, 1.5, 0)))
+		kam.look_at_from_position(wo(Vector3(1.6, 4.0, -5.4)), wo(Vector3(0, 0.9, 0)))
 		kam.make_current()
 	elif is_instance_valid(kam):
 		kam.queue_free()
@@ -298,43 +306,45 @@ func _rauschen(delta: float) -> void:
 
 # ---------------------------------------------------------------- Die Eule holt alle, die noch wach sind
 
+const EULE_S := 14.0          # so lange bleibt sie stehen
+const EULE_PAUSE := 26.0
+
 func _eulen(delta: float, spieler: Dictionary) -> void:
 	var soll: Array = [] if liege.is_empty() or not nacht() or not rausch.is_empty() else spieler.keys().filter(func(i): return not liege.has(i))
 	for i in rufer.keys():
 		if not i in soll:
-			var weg_: Node3D = rufer[i].n
+			if rufer[i].n:
+				fort(rufer[i].n)
 			rufer.erase(i)
-			bogen(weg_, weg_.global_position, weg_.global_position + Vector3(4, 7, 3), 0.5, 1.2, weg_.queue_free)
 	for i in soll:
 		var p: Node3D = spieler[i]
-		if i == ich_id() and (not main.tutor.fertig() or fk.im_lied() or main.film.an):
+		if i == ich_id() and (not main.tutor.fertig() or fk.im_lied() or main.film.an) or not rufer.has(i) and ich_ab(p.global_position) > 50.0:
 			continue
-		if not rufer.has(i):
-			if ich_ab(p.global_position) > 60.0:
-				continue
+		var r: Dictionary = rufer.get_or_add(i, {"n": null, "t": 1.0, "nr": 0})
+		r.t -= delta
+		if r.n:
+			r.n.rotation.z = 0.05 * sin(uhr * 4.0)
+			if r.t < EULE_PAUSE or main._flat(r.n.global_position).distance_to(main._flat(p.global_position)) > 9.0:
+				r.t = minf(r.t, EULE_PAUSE)
+				r.erase("blase")
+				fort(r.n)
+				r.n = null
+		elif r.t < 0.0 and p.is_on_floor():
+			r.t = EULE_PAUSE + EULE_S
+			r.nr += 1
+			var vorn: Vector3 = -main._flat(Vector3(sin(p.yaw), 0, cos(p.yaw))).normalized()
 			var n := Node3D.new()
 			main.add_child(n)
 			n.set_meta("darf_rein", true)
-			fk.teil(n, "tiere", "Eule", Vector3.ZERO, 0.0, 0.62)
-			ding("EulenSchild", n, Vector3(0.34, 0.5, -0.12), 0.62).rotation.z = -0.15
-			fk.schild(n, "INS BETT!", Vector3(0.34, 0.5, -0.165), 15, Color(0.35, 0.16, 0.08)).rotation.z = -0.15
-			n.global_position = p.global_position + Vector3(3, 7, 3)
-			rufer[i] = {"n": n, "t": 0.0, "blase": fk.blase(n, 1.0), "nr": 0}
-		var r: Dictionary = rufer[i]
-		var vor := fmod(r.t, 24.0)
-		r.t += delta
-		var v: float = fmod(r.t, 24.0)
-		var o: Vector3 = p.head.global_position + Vector3(0, 0.55, 0)
-		var ry: float = p.model.global_rotation.y + 0.35 * sin(uhr * 0.7)
-		if i == ich_id() and p.first_person and v < 5.0 and p.cam:      # mir selbst flattert sie vor die Nase, sonst sehe ich sie ja nicht
-			o = p.cam.global_position - p.cam.global_basis.z * 2.2 + Vector3(0, -0.35 + 0.08 * sin(uhr * 9.0), 0)
-			ry = p.cam.global_rotation.y + PI
-		r.n.global_position = r.n.global_position.lerp(o, minf(1.0, delta * 5.0))
-		r.n.rotation = Vector3(0, ry, 0.12 * sin(uhr * 3.0))
-		if v < vor or r.nr == 0 and r.t > 1.2:
-			r.nr += 1
-			sagt(r, 1.0, tr(RUF[(r.nr + i) % RUF.size()]) % main._pname(i), 4.0)
-			ton("huhu", r.n.global_position, -4.0, 1.1)
+			fk.teil(n, "tiere", "Eule", Vector3.ZERO, 0.0, 1.1)
+			ding("EulenSchild", n, Vector3(0.62, 0.86, 0.0))
+			fk.schild(n, "INS BETT!", Vector3(0.62, 0.86, -0.07), 25, Color(0.35, 0.16, 0.08))
+			n.global_position = main._flat(p.global_position) + vorn * 2.6 + Vector3(0, p.global_position.y, 0)
+			n.rotation.y = atan2(vorn.x, vorn.z)
+			plopp(n)
+			r.n = n
+			sagt(r, 1.7, tr(RUF[(r.nr + i) % RUF.size()]) % main._pname(i), 5.0)
+			ton("huhu", n.global_position, -2.0, 1.1)
 
 
 # ---------------------------------------------------------------- [E]

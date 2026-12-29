@@ -282,7 +282,7 @@ var gaertner: Node            # Update 216
 var lichtung216: Node            # Update 216
 var tagwahl: Node            # Runde 217 Mit Freunden (Grundlage freunde217.gd): Abreißkalender
 var macher: Node             # der Baum mit der Ritzung
-var zumfreund: Node          # hin(peer): der Tukan trägt dich zum Freund
+var zumfreund: Node          # hin(peer): der Maulwurf-Tunnel zum Freund
 var schlafplatz: Node        # Hängematten, die Nacht verschlafen
 var faulpelz: Node           # wer nur herumsteht
 var wochenende: Node         # das Fest am Samstag und Sonntag
@@ -546,9 +546,9 @@ func target(pos: Vector3) -> Array:
 
 
 const SPASS_TIPPS := [
-	["zumfreund", "Tipp: Dein Freund ist weit weg? Öffne die Karte und tippe ihn an. Tukan Berta packt dich am Kragen und trägt dich hin."],
+	["zumfreund", "Tipp: Dein Freund ist weit weg? Öffne die Karte und tippe ihn an. Maulwurf Berta zieht dich durch ihren Tunnel genau zu ihm."],
 	["schlafplatz", "Tipp: Im Schlafbaum hinter dem Rucksack-Laden hängen vier Hängematten. Schlafen nachts alle, wird es sofort Morgen."],
-	["faulpelz", "Tipp: Steh nicht zu lange herum! Sonst schläfst du ein, und dann ziehen Vögel auf deinem Kopf ein."],
+	["faulpelz", "Tipp: Steh nicht zu lange herum! Sonst schläfst du ein, und dann bauen Vögel ein Nest auf deinem Kopf."],
 	["wochenende", "Tipp: Am Samstag und am Sonntag ist auf der Fest-Wiese in Zone 1 richtig was los. Allein macht es Spaß, zusammen noch mehr."],
 	["tagwahl", "Tipp: Am Abreißkalender hinter dem Rucksack-Laden suchst du dir einen verrückten Tag aus, für heute oder für morgen. Ausschalten geht dort auch."],
 	["kullertal", "Tipp: Im Kullertal baut ihr Seifenkisten und rast den Berg hinunter. Allein fährst du gegen Affen oder gegen den Geist von Opa Ewald."],

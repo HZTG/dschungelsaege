@@ -1,5 +1,5 @@
 extends "res://freunde217.gd"
-## Runde 217: Wer nur herumsteht, schläft im Stehen ein (1), dann bauen Vögel ein Nest auf seinem Kopf (2), dann malen ihn die Affen an (3).
+## Runde 217: Wer nur herumsteht, schläft im Stehen ein (1), dann wächst ein Vogelnest auf seinem Kopf (2), dann malen ihn die Affen an (3).
 ## Beim ersten Schritt fliegt alles weg, die Farbe geht nach FARBE_S Sekunden ab. Nicht in Fenstern, beim Musizieren, im Film, in den ersten Schritten
 ## oder im Sitzen. Danach macht statue.gd weiter (dort wird man nach 100 Sekunden zu Stein).
 ## Jeder merkt selbst, dass er steht, der Host prüft (hat er sich wirklich nicht bewegt?) und sagt es allen: stufe = {Spieler: 1 bis 3}
@@ -19,6 +19,7 @@ var stufe := {}
 var bild := {}                # Spieler -> {nest, voegel, affe, farbe: [Nodes], t}
 var acc := 0.0
 var meins := 0
+var steht_s := 0.0             # so lange stehe ich schon, ohne dass etwas läuft
 var pruefung := "--shot" in OS.get_cmdline_user_args() or "--selftest" in OS.get_cmdline_user_args()
 
 
@@ -52,9 +53,9 @@ func _process(delta: float) -> void:
 func _ich() -> void:
 	var lp = main.local_player
 	var soll := 0
-	if darf_stehen(lp):
-		while soll < 3 and lp.idle_t > AB_S[soll + 1]:
-			soll += 1
+	steht_s = steht_s + 0.5 if darf_stehen(lp) and lp.idle_t > 1.0 else 0.0
+	while soll < 3 and steht_s > AB_S[soll + 1]:
+		soll += 1
 	if soll != meins:
 		meins = soll
 		req_stufe.rpc_id(1, soll)
@@ -110,15 +111,20 @@ func stufe_fx(i: int, n: int) -> void:
 		1:
 			pose_an(i, 1e9, _schlaeft)
 		2:
+			var g := Node3D.new()
+			p.head.add_child(g)
+			g.position.y = _oben(p) - 0.05
+			ding("FaulNest", g)
+			b["nest"] = g
 			for k in 2:
 				var v := Node3D.new()
-				main.add_child(v)
-				v.set_meta("darf_rein", true)
-				fk.teil(v, "team", "Vogel", Vector3.ZERO, 0.0, 0.8)
-				var l: MeshInstance3D = fk.teil(v, "team", "VogelFluegel", Vector3(0.06, 0.05, 0), 0.0, 0.8)
-				var r: MeshInstance3D = fk.teil(v, "team", "VogelFluegel", Vector3(-0.06, 0.05, 0), PI, 0.8)
-				v.global_position = p.global_position + Vector3(6 - 12 * k, 6, 4)
-				b.voegel.append({"n": v, "l": l, "r": r})
+				g.add_child(v)
+				v.position = Vector3(0.13 - 0.26 * k, 0.24, -0.04 + 0.08 * k)
+				v.visible = false
+				fk.teil(v, "team", "Vogel", Vector3.ZERO, 0.0, 0.62)
+				for q in [0.0, PI]:       # angelegte Flügel
+					fk.teil(v, "team", "VogelFluegel", Vector3(0.05 if q == 0.0 else -0.05, 0.03, 0.02), q, 0.5).rotation.z = -1.2 if q == 0.0 else 1.2
+				b.voegel.append({"n": v})
 			b["t2"] = 0.0
 			ton("bird", p.global_position, -2.0, 1.2)
 		3:
@@ -145,8 +151,15 @@ func _schlaeft(p: Node3D, t: float) -> void:
 	p.head.rotation = Vector3(-0.62 * weich * (1.0 - ruck), 0.12 * sin(t * 0.5), 0.12)
 
 
-func _kopf(p: Node3D) -> Vector3:
-	return p.head.global_transform * Vector3(0, 0.5, 0)
+## Oberkante von Haar, Helm oder Mütze: dort liegt das Nest fest auf (im Kopf gemessen)
+func _oben(p: Node3D) -> float:
+	var h := 0.3
+	for m in p.head.find_children("*", "MeshInstance3D", true, false):
+		if m.is_visible_in_tree() or not p.model.visible:
+			var a: AABB = (p.head as Node3D).global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+			if a.size.length() < 2.0:
+				h = maxf(h, a.end.y)
+	return minf(h, 1.0)
 
 
 func _leben(i: int, delta: float) -> void:
@@ -177,40 +190,26 @@ func _leben(i: int, delta: float) -> void:
 		_malen(p, b, delta)
 
 
-## Zwei Vögel tragen Zweige heran, das Nest wächst, dann sitzen sie darin
+## Das Nest wächst fest auf dem Kopf, dann schlüpfen zwei Vögel heraus und bleiben darin sitzen. Nichts kreist, nichts schwebt
 func _nest(p: Node3D, b: Dictionary, delta: float) -> void:
 	var war: float = b.t2
 	b.t2 += delta
 	var t: float = b.t2
-	if war < 3.0 and t >= 3.0:
-		var g := Node3D.new()
-		p.head.add_child(g)
-		g.position = Vector3(0, 0.45, 0)
-		ding("FaulNest", g, Vector3.ZERO, 1.0)
-		g.scale = Vector3.ONE * 0.2
-		b["nest"] = g
-	if b.has("nest") and is_instance_valid(b.nest):
-		b.nest.scale = b.nest.scale.lerp(Vector3.ONE * clampf(0.2 + (t - 3.0) * 0.1, 0.2, 1.0), minf(1.0, delta * 4.0))
-	if t < 12.0 and int(t / 1.5) != int(war / 1.5) and t > 3.0:
-		ton("bird" if randf() < 0.5 else "ritsch", _kopf(p), -8.0, 1.4)
-		main.chips(_kopf(p), Color(0.6, 0.42, 0.22), 3)
+	if not is_instance_valid(b.nest):
+		return
+	b.nest.scale = Vector3.ONE * clampf(0.25 + t * 0.12, 0.25, 1.0)
+	if t < 8.0 and int(t / 1.4) != int(war / 1.4):
+		ton("ritsch", p.global_position, -10.0, 1.6)
+		main.chips(b.nest.global_position, Color(0.6, 0.42, 0.22), 3)
 	for k in b.voegel.size():
 		var v: Dictionary = b.voegel[k]
-		var sitzt: bool = t > 12.0
-		var w: float = t * 1.7 + k * PI
-		var o: Vector3 = _kopf(p) + Vector3(cos(w) * 1.5, 0.35 + 0.45 * absf(sin(t * 1.9 + k)), sin(w) * 1.5)
-		if sitzt:
-			o = _kopf(p) + p.model.global_basis.x.normalized() * (0.17 - 0.34 * k) + Vector3(0, 0.16 + 0.03 * absf(sin(t * 6.0 + k * 2.0)), 0)
-		var vor: Vector3 = v.n.global_position
-		v.n.global_position = vor.lerp(o, minf(1.0, delta * 4.0))
-		var ri: Vector3 = v.n.global_position - vor
-		if sitzt:
-			v.n.rotation.y = lerp_angle(v.n.rotation.y, p.model.global_rotation.y + 0.8 * sin(t * 0.9 + k * 2.0), delta * 4.0)
-		elif ri.length() > 0.001:
-			v.n.rotation.y = atan2(-ri.x, -ri.z)
-		var fl: float = 0.15 if sitzt else 0.8 * sin(t * 26.0 + k)
-		v.l.rotation.z = fl + (1.1 if sitzt else 0.0)
-		v.r.rotation.z = -fl - (1.1 if sitzt else 0.0)
+		var da := clampf((t - 7.0 - k * 1.2) * 2.0, 0.0, 1.0)
+		if da > 0.0 and not v.n.visible:
+			ton("bird", p.global_position, -4.0, 1.3)
+		v.n.visible = da > 0.0
+		v.n.scale = Vector3.ONE * maxf(0.01, da)
+		v.n.rotation.y = 0.9 * sin(t * 0.9 + k * 2.0) + k * 0.6
+		v.n.rotation.x = 0.25 * maxf(0.0, sin(t * 5.0 + k * 2.0) - 0.6)       # pickt und nickt
 
 
 ## Der Affe schleicht heran, taucht den Pinsel ein und setzt einen Klecks nach dem anderen
@@ -268,9 +267,13 @@ func _auf(i: int, war: int) -> void:
 	p.model.rotation.x = 0.0
 	p.model.rotation.z = 0.0
 	var o: Vector3 = p.global_position
-	for v in b.voegel:
-		var weg_: Vector3 = v.n.global_position + Vector3(randf_range(-7, 7), 8, randf_range(-7, 7))
-		bogen(v.n, v.n.global_position, weg_, 0.4, 1.1, v.n.queue_free)
+	for v in b.voegel:             # zur Seite weg, nie hinterher
+		if not v.n.visible:
+			v.n.queue_free()
+			continue
+		v.n.reparent(main)
+		var weg_: Vector3 = v.n.global_position + p.model.global_basis.z.normalized() * 9.0 + Vector3(randf_range(-6, 6), 3.0, randf_range(-6, 6))
+		bogen(v.n, v.n.global_position, weg_, 0.4, 0.9, v.n.queue_free)
 	if war >= 2:
 		ton("bird", o, 0.0, 1.5)
 	b.voegel = []

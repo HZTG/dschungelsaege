@@ -2,7 +2,7 @@ extends "res://freunde217.gd"
 ## Runde 217: das Wochenend-Fest auf der Fest-Wiese im Wald (Zone 1). Am Samstag und Sonntag nach der echten Uhr des Gastgebers, jeden Tag etwas anderes:
 ## - "kapi":   Baronin Blubb, ein riesiges Kapi, ist voller Schlamm und will geschrubbt werden. Sie schüttelt sich zwischendurch.
 ## - "tafel":  Sechs hungrige Affen sitzen am langen Tisch und rufen, was sie wollen. Falsches Essen fliegt zurück.
-## - "huhn":   Die Hühner sind ausgebüxt. Fangen, auf dem Kopf zum Hühnerhaus tragen.
+## - "huhn":   Die Hühner sind ausgebüxt. Fangen und auf dem Arm zum Hühnerhaus tragen.
 ## Der Host zählt, prüft und schickt den Stand (lage). Ziel wächst mit den Mitspielern, allein geht es auch. Lohn einmal am Tag je Spieler.
 ## Wochentags schläft auf der Wiese ein Affe, und die Tafel zählt die Tage. Daten: prog.fest217 {tag: echter Tag, bis: Tage bis Samstag, art, wer: {Name: Tag vom letzten Lohn}}
 
@@ -112,8 +112,8 @@ func bauen() -> void:
 	ding("WoTafel", node, TAFEL)
 	fk.kollision(node, [[Vector3(2.9, 2.7, 0.3), TAFEL + Vector3(0, 1.35, 0)]])
 	fk.schild(node, "FEST-WIESE", TAFEL + Vector3(0, 2.24, -0.115), 34, Color(0.75, 0.2, 0.15))
-	tafel_text = fk.schild(node, "", TAFEL + Vector3(0, 1.62, -0.115), 26, Color(0.25, 0.15, 0.08))
-	tafel_text.width = 480.0
+	tafel_text = fk.schild(node, "", TAFEL + Vector3(0, 1.6, -0.115), 36, Color(0.25, 0.15, 0.08))
+	tafel_text.width = 560.0
 	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
@@ -210,25 +210,34 @@ func _zeigen() -> void:
 				if is_instance_valid(n):
 					n.queue_free()
 			last.erase(i)
+			if fk.team.quatsch.tun.get(i, {}).get("dauer", 0.0) == 1e8 and not traegt.has(i):
+				fk.team.quatsch.tun.erase(i)
 	for i in traegt:
 		var p = main._player(i)
 		if last.has(i) or p == null:
 			continue
 		var was: String = traegt[i]
 		var ns := []
-		for eltern in [p.head] + ([p.cam] if i == ich_id() and p.first_person else []):
+		for eltern in [p.model] + ([p.cam] if i == ich_id() and p.first_person else []):
 			var n := Node3D.new()
 			eltern.add_child(n)
-			n.position = Vector3(0, 0.46, 0) if eltern == p.head else Vector3(0.42, -0.42, -0.95)
+			n.position = Vector3(0, 0.95 if was.begins_with("h") else 1.0, -0.5) if eltern == p.model else Vector3(0.42, -0.42, -0.95)
 			if was.begins_with("h"):
 				var weiss := "Weiss" if int(was.substr(1)) % 2 else ""
 				fk.teil(n, "campdeko", "Huhn" + weiss, Vector3.ZERO)
 				fk.teil(n, "campdeko", "Huhn%sKopf" % weiss, main.glb_pos("res://models/campdeko.glb", "HuhnKopf"))
-				n.scale = Vector3.ONE * (1.1 if eltern == p.head else 0.6)
+				n.scale = Vector3.ONE * (1.1 if eltern == p.model else 0.6)
 			else:
-				fk.teil(n, "items", was, Vector3.ZERO, 0.0, 0.5 if eltern == p.head else 0.26)
+				fk.teil(n, "items", was, Vector3.ZERO, 0.0, 0.5 if eltern == p.model else 0.26)
 			ns.append(n)
 		last[i] = [was, ns]
+		pose_an(i, 1e8, _haelt_fest)
+
+
+## Vor der Brust, mit beiden Armen
+func _haelt_fest(p: Node3D, _t: float) -> void:
+	p.arm_l.rotation = Vector3(1.25, 0, 0.25)
+	p.arm_r.rotation = Vector3(1.25, 0, -0.25)
 
 
 ## Ort eines Huhns: läuft in Schleifen über die Wiese, immer weg vom Haus. Auf jedem Rechner gleich
@@ -251,7 +260,7 @@ func _process(delta: float) -> void:
 			_kalender()
 			if fest() and not gemeldet and fk.wegvogel and not main.anfangs_ruhe():
 				gemeldet = true
-				main._send_team(0, "Heute ist Fest auf der Fest-Wiese: %s! Folgt dem bunten Vogel." % NAMEN[st().art])
+				main._send_team(0, "Heute ist Fest auf der Fest-Wiese: %s! Auf der Karte seht ihr, wo." % NAMEN[st().art])
 				fk.wegvogel.zu_ort.rpc("wochenende")
 		_aufbau()
 		_tafel()
@@ -566,7 +575,7 @@ func gag_fx(was: String, i: int, s: int) -> void:
 						w.queue_free())
 		"fang":
 			ton("huhn", o, 0.0, 1.3)
-			main.float_text(o + Vector3(0, 2.6, 0), tr(HUHN_SAGT[i % HUHN_SAGT.size()]), Color(1, 0.95, 0.7), 46)
+			main.float_text(o + Vector3(0, 1.3, 0) + (-main._flat(p.model.global_basis.z).normalized() if p else Vector3.ZERO), tr(HUHN_SAGT[i % HUHN_SAGT.size()]), Color(1, 0.95, 0.7), 46)
 			main.chips(o + Vector3(0, 1.4, 0), Color(0.98, 0.96, 0.9), 14)
 		"haus":
 			ton("klopf", wo(Vector3(-4, 1, 0.6)), 0.0, 0.8)
@@ -646,7 +655,7 @@ func malen(c: Control, g: Vector2) -> void:
 	var hat := str(traegt.get(ich_id(), ""))
 	var satz: String = {"kapi": "Such die Schlammflecken rund um die Baronin.", "tafel": "Hol etwas aus einem Korb und bring es dem Affen, der es ruft.", "huhn": "Lauf einem Huhn hinterher und greif zu."}.get(art, "")
 	if hat.begins_with("h"):
-		satz = "Auf deinem Kopf sitzt ein Huhn. Bring es zum roten Hühnerhaus!"
+		satz = "Du trägst ein Huhn. Bring es zum roten Hühnerhaus!"
 	elif hat != "":
 		satz = "Du trägst etwas zu essen. Wer hat danach gerufen?"
 	schrift(c, "%d / %d   %s" % [punkte, ziel, tr(satz)], Vector2(18, 98), 17, Color(1, 0.95, 0.82), g.x - 36.0)
