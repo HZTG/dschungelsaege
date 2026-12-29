@@ -12,7 +12,7 @@ const KLEINER := 0.6         # kleiner nicht, dann lieber ein eigenes Schildchen
 const TINTE_MAX := 0.24    # Helligkeit der dunklen Schrift
 const KONTRAST := 4.5      # Brett zu Schrift (wie WCAG): ab da braucht es keinen Zettel
 const SCHARF := 128        # Schriftgröße in Pixeln, damit nichts verwaschen ist. Für alle Schilder dieselbe: jede Größe und jede Randbreite kostet 2 MB
-const WELT_AB := 48         # Runde 216 (Handy): ab dieser Größe schreiben Schilder mit einer eigenen, nicht vergrößerten Schrift (_welt)
+const WELT_AB := 40         # Runde 216 (Handy): ab dieser Größe schreiben Schilder mit einer eigenen, nicht vergrößerten Schrift (_welt)
 const RAND := 8            # Randbreiten in diesen Stufen
 # Runde 203: am Handy sind die Buchstaben oft nur 5 bis 10 Bildpunkte hoch, vor allem wenn die Auflösung herunterregelt. Dort füllt die Schrift ihr Brett
 # fast ganz, helle Schrift hat einen dickeren dunklen Rand (dunkle nicht: fetter liefen die Buchstaben zusammen). Immer, nicht erst beim Herunterregeln: sonst springen die Schilder, und jede neue Randbreite hielte das Spiel an.
