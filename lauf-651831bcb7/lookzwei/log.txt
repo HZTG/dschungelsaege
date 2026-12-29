@@ -1,0 +1,45 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 16791
+Welt gebaut in 29679 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 214
+Bäume: 223350  ms: 17449
+Welt gebaut in 32332 ms
+LOOKZWEI Host sieht Lumberjack74: { "kg": 100, "ja": 1, "hf": 4 } Bau { "b": 0.0, "s": 0.0, "l": 0.0, "g": 1.14 }
+LOOKZWEI Host sieht Lumberjack74 2: { "kb": 100, "kg": 0, "ob": 1, "ho": 2 } Bau { "b": 1.0, "s": 0.0, "l": 0.0, "g": 0.86 }
+LOOKZWEI ENDE OK
+LOOKZWEI Gast sieht Lumberjack74 2: { "kb": 100, "kg": 0, "ob": 1, "ho": 2 } Bau { "b": 1.0, "s": 0.0, "l": 0.0, "g": 0.86 }
+LOOKZWEI Gast sieht Lumberjack74: { "kg": 100, "ja": 1, "hf": 4 } Bau { "b": 0.0, "s": 0.0, "l": 0.0, "g": 1.14 }
+LOOKZWEI ENDE OK (Gast)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 70 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 74 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 159 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 13 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 70 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 74 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 8 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 158 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=91
