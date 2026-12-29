@@ -61,7 +61,7 @@ func suche(z: int, r: float) -> Dictionary:
 		if not best.is_empty():
 			break
 		for k in main.TRAILS:
-			for f in [0.5, 0.42, 0.58, 0.34, 0.66]:
+			for f in [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.73]:
 				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
 				var weg := _weg_punkt(k, q)
 				var a := atan2(weg.z - main.CENTER.z, weg.x - main.CENTER.x)
@@ -75,8 +75,8 @@ func suche(z: int, r: float) -> Dictionary:
 					if not best.is_empty() and luft <= float(best.wert) or not _platz_frei(p, r, z, meiden):
 						continue
 					var n: int = main._trees_near(p, r + 2.0).size()
-					if best.is_empty() or luft - n * 3.0 > float(best.wert):
-						best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n, "wert": luft - n * 3.0}
+					if best.is_empty() or luft - n * 7.0 > float(best.wert):
+						best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n, "wert": luft - n * 7.0}
 	return best if not best.is_empty() else super(z, r)
 
 
