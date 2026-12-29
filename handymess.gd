@@ -19,6 +19,21 @@ func messen() -> void:
 	if "--zielzeit" in OS.get_cmdline_user_args():
 		await _zielzeit()
 		return
+	if "--liste" in OS.get_cmdline_user_args():
+		main.unlocked_zone = 25
+		main.ausbau.voll()
+		await get_tree().create_timer(12.0).timeout
+		for n in main.find_children("*", "", true, false):
+			if n.get_script() and n.is_processing() and n.has_method("_process"):
+				var q: String = n.get_script().source_code
+				var o = n.get("node")
+				var r = "kein node" if o == null else (str(snappedf(main._flat(o.global_position).distance_to(main.CENTER), 1.0)) if o is Node3D and o.is_inside_tree() else "anders")
+				var tt := Time.get_ticks_usec()
+				for i in 50:
+					n._process(0.02)
+				print("LISTE %s|%s|%s|%d|%s" % [n.get_script().resource_path.get_file(), "gebremst" if n.get_script().resource_path.get_file().get_basename() in main.tempo.NEBENBEI else "", r, (Time.get_ticks_usec() - tt) / 50, "set_process" if q.contains("set_process(") else ""])
+		print("LISTE ende")
+		return
 	if "--formen" in OS.get_cmdline_user_args():
 		await _formen()
 		return
@@ -915,7 +930,8 @@ func _lauf() -> void:
 			get_viewport().get_texture().get_image().save_png("user://snap_%s.png" % l[0])
 		get_viewport().disable_3d = true
 		if main.mobile:
-			main.tempo.takten(0.0)  # sucht sich seine Knoten, bevor hier alle abgeschaltet werden
+			for i in 80:
+				main.tempo.takten(0.0)  # sucht sich seine Knoten und teilt die Orte ein, bevor hier alle abgeschaltet werden
 		await _roh(l[0], ab, mitte)
 		var stand := {}
 		var knoten: Array = []  # alle rufen ihr _process jetzt von hier, mit Uhr daneben
@@ -1026,6 +1042,10 @@ func _puls() -> void:
 			if is_instance_valid(g[0]):
 				g[0].set_process(true)
 		main.tempo.gebremst.clear()
+		for o in main.tempo.orte:
+			if is_instance_valid(o[0]):
+				o[0].set_process(true)
+		main.tempo.orte.clear()
 		main.tempo.probe = stufe
 		main.tempo.gesucht = false
 		main._pose(ab, mitte, 0.0)
@@ -1106,6 +1126,15 @@ func _kern() -> void:
 	main.tempo.probe = 2
 	Engine.max_fps = 40
 	Engine.physics_ticks_per_second = 40
+	for i in 3:  # Runde 217, abwechselnd: ferne Orte in jedem Bild wie bis Update 216, dann nur jedes vierte
+		for neu in [false, true]:
+			main.tempo.ort_probe = neu
+			await get_tree().create_timer(3.0).timeout
+			await _kern_zahl("ferne Orte " + ("jedes vierte Bild" if neu else "in jedem Bild"), ab, mitte)
+	print("KERN Orte langsam %d von %d, nah: %s" % [main.tempo.orte.filter(func(o): return o[2]).size(), main.tempo.orte.size(), " ".join(main.tempo.orte.filter(func(o): return not o[2] and is_instance_valid(o[0])).map(func(o): return str(o[0].name)))])
+	if "--kurz" in OS.get_cmdline_user_args():
+		print("KERN ende")
+		return
 	var arten := {}
 	for x: Node in main.find_children("*", "", true, false):
 		if x.is_processing_internal() and x.can_process():
