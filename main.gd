@@ -902,6 +902,10 @@ func _ready() -> void:
 			var tz: Node = load("res://schatten_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--ehezwei":  # Runde 215: Hochzeit und Detektiv Dackel zu dritt
+			var ez: Node = load("res://ehe_zweit.gd").new()
+			ez.main = self
+			add_child(ez)
 		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
 			var wz4: Node = load("res://wald_zweit.gd").new()
 			wz4.main = self
