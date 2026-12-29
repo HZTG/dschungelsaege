@@ -86,7 +86,7 @@ func req_dazu() -> void:
 	if phase == "":
 		warte = WARTE_S if leute_im_tal().size() > 1 else 1.5
 		if leute_im_tal().size() > 1:
-			main._send_team(0, ("%s wartet im Kullertal auf Mitspieler: %s!" if schluessel == "kuller" else "%s wartet im Wintertal auf Mitspieler: %s!") % [main._pname(s), titel])
+			main._send_team(0, {"kuller": "%s wartet im Kullertal auf Mitspieler: %s!", "winter": "%s wartet im Wintertal auf Mitspieler: %s!", "kur": "%s wartet in Bad Schnarch auf Mitspieler: %s!"}[schluessel] % [main._pname(s), titel])
 	setze("warte", spieler + [s], [])
 
 

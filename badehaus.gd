@@ -367,6 +367,10 @@ func use(z: Array) -> void:
 
 func fuellen() -> void:
 	stufen.fenster(tr("Warm geduscht bleibst du %s Minuten blitzsauber: +10 %% Lauf-Tempo.") % main.fmt(dauer(true, false) / 60.0))
+	if fk.kurbad.offen():   # Runde 219
+		main.guistil.kachel(main.overlay_body, "sz_kurbad", Color(1.0, 0.8, 0.45), "Der Abfluss nach Bad Schnarch", "Ein Kurort für Tiere: Whirlpool, Pool, Turnstunde und Kissenschlacht.", [["Hindurch!", true, func():
+			main.open_overlay("")
+			fk.kurbad.rein()]])
 
 
 func selbsttest() -> Array:
