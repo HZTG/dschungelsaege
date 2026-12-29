@@ -366,6 +366,9 @@ func auffrischen() -> void:
 		var d := daten(name)
 		var mein: bool = main.local_player != null and name == str(main.local_player.player_name)
 		g.schild.text = ("%s\n%s  ·  Komfort %d" % [name, STUFEN[st], komfort(name)]) if name != "" else "Freies Grundstück"
+		var neues: String = ein().fk.stubenwerk.schild(name) if name != "" else ""
+		if neues != "":
+			g.schild.text += "\n" + neues
 		g.schild.modulate = Color(0.45, 0.22, 0.02) if mein else Color(0.25, 0.14, 0.05)
 		var haus: Node3D = g.haus
 		if int(g.st) != st:
@@ -393,7 +396,7 @@ func auffrischen() -> void:
 			var art := ""
 			var pl: Array = ein().ort(d, k, st) if hat else moebel_platz(k, st) if MOEBEL.has(k) and ein().alter_platz_frei(d, k, st) else []
 			if st >= int(ein().info(k)[2]) and not pl.is_empty():
-				art = "m%s" % [pl] + (str(ein().fk.goldplatten.von(name).size()) if k == "goldwand" else "") if hat else "u"
+				art = "m%s" % [pl] + (str(ein().fk.goldplatten.von(name).size()) if k == "goldwand" else "") + str(d.get("f", {}).get(k, "")) if hat else "u"
 			if alt != null and is_instance_valid(alt) and str(alt.get_meta("art", "")) == art and not (hat and MOEBEL.has(k)):  # Axt-Wand und Trophäen wachsen mit
 				continue
 			if alt != null and is_instance_valid(alt):
@@ -413,6 +416,7 @@ func auffrischen() -> void:
 				u.scale = Vector3(0.9, 1.0, 1.9) if k == "bett" else Vector3(0.7, 1.0, 0.7) if k in ["ofen", "tisch"] else Vector3(1.4, 1.0, 1.0) if k == "teppich" else Vector3(1.6, 1.0, 0.5)
 				continue
 			var mm: MeshInstance3D = ein().baue(k, n)
+			ein().faerben(mm, k, d)
 			if k == "teppich":  # jede Hütte hat ihr eigenes Muster (Punkt 174)
 				mm.mesh = main.glb_mesh(STUBE, "Teppich%d" % (i % 4))
 				mm.material_override = main.zonen.blick_stoff
@@ -510,7 +514,9 @@ func _zaehlen(g: Dictionary) -> void:
 
 
 func _axtwand(n: Node3D) -> void:
-	var ids: Array = main.aexte.owned().keys() if main.aexte else []
+	# Runde 215: nur die besonderen hängen hier (gefundene, legendäre und Opas), die selbst geschmiedeten nicht
+	var ids: Array = main.aexte.owned().keys().filter(func(k): return int(k) >= main.aexte.SAMMEL.size() or main.aexte.SAMMEL[int(k)].src != "schmied") if main.aexte else []
+	ids.sort_custom(func(a, b): return int(a) > int(b))
 	for j in mini(4, ids.size()):
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.aexte.mesh(int(ids[j]))
@@ -643,7 +649,7 @@ func _process(delta: float) -> void:
 		acc = 0.5
 		if multiplayer.is_server():
 			_neue_besitzer()
-		var s := str(namen()) + str(main.prog.get("haus", {})) + str(main.prog.get("goldplatten", {})) + str(main.aexte.owned().size() if main.aexte else 0) + "z%d" % (main.unlocked_zone / 2)
+		var s := str(namen()) + str(main.prog.get("haus", {})) + str(main.prog.get("goldplatten", {})) + str(main.prog.get("stube", {})) + "t%d" % main.draussen.klima.tage() + str(main.aexte.owned().size() if main.aexte else 0) + "z%d" % (main.unlocked_zone / 2)
 		for g in grund:
 			_zaehlen(g)
 		if s != sig:
@@ -798,7 +804,7 @@ func _karte(i: int, mein: bool) -> void:
 		if hat and not MOEBEL.has(k):
 			s += ein().satz(k)
 		elif hat:
-			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen eure gesammelten Äxte.", "trophaeen": "Ein Pokal für jeden Bossbaum und jeden besonderen Baum, den du fällst.",
+			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen nur die besonderen Äxte: gefundene, legendäre und die von Opa.", "trophaeen": "Ein Pokal für jeden Bossbaum und jeden besonderen Baum, den du fällst.",
 				"andenken": "Für je zwei Zonen kommt eine kleine Schnitzerei dazu.", "zaehl": "So viele Bäume hast du schon gefällt.", "tisch": "Hier wartet immer eine warme Tasse.", "teppich": "Weich und warm unter den Füßen."}[k]
 		else:
 			s += "Aus eigenem Holz: %d Holz (Stapel: %d)." % [int(MOEBEL[k][1]), int(holz(name))]

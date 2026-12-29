@@ -8,9 +8,9 @@ static var WERTE := {
 	"au": [10, 0], "af": [8, 0], "br": [7, 0], "na": [7, 0], "mu": [9, 0], "hf": [9, 0], "so": [2, 0], "nr": [3, 0], "bl": [7, 0],
 	"ha": [8, 0], "bf": [10, 0], "bs": [6, 0],
 	"kg": [100, 50], "kb": [100, 50], "ks": [100, 50], "kl": [100, 50],
-	"ob": [8, 0], "ob_a": [18, 0], "ob_b": [18, 0], "ob_m": [12, 0], "ho": [7, 0], "ho_a": [18, 0], "ho_b": [18, 0], "ho_m": [12, 0],
-	"sc": [7, 0], "sc_a": [18, 0], "sc_b": [18, 0], "ja": [7, 0], "ja_a": [18, 0], "ja_b": [18, 0], "ja_m": [12, 0],
-	"um": [5, 0], "um_a": [18, 0], "um_b": [18, 0], "um_m": [12, 0], "hl": [5, 0], "hl_a": [18, 0], "hl_b": [18, 0],
+	"ob": [11, 0], "ob_a": [18, 0], "ob_b": [18, 0], "ob_m": [12, 0], "ho": [9, 0], "ho_a": [18, 0], "ho_b": [18, 0], "ho_m": [12, 0],
+	"sc": [10, 0], "sc_a": [18, 0], "sc_b": [18, 0], "ja": [8, 0], "ja_a": [18, 0], "ja_b": [18, 0], "ja_m": [12, 0],
+	"um": [8, 0], "um_a": [18, 0], "um_b": [18, 0], "um_m": [12, 0], "hl": [7, 0], "hl_a": [18, 0], "hl_b": [18, 0],
 	"tr": [2, 0], "mf": [18, 0],
 }
 
@@ -34,31 +34,39 @@ static var MUSTER := ["Eigenes Muster", "Einfarbig", "Karo", "Ringel", "Streifen
 static var STUECKE := {
 	"ob": [["Holzfällerhemd", 0, Color(0.85, 0.15, 0.15), Color(0.2, 0.05, 0.05), 1], ["Baum-T-Shirt", 0, Color(0.95, 0.94, 0.9), Color(0.2, 0.55, 0.26), 0], ["Ringelshirt", 0, Color(0.95, 0.94, 0.9), Color(0.18, 0.32, 0.7), 2],
 		["Strickpulli", 6, Color(0.2, 0.5, 0.45), Color(0.95, 0.88, 0.7), 7], ["Kapuzenpulli", 10, Color(0.95, 0.55, 0.15), Color(0.32, 0.3, 0.36), 0], ["Trägershirt", 4, Color(0.2, 0.22, 0.26), Color(0.95, 0.9, 0.8), 0],
-		["Hawaiihemd", ["z", 4], Color(0.15, 0.62, 0.7), Color(1.0, 0.85, 0.35), 8], ["Piratenhemd", ["b", 300], Color(0.96, 0.93, 0.85), Color(0.6, 0.12, 0.14), 0], ["Höhlenfell", ["f"], Color(0.82, 0.55, 0.24), Color(0.35, 0.2, 0.1), 0]],
+		["Hawaiihemd", ["z", 4], Color(0.15, 0.62, 0.7), Color(1.0, 0.85, 0.35), 8], ["Piratenhemd", ["b", 300], Color(0.96, 0.93, 0.85), Color(0.6, 0.12, 0.14), 0], ["Höhlenfell", ["f"], Color(0.82, 0.55, 0.24), Color(0.35, 0.2, 0.1), 0],
+		["Hühnerpulli", 8, Color(0.97, 0.95, 0.9), Color(1.0, 0.72, 0.2), 0], ["Knochenhemd", 6, Color(0.12, 0.12, 0.15), Color(0.95, 0.93, 0.85), 0], ["Muskeln zum Anziehen", 12, Color(0.9, 0.62, 0.42), Color(0.85, 0.16, 0.14), 0]],
 	"ho": [["Jeans", 0, Color(0.16, 0.26, 0.5), Color(0.3, 0.42, 0.68), 0], ["Kurze Hose", 0, Color(0.78, 0.62, 0.38), Color(0.55, 0.4, 0.22), 0], ["Latzhose", 0, Color(0.2, 0.36, 0.66), Color(0.36, 0.52, 0.8), 0],
 		["Taschenhose", 5, Color(0.38, 0.42, 0.24), Color(0.28, 0.3, 0.17), 0], ["Lederhose", 12, Color(0.42, 0.25, 0.12), Color(0.55, 0.72, 0.3), 0], ["Schottenrock", ["z", 6], Color(0.12, 0.36, 0.24), Color(0.75, 0.14, 0.14), 1],
-		["Schlafanzughose", 5, Color(0.42, 0.6, 0.92), Color(1.0, 0.95, 0.65), 9], ["Pumphose", ["f"], Color(0.6, 0.18, 0.45), Color(1.0, 0.78, 0.25), 0]],
+		["Schlafanzughose", 5, Color(0.42, 0.6, 0.92), Color(1.0, 0.95, 0.65), 9], ["Pumphose", ["f"], Color(0.6, 0.18, 0.45), Color(1.0, 0.78, 0.25), 0],
+		["Tutu", 9, Color(1.0, 0.55, 0.75), Color(1.0, 0.88, 0.92), 0], ["Herzchen-Unterhose", 4, Color(0.97, 0.95, 0.92), Color(0.9, 0.2, 0.28), 10]],
 	"sc": [["Stiefel", 0, Color(0.33, 0.18, 0.08), Color(0.38, 0.2, 0.08), 0], ["Turnschuhe", 0, Color(0.85, 0.18, 0.16), Color(0.98, 0.96, 0.92), 0], ["Gummistiefel", 4, Color(1.0, 0.8, 0.12), Color(0.25, 0.25, 0.28), 0],
 		["Sandalen", 0, Color(0.5, 0.3, 0.14), Color(0.4, 0.22, 0.1), 0], ["Fellstiefel", 8, Color(0.5, 0.34, 0.2), Color(0.95, 0.92, 0.85), 0], ["Holzschuhe", ["b", 100], Color(0.85, 0.2, 0.18), Color(0.95, 0.9, 0.8), 0],
-		["Häschen-Schuhe", ["f"], Color(0.98, 0.94, 0.92), Color(1.0, 0.6, 0.72), 0], ["Taucherflossen", ["f"], Color(0.1, 0.62, 0.72), Color(1.0, 0.82, 0.2), 0]],
+		["Häschen-Schuhe", ["f"], Color(0.98, 0.94, 0.92), Color(1.0, 0.6, 0.72), 0], ["Taucherflossen", ["f"], Color(0.1, 0.62, 0.72), Color(1.0, 0.82, 0.2), 0],
+		["Entenfüße", 5, Color(1.0, 0.55, 0.1), Color(1.0, 0.7, 0.25), 0], ["Bärentatzen", 8, Color(0.42, 0.26, 0.14), Color(0.8, 0.62, 0.42), 0], ["Clownschuhe", 7, Color(0.88, 0.18, 0.16), Color(1.0, 0.82, 0.2), 0]],
 	"ja": [["Keine Jacke", 0, Color.WHITE, Color.WHITE, 0], ["Lederweste", 0, Color(0.45, 0.27, 0.13), Color(0.62, 0.42, 0.22), 0], ["Regenjacke", 8, Color(1.0, 0.8, 0.12), Color(0.25, 0.32, 0.42), 0],
 		["Fellweste", 12, Color(0.55, 0.38, 0.22), Color(0.88, 0.78, 0.6), 0], ["Fliegerjacke", 20, Color(0.36, 0.2, 0.1), Color(0.95, 0.88, 0.72), 0], ["Frack", ["r", 1], Color(0.1, 0.1, 0.13), Color(0.7, 0.12, 0.2), 0],
-		["Poncho", ["z", 8], Color(0.8, 0.3, 0.12), Color(1.0, 0.85, 0.5), 5], ["Warnweste", 3, Color(1.0, 0.5, 0.08), Color(0.9, 0.92, 0.95), 0]],
+		["Poncho", ["z", 8], Color(0.8, 0.3, 0.12), Color(1.0, 0.85, 0.5), 5], ["Warnweste", 3, Color(1.0, 0.5, 0.08), Color(0.9, 0.92, 0.95), 0],
+		["Schwimmring-Ente", 10, Color(1.0, 0.84, 0.2), Color(0.98, 0.96, 0.92), 0]],
 	"um": [["Kein Umhang", 0, Color.WHITE, Color.WHITE, 0], ["Heldenumhang", 15, Color(0.8, 0.12, 0.14), Color(1.0, 0.8, 0.2), 0], ["Blätterumhang", ["k", 1], Color(0.85, 0.75, 0.25), Color(0.3, 0.6, 0.25), 0],
-		["Königsmantel", ["r", 10], Color(0.6, 0.08, 0.2), Color(1.0, 0.8, 0.25), 0], ["Flickenumhang", ["f"], Color(0.5, 0.38, 0.25), Color(0.86, 0.72, 0.48), 0], ["Fledermaus-Umhang", ["f"], Color(0.14, 0.12, 0.2), Color(0.55, 0.1, 0.2), 0]],
+		["Königsmantel", ["r", 10], Color(0.6, 0.08, 0.2), Color(1.0, 0.8, 0.25), 0], ["Flickenumhang", ["f"], Color(0.5, 0.38, 0.25), Color(0.86, 0.72, 0.48), 0], ["Fledermaus-Umhang", ["f"], Color(0.14, 0.12, 0.2), Color(0.55, 0.1, 0.2), 0],
+		["Schmetterlingsflügel", 14, Color(0.98, 0.52, 0.12), Color(0.12, 0.1, 0.14), 0], ["Haifischflosse", 9, Color(0.45, 0.55, 0.65), Color(0.24, 0.28, 0.36), 0], ["Dosen-Rakete", 16, Color(0.85, 0.16, 0.14), Color(0.95, 0.94, 0.9), 0]],
 	"hl": [["Nichts", 0, Color.WHITE, Color.WHITE, 0], ["Schal", 4, Color(0.85, 0.18, 0.16), Color(0.98, 0.94, 0.85), 0], ["Fliege", 5, Color(0.75, 0.12, 0.18), Color(0.98, 0.85, 0.3), 0], ["Halstuch", 0, Color(0.2, 0.42, 0.85), Color(0.95, 0.95, 0.95), 5],
-		["Blumenkette", ["f"], Color(0.55, 0.35, 0.95), Color.WHITE, 0], ["Holzfäller-Medaille", ["b", 1000], Color(0.2, 0.4, 0.85), Color(0.7, 0.42, 0.1), 0]],
+		["Blumenkette", ["f"], Color(0.55, 0.35, 0.95), Color.WHITE, 0], ["Holzfäller-Medaille", ["b", 1000], Color(0.2, 0.4, 0.85), Color(0.7, 0.42, 0.1), 0],
+		["Würstchenkette", 6, Color(0.82, 0.36, 0.2), Color(0.98, 0.9, 0.75), 0], ["Endlos-Krawatte", 5, Color(0.18, 0.36, 0.8), Color(1.0, 0.82, 0.18), 0]],
 }
+## Runde 215: ab dieser Nummer stecken die Stücke in models/kleid215.glb (art/kleid215.py), zu kaufen auch am Affen-Flohmarkt
+static var NEU215 := {"ob": 9, "ho": 8, "sc": 8, "ja": 8, "um": 6, "hl": 6}
 static var ART := {"ob": "Oberteil", "ho": "Hose", "sc": "Schuhe", "ja": "Jacke", "um": "Umhang", "hl": "Hals"}
 
 ## Ärmel: 0 lang, 1 der Unterarm ist frei (Haut), 2 der ganze Arm ist frei
-static var AERMEL := {"ob": [1, 1, 0, 0, 0, 2, 1, 0, 2], "ja": [-1, -1, 0, -1, 0, 0, -1, -1]}   # -1 = Jacke ohne Ärmel
-static var SAUM := [0.0, 0.54, 0.47, 0.52, 0.56, 0.64, 0.8, 0.52]   # so weit reichen die Jacken herunter
-static var KURZ := [1, 4, 5]        # Hosen, unter denen man das Bein sieht
+static var AERMEL := {"ob": [1, 1, 0, 0, 0, 2, 1, 0, 2, 0, 0, 0], "ja": [-1, -1, 0, -1, 0, 0, -1, -1, -1]}   # -1 = Jacke ohne Ärmel
+static var SAUM := [0.0, 0.54, 0.47, 0.52, 0.56, 0.64, 0.8, 0.52, 1.3]   # so weit reichen die Jacken herunter
+static var KURZ := [1, 4, 5, 9]        # Hosen, unter denen man das Bein sieht
 static var UMSCHLAG := [0, 2]       # Hosen mit Umschlag über dem Stiefel, nicht über hohen Schuhen
-static var HOCH := [2, 4]           # hohe Schuhe
+static var HOCH := [2, 4, 9, 10]           # hohe Schuhe
 static var EIGEN_TRAEGER := [2, 4]  # Hosen mit eigenen Trägern
-static var DICK := [3, 4]           # dicke Pullis: Gürtel und Hosenträger liegen darunter
+static var DICK := [3, 4, 9]           # dicke Pullis: Gürtel und Hosenträger liegen darunter
 static var HAUTKRAGEN := [5, 8]  # Oberteile, die Hals oder Schulter frei lassen
 
 static var GESICHT := {

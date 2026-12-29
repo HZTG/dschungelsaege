@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 213  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 214  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -895,6 +895,10 @@ func _ready() -> void:
 			var pz: Node = load("res://campfest_zweit.gd").new()
 			pz.main = self
 			add_child(pz)
+		elif arg == "--leutezwei":  # Runde 215: Pizza, Eis, Erfinder, Karl und Pumpel zu zweit
+			var lz: Node = load("res://leute_zweit.gd").new()
+			lz.main = self
+			add_child(lz)
 		elif arg == "--bandzwei":  # Update 198: Band, Trude, geheime Orte, Rekorde, Grotte und Schnee-Berg zu zweit
 			var bz: Node = load("res://band_zweit.gd").new()
 			bz.main = self
@@ -921,6 +925,10 @@ func _ready() -> void:
 			var tz: Node = load("res://tier_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--tiere215zwei":  # Runde 215: Namen, Aufnahmen und die großen Tiere mit einem Gast
+			var tz5: Node = load("res://tiere_zweit.gd").new()
+			tz5.main = self
+			add_child(tz5)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
@@ -933,6 +941,10 @@ func _ready() -> void:
 			var tz: Node = load("res://schatten_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--ehezwei":  # Runde 215: Hochzeit und Detektiv Dackel zu dritt
+			var ez: Node = load("res://ehe_zweit.gd").new()
+			ez.main = self
+			add_child(ez)
 		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
 			var wz4: Node = load("res://wald_zweit.gd").new()
 			wz4.main = self
@@ -6699,6 +6711,7 @@ func _interact() -> void:
 		return
 	var t: Array = interact.ziel  # genau das, was angezeigt wird
 	netzwelt.ich_bin_hier(true)
+	funktionen.tierstimme.benutzt(t)
 	match t[0]:
 		"teich":
 			if fish_state == "":
@@ -10689,7 +10702,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "tier_stumm": [], "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -14075,7 +14088,7 @@ func _shot() -> void:
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
 		if "--ausbauvoll" in args:
 			ausbau.voll()
-		await get_tree().create_timer(17.0).timeout  # Update 113: nach allen Platz-Suchen (letzte bei 15.5 s)
+		await get_tree().create_timer(22.0).timeout  # Update 113: nach allen Platz-Suchen (letzte bei 18.1 s)
 		if campwege.nodes.is_empty():
 			campwege._bauen()  # headless baut die Wege sonst nicht
 		viertel.laternen_neu()
@@ -16748,7 +16761,7 @@ const OVERLAY_ICONS := {"fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", 
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0",
-	"fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_BandHeld": "item_gitarre", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
+	"fk_Hochzeit": "torte", "fk_Dackel": "kn_lupe", "fk_SchattenTheater": "sh_affe", "fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_BandHeld": "item_gitarre", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -20524,6 +20537,7 @@ const ROLES := [
 	["traeger", "Träger", "für jeden verkauften Stamm", "+1 % schneller laufen", "st_rucksack"],
 	["angler", "Angler", "für jeden Fang", "+3 % Geld beim Angeln", "item_fisch"],
 	["koehler", "Köhler", "für jede Holzkohle", "+1 Kohle je 5 Stufen", "item_kohle"],  # Update 113
+	["erfinder", "Erfinder", "für jede gebaute Maschine", "neue Maschinen und Antriebe", "f_zahnrad"],  # Runde 215: erfinder215.gd
 ]
 const ROLE_MAX := 25
 const HW_LVL_MAX := 10  # Helfer-Plan: eine Stufe, Level 1 bis 10, jedes Level 5 % schneller

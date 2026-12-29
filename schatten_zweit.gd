@@ -34,7 +34,7 @@ func _host() -> void:
 	_pruef(z is Array and int(z[0]) == 3 and float(z[1]) < -70.0, "Ben sieht Adas Krokodil links auf der Wand: %s" % [z])
 	await _tu([ada], weg, "req_stueck")
 	_pruef(th.st.m == "stueck" and await _sieht(ben, "fk.schattentheater.st.m") == "stueck", "Ada startet ein Stück, Ben ist dabei")
-	for s in 4:
+	for s in 6:
 		var sz: Array = th.STUECKE[int(th.st.s)][2][s]
 		var eins: int = int(th.st.p[0])
 		var zwei: int = int(th.st.p[1])
@@ -42,7 +42,7 @@ func _host() -> void:
 			los.rpc_id(eins, weg, "tat", [th.REIHE.find(sz[2])], Vector3.INF)
 		await _warte(1.0)
 		_pruef(int(th.st.z) == s and th.st.m == "stueck", "Bild %d wartet auf die zweite Rolle" % (s + 1))
-		if s == 3:   # der Zweite geht mittendrin, der Erste muss das Stück allein zu Ende bringen
+		if s == 5:   # der Zweite geht mittendrin, der Erste muss das Stück allein zu Ende bringen
 			await _tu([zwei], weg, "req_weg")
 			for k in int(sz[4]):
 				los.rpc_id(eins, weg, "tat", [th.REIHE.find(sz[2])], Vector3.INF)
