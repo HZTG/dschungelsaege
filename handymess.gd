@@ -618,6 +618,7 @@ func _puls() -> void:
 	main.prog["crew_v"] = 0
 	main.cfg.quality = 0
 	main._apply_settings()
+	get_window().size = Vector2i(160, 90)  # sonst malt der Prozessor die Anzeige und rechnet allen anderen dazwischen
 	get_viewport().disable_3d = true
 	var ab: Vector3 = main.SPAWN + Vector3(0, 0.5, 0)
 	var mitte: Vector3 = main.CENTER * Vector3(1, 0, 1)
@@ -626,7 +627,7 @@ func _puls() -> void:
 	await get_tree().create_timer(30.0).timeout
 	main.day_time = 0.45
 	print("MESSPULS Helfer %d, Knoten %d" % [main.worker_vis.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
-	for stufe in [1, 0, 1, 0, 2, 0, 1, 2]:
+	for stufe in [1, 0, 2, 1, 0, 2, 1, 0, 2]:
 		for g in main.tempo.gebremst:
 			if is_instance_valid(g[0]):
 				g[0].set_process(true)
