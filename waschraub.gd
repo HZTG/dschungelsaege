@@ -238,6 +238,8 @@ func req_raub(was: String, i := 0) -> void:
 				if erledigt():
 					main._tell(id, "Klemms Zettel an der Tafel: \"Heute wird verdaut. Morgen neuer Plan.\"")
 					return
+				if fk.waschtour.ev.get("art", "laster") != "laster":
+					fk.waschtour.aus_fx.rpc()   # für einen Raub lässt er alles stehen, nur nicht den Laster
 				if haus().wer_hat != "" or not fk.waschtour.ev.is_empty():
 					main._tell(id, "Ronny ist gerade unterwegs. Ohne ihn kein Raub.")
 					return

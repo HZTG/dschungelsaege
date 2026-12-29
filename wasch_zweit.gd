@@ -59,6 +59,7 @@ func _lauf() -> void:
 		await get_tree().create_timer(1.0).timeout
 	await get_tree().create_timer(5.0).timeout
 	fk = main.funktionen
+	main.baustellen.alle = true   # der Holzhof steht, sonst fehlt der Laster
 	if multiplayer.is_server():
 		main.unlocked_zone = 6
 		main.prog["wasch"] = {}
@@ -99,7 +100,7 @@ func _gast() -> void:
 	await _bis("Ronny klaut", func(): return fk.waschtour.ev.get("art", "") == "klau")
 	fk.waschtour.req_tour.rpc_id(1, "wt_fang")
 	await _bis("gefangen, zweiter Fund", func(): return h.funde() == 2)
-	if fk.waschtour.main.laster.node and main.baustellen.steht("holzhof"):
+	if main.laster.node:
 		await _hin(main.laster.node.global_transform * Vector3(-3.0, 0, -2.6))
 		bitte.rpc_id(1, "laster")
 		await _bis("Ronny steht am Laster", func(): return fk.waschtour.ev.get("art", "") == "laster")
