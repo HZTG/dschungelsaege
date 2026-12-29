@@ -13,7 +13,7 @@ const NEUES_LAUB := 75.0
 const HALLO := ["Schnorchel mein Name. Ich sauge hier nur schnell durch.", "Bitte Füße hoch! Ordnung ist das halbe Leben!", "Ameisen? Nur aus Versehen. Ich lasse alle wieder frei!", "Diese Blätter! Kaum bin ich fertig, wird es wieder Herbst."]
 const STUFE := ["Stufe eins. Flüsterleise. Sozusagen.", "Stufe zwei! Halten Sie Ihren Hut fest!", "STUFE DREI! TURBO! ICH KANN NICHT MEHR ANHALTEN!"]
 const VOLL := "Hmpf! Voll! Mein Beutel platzt gleich! Bitte einmal ausklopfen!"
-const FUNDE := ["Eine Socke. Nur eine. Wie immer.", "Drei Knöpfe und ein halber Keks!", "Der Hausschlüssel vom Dachs! Den sucht er seit Mai.", "Ein Gebiss! Wem gehört das? Ach, meins.", "Ein Brief: Lieber Schnorchel, bitte leiser saugen!", "Zwei Würfel und eine sehr beleidigte Schnecke."]
+const FUNDE := ["Eine Socke. Nur eine. Wie immer.", "Drei Knöpfe und ein halber Keks!", "Der Hausschlüssel vom Dachs! Den sucht er seit Mai.", "Ein Gebiss! Wem gehört das? Ach, meins.", "Ein Brief: Lieber Schnorchel, bitte leiser saugen!", "Zwei Murmeln und eine sehr beleidigte Schnecke."]
 
 var tier: Node3D
 var kopf: Node3D
