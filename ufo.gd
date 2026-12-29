@@ -109,7 +109,7 @@ func _platz() -> Vector3:
 	var wenig := 999
 	for p in main.players_node.get_children():
 		var q: Vector3 = main._flat(p.global_position)
-		if main.cave_of(p.global_position) >= 0 or absf(p.global_position.y) > 6.0 or main._dist_c(q) > main.ZR[main.ZR.size() - 1] or fk.kullertal.innen(p.global_position) or fk.wintertal.innen(p.global_position):
+		if main.cave_of(p.global_position) >= 0 or absf(p.global_position.y) > 6.0 or main._dist_c(q) > main.ZR[main.ZR.size() - 1] or fk.kullertal.innen(p.global_position) or fk.wintertal.innen(p.global_position) or fk.kurbad.innen(p.global_position):
 			continue
 		for i in 20:
 			var o := q + Vector3.RIGHT.rotated(Vector3.UP, i * 2.4) * (11.0 + i * 0.4)

@@ -225,6 +225,14 @@ var dackelschlitten: Node
 var iglu: Node
 var bobfahrt: Node
 var eishockey: Node
+var kurbad: Node            # Runde 219: hinter dem Koffer im Wald liegt der Kurort Bad Schnarch, die Spiele dort: kurspiel.gd
+var nilpferd: Node
+var faulrennen: Node
+var besserwisser: Node
+var turnstunde: Node
+var kissenkampf: Node
+var handtuch: Node
+var platscher: Node
 var kullertal: Node         # Runde 215: Festplatz am Kullerberg, die Spiele dort: talspiel.gd
 var limbo: Node
 var stillepost: Node
@@ -332,10 +340,10 @@ const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05,
 "handschlag": 1.03, "ehe": 1.05, "torte215": 1.06}
 const NEU216 := ["nachtglut", "nachtregie", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "fern_telefon", "wanderer", "tagesbaum", "waldregie", "glutaxt", "stumpf"]  # Update 216 "Mehr zu entdecken" (wald_pruef.gd)
-const SPASS := ["bandpogo", "bandhaare", "bandname", "bandzugabe", "bandnieten", "bandzettel", "bandaxt", "bandsprung", "bandgross", "bandmanager", "bandduell", "bandshow", "bandmehr", "bandkleid", "wintertal", "kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "goldplatten",
+const SPASS := ["bandpogo", "bandhaare", "bandname", "bandzugabe", "bandnieten", "bandzettel", "bandaxt", "bandsprung", "bandgross", "bandmanager", "bandduell", "bandshow", "bandmehr", "bandkleid", "kurbad", "wintertal", "kullertal", "yeti", "postschild", "affenurlaub", "hochzeit", "dackel", "fern_loch13", "fern_loch10", "fern_loch", "fern_krimi", "fern_froesche", "fern_klettern13", "fern_klettern9", "fern_klettern", "fern_brief", "fern_hecken", "fern_treibsand", "fern_pilzlift", "fern_windrad", "fern_maulwurf", "goldplatten",
 "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine", "fern_axtbaum", "fern_zeit", "fern_karla", "fern_skelett", "knochen", "riesentraum", "riesenei", "sternbilder", "abenteuer"]
-const EINFALL := ["antwort", "mieter", "tagwahl", "macher", "zumfreund", "schlafplatz", "faulpelz", "wochenende", "eis", "eisangeln", "schneemann", "dackelschlitten", "iglu", "bobfahrt", "eishockey", "nachtglut", "nachtregie", "schlafwandler", "gespenst", "polarlicht", "nachtparty", "mondleiter", "limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "wanderer", "tagesbaum", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
+const EINFALL := ["antwort", "mieter", "tagwahl", "macher", "zumfreund", "schlafplatz", "faulpelz", "wochenende", "eis", "eisangeln", "schneemann", "dackelschlitten", "iglu", "bobfahrt", "eishockey", "nachtglut", "nachtregie", "schlafwandler", "gespenst", "polarlicht", "nachtparty", "mondleiter", "nilpferd", "faulrennen", "besserwisser", "turnstunde", "kissenkampf", "handtuch", "platscher", "limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "wanderer", "tagesbaum", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
 "schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "chamaeleon", "eisdiele", "quatschplatz", "waschhaus", "waschbande", "waschtour", "waschraub", "axtmalplatz", "riesen217", "pizza", "erfinder215", "rudi", "waldregie", "glutaxt", "stumpf"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_maulwurf", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
@@ -408,6 +416,14 @@ func _ready() -> void:
 			["feld", "res://feld.gd", "Feld"],
 			["kullertal", "res://kullertal.gd", "KullertalLogik"],
 			["wintertal", "res://wintertal.gd", "WintertalLogik"],
+			["kurbad", "res://kurbad.gd", "KurbadLogik"],
+			["nilpferd", "res://nilpferd.gd", "KurNilpferd"],
+			["faulrennen", "res://faulrennen.gd", "KurFaulrennen"],
+			["besserwisser", "res://besserwisser.gd", "KurBesserwisser"],
+			["turnstunde", "res://turnstunde.gd", "KurTurnstunde"],
+			["kissenkampf", "res://kissenkampf.gd", "KurKissenkampf"],
+			["handtuch", "res://handtuch.gd", "KurHandtuch"],
+			["platscher", "res://platscher.gd", "KurPlatscher"],
 			["eis", "res://eis.gd", "EisUndSpuren"],
 			["eisangeln", "res://eisangeln.gd", "EisAngeln"],
 			["schneemann", "res://schneemann.gd", "SchneemannFlocke"],
@@ -611,6 +627,14 @@ const SPASS_TIPPS := [
 	["dackelschlitten", "Tipp: Turbo schnappt nur zu, wenn die Wurst genau vor seiner Nase hängt. Dann überholt er sogar eine Schnecke."],
 	["eishockey", "Tipp: Sitzt ein Pinguin auf dem Puck, dann rempel ihn an. Das ist erlaubt. Glauben wir."],
 	["schneemann", "Tipp: Herr Flocke im Wintertal ist nur mittags nett. Dann verschenkt er etwas, einmal am Tag."],
+	["kurbad", "Tipp: Hinter dem riesigen Koffer in Zone 2 liegt Bad Schnarch, ein Kurort für Tiere. Im Badehaus im Camp hängt am Bauplan auch ein Weg dorthin."],
+	["nilpferd", "Tipp: Frau von Plansch lässt dich nur in den Whirlpool, wenn Kopf, Bauch und Füße passen. Ihr Geschmack ändert sich jeden Tag."],
+	["faulrennen", "Tipp: Das Faultier-Rennen in Bad Schnarch dauert drei Tage. Du darfst jederzeit nachsehen. Es hilft nur nichts."],
+	["besserwisser", "Tipp: Hör Professor Uhu zu und nicke nur, wenn es stimmt. Dann verrät er dir einen Ort, den du noch nicht kennst."],
+	["turnstunde", "Tipp: Bei der Flamingo-Turnstunde drückst du nur kurz links oder rechts. Fällt dein Nachbar um, wackelst du mit."],
+	["kissenkampf", "Tipp: Bei der Kissenschlacht im Baumhaus wird zum Huhn, wer die meisten Federn abbekommt. Bleib in Bewegung!"],
+	["handtuch", "Tipp: Beim Handtuch-Krieg räumt der Bademeister ab, was herrenlos aussieht. Also alles."],
+	["platscher", "Tipp: Beim Arschbomben-Wettbewerb springst du ab, wenn das Brett oben ist. Die Kugel machst du erst kurz vor dem Wasser."],
 	["kullertal", "Tipp: Im Kullertal baut ihr Seifenkisten und rast den Berg hinunter. Allein fährst du gegen Affen oder gegen den Geist von Opa Ewald."],
 	["seifenkiste", "Tipp: Beim Seifenkisten-Rennen füllt jede Seife den Schub. Links am Rand geht es nach der dritten langen Kurve zur Abkürzung."],
 	["limbo", "Tipp: Beim Limbo gewinnt, wer am längsten wartet. Aber nicht zu lange!"],
@@ -878,7 +902,7 @@ func spass_tipps() -> Array:
 
 ## Update 169: läuft gerade ein Spiel, bei dem [E] und Linksklick nur dorthin gehören? null = nein
 func spiel() -> Node:
-	for m in [affenwurf, wackelturm, schnecken, zweisaege, karaoke, bowling, tauziehen, kuerbisball, rodeln, schneeball, campwurf, eishockey, drachen, ruhebank, festwiese, bandsuche]:
+	for m in [affenwurf, wackelturm, schnecken, zweisaege, karaoke, bowling, tauziehen, kuerbisball, rodeln, schneeball, campwurf, eishockey, nilpferd, besserwisser, kissenkampf, handtuch, drachen, ruhebank, festwiese, bandsuche]:
 		if m and m.taste() != "":
 			return m
 	return null
@@ -978,6 +1002,11 @@ func kollision(parent: Node3D, boxen: Array) -> StaticBody3D:
 		cs.position = b[1]
 		body.add_child(cs)
 	return body
+
+
+## Kullertal, Wintertal oder Bad Schnarch: weit weg vom Wald
+func im_tal(p: Vector3) -> bool:
+	return [kullertal, wintertal, kurbad].any(func(t): return t and t.innen(p))
 
 
 func schild(parent: Node3D, text: String, pos: Vector3, size: int, col: Color, ry := PI) -> Label3D:

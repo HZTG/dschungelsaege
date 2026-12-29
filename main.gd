@@ -934,6 +934,10 @@ func _ready() -> void:
 			var rz5: Node = load("res://rennen_zweit.gd").new()
 			rz5.main = self
 			add_child(rz5)
+		elif arg == "--tiere219zwei":  # Runde 219: Bad Schnarch mit einem Gast
+			var ku9: Node = load("res://kur_zweit.gd").new()
+			ku9.main = self
+			add_child(ku9)
 		elif arg == "--winterzwei":  # Runde 217: Wintertal mit einem Gast
 			var wt: Node = load("res://winter_zweit.gd").new()
 			wt.main = self
