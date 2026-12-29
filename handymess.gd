@@ -34,6 +34,11 @@ func messen() -> void:
 			await get_tree().process_frame
 		await _puls()
 		return
+	if "--kern" in OS.get_cmdline_user_args():
+		while main.local_player == null or not Engine.has_meta("lade_ms"):
+			await get_tree().process_frame
+		await _kern()
+		return
 	if "--bandmess" in OS.get_cmdline_user_args():  # nur die Band, dauert zwei Minuten
 		while main.local_player == null or not Engine.has_meta("lade_ms"):
 			await get_tree().process_frame
@@ -1074,6 +1079,159 @@ func _puls() -> void:
 		ziele["hinweis allein"] = roundi(_dauer(main.interact.hinweis) * 1000.0)
 	print("MESSPULS Ziele us=%d %s" % [ziele.values().reduce(func(x, y): return x + y, 0), _oben(ziele, 45)])
 	_wer_rechnet("puls")
+
+
+## Runde 217 (--handymess --kern --ladetest --messort=kern, volles Camp wie bei _puls): was rechnet der Haupt-Faden je Bild, wenn man eine Gruppe
+## anhält? Linux zählt die echte Rechenzeit des Fadens, andere Programme auf dem Rechner stören darum kaum. Dazu die längsten Bilder.
+func _kern() -> void:
+	main.funktionen.orte_alle = true
+	main.unlocked_zone = 9
+	main.ausbau.voll()
+	main.helpers = main.HELPERS.map(func(_h): return 1)
+	main.prog["crew_v"] = 0
+	main.cfg.quality = 0
+	main._apply_settings()
+	get_window().size = Vector2i(160, 90)
+	get_viewport().disable_3d = true
+	var ab: Vector3 = main.SPAWN + Vector3(0, 0.5, 0)
+	var mitte: Vector3 = main.CENTER * Vector3(1, 0, 1)
+	main.day_time = 0.45
+	main._pose(ab, mitte, 0.0)
+	await get_tree().create_timer(30.0).timeout
+	main.tempo.takten(0.0)
+	if "--einzeln" in OS.get_cmdline_user_args():
+		await _einzeln()
+		print("KERN ende")
+		return
+	main.tempo.probe = 2
+	Engine.max_fps = 40
+	Engine.physics_ticks_per_second = 40
+	var arten := {}
+	for x: Node in main.find_children("*", "", true, false):
+		if x.is_processing_internal() and x.can_process():
+			arten.get_or_add(x.get_class(), []).append(x)
+	var wer := {}
+	for x in arten.get("CPUParticles3D", []) + arten.get("AnimationPlayer", []):
+		var k := str(main.get_path_to(x)).left(50) + (" an" if x is CPUParticles3D and x.emitting else "")
+		wer[k] = int(wer.get(k, 0)) + 1
+	print("KERN innen: %s | %s" % [arten.keys().map(func(k): return "%s %d" % [k, arten[k].size()]), _oben(wer, 80)])
+	print("KERN Bewegungen %d" % get_tree().get_processed_tweens().size())
+	var gruppen := {"alles an": []}
+	for k in arten:
+		gruppen["ohne " + k] = arten[k].map(func(x): return [x, "set_process_internal"])
+	var skripte := main.find_children("*", "", true, false).filter(func(x): return x != self and x.get_script() and x.is_processing())
+	gruppen["ohne Skripte außer main"] = skripte.map(func(x): return [x, "set_process"])
+	gruppen["ohne main"] = [[main, "set_process"]]
+	gruppen["ohne Physik-Skripte"] = main.find_children("*", "", true, false).filter(func(x): return x != self and x.is_physics_processing()).map(func(x): return [x, "set_physics_process"])
+	gruppen["alles an 2"] = []
+	for k in gruppen:
+		for g in gruppen[k]:
+			if is_instance_valid(g[0]):
+				g[0].call(g[1], false)
+		await _kern_zahl(k, ab, mitte)
+		for g in gruppen[k]:
+			if is_instance_valid(g[0]):
+				g[0].call(g[1], true)
+	main.ui_root.visible = false
+	await _kern_zahl("ohne Anzeige", ab, mitte)
+	main.ui_root.visible = true
+	PhysicsServer3D.set_active(false)
+	await _kern_zahl("ohne Physik-Server", ab, mitte)
+	PhysicsServer3D.set_active(true)
+	main.process_mode = Node.PROCESS_MODE_DISABLED
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	await _kern_zahl("nichts", ab, mitte)
+	main.process_mode = Node.PROCESS_MODE_INHERIT
+	print("KERN ende")
+
+
+## Alles steht still, nur ein Modul rechnet: wie viel länger dauert das ganze Bild (mit dem, was es Godot danach an Arbeit macht)?
+func _einzeln() -> void:
+	var dran: Array = main.find_children("*", "", true, false).filter(func(n): return n != self and n.get_script() and n.has_method("_process") and (n.is_processing() or main.tempo.gebremst.any(func(g): return g[0] == n)))
+	var je := {}
+	for n in dran:
+		je.get_or_add((n.get_script() as Script).resource_path.get_file(), []).append(n)
+	var proben := {}
+	for k in je:
+		proben[k] = func(): je[k].map(func(n): n._process(0.025))
+	for fn in _main_teile():
+		proben["m" + fn] = main.callv.bind(fn, [0.025] if main.get_method_argument_count(fn) > 0 else [])
+	for n: Node in [main] + main.find_children("*", "", true, false):
+		if n.get_script() and n.is_physics_processing() and n.has_method("_physics_process"):
+			proben["P:" + (n.get_script() as Script).resource_path.get_file()] = n._physics_process.bind(0.025)
+	proben["Spieler dreht sich"] = func(): main.local_player.yaw += 0.01
+	proben["nichts 2"] = func(): pass
+	proben["nichts 3"] = func(): pass
+	Engine.max_fps = 0
+	PhysicsServer3D.set_active(false)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	main.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().create_timer(20.0).timeout  # was noch über mehrere Bilder verteilt lief
+	var lauf := func(c: Callable) -> Array:  # abwechselnd ein Bild mit und eins ohne
+		var a := [[], []]
+		var b := []
+		var vor := 0
+		for i in 64:
+			await get_tree().process_frame
+			var t := Time.get_ticks_usec()
+			if i > 3:
+				a[i % 2].append(t - vor)
+			vor = t
+			if i % 2 == 0:
+				c.call()
+				b.append(Time.get_ticks_usec() - t)
+		for l in [a[0], a[1], b]:
+			l.sort()
+		return [a[1][15] - a[0][15], b[16], a[0][15]]
+	var ganz := {}
+	var danach := {}
+	for k in proben:
+		var x: Array = await lauf.call(proben[k])
+		ganz["%s (%d×)" % [k, je[k].size()] if je.has(k) else k] = x[0]
+		danach[k] = x[0] - x[1]
+		if k.begins_with("nichts"):
+			print("KERN leeres Bild %d us" % x[2])
+	print("KERN einzeln us=%d %s" % [ganz.values().reduce(func(x, y): return x + y, 0), _oben(ganz, 110)])
+	print("KERN davon danach in Godot us=%d %s" % [danach.values().reduce(func(x, y): return x + y, 0), _oben(danach, 70)])
+	get_viewport().disable_3d = false
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	for wo in [main.SPAWN + Vector3(0, 0.5, 0), main.CENTER + Vector3(0, 0.5, 6)]:
+		main._pose(wo, main.CENTER, 0.0)
+		main.zonen.sofort(wo)
+		var ms := []
+		for i in 40:
+			await get_tree().process_frame
+			ms.append(RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu())
+		ms.sort()
+		print("KERN Welt zeichnen, Teil des Prozessors %.2f ms" % ms[20])
+	get_viewport().disable_3d = true
+	PhysicsServer3D.set_active(true)
+	main.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func _kern_zahl(wo: String, ab: Vector3, mitte: Vector3) -> void:
+	var cpu := func() -> float:
+		var f := FileAccess.open("/proc/self/task/%d/schedstat" % OS.get_process_id(), FileAccess.READ)
+		return f.get_line().get_slice(" ", 0).to_float() / 1000.0
+	for i in 5:
+		await get_tree().process_frame
+	var weg := 0.0
+	var je := PackedFloat32Array()
+	var start: float = cpu.call()
+	var vor := start
+	for n in 320:
+		await get_tree().process_frame
+		var jetzt: float = cpu.call()
+		je.append((jetzt - vor) / 1000.0)
+		vor = jetzt
+		weg += 0.2
+		var r: Vector3 = (ab - mitte).rotated(Vector3.UP, weg / maxf(30.0, (ab - mitte).length()))
+		main.local_player.position = mitte + r
+		main.local_player.yaw = atan2(-r.z, r.x) + PI
+	var schnitt := (vor - start) / 1000.0 / je.size()
+	je.sort()
+	print("KERN %s: je Bild %.2f ms, Mitte %.2f, 95%% %.2f, 99%% %.2f, längstes %.1f" % [wo, schnitt, je[je.size() / 2], je[int(je.size() * 0.95)], je[int(je.size() * 0.99)], je[-1]])
 
 
 ## was main in jedem Bild der Reihe nach aufruft
