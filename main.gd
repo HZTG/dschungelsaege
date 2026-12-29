@@ -12400,6 +12400,13 @@ func _selftest() -> void:
 			fails.append("sammelbuch")
 		var t0 := Time.get_ticks_msec()
 		combo.erase(1)
+		var mc := [my_combo, my_combo_t]
+		my_combo = 49
+		my_combo_t = 1.0
+		if local_player and local_player.zahl_mult("t1") < 1.249:
+			fails.append("Schadenszahl zeigt die Kombo nicht")
+		my_combo = mc[0]
+		my_combo_t = mc[1]
 		var c1 := _combo_hit(1, t0)
 		var c2 := _combo_hit(1, t0 + 500)
 		if absf(c1 - 1.005) > 0.001 or absf(c2 - 1.01) > 0.001 or absf(_combo_hit(1, t0 + 9000) - 1.005) > 0.001:
@@ -15675,7 +15682,12 @@ func _combo_hit(peer: int, now: int) -> float:
 			show_combo(int(c[0]))
 		else:
 			show_combo.rpc_id(peer, int(c[0]))
-	return 1.0 + minf(int(c[0]), combo_max()) * COMBO_STEP  # v33: halb so stark, max +25 %
+	return combo_mult(int(c[0]))
+
+
+## v33: halb so stark, max +25 %
+func combo_mult(n: int) -> float:
+	return 1.0 + minf(n, combo_max()) * COMBO_STEP
 
 
 @rpc("authority", "unreliable")
