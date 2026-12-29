@@ -93,7 +93,7 @@ func _gast() -> void:
 		fk.waschbande.req_kerze.rpc_id(1)
 	await _bis("alle Kerzen aus, ein Fund mehr", func(): return fk.waschbande.gefeiert() and h.funde() == 1)
 	fk.waschbande.req_fam.rpc_id(1, "kruemel")
-	await _bis("Krümel reitet auf dem Gast", func(): return int(fk.waschbande.ritt.get("id", 0)) == ich)
+	await _bis("Flitzi reitet auf dem Gast", func(): return int(fk.waschbande.ritt.get("id", 0)) == ich)
 	await _hin(main.FIRE_POS + Vector3(-20, 0, 6))
 	bitte.rpc_id(1, "klau")
 	await _bis("Ronny klaut", func(): return fk.waschtour.ev.get("art", "") == "klau")
