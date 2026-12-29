@@ -90,7 +90,7 @@ var strassenmusik: Node  # Runde 215: im Wald spielen, wer vorbeikommt, bleibt s
 var goldplatten: Node    # Runde 215: Goldene Schallplatten im eigenen Haus
 var banddschungel: Node    # Runde 210: zwölf scheue Tiere hören am Rand vom Konzertsaal zu
 var bandkleid: Node         # Runde 216: Bühnenkleidung für Spieler und Band
-var bandmehr: Node          # Runde 216: Singende Säge, Dirigent, Konzert im Regen, Stummfilm, Frage und Antwort
+var bandmehr: Node          # Runde 216: Singende Säge, Dirigent, Konzert im Regen, Frage und Antwort
 var bandshow: Node          # Runde 216: Schlusswirbel, trommelnde Affen, Licht im Takt, Feuerwerk, der Waldriese
 var bandwahl: Node         # Runde 207: Noch einmal, Aussuchen oder Überraschung nach jedem Lied
 var buehne: Node           # Update 198: die Bühne wächst mit den Band-Sternen
