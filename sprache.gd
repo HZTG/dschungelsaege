@@ -157,7 +157,7 @@ static func streamer_test() -> Array:
 
 
 ## Handy: Taste oder Maus am PC -> Knopf oder Geste auf dem Bildschirm [deutsches Muster, neu, englisches Muster, neu].
-## Von oben nach unten, das Genaueste zuerst. Was in [Mehr] liegt, heißt "[Mehr > Rucksack]". fingertext.gd prüft, ob eine Taste übrig bleibt.
+## Von oben nach unten, das Genaueste zuerst. Was in [Mehr] liegt, heißt "[Mehr > Bauen]". fingertext.gd prüft, ob eine Taste übrig bleibt.
 const KNOPF := [
 	["", "", "(?i)left[- ]click (?:picks|to pick) a song", "[Use] lets you pick a song"],
 	["", "", "(?i)left[- ]click(?=: (?:choose|pick) a song)", "[Use]"],
@@ -247,7 +247,7 @@ const KNOPF := [
 	["   ·   Mausrad: Seite", "   ·   Seite", "   ·   Mouse wheel: page", "   ·   page"],
 	["", "", "hover to see what it is", "with buttons to use and sell it"],
 	["", "", "\\[1-5\\] Food", "Food: tap it in the bar"],
-	["", "", "\\(Tab\\)", "[More > Backpack]"],
+	["", "", "\\(Tab\\)", "[Backpack]"],
 	["", "", "\\(key M\\)", "[Map]"],
 	["Linksklick am grünen Rand", "[Axt] am grünen Rand", "(?i)left[- ]click at the green edge", "[Axe] at the green edge"],
 	["Abwechselnd klicken", "Abwechselnd [Axt] drücken", "Click alternately", "Take turns pressing [Axe]"],
@@ -298,7 +298,7 @@ const KNOPF := [
 	["Halte? \\[Strg\\]", "Drück [Schleichen]", "Hold \\[Ctrl\\]", "Press [Sneak]"],
 	["\\[Strg\\]", "[Schleichen]", "\\[Ctrl\\]", "[Sneak]"],
 	["\\[R\\]", "[Umdrehen]", "\\[R\\]", "[Turn]"],
-	["\\[Tab\\]", "[Mehr > Rucksack]", "\\[Tab\\]", "[More > Backpack]"],
+	["\\[Tab\\]", "[Rucksack]", "\\[Tab\\]", "[Backpack]"],
 	["\\[V\\]", "Der Knopf oben rechts", "\\[V\\]", "The button at the top right"],
 	["\\[P\\]", "[Mehr > Kamera]", "\\[P\\]", "[More > Camera]"],
 	["\\[K\\]", "[Mehr > Runen]", "\\[K\\]", "[More > Runes]"],
