@@ -2925,6 +2925,8 @@ func _detail_tex(sm: StandardMaterial3D, glatt := false) -> void:
 ## Seit Update 173 macht das schon modell_import.gd, hier landen nur noch Modelle ohne diesen Import.
 ## Das Mesh bleibt dasselbe Objekt (nur neu befüllt), damit alle, die es schon halten, den Mix auch zeigen.
 const Mix := preload("res://mixfarben.gd")
+const Gang := preload("res://affengang.gd")  # Update 214
+const GESICHT := preload("res://gesicht.gd")   # Update 214: blinzeln und reden
 
 
 func mix_mesh(me: Mesh) -> void:
@@ -2989,6 +2991,8 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 							_detail_tex(sm, path.contains("werkzeug") or path.contains("waffen") or path.contains("aexte") or path.contains("beute"))
 				if not path.contains("baeume"):  # Bäume haben ihre eigene Schattierung
 					mix_mesh(c.mesh)
+					if not path.contains("figur218"):  # die Spieler-Figuren blinzeln in shaders/figur.gdshader
+						GESICHT.anziehen(c.mesh)
 		root.free()
 		_glb_cache[path] = d
 	if node_name == "":  # nur vorab laden (menues._welt_aufraeumen)
@@ -16849,23 +16853,7 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 		affen.rast(m, delta)
 		return
 	m["sitzt"] = 0.0
-	m.hop += delta * clampf(m.tempo * 4.5, 5.0, 19.0)  # Beine so schnell wie der Weg, sonst rutschen die Füße
-	var t: float = m.hop
-	var geht := minf(m.tempo, 1.0)
-	var sw := sin(t) * (0.95 if fast else 0.75) * geht
-	vis.rotation.z = lerpf(vis.rotation.z, 0.0, minf(1.0, delta * 8.0))
-	vis.position.y = absf(sin(t)) * (0.18 if fast else 0.08) * geht
-	vis.rotation.x = -0.25 * geht if fast else 0.0  # beim Rennen nach vorne gebeugt
-	pa.AffeBeinL.rotation.x = sw
-	pa.AffeBeinR.rotation.x = -sw
-	if m.hold:  # Beute mit beiden Armen ueber dem Kopf
-		pa.AffeArmL.rotation = Vector3(-2.9, 0, -0.25)
-		pa.AffeArmR.rotation = Vector3(-2.9, 0, 0.25)
-	else:
-		pa.AffeArmL.rotation = Vector3(-sw * 1.1, 0, -0.15)
-		pa.AffeArmR.rotation = Vector3(sw * 1.1, 0, 0.15)
-	pa.AffeSchwanz.rotation.y = sin(t * 0.7) * 0.6
-	pa.AffeKopf.rotation = Vector3(sin(t * 2.0) * 0.06, sin(t * 0.37) * 0.35, 0)
+	Gang.affe(m, delta, fast)
 
 
 # ---------------------------------------------------------------- v15: Inventar mit Reitern (Rucksack / Aufgaben / Sammelbuch / Rangliste)

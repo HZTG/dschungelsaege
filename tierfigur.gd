@@ -26,6 +26,8 @@ var schritt := 0.0
 var laune := 0               # Update 181 Tierweide: -1 = hungrig (dünner), 1 = satt (runder Bauch), 0 = wie immer
 var rumpf: Node3D
 var fluegel_x: Array = []
+var schwung := preload("res://schwung.gd").new()
+var galopp := 0.0            # 0 Trab, 1 Galopp (Vierbeiner)
 var zug := 0.0               # Schildkröte: 1 = Kopf und Beine im Panzer
 
 
@@ -64,18 +66,24 @@ func _teil(main: Node, mesh: String, p: Vector3) -> MeshInstance3D:
 ## Jedes Bild, nur wenn die Figur zu sehen ist. tempo in m/s, was: "" / "futter" / "schlaf" / "freude" / "panzer" / "faul" / "buddel" / "fressen" / "kunst" (Update 181)
 func bewegen(delta: float, tempo: float, was := "") -> void:
 	var t := Time.get_ticks_msec() * 0.001 + float(get_instance_id() % 97)
-	schritt += delta * clampf(tempo * (2.2 if beine.size() == 4 else 2.6), 0.0, 22.0)
-	var weit := clampf(tempo * 0.22, 0.0, 0.75) if art != "troedel" else clampf(tempo * 0.4, 0.0, 0.5)
+	var weit := clampf(0.3 + tempo * 0.1, 0.0, 0.8) * minf(1.0, tempo * 3.0) if art != "troedel" else clampf(tempo * 0.4, 0.0, 0.5)
+	galopp = move_toward(galopp, 1.0 if tempo > 4.5 and art == "kapi" else 0.0, delta * 3.0)
+	schritt += delta * schwung.takt(tempo, maxf(beine[0].position.y, 0.2), maxf(weit, 0.2), 1.35 + 0.65 * galopp)
+	schwung.tick(delta, tempo, global_rotation.y)
 	zug = move_toward(zug, 1.0 if was == "panzer" else 0.0, delta * 6.0)
 	for i in beine.size():
 		var gegen := PI if i in [1, 2] else 0.0
+		if galopp > 0.0:  # vorn und hinten je ein Paar, kurz versetzt
+			gegen = lerpf(gegen, [0.0, 0.5, PI - 0.3, PI + 0.2][i], galopp)
 		beine[i].rotation.x = sin(schritt + gegen) * weit
 		if zug > 0.0 or art == "troedel":
 			beine[i].scale = Vector3(signf(beine[i].scale.x), 1, 1) * (1.0 - 0.85 * zug)
-	var huepf := absf(sin(schritt)) * clampf(tempo * 0.012, 0.0, 0.1)
+	var watschelt := art in ["pingu", "kueken", "schnabi"] and tempo > 0.05
+	var huepf := absf(sin(schritt)) * clampf(tempo * 0.012, 0.0, 0.1) * (1.0 + 0.8 * galopp)
+	huepf -= beine[0].position.y * (1.0 - cos(weit * sin(schritt))) * 0.65 * (1.0 - galopp) * (1.0 - zug)   # Beine weit auseinander: der Körper sinkt, die Füße bleiben unten
 	koerper.position.z = 0.0
 	koerper.position.y = huepf - 0.24 * zug if was != "freude" else absf(sin(t * 9.0)) * 0.35
-	koerper.rotation = Vector3(0, 0, sin(schritt) * (0.1 if art in ["pingu", "kueken", "schnabi"] and tempo > 0.05 else 0.02))
+	koerper.rotation = Vector3(schwung.nick * 0.5 + 0.06 * galopp * sin(schritt + 0.4), 0.06 * sin(schritt) if watschelt else 0.0, sin(schritt) * (0.12 if watschelt else 0.03) * minf(1.0, tempo * 3.0) + schwung.gier * 0.15)
 	if laune != 0 or not is_equal_approx(rumpf.scale.x, 1.0):
 		var dick: float = [0.88, 1.0, 1.22][laune + 1]
 		rumpf.scale = rumpf.scale.lerp(Vector3(dick, 1.0 + (dick - 1.0) * 0.4, 1.0 + (dick - 1.0) * 0.3), minf(1.0, delta * 2.0))
@@ -83,7 +91,7 @@ func bewegen(delta: float, tempo: float, was := "") -> void:
 			fluegel[i].position.x = fluegel_x[i] * rumpf.scale.x
 	if zug > 0.5:
 		koerper.rotation.y = fposmod(t * 14.0, TAU)
-	var ruhe := Vector3(sin(t * 1.1) * 0.06, sin(t * 0.7) * 0.35, sin(t * 0.43) * 0.08)
+	var ruhe := _umschauen(t)
 	match was:
 		"futter":
 			ruhe = Vector3(-0.75 + sin(t * 9.0) * 0.12, 0, 0)
@@ -109,11 +117,14 @@ func bewegen(delta: float, tempo: float, was := "") -> void:
 		"freude":
 			ruhe = Vector3(0.25, sin(t * 11.0) * 0.4, 0)
 	if tempo > 0.4 and was != "rutsch":
-		ruhe = Vector3(sin(schritt * 2.0) * 0.07, 0, 0)
+		ruhe = Vector3(sin(schritt * 2.0 - 0.9) * 0.08 - 0.06 * galopp * sin(schritt - 0.3), 0, 0)
+	ruhe += Vector3(-schwung.nick * 0.9, schwung.gier * 0.8, 0)   # der Kopf kommt später und schaut in die Kurve
 	kopf.rotation = kopf.rotation.lerp(ruhe, minf(1.0, delta * 8.0))
 	kopf.position = kopf_ort + Vector3(0, 0, 0.5 * zug)
 	kopf.scale = Vector3.ONE * (1.0 - 0.7 * zug)
-	var schlag := 0.08 + 0.05 * sin(t * 2.0)
+	var schlag := 0.08 + 0.05 * sin(t * 2.0) + 1.4 * absf(schwung.nick)   # beim Bremsen gehen die Flügel auf
+	if was == "" and tempo < 0.1 and fposmod(t, 11.0) < 0.7:   # schüttelt kurz die Federn aus
+		schlag += 0.4 * absf(sin(t * 26.0))
 	if was == "freude" or was == "kunst":
 		schlag = 0.9 + 0.7 * sin(t * 24.0)
 	elif tempo > 3.0:
@@ -121,7 +132,19 @@ func bewegen(delta: float, tempo: float, was := "") -> void:
 	for i in fluegel.size():
 		fluegel[i].rotation.z = schlag * (-1.0 if i == 0 else 1.0)
 	if schwanz:
-		schwanz.rotation = Vector3(0.15 + sin(t * 2.3) * 0.12, sin(t * 1.7) * 0.2, 0)
+		schwanz.rotation = Vector3(0.15 + sin(t * 2.3) * 0.12, sin(t * 1.7) * 0.2 - schwung.gier * 0.9 + sin(schritt) * 0.2 * minf(1.0, tempo), 0)
+
+
+## Steht: schaut ruckartig umher wie ein echtes Tier, hält kurz still, legt den Kopf schief oder schnuppert
+func _umschauen(t: float) -> Vector3:
+	var n := int(t / 2.4)
+	var wohin := (absi(n * 7919) % 9 - 4) * 0.16
+	match absi(n * 104729) % 5:
+		0:
+			return Vector3(-0.28 + sin(t * 11.0) * 0.05, wohin, 0)   # schnuppert am Boden
+		1:
+			return Vector3(0.05, wohin * 0.4, 0.3)                   # Kopf schief
+	return Vector3(sin(t * 1.1) * 0.05, wohin, 0)
 
 
 ## Hungrig heißt faulenzen, jeder auf seine Art. Gibt die Kopfhaltung zurück

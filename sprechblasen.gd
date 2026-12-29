@@ -194,6 +194,7 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 			continue
 		var e: Dictionary = an[b]
 		if not b.is_inside_tree() or cam.is_position_behind(b.global_position):
+			_mund(b, e, 0.0, true)
 			an.erase(b)
 			continue
 		var weg: bool = e.zu or not b.is_visible_in_tree() or b.text == ""
@@ -203,6 +204,7 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 			continue
 		if not weg:
 			_text(b, e, b.global_position.distance_to(cam.global_position))
+		_mund(b, e, delta, weg)
 		e.s = _punkt(cam, b.global_position - Vector3(0, 0.22, 0))
 		e.draussen = e.s.x < -20.0 or e.s.x > flaeche.size.x + 20.0 or e.s.y > flaeche.size.y or e.s.y < -flaeche.size.y * 0.5
 		if e.draussen:
@@ -223,6 +225,17 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 			continue
 		var v: Vector2 = e.o
 		e.v = v if e.v == Vector2.INF else (e.v as Vector2).lerp(v, minf(1.0, delta * 14.0))
+
+
+## Update 214: wer redet, bewegt den Mund, Silbe für Silbe und mit kleinen Pausen
+func _mund(b: Label3D, e: Dictionary, delta: float, weg: bool) -> void:
+	var rest: float = e.get("mund", 0.0)
+	if rest <= 0.0:
+		return
+	e.mund = 0.0 if weg else rest - delta
+	var wer = b.get_meta("wer") if b.has_meta("wer") else b.get_parent()
+	if is_instance_valid(wer):
+		preload("res://gesicht.gd").reden(wer, absf(sin(rest * 11.0)) * (0.6 + 0.4 * sin(rest * 4.1)) if e.mund > 0.0 else 0.0)
 
 
 ## Sucht für jede Blase {s: Spitze, g: Größe, i: letzter Platz} einen Kasten r. Kein Platz mehr frei: r bleibt leer, sie kommt später dran.
@@ -264,6 +277,9 @@ func _text(b: Label3D, e: Dictionary, d: float) -> void:
 	var key := "%d|%s" % [gross, s]
 	if e.key == key:
 		return
+	if e.get("satz", "") != s:
+		e.satz = s
+		e.mund = 0.4 + s.length() * 0.05  # so lange redet er
 	e.key = key
 	e.gr = gross
 	var tp := TextParagraph.new()
