@@ -130,7 +130,6 @@ func _bauen_himmel() -> void:
 		t.text = l[i]
 		t.font_size = 40
 		t.depth = 0.0
-		t.curve_step = 4.0
 		t.pixel_size = weit * 0.0011
 		t.material = schrift
 		var s := MeshInstance3D.new()

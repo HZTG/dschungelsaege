@@ -163,13 +163,15 @@ func _bauen_innen() -> void:
 	_stk("zm_zeiger", Vector3(0, 0, -0.16), 0.75, 0.0, wecker).rotation.z = -1.9
 	_stk("tr_kissen", Vector3(3.4, -0.25, 17.2), 0.7)
 	var lp = main.local_player
-	gross = FIGUREN.bauen(main, innen_, "holz", ZEHEN, 0.0, lp.skin, "", main.look.aussehen(fk.ich(), lp.skin, lp))
+	var kleider: Dictionary = main.look.aussehen(fk.ich(), lp.skin, lp).duplicate()
+	kleider["sc"] = 3   # Sandalen, die verschwinden ganz im nackten Fuß
+	gross = FIGUREN.bauen(main, innen_, "holz", ZEHEN, 0.0, lp.skin, "", kleider)
 	(gross.n as Node3D).set_meta("darf_rein", true)
 	gross.n.scale = Vector3.ONE * GROSS
-	var haut: Color = LOOKS.HAUT[LOOKS.wert(main.look.aussehen(fk.ich(), lp.skin, lp), "hf")][1]
+	var haut: Color = LOOKS.HAUT[LOOKS.wert(kleider, "hf")][1]
 	for bein in [gross.bein_l, gross.bein_r]:   # im Traum hat man die Schuhe aus
 		var kasten: AABB = (bein as MeshInstance3D).mesh.get_aabb()
-		_stk("tr_fuss_" + haut.to_html(false), Vector3(kasten.get_center().x, kasten.position.y - 0.02, 0.0), maxf(1.0, kasten.size.x / 0.3), 0.0, bein)
+		_stk("tr_fuss_" + haut.to_html(false), Vector3(kasten.get_center().x, kasten.position.y - 0.05, -0.02), maxf(1.1, kasten.size.x / 0.27), 0.0, bein)
 	blase_g = fk.blase(innen_, 0.0)
 	blase_g.pixel_size *= 2.0
 	blase_g.visible = false

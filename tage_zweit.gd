@@ -20,6 +20,7 @@ func _stand() -> Dictionary:
 	return d
 
 
+var durch := false
 var halt_ := Vector3.INF   # ohne Bild gibt es im Traum keinen Boden: dort festhalten
 
 
@@ -39,6 +40,8 @@ func bitte(was: String) -> void:
 		"rein":   # der Host steigt auch auf
 			_hin(fk.riesenei, Vector3(0, 0, -4))
 			fk.riesenei.req.rpc_id(1, "rein", 0)
+		"medaille":   # ohne Bild schaut die Tabelle nicht von allein
+			fk.abenteuer.schauen()
 		"sterne":
 			main.prog["denkmal"] = [{"n": "Ada, Bo", "s": 1}]
 			main.day_time = 0.9
@@ -53,8 +56,11 @@ func _lauf() -> void:
 		await _warte(1.0)
 	await _warte(5.0)
 	fk = main.funktionen
+	main.draussen.klima.force = "regen"   # auf beiden Rechnern: der Bergsee ist voll
 	if not multiplayer.is_server():
 		await _gast()
+		if not durch:
+			fehler.append("der Gast ist mittendrin stehen geblieben")
 		gast_fertig.rpc_id(1, fehler)
 		await _warte(1.0)
 		get_tree().quit()
@@ -63,6 +69,7 @@ func _lauf() -> void:
 	main.prog.get_or_add("spaet", {})["riese"] = 1
 	for k in ["knochen", "traum", "riesenei", "sterne", "abenteuer", "denkmal"]:
 		main.prog.erase(k)
+	main.prog["wn"] = {"t": 99999.0}   # sonst sind die verborgenen Orte noch zu
 	main.money = 1e15
 	main.sync_prog.rpc(main.prog)
 	var alt := OS.get_environment("XDG_DATA_HOME")
@@ -153,15 +160,12 @@ func _gast() -> void:
 	_pruef(await _bis(func(): return tr_.st("m") == 1, 4.0), "der Traum ist zu Ende geträumt")
 	# Ottokar
 	var see: Node = main.draussen.verborgen.dinge[5]
-	halt_ = see.welt(see.boje.position) + Vector3(1.5, 0, 0)
+	halt_ = see.welt(see.P(90, 8.2, see.VOLL)) + Vector3(1.5, 0, 0)
 	await _warte(1.5)
-	if await _bis(func(): return see.pegel > 2.6, 5.0):
-		for i in 3:
-			see.will("boje")
-			await _warte(1.2)
-		_pruef(await _bis(func(): return int(main.prog.get("verb", {}).get("otto", 0)) == 1, 5.0), "Ottokar ist wach")
-	else:
-		print("TAGEZWEI Gast: der See ist gerade leer, Ottokar bleibt ungeprüft")
+	for i in 3:
+		see.will("boje")
+		await _warte(1.2)
+	_pruef(await _bis(func(): return int(main.prog.get("verb", {}).get("otto", 0)) == 1, 5.0), "Ottokar ist wach")
 	halt_ = Vector3.INF
 	# das Ei: neun Nächte, dann schlüpft Frieda
 	var ei: Node = fk.riesenei
@@ -190,9 +194,13 @@ func _gast() -> void:
 		_pruef(await _bis(func(): return ei.gaeste.is_empty() and main.local_player.global_position.y < 6.0, 6.0), "alle sind wieder am Boden, Höhe %.1f" % main.local_player.global_position.y)
 	bitte.rpc_id(1, "sterne")
 	_pruef(await _bis(func(): return int(main.prog.get("sterne", 0)) == 1, 15.0), "die Sternbilder gehen auf")
+	for i in 14:
+		bitte.rpc_id(1, "medaille")
+	await _warte(1.0)
 	_pruef(await _bis(func(): return ["ab_knorbert", "ab_zeit", "ab_knochen", "ab_traum", "ab_frieda", "ab_himmel"].all(func(x): return fk.abenteuer.hat(x)), 60.0), "die Medaillen sind da: %s" % [main.prog.get("abenteuer")])
 	await _frisch()
 	var hier := _stand()
 	for k in hier:
 		if k != "geld":
 			_pruef(JSON.stringify(hier[k]) == JSON.stringify(host_stand.get(k)), "gleicher Stand: %s" % k)
+	durch = true
