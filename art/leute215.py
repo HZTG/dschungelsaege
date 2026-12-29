@@ -112,6 +112,15 @@ kasten(n, (.72, -.12, .9), (.55, .5, .14), HOLZ); n.klump((.6, -.05, .99), .09, 
 stange(n, (-.95, .3, .86), (-.55, -.25, .87), .03, HOLZ, 6); fertig(n, "PizzaTisch")
 n = neu(41); n.loft([n.ring((0, 0, z), lambda i, r=r: r * (1 + .02 * (i % 3)), 16) for z, r in ((0, .34), (.02, .385), (.05, .385), (.055, .34), (.035, .325))], bunt(lin('e8b871'), lin('dca55c')), False, True); scheibe(n, .036, .33, 16, ROT); fertig(n, "PizzaTeig")
 n = neu(42); n.loft([[Vector((math.sin(i / 14 * TAU) * r * random.uniform(.85, 1.06), math.cos(i / 14 * TAU) * r * random.uniform(.85, 1.06), z)) for i in range(14)] for z, r in ((.036, .3), (.052, .26))], bunt(lin('ffd75a'), lin('ffe48c')), True); fertig(n, "PizzaKaese")
+n = neu(43); w = [TAU / 8 * i / 4 - TAU / 16 for i in range(5)]                 # ein Achtel mit Rand, Spitze in der Mitte, zeigt nach +Y
+def q43(r, z): return [Vector((math.sin(a) * r, math.cos(a) * r, z)) for a in w]
+for (r0, z0, r1, z1, c) in ((.0, .03, .33, .03, ROT), (.0, .045, .29, .045, lin('ffd75a')), (.29, .045, .3, .03, lin('ffe48c')), (.325, .03, .335, .06, lin('e8b871')), (.335, .06, .385, .055, lin('dca55c')), (.385, .055, .385, .012, lin('e8b871')), (.385, .012, .0, .0, lin('dca55c'))):
+    a, b = q43(r0, z0), q43(r1, z1)
+    for i in range(4): n.viereck(a[i], b[i], b[i + 1], a[i + 1], hell(c, random.uniform(.94, 1.04))) if r0 and r1 else (n.tri(a[i], b[i], b[i + 1], c) if r1 else n.tri(a[i], b[i], a[i + 1], c))
+for s in (0, 4):
+    p = [Vector((math.sin(w[s]) * r, math.cos(w[s]) * r, z)) for r, z in ((0, 0), (.385, .012), (.385, .055), (.335, .06), (.3, .045), (0, .045))]
+    for i in range(1, 5): n.tri(*((p[0], p[i], p[i + 1]) if s else (p[0], p[i + 1], p[i])), lin('e8c98a'))
+fertig(n, "PizzaStueck")
 
 # ---------------------------------------------------------------- Der große Erfinder: Bühne mit Maschine 4.6 x 3.4, Tafel hinten, Vorderseite +Y
 n = neu(50)

@@ -18,7 +18,7 @@ const RUNDE := [
 ## Nummer: [Ansage, was dabei passiert (drei Sätze), Ding, Klang]
 const AKTE := [
 	["Meine Damen und Herren: Floh Hugo am fliegenden Trapez!", ["Er schwingt! Er schwingt!", "Und jetzt ohne Hände!", "Er hat allerdings auch keine Hände."], "trapez", "wusch"],
-	["Jetzt wird es laut: Floh Frieda, die lebende Kanonenkugel!", ["Bitte die Ohren zuhalten. Und die Nase.", "Drei. Zwei. Eins.", "Seht ihr sie? Da oben! Nein, weiter links!"], "kanone", "bumm"],
+	["Jetzt wird es laut: Floh Fanny, die lebende Kanonenkugel!", ["Bitte die Ohren zuhalten. Und die Nase.", "Drei. Zwei. Eins.", "Seht ihr sie? Da oben! Nein, weiter links!"], "kanone", "bumm"],
 	["Die Brüder Zack und Zuck auf der Wippe des Schreckens!", ["Zack springt!", "Zuck springt!", "Und nun beide! Ach nein, das war der Wind."], "wippe", "boing"],
 	["Floh Berta balanciert auf einem Ball, der achtzigmal so groß ist wie sie!", ["Sie läuft vorwärts!", "Sie läuft rückwärts!", "Sie telefoniert dabei!"], "ball", "ratter"],
 	["Der stärkste Floh der Welt: Eisen-Egon hebt ein Staubkorn!", ["Er spuckt in die Hände.", "Ganz still jetzt ...", "Er hat es oben! Mit einer Hand!"], "trapez", "ausruf"],
@@ -38,6 +38,7 @@ var satz_nr := 0
 var gesehen_tag := -1       # nur bei mir: an welchem Tag ich zuletzt zugeschaut habe
 var war_halt := -1
 var klatsch_ms := {}
+var bild_s := -1.0           # nur für Bilder: hier steht die Uhr still
 
 
 func bauen() -> void:
@@ -65,14 +66,15 @@ func akt_heute() -> int:
 func _bauen() -> void:
 	person("Flohzirkus", {"hut": 0, "ja": 5, "ja_a": 1, "hl": 2, "bs": 3, "ha": 2, "kb": 78, "kg": 40}, 1, 3.15)
 	var l := Node3D.new()
-	l.position = Vector3(0, 0.98, -0.62)
+	l.position = Vector3(0, 0.9, -0.66)
+	l.rotation.x = -0.26   # vorn etwas tiefer, damit man in die Manege schaut
 	w.k.add_child(l)
 	w["laden"] = l
 	ding("FlohLaden", l)
-	w["trapez"] = ding("FlohTrapez", l, Vector3(-0.22, 0.42, 0))
-	w["wippe"] = ding("FlohWippe", l, Vector3(0.02, 0.06, -0.12))
-	w["kanone"] = ding("FlohKanone", l, Vector3(0.28, 0.04, 0.02), 0.6)
-	w["ball"] = ding("FlohBall", l, Vector3(-0.02, 0.09, 0.12))
+	w["trapez"] = ding("FlohTrapez", l, Vector3(-0.2, 0.44, 0), 0.0, 1.7)
+	w["wippe"] = ding("FlohWippe", l, Vector3(0.02, 0.07, -0.12), 0.0, 1.6)
+	w["kanone"] = ding("FlohKanone", l, Vector3(0.27, 0.05, 0.02), 0.6, 1.5)
+	w["ball"] = ding("FlohBall", l, Vector3(-0.02, 0.12, 0.12), 0.0, 1.7)
 	w.arm_l.rotation = Vector3(0.95, 0, 0.12)
 	for t in l.get_children():
 		leiser(t)
@@ -113,7 +115,7 @@ func _process(delta: float) -> void:
 				sag([tr("Hereinspaziert! Der kleinste Zirkus der Welt!"), tr("Wer nichts sieht, sitzt genau richtig!")])
 				main.play_sfx("trillerpfeife", w.n.position, -12.0, 1.4)
 	else:
-		_vorstellung((Time.get_ticks_msec() - int(zeig.seit)) * 0.001, t)
+		_vorstellung(bild_s if bild_s >= 0.0 else (Time.get_ticks_msec() - int(zeig.seit)) * 0.001, t)
 	rede_tick(delta)
 
 
@@ -125,7 +127,7 @@ func _vorstellung(s: float, t: float) -> void:
 	w.wippe.rotation.z = signf(sin(t * 5.0)) * 0.42 * k if a[2] == "wippe" else 0.0
 	w.kanone.rotation.x = -0.5 * k if a[2] == "kanone" else 0.0
 	var b: MeshInstance3D = w.ball
-	b.position = Vector3(cos(t * 2.2) * 0.13, 0.09, sin(t * 2.2) * 0.13) if a[2] == "ball" and laeuft else Vector3(-0.02, 0.09, 0.12)
+	b.position = Vector3(cos(t * 2.2) * 0.13, 0.12, sin(t * 2.2) * 0.13) if a[2] == "ball" and laeuft else Vector3(-0.02, 0.12, 0.12)
 	b.rotation.z = t * 7.0 * k
 	w.arm_r.rotation.x = 2.5 + sin(t * 6.0) * 0.12 if laeuft else 0.95     # zeigt nach oben
 	w.k.rotation.x = -0.32 * sin(clampf((s - 21.0) / 2.6, 0.0, 1.0) * PI)      # Verbeugung
@@ -276,5 +278,5 @@ func posen() -> void:
 			main._pose(weg[0][0] + Vector3(-2.2, 0.0, 1.7), weg[0][0] + Vector3(0, 1.2, 0), -0.08)
 			await get_tree().create_timer(1.0).timeout
 			los_fx(i[0], weg[0][0], 0)
-			zeig.seit = Time.get_ticks_msec() - int(i[1] * 1000.0)
+			bild_s = i[1]
 			await get_tree().create_timer(1.6).timeout])
