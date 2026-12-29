@@ -46,7 +46,7 @@ func bitte(was: String) -> void:
 			fk.waschtour.los(main._player(g), "laster")
 		"raub":
 			main.local_player.global_position = fk.waschraub.tafel_ort() + Vector3(0, 0.3, 3.0)
-			fk.waschraub.req_raub("tafel")
+			fk.waschraub.req_raub.call_deferred("tafel")   # sonst gilt der Gast als Absender
 
 
 @rpc("authority", "call_local", "reliable")

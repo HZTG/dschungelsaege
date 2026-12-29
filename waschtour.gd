@@ -410,7 +410,7 @@ func _mantel_an(k: Array) -> void:
 	unten = FIGUR.neu(main, haus().node, FIGUR.RONNY.merged({"ob": 2, "bl": 7, "ho": 0, "sc": 1}, true))
 	bart = fk.teil(f.teile.Head, "wasch217", "WbFalscherBart", Vector3(0, -0.17, -0.44), 0.0, 1.0)
 	bart.visible = k[2]
-	f.schild.hand = Vector3(-1.15, 1.3, -0.1)   # neben dem Zylinder, sonst verdeckt er die Schrift
+	f.schild.hand = Vector3(-1.5, 1.3, -0.7)   # neben dem Zylinder, sonst verdeckt er die Schrift
 
 
 func _kunde(f: Node3D, p: Node3D, delta: float) -> void:
