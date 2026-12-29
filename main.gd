@@ -650,6 +650,7 @@ var tree_bodies := {}                # Index -> StaticBody3D (nur in Spielernaeh
 var body_acc := 0.0
 var chunk_acc := 0.0
 var wind_now := 1.0
+var klein_f := {}           # Runde 219: Verkehrter Tag (verkehrt.gd), Baum -> so viel kleiner. Nur Aussehen und Körper, jeder rechnet es für sich
 var gross_f := {}           # Update 160: berühmte Riesen (riesen.gd), Baum -> so viel größer
 var leaf_shader: ShaderMaterial  # Update 57: Kronen im Wind (shaders/laub.gdshader)
 var baum_mesh := {}                  # Form-Name -> Mesh (art/baeume.py)
@@ -3271,7 +3272,7 @@ func _base_r(z: int) -> float:
 
 
 func tree_r(i: int) -> float:
-	return _base_r(_vis_z(i)) * SIZE_R[t_size[i]] * float(gross_f.get(i, 1.0))
+	return _base_r(_vis_z(i)) * SIZE_R[t_size[i]] * float(gross_f.get(i, 1.0)) * float(klein_f.get(i, 1.0))
 
 
 func _vis_z(i: int) -> int:  # Update 43: Insel-Baeume: Pilze klein, Steinholz mittel, Tannen unter dem Berggipfel
@@ -3280,7 +3281,7 @@ func _vis_z(i: int) -> int:  # Update 43: Insel-Baeume: Pilze klein, Steinholz m
 
 func tree_h(i: int) -> float:
 	var z := maxi(_vis_z(i), 1)
-	var h := (6.5 + 0.9 * z) * (0.8 + 0.25 * t_size[i]) * float(gross_f.get(i, 1.0))
+	var h := (6.5 + 0.9 * z) * (0.8 + 0.25 * t_size[i]) * float(gross_f.get(i, 1.0)) * float(klein_f.get(i, 1.0))
 	var ek := _edge_kind(i)
 	if ek > 0:
 		return h * (0.8 if ek == 1 else 0.95)
@@ -3424,7 +3425,7 @@ func tree_teile(i: int) -> Array:
 		if rz.is_empty():
 			rz = [0.0, 0.0]
 		return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0)), cols[0], Color(b[1] / 16.0, 1.0, rz[0] / 16.0, rz[1] / 16.0)]]
-	var cr := r * 3.2 + 1.2
+	var cr := r * 3.2 + 1.2 * float(klein_f.get(i, 1.0))
 	var k: Array = KRONE[b[2]]
 	var hoch: float = cr * k[1] if k[1] > 0.0 else -h * k[1]
 	var dmg := clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
