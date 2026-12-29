@@ -259,9 +259,9 @@ static func kontrast(a: Color, b: Color) -> float:
 	return (maxf(x, y) + 0.05) / (minf(x, y) + 0.05)
 
 
-## Farbe hinter der Schrift eines Knotens, soweit sie aus unseren Kästen kommt
+## Farbe hinter der Schrift eines Knotens, soweit sie aus unseren Kästen kommt. Durchsichtig heißt: kein Kasten, dahinter liegt die Welt oder ein Bild
 func grund(n: Node) -> Color:
-	return _grund_mit(n, grund(n.get_parent())) if n is Control else LOOKS.LOOKS[look].plakette
+	return _grund_mit(n, grund(n.get_parent())) if n is Control else Color(LOOKS.LOOKS[look].plakette, 0.0)
 
 
 func _grund_mit(c: Node, unten: Color) -> Color:
@@ -308,8 +308,12 @@ func schlecht_lesbar(n: Node) -> PackedStringArray:
 		if farben.is_empty():
 			continue
 		var u := grund(c)
+		if u.a < 0.8:
+			continue
 		for x: Color in farben:
 			var k := kontrast(u.lerp(Color(x, 1.0), x.a), u)
+			if not c is LineEdit and not c is TextEdit and c.get_theme_constant("outline_size") >= 4:  # ein dicker Rand ist der Grund, gegen den man liest
+				k = maxf(k, kontrast(x, c.get_theme_color("font_outline_color")))
 			if k < KONTRAST:
 				f.append("%.1f '%s'" % [k, str(c.text).replace("\n", " ").left(28)])
 	return f
@@ -621,7 +625,7 @@ func _faerben() -> void:
 		_plakette.border_color = l.rand
 	for k in _knoepfe:
 		var c: Color = {"haupt": l.knopf * 1.12, "ruhig": l.ruhig, "neben": Color(l.ruhig * 0.6, 1.0), "gruen": Color(0.66, 0.96, 0.38), "aus": Color(0.6, 0.54, 0.47), "papier": (l.ruhig as Color).lerp(l.knopf, 0.6) * 1.1}[k[1]]
-		k[0].farbe = Color(0.5, 0.45, 0.4) if k[2] == "disabled" else _hell(c, k[2] if k[1] != "papier" else "normal")
+		k[0].farbe = Color(0.4, 0.36, 0.32) if k[2] == "disabled" else _hell(c, k[2] if k[1] != "papier" else "normal")
 
 
 ## Namen für die Einstellungen; gesperrte sagen, ab wann es sie gibt

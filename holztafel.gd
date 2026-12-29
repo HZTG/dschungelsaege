@@ -448,7 +448,7 @@ func _start(v: VBoxContainer) -> void:
 		b.custom_minimum_size = Vector2(275, 0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		main.guistil.anmalen(b, a[3])
+		main.guistil.anmalen(b, Color.from_hsv(a[3].h, minf(a[3].s * 1.8, 0.75), 0.48))  # dieselbe Farbe, nur dunkel gebeizt
 		var i := _bild(b, a[2], 0)
 		i.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		i.offset_top = 8
@@ -670,7 +670,7 @@ func _helfer(b: VBoxContainer) -> void:
 		var h: Dictionary = hw[i]
 		var k := Button.new()
 		k.custom_minimum_size = Vector2(0, 104 if hw.size() < 6 else 78)
-		main.guistil.anmalen(k, Color(1.0, 0.86, 0.6))
+		main.guistil.anmalen(k, Color(0.42, 0.26, 0.14))
 		b.add_child(k)
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 12)

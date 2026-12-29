@@ -1483,7 +1483,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.38, 0.26, 0.13)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
 		_lbl(vb, "", 10, Color.BLACK)
-		_lbl(vb, "Blättern: A / D, Mausrad\noder die Knöpfe unten.", 22, Color(0.3, 0.45, 0.25), false, true)
+		_lbl(vb, "Blättern: A / D, Mausrad\noder die Knöpfe unten.", 22, Color(0.26, 0.4, 0.22), false, true)
 		return
 	var k: int = s.kap
 	if s.erste:
@@ -1495,7 +1495,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		var kopf: String = tr(str(tp[0]))  # erst übersetzen, dann die Klammern weg
 		if main.mobile:
 			kopf = kopf.get_slice(" [", 0)  # der Knopf steht im Text darunter
-		var kl := _lbl(vb, "", 38 if main.mobile else 30, Color(0.2, 0.42, 0.18), true)
+		var kl := _lbl(vb, "", 38 if main.mobile else 30, Color(0.17, 0.37, 0.15), true)
 		kl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		kl.text = kopf.replace("[", "").replace("]", "")
 		var r := RichTextLabel.new()

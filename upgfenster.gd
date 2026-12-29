@@ -500,7 +500,7 @@ func _auswahl(eintraege: Array, jetzt: Dictionary) -> void:
 		bild.offset_top = 6.0
 		bild.offset_bottom = 52.0
 		if lock != "" and lock != "MAX":
-			bild.modulate = Color(0.55, 0.5, 0.45, 0.8)
+			bild.modulate = Color(0.85, 0.8, 0.72, 0.75)
 		b.add_child(bild)
 		var l := _label(b, 16, main.guistil.INK_KNOPF if an else INK)
 		l.text = "fertig" if lock == "MAX" else "%d/%d" % [int(e.stufe), int(e.max)]
