@@ -68,16 +68,17 @@ func riesenbaum(i: int) -> bool:
 	return main.t_size[i] == 2 and main.t_zone[i] >= 1 and main.t_state[i] == 0 and i != main.stur.baum and not main.gross_f.has(i) and not main.welt3.kiste_baum(i)
 
 
-## Zwei auf einmal, damit man sie der Reihe nach schrumpfen sieht
+## Drei auf einmal, damit man sie der Reihe nach schrumpfen sieht, die ganz nahen zuerst
 func _schrumpfen() -> void:
 	var n := 0
-	for i in main._trees_near(main._flat(main.local_player.global_position), SICHT):
+	var o: Vector3 = main._flat(main.local_player.global_position)
+	for i in main._trees_near(o, 12.0) + main._trees_near(o, SICHT):
 		if not main.klein_f.has(i) and riesenbaum(i):
 			_gross(i, WEG if g.weg.has(i) else KLEIN)
 			main.play_sfx("pop", main.tree_pos(i) + Vector3(0, 1, 0), -4.0, 1.5)
 			main.chips(main.tree_pos(i) + Vector3(0, 0.8, 0), Color(0.5, 0.8, 0.3), 12)
 			n += 1
-			if n >= 2:
+			if n >= 3:
 				return
 
 

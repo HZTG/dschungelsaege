@@ -48,6 +48,7 @@ func bitte(was: String) -> void:
 			await _warte(0.4)
 			so.req_sitz()
 		"los":
+			await _warte(0.2)
 			so.req_an()
 			await _warte(5.0)
 			so.tank = 0.3
