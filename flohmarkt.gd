@@ -47,6 +47,7 @@ var node: Node3D
 var affen: Array = []
 var tisch: Array = []               # je Platz {n, zettel}
 var regal := {}                     # kram -> Node3D
+var reiter_ := 0                   # Fenster: 0 Krimskrams, 1 Möbel, 2 Kleidung (Runde 215)
 var sig := ""
 var acc := 0.0
 var jubel := 0.0
@@ -363,6 +364,17 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "AFFEN-FLOHMARKT"
+	g.reiter(body, ["Krimskrams", "Fürs Haus", "Lustige Kleidung"], reiter_, func(i):
+		reiter_ = i
+		main._fill_overlay())
+	if reiter_ == 1:
+		if main.haus.stufe(fk.ich()) < 2:
+			g.hinweis(body, "Dafür brauchst du erst eine Hütte. Bring Stämme zu deinem Bauplatz!")
+		fk.einrichten.laden(body)
+		return
+	if reiter_ == 2:
+		main.look.fenster.laden(body)
+		return
 	var rest: int = maxi(0, KAUF_MAX - fk.heute_n(main._my_id(), "floh"))
 	var ws: Array = daten().get("waren", [])
 	for i in ws.size():

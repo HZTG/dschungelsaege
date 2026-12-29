@@ -1,13 +1,13 @@
 extends "res://zielmodul.gd"
-## Update 182 Besuch aus dem Camp: etwa jeden zweiten Camp-Tag klingelt eine Camp-Figur, wenn der Besitzer im oder am Haus ist.
+## Update 182 Besuch aus dem Camp: jeden Camp-Tag klingelt eine Camp-Figur, wenn der Besitzer im oder am Haus ist.
 ## Wer sie mit [E] hereinbittet, sieht sie zu einem freien Sitzplatz laufen, etwas über ein Möbel sagen, das wirklich dasteht, und wieder gehen.
 ## Beim ersten Besuch bringt jede Figur eine Kleinigkeit mit. Sie steht auf dem Bänkchen neben der Haustür. Kein Geld.
 ## Der Host rechnet (prog.hausgast {Name: {tag, wer, mit: [Figur, ...]}}) und schickt den laufenden Besuch b bei jedem neuen Abschnitt herum:
 ## b {i Haus, wer, ph anlauf/wartet/kommt/sitzt/geht, weg [Punkte im Haus], s Sitzplatz, k Möbel, neu, dauer, alter}. Modelle: art/hausgast.py.
 
 const GLB := "hausgast"
-const ALLE_TAGE := 2
-const DAHEIM_S := 20.0        # so lange ist der Besitzer schon da, bevor es klingelt
+const ALLE_TAGE := 1            # Runde 215: jeden Tag kann jemand klingeln, wenn man da ist
+const DAHEIM_S := 8.0        # so lange ist der Besitzer schon da, bevor es klingelt
 const WARTET_S := 45.0
 const SITZT_S := 26.0
 const NAH := 9.0
@@ -49,6 +49,11 @@ const SPRUCH := {
 	"andenken": "Auf dem Regal ist noch Platz. Für ein Bild von mir!", "zaehl": "So viele Bäume hast du gezählt? Ich komme immer nur bis sieben.",
 	"tisch": "Der Tisch ist klein. Da passt genau ein Keks drauf.", "teppich": "Unter dem Teppich ist eine Beule. Sie hat sich gerade bewegt.",
 	"goldwand": "Die goldenen Teller sind viel zu schade zum Essen. Ach, die machen Musik?",
+	"bananenlampe": "Die Banane leuchtet! Ist sie reif oder schlau?", "kaesetisch": "Der Tisch riecht. Ich setze mich trotzdem ganz nah dran.", "wolkensofa": "Auf der Wolke wird mir ganz leicht. Oder ich habe nichts gegessen.",
+	"kaktus": "Ich habe den Kaktus umarmt. Einmal.", "donut": "Wer hat in den Sessel gebissen? Ich frage für mich.", "frosch": "Der Hocker hat mich angequakt. Wir sind jetzt per Du.", "spiegelei": "Auf dem Boden liegt ein Ei. Ich sage ja nur.",
+	"pizza": "Von der Pizza fehlt ein Stück. Es schmeckt nach Teppich.", "singfisch": "Der Fisch an der Wand kennt meinen Namen!", "verstaerker": "Dreh mal auf elf! Ich halte mir die Ohren zu und tanze.", "discokugel": "Glitzer! Ich gehe nie wieder nach Hause.",
+	"waschbaer": "Das Kissen hat mir den Keks geklaut. Ich habe es genau gesehen.", "zimmerbaum": "Der Baum hat mir gerade einen Witz erzählt. Er war hölzern.", "murkelbank": "Ein Maulwurf mit Hammer! Sind meine Zehen versichert?",
+	"murkelstuhl": "Drei Beine! So viele hat nicht einmal mein Onkel.", "sockenthron": "Auf dem Thron riecht es königlich. Nach Füßen.", "hochzeitsbild": "Auf dem Bild bin ich der mit der Torte im Bart.",
 	"fund": "Das Ding da an der Wand hab ich seit Jahren gesucht!"}
 
 var b := {}                   # laufender Besuch, {} = keiner

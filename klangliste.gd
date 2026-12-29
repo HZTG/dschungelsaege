@@ -11,8 +11,8 @@ const URTEIL := [["gut", "Gut"], ["laut", "Zu laut"], ["weg", "Weg damit"]]
 const NAMEN := {
 	"chop": "Axt trifft Holz", "crit": "Volltreffer", "fall": "Baum fällt", "creak": "Baum knarzt", "hk_holz": "Hieb: das Holz", "hk_axt": "Hieb: die Axt", "hk_kern": "Volltreffer im Kern", "pf": "Perfekter Treffer (jeder Baum anders)",
 	"br_mann": "Stimme: Mann", "br_frau": "Stimme: Frau", "br_hell": "Stimme: hell und fröhlich", "br_kind": "Stimme: Kind", "br_opa": "Stimme: Opa", "br_oma": "Stimme: Oma", "br_tief": "Stimme: tief", "br_brummig": "Stimme: brummig",
-	"br_hektisch": "Stimme: hektisch", "br_verschlafen": "Stimme: verschlafen", "br_affe": "Stimme: Affe", "br_tier": "Stimme: kleines Tier",
-	"hk_krach": "Holz kracht", "hk_aechz": "Baum ächzt", "hk_sturz": "Baum stürzt", "hk_rumms": "Baum schlägt auf", "hk_auf": "Stamm aufheben", "hk_punkt": "Schwachstelle getroffen", "hk_saege": "Kettensäge läuft",
+	"br_hektisch": "Stimme: hektisch", "br_verschlafen": "Stimme: verschlafen", "br_affe": "Stimme: Affe", "br_tier": "Stimme: kleines Tier", "br_waschbaer": "Stimme: Waschbär",
+	"hk_krach": "Holz kracht", "hk_aechz": "Baum ächzt", "hk_sturz": "Baum stürzt", "hk_rumms": "Baum schlägt auf", "hk_auf": "Stamm aufheben", "hk_punkt": "Schwachstelle getroffen", "l_saege_leer": "Kettensäge im Leerlauf", "l_saege_voll": "Kettensäge gibt Gas", "l_saege_holz": "Kettensäge im Holz", "saege_an": "Kettensäge springt an",
 	"st_hng": "Sturer Baum strengt sich an", "st_hmpf": "Sturer Baum ist beleidigt", "st_ohh": "Sturer Baum fällt um", "st_gaehn": "Sturer Baum gähnt", "st_kicher": "Sturer Baum kichert", "st_wusch": "Sturer Baum weicht aus", "st_patsch": "Sturer Baum fängt die Axt",
 	"coin": "Münze", "buy": "Gekauft", "kasse": "Verkauft", "ping": "Hinweis", "pling": "Heller Hinweis", "perfekt": "Perfekt", "klingel": "Gewonnen", "funkeln": "Etwas Besonderes ist da", "fanfare": "Fanfare", "warnung": "Säge ist heiß", "ausruf": "Ausrufer", "bell": "Glocke", "glocke": "Große Glocke",
 	"pop": "Fenster geht auf", "klack": "Klick auf Holz", "klopf": "Klopfen", "ratter": "Rattern", "rumpel": "Rumpeln", "ritsch": "Säge ritscht", "bumm": "Bumm", "knack": "Knacken", "raschel": "Laub raschelt", "wusch": "Wusch", "zisch": "Zischen", "dampf": "Dampf", "balg": "Blasebalg", "amboss": "Amboss", "scheppern": "Scheppern",
@@ -80,8 +80,9 @@ static func anhoeren(main: Node, k: String) -> void:
 		main.add_child(spieler)
 	spieler.stream = st
 	spieler.volume_db = -4.0 + linear_to_db(maxf(0.001, main.klang_regler(k))) + float(main.MELDE_LEISE.get(k, 0.0)) + maxf(LEISER, db(main, k))
-	spieler.play()
-	if st is AudioStreamWAV and st.loop_mode != AudioStreamWAV.LOOP_DISABLED or st is AudioStreamOggVorbis and st.loop or st is AudioStreamSynchronized:  # Dauer-Klang: vier Sekunden reichen
+	var satz := k.begins_with("br_")  # eine Datei mit vielen Sätzen: irgendwo anfangen
+	spieler.play(preload("res://brabbeln.gd").STELLEN[k][randi_range(2, 9)][0] if satz else 0.0)
+	if satz or st is AudioStreamWAV and st.loop_mode != AudioStreamWAV.LOOP_DISABLED or st is AudioStreamOggVorbis and st.loop or st is AudioStreamSynchronized:  # Dauer-Klang: vier Sekunden reichen
 		var p := spieler
 		main.get_tree().create_timer(4.0, true, false, true).timeout.connect(func():
 			if is_instance_valid(p) and p.stream == st:

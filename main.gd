@@ -4177,7 +4177,7 @@ const UMGEBUNG := ["z_wind", "z_laub", "z_tropf", "z_summ", "z_grollen", "z_gril
 
 ## Regler für diesen Klang, 0 bis 1
 func klang_regler(name: String) -> float:
-	var um: bool = name in UMGEBUNG or name.begins_with("bett_") or (name.begins_with("l_") and name != "l_motor")
+	var um: bool = name in UMGEBUNG or name.begins_with("bett_") or (name.begins_with("l_") and name != "l_motor" and not name.begins_with("l_saege"))
 	return float(cfg.umgebung if um else cfg.sfx) / 100.0
 
 
