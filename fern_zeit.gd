@@ -320,7 +320,7 @@ func probe() -> Array:
 
 
 func bilder() -> Array:
-	return [["zeit", Vector3(1.4, 0, -6.4), Vector3(0, 0.8, 0), 0.45, Callable(), 0.08],
+	return [["zeit", Vector3(-1.2, 0, -5.4), Vector3(0, 0.8, 0), 0.45, Callable(), 0.08],
 		["zeit_ich", Vector3(0.6, 0, -6.2), Vector3(-0.4, 0.6, 0), 0.45, func():
 			var p := wo(Vector3(-0.4, 0, -3.4))
 			_doppel_neu(1, PackedVector2Array([Vector2(p.x, p.z)]), 1)

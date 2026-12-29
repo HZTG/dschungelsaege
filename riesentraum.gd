@@ -172,12 +172,12 @@ func _bauen_innen() -> void:
 	liegt = 1.0
 	steht_auf = false
 	_himmel(fa)
-	for l in [[Vector3(0, 9, 6), 26.0], [Vector3(0, 9, -10), 26.0]]:
+	for l in [[Vector3(0, 9, 7), 28.0], [Vector3(11, 5, -8), 24.0], [Vector3(-11, 5, -8), 24.0]]:   # auch von den Seiten, sonst ist das Riesen-Ich schwarz
 		var li := OmniLight3D.new()
 		li.position = l[0]
 		li.omni_range = l[1]
 		li.light_color = Color(1.0, 0.93, 0.98)
-		li.light_energy = 1.7
+		li.light_energy = 2.4
 		li.omni_attenuation = 0.6
 		li.light_specular = 0.0
 		innen_.add_child(li)
@@ -493,12 +493,14 @@ func posen() -> void:
 	for b in [["traum", Vector3(4.5, 0.3, 13.5), Vector3(-1.5, 2.0, -4), 0.02], ["traum_zehen", Vector3(4.0, 0.3, 3.5), ZEHEN + Vector3(0.8, 1.4, 0), 0.08], ["traum_schafe", Vector3(-3.6, 0.3, 9.0), ZAUN + Vector3(0, 0.6, 0), 0.0]]:
 		main.shot_posen.append([b[0], func():
 			main.world_event = ""
+			main.prog.erase("knochen")   # sonst steht Klapperich im Bild
 			main._pose(ort() + b[1], ort() + b[2], b[3])
 			await get_tree().create_timer(1.6).timeout
 			main._pose(ort() + b[1], ort() + b[2], b[3])
 			await get_tree().create_timer(0.5).timeout])
 	main.shot_posen.append(["traum_ohr", func():
 		main.unlocked_zone = main.MAX_ZONE
+		main.prog.erase("knochen")
 		main.prog.get_or_add("spaet", {})["riese"] = 1
 		main.prog.get_or_add("fern", {})["karla"] = {"r": int(main.season), "e": 1, "n": 16}
 		main.day_time = 0.45

@@ -1,1 +1,5 @@
-[{"name":"a","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=fern_axtbaum,fern_zeit,fern_karla"},{"name":"b","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=fern_skelett,knochen,riesentraum"},{"name":"c","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=sondertag --mobile --handybild"},{"name":"u","bild":true,"minuten":25,"args":"--host --port=7000 --shot --u109check"}]
+[{"name":"a","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=riesenei,sternbilder,fern_zeit"},
+{"name":"b","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=riesentraum,abenteuer"},
+{"name":"v","bild":true,"minuten":25,"args":"--host --port=7000 --shot --verb=dorf"},
+{"name":"m","bild":true,"minuten":25,"args":"--host --port=7000 --shot --spass=riesenei,riesentraum,fern_axtbaum --mobile"},
+{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"}]
