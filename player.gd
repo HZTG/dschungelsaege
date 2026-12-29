@@ -1404,7 +1404,7 @@ func _local_move(delta: float) -> void:
 			velocity.y = main.funktionen.sondertag.sprung(self, JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder())
 			main.play_sfx("pop", null, -6.0, 1.4)
 			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
-		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide")):
+		if (main.has_gear("gleiter") or has_meta("blatt216")) and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide") or has_meta("blatt216")):  # Update 216: das Blatt vom Kletterbaum (fern216.gd)
 			gliding = true
 			velocity.y = maxf(velocity.y, -GLIDE_FALL)
 			var fwd := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)

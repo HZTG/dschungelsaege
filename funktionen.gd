@@ -216,6 +216,10 @@ var stumpf: Node            # Update 216
 var waldregie: Node            # Update 216
 var tagesbaum: Node            # Update 216
 var wanderer: Node            # Update 216
+var fern_telefon: Node            # Update 216
+var fern_maulwurf: Node            # Update 216
+var fern_windrad: Node            # Update 216
+var fern_pilzlift: Node            # Update 216
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -226,11 +230,11 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen", "hopser": "item_stiefel", "leucht": "fund_laterne"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-const NEU216 := ["wanderer", "tagesbaum", "waldregie", "glutaxt", "stumpf"]  # Update 216 "Mehr zu entdecken" (wald_pruef.gd)
+const NEU216 := ["fern_pilzlift", "fern_windrad", "fern_maulwurf", "fern_telefon", "wanderer", "tagesbaum", "waldregie", "glutaxt", "stumpf"]  # Update 216 "Mehr zu entdecken" (wald_pruef.gd)
 const SPASS := ["goldplatten", "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
-	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_streit"]
+	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit"]
 const EINFALL := ["kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit", "schattentheater", "waldregie", "glutaxt", "stumpf"]  # Update 168 ohne festen Ort, nur für --spass=
-const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
+const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_maulwurf", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
@@ -277,7 +281,11 @@ func _ready() -> void:
 			["stumpf", "res://stumpf.gd", "Stumpf"],
 			["waldregie", "res://waldregie.gd", "WaldRegie"],
 			["tagesbaum", "res://tagesbaum.gd", "TagesBaumLogik"],
-			["wanderer", "res://wanderer.gd", "WanderLeute"]]:  # Update 162
+			["wanderer", "res://wanderer.gd", "WanderLeute"],
+			["fern_telefon", "res://fern_telefon.gd", "FernTelefon"],
+			["fern_maulwurf", "res://fern_maulwurf.gd", "FernMaulwurf"],
+			["fern_windrad", "res://fern_windrad.gd", "FernWindrad"],
+			["fern_pilzlift", "res://fern_pilzlift.gd", "FernPilzlift"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)

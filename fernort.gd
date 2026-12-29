@@ -39,6 +39,11 @@ func _fern(a: String, zone: int, r: float, nm: String, satz: String) -> void:
 	ruf = satz
 
 
+## Bild auf der Entdecker-Wand. Update 216: mehrere Orte teilen sich eine Zone, die haben eigene Namen (fern216.gd)
+func bild_name() -> String:
+	return "sz_fern%d" % wild
+
+
 func offen() -> bool:
 	return alle or int(main.unlocked_zone) >= wild
 
@@ -330,7 +335,7 @@ func selbsttest() -> Array:
 	var o := suche(wild, radius)
 	if o.is_empty() or main.zone_at(o.p) != wild:
 		return ["%s hat keinen Platz" % art]
-	if main.icon_tex("sz_fern%d" % wild) == null:
+	if main.icon_tex(bild_name()) == null:
 		f.append("%s ohne Bild" % art)
 	var alt := [node.position, node.rotation.y, node.visible, main.money, main.prog.get("fern", {}).duplicate(true), main.prog.get("tag_limit"), main.inv.duplicate(true), main.local_player.global_position, main.unlocked_zone]
 	main.unlocked_zone = main.MAX_ZONE
