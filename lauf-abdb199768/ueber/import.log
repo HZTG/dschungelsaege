@@ -2490,32 +2490,6 @@ _update_scan_actions: begin: Scanning actions... steps: 1747
 	_update_scan_actions: step 1745: titel.jpg
 	_update_scan_actions: step 1746: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 6
-	reimport: step 0: Preparing files to reimport...
-	reimport: step 1: Preparing files to reimport...
-	reimport: step 2: Preparing files to reimport...
-	reimport: step 3: Preparing files to reimport...
-	reimport: step 4: Preparing files to reimport...
-	reimport: step 5: Preparing files to reimport...
-	reimport: step 0: Executing pre-reimport operations...
-preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
-	preload_reimporting_scene: step 0: Analyzing scene [empty]
-	preload_reimporting_scene: step 1: Preparation done.
-preload_reimporting_scene: end
-	reimport: step 0: nacht_geist.png
-	reimport: step 2: nacht_party.png
-	reimport: step 3: nacht_polar.png
-	reimport: step 4: nacht_schlaf.png
-	reimport: step 5: nacht217.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 6: Finalizing Asset Import...
-reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 731
 	update_script_paths_documentation: step 0: plugin.gd
 	update_script_paths_documentation: step 1: liste.gd
@@ -2880,10 +2854,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 360: luecken.gd
 	update_script_paths_documentation: step 361: lustig.gd
 	update_script_paths_documentation: step 362: macher.gd
-SCRIPT ERROR: Parse Error: Invalid character "" (U+0001).
-          at: GDScript::reload (res://main.gd:19544)
-ERROR: Failed to load script "res://main.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 363: main.gd
 	update_script_paths_documentation: step 364: marotten.gd
 	update_script_paths_documentation: step 365: megafern.gd
@@ -3253,9 +3223,6 @@ ERROR: Failed to load script "res://main.gd" with error "Parse error".
 	update_script_paths_documentation: step 729: zwischen2.gd
 	update_script_paths_documentation: step 730: zwischen.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 6
-	reimport: step 0: Executing post-reimport operations...
-reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
 loading_editor_layout: end
