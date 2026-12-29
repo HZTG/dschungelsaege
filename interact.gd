@@ -495,6 +495,9 @@ func suche() -> Array:
 		_setze({"key": z, "w": -9.0, "p": Vector3.INF, "kreuz": false, "spot": {}})
 		return ziel
 	var kand := _kandidaten(pos)
+	var lernt := _lernt()
+	if lernt:
+		kand = kand.filter(func(k): return k.p != Vector3.INF and main._flat(k.p).distance_to(main._flat(main.tutor.ziel)) < LERN_NAH)
 	kand.sort_custom(func(a, b): return a.w < b.w)
 	kreuz_da = kand.any(func(k): return k.kreuz and (k.spot.is_empty() or _frei(k.p, k.spot))) if zaehlen else false
 	var best := {"key": []}
@@ -507,6 +510,9 @@ func suche() -> Array:
 			if k.key == ziel and (k.w - best.w < BLEIB_KREUZ if best.kreuz else k.w - best.w < BLEIB or Time.get_ticks_msec() - seit_ms < BLEIB_MS) and (k.spot.is_empty() or _frei(k.p, k.spot)):
 				best = k
 				break
+	if lernt:
+		_setze(best)
+		return ziel
 	if best.key.is_empty():
 		best = _wald(lp, pos)
 	if best.key.is_empty() and main.handwerk:  # Kettensäge pflegen geht überall, wenn sonst nichts im Blick ist
@@ -515,6 +521,15 @@ func suche() -> Array:
 		best = {"key": main.spiel.target(pos), "w": 1.0, "p": Vector3.INF, "kreuz": false, "spot": {}}
 	_setze(best)
 	return ziel
+
+
+## Runde 217: Lumis erste Schritte. Quaki, Sprössling und Stumpf boten sich an, während man noch laufen lernte: nur das Ziel des Schritts zählt.
+## Wer einen Schritt lange liegen lässt, will sich umsehen: dann gilt wieder alles
+const LERN_S := 45.0
+const LERN_NAH := 7.0
+
+func _lernt() -> bool:
+	return main.tutor != null and int(main.cfg.get("tut", 0)) < main.tutor.basis and main.tutor.step_t < LERN_S
 
 
 func _setze(k: Dictionary) -> void:
