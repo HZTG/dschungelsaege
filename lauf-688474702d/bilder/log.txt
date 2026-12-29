@@ -31,14 +31,12 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 213
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 11117
-Welt gebaut in 19934 ms
+Bäume: 223350  ms: 8397
+Welt gebaut in 15456 ms
 WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
      at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
 WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
      at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -774,6 +772,7 @@ ERROR: Condition "f.is_null()" is true.
 SNAP u161_streich_enten
 ERROR: Attempt to call RPC with unknown peer ID: 71.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+BLUMEN 3 { 73: { "art": "enten", "t": 5.07188133333335, "dauer": 50.0, "n": 0, "teile": [@MeshInstance3D@14755:<MeshInstance3D#4557631415285>, @MeshInstance3D@14756:<MeshInstance3D#4559493686262>, @MeshInstance3D@14757:<MeshInstance3D#4559510463479>, @MeshInstance3D@14758:<MeshInstance3D#4559527240696>, @MeshInstance3D@14759:<MeshInstance3D#4559544017965>], "spur": [(-30.0, -60.0, -22.0)], "weg": 0.0, "takt": 2.47188133333334 }, 72: { "art": "wolke", "t": 5.07188133333335, "dauer": 50.0, "n": 0, "teile": [@MeshInstance3D@14760:<MeshInstance3D#4559661458484>], "spur": [(-30.0, -60.0, -21.0)], "weg": 0.0, "takt": 1.46984766666667 }, 71: { "art": "blumen", "t": 1.33021466666668, "dauer": 40.0, "n": 0, "teile": [], "spur": [(5.6, 0.2, 278.0), (5.95, 0.2, 278.0), (6.3, 0.2, 278.0), (6.65, 0.2, 278.0), (7.0, 0.2, 278.0), (7.35, 0.2, 278.0), (7.7, 0.2, 278.0), (8.05, 0.2, 278.0), (8.4, 0.2, 278.0), (8.75, 0.2, 278.0)], "weg": 0.0, "takt": 0.0 } } 4.0
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -792,4 +791,4 @@ ERROR: 3 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=163
+FERTIG code=0 sekunden=122
