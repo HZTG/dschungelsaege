@@ -7,18 +7,20 @@ extends Node
 var main: Node
 const LP := preload("res://lagerplan.gd")
 const GLB := "res://models/campdeko.glb"
+const NEU := "res://models/camp215.glb"   # Runde 215: Wäscheleine, Blumenkasten, Gartenbank, Schmuckplatz (art/camp215.py)
+const AUS_NEU := ["Waescheleine", "Blumenkasten", "Gartenbank"]
 var headless := DisplayServer.get_name() == "headless"
 
 ## Was steht bei welchem Ort? (Reihenfolge = Wichtigkeit, was nicht passt, fällt weg)
 const DINGE := {
 	"muehle": ["Brennholz", "Bretter", "Saegebock", "Kisten"], "schreinerei": ["Bretter", "Werkzeugkiste"], "garage": ["Kisten", "Werkzeugkiste"],
-	"schmiede": ["Trog"], "erfinder": ["Saegebock", "Bretter"], "Koehlerplatz": ["Brennholz"], "werkbank": ["Bretter"], "truhe": ["Brennholz"],
+	"schmiede": ["Trog", "Blumenkasten"], "erfinder": ["Saegebock", "Bretter"], "Koehlerplatz": ["Brennholz"], "werkbank": ["Bretter"], "truhe": ["Brennholz"],
 	"HelferWerkplatz": ["Werkzeugkiste"], "Baumschule": ["Karre", "Kuebel"], "BerufsTafel": ["Bank"],
 	"Holzhof": ["Handkarren", "Brennholz"], "rucksack": ["Kisten", "Faesser"], "auktion": ["Kisten", "Faesser"], "Karawane": ["Heu", "Trog", "Handkarren"],
-	"Brot": ["Kisten", "Bank"], "AffenStand": ["Faesser"], "Flohmarkt": ["Kisten"], "Laster": ["Brennholz"], "hafen": ["Kisten", "Faesser"],
-	"Grundstueck0": ["Beet", "Bank"], "Grundstueck1": ["Beet", "Kuebel"], "Grundstueck2": ["Beet", "Bank"], "Grundstueck3": ["Beet", "Kuebel"],
+	"Brot": ["Kisten", "Bank", "Blumenkasten"], "AffenStand": ["Faesser"], "Flohmarkt": ["Kisten"], "Laster": ["Brennholz"], "hafen": ["Kisten", "Faesser"],
+	"Grundstueck0": ["Beet", "Bank", "Blumenkasten", "Waescheleine"], "Grundstueck1": ["Beet", "Kuebel", "Waescheleine", "Blumenkasten"], "Grundstueck2": ["Beet", "Bank", "Blumenkasten", "Waescheleine"], "Grundstueck3": ["Beet", "Kuebel", "Waescheleine", "Blumenkasten"],
 	"Gaertnerei": ["Huehnerstall", "Karre", "Beet"], "KapiStall": ["Heu", "Trog"], "GeschenkeBaum": ["Bank"],
-	"Halle": ["Kuebel", "Kuebel"], "Taverne": ["Faesser", "Brennholz", "Kuebel"], "Museum": ["Kuebel", "Kuebel", "Staffelei"], "teich": ["Angelzeug", "Bank"],
+	"Halle": ["Kuebel", "Kuebel", "Blumenkasten"], "Taverne": ["Faesser", "Brennholz", "Kuebel", "Blumenkasten"], "Tierhaus": ["Waescheleine"], "huette": ["Blumenkasten"], "Museum": ["Kuebel", "Kuebel", "Staffelei", "Gartenbank"], "teich": ["Angelzeug", "Bank"],
 	"trophaeen": ["Bank"], "SkulpturenPark": ["Staffelei", "Bank"], "WochenWettbewerb": ["Bank"], "rad": ["Kuebel"], "Rangtafel": ["Kuebel"],
 	"portal": ["Kisten"], "ExpeditionsTor": ["Handkarren", "Kisten"], "AussichtsTurm": ["Bank"], "Sternwarte": ["Bank"],
 }
@@ -26,6 +28,8 @@ const MODELL := {"Karre": "Schubkarre"}   # "Schubkarre" heißt in campcheck.gd 
 const HOCH := {"Brennholz": 1.4, "Kisten": 1.0, "Faesser": 1.1, "Handkarren": 1.0, "Karre": 0.7, "Heu": 0.9, "Huehnerstall": 1.8, "Saegebock": 0.9, "Trog": 0.5, "Bretter": 0.6, "Bank": 0.5, "Beet": 0.5, "Kuebel": 0.8, "Werkzeugkiste": 0.6}
 const FAHNEN := [[15.0, 45.0], [15.0, 135.0], [15.0, -135.0], [15.0, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
 const HUHN_N := 7
+const REIHE := ["Gartenbank", "Blumenkasten", "Blumenkasten"]   # so wechselt es sich an den Gassen und Straßen ab
+const REIHE_ABST := 8.0
 const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb",
 	"LampeGlow", "LampeLicht", "Lampenglas", "LaternGlas", "WindowGlow",
 	"Lamp", "Lampe", "LampenLicht", "LampFenster", "WarmLampe", "WarmGlow", "KerzeLicht", "KerzeGlow", "LagerLicht", "LichtGelb", "LichtBirne", "FlammeGelb", "GlasWarm", "LampeRot"]   # Update 200: fehlten, bei Tag waren sie grelle weiße Flecken
@@ -61,6 +65,8 @@ var dateien := 0
 var nacht := -1.0
 var takt := 0.0
 var rauch: CPUParticles3D
+var schlote := PackedVector3Array()
+var schlot_h := {}             # Haus -> Höhe vom Schornstein
 var matt: StandardMaterial3D   # eine Farbe je Ecke
 var bretter: StandardMaterial3D
 var fahnen: MultiMeshInstance3D
@@ -81,14 +87,15 @@ func bauen() -> void:
 		for k in DINGE:
 			for d in DINGE[k]:
 				_stellen(k, d)
-	for f in FAHNEN:
-		_fahne(f)
+		_wegreihe()
+		for f in FAHNEN:   # Runde 215: nur beim Suchen, sonst standen im fertigen Spiel zwölf Masten statt sechs
+			_fahne(f)
 	_kollision()
 	if "--u109check" in OS.get_cmdline_user_args():  # die Prüfung (campcheck.gd, ohne Bild) braucht jedes Ding für sich
 		for s in stellen:
 			var mi := MeshInstance3D.new()
 			mi.name = "Deko_%s_%s" % [s[0], s[1]]
-			mi.mesh = main.glb_mesh(GLB, MODELL.get(s[0], s[0]))
+			mi.mesh = _netz(s[0])
 			main.add_child(mi)
 			mi.global_transform = s[2]
 		return
@@ -110,15 +117,20 @@ func bauen() -> void:
 	_huehner_bauen()
 	rauch = main.Rauch.neu(Color(0.78, 0.76, 0.74, 0.6), 12, 3.8, 1.0, 1.0, 0.15)
 	main.add_child(rauch)
-	rauch.position = LP.ort("Taverne") + Basis(Vector3.UP, LP.dreh("Taverne")) * Vector3(3.8, 10.6, 5.4)  # Mitte vom krummen Schornstein
+	rauch.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
+	rauch.position = LP.MITTE
 	licht_neu()
 
 
 # ---------------------------------------------------------------- Plätze
 
+func _netz(d: String) -> Mesh:
+	return main.glb_mesh(NEU if d in AUS_NEU else GLB, MODELL.get(d, d))
+
+
 func _mass(d: String) -> AABB:
 	if not masse.has(d):
-		masse[d] = main.glb_mesh(GLB, MODELL.get(d, d)).get_aabb()
+		masse[d] = _netz(d).get_aabb()
 	return masse[d]
 
 
@@ -163,7 +175,10 @@ func _stellen(k: String, d: String) -> void:
 		for s in [erst, -erst]:
 			versuche.append([Vector3(s * (hw + ab.end.z + 0.2), 0, z), -s * PI / 2])
 		z += 0.6
-	for i in 4:
+	if d == "Waescheleine":   # Wäsche hängt hinten, vorn verdeckt sie das Schild
+		versuche = versuche.filter(func(v): return v[0].z > 0.0)
+		versuche.reverse()
+	for i in 0 if d == "Waescheleine" else 4:
 		for s in [erst, -erst]:
 			versuche.append([Vector3(s * (hw - ab.size.x * 0.5 - i * 0.5), 0, -ht - ab.end.z - 0.2), 0.0])
 	for v in versuche:
@@ -171,6 +186,31 @@ func _stellen(k: String, d: String) -> void:
 		if _passt(xf, ab):
 			_merken(d, k, xf, ab)
 			return
+
+
+## Runde 215: Bänke und Blumenkästen am Rand der Gassen und Hauptstraßen, das Gesicht zum Weg
+func _wegreihe() -> void:
+	var nr := 0
+	for w in [[Vector3(1, 0, 0), -LP.GASSE_Z, LP.GASSE_B], [Vector3(1, 0, 0), LP.GASSE_Z, LP.GASSE_B], [Vector3(1, 0, 0), 0.0, LP.STR_B], [Vector3(0, 0, 1), 0.0, LP.STR_B]]:
+		var lang: Vector3 = w[0]
+		var quer := Vector3(lang.z, 0, lang.x)
+		for s in [-1.0, 1.0]:
+			var t := -62.0
+			while t < 62.0:
+				var d: String = REIHE[nr % REIHE.size()]
+				var ab := _mass(d)
+				for i in 8:   # steht dort etwas, rückt es ein Stück weiter
+					var p: Vector3 = LP.MITTE + lang * (t + i * 0.75) + quer * (float(w[1]) + s * (float(w[2]) * 0.5 + 0.35 - ab.position.z))
+					if w[1] == LP.GASSE_Z and s > 0.0 and p.x < -22.0:   # hier biegt der Holzlaster aus (fahrer_weg.gd)
+						continue
+					if p.distance_to(LP.MITTE) < LP.PLATZ_R + 8.0:   # am Platz stehen Schneemänner, Kürbisse und Blumen (campjahr.gd)
+						continue
+					var xf := Transform3D(Basis.looking_at(-quer * s), p)
+					if _passt(xf, ab) and main.lplan.flaeche(p, "", 1.8) == "":   # Ausbauten ragen vorn über die Grundfläche
+						_merken(d, LP.viertel_bei(p), xf, ab)
+						nr += 1
+						break
+				t += REIHE_ABST
 
 
 func _merken(d: String, k: String, xf: Transform3D, ab: AABB) -> void:
@@ -249,20 +289,27 @@ func _backen(teile: Array, glatt := false, tausch := {}) -> ArrayMesh:
 func _dinge_bauen() -> void:
 	var je := {}
 	for s in stellen:
-		var me: Mesh = main.glb_mesh(GLB, MODELL.get(s[0], s[0]))
+		var me: Mesh = _netz(s[0])
 		var o: Vector3 = (s[2] as Transform3D).origin
 		var q := "%s_%d" % [LP.viertel_bei(o), int(Vector2(o.x - LP.MITTE.x, o.z - LP.MITTE.z).length() > 40.0)]
 		if not je.has(q):
 			je[q] = []
 		je[q].append([me, s[2]])
+	for k in LP.SCHMUCK:   # die Steinkreise für eigene Sachen (schmuckplatz.gd)
+		var e: Array = LP.SCHMUCK[k]
+		var o := Vector3(e[0], 0, e[1])
+		var q := "%s_%d" % [LP.viertel_bei(o), int(o.distance_to(LP.MITTE) > 40.0)]
+		je.get_or_add(q, []).append([main.glb_mesh(NEU, "Schmuckplatz"), Transform3D(Basis(Vector3.UP, deg_to_rad(e[2])), o)])
 	for q in je:
 		var mi := MeshInstance3D.new()
 		mi.name = "CampDeko_" + q
+		mi.set_meta("fest", true)
 		mi.mesh = _backen(je[q])
 		main.add_child(mi)
 
 
 const GRAS_FELD := 28.0
+const BUNT_FELD := 56.0
 
 ## Grasbüschel, Blumen und Steine an Wegrändern und Hauswänden: nimmt der Kante die Härte
 func _wegrand() -> void:
@@ -308,8 +355,16 @@ func _wegrand() -> void:
 			var p := xf * l
 			if LP.strasse_abst(p) > 0.1 and main.lplan.flaeche(p, "", 0.05) == "" and not main.lplan.deko_nah(p, 0.2) and frei_weg(p):
 				setze.call(p, true)
+	var bunt := {}  # Feld -> SurfaceTool
 	for key in je:
 		var art: String = key.get_slice("|", 0)
+		if main.mobile and art != "gras":  # Runde 215: fünf Arten in vier Vierteln waren zwanzig Aufrufe, je Feld ein Netz ist im Bild etwa vier
+			for xf: Transform3D in je[key]:
+				var feld := Vector2i(floori((xf.origin.x - LP.MITTE.x) / BUNT_FELD), floori((xf.origin.z - LP.MITTE.z) / BUNT_FELD))
+				if not bunt.has(feld):
+					bunt[feld] = SurfaceTool.new()
+				bunt[feld].append_from(arten[art], 0, xf)
+			continue
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "Wegrand_" + key.replace("|", "_")
 		var mm := MultiMesh.new()
@@ -326,6 +381,14 @@ func _wegrand() -> void:
 		if key.count("|") > 1:
 			mmi.visibility_range_end = 60.0
 		main.add_child(mmi)
+	for feld in bunt:
+		var mi := MeshInstance3D.new()
+		mi.name = "Wegrand_bunt_%d_%d" % [feld.x, feld.y]
+		mi.set_meta("fest", true)
+		mi.mesh = bunt[feld].commit()
+		mi.mesh.surface_set_material(0, matt)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		main.add_child(mi)
 
 
 func noise(p: Vector3) -> float:
@@ -439,6 +502,7 @@ func _ketten() -> void:
 	birnen.set_material(hell)
 	var mi := MeshInstance3D.new()
 	mi.name = "Lichterketten"
+	mi.set_meta("fest", true)  # Runde 215: liegt am Nullpunkt der Welt, netze.gd hielt das für weit weg vom Camp
 	mi.mesh = birnen.commit(kabel.commit())
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	main.add_child(mi)
@@ -553,6 +617,29 @@ func licht_neu() -> void:
 	main.boden_mat.set_shader_parameter("licht", ImageTexture.create_from_image(Image.create_from_data(N, N, false, Image.FORMAT_R8, bytes)))
 
 
+## Runde 215: ein einziger Rauch für alle Schornsteine (Taverne und fertige Häuser), er steigt nur bei denen auf, die nah sind
+func _schlote(da: Vector3) -> void:
+	var orte := PackedVector3Array([LP.ort("Taverne") + Basis(Vector3.UP, LP.dreh("Taverne")) * Vector3(3.8, 10.6, 5.4)])  # Mitte vom krummen Schornstein
+	for i in main.haus.grund.size() if main.haus else 0:
+		var g: Dictionary = main.haus.grund[i]
+		if int(g.st) == 3:
+			if not schlot_h.has(i):
+				var h := 0.0
+				for v in main.haus.haus_mesh(main.haus.MESH[3], i).get_faces():
+					h = maxf(h, v.y) if Vector2(v.x - 1.15, v.z - 1.2).length() < 0.4 else h
+				schlot_h[i] = h
+			orte.append(g.haus.global_transform * Vector3(1.15, schlot_h[i], 1.2))
+	var nah := PackedVector3Array()
+	for o in orte:
+		if da.distance_squared_to(o) < 6400.0:
+			nah.append(o - LP.MITTE)
+	rauch.emitting = not nah.is_empty()
+	if nah != schlote and not nah.is_empty():
+		schlote = nah
+		rauch.emission_points = nah
+		rauch.amount = 12 + 6 * (nah.size() - 1)
+
+
 func _lampen_suchen() -> void:
 	dateien = main._glb_cache.size()
 	for f in main._glb_cache:
@@ -582,7 +669,7 @@ func _process(delta: float) -> void:
 	if takt > 0.0:
 		return
 	takt = 0.4
-	rauch.emitting = cam.global_position.distance_squared_to(rauch.global_position) < 6400.0
+	_schlote(cam.global_position)
 	if main._glb_cache.size() != dateien:
 		_lampen_suchen()
 	var h := clampf(0.5 + 2.0 * cos(main.day_time * TAU), 0.0, 1.0)  # 0 Tag, 1 Nacht (wie main._update_daylight)

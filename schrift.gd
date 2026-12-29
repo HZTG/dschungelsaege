@@ -78,12 +78,16 @@ func _process(delta: float) -> void:
 var achtel := 0
 
 
-func pruefen(von: Vector3, alle := false) -> void:
+const LADEN_WEIT := 100.0   # Runde 215: hinter dem Ladebild gleich das ganze Camp (Handy), dann passen die Schilder schon, wenn schriftnetz.gd sie einsammelt
+const LADEN_US := 60000
+
+
+func pruefen(von: Vector3, alle := false, laden := false) -> void:
 	var rest: Array = []
 	var zeit := Time.get_ticks_usec()
 	var dran := neu_da
 	var pflege := gruppen.duplicate()
-	if main.mobile and not alle:  # Runde 201: alle auf einmal hielten ein Handy 2,5-mal in der Sekunde 20 ms an. Jetzt je Schritt ein Achtel
+	if main.mobile and not alle and not laden:  # Runde 201: alle auf einmal hielten ein Handy 2,5-mal in der Sekunde 20 ms an. Jetzt je Schritt ein Achtel
 		var n := ceili(neu_da.size() / 8.0)
 		dran = neu_da.slice(0, n)
 		rest = neu_da.slice(n)
@@ -97,7 +101,7 @@ func pruefen(von: Vector3, alle := false) -> void:
 			if l and l.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
 				l.add_to_group("schrift_fest")  # Sprechblasen weichen auch ihr aus
 			continue
-		if not alle and (l.global_position.distance_to(von) > NAH or l.text == "" or not l.is_visible_in_tree() or Time.get_ticks_usec() - zeit > (800 if main.mobile else 3000)):
+		if not alle and (l.global_position.distance_to(von) > (LADEN_WEIT if laden else NAH) or l.text == "" or not l.is_visible_in_tree() or Time.get_ticks_usec() - zeit > (LADEN_US if laden else (800 if main.mobile else 3000))):
 			rest.append(w)
 			continue
 		_aufnehmen(l)
@@ -358,6 +362,7 @@ func _papier(g: Dictionary, feld: Rect2, z: float) -> void:
 			mi.material_override = papier() if i else rand_holz()
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_end = 60.0
+			mi.set_meta("perf", true)  # Runde 215: alles eingestellt, darf in ein Netz (netze.gd). Unter einem fertigen Brett sucht perf_tune nicht mehr
 			g.papier.add_child(mi)
 		g.eltern.add_child(g.papier)
 	g.papier.transform = Transform3D(g.basis, g.null_pos + g.basis * Vector3(feld.get_center().x, feld.get_center().y, z))

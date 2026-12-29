@@ -77,9 +77,11 @@ func satz() -> String:
 
 ## Für Radio Wald: in der Nähe von was? ("" = heute nichts oder schon gefunden)
 func wo() -> String:
-	if not _da() or bool(st().get("da", false)):
-		return ""
-	var p := ort()
+	return "" if not _da() or bool(st().get("da", false)) else naechster(ort())
+
+
+## Schild-Name des nächsten Gebäudes (auch für chamaeleon.gd)
+func naechster(p: Vector3) -> String:
 	var best := ""
 	var bd := INF
 	for k in LP.PLAN:

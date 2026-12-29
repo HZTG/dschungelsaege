@@ -115,6 +115,8 @@ func aussehen(who: String, skin := 0, p: Node = null, dazu := {}) -> Dictionary:
 	var d: Dictionary = main.cfg.get("look_zuletzt", {}) if menue else data(who)
 	if not dazu.is_empty():   # Anprobieren im Fenster
 		d = d.merged(dazu, true)
+	if p and not menue and main.funktionen and main.funktionen.bandkleid:   # Runde 216: auf der Bühne trägt man Bühnenkleidung
+		d = d.merged(main.funktionen.bandkleid.fuer(p), true)
 	var a := BAU.mit_skin(main, d, skin)
 	a["hut"] = int(d.get("hut", -1))
 	a["gurt_f"] = GURT[clampi(int(d.get("gurt", 0)), 0, GURT.size() - 1)][1]
@@ -466,6 +468,8 @@ func look_fx(who: String, d: Dictionary) -> void:
 	acc = 0.0
 	if main.overlay_kind == "look" and who == ich():
 		fenster.neu()
+	elif main.overlay_kind == "fk_Flohmarkt" and who == ich():   # Reiter "Lustige Kleidung"
+		main.overlay_auffrischen()
 	if who == ich() and main.anfang and main.anfang.phase == "figur":
 		main.anfang.look_da()
 

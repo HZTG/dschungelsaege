@@ -10,7 +10,8 @@ const AUF_S := 45.0                     # so lange bleibt die Tür nach dem Klin
 const HUEFTE := 0.52                    # so hoch sitzt die Hüfte der Figur über ihren Füßen
 ## Möbel: [[x, z, Sitzhöhe], ...], Blick nach vorn (-Z)
 const SITZ := {"hocker": [[0.0, 0.0, 0.53]], "stuhl": [[0.0, 0.0, 0.5]], "schaukelstuhl": [[0.0, 0.0, 0.56]], "sessel": [[0.0, -0.04, 0.48]], "pferd": [[0.0, 0.02, 0.68]],
-	"bank": [[-0.31, 0.0, 0.49], [0.31, 0.0, 0.49]], "sofa": [[-0.3, -0.08, 0.47], [0.3, -0.08, 0.47]]}
+	"bank": [[-0.31, 0.0, 0.49], [0.31, 0.0, 0.49]], "sofa": [[-0.3, -0.08, 0.47], [0.3, -0.08, 0.47]],
+	"donut": [[0.0, 0.0, 0.4]], "frosch": [[0.0, 0.0, 0.47]], "waschbaer": [[0.0, 0.02, 0.3]], "murkelstuhl": [[0.0, 0.0, 0.5]], "sockenthron": [[0.0, -0.06, 0.6]], "wolkensofa": [[-0.27, -0.06, 0.5], [0.27, -0.06, 0.5]]}
 const LIED := [0, 4, 7, 12, 7, 4, 5, 9, 12, 9, 5, 2, 7, 11, 14, 11, 7, 4, 0, 4, 7, 12, 16, 12, 7, 12]
 
 var sitzt := {}
@@ -22,7 +23,7 @@ var ruhe := {}                 # Haus -> ms, dann darf wieder geklingelt oder Mu
 
 
 func kann(k: String) -> bool:
-	return SITZ.has(k) or k == "grammophon"
+	return SITZ.has(k) or k == "grammophon" or k in fk.stubenwerk.KANN
 
 
 # ---------------------------------------------------------------- Haustür und Klingel
@@ -238,6 +239,8 @@ func musik_fx(i: int) -> void:
 
 ## haus.gd: ein Möbel im Haus i, mit dem jeder etwas tun kann
 func ziel(i: int, k: String) -> Array:
+	if k in fk.stubenwerk.KANN:
+		return fk.stubenwerk.ziel(i, k)
 	if k == "grammophon":
 		return ["fk", str(name), "musik", i]
 	return ["fk", str(name), "setzen", i, k] if mein.is_empty() and _frei(i, k) >= 0 and not main.local_player.riding else []

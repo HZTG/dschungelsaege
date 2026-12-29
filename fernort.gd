@@ -17,6 +17,7 @@ const RUF_SPAET := 600.0
 
 var glb := "res://models/fernort.glb"  # die Orte aus Update 214 haben ihre eigene Datei
 var art := ""
+var eigen_bild := ""        # Bild für Karte und Entdecker-Wand, "" = sz_fern<Zone>
 var name_da := ""             # so heißt er, sobald ihn jemand gefunden hat
 var ruf := ""
 var drin: Node3D              # alles Sichtbare, nur in der Nähe
@@ -37,6 +38,11 @@ func _fern(a: String, zone: int, r: float, nm: String, satz: String) -> void:
 	name_da = nm
 	titel = "?"
 	ruf = satz
+
+
+## Bild auf der Entdecker-Wand. Update 216: mehrere Orte teilen sich eine Zone, die haben eigene Namen (fern216.gd)
+func bild_name() -> String:
+	return eigen_bild if eigen_bild != "" else "sz_fern%d" % wild
 
 
 func offen() -> bool:
@@ -328,9 +334,9 @@ func probe() -> Array:
 func selbsttest() -> Array:
 	var f := []
 	var o := suche(wild, radius)
-	if o.is_empty() or main.zone_at(o.p) != wild:
+	if o.is_empty() or main.zone_at(o.p) != wild and eigen_bild == "":
 		return ["%s hat keinen Platz" % art]
-	if main.icon_tex("sz_fern%d" % wild) == null:
+	if main.icon_tex(bild_name()) == null:
 		f.append("%s ohne Bild" % art)
 	var alt := [node.position, node.rotation.y, node.visible, main.money, main.prog.get("fern", {}).duplicate(true), main.prog.get("tag_limit"), main.inv.duplicate(true), main.local_player.global_position, main.unlocked_zone]
 	main.unlocked_zone = main.MAX_ZONE

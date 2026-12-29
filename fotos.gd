@@ -34,7 +34,7 @@ const SELFIE_POSE := 99
 const KAMERA_POSE := 98      # Figur hält die alte Kamera vors Gesicht (so sehen es die Freunde)
 const KAMERA_ORT := Vector3(0, 1.32, -0.52)
 const FREI_ZEIT := 180.0
-const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "opa": "Opas erstes Foto", "": "Dschungel"}
+const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "opa": "Opas erstes Foto", "hochzeit": "Hochzeit", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
 ## Kleine Foto-Ideen auf den leeren Plätzen der Wand
 const IDEEN := ["Ein Foto von\ndir selbst", "Ein Foto von\neinem Affen", "Ein Foto vom\ngrößten Baum", "Ein Foto von\neinem Freund", "Ein Foto vom\nLagerfeuer", "Ein Foto bei\nRegen",

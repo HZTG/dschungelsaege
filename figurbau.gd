@@ -7,6 +7,7 @@ extends RefCounted
 
 const L := preload("res://lookliste.gd")
 const GLB := "res://models/figur218.glb"
+const GLB2 := "res://models/kleid215.glb"   # Runde 215: die lustigen Stücke
 const HUETE := "res://models/look.glb"
 const TEILE := ["Torso", "Head", "ArmL", "ArmR", "LegL", "LegR"]
 const HUEFTE := 0.55           # Höhe der Hüfte bei normalen Beinen
@@ -176,12 +177,12 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 			var tr: int = L.wert(a, "tr")
 			if tr < 2 and not ho in L.EIGEN_TRAEGER and not dicht:
 				dazu.call("Gurt", [Color.WHITE, Color.WHITE, 0], unter)
-			if tr == 0 and not ho in L.EIGEN_TRAEGER and ja == 0 and ob != 8 and not dicht:
+			if tr == 0 and not ho in L.EIGEN_TRAEGER and ja in [0, 8] and not ob in [8, 11] and not dicht:
 				dazu.call("Traeger")
 			if ja > 0:
 				dazu.call("Ja%d" % ja, _paar(a, "ja"))
 			if um > 0:
-				dazu.call("Um%d" % um, _paar(a, "um"), "umhang")
+				dazu.call("Um%d" % um, _paar(a, "um"), "umhang" if um < 6 else "")
 			if hl > 0:
 				dazu.call("Ha%d" % hl, _paar(a, "hl"), "weiter" if ja > 0 else ("kragen" if um > 0 else ""))
 		"Head":
@@ -275,6 +276,12 @@ static func _lesen(me: Mesh) -> Array:
 	return _teile[me]
 
 
+## "Ob9_Torso" -> in welcher Datei steckt das Stück?
+static func _datei(name: String) -> String:
+	var k: String = {"Ob": "ob", "Ho": "ho", "Sc": "sc", "Ja": "ja", "Um": "um", "Ha": "hl"}.get(name.left(2), "")
+	return GLB2 if k != "" and name.substr(2, 1).is_valid_int() and int(name.substr(2).get_slice("_", 0)) >= int(L.NEU215[k]) else GLB
+
+
 static func _koernung(name: String) -> int:
 	for k in KOERNUNG:
 		if name.contains(k):
@@ -326,7 +333,7 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 		if e[0] == "#tat":
 			_tattoo(a.tat, a.tat_f, -1.0 if teil == "ArmL" else 1.0, ps, ns, cs, c2, uv, ix)
 			continue
-		stuecke.append([_lesen(main.glb_mesh(GLB, e[0])), e[1], e[2], e[3], e[4], Transform3D.IDENTITY, _rolle(teil, e[0])])
+		stuecke.append([_lesen(main.glb_mesh(_datei(e[0]), e[0])), e[1], e[2], e[3], e[4], Transform3D.IDENTITY, _rolle(teil, e[0])])
 	for e in extra:
 		stuecke.append([_lesen(main.glb_mesh(e.datei, e.netz)), Color.WHITE, Color.WHITE, 0, e.get("wie", ""), e.get("ort", Transform3D.IDENTITY), _rolle(teil, e.netz)])
 	for st in stuecke:

@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 213  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 214  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -46,6 +46,7 @@ uniform vec2 abgabe[5];  // Mitten der Abgabe-Kreise: dort liest man Schrift, ke
 uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
 uniform float nacht = 0.0;
 uniform vec4 rand_farbe = vec4(0.0);  // Update 159 Camp-Farben: Wegsteine (a = 0: Farbe vom Viertel)
+uniform float schnee = 0.0;  // Runde 215: Winter im Camp, die Wege sind freigeschaufelt (campjahr.gd)
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
@@ -53,9 +54,9 @@ uniform vec3 grass_a : source_color = vec3(0.175, 0.52, 0.1);
 uniform vec3 grass_b : source_color = vec3(0.34, 0.68, 0.145);
 uniform vec3 dirt_a : source_color = vec3(0.4, 0.29, 0.17);
 uniform vec3 dirt_b : source_color = vec3(0.52, 0.4, 0.25);
-uniform vec3 weg_a : source_color = vec3(0.53, 0.41, 0.26);  // Camp-Wege: heller Sand statt roter Erde
-uniform vec3 weg_b : source_color = vec3(0.68, 0.55, 0.37);
-uniform vec3 stein_c : source_color = vec3(0.62, 0.59, 0.53);
+uniform vec3 weg_a : source_color = vec3(0.62, 0.5, 0.32);  // Camp-Wege: heller Sand statt roter Erde
+uniform vec3 weg_b : source_color = vec3(0.75, 0.62, 0.42);
+uniform vec3 stein_c : source_color = vec3(0.66, 0.63, 0.56);
 uniform vec3 kies : source_color = vec3(0.62, 0.6, 0.55);
 uniform vec3 spaene : source_color = vec3(0.85, 0.68, 0.4);
 varying vec2 wp;
@@ -148,16 +149,24 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		float hof = lm.g + welle * 0.7;
 		// festgetretenes, helleres Gras um Häuser und an Wegrändern
 		float tritt = max(lm.a * 0.55, smoothstep(0.12, 0.5, max(str, hof)));
-		col = mix(col, dot(col, vec3(0.3, 0.6, 0.1)) * vec3(1.32, 1.12, 0.5), tritt * 0.6);
+		col = mix(col, dot(col, vec3(0.3, 0.6, 0.1)) * vec3(1.32, 1.12, 0.5), tritt * 0.25);  // Runde 215: kaum noch gelb getreten
 		// Belag: Erde, Kies, Sägespäne
 		vec3 erde = mix(weg_a, weg_b, floor((noise(pp * 0.5) * 0.7 + noise(pp * 2.1) * 0.3) * 4.0 + korn * 0.5) / 4.0);
 		float bl = texelFetch(lager, ivec2(((pp - camp) / lager_m + 0.5) * vec2(textureSize(lager, 0))), 0).b;
-		vec3 boden = erde * 0.86;
-		if (bl > 0.7) { boden = mix(erde, spaene, 0.35 + 0.4 * step(0.45, noise(pp * 1.4)) * step(0.3, korn)); }
+		vec3 boden = erde;
+		// Runde 215: Höfe sind Rasen mit runden Trittsteinen statt brauner Erde
+		vec2 tz = pp / 1.15 + vec2(hash(vec2(floor(pp.y / 1.15), 5.0)) * 0.5, 0.0);
+		float tr = 1.0 - step(0.42 + 0.06 * hash(floor(tz) + 2.0), length((fract(tz) - 0.5) * vec2(1.0, 1.15)));
+		tr *= step(hash(floor(tz) + 9.0), 0.7);
+		vec3 rund = stein_c * (0.86 + 0.24 * hash(floor(tz) + 6.0)) * (0.95 + 0.1 * korn);
+		if (bl <= 0.3) { boden = mix(col * vec3(1.05, 1.0, 0.85), rund, tr); }
+		else if (bl > 0.7) { boden = mix(erde, spaene, 0.35 + 0.4 * step(0.45, noise(pp * 1.4)) * step(0.3, korn)); }
 		else if (bl > 0.3) { boden = mix(erde, kies * (0.82 + 0.3 * hash(floor(pp * 4.0))), step(0.35, hash(floor(pp * 4.0) + 2.2))); }
 		// Steinplatten: Hauptstraßen in versetzten Reihen (zum Rand hin lückig), der Platz in Ringen ums Feuer
 		vec2 rel = pp - camp;
 		bool platz = d < 13.6;
+		float ringweg = abs(d - 74.0);  // Rundweg und Gassen: gleiche Steine, Reihen quer zum Weg (Maße: lagerplan.gd)
+		bool gasse = !platz && min(abs(rel.x), abs(rel.y)) > 3.2 && d < 77.0;
 		vec2 sq = abs(rel.x) > abs(rel.y) ? rel.yx : rel;  // x = quer zur Straße, y = entlang
 		vec2 stein = vec2(1.05, 0.8);
 		if (platz) {
@@ -166,12 +175,17 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			sq = vec2((ang / 6.2831853 + 0.5) * n_st, d);
 			stein = vec2(1.0, 0.9);
 		}
+		if (gasse) {
+			sq = ringweg < 2.4 ? vec2(d - 74.0, ang * 74.0) : vec2(abs(rel.y) - 30.0, rel.x);
+			stein = vec2(0.85, 0.95);
+		}
 		float reihe = floor(sq.y / stein.y);
 		vec2 zq = vec2(sq.x / stein.x + (platz ? 0.0 : hash(vec2(reihe, 3.0)) * 0.7), sq.y / stein.y);
 		vec2 zi2 = floor(zq);
 		vec2 zf2 = fract(zq);
 		float fuge = mix(0.8, step(0.09, zf2.x) * step(zf2.x, 0.95) * step(0.12, zf2.y), nah);
 		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
+			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, ringweg < 2.4 ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.86) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
 			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
 		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
 		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
@@ -179,13 +193,17 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		if (platz) { erde *= mix(0.55, 1.0, smoothstep(1.6, 4.5, d + noise(pp * 1.5))); }  // Ruß am Feuer
 		vec3 weg = mix(erde, mix(erde * 0.68, platte, fuge), pflaster);
 		weg *= 1.0 - 0.12 * smoothstep(0.75, 0.5, str);  // zum Rand etwas dunkler
+#ifdef BILD
+		weg *= 1.18;  // das Handy zeigt den Boden dunkler
+		boden *= 1.08;
+#endif
 		// Kante: Grasbüschel laufen über einen halben Meter in den Weg aus
 		float franse = (korn - 0.5) * 0.2 + (hash(floor(vec2(pp.x * 8.0, pp.y * 3.0))) - 0.5) * 0.1;
 		col = mix(col, boden, step(0.5, hof + franse));
 		col = mix(col, weg, step(0.5, str + franse));
 #ifdef BILD
 		if (str + franse >= 0.5 && max(abs(rel.x), abs(rel.y)) < 81.0) {
-			vec3 fern = mix(erde, mix(erde * 0.68, stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)), 0.8), pflaster) * (1.0 - 0.12 * smoothstep(0.75, 0.5, str));
+			vec3 fern = mix(erde, mix(erde * 0.68, stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)), 0.8), pflaster) * (1.0 - 0.12 * smoothstep(0.75, 0.5, str)) * 1.18;
 			weit_hell = clamp(dot(fern, vec3(1.0)) / max(dot(weg, vec3(1.0)), 0.01), 0.1, 1.9);
 		}
 #endif
@@ -196,11 +214,20 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			if (abs(rel.x) < 6.0 && abs(rel.y) > 33.0) { vf = rel.y > 0.0 ? vec3(0.17, 0.68, 0.14) : vec3(0.07, 0.6, 0.45); }
 			if (rand_farbe.a > 0.5) { vf = rand_farbe.rgb; }
 			float st = hash(vec2(floor(lauf), 7.0));
-			vec3 rs = mix(vf, stein_c, step(0.72, st)) * (0.8 + 0.3 * st) * (0.92 + 0.14 * korn);
+			vec3 rs = mix(vf, stein_c, 0.3) * (0.92 + 0.16 * st) * (0.92 + 0.14 * korn);
 			float frei = 1.0;
 			for (int i = 0; i < 5; i++) { frei *= step(2.1, length(pp - abgabe[i])); }
 			col = mix(col, rs, step(0.14, fract(lauf)) * frei);
 		}
+	}
+	if (schnee > 0.0 && d < 100.0) {
+		float weg_s = lm.r + welle * 0.6;
+		float hof_s = lm.g + welle;
+		float liegt = schnee * smoothstep(98.0, 84.0, d + noise(pp * 0.3) * 12.0) * (1.0 - step(0.44, weg_s));
+		liegt *= mix(1.0, 0.85 * step(0.3, noise(pp * 1.3)), step(0.5, hof_s));  // vor den Türen nur ein Hauch
+		vec3 decke = mix(vec3(0.6, 0.71, 0.9), vec3(0.84, 0.9, 0.98), floor(n * 5.0) / 5.0 + 0.2);
+		decke = mix(decke, vec3(0.95, 0.97, 1.0), step(0.2, weg_s));  // der Wall vom Schaufeln
+		col = mix(col, decke, clamp(liegt, 0.0, 1.0));
 	}
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
 	return vec4(col, weit_hell);
@@ -864,6 +891,14 @@ func _ready() -> void:
 			var pz: Node = load("res://burg_zweit.gd").new()
 			pz.main = self
 			add_child(pz)
+		elif arg == "--campfestzwei":  # Runde 215: Schmuckplätze und Dorffeste zu zweit
+			var pz: Node = load("res://campfest_zweit.gd").new()
+			pz.main = self
+			add_child(pz)
+		elif arg == "--leutezwei":  # Runde 215: Pizza, Eis, Erfinder, Karl und Pumpel zu zweit
+			var lz: Node = load("res://leute_zweit.gd").new()
+			lz.main = self
+			add_child(lz)
 		elif arg == "--bandzwei":  # Update 198: Band, Trude, geheime Orte, Rekorde, Grotte und Schnee-Berg zu zweit
 			var bz: Node = load("res://band_zweit.gd").new()
 			bz.main = self
@@ -890,6 +925,14 @@ func _ready() -> void:
 			var tz: Node = load("res://tier_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--rennenzwei":  # Runde 215: Kullertal, Rennen, Yeti und Ufo mit einem Gast
+			var rz5: Node = load("res://rennen_zweit.gd").new()
+			rz5.main = self
+			add_child(rz5)
+		elif arg == "--tiere215zwei":  # Runde 215: Namen, Aufnahmen und die großen Tiere mit einem Gast
+			var tz5: Node = load("res://tiere_zweit.gd").new()
+			tz5.main = self
+			add_child(tz5)
 		elif arg == "--koopzwei":  # Runde 210: neue Orte und Band zu viert, wenn einer spät kommt oder verschwindet
 			var kz: Node = load("res://koop_zweit.gd").new()
 			kz.main = self
@@ -902,6 +945,14 @@ func _ready() -> void:
 			var tz: Node = load("res://schatten_zweit.gd").new()
 			tz.main = self
 			add_child(tz)
+		elif arg == "--ehezwei":  # Runde 215: Hochzeit und Detektiv Dackel zu dritt
+			var ez: Node = load("res://ehe_zweit.gd").new()
+			ez.main = self
+			add_child(ez)
+		elif arg == "--waldvier":  # Update 216: die neuen Sachen im Wald zu viert
+			var wv: Node = load("res://wald216_zweit.gd").new()
+			wv.main = self
+			add_child(wv)
 		elif arg == "--waldzwei":  # Update 214: dieselben Sachen mit einem Gast
 			var wz4: Node = load("res://wald_zweit.gd").new()
 			wz4.main = self
@@ -2506,6 +2557,8 @@ func _dist_c(p: Vector3) -> float:
 
 
 func zone_at(p: Vector3) -> int:
+	if p.x < -3500.0:  # Runde 215: das Kullertal liegt weit draußen, dort ist es hell wie in Zone 1
+		return 1
 	var d := _dist_c(p)
 	for z in range(1, MAX_ZONE + 1):
 		if d < ZR[z]:
@@ -3350,6 +3403,12 @@ func tree_teile(i: int) -> Array:
 	var k: Array = KRONE[b[2]]
 	var hoch: float = cr * k[1] if k[1] > 0.0 else -h * k[1]
 	var dmg := clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
+	if funktionen and funktionen.stumpf and funktionen.stumpf.wachs.has(i):  # Update 216: er wächst gerade
+		var g: float = funktionen.stumpf.gross(i)
+		r *= g
+		h *= g
+		cr *= g
+		hoch *= g
 	return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, h, r)), p + Vector3(0, h / 2.0, 0)), cols[0], Color(b[1] / 16.0, hg.kerbe(i), dmg, b[4])],
 		[b[2], Transform3D(rot * Basis.from_scale(Vector3(cr * k[0], hoch, cr * k[0])), p + Vector3(0, h * k[2], 0)), cols[1], Color(b[3] / 8.0, b[5], b[6], b[7])]]
 
@@ -6417,66 +6476,7 @@ func _update_daylight() -> void:
 func _interact_target() -> Array:
 	if local_player == null or not is_instance_valid(local_player):
 		return []
-	if interact and not interact.kette:
-		return interact.suche()  # Orte, Vorrang und Blickrichtung: interact.gd
-	# Rückfall für Module mit eigenem target(), die noch nicht in _blick_module() stehen
-	var h2: Array = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
-	if not h2.is_empty():
-		return h2
-	h2 = regal.target(local_player.global_position) if regal else []  # Update 104: Rohstoff-Regal
-	if not h2.is_empty():
-		return h2
-	h2 = holzhof.target(local_player.global_position) if holzhof else []  # Update 105: Hebel im Holzhof
-	if not h2.is_empty():
-		return h2
-	h2 = affen.target(local_player.global_position) if affen else []  # Update 110: Affen-Stand
-	if not h2.is_empty():
-		return h2
-	h2 = koehlerei.target(local_player.global_position) if koehlerei else []  # Update 113: Köhlerei
-	if not h2.is_empty():
-		return h2
-	h2 = campleben.target(local_player.global_position) if campleben else []  # Update 114: Stammkunden, Lagerfeuer, Nacht
-	if not h2.is_empty():
-		return h2
-	h2 = schmiede2.target(local_player.global_position) if schmiede2 else []  # Update 106: Amboss / Esse
-	if not h2.is_empty():
-		return h2
-	h2 = welt6.target(local_player.global_position) if welt6 else []  # Update 115: Kisten, Erz-Bank, Baustellen, Pult/Karte/Brett
-	if not h2.is_empty():
-		return h2
-	h2 = industrie.target(local_player.global_position) if industrie else []  # C-Liste: Fabrik-Maschinen ausbauen
-	if not h2.is_empty():
-		return h2
-	h2 = totems.target(local_player.global_position) if totems else []  # C7: Totem schnitzen / opfern
-	if not h2.is_empty():
-		return h2
-	h2 = spiel.target(local_player.global_position) if spiel else []  # C7: Holzfäller-Würfel
-	if not h2.is_empty():
-		return h2
-	h2 = haus.target(local_player.global_position) if haus else []  # Update 121: eigenes Haus (Stapel, Bauschild, Möbel)
-	if h2.is_empty() and forst:
-		h2 = forst.target(local_player.global_position)  # Update 121: eigener Forst (pflanzen, gießen, Zaun)
-	if not h2.is_empty():
-		return h2
-	h2 = funktionen.target(local_player.global_position) if funktionen else []  # Update 125: Museum, Taverne, Garten, Kapi-Stall, Foto-Wand
-	if not h2.is_empty():
-		return h2
-	h2 = draussen.target(local_player.global_position) if draussen else []  # Update 122
-	if not h2.is_empty():
-		return h2
-	h2 = bauwerk.target(local_player.global_position) if bauwerk else []  # C-Liste: Turm, Wettbewerb, Skulpturen-Park
-	if not h2.is_empty():
-		return h2
-	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
-	if not h2.is_empty():
-		return h2
-	h2 = werkbank2.target(local_player.global_position) if werkbank2 else []  # Update 103: Werkbank
-	if not h2.is_empty():
-		return h2
-	h2 = tbaum.target(local_player.global_position) if tbaum else []  # Update 100: Talent-Baum
-	if not h2.is_empty():
-		return h2
-	return []
+	return interact.suche() if interact else []  # Orte, Vorrang und Blickrichtung: interact.gd
 
 
 const ZIEL_TAKT := 0.08
@@ -6668,6 +6668,7 @@ func _interact() -> void:
 		return
 	var t: Array = interact.ziel  # genau das, was angezeigt wird
 	netzwelt.ich_bin_hier(true)
+	funktionen.tierstimme.benutzt(t)
 	match t[0]:
 		"teich":
 			if fish_state == "":
@@ -7385,6 +7386,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	_damage_tree(sender, idx, dmg, p.global_position)
 	geschichten.hieb(p, idx)  # Update 214: verrückte Aufträge
 	funktionen.hackwunder.schlag(sender, idx)
+	funktionen.tagesbaum.schlag(sender, idx)  # Update 216
 	_rune_blitz(sender, idx, dmg)
 	funktionen.opaaxt.schlag(sender, idx, dmg)  # Update 163: Donner-Axt
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
@@ -7615,6 +7617,8 @@ func regrow(idx: int) -> void:
 	t_state[idx] = 0
 	t_hp[idx] = tree_max_hp(idx)
 	_set_tree_visual(idx)
+	if funktionen:
+		funktionen.stumpf.wachse(idx)  # Update 216: man sieht ihn wachsen
 
 
 ## Fuer Neue: welche Baeume schon weg oder angehauen sind
@@ -8448,7 +8452,7 @@ func _monkey_step(i: int, dt: float) -> void:
 	var m: Dictionary = monkeys[i]
 	if m.state == "griff":  # jemand hat ihn am Schwanz (schleichen.gd)
 		return
-	if funktionen.affenbande.steht(m):  # Update 163: hackt nach oder winkt
+	if funktionen.ufo.alle_fort() or funktionen.affenbande.steht(m):  # Update 163: hackt nach oder winkt. Runde 215: alle im Ufo
 		m.cd = maxf(0.0, m.cd - dt)
 		return
 	m.cd = maxf(0.0, m.cd - dt)
@@ -10658,7 +10662,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "tier_stumm": [], "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -12103,6 +12107,7 @@ func _selftest() -> void:
 			fails.append_array(tempo.selbsttest())
 			fails.append_array(BODENBILD.pruef(self, GROUND_SHADER))
 			fails.append_array(schrift.selbsttest())
+			fails.append_array(netze.SCHRIFT.selbsttest())
 			fails.append_array(await HANDYFORMEN.selbsttest(self))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
@@ -14044,7 +14049,7 @@ func _shot() -> void:
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
 		if "--ausbauvoll" in args:
 			ausbau.voll()
-		await get_tree().create_timer(17.0).timeout  # Update 113: nach allen Platz-Suchen (letzte bei 15.5 s)
+		await get_tree().create_timer(22.0).timeout  # Update 113: nach allen Platz-Suchen (letzte bei 18.1 s)
 		if campwege.nodes.is_empty():
 			campwege._bauen()  # headless baut die Wege sonst nicht
 		viertel.laternen_neu()
@@ -16717,7 +16722,7 @@ const OVERLAY_ICONS := {"fk_TukanPost": "f_brief", "fk_FotoRaetsel": "kn_lupe", 
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "frage": "helfer0", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0",
-	"fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_BandHeld": "item_gitarre", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
+	"fk_Hochzeit": "torte", "fk_Dackel": "kn_lupe", "fk_SchattenTheater": "sh_affe", "fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_BandHeld": "item_gitarre", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -18301,7 +18306,7 @@ func req_schrein_up() -> void:
 ## Schatzkarte: zeigt dem Spieler den naechsten vollen Tempel oder Spezialbaum
 func _use_map(peer: int) -> void:
 	var p := _player(peer)
-	if p == null:
+	if p == null or funktionen.schatzkarte.neu(peer):  # Update 216: richtiger Schatz mit Kreuz, sonst wie früher
 		return
 	var pp: Vector3 = p.global_position
 	var best := Vector3.INF
@@ -20493,6 +20498,7 @@ const ROLES := [
 	["traeger", "Träger", "für jeden verkauften Stamm", "+1 % schneller laufen", "st_rucksack"],
 	["angler", "Angler", "für jeden Fang", "+3 % Geld beim Angeln", "item_fisch"],
 	["koehler", "Köhler", "für jede Holzkohle", "+1 Kohle je 5 Stufen", "item_kohle"],  # Update 113
+	["erfinder", "Erfinder", "für jede gebaute Maschine", "neue Maschinen und Antriebe", "f_zahnrad"],  # Runde 215: erfinder215.gd
 ]
 const ROLE_MAX := 25
 const HW_LVL_MAX := 10  # Helfer-Plan: eine Stufe, Level 1 bis 10, jedes Level 5 % schneller
