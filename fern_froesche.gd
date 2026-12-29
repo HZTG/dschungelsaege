@@ -20,6 +20,7 @@ var ab_ruhe := 0.0
 
 func _init() -> void:
 	_neu("froesche", 8, 4.6, "Vier Frösche singen", "Lumi: Vier Frösche üben ein Lied. Einer davon hält sich für berühmt. Mach doch mit!", "klett")
+	bild_ = "mu_frosch"
 
 
 func _ort_x(i: int) -> Vector3:

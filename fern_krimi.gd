@@ -26,6 +26,7 @@ var rot := [0.0, 0.0, 0.0]
 
 func _init() -> void:
 	_neu("krimi", 11, 5.0, "Der Kuchen-Krimi", "Lumi: Ein Tisch, ein leerer Teller und drei, die in die Luft schauen. Hier fehlt ein Kuchen!", "hecken")
+	bild_ = "torte"
 
 
 func fall() -> Array:
