@@ -45,7 +45,9 @@ var _zu_kopf := Vector2.ZERO
 var _arme := []                # Arme vor den Modulen
 var _gesetzt := {}
 var _haltung := ""
+var _lage := 0
 var _takt := 0
+var _dabei := {}               # Seite -> Sachen, die außer dem Werkzeug am Arm hängen
 var _hielt := Vector2.INF
 var _alt := []
 var _fade := 1.0
@@ -58,10 +60,10 @@ func _init(spieler: Node3D) -> void:
 ## Vor allem anderen: Schwung vom letzten Bild wieder abziehen, messen, wie schnell es wohin geht
 func vor(delta: float, faehrt: bool) -> void:
 	t += delta
-	p.model.rotation.x -= _zu.x
-	p.model.rotation.z -= _zu.z
-	p.head.rotation.x -= _zu_kopf.x
-	p.head.rotation.y -= _zu_kopf.y
+	if _zu != Vector3.ZERO:
+		p.model.rotation -= _zu
+	if _zu_kopf != Vector2.ZERO:
+		p.head.rotation -= Vector3(_zu_kopf.x, _zu_kopf.y, 0)
 	_zu = Vector3.ZERO
 	_zu_kopf = Vector2.ZERO
 	elle = Vector2.ZERO
@@ -154,11 +156,9 @@ func laufen(delta: float, moved: float, ride_y: float, schwer: bool) -> void:
 		kl = lerpf(kl, lerpf(0.75, 1.35, auf), luft)
 		kr = lerpf(kr, lerpf(0.35, 0.8, auf), luft)
 		hoch = lerpf(hoch, 0.0, luft)
-	p.leg_l.rotation.x = bl
-	p.leg_r.rotation.x = br
 	var quer := clampf(a * 0.5 * s * richt.x, -0.28, 0.28) * g
-	p.leg_l.rotation.z = quer - 0.03
-	p.leg_r.rotation.z = -quer + 0.03
+	p.leg_l.rotation = Vector3(bl, 0, quer - 0.03)
+	p.leg_r.rotation = Vector3(br, 0, 0.03 - quer)
 	knie = Vector2(-kl, -kr)
 	p.model.position.y = ride_y + p.stufe_y + hoch * float(p.bau.g)
 	# Arme gegengleich, beim Rennen angewinkelt. Rechts liegt die Axt, der Arm schwingt weniger
@@ -291,17 +291,19 @@ func merken() -> void:
 
 
 ## Weich überblenden, nachschwingen lassen und die Zahlen an den Stoff geben
-func nach(delta: float, haltung: String, fremd: bool) -> void:
-	if p.arm_l.rotation != _arme[0] or fremd:
+func nach(delta: float, haltung: String, lage: int, fremd: bool) -> void:
+	var jetzt := [p.arm_l.rotation, p.arm_r.rotation, p.leg_l.rotation, p.leg_r.rotation, p.model.position.y]
+	if jetzt[0] != _arme[0] or fremd:
 		elle.x = 0.0
-	if p.arm_r.rotation != _arme[1] or fremd:
+	if jetzt[1] != _arme[1] or fremd:
 		elle.y = 0.0
-	if p.leg_l.rotation != _arme[2] or fremd:
+	if jetzt[2] != _arme[2] or fremd:
 		knie.x = 0.0
-	if p.leg_r.rotation != _arme[3] or fremd:
+	if jetzt[3] != _arme[3] or fremd:
 		knie.y = 0.0
-	if haltung != _haltung:
+	if haltung != _haltung or lage != _lage:
 		_haltung = haltung
+		_lage = lage
 		if not _alt.is_empty():
 			_fade = 0.0
 	if _fade < 1.0:
@@ -309,17 +311,18 @@ func nach(delta: float, haltung: String, fremd: bool) -> void:
 		var f := smoothstep(0.0, 1.0, _fade)
 		var teile := [p.arm_l, p.arm_r, p.leg_l, p.leg_r]
 		for i in 4:
-			teile[i].rotation = (_alt[i] as Vector3).lerp(teile[i].rotation, f)
-		if absf(_alt[4] - p.model.position.y) < 0.6:
-			p.model.position.y = lerpf(_alt[4], p.model.position.y, f)
+			teile[i].rotation = (_alt[i] as Vector3).lerp(jetzt[i], f)
+		if absf(_alt[4] - jetzt[4]) < 0.6:
+			p.model.position.y = lerpf(_alt[4], jetzt[4], f)
 	if _fade >= 1.0 or _alt.is_empty():
-		_alt = [p.arm_l.rotation, p.arm_r.rotation, p.leg_l.rotation, p.leg_r.rotation, p.model.position.y]
+		_alt = jetzt
 	var k := minf(1.0, delta * 22.0)
 	_bein = _bein.lerp(knie, k)
 	_arm = _arm.lerp(elle, k)
 	_nachschwingen(delta, fremd)
-	_setzen("LegL", Vector4(_bein.x, -KNIE * (HUEFTE + float(p.bau.l)), 0, 0))
-	_setzen("LegR", Vector4(_bein.y, -KNIE * (HUEFTE + float(p.bau.l)), 0, 0))
+	var kniehoch: float = -KNIE * (HUEFTE + float(p.bau.l))
+	_setzen("LegL", Vector4(_bein.x, kniehoch, 0, 0))
+	_setzen("LegR", Vector4(_bein.y, kniehoch, 0, 0))
 	_setzen("ArmL", Vector4(_arm.x, ELLE, 0, 0))
 	_setzen("ArmR", Vector4(_arm.y, ELLE, 0, 0))
 	# steht der Ellbogen still, reicht jedes achte Bild (für Sachen, die ein Modul gerade in die Hand gelegt hat)
@@ -345,16 +348,14 @@ func _nachschwingen(delta: float, fremd: bool) -> void:
 	var r := smoothstep(2.5, 7.0, tempo)
 	_zu.x = -clampf(neig + 0.28 * maxf(duck, 0.0), -0.12, 0.34) * frei
 	_zu.z = (clampf(dreht * 0.018 * tempo * 0.15, -0.1, 0.1) + s * 0.035 - richt.x * 0.05 * g + 0.018 * sin(t * 0.45 + phase) * (1.0 - g)) * frei
-	p.model.rotation.x += _zu.x
-	p.model.rotation.z += _zu.z
-	p.model.rotation.y += s * (0.07 + 0.05 * r) * frei
+	p.model.rotation += Vector3(_zu.x, s * (0.07 + 0.05 * r) * frei, _zu.z)
 	# der Kopf bleibt ruhig und kommt etwas später
 	_zu_kopf = Vector2(-clampf(p.model.rotation.x, -0.35, 0.35) * 0.7 - 0.05 * cos(2.0 * p.walk_t) * g * r + 0.015 * sin(t * 1.9 + phase - 0.6), -s * 0.1 + clampf(dreht * 0.04, -0.2, 0.2)) * frei
-	p.head.rotation.x += _zu_kopf.x
-	p.head.rotation.y += _zu_kopf.y
-	p.head.rotation.z = lerpf(p.head.rotation.z, 0.0, minf(1.0, delta * 5.0))
-	var atmet := sin(t * 1.9 + phase)
-	p.netz_mi.Torso.scale = Vector3(1.0 + 0.008 * atmet, 1.0, 1.0 + 0.018 * atmet)
+	var kopf: Vector3 = p.head.rotation
+	p.head.rotation = Vector3(kopf.x + _zu_kopf.x, kopf.y + _zu_kopf.y, lerpf(kopf.z, 0.0, minf(1.0, delta * 5.0)))
+	if _takt % 4 == 0:
+		var atmet := sin(t * 1.9 + phase)
+		p.netz_mi.Torso.scale = Vector3(1.0 + 0.008 * atmet, 1.0, 1.0 + 0.018 * atmet)
 	# Bart und lange Haare hängen am Schwung
 	var ziel := Vector2(0.01 + (0.03 + 0.05 * absf(cos(p.walk_t))) * r * g + 0.12 * maxf(duck, 0.0) + clampf(-vy * 0.012, 0.0, 0.09) * luft, 0.045 * sin(p.walk_t - 0.7) * g - clampf(dreht * 0.012, -0.05, 0.05))
 	bart_v += ((ziel - bart) * 140.0 - bart_v * 9.0) * delta
@@ -377,12 +378,14 @@ func _hand(griff: Node3D, arm: Node3D, beugt: float, seite: float) -> void:
 	var o: Vector3 = p.BAU.hand(p.bau, seite)
 	griff.position = u * (o - Vector3(0, ELLE, 0))
 	griff.rotation.x = -PI / 2 + beugt
-	for n in arm.get_children():
-		if n != griff and n is Node3D and not n.name in [&"ArmL", &"ArmR"]:
-			var m: Array = n.get_meta("in_hand", [])
-			if m.is_empty() or n.transform != m[1]:  # neu, oder sein Modul hat es selbst anders hingelegt
-				m = [n.transform, n.transform]
-			m[1] = Transform3D(u.basis, u * Vector3(0, -ELLE, 0)) * (m[0] as Transform3D)
-			n.transform = m[1]
-			m[1] = n.transform
-			n.set_meta("in_hand", m)
+	if _takt == 0 or not _dabei.has(seite):   # was hängt sonst noch am Arm? Nur ab und zu nachsehen
+		_dabei[seite] = arm.get_children().filter(func(n): return n != griff and n is Node3D and n.name != &"ArmL" and n.name != &"ArmR")
+	for n in _dabei[seite]:
+		if not is_instance_valid(n):
+			continue
+		var m: Array = n.get_meta("in_hand", [])
+		if m.is_empty() or n.transform != m[1]:  # neu, oder sein Modul hat es selbst anders hingelegt
+			m = [n.transform, n.transform]
+		n.transform = Transform3D(u.basis, u * Vector3(0, -ELLE, 0)) * (m[0] as Transform3D)
+		m[1] = n.transform
+		n.set_meta("in_hand", m)
