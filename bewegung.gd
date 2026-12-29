@@ -45,6 +45,8 @@ var _zu_kopf := Vector2.ZERO
 var _arme := []                # Arme vor den Modulen
 var _gesetzt := {}
 var _haltung := ""
+var _takt := 0
+var _hielt := Vector2.INF
 var _alt := []
 var _fade := 1.0
 
@@ -298,7 +300,6 @@ func nach(delta: float, haltung: String, fremd: bool) -> void:
 		knie.x = 0.0
 	if p.leg_r.rotation != _arme[3] or fremd:
 		knie.y = 0.0
-	var teile := [p.arm_l, p.arm_r, p.leg_l, p.leg_r]
 	if haltung != _haltung:
 		_haltung = haltung
 		if not _alt.is_empty():
@@ -306,12 +307,13 @@ func nach(delta: float, haltung: String, fremd: bool) -> void:
 	if _fade < 1.0:
 		_fade = minf(1.0, _fade + delta / WECHSEL)
 		var f := smoothstep(0.0, 1.0, _fade)
+		var teile := [p.arm_l, p.arm_r, p.leg_l, p.leg_r]
 		for i in 4:
 			teile[i].rotation = (_alt[i] as Vector3).lerp(teile[i].rotation, f)
 		if absf(_alt[4] - p.model.position.y) < 0.6:
 			p.model.position.y = lerpf(_alt[4], p.model.position.y, f)
 	if _fade >= 1.0 or _alt.is_empty():
-		_alt = teile.map(func(n): return n.rotation) + [p.model.position.y]
+		_alt = [p.arm_l.rotation, p.arm_r.rotation, p.leg_l.rotation, p.leg_r.rotation, p.model.position.y]
 	var k := minf(1.0, delta * 22.0)
 	_bein = _bein.lerp(knie, k)
 	_arm = _arm.lerp(elle, k)
@@ -320,8 +322,14 @@ func nach(delta: float, haltung: String, fremd: bool) -> void:
 	_setzen("LegR", Vector4(_bein.y, -KNIE * (HUEFTE + float(p.bau.l)), 0, 0))
 	_setzen("ArmL", Vector4(_arm.x, ELLE, 0, 0))
 	_setzen("ArmR", Vector4(_arm.y, ELLE, 0, 0))
-	_hand(p.weapon_pivot, p.arm_l, _arm.x, -1.0)
-	_hand(p.tool_pivot, p.arm_r, _arm.y, 1.0)
+	# steht der Ellbogen still, reicht jedes achte Bild (für Sachen, die ein Modul gerade in die Hand gelegt hat)
+	_takt = (_takt + 1) % 8
+	if _takt == 0 or absf(_arm.x - _hielt.x) > 0.004:
+		_hielt.x = _arm.x
+		_hand(p.weapon_pivot, p.arm_l, _arm.x, -1.0)
+	if _takt == 0 or absf(_arm.y - _hielt.y) > 0.004:
+		_hielt.y = _arm.y
+		_hand(p.tool_pivot, p.arm_r, _arm.y, 1.0)
 	redet = maxf(0.0, redet - delta)
 	if redet > 0.0:
 		mund = maxf(mund, absf(sin(t * 13.0)) * (0.55 + 0.45 * sin(t * 5.3)))

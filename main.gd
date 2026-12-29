@@ -2991,7 +2991,8 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 							_detail_tex(sm, path.contains("werkzeug") or path.contains("waffen") or path.contains("aexte") or path.contains("beute"))
 				if not path.contains("baeume"):  # Bäume haben ihre eigene Schattierung
 					mix_mesh(c.mesh)
-					GESICHT.anziehen(c.mesh)
+					if not path.contains("figur218"):  # die Spieler-Figuren blinzeln in shaders/figur.gdshader
+						GESICHT.anziehen(c.mesh)
 		root.free()
 		_glb_cache[path] = d
 	if node_name == "":  # nur vorab laden (menues._welt_aufraeumen)
