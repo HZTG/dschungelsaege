@@ -32,6 +32,8 @@ static var ART := {
 	13: {"spur": "motiv", "akk": true, "m": [[0, 2, 1, 3], [0, 2, 1, 3], [3, 1, 2, 0]], "satz": "Das Banjo wechselt schnell. Deine Hände sind immer abwechselnd dran."},
 	14: {"spur": "spiegel", "satz": "Die Glöckchen haben ein Echo. Jede Scheibe kommt auf der anderen Seite noch einmal."},
 	15: {"spur": "umta", "satz": "Die Tuba macht Um-ta-ta. Das Um liegt links, das Ta-ta liegt rechts."},
+	16: {"spur": "motiv", "m": [[0, 1, 3], [3, 2, 0]], "raum": 850, "halt": 2, "satz": "Die Säge singt, wenn du sie biegst. Halte die langen Töne, dann gleiten sie ineinander."},
+	17: {"spur": "motiv", "m": [[1, 0, 3, 2], [2, 3, 0, 1]], "nur": 2.0, "doppel": 1, "satz": "Du bist der Dirigent! Bei jeder Saite singt eine andere Tiergruppe. Je besser du bist, desto mehr Tiere machen mit."},
 	# Flöten: halten
 	103: {"spur": "motiv", "m": [[2, 3, 2, 1, 0, 1]], "raum": 1000, "halt": 2, "satz": "Diese Flöte weht wie Wind. Lange Töne gleiten von Saite zu Saite, hin und wieder zurück."},
 	107: {"spur": "hand", "raum": 1400, "halt": 2, "satz": "Diese Flöte hat einen langen Atem. Halte einen Ton links, dann einen rechts."},

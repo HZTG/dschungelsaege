@@ -16,6 +16,7 @@ const INSTR := {SATZ.FRITZ: ["Gitarre", "item_gitarre", "Fritz"], SATZ.RONNY: ["
 	SATZ.FINE: ["Marimba", "mu_trichter", "Fine"], SATZ.TIKI: ["Flöte", "mu_floete", "Tiki"]}
 const INSTR_DAZU := {10: ["Pauke", "mu_trommel", "Dudo"], 11: ["Kleine Flöte", "mu_floete", "Ivo"], 12: ["Gesang", "mw_herz", "Hanni"], 13: ["Banjo", "mu_banjo", "Olli"], 14: ["Glöckchen", "bm_frieda", "Frieda"], 15: ["Tuba", "mu_tuba", "Basti"]}  # Update 198
 ## Spieler-Ende der Bahnen, vom Feuer aus: drei nebeneinander, zwei an den Seiten. Alle zeigen zur Band
+const INSTR_216 := {16: ["Singende Säge", "bi_saege", ""], 17: ["Taktstock", "bi_taktaxt", ""]}   # Runde 216 (bandmehr.gd)
 const SPUR := [Vector3(-9.0, 0, 0), Vector3(-7.3, 0, 3.1), Vector3(-7.3, 0, -3.1), Vector3(-1.4, 0, 6.4), Vector3(-1.4, 0, -5.9)]
 const TOUR := [Vector3(-4.6, 0, 0), Vector3(-3.0, 0, 3.1), Vector3(-3.0, 0, -3.1), Vector3(-0.8, 0, 6.4), Vector3(-0.8, 0, -5.9)]
 const BAND_X := 5.7
@@ -109,6 +110,7 @@ func instrumente() -> Dictionary:
 	for w in INSTR_DAZU:
 		if fk.bandsuche.dabei(w - BN.DAZU):
 			out[w] = INSTR_DAZU[w]
+	out.merge(INSTR_216)
 	for z in fk.klangholz.habe():
 		out[BN.HOLZ + z] = [fk.klangholz.titel(fk.klangholz.AB + z), fk.klangholz.bild(fk.klangholz.AB + z), ""]
 	return out
@@ -120,7 +122,7 @@ func im_weg(p: Vector3) -> bool:
 		var o: Vector3 = (bahnen[s].n as Node3D).global_transform.affine_inverse() * p
 		if absf(o.x) < 1.7 and o.z > -5.8 and o.z < 2.6:
 			return true
-	return false
+	return fk.bandshow.im_weg(p)
 
 
 ## bandspiel.gd: 0 = der Musiker spielt selbst, 1 = ein Spieler trifft, 2 = ein Spieler hat danebengegriffen
@@ -155,7 +157,7 @@ func meine_zeit() -> float:
 
 # ---------------------------------------------------------------- Lieder
 
-const FEST := 24                # so viele Lieder kann die Band von Anfang an
+const FEST := 29                # so viele Lieder kann die Band von Anfang an
 
 const ALT := 10                 # so viele eigene Lieder hatte sie vor Update 215
 
@@ -197,7 +199,7 @@ func fuer_lied(n: PackedInt32Array) -> PackedInt32Array:
 
 ## Bestimmt gerade jemand anderes, was gespielt wird?
 func fremd() -> bool:
-	return fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.bandtour.unterwegs()
+	return fk.bandmehr.frage.an or fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.bandtour.unterwegs()
 
 
 func _spiel_lied(i: int, s := 1) -> void:
@@ -363,6 +365,8 @@ func req_ergebnis(treffer: int, n: int, beste: int, punkte: int, ganz: bool) -> 
 ## Wer spielt gerade wirklich mit? Dem nimmt niemand mit Pause, Konzert, Tour oder Karaoke das Lied weg. "" = keiner
 ## Wer nur dasteht und seit 8 Sekunden noch nichts getroffen hat, hält keinen auf
 func mitten_drin() -> String:
+	if fk.bandmehr.frage.an:
+		return "Gerade läuft Frage und Antwort. Warte noch kurz, bis es zu Ende ist."
 	for s in wer:
 		if main._player(s) and main.juke.playing and not main.juke.auto and not fremd() and (main.juke.jetzt() < 8000 or int(pkt.get(s, [0])[0]) > 0):
 			return "Gerade spielt %s ein Lied mit der Band. Warte noch kurz, bis es zu Ende ist." % main._pname(s)
@@ -564,6 +568,8 @@ func _getroffen(s: int, e: Array, genau: bool, stumm: bool) -> void:
 	if e[3]:
 		zauber.gold_bis[s] = Time.get_ticks_msec() + 900
 	n.treffer(e[1], genau, e[3])
+	fk.bandshow.getroffen(s, e[5])
+	fk.bandmehr.getroffen(s, e[1])
 	if e[4] >= 0:
 		n.treffer(e[4], genau, e[3])
 	if wer[s][0] >= BN.DAZU:  # Update 198: in der Band spielt das sonst niemand, der Ton kommt immer vom Finger
@@ -583,6 +589,8 @@ func schief(s: int) -> bool:
 		return false
 	schief_ms = jetzt + SCHIEF_MS
 	fk.banddschungel.ohren_zu()
+	fk.bandshow.daneben()
+	fk.bandmehr.daneben()
 	var w: int = wer[s][0]
 	var wo: Vector3 = bahnen[s].n.global_position + Vector3(0, 1, 0)
 	var l: RefCounted = bahnen[s].l
@@ -600,6 +608,8 @@ func schief(s: int) -> bool:
 func _eigener_ton(w: int, e: Array, wo: Vector3) -> void:
 	if w >= BN.HOLZ:
 		fk.campmusik.klinge(fk.klangholz.AB + w - BN.HOLZ, e[5], wo, -2.0, clampi(e[6], 200, 2000))
+	elif INSTR_216.has(w):
+		fk.bandmehr.ton(w, e[1], e[5], e[6], wo)
 	else:
 		fk.bandsuche._ton(w - BN.DAZU, (0 if e[1] < 2 else 1) if w == BN.DAZU else e[5], wo, -4.0, e[6])
 
@@ -764,6 +774,10 @@ func druck(s: int, an: bool) -> void:
 	if b == null:
 		return
 	b.n.taste(s, an)
+	if fk.bandmehr.frage.an:
+		if an:
+			fk.bandmehr.frage.druck(s)
+		return
 	var l: RefCounted = ueb if ueb else b.l
 	if l == null:
 		return
@@ -772,7 +786,7 @@ func druck(s: int, an: bool) -> void:
 			l.los(s)
 			tat.rpc(LOS, -1, int(l.punkte), l.serie)
 		return
-	if ueb == null and frei.druck(s, l):
+	if ueb == null and (fk.bandshow.wirbel_druck(s, l) or frei.druck(s, l)):
 		return
 	var stumm: bool = not l.voll
 	var r: Array = l.druck(s, meine_zeit())
@@ -884,7 +898,7 @@ func _bahn_tick(s: int, delta: float) -> void:
 		if ueb:
 			b.n.bild(ueb_t, ueb, PackedInt32Array(), delta)
 		return
-	if ich and b.l and not b.fertig and (not juke.playing or b.key != juke.start_ms or not b.l.noten.is_empty() and t > b.l.noten[-1][0] + b.l.noten[-1][2] + 1300.0):
+	if ich and b.l and not b.fertig and (not juke.playing or b.key != juke.start_ms or not b.l.noten.is_empty() and t > b.l.noten[-1][0] + b.l.noten[-1][2] + 1300.0 and not fk.bandshow.wartet(t)):
 		_abrechnen(b)
 	if juke.playing and not juke.auto and not juke.lied.is_empty() and b.key != juke.start_ms:
 		b.key = juke.start_ms
@@ -941,12 +955,14 @@ func arme(p: Node) -> bool:
 				eig.visible = true
 		return false
 	var w: int = wer[p.peer_id][0] if str_.is_empty() else str_.w
-	var art: int = w + 1000 * fk.bandbuch.stuecke(p.player_name).size()  # neuer Schmuck: Instrument neu bauen
+	var art: int = w + 1000 * fk.bandbuch.stuecke(p.player_name).size() + (500 if w == 17 and fk.bandmehr.gold_stock(p.player_name) else 0)  # neuer Schmuck: Instrument neu bauen
 	if alt == null or int(alt.get_meta("w")) != art:
 		if alt:
 			alt.queue_free()
 			alt.name = "weg"
 		alt = _instrument(w)
+		if INSTR_216.has(w):
+			fk.bandmehr.instrument(alt, w, p.player_name)
 		alt.name = "BandInstrument"
 		alt.set_meta("w", art)
 		fk.bandbuch.schmuck(alt, w, p.player_name)
@@ -983,6 +999,10 @@ func arme(p: Node) -> bool:
 		12:  # singt: ein Arm hält das Mikrofon, der andere schwingt mit
 			l = Vector3(-0.7, 1.0 + 0.5 * maxf(li, re), -0.35)
 			r = Vector3(0.12, 1.2, -0.5)
+		16, 17:
+			var h: Array = fk.bandmehr.haende(alt, w, stoss)
+			l = h[0]
+			r = h[1]
 		_:  # Trommeln und Marimba: beide Hände schlagen
 			l = Vector3(-0.2 - 0.1 * stoss[0], 1.12 - 0.26 * li, -0.55)
 			r = Vector3(0.2 + 0.1 * stoss[3], 1.12 - 0.26 * re, -0.55)
@@ -1004,6 +1024,8 @@ func _instrument(w: int) -> Node3D:
 		n.add_child(brust)
 		fk.klangholz.modell(brust, fk.klangholz.AB + w - BN.HOLZ)
 		fk.klangholz.vorbereiten(fk.klangholz.AB + w - BN.HOLZ)
+		return n
+	if INSTR_216.has(w):
 		return n
 	match w:
 		10:
@@ -1080,6 +1102,8 @@ func _fill_platz() -> void:
 		g.kachel(ra, i[1], g.GOLD, i[0], "Hier spielt schon %s." % g.roh(da) if da != "" else preload("res://bandart.gd").satz(w), [["Nehmen", da == "", func():
 			main.open_overlay("")
 			req_platz.rpc_id(1, w, int(main.cfg.get("band_stufe", 0)), wahl, not bool(main.cfg.get("band_geuebt", false)))]])
+	fk.bandmehr.kachel(o)   # Runde 216: unter den Instrumenten, die kommen zuerst
+	fk.bandkleid.kachel(o)
 
 
 ## Was unter einem Lied steht: die eigenen Sterne, sonst wer vorn auf der Tafel ist
