@@ -94,7 +94,7 @@ func aufbau() -> void:
 	for p in [Vector3(-3, 0, 7.4), Vector3(3, 0, 7.4), Vector3(-10.6, 0, 1.3), Vector3(-5.4, 0, -7.5), Vector3(5.4, 0, -7.5)]:
 		modell("k_schirm", p)
 	modell("k_ente", Vector3(-4.6, 0.36, 1.5), node, 2.4, 0.7)
-	tafel_ = tafel_schild(Vector3(-8.6, 0, 7.6), 0.4)
+	tafel_ = tafel_schild(Vector3(-8.6, 0, 7.6), PI - 0.4)
 	_schild()
 	figs = []
 	_malen_liegen()
