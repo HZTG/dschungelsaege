@@ -31,13 +31,19 @@ func _auftritt(a: String, zone: int, r: float, nm: String, satz: String) -> void
 
 # ---------------------------------------------------------------- Platz
 
-## Host: erst sind alle anderen Orte dieser Zone dran, die brauchen ihren Platz nötiger
+## Host: erst sind alle anderen Orte dieser Zone dran, die brauchen ihren Platz nötiger. Höchstens so lange:
+const WARTET := 8000
+var wart_ab := 0
+
 func _finden() -> bool:
 	if multiplayer.is_server() and not main.prog.get("fk_platz", {}).has(str(node.name)):
+		if wart_ab == 0:
+			wart_ab = Time.get_ticks_msec()
 		for m in fk.module:
-			if m.get("wild") == wild and not m.has_method("_auftritt") and m.has_method("_finden") and m.node and m.offen() and int(m.such_ab) == 0 and not main.prog.get("fk_platz", {}).has(str(m.node.name)):
+			if Time.get_ticks_msec() - wart_ab < WARTET and m.get("wild") == wild and not m.has_method("_auftritt") and m.has_method("_finden") and m.node and m.offen() and int(m.such_ab) == 0 and not main.prog.get("fk_platz", {}).has(str(m.node.name)):
 				return false
 	return super()
+
 
 ## Auch zwischen Platz und Weg stehen keine Bäume, sonst sieht man vom Weg aus nichts
 func ort_da() -> bool:
@@ -125,6 +131,11 @@ func pfad(x_: float) -> Vector3:
 ## Die Uhr, die bei allen gleich geht
 func takt(lang: float) -> float:
 	return fposmod(main.zeit(), lang)
+
+
+## Host: der Auftritt reicht den Weg entlang, nicht nur bis an den Rand vom Platz
+func spieler_nah(peer: int, r: float) -> bool:
+	return super(peer, r + PFAD)
 
 
 # ---------------------------------------------------------------- Figuren
@@ -317,3 +328,34 @@ func foto(was: String, d: Array, sek: float) -> Callable:
 	return func():
 		fx(was, d)
 		await get_tree().create_timer(sek).timeout
+
+
+## Bild vom Weg aus: von und nach in Metern auf dem Weg (der steht erst fest, wenn der Ort steht)
+func vom_weg(nm: String, von: float, nach: float, hoch: float, vorher := Callable()) -> Array:
+	var b := [nm, Vector3(0, 0, -radius - 2.0), Vector3.ZERO, 0.45, Callable(), 0.0]
+	b[4] = func():
+		b[1] = pfad(von) + Vector3(0, 0, -0.9)
+		b[2] = pfad(nach) + Vector3(0, hoch, 0.5)
+		main._pose(wo(b[1]), wo(b[2]), 0.0)
+		if vorher.is_valid():
+			await vorher.call()
+	return b
+
+
+## Dazu bei jedem Bild: Zeichen-Aufrufe mit und ohne den Auftritt (WEGZAHL)
+func posen() -> void:
+	var ab: int = main.shot_posen.size()
+	super()
+	for i in range(ab, main.shot_posen.size()):
+		var cb: Callable = main.shot_posen[i][1]
+		var nm: String = main.shot_posen[i][0]
+		main.shot_posen[i][1] = func():
+			await cb.call()
+			var n := []
+			for an in [true, false, true]:
+				if drin:
+					drin.visible = an
+				for k in 4:
+					await get_tree().process_frame
+				n.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			print("WEGZAHL %s mit %d, ohne %d" % [nm, n[0], n[1]])

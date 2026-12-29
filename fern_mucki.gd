@@ -208,4 +208,4 @@ func probe() -> Array:
 
 func bilder() -> Array:
 	return [["mucki", Vector3(0.6, 0, -9.0), Vector3(0, 0.7, -1.0), 0.45, foto("zug", [0.75, 7], 1.2), 0.0],
-		["mucki_flug", Vector3(-1.0, 0, -11.5), Vector3(2.0, 1.8, -4.0), 0.45, foto("flitsch", [12, 0], 0.7), 0.1]]
+		["mucki_flug", Vector3(-1.5, 0, -7.6), Vector3(1.0, 1.6, -2.4), 0.45, foto("flitsch", [12, 0], 0.55), 0.1]]
