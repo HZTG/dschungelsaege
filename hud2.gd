@@ -718,6 +718,7 @@ static func _neben_karte(ort: Vector2, gr: Vector2, karte: Rect2) -> Vector2:
 
 ## Der Hinweis hängt als Taste mit Text über dem Ding in der Welt (interact.gd). Grau ohne Taste = geht gerade nicht, mit Grund.
 var pill_form := []
+var pill_felder: Array = []
 var pill_frisch := 0
 
 
@@ -759,12 +760,13 @@ func _pill_tick() -> void:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
 		var blasen: Node = m.funktionen.sprechblasen if m.funktionen else null
 		if blasen:
-			var felder: Array = [Rect2(mitte - Vector2(16, 22), Vector2(32, 44))]
-			for l in blasen.schilder:
-				var r: Rect2 = blasen.schrift_rect(cam, l)
-				if r.size.y > 20.0 and r.size.y < bild.y * 0.4:
-					felder.append(Rect2(r.position - root.global_position, r.size))
-			ort.y = _unter_schrift(ort, pill.size, felder, bild.y - 200.0)
+			if pill_felder.is_empty() or not m.mobile or mal_nr % 4 == 0:  # Runde 214: am Handy reicht das zehnmal pro Sekunde
+				pill_felder = [Rect2(mitte - Vector2(16, 22), Vector2(32, 44))]
+				for l in blasen.schilder:
+					var r: Rect2 = blasen.schrift_rect(cam, l)
+					if r.size.y > 20.0 and r.size.y < bild.y * 0.4:
+						pill_felder.append(Rect2(r.position - root.global_position, r.size))
+			ort.y = _unter_schrift(ort, pill.size, pill_felder, bild.y - 200.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) in ["ritzen", "wuerfel"]:
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt; am Spieltisch das Schild darüber
 	if schuss:
