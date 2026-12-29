@@ -1,5 +1,5 @@
 extends "res://spassort.gd"
-## Runde 219: der schmierige Manager. Nach ein paar Liedern steht neben der Bühne ein Wiesel im Anzug. Es verspricht euch die Welt, und im Vertrag
+## Runde 219: der schmierige Manager. Nach ein paar Liedern steht vor der Bühne ein Wiesel im Anzug. Es verspricht euch die Welt, und im Vertrag
 ## steht immer etwas Merkwürdiges, das dann drei Lieder lang wirklich gilt: Kohlköpfe im Publikum, Mondschwerkraft, nur noch Hühner ...
 ## Spielt ihr alle drei Lieder halbwegs ordentlich, zahlt er. Fast nichts, aber mit großer Geste. Jeder Vertrag kommt erst wieder, wenn alle dran waren.
 ## Der Host entscheidet. Gemerkt: main.prog.bandvertrag {i: Vertrag ab 0, n: erfüllte, rest: so viele Lieder noch, alt: schon gehabte}
@@ -9,7 +9,7 @@ const AB_LIEDER := 3
 const LIEDER := 3
 const GUT := 0.5
 const LOHN := 9.0               # x Holzwert für einen erfüllten Vertrag
-const ORT := Vector3(12.0, 0, -5.0)
+const ORT := Vector3(1.6, 0, -2.6)
 const PLATZ := AABB(Vector3(-0.9, 0, -0.7), Vector3(1.8, 2.1, 1.4))
 enum {KOHL, SOCKEN, MOND, SINGT, HUEHNER, KLEIN, RAD, FALSCH}
 ## [Versprechen, was klein im Vertrag steht]
@@ -203,7 +203,7 @@ func _process(delta: float) -> void:
 		var da: bool = offen()
 		if da and not node.visible and not headless:
 			fk.kollision(node, [[Vector3(0.6, 1.6, 0.5), Vector3(0, 0.8, 0)]])
-		node.visible = da
+		node.visible = da and not (fk.bandheld.spiele and gilt() == SINGT)   # dann steht er schon auf der Bühne
 	if headless:
 		return
 	if fk.bandheld.spiele:

@@ -1,5 +1,5 @@
 extends "res://spassort.gd"
-## Runde 219: "Eine größere Bühne", das nächste große gemeinsame Sparziel nach dem Bibber-Ei (riesenei.gd). Neben der Bühne steht der Bauplan.
+## Runde 219: "Eine größere Bühne", das nächste große gemeinsame Sparziel nach dem Bibber-Ei (riesenei.gd). Am Lagerfeuer vor der Bühne steht der Bauplan.
 ## Jeder darf jederzeit etwas dazulegen (Geld aus der gemeinsamen Kasse), jedes Mal liegt ein Balken mehr auf dem Stapel. Sind acht beisammen, baut Fritz
 ## die nächste von fünf Stufen, und die sieht man im ganzen Camp: zwei Türme, das große Dach mit dem Namen der Band, die Boxenwand, die Riesen-Gitarre
 ## und zuletzt zwei hölzerne Affen mit Becken. Je Stufe kommen mehr Tiere ins Publikum, und im Hut liegt etwas mehr.
@@ -9,7 +9,7 @@ const BK := preload("res://baukasten.gd")
 const JE := 8
 const PREIS := 50.0             # x Holzwert je Balken, 40 Balken bis zur fertigen Bühne
 const MEHR := 0.03              # so viel mehr Trinkgeld je Stufe
-const ORT := Vector3(9.4, 0, -6.4)   # vom Lagerfeuer aus
+const ORT := Vector3(1.4, 0, 6.2)   # vom Lagerfeuer aus, am Weg zur Bühne
 const PLATZ := AABB(Vector3(-1.1, 0, -0.9), Vector3(2.2, 2.3, 1.7))
 const STUFEN := [
 	["Zwei Türme", "Zwei Türme aus Balken stehen neben der Bühne, mit Lampen bis ganz oben. Die Wespen haben schon gefragt, was die Miete kostet."],
@@ -103,7 +103,7 @@ func _host() -> void:
 		var d := daten()
 		d.tag = 1
 		main.prog["bandgross"] = d
-		main._send_team(0, "Das Ei ist geschlüpft, und Fritz hat schon wieder einen Plan: eine größere Bühne! Der Bauplan steht neben der Bühne im Camp.")
+		main._send_team(0, "Das Ei ist geschlüpft, und Fritz hat schon wieder einen Plan: eine größere Bühne! Der Bauplan steht am Lagerfeuer vor der Bühne.")
 
 
 # ---------------------------------------------------------------- Alle Rechner
