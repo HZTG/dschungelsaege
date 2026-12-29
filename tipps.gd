@@ -38,6 +38,7 @@ const TIPPS := {
 		"Tipp: Bosse, Wächter, die Nebel-Truhe und jedes fünfte Level geben sicher eine neue Axt. Manchmal steigt auch aus einem ganz normalen Baum eine heraus!",
 		"Tipp: Vom Lagerfeuer gehen vier Straßen ab, die Ringgasse verbindet sie. Es gibt vier Viertel: Handwerk, Handel, Wohnen und Spaß. Vor jedem Gebäude steht ein Holzschild.",
 		"Tipp: Am Camp-Rand hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus: Zelt, Hütte, Blockhaus.",
+		"Tipp: Hack ohne Pause, dann wächst die Combo. Ab 10, 25 und 50 Treffern haust du +10, +20 und +35 % fester zu, und die Axt glüht.",
 		"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
 		"Tipp: In deinem Forst neben dem Haus pflanzt du Setzlinge. Sie wachsen nur, wenn die Erde nass ist: Kanne am Wasserfass füllen und gießen!",
 		"Tipp: Ein Prachtbaum aus dem eigenen Forst gibt das beste Holz. Ein Zaun lässt die Bäume 50 % schneller wachsen.",

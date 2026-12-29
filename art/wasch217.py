@@ -8,7 +8,7 @@ from figur_kit import *
 reset()
 pi = math.pi
 D0 = os.path.dirname(__file__)
-FUR = mat("Fur", (0.55, 0.55, 0.58)); FURD = mat("FurDark", (0.22, 0.22, 0.25)); FURL = mat("FurLight", (0.9, 0.9, 0.88))
+FUR = mat("Fur", (0.68, 0.63, 0.61)); FURD = mat("FurDark", (0.3, 0.25, 0.25)); FURL = mat("FurLight", (0.98, 0.95, 0.9)); BACKE = mat("BackeRosa", (0.98, 0.62, 0.6))
 NOSE = mat("PupilNase", (0.06, 0.05, 0.05)); LED = mat("TascheLeder", (0.5, 0.28, 0.12)); LEDD = mat("RiemenLeder", (0.3, 0.16, 0.07)); GOLD = mat("Gold", (1.0, 0.76, 0.25), 0.6, 0.4)
 SACK = mat("SackCloth", (0.72, 0.58, 0.36)); ROT = mat("RotCloth", (0.85, 0.2, 0.18)); BLAU = mat("BlauCloth", (0.22, 0.42, 0.8)); GRUEN = mat("GruenCloth", (0.3, 0.6, 0.28))
 GELB = mat("GelbCloth", (1.0, 0.8, 0.2)); ROSA = mat("RosaCloth", (0.98, 0.55, 0.7)); WEISS = mat("WeissCloth", (0.96, 0.94, 0.88)); LILA = mat("LilaCloth", (0.55, 0.32, 0.75))
@@ -29,27 +29,27 @@ def fertig(name, objs, origin=(0, 0, 0), kopf=False):
     alle.append(join(objs, name, origin))
 
 
-# ================================================================ Kopf (wie Ronny in art/dorf.py, Ohren und Augen einzeln)
-k = loft_z([(H - 0.2, 0.12, 0.1, 0.08, 0.02), (H - 0.12, 0.23, 0.17, 0.14, 0.02), (H - 0.03, 0.27, 0.19, 0.17, 0.0),
-            (H + 0.07, 0.245, 0.19, 0.19, 0.0), (H + 0.16, 0.21, 0.16, 0.19, -0.01), (H + 0.22, 0.15, 0.11, 0.15, -0.02), (H + 0.25, 0.07, 0.05, 0.08, -0.02)], FUR, 12)
-sn = huelle([Vector((a * 0.11, 0.12, H + 0.0)) for a in (-1, 1)] + [Vector((a * 0.12, 0.12, H - 0.13)) for a in (-1, 1)]
-            + [Vector((a * 0.065, 0.27, H - 0.035)) for a in (-1, 1)] + [Vector((a * 0.055, 0.26, H - 0.11)) for a in (-1, 1)]
-            + [Vector((0, 0.36, H - 0.07)), Vector((0, 0.2, H + 0.045))], FURL)
+# ================================================================ Kopf (Update 219, "Ronny muss süßer sein": rund, große Augen, kurze Schnauze, Plüschohren)
+k = loft_z([(H - 0.2, 0.12, 0.1, 0.08, 0.02), (H - 0.15, 0.25, 0.18, 0.15, 0.02), (H - 0.07, 0.315, 0.225, 0.2, 0.01),
+            (H + 0.03, 0.325, 0.235, 0.225, 0.0), (H + 0.12, 0.29, 0.215, 0.215, 0.0), (H + 0.2, 0.215, 0.16, 0.17, -0.01), (H + 0.25, 0.1, 0.075, 0.09, -0.01)], FUR, 16)
+sn = loft_z([(H - 0.155, 0.05, 0.25, 0.0, 0.0), (H - 0.135, 0.1, 0.3, 0.0, 0.0), (H - 0.085, 0.13, 0.325, 0.0, 0.0), (H - 0.035, 0.105, 0.3, 0.0, 0.0), (H - 0.005, 0.05, 0.25, 0.0, 0.0)], FURL, 12)
 h = [k, sn, loft_pfad([(Vector((0, -0.01, H - 0.36)), 0.13, 0.12), (Vector((0, 0, H - 0.18)), 0.12, 0.11)], FUR, 8),
-     kugel((0, 0.355, H - 0.055), 0.045, NOSE, 1.15, 0.8, 0.8), auf(sn, 0, H - 0.115, (0.06, 0.02, 0.014), pm("Mouth"))]
+     kugel((0, 0.325, H - 0.035), 0.05, NOSE, 1.25, 0.8, 0.85), kugel((-0.016, 0.362, H - 0.018), 0.012, pm("EyeWhite")), auf(sn, 0, H - 0.082, (0.012, 0.014, 0.045), pm("Mouth"))]
 augen_, ohr1, ohr2 = [], [], []
 for s in (-1, 1):
-    h.append(auf(sn, s * 0.045, H - 0.105, (0.04, 0.02, 0.014), pm("Mouth"), rot=-0.45 * s))
-    h.append(huelle([Vector((s * 0.19, 0.1, H)), Vector((s * 0.19, 0.12, H - 0.14)), Vector((s * 0.22, -0.05, H - 0.02)), Vector((s * 0.22, -0.04, H - 0.15)),
-                     Vector((s * 0.37, 0.02, H - 0.11)), Vector((s * 0.32, 0.07, H - 0.03)), Vector((s * 0.3, -0.01, H - 0.18))], FURL))
-    maske = scheibe(k, s * 0.11, H + 0.045, 0.2, 0.15, FURD, rot=0.3 * s)
-    h.append(maske)
-    augen_ += auge(maske, s * 0.1, H + 0.05, 0.1, 0.115, -0.01 * s)
-    h.append(auf(k, s * 0.105, H + 0.15, (0.09, 0.03, 0.028), FURL, rot=0.25 * s))
-    for ziel, ex, ez, kipp in ((ohr1, s * 0.165, H + 0.27, 0.3), (ohr2, s * 0.285, H + 0.1, 1.05)):   # ohr2: mit Hut klappen sie zur Seite
-        ohr = [Vector((ex + 0.09 * math.cos(w), -0.03 + d, ez + 0.09 * math.sin(w))) for w in [i * pi / 4 for i in range(8)] for d in (-0.035, 0.03) if math.sin(w) > -0.75]
-        innen = [Vector((ex + 0.055 * math.cos(w), 0.0, ez + 0.01 + 0.055 * math.sin(w))) for w in [i * pi / 3 for i in range(6)]]
-        ziel += drehe([huelle(ohr, FURD), huelle(innen + [Vector((ex, -0.01, ez))], FURL)], (ex, 0, ez - 0.06), (0, -kipp * s, 0))
+    h += [auf(sn, s * 0.024, H - 0.108, (0.05, 0.014, 0.013), pm("Mouth"), rot=-0.45 * s), auf(sn, s * 0.055, H - 0.099, (0.03, 0.014, 0.013), pm("Mouth"), rot=-0.95 * s)]
+    # heller Fleck über und neben der dunklen Maske, die nach außen spitz zuläuft: so gehen die Augen nicht unter
+    h.append(scheibe(k, s * 0.15, H + 0.09, 0.26, 0.2, FURL, rot=0.45 * s))
+    maske = scheibe(k, s * 0.135, H + 0.03, 0.27, 0.2, FURD, 0.022, -0.004, rot=0.4 * s)
+    h += [maske, scheibe(k, s * 0.235, H - 0.025, 0.13, 0.11, FURD, 0.022, -0.002, rot=0.6 * s), scheibe(k, s * 0.2, H - 0.098, 0.08, 0.05, BACKE, 0.024, -0.004)]
+    augen_ += auge(maske, s * 0.118, H + 0.042, 0.13, 0.165, -0.012 * s, pupille=NOSE)
+    augen_.append(scheibe(maske, s * 0.118 + 0.012, H + 0.0, 0.024, 0.026, pm("EyeWhite"), 0.03, -0.008))
+    h.append(huelle([Vector((s * x, y, H + z)) for x, y, z in ((0.27, 0.06, 0.0), (0.27, -0.07, 0.0), (0.24, 0.08, -0.13), (0.25, -0.06, -0.14), (0.385, 0.0, -0.09), (0.35, 0.03, -0.05))], FURL))
+    for ziel, ex, ez, kipp in ((ohr1, s * 0.235, H + 0.245, 0.45), (ohr2, s * 0.345, H + 0.1, 1.1)):   # ohr2: mit Hut klappen sie zur Seite
+        ohr = [Vector((ex + 0.125 * math.cos(w), -0.03 + d, ez + 0.12 * math.sin(w))) for w in [i * pi / 5 for i in range(10)] for d in (-0.045, 0.035) if math.sin(w) > -0.8]
+        innen = [Vector((ex + 0.08 * math.cos(w), 0.012, ez + 0.005 + 0.078 * math.sin(w))) for w in [i * pi / 5 for i in range(10)]]
+        ziel += drehe([huelle(ohr, FURD), huelle(innen + [Vector((ex, -0.01, ez))], BACKE)], (ex, 0, ez - 0.08), (0, -kipp * s, 0))
+h.append(huelle([Vector((x, y, H + z)) for x, y, z in ((-0.05, 0.02, 0.23), (0.05, 0.02, 0.23), (0, -0.05, 0.23), (0.03, 0.03, 0.29), (0.045, 0.0, 0.28))], FUR))   # Haarbüschel
 fertig("WbKopf", h, (0, 0, 1.5), True)
 fertig("AugeWb", augen_, (0, 0, 1.5), True)
 fertig("WbOhr1", ohr1, (0, 0, 1.5), True)
@@ -60,9 +60,9 @@ pf, r, o = [], [], []
 for i in range(7):
     t = i / 6
     pf.append(Vector((0.02 * i, -0.2 - 0.62 * t, 0.62 - 0.45 * t + 0.3 * t * t)))
-    r.append(0.07 + 0.065 * math.sin(pi * min(1, t * 1.3)) if i < 6 else 0.03)
+    r.append(0.09 + 0.12 * math.sin(pi * min(1, t * 1.15)) if i < 6 else 0.04)
 for i in range(6):
-    o.append(loft_pfad([(pf[i], r[i], r[i]), (pf[i + 1], r[i + 1], r[i + 1])], FURD if i % 2 else FUR, 8))
+    o.append(loft_pfad([(pf[i], r[i], r[i]), (pf[i + 1], r[i + 1], r[i + 1])], FURD if i % 2 else FUR, 10))
 fertig("WbSchwanz", o, (0, -0.2, 0.62))
 
 # ================================================================ Taschen im Rumpf-Raum
