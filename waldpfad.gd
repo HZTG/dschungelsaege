@@ -4,6 +4,7 @@ extends RefCounted
 
 const SCHRITT := 2.5
 const QUER := 1.5
+const BILD_US := 2000
 
 var main: Node
 var fk: Node
@@ -30,6 +31,7 @@ func strecke(k: int, r0: float, r1: float, frei: float, quer: int, meiden_: Arra
 	var alt := []
 	var ziel := Vector2i(-1, 0)
 	var best := 0
+	var t0 := Time.get_ticks_usec()
 	var n := int((r1 - r0) / SCHRITT) + 1
 	for i in n:
 		var r := r0 + i * SCHRITT
@@ -41,6 +43,9 @@ func strecke(k: int, r0: float, r1: float, frei: float, quer: int, meiden_: Arra
 		var v := []
 		var o := []
 		for j in range(-quer, quer + 1):
+			if not sofort and Time.get_ticks_usec() - t0 > BILD_US:  # der Host rechnet das nebenbei, nie viel in einem Bild
+				await main.get_tree().process_frame
+				t0 = Time.get_ticks_usec()
 			var p := m + s * j * QUER
 			var lang := 1
 			var her := j
@@ -48,7 +53,7 @@ func strecke(k: int, r0: float, r1: float, frei: float, quer: int, meiden_: Arra
 				if i > 0 and absi(j + d) <= quer and alt[j + d + quer] + 1 > lang:
 					lang = alt[j + d + quer] + 1
 					her = j + d
-			if nah.any(func(b): return Vector2(p.x - b[0].x, p.z - b[0].z).length() < float(b[1]) + frei) or luft(p, frei) < frei:
+			if nah.any(func(b): return Vector2(p.x - b[0].x, p.z - b[0].z).length() < float(b[1]) + frei) or luft(p, frei) < frei or main._dist_c(p) < r0 or main._dist_c(p) > r1 - frei:   # nie durch die Hecke am Rand
 				lang = 0
 			if lang > best:
 				best = lang
@@ -56,8 +61,6 @@ func strecke(k: int, r0: float, r1: float, frei: float, quer: int, meiden_: Arra
 			w.append(lang)
 			v.append(her)
 			o.append(p)
-		if i % 5 == 4 and not sofort:  # der Host rechnet das nebenbei, nie viel in einem Bild
-			await main.get_tree().process_frame
 		alt = w
 		von.append(v)
 		orte.append(o)
@@ -86,6 +89,11 @@ func meiden(z: int) -> Array:
 			out.append([b[0], minf(float(b[1]), 9.0)])
 	for w in main.draussen.ww.posts:
 		out.append([w.pos, 0.8])
+	var tb: Array = main.draussen.wald.tor.kreise() + main.draussen.bahn.kreise()
+	for k in main.draussen.spaet.kreise().filter(func(k): return not k in tb) + tb.map(func(k): return [k[0], k[1] - main._base_r(z) * main.SIZE_R[2]]):   # Tore, Riesen, Bäche, Hütten, Gleise: dort wächst auch kein Baum
+		var q: float = main._dist_c(k[0])
+		if q > main.ZR[z - 1] - 25.0 and q < main.ZR[z] + 25.0:
+			out.append(k)
 	for m in fk.module:
 		if m.get("wild") and m.node and main.prog.get("fk_platz", {}).has(str(m.node.name)):
 			var f: Array = main.prog.fk_platz[str(m.node.name)]

@@ -32,9 +32,9 @@ var orte_t := 0.0
 
 
 func _init() -> void:
-	ab = 2
-	bis_zone = 5
-	frei = 2.9
+	ab = 3
+	bis_zone = 9
+	frei = 2.6
 	tempo = 1.5
 	rast = 14.0
 	vorn = 4.0
@@ -67,9 +67,11 @@ func aufbau() -> void:
 		bild_.shaded = false
 		bild_.visibility_range_end = 40.0
 		k.add_child(bild_)
-		var preis_: Label3D = fk.schild(k, "", Vector3(0.27 if i < 3 else -0.27, -2.87, 0), 40, Color(0.28, 0.16, 0.08), PI * 0.5 if i < 3 else -PI * 0.5)
+		var preis_: Label3D = fk.schild(k, "", Vector3(0.27 if i < 3 else -0.27, -2.87, 0), 32, Color(0.28, 0.16, 0.08), PI * 0.5 if i < 3 else -PI * 0.5)
 		preis_.visibility_range_end = 16.0
-		preis_.outline_size = 10
+		preis_.outline_size = 8
+		preis_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		preis_.width = 1.05 / preis_.pixel_size   # schmaler als der Abstand der Körbe
 		preis_.outline_modulate = Color(1.0, 0.94, 0.8)
 		koerbe.append([k, bild_, preis_])
 	_waren()

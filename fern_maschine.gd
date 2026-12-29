@@ -253,7 +253,7 @@ func use(t: Array) -> void:
 func tier_liste() -> Array:
 	var l := []
 	for i in affen.size() if drin else 0:
-		l.append(["maschine%d" % i, affen[i].n, 1.75, "affe", AFFEN[i][0], affen[i].kopf])
+		l.append(["maschine%d" % i, affen[i].n, 2.05, "affe", AFFEN[i][0], affen[i].kopf])
 	return l
 
 

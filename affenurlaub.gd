@@ -6,7 +6,7 @@ extends "res://spassort.gd"
 const PLATZ := AABB(Vector3(-2.8, 0, -2.2), Vector3(5.6, 3.0, 4.4))
 const RINGE := [44.0, 50.0, 56.0, 62.0]
 const TG := "tiere215"
-const GAST := [["Onkel Ananas", Vector3(-1.75, 0, 0.35), 0.0], ["Tante Mango", Vector3(0.05, 0, 0.35), 0.0], ["Neffe Klick", Vector3(1.9, 0, -0.9), 0.5]]
+const GAST := [["Onkel Ananas", Vector3(-1.75, 0, 0.35), 0.0], ["Tante Mango", Vector3(0.05, 0, 0.35), 0.0], ["Neffe Knips", Vector3(1.9, 0, -0.9), 0.5]]
 const TAFEL := Vector3(1.75, 0, 1.6)
 ## [Satz, Sache aus der Tasche oder "", Prompt, so oft drücken, Dank]
 const WUNSCH := [

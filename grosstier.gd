@@ -97,12 +97,12 @@ func _suchen() -> void:
 		meiden += w.meiden(z)
 	var best := PackedVector3Array()
 	for i in main.TRAILS:
-		var p: PackedVector3Array = await w.strecke(posmod(tag + i, main.TRAILS), r0, r1, frei, 8, meiden)
+		var p: PackedVector3Array = await w.strecke(posmod(tag + i, main.TRAILS), r0, r1, frei, 12, meiden)
 		if not is_inside_tree():
 			return
 		if p.size() > best.size():
 			best = p
-		if best.size() * PFAD.SCHRITT >= 45.0:
+		if best.size() * PFAD.SCHRITT >= 40.0:
 			break
 	sucht = false
 	tag_ = tag
@@ -337,12 +337,18 @@ func probe_ende(alt: Dictionary) -> void:
 func probe_pfad() -> Array:
 	var f := []
 	var alt: int = main.unlocked_zone
-	main.unlocked_zone = main.MAX_ZONE
 	var w := PFAD.new()
 	w.main = main
 	w.fk = fk
 	sofort = true
-	call("_suchen")
+	var je := []
+	for z in range(ab, bis_zone + 1):   # bis hierhin freigeschaltet: so lang ist der Weg
+		main.unlocked_zone = z
+		pfad = PackedVector3Array()
+		lang = PackedFloat32Array()
+		call("_suchen")
+		je.append(int(ende()))
+	print("GROSSTIER %s je freie Zone ab %d: %s" % [name, ab, je])
 	sofort = false
 	main.unlocked_zone = alt
 	if ende() < 25.0:
@@ -362,11 +368,11 @@ func foto_da(nm: String, von: Vector3, nach: Vector3, zeit: float, vorher := Cal
 		main.day_time = zeit
 		main.world_event = ""
 		main.draussen.klima.force = "trocken"
-		tag_ = -1
-		for k in 900:
-			if da() and not sucht and tag_ >= 0:
-				break
+		while sucht:
 			await get_tree().process_frame
+		sofort = true
+		call("_suchen")
+		sofort = false
 		if not da():
 			return
 		s = ende() * 0.45

@@ -113,7 +113,7 @@ func sammeln() -> Array:
 			_dazu(x[0], x[1].w.n, x[2], x[3], x[4], x[1].w.get("kopf"))
 	for k in DORF:
 		if fk.affendorf.figur.has(k):
-			_dazu("dorf_" + k, fk.affendorf.figur[k].f.n, 1.75, "affe", DORF[k], fk.affendorf.figur[k].f.kopf)
+			_dazu("dorf_" + k, fk.affendorf.figur[k].f.n, 2.05, "affe", DORF[k], fk.affendorf.figur[k].f.kopf)
 	for art in fk.wildtiere.b:
 		var e: Dictionary = fk.wildtiere.b[art]
 		_dazu("wild_" + art, e.n, 1.35, {"tukan": "papagei", "otter": "waschbaer"}.get(art, "schwein"), {"tukan": "Tukan", "otter": "Otter", "guertel": "Gürteltier"}[art], e.f.get("kopf"), e.f.get("unter"))
@@ -592,7 +592,7 @@ func stueck(h: String, gross: int, nr: int, b: PackedByteArray) -> void:
 
 func _post(delta: float) -> void:
 	post_t -= delta
-	if post.is_empty() or post_t > 0.0 or delta > 0.05:  # ruckelt es gerade, warten die Stimmen
+	if post.is_empty() or post_t > 0.0 or delta > 0.05 and post_t > -2.0:  # ruckelt es gerade, warten die Stimmen, aber höchstens zwei Sekunden
 		return
 	post_t = STUECK_S
 	var p: Array = post[0]
