@@ -468,8 +468,7 @@ func posen() -> void:
 	main.shot_posen.append(["kullertal_platz", func():
 		await fuer_bild()
 		main._pose(M + Vector3(3, 0.2, 31), M + Vector3(-2, 0, 0), 0.05)
-		await get_tree().create_timer(1.0).timeout
-		print("MESS kullertal_platz Aufrufe ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " Dreiecke ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))])
+		await get_tree().create_timer(1.0).timeout])
 	main.shot_posen.append(["kullertal_oben", func():
 		var c := Camera3D.new()
 		main.add_child(c)
