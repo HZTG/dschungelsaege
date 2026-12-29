@@ -62,8 +62,10 @@ static func lies(mesh: Mesh, s: int, nur_vier := false) -> Array:
 
 ## Unsere Modelle haben Bild-Koordinaten, die keiner braucht: die Muster liegen über den Ort (triplanar) auf
 static func _ohne_bild(mesh: Mesh, s: int) -> bool:
-	var m := mesh.surface_get_material(s) as BaseMaterial3D
-	return m != null and mesh.surface_get_format(s) & (Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_CUSTOM0) == 0 \
+	var m := mesh.surface_get_material(s)
+	if m is ShaderMaterial and m.shader and m.shader.resource_path == "res://shaders/gesicht.gdshader":  # Augen und Mund: der Shader nimmt nur die Ecken
+		return true
+	return m is BaseMaterial3D and mesh.surface_get_format(s) & (Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_CUSTOM0) == 0 \
 		and (m.uv1_triplanar or range(BaseMaterial3D.TEXTURE_MAX).all(func(i): return m.get_texture(i) == null))
 
 
