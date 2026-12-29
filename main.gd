@@ -225,6 +225,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		float hof_s = lm.g + welle;
 		float liegt = schnee * (1.0 - step(0.44, weg_s)) * step(smoothstep(120.0, 205.0, d), noise(pp * 0.16 + 3.0) * 0.75 + noise(pp * 0.9) * 0.25);
 		liegt *= mix(1.0, 0.85 * step(0.3, noise(pp * 1.3)), step(0.5, hof_s));  // vor den Türen nur ein Hauch
+		liegt = max(liegt, schnee * 0.8 * step(d, 104.0) * step(0.6, noise(pp * 0.3 + 9.0) * 0.7 + noise(pp * 1.7) * 0.3));  // auch auf den Wegen bleibt hier und da etwas liegen
 		vec3 decke = mix(vec3(0.6, 0.71, 0.9), vec3(0.84, 0.9, 0.98), floor(n * 5.0) / 5.0 + 0.2);
 		decke = mix(decke, vec3(0.95, 0.97, 1.0), step(0.2, weg_s));  // der Wall vom Schaufeln
 		col = mix(col, decke, clamp(liegt, 0.0, 1.0));

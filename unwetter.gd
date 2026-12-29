@@ -106,7 +106,7 @@ func nass() -> float:
 
 ## Runde 217: im Winter vom Camp schneit es, statt zu regnen
 func flocken() -> bool:
-	return main.funktionen.campjahr.jahreszeit() == 3
+	return main.funktionen.campjahr.jahreszeit() == 3 or main.local_player and main.funktionen.wintertal.innen(main.local_player.global_position)
 
 
 func _process(delta: float) -> void:
@@ -169,6 +169,8 @@ func _zeigen() -> void:
 
 ## main._event_visuals: Himmel, Sonne und Dunst. Nachts wird es kaum dunkler, man muss die Wege noch sehen
 func licht() -> void:
+	if main.funktionen:
+		main.funktionen.wintertal.luft(lerpf(0.25, 1.0, main.licht_hell))
 	main.sky_res.sturm = dunkel
 	if dunkel <= 0.0 or not im_freien:
 		return

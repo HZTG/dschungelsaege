@@ -9,7 +9,7 @@ const REIHEN := [[8, 2.9, 0.0, 1.0], [7, 2.75, 0.62, 1.0], [5, 2.05, 1.22, 1.0],
 const STAPEL := Vector3(5.6, 0, 2.6)
 const HALLE := Vector3(0, 0, 260)       # weit weg vom Tal, so groß wie eine Turnhalle
 const HALLE_R := 15.0
-const JAMES := ["Der Herr wünschen? Wir haben Kakao, Kakao und warmen Kakao.", "Bitte Schuhe ausziehen. Nein, doch nicht. Bitte wieder anziehen.", "Außen drei Meter, innen dreißig. Fragen Sie nicht. Es ist Eis.", "Wir hatten auch ein Schwimmbad. Es ist zugefroren. Alles ist zugefroren.", "Das Sofa ist echt. Der Gast darauf auch. Er bewegt sich nur nicht.", "Miete? Zahlen Sie in Fisch."]
+const JAMES := ["Was darf es sein? Wir haben Kakao, Kakao und warmen Kakao.", "Bitte Schuhe ausziehen. Nein, doch nicht. Bitte wieder anziehen.", "Außen drei Meter, innen dreißig. Fragen Sie nicht. Es ist Eis.", "Wir hatten auch ein Schwimmbad. Es ist zugefroren. Alles ist zugefroren.", "Das Sofa ist echt. Der Gast darauf auch. Er bewegt sich nur nicht.", "Miete? Zahlen Sie in Fisch."]
 
 var steine: Array = []
 var kuppel: Node3D
@@ -101,7 +101,7 @@ func _steine() -> void:
 			node.add_child(kuppel)
 			var mi := MeshInstance3D.new()
 			mi.mesh = b.mesh("kuppel")
-			mi.material_override = main.zonen.blick_stoff
+			mi.material_override = fk.wintertal.stoff()
 			kuppel.add_child(mi)
 			if alt >= 0:
 				kuppel.scale = Vector3.ONE * 0.05
@@ -222,7 +222,7 @@ func _halle() -> void:
 	b.loft([b.ring(Vector3(0, -0.02, 0), HALLE_R + 1.6, 26), b.ring(Vector3(0, 0.0, 0), HALLE_R + 1.6, 26)], b.f("cfe2f2"))
 	var mi := MeshInstance3D.new()
 	mi.mesh = b.mesh("halle")
-	mi.material_override = main.zonen.blick_stoff
+	mi.material_override = fk.wintertal.stoff()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	halle.add_child(mi)
 	modell("w_teppich", Vector3.ZERO, halle)
@@ -233,8 +233,8 @@ func _halle() -> void:
 	modell("w_rutsche", Vector3(9.4, 0, -4.6), halle, 1.0, 0.9)
 	modell("w_tunnel", Vector3(0, 0, -14.6), halle, 1.5, PI)
 	fk.schild(halle, tr("HINAUS"), Vector3(0, 3.1, -13.6), 90, Color(0.9, 0.97, 1.0), 0.0)
-	fk.schild(halle, tr("KAKAO-BAR"), Vector3(-9.2, 3.2, 8.6), 100, Color(1, 0.9, 0.6), PI - 0.8)
-	wand = fk.schild(halle, "", Vector3(0, 5.4, 13.3), 74, Color(1, 0.95, 0.8))
+	fk.schild(halle, tr("KAKAO-BAR"), Vector3(-9.2, 3.4, 8.6), 190, Color(1, 0.9, 0.6), PI - 0.8)
+	wand = fk.schild(halle, "", Vector3(0, 5.6, 13.0), 170, Color(1, 0.95, 0.8))
 	for k in 4:
 		modell("w_tasse", Vector3(-8.2 + 0.4 * k, 1.21, 6.6 + 0.35 * k), halle)
 	james = pingu(halle, Vector3(-8.4, 0, 8.0), 1.35, -0.8 + PI)

@@ -99,7 +99,7 @@ func schritt(delta: float, l: float) -> Array:
 	v = maxf(v, 4.0 if rest > 2.0 else 0.0)
 	if rest < BOB.AUSLAUF:
 		v = minf(v, maxf(6.0, sqrt(rest * 14.0)))
-	vw += (BOB.kurve(s) * v * v / BOB.R * 0.62 - 3.4 * sin(w) + l * 6.2 * clampf(v / 9.0, 0.2, 1.0) * float(kipp <= 0.0) - vw * 1.7) * delta
+	vw += (BOB.kurve(s) * v * v / BOB.R * 0.95 - 3.4 * sin(w) + l * 6.2 * clampf(v / 9.0, 0.2, 1.0) * float(kipp <= 0.0) - vw * 1.7) * delta
 	w += vw * delta
 	if absf(w) > KIPP:
 		w = signf(w) * KIPP

@@ -145,7 +145,7 @@ func bild(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var so := sonne()
 	weich = move_toward(weich, 1.0 if so else 0.0, delta * 0.5)
-	note.text = tr("NOTE HEUTE:\n1 mit Herz") if so else tr("NOTE HEUTE:\n%s") % ["5 minus", "4, wenn du gehst", "ungenügend", "6. Setzen!"][int(main.draussen.klima.tage()) % 4]
+	note.text = tr("NOTE HEUTE:\n1 mit Herz") if so else tr("NOTE HEUTE:\n%s") % tr(["5 minus", "4, wenn du gehst", "ungenügend", "6. Setzen!"][int(main.draussen.klima.tage()) % 4])
 	if war_sonne and not so and nah(16.0):
 		rede(leib, 3.75, PEINLICH, 6.0)
 	war_sonne = so
