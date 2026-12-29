@@ -646,6 +646,7 @@ func posen() -> void:
 		ma.haus.auffrischen()
 		await get_tree().create_timer(1.6).timeout
 		var t: Transform3D = ma.haus.grund[0].node.global_transform
+		print("STUBE ", t, ma.haus.namen(), ma.haus.grund.size())
 		var h: Vector3 = ma.haus.HAUS_POS
 		ma._pose(t * (h + Vector3(0.2, 0.16, -1.5)), t * (h + Vector3(-0.1, 0.9, 1.6)), -0.12)
 		await get_tree().create_timer(1.0).timeout])
