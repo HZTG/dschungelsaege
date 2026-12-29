@@ -1375,7 +1375,10 @@ func _local_move(delta: float) -> void:
 		speed *= main.draussen.spaet.dinge[25].wehr.tempo()  # Update 185: Harz klebt, Steigeisen am Mega-Baum
 	var boden := is_on_floor()
 	var soll := Vector2(dir.x, dir.z) * speed
-	lauf = soll if main.mobile else lauf.move_toward(soll, maxf(speed, WALK) * delta / (ANLAUF if boden else ANLAUF_LUFT))
+	if main.funktionen and main.funktionen.eis and not riding and main.funktionen.eis.auf_eis(global_position):   # Runde 217: glatt
+		lauf = main.funktionen.eis.gleiten(lauf, soll, delta)
+	else:
+		lauf = soll if main.mobile else lauf.move_toward(soll, maxf(speed, WALK) * delta / (ANLAUF if boden else ANLAUF_LUFT))
 	velocity.x = lauf.x + push.x
 	velocity.z = lauf.y + push.z
 	boden_t = KANTE_S if boden else boden_t - delta

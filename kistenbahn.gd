@@ -78,7 +78,11 @@ static func weg(ab: bool) -> PackedVector3Array:
 
 
 static func richtung(s: float, ab := false) -> Vector3:
-	var p := weg(ab)
+	return richtung_auf(weg(ab), s)
+
+
+## Auf irgendeiner Linie mit einem Punkt je Meter (auch bobbahn.gd)
+static func richtung_auf(p: PackedVector3Array, s: float) -> Vector3:
 	var i := clampi(int(s), 0, p.size() - 2)
 	var r0 := p[mini(i + 2, p.size() - 1)] - p[maxi(i - 2, 0)]
 	var r1 := p[mini(i + 3, p.size() - 1)] - p[maxi(i - 1, 0)]
@@ -87,8 +91,12 @@ static func richtung(s: float, ab := false) -> Vector3:
 
 ## Krümmung je Meter, + = Kurve nach links
 static func kurve(s: float, ab := false) -> float:
-	var a := richtung(s - 2.0, ab)
-	var b := richtung(s + 4.0, ab)
+	return kurve_auf(weg(ab), s)
+
+
+static func kurve_auf(p: PackedVector3Array, s: float) -> float:
+	var a := richtung_auf(p, s - 2.0)
+	var b := richtung_auf(p, s + 4.0)
 	return wrapf(atan2(-b.x, -b.z) - atan2(-a.x, -a.z), -PI, PI) / 6.0
 
 
