@@ -73,7 +73,7 @@ func _lauf() -> void:
 	_gast_los(1)
 	await _bis(func(): return main.players_node.get_child_count() == 2, 120.0)
 	await _warte(6.0)
-	for a in nr.REIHE_N:
+	for a in ["schlafwandler", "gespenst", "polarlicht", "nachtparty", "mondleiter"]:
 		main.day_time = 0.85
 		nr.gewesen = true
 		_pruef(nr.starte(a, fk.stumpf.wegstelle(2)), a + " beginnt")

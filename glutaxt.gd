@@ -298,10 +298,14 @@ func posen() -> void:
 
 #TMPA
 func _tmp() -> void:
-	var k := [[Vector3(0.38, -0.42, -0.65), Vector3(0.15, 0.35, 0.0)], [Vector3(0.42, -0.46, -0.62), Vector3(-0.1, -0.35, 0.25)], [Vector3(0.44, -0.5, -0.7), Vector3(-0.25, 0.9, 0.2)], [Vector3(0.44, -0.5, -0.7), Vector3(-0.35, -0.9, 0.1)], [Vector3(0.46, -0.5, -0.7), Vector3(0.0, 1.5, 0.35)], [Vector3(0.46, -0.5, -0.7), Vector3(-0.45, 0.2, 0.35)], [Vector3(0.46, -0.52, -0.7), Vector3(-0.2, 2.2, 0.3)], [Vector3(0.46, -0.52, -0.7), Vector3(-0.45, -1.5, 0.0)]]
+	var k := [[Vector3(0.45, -0.55, -0.68), Vector3(-0.3, 0.65, 0.25)], [Vector3(0.45, -0.53, -0.68), Vector3(-0.35, 0.45, 0.3)], [Vector3(0.44, -0.58, -0.66), Vector3(-0.2, 0.8, 0.15)], [Vector3(0.5, -0.55, -0.7), Vector3(-0.45, 0.6, 0.4)]]
 	for i in k.size():
-		main.shot_posen.append(["vm%d" % i, func():
-			var lp = main.local_player
-			lp.vm_ort = k[i][0]
-			lp.vm_dreh = k[i][1]
-			await get_tree().create_timer(1.2).timeout])
+		main.shot_posen.append(["vn%d" % i, func():
+			main.local_player.perfect_n = 0
+			main.local_player.vm_ruhe = k[i]
+			await get_tree().create_timer(0.8).timeout])
+	for i in 7:
+		main.shot_posen.append(["vs%d" % i, func():
+			main.local_player.vm_ruhe = k[0]
+			main.local_player.set_meta("autochop", true)
+			await get_tree().create_timer(0.07 * i).timeout])
