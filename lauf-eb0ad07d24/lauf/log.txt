@@ -1,0 +1,2623 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 213
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 223350  ms: 15765
+Welt gebaut in 29425 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS start_ms=38772 lade_ms=20124 speicher=563 MB hoechstens=564 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone1 q2 aufrufe=392 dreiecke=470482 objekte=676 knoten=17286 skript_ms=348.5 speicher=659 bildspeicher=400 texturen=193
+MESSANTEIL zone1 q2 welt=319/361291 schatten=0/100117 durchsichtig=6 bedeckt=0.01 (in Tausendstel) Tor2_0/@MeshInstance3D@11039/@Label3D 3, Tor2_0/@MeshInstance3D@11036/@Label3D 2, Tor2_0/@MeshInstance3D@11042/@Label3D 2, Tor3_0/@MeshInstance3D@18514/@Label3D 2, Tor3_0/@MeshInstance3D@18517/@Label3D 2, Tor3_0/@MeshInstance3D@18520/@Label3D 2
+MESS zone1 q1 aufrufe=304 dreiecke=462021 objekte=480 knoten=17287 skript_ms=341.4 speicher=660 bildspeicher=406 texturen=192
+MESSANTEIL zone1 q1 welt=238/356699 schatten=0/96798 durchsichtig=6 bedeckt=0.01 (in Tausendstel) Tor2_0/@MeshInstance3D@11039/@Label3D 3, Tor2_0/@MeshInstance3D@11036/@Label3D 2, Tor2_0/@MeshInstance3D@11042/@Label3D 2, Tor3_0/@MeshInstance3D@18514/@Label3D 2, Tor3_0/@MeshInstance3D@18517/@Label3D 2, Tor3_0/@MeshInstance3D@18520/@Label3D 2
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone1 q0 aufrufe=207 dreiecke=258523 objekte=482 knoten=17262 skript_ms=157.7 speicher=659 bildspeicher=406 texturen=191
+MESSANTEIL zone1 q0 welt=139/249477 schatten=0/0 durchsichtig=6 bedeckt=0.01 (in Tausendstel) Tor2_0/@MeshInstance3D@11039/@Label3D 3, Tor2_0/@MeshInstance3D@11036/@Label3D 2, Tor2_0/@MeshInstance3D@11042/@Label3D 2, Tor3_0/@MeshInstance3D@18514/@Label3D 2, Tor3_0/@MeshInstance3D@18517/@Label3D 2, Tor3_0/@MeshInstance3D@18520/@Label3D 2
+MESSDREIECK zone1 q0 Wald Laub 30 m 58044, Wald Laub 70 m 55246, Wald Laub 50 m 42198, Wald Rinde 30 m 39226, Wald Laub 999 m 34550, Netz bis 60 m 14036, Wald Rinde 999 m 12270, Wald Rinde 50 m 7890, welt149:ZaunFabrik 40 m 7448, welt149:ZaunFabrik 20 m 7448, Laternen_handwerk 7128, Wald Rinde 70 m 4980, Netz bis 104 m 4464, Netz bis 0 m 4460, Tor3_0/@MeshInstance3D 3764, Netz bis 54 m 2632, Wegrand_rosa_handwerk 2628, Wegrand_gelb_handwerk 2628, Netz bis 105 m 2124, Wegrand_gras_handwerk_2_ 2106, Eck5/@MeshInstance3D 1549, blickfang:Holzlaster 60 m 1530, blickfang:Holzlaster 80 m 1530, Players/1/@Node3D@10421/@Spr 1456, ZonenLandschaft/@Node3D 1138, welt3:Laub2 0 m 1040, fuehlen:Eichhoernchen 40 m 832, Wegrand_steinA_handwerk 432, Totem0/@MeshInstance3D 432, Netz bis 143 m 368
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 4746 Teile 4
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 6464 Teile 5
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 1104 Teile 2
+MESSSTUECK zone1 später bis 104 Flächen 2 Ecken 11194 Teile 5
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 5816 Teile 4
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 5816 Teile 4
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 5816 Teile 4
+MESSSTUECK zone1 später bis 60 Flächen 5 Ecken 23852 Teile 16
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 3563 Teile 16
+MESSSTUECK zone1 später bis 60 Flächen 4 Ecken 4644 Teile 14
+MESSSTUECK zone1 später bis 60 Flächen 2 Ecken 3456 Teile 6
+MESSSTUECK zone1 später bis 60 Flächen 5 Ecken 24710 Teile 18
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 199 Teile 7
+MESSSTUECK zone1 später bis 54 Flächen 1 Ecken 1538 Teile 1
+MESSSTUECK zone1 später bis 30 Flächen 3 Ecken 11480 Teile 4
+MESSSTUECK zone1 später bis 60 Flächen 21 Ecken 153351 Teile 40
+MESSSTUECK zone1 später bis 60 Flächen 20 Ecken 138443 Teile 60
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 5816 Teile 4
+MESSSTUECK zone1 später bis 30 Flächen 3 Ecken 15499 Teile 13
+MESSSTUECK zone1 später bis 15 Flächen 12 Ecken 63339 Teile 71
+MESSSTUECK zone1 später bis 60 Flächen 9 Ecken 51476 Teile 18
+MESSSTUECK zone1 später bis 54 Flächen 1 Ecken 2568 Teile 2
+MESSSTUECK zone1 später bis 33 Flächen 6 Ecken 29066 Teile 29
+MESSSTUECK zone1 später bis 33 Flächen 7 Ecken 38769 Teile 54
+MESSSTUECK zone1 später bis 15 Flächen 4 Ecken 5397 Teile 28
+MESSSTUECK zone1 später bis 30 Flächen 1 Ecken 3148 Teile 1
+MESSSTUECK zone1 später bis 54 Flächen 1 Ecken 1092 Teile 5
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 1200 Teile 2
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 4616 Teile 2
+MESSSTUECK zone1 später bis 33 Flächen 5 Ecken 9686 Teile 12
+MESSSTUECK zone1 später bis 33 Flächen 7 Ecken 26772 Teile 10
+MESSSTUECK zone1 später bis 15 Flächen 6 Ecken 20600 Teile 26
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 1188 Teile 10
+MESSSTUECK zone1 später bis 60 Flächen 7 Ecken 52457 Teile 12
+MESSSTUECK zone1 später bis 15 Flächen 4 Ecken 15660 Teile 43
+MESSSTUECK zone1 später bis 60 Flächen 7 Ecken 44089 Teile 23
+MESSSTUECK zone1 später bis 15 Flächen 5 Ecken 13482 Teile 39
+MESSSTUECK zone1 später bis 30 Flächen 4 Ecken 18573 Teile 2
+MESSSTUECK zone1 später bis 66 Flächen 14 Ecken 87349 Teile 31
+MESSSTUECK zone1 später bis 15 Flächen 3 Ecken 1050 Teile 8
+MESSSTUECK zone1 später bis 15 Flächen 3 Ecken 878 Teile 6
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 4617 Teile 7
+MESSSTUECK zone1 später bis 15 Flächen 7 Ecken 33184 Teile 67
+MESSSTUECK zone1 später bis 15 Flächen 3 Ecken 14772 Teile 44
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 2640 Teile 26
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 4728 Teile 2
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 538 Teile 1
+MESSSTUECK zone1 später bis 54 Flächen 2 Ecken 6336 Teile 4
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 552 Teile 2
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 2592 Teile 4
+MESSSTUECK zone1 später bis 15 Flächen 5 Ecken 20796 Teile 14
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 3600 Teile 6
+MESSSTUECK zone1 später bis 60 Flächen 2 Ecken 4200 Teile 2
+MESSSTUECK zone1 später bis 0 Flächen 2 Ecken 9240 Teile 2
+MESSSTUECK zone1 später bis 60 Flächen 3 Ecken 21426 Teile 1
+MESSSTUECK zone1 später bis 33 Flächen 1 Ecken 4662 Teile 14
+MESSSTUECK zone1 später bis 0 Flächen 2 Ecken 12810 Teile 1
+MESSSTUECK zone1 später bis 0 Flächen 2 Ecken 13722 Teile 1
+MESSSTUECK zone1 später bis 30 Flächen 1 Ecken 336 Teile 2
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 612 Teile 3
+MESSSTUECK zone1 später bis 15 Flächen 6 Ecken 29266 Teile 49
+MESSSTUECK zone1 später bis 30 Flächen 5 Ecken 20519 Teile 15
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 7333 Teile 16
+MESSSTUECK zone1 später bis 15 Flächen 1 Ecken 1928 Teile 7
+MESSSTUECK zone1 später bis 30 Flächen 1 Ecken 7128 Teile 3
+MESSSTUECK zone1 später bis 60 Flächen 6 Ecken 38322 Teile 1
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 7398 Teile 1
+MESSSTUECK zone1 später bis 15 Flächen 1 Ecken 1054 Teile 6
+MESSSTUECK zone1 später bis 30 Flächen 3 Ecken 8243 Teile 5
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 685 Teile 2
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 3022 Teile 9
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 10470 Teile 10
+MESSSTUECK zone1 später bis 15 Flächen 3 Ecken 8966 Teile 22
+MESSSTUECK zone1 später bis 66 Flächen 10 Ecken 70908 Teile 90
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 1020 Teile 5
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 6330 Teile 12
+MESSSTUECK zone1 später bis 33 Flächen 5 Ecken 23714 Teile 46
+MESSSTUECK zone1 später bis 15 Flächen 3 Ecken 20280 Teile 8
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 3056 Teile 8
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 4451 Teile 10
+MESSSTUECK zone1 später bis 30 Flächen 3 Ecken 9312 Teile 2
+MESSSTUECK zone1 später bis 30 Flächen 3 Ecken 1558 Teile 2
+MESSSTUECK zone1 später bis 15 Flächen 3 Ecken 890 Teile 8
+MESSSTUECK zone1 später bis 54 Flächen 2 Ecken 3624 Teile 7
+MESSSTUECK zone1 später bis 15 Flächen 3 Ecken 1400 Teile 6
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 586 Teile 2
+MESSSTUECK zone1 später bis 30 Flächen 4 Ecken 10175 Teile 7
+MESSSTUECK zone1 später bis 15 Flächen 1 Ecken 1140 Teile 8
+MESSSTUECK zone1 später bis 30 Flächen 3 Ecken 16544 Teile 20
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 6969 Teile 9
+MESSSTUECK zone1 später bis 49 Flächen 2 Ecken 13614 Teile 1
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 1522 Teile 4
+MESSSTUECK zone1 später bis 60 Flächen 3 Ecken 28342 Teile 5
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 648 Teile 2
+MESSSTUECK zone1 später bis 15 Flächen 1 Ecken 216 Teile 3
+MESSSTUECK zone1 später bis 33 Flächen 5 Ecken 9557 Teile 30
+MESSSTUECK zone1 später bis 54 Flächen 1 Ecken 1410 Teile 7
+MESSSTUECK zone1 später bis 54 Flächen 1 Ecken 405 Teile 5
+MESSSTUECK zone1 später bis 143 Flächen 1 Ecken 4128 Teile 4
+MESSSTUECK zone1 später bis 60 Flächen 2 Ecken 11488 Teile 2
+MESSSTUECK zone1 später bis 49 Flächen 1 Ecken 1296 Teile 1
+MESSSTUECK zone1 später bis 60 Flächen 2 Ecken 8524 Teile 2
+MESSSTUECK zone1 später bis 60 Flächen 3 Ecken 20062 Teile 6
+MESSSTUECK zone1 später bis 15 Flächen 1 Ecken 1526 Teile 1
+MESSSTUECK zone1 später bis 33 Flächen 2 Ecken 288 Teile 8
+MESSSTUECK zone1 später bis 15 Flächen 5 Ecken 18057 Teile 19
+MESSSTUECK zone1 später bis 60 Flächen 5 Ecken 39250 Teile 5
+MESSSTUECK zone1 später bis 33 Flächen 2 Ecken 6429 Teile 3
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 1560 Teile 3
+MESSSTUECK zone1 später bis 33 Flächen 2 Ecken 1570 Teile 12
+MESSSTUECK zone1 später bis 33 Flächen 1 Ecken 1850 Teile 8
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 1300 Teile 3
+MESSSTUECK zone1 später bis 143 Flächen 1 Ecken 3492 Teile 3
+MESSSTUECK zone1 später bis 143 Flächen 1 Ecken 3492 Teile 3
+MESSSTUECK zone1 später bis 143 Flächen 1 Ecken 780 Teile 1
+MESSSTUECK zone1 später bis 143 Flächen 1 Ecken 3492 Teile 3
+MESSSTUECK zone1 später bis 143 Flächen 1 Ecken 3492 Teile 3
+MESSSTUECK zone1 später bis 143 Flächen 1 Ecken 780 Teile 1
+MESSSTUECK zone1 später bis 30 Flächen 1 Ecken 7176 Teile 23
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 2712 Teile 2
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 2712 Teile 2
+MESSSTUECK zone1 später bis 104 Flächen 1 Ecken 2712 Teile 2
+MESSSTUECK zone1 später bis 30 Flächen 2 Ecken 8554 Teile 13
+MESSSTUECK zone1 später bis 15 Flächen 1 Ecken 828 Teile 3
+MESSSTUECK zone1 später bis 15 Flächen 2 Ecken 1926 Teile 5
+MESSSTUECK zone1 später bis 33 Flächen 1 Ecken 576 Teile 24
+MESSSTUECK zone1 später bis 33 Flächen 2 Ecken 553 Teile 5
+MESSSTUECK zone1 später bis 13 Flächen 2 Ecken 426 Teile 5
+MESSSTUECK zone1 später bis 25 Flächen 3 Ecken 3374 Teile 4
+MESSSTUECK zone1 später bis 105 Flächen 1 Ecken 4464 Teile 5
+MESSSTUECK zone1 später bis 33 Flächen 1 Ecken 978 Teile 2
+MESSSTUECK zone1 später bis 25 Flächen 1 Ecken 3120 Teile 2
+MESSSTUECK zone1 später bis 33 Flächen 3 Ecken 1764 Teile 12
+MESSSTUECK zone1 später bis 105 Flächen 1 Ecken 4464 Teile 5
+MESSSTUECK zone1 später bis 54 Flächen 5 Ecken 27338 Teile 10
+MESSSTUECK zone1 später bis 13 Flächen 1 Ecken 4320 Teile 3
+MESSSTUECK zone1 später bis 25 Flächen 2 Ecken 3669 Teile 1
+MESSSTUECK zone1 später bis 13 Flächen 2 Ecken 990 Teile 4
+MESSSTUECK zone1 später bis 33 Flächen 1 Ecken 144 Teile 6
+MESSSTUECK zone1 später bis 33 Flächen 1 Ecken 1810 Teile 3
+MESSSTUECK zone1 später bis 54 Flächen 2 Ecken 15706 Teile 22
+MESSSTUECK zone1 später bis 13 Flächen 2 Ecken 1400 Teile 3
+MESSSTUECK zone1 später bis 25 Flächen 1 Ecken 432 Teile 2
+MESSSTUECK zone1 später bis 13 Flächen 4 Ecken 3476 Teile 12
+MESSSTUECK zone1 später bis 54 Flächen 2 Ecken 2541 Teile 3
+MESSSTUECK zone1 später bis 13 Flächen 3 Ecken 10199 Teile 12
+MESSSTUECK zone1 später bis 25 Flächen 1 Ecken 2915 Teile 4
+MESSSTUECK zone1 später bis 25 Flächen 2 Ecken 8034 Teile 5
+MESSSTUECK zone1 später bis 25 Flächen 4 Ecken 19554 Teile 6
+MESSSTUECK zone1 später bis 54 Flächen 1 Ecken 2056 Teile 3
+MESSSTUECK zone1 später bis 13 Flächen 1 Ecken 840 Teile 4
+MESSSTUECK zone1 später bis 13 Flächen 1 Ecken 8000 Teile 18
+MESSSTUECK zone1 später bis 13 Flächen 1 Ecken 720 Teile 5
+MESSRUF zone1 Netze 11 Flächen: bis 60  cull_disabled, diffuse_lambert_wrap, specular_disabled 3, bis 104  cull_disabled, diffuse_lambert_wrap, specular_disabled 3, bis 60  cull_back, diffuse_lambert_wrap, specular_disabled 1, bis 60  cull_back, diffuse_burley, specular_disabled 1, bis 0  cull_back, diffuse_lambert_wrap, specular_disabled 1, bis 0  cull_disabled, diffuse_lambert_wrap, specular_disabled 1, bis 105  cull_disabled, diffuse_lambert_wrap, specular_disabled 1
+MESSRUF zone1 Arten MultiMeshInstance3D 82, MeshInstance3D 22, Label3D 12 | :StammPalmeWeit 13, :KroneFarnWeit 10, :KroneRundWeit 9, :StammWurzelWeit 8, :Eichhoernchen 7, Tor2_ 6, :StammBrettWeit 6, Tor3_ 6, :KroneTanneWeit 5, :KroneBambusWeit 5, :StammBambusWeit 3, :KroneBananeWeit 3, :Holzlaster 2, @MultiMeshInstance3D 2, :KroneTanne 2, :KroneRund 2, :StammWurzel 2, :KroneBambus 2, :StammBambus 2, :ZaunFabrik 2, :Pumpe 1, :PumpeHebel 1, Tor3_:TorBruecke 1, :Kiste 1, :VHoehle 1, :VAugen 1, :Laub2 1, Leben<leben.gd 1, Eck:GesichtBaum 1, @StaticBody3D 1, ZonenLandschaft:Blick3 1, Totem:TotemPlatz 1, :SAxt2<player.gd 1, <player.gd 1, Wegrand_steinA_handwerk 1, Wegrand_rosa_handwerk 1, Wegrand_gelb_handwerk 1, Wegrand_gras_handwerk_2_ 1, Laternen_handwerk 1
+MESSRUF zone1 Anzeige 71 @CanvasLayer@10085/@Control@10086 Control 46, TouchEbene/@Control@10453 touch.gd 25, @Control@10086/@Label@10113 Label 2
+MESSKNOTEN zone1 rechnen: 391, Bild ohne alle Knoten 8.90 ms, Bewegungen 9, CPUParticles3D 35, CPUParticles2D 2, hausstufen.gd 2, AudioStreamPlayer 2, zeitkapsel.gd 1, waldradio.gd 1, tagesding.gd 1, andenken.gd 1, rueckspulen.gd 1, wegvogel.gd 1, gepaeck.gd 1, gerede.gd 1, zeigen.gd 1, affenstreich.gd 1, kapimehr.gd 1, fotoraetsel.gd 1, zweisaege.gd 1, otterbach.gd 1, schnecken.gd 1, tukanpost.gd 1, wackelturm.gd 1, affenwurf.gd 1, wildtiere.gd 1, rueckkehr.gd 1, spiegelhaus.gd 1
+MESSPHYSIK zone1 Schritt 0.77 ms, Bild ohne Physik 18.80 ms, bewegte Körper 0, Paare 0
+MESSSCHRIFT zone1 MB=86.9 sorten=168 (in KB) 1219770712064:(128, 24) 2000, 695784701953:(150, 0) 2000, 695784701953:(150, 25) 2000, 1219770712064:(96, 28) 2000, 695784701953:(96, 0) 2000, 695784701953:(96, 14) 2000, 695784701953:(96, 34) 2000, 695784701953:(120, 0) 2000, 1219770712064:(84, 0) 2000, 1219770712064:(150, 0) 2000, 1219770712064:(150, 25) 2000, 1219770712064:(96, 0) 2000, 695784701953:(90, 0) 2000, 695784701953:(90, 18) 2000, 695784701953:(96, 20) 2000, 1219770712064:(128, 32) 2000, 1219770712064:(96, 20) 2000, 1219770712064:(90, 18) 2000, 1219770712064:(90, 0) 2000, 695784701953:(84, 0) 2000, 1219770712064:(120, 0) 2000, 1219770712064:(128, 0) 2000, 1219770712064:(128, 40) 2000, 1219770712064:(96, 34) 2000, 1219770712064:(96, 14) 2000, 1219770712064:(44, 14) 500, 1219770712064:(64, 14) 500, 1219770712064:(58, 0) 500, 1219770712064:(72, 0) 500, 1219770712064:(52, 10) 500
+MESSMERK zone1 0 Flächen 0.0 MB
+MESSNETZ zone1 netze=164 teile=2488 lose=16
+MESSWARUM zone1 7 fuehlen:Eichhoernchen [neu] 36m
+MESSWARUM zone1 6 fuehlen:Vogel [neu] 101m
+MESSWARUM zone1 6 fuehlen:Vogel [neu] 102m
+MESSWARUM zone1 6 fuehlen:Vogel [neu] 99m
+MESSWARUM zone1 6 fuehlen:Vogel [neu] 100m
+MESSWARUM zone1 6 fuehlen:Vogel [neu] 94m
+MESSWARUM zone1 6 fuehlen:Vogel [neu] 96m
+MESSWARUM zone1 6 fuehlen:Vogel [neu] 97m
+MESSWARUM zone1 4 fuehlen:Fluegel [neu] 101m
+MESSWARUM zone1 4 fuehlen:Fluegel [neu] 94m
+MESSWARUM zone1 4 fuehlen:Fluegel [neu] 102m
+MESSWARUM zone1 4 fuehlen:Fluegel [neu] 96m
+MESSWARUM zone1 4 fuehlen:Fluegel [neu] 100m
+MESSWARUM zone1 4 fuehlen:Fluegel [neu] 99m
+MESSWARUM zone1 4 fuehlen:Fluegel [neu] 97m
+MESSWARUM zone1 2 Schild "Young trees ar" 37m von 50 hoch=0.17
+MESSWARUM zone1 2 Schild "HIER GILT" 37m von 50 hoch=0.19
+MESSWARUM zone1 2 Schild "PINE GROVE" 47m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "ZONE 2" 47m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "FERN HOLLOW" 45m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "ZONE 3" 45m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "Stay in one sp" 17m von 50 hoch=0.16
+MESSWARUM zone1 2 Schild "HIER GILT" 17m von 50 hoch=0.17
+MESSWARUM zone1 2 Schild "BAMBOO CLEARIN" 21m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "ZONE 1" 21m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "PINE GROVE" 19m von 50 hoch=0.45
+MESSWARUM zone1 2 Schild "ZONE 2" 19m von 50 hoch=0.45
+MESSWARUM zone1 1 ecken:GesichtBaum [Stoff ShaderMa ] 62m
+MESSWARUM zone1 1 Viele @MultiMeshInstance3D@6963
+MESSWARUM zone1 1 wald214:Pumpe [Stoff ShaderMa ] 6m
+MESSWARUM zone1 1 wald214:PumpeHebel [Stoff ShaderMa ] 6m
+MESSWARUM zone1 1 wald214:Kiste [Stoff ShaderMa ] 11m
+MESSWARUM zone1 1 wald214:VHoehle [Stoff ShaderMa ] 35m
+MESSWARUM zone1 1 wald214:VAugen [Stoff ShaderMa ] 34m
+MESSWARUM zone1 1 blickfang:Blick3 [Stoff ShaderMa ] 70m
+MESSBILD zone1 { "MeshInstance3D": 108, "MultiMeshInstance3D": 1, "Label3D": 12 } Leben/@Node3D 70, Tor3_0/@MeshInstance3D 22, @MeshInstance3D 7, Tor2_0/@MeshInstance3D 6, Players/ 5, Totem0/@MeshInstance3D 3, @Node3D@18537/@MeshInstance3D 2, @Node3D@18547/@Node3D 2, ZonenLandschaft/@Node3D 1, @MultiMeshInstance3D 1, Eck5/@MeshInstance3D 1, @Node3D@18542/@Node3D 1
+MESSHUD zone1 hinweis 2256, m_update_price_board 442, _ziel_tick 279, p_physics_process 242, m_server_tick 127, p_update_visuals 85, p_local_move 76, m_update_hud 71, _blick_namen 69, p_local_chop 55, m_update_daylight 44, mmoney_mult 43, m_stream_chunks 36, affen 28, lampen 22, m_local_auto 21, m_update_bodies 14, m_squirrels_tick 11, mbag_cap 8, schriftbreite 6, m_animate_ship 6, p_idle_anim 6, p_viewmodel 5, m_koenig_anim 4, m_geheim_tick 4, _ruhig_tick 4, m_band_anim 3, m_camp2_tick 2, m_mine_tick 2, m_clock 2, p_kamera_stoss 2, pweich 2, p_local_shoot 1, _ring_tick 1, _pill_tick 1, _erklaeren 1, m_altar_tick 1, m_feuer_flackern 1, _code_zeile 1, _geld_tick 1, mmill_mult 1, m_update_goal 1, m_rollen_tick 1, m_footprints_tick 1, m_animate_sloth 1, m_jz_tick 1, m_ents_anim 1, p_transport_visuals 0, m_update_pings 0, m_animate_menu 0, m_combo_tick 0, m_animate_fab 0, m_lan_tick 0, p_weiter_pruefen 0, m_heat_tick 0, m_radio_out_tick 0, m_workers_visual 0, m_parrot_visuals 0, m_fish_tick 0, m_build_tick 0
+MESSZIEL zone1 suche 2442, ratenrechnen 1733, _kandidaten 1728, funktionen.gd 733, raten_baum 464, raten_spass 425, raten_stationen 358, raten_werkzeug 329, draussen.gd 168, raten_camp 93, _zustand 83, dorf.gd 52, holz2.gd 51, welt3.gd 46, raten_plaetze 45, schleichen.gd 41, geschichten.gd 25, feste.gd 23, welt6.gd 21, minen2.gd 18, bauwerk.gd 18, kunden.gd 16, koehlerei.gd 16, werkstatt.gd 13, campleben.gd 12, stationen.gd 12, tiere.gd 12, helfermarkt.gd 10, werkzeuge2.gd 8, laster.gd 8
+MESSSKRIPT zone1 us=3500 main.gd 970, interact.gd 177, kreise.gd 129, hud2.gd 104, spaetzonen.gd 102, dorf.gd 70, welt3.gd 66, leben.gd 63, wettbewerb.gd 55, ecken.gd 49, netze.gd 49, feste.gd 49, schrift.gd 45, posten.gd 45, waldzonen.gd 44, kunden.gd 43, helfermarkt.gd 42, camptiere.gd 42, koehlerei.gd 42, zonenleute.gd 41, tutorial.gd 38, bauwerk.gd 36, fern_streit.gd 34, meldungen.gd 33, holz2.gd 31, talentbaum.gd 29, zonen.gd 27, tiere.gd 27, feierabend.gd 27, halle.gd 25, faehig.gd 23, affen.gd 22, welt2.gd 19, campleute.gd 19, werkstatt.gd 19, skulpturen.gd 17, gasthuette.gd 16, welt6.gd 16, minen2.gd 15, waechter.gd 14, spiel.gd 13, fern_schafe.gd 12, elefant.gd 11, wolkenmaschine.gd 11, campmusik.gd 11, huhnchef.gd 11, hotbar.gd 10, waldneu.gd 10, stammkunden.gd 10, tierfutter.gd 10, fern_domino.gd 10, bodenbild.gd 9, rucksack3d.gd 9, holzhof.gd 8, kurs.gd 8, fern_mammut.gd 8, laster.gd 8, schleichen.gd 8, berufe.gd 8, haende.gd 7, P:ecken.gd 7, P:spaetzonen.gd 7, beute.gd 7, baustellen.gd 7, sprechblasen.gd 7, wanderstempel.gd 7, vogelband.gd 7, totems.gd 7, fern_popcorn.gd 6, fern_pilz.gd 6, fern_kranich.gd 6, handwerk.gd 6, hausbesuch.gd 6, ruhm.gd 6, waldradio.gd 6, seifenblasen.gd 6, tierhof.gd 6, fern_netz.gd 6, leuchtturm.gd 6, amboss.gd 6, werkbank2.gd 6, gitarre.gd 6, komfort.gd 6, ausbau.gd 6, funktionen.gd 5, bretter.gd 5, kugelbahn.gd 5, taverne.gd 5, spiel6.gd 5, wegweiser.gd 5
+MESSROH camp je Bild 20.71 ms (davon Anzeige malen 10.53), Physik-Schritt 1.16 ms, 669 Bilder, 899 Schritte
+MESSGRUND camp 0.0s 11.3 ms main.gd 3361, handytempo.gd 1157 []
+MESSGRUND camp 0.1s 12.7 ms main.gd 5480, handytempo.gd 1079 []
+MESSGRUND camp 0.1s 10.2 ms main.gd 2807, handytempo.gd 1474 []
+MESSGRUND camp 0.1s 12.2 ms main.gd 2584, handytempo.gd 1081 []
+MESSGRUND camp 0.2s 9.3 ms main.gd 2398, handytempo.gd 985 []
+MESSGRUND camp 0.2s 8.9 ms main.gd 2148, handytempo.gd 1799 []
+MESSGRUND camp 0.2s 9.5 ms main.gd 3414, handytempo.gd 900 []
+MESSGRUND camp 0.2s 8.2 ms main.gd 2241, handytempo.gd 1028 []
+MESSGRUND camp 0.2s 9.9 ms main.gd 2654, handytempo.gd 1267 []
+MESSGRUND camp 0.3s 15.3 ms main.gd 4570, jukebox.gd 2741 []
+MESSGRUND camp 0.3s 9.2 ms main.gd 2432, handytempo.gd 983 []
+MESSGRUND camp 0.3s 8.8 ms main.gd 2396, handytempo.gd 1339 []
+MESSGRUND camp 0.3s 9.1 ms main.gd 2424, handytempo.gd 991 []
+MESSGRUND camp 0.4s 9.9 ms main.gd 2261, handytempo.gd 1017 []
+MESSGRUND camp 0.4s 10.2 ms main.gd 3208, handytempo.gd 1306 []
+MESSGRUND camp 0.4s 9.6 ms main.gd 2508, handytempo.gd 1019 []
+MESSGRUND camp 0.4s 10.1 ms main.gd 2519, handytempo.gd 1512 []
+MESSGRUND camp 0.5s 14.9 ms main.gd 5201, handytempo.gd 1445 []
+MESSGRUND camp 0.5s 10.6 ms main.gd 2722, handytempo.gd 949 []
+MESSGRUND camp 0.5s 11.2 ms main.gd 2590, gerede.gd 1351 []
+MESSGRUND camp 0.5s 10.7 ms main.gd 2520, handytempo.gd 1343 []
+MESSGRUND camp 0.6s 10.4 ms main.gd 2688, handytempo.gd 1123 []
+MESSGRUND camp 0.6s 10.5 ms main.gd 3062, handytempo.gd 917 []
+MESSGRUND camp 0.6s 9.6 ms main.gd 2305, handytempo.gd 1768 []
+MESSGRUND camp 0.6s 13.7 ms main.gd 5377, wildtiere.gd 1659 []
+MESSGRUND camp 0.7s 10.0 ms main.gd 2559, handytempo.gd 980 []
+MESSGRUND camp 0.7s 11.8 ms main.gd 2925, handytempo.gd 1827 []
+MESSGRUND camp 0.7s 9.2 ms main.gd 2559, handytempo.gd 1016 []
+MESSGRUND camp 0.7s 11.0 ms main.gd 3883, handytempo.gd 919 []
+MESSGRUND camp 0.8s 10.8 ms main.gd 2215, handytempo.gd 1335 []
+MESSGRUND camp 0.8s 11.1 ms main.gd 2964, handytempo.gd 937 []
+MESSGRUND camp 0.8s 8.3 ms main.gd 2169, handytempo.gd 1067 []
+MESSGRUND camp 0.8s 9.3 ms main.gd 2535, handytempo.gd 1263 []
+MESSGRUND camp 0.9s 10.4 ms main.gd 4124, handytempo.gd 984 []
+MESSGRUND camp 0.9s 10.7 ms main.gd 2976, handytempo.gd 937 []
+MESSGRUND camp 0.9s 11.9 ms main.gd 2686, handytempo.gd 1410 []
+MESSGRUND camp 1.0s 10.0 ms main.gd 2599, handytempo.gd 1491 []
+MESSGRUND camp 1.0s 13.3 ms main.gd 2845, handytempo.gd 1031 []
+MESSGRUND camp 1.0s 10.3 ms main.gd 3131, handytempo.gd 1288 []
+MESSGRUND camp 1.0s 10.8 ms main.gd 2567, jukebox.gd 1199 []
+MESSGRUND camp 1.1s 10.5 ms main.gd 2900, handytempo.gd 962 []
+MESSGRUND camp 1.1s 11.2 ms main.gd 4314, handytempo.gd 1404 []
+MESSGRUND camp 1.1s 11.0 ms main.gd 3319, handytempo.gd 925 []
+MESSGRUND camp 1.1s 10.9 ms main.gd 2880, handytempo.gd 1115 []
+MESSGRUND camp 1.2s 9.5 ms main.gd 2219, handytempo.gd 1270 []
+MESSGRUND camp 1.2s 10.6 ms main.gd 2805, handytempo.gd 971 []
+MESSGRUND camp 1.2s 9.7 ms main.gd 2583, handytempo.gd 1480 []
+MESSGRUND camp 1.2s 10.5 ms main.gd 3033, handytempo.gd 1363 []
+MESSGRUND camp 1.3s 11.3 ms main.gd 4931, handytempo.gd 877 []
+MESSGRUND camp 1.3s 12.1 ms main.gd 2549, jukebox.gd 2109 []
+MESSGRUND camp 1.3s 10.4 ms main.gd 2486, handytempo.gd 1228 []
+MESSGRUND camp 1.3s 10.5 ms main.gd 2743, handytempo.gd 1083 []
+MESSGRUND camp 1.4s 9.8 ms main.gd 2728, handytempo.gd 910 []
+MESSGRUND camp 1.4s 9.7 ms main.gd 2702, handytempo.gd 1323 []
+MESSGRUND camp 1.4s 11.0 ms rueckkehr.gd 2441, main.gd 2102 []
+MESSGRUND camp 1.4s 11.3 ms main.gd 4267, handytempo.gd 937 []
+MESSGRUND camp 1.5s 11.6 ms main.gd 3112, handytempo.gd 1829 []
+MESSGRUND camp 1.5s 15.2 ms main.gd 4306, handytempo.gd 1374 []
+MESSGRUND camp 1.5s 10.4 ms main.gd 2562, handytempo.gd 879 []
+MESSGRUND camp 1.6s 10.1 ms main.gd 2937, handytempo.gd 1319 []
+MESSGRUND camp 1.6s 10.3 ms main.gd 2373, handytempo.gd 861 []
+MESSGRUND camp 1.6s 11.6 ms main.gd 5007, handytempo.gd 1014 []
+MESSGRUND camp 1.6s 9.9 ms main.gd 2265, handytempo.gd 1592 []
+MESSGRUND camp 1.7s 9.0 ms main.gd 2728, handytempo.gd 1019 []
+MESSGRUND camp 1.7s 10.1 ms main.gd 3141, handytempo.gd 892 []
+MESSGRUND camp 1.7s 12.1 ms main.gd 3047, handytempo.gd 1387 []
+MESSGRUND camp 1.7s 9.9 ms main.gd 2551, handytempo.gd 1419 []
+MESSGRUND camp 1.8s 9.0 ms main.gd 2913, handytempo.gd 982 []
+MESSGRUND camp 1.8s 8.9 ms main.gd 2200, handytempo.gd 1222 []
+MESSGRUND camp 1.8s 15.0 ms main.gd 5339, jukebox.gd 2187 []
+MESSGRUND camp 1.8s 11.3 ms main.gd 3253, handytempo.gd 880 []
+MESSGRUND camp 1.9s 10.2 ms main.gd 3090, handytempo.gd 1423 []
+MESSGRUND camp 1.9s 9.6 ms main.gd 2251, handytempo.gd 877 []
+MESSGRUND camp 1.9s 10.0 ms main.gd 2653, interact.gd 1036 []
+MESSGRUND camp 1.9s 9.9 ms main.gd 2552, handytempo.gd 1206 []
+MESSGRUND camp 2.0s 11.8 ms main.gd 3748, handytempo.gd 980 []
+MESSGRUND camp 2.0s 11.7 ms main.gd 4573, handytempo.gd 1398 []
+MESSGRUND camp 2.0s 13.3 ms main.gd 3432, handytempo.gd 1306 []
+MESSGRUND camp 2.0s 11.2 ms main.gd 3003, jukebox.gd 1642 []
+MESSGRUND camp 2.1s 10.6 ms main.gd 2496, handytempo.gd 966 []
+MESSGRUND camp 2.1s 10.9 ms main.gd 2775, handytempo.gd 1200 []
+MESSGRUND camp 2.1s 8.4 ms main.gd 2166, handytempo.gd 1010 []
+MESSGRUND camp 2.1s 10.6 ms main.gd 2954, handytempo.gd 848 []
+MESSGRUND camp 2.2s 10.7 ms main.gd 2622, handytempo.gd 1388 []
+MESSGRUND camp 2.2s 11.7 ms main.gd 4981, handytempo.gd 797 []
+MESSGRUND camp 2.2s 10.4 ms main.gd 2322, hud2.gd 1482 []
+MESSGRUND camp 2.2s 10.3 ms main.gd 2820, handytempo.gd 1671 []
+MESSGRUND camp 2.3s 10.9 ms main.gd 3156, handytempo.gd 1101 []
+MESSGRUND camp 2.3s 12.3 ms main.gd 2770, jukebox.gd 2088 []
+MESSGRUND camp 2.3s 9.4 ms main.gd 2625, handytempo.gd 1294 []
+MESSGRUND camp 2.3s 10.1 ms main.gd 2730, hud2.gd 845 []
+MESSGRUND camp 2.4s 9.1 ms main.gd 2439, handytempo.gd 948 []
+MESSGRUND camp 2.4s 9.3 ms main.gd 2517, handytempo.gd 1309 []
+MESSGRUND camp 2.4s 11.6 ms main.gd 4918, handytempo.gd 914 []
+MESSGRUND camp 2.4s 9.5 ms main.gd 2541, handytempo.gd 962 []
+MESSGRUND camp 2.5s 10.6 ms main.gd 2762, handytempo.gd 1299 []
+MESSGRUND camp 2.5s 10.4 ms main.gd 2697, handytempo.gd 1371 []
+MESSGRUND camp 2.5s 17.5 ms main.gd 3577, handytempo.gd 1429 []
+MESSGRUND camp 2.6s 11.3 ms main.gd 3910, handytempo.gd 1381 []
+MESSGRUND camp 2.6s 10.4 ms main.gd 4190, handytempo.gd 925 []
+MESSGRUND camp 2.6s 11.8 ms main.gd 2761, handytempo.gd 1303 []
+MESSGRUND camp 2.6s 10.5 ms main.gd 3072, handytempo.gd 1334 []
+MESSGRUND camp 2.7s 9.2 ms main.gd 2269, handytempo.gd 999 []
+MESSGRUND camp 2.7s 9.4 ms main.gd 2754, handytempo.gd 1022 []
+MESSGRUND camp 2.7s 9.4 ms main.gd 2416, handytempo.gd 1221 []
+MESSGRUND camp 2.7s 11.0 ms main.gd 2414, handytempo.gd 979 []
+MESSGRUND camp 2.8s 11.7 ms main.gd 4339, handytempo.gd 1335 []
+MESSGRUND camp 2.8s 10.2 ms main.gd 3112, handytempo.gd 1382 []
+MESSGRUND camp 2.8s 11.3 ms main.gd 2869, jukebox.gd 1065 []
+MESSGRUND camp 2.8s 11.1 ms main.gd 2736, handytempo.gd 986 []
+MESSGRUND camp 2.9s 10.4 ms main.gd 2330, handytempo.gd 1210 []
+MESSGRUND camp 2.9s 9.0 ms main.gd 2787, handytempo.gd 970 []
+MESSGRUND camp 2.9s 9.4 ms main.gd 2954, handytempo.gd 950 []
+MESSGRUND camp 2.9s 11.9 ms main.gd 4791, handytempo.gd 1271 []
+MESSGRUND camp 3.0s 10.2 ms main.gd 2606, handytempo.gd 952 []
+MESSGRUND camp 3.0s 10.5 ms main.gd 2699, handytempo.gd 1118 []
+MESSGRUND camp 3.0s 9.4 ms main.gd 2495, handytempo.gd 1222 []
+MESSGRUND camp 3.0s 13.4 ms main.gd 2806, handytempo.gd 1988 []
+MESSGRUND camp 3.1s 11.6 ms main.gd 3172, jukebox.gd 1194 []
+MESSGRUND camp 3.1s 9.2 ms main.gd 2563, handytempo.gd 1500 []
+MESSGRUND camp 3.1s 9.3 ms main.gd 2150, handytempo.gd 883 []
+MESSGRUND camp 3.1s 10.6 ms main.gd 4028, handytempo.gd 1037 []
+MESSGRUND camp 3.2s 11.2 ms main.gd 2901, handytempo.gd 1228 []
+MESSGRUND camp 3.2s 9.4 ms main.gd 2509, handytempo.gd 1029 []
+MESSGRUND camp 3.2s 9.8 ms main.gd 3039, handytempo.gd 859 []
+MESSGRUND camp 3.2s 10.6 ms main.gd 2289, handytempo.gd 1453 []
+MESSGRUND camp 3.3s 9.4 ms main.gd 2643, handytempo.gd 848 []
+MESSGRUND camp 3.3s 9.9 ms main.gd 3734, handytempo.gd 1068 []
+MESSGRUND camp 3.3s 10.7 ms main.gd 2627, handytempo.gd 1740 []
+MESSGRUND camp 3.3s 13.2 ms main.gd 4395, jukebox.gd 2112 []
+MESSGRUND camp 3.4s 9.8 ms main.gd 2425, handytempo.gd 921 []
+MESSGRUND camp 3.4s 8.5 ms main.gd 2249, handytempo.gd 1321 []
+MESSGRUND camp 3.4s 8.7 ms main.gd 2407, handytempo.gd 814 []
+MESSGRUND camp 3.4s 10.7 ms main.gd 2534, handytempo.gd 1021 []
+MESSGRUND camp 3.5s 9.0 ms main.gd 2597, handytempo.gd 1187 []
+MESSGRUND camp 3.5s 8.7 ms main.gd 2129, handytempo.gd 1007 []
+MESSGRUND camp 3.5s 10.0 ms main.gd 2830, handytempo.gd 913 []
+MESSGRUND camp 3.5s 12.5 ms main.gd 4597, handytempo.gd 1384 []
+MESSGRUND camp 3.6s 12.7 ms main.gd 2900, handytempo.gd 839 []
+MESSGRUND camp 3.6s 9.1 ms main.gd 2472, handytempo.gd 1515 []
+MESSGRUND camp 3.6s 10.6 ms main.gd 2952, handytempo.gd 1200 []
+MESSGRUND camp 3.6s 10.4 ms main.gd 2202, handytempo.gd 1518 []
+MESSGRUND camp 3.7s 11.2 ms main.gd 4008, handytempo.gd 890 []
+MESSGRUND camp 3.7s 8.8 ms main.gd 2137, handytempo.gd 1347 []
+MESSGRUND camp 3.7s 9.7 ms main.gd 2809, handytempo.gd 949 []
+MESSGRUND camp 3.7s 10.3 ms main.gd 3955, handytempo.gd 1040 []
+MESSGRUND camp 3.8s 10.7 ms main.gd 2635, handytempo.gd 1198 []
+MESSGRUND camp 3.8s 10.0 ms main.gd 2414, handytempo.gd 1219 []
+MESSGRUND camp 3.8s 9.4 ms main.gd 2804, handytempo.gd 866 []
+MESSGRUND camp 3.8s 12.3 ms main.gd 2538, jukebox.gd 2047 []
+MESSGRUND camp 3.9s 9.9 ms main.gd 2851, handytempo.gd 1325 []
+MESSGRUND camp 3.9s 10.4 ms main.gd 2754, handytempo.gd 1069 []
+MESSGRUND camp 3.9s 12.1 ms main.gd 4326, handytempo.gd 1282 []
+MESSGRUND camp 3.9s 9.3 ms main.gd 2286, handytempo.gd 1057 []
+MESSGRUND camp 4.0s 9.3 ms main.gd 2866, handytempo.gd 846 []
+MESSGRUND camp 4.0s 11.5 ms main.gd 2693, handytempo.gd 1379 []
+MESSGRUND camp 4.0s 11.0 ms main.gd 3571, handytempo.gd 841 []
+MESSGRUND camp 4.0s 9.5 ms main.gd 2819, handytempo.gd 1112 []
+MESSGRUND camp 4.1s 12.3 ms main.gd 2697, handytempo.gd 1275 []
+MESSGRUND camp 4.1s 15.7 ms main.gd 5712, jukebox.gd 1648 []
+MESSGRUND camp 4.1s 9.5 ms main.gd 2291, handytempo.gd 1380 ["meldung"]
+MESSGRUND camp 4.1s 10.9 ms main.gd 3325, handytempo.gd 1380 []
+MESSGRUND camp 4.2s 9.9 ms main.gd 2403, handytempo.gd 924 []
+MESSGRUND camp 4.2s 10.1 ms main.gd 2778, handytempo.gd 1029 []
+MESSGRUND camp 4.2s 8.5 ms main.gd 2106, handytempo.gd 1180 []
+MESSGRUND camp 4.2s 8.5 ms main.gd 2483, handytempo.gd 1077 []
+MESSGRUND camp 4.3s 10.9 ms main.gd 4047, handytempo.gd 903 []
+MESSGRUND camp 4.3s 10.2 ms main.gd 2632, handytempo.gd 1346 []
+MESSGRUND camp 4.3s 10.9 ms main.gd 2846, handytempo.gd 976 []
+MESSGRUND camp 4.3s 11.3 ms main.gd 2513, jukebox.gd 2082 []
+MESSGRUND camp 4.4s 10.4 ms main.gd 3250, handytempo.gd 1279 []
+MESSGRUND camp 4.4s 9.4 ms main.gd 2408, handytempo.gd 1490 []
+MESSGRUND camp 4.4s 9.7 ms main.gd 2596, handytempo.gd 1053 []
+MESSGRUND camp 4.4s 11.9 ms main.gd 4398, handytempo.gd 1333 []
+MESSGRUND camp 4.5s 9.2 ms main.gd 2229, handytempo.gd 1163 []
+MESSGRUND camp 4.5s 9.8 ms main.gd 3123, handytempo.gd 989 []
+MESSGRUND camp 4.5s 8.7 ms main.gd 2012, handytempo.gd 1327 []
+MESSGRUND camp 4.5s 10.1 ms main.gd 2126, handytempo.gd 1017 []
+MESSGRUND camp 4.6s 10.4 ms main.gd 3052, handytempo.gd 1069 []
+MESSGRUND camp 4.6s 11.3 ms main.gd 2281, handytempo.gd 1420 []
+MESSGRUND camp 4.6s 12.2 ms main.gd 5295, handytempo.gd 1458 []
+MESSGRUND camp 4.6s 9.3 ms main.gd 2808, handytempo.gd 1006 []
+MESSGRUND camp 4.7s 14.4 ms schrift.gd 2661, main.gd 2654 []
+MESSGRUND camp 4.7s 10.1 ms main.gd 2871, handytempo.gd 1114 []
+MESSGRUND camp 4.7s 10.7 ms main.gd 3417, handytempo.gd 1052 []
+MESSGRUND camp 4.7s 9.3 ms main.gd 2625, handytempo.gd 1539 []
+MESSGRUND camp 4.8s 10.2 ms main.gd 2512, handytempo.gd 1130 []
+MESSGRUND camp 4.8s 10.5 ms main.gd 3011, handytempo.gd 1111 []
+MESSGRUND camp 4.8s 9.0 ms main.gd 2159, handytempo.gd 1412 []
+MESSGRUND camp 4.8s 12.3 ms main.gd 4374, jukebox.gd 1096 []
+MESSGRUND camp 4.9s 10.3 ms main.gd 2342, handytempo.gd 1089 []
+MESSGRUND camp 4.9s 10.2 ms main.gd 2863, handytempo.gd 1557 []
+MESSGRUND camp 4.9s 10.9 ms main.gd 2725, handytempo.gd 1549 []
+MESSGRUND camp 4.9s 9.8 ms main.gd 2838, handytempo.gd 1038 []
+MESSGRUND camp 5.0s 9.5 ms main.gd 2616, handytempo.gd 1362 []
+MESSGRUND camp 5.0s 10.6 ms main.gd 3307, handytempo.gd 1038 []
+MESSGRUND camp 5.0s 10.5 ms main.gd 4079, handytempo.gd 982 []
+MESSGRUND camp 5.0s 11.3 ms main.gd 3272, handytempo.gd 1460 []
+MESSGRUND camp 5.1s 9.9 ms main.gd 3203, handytempo.gd 1032 []
+MESSGRUND camp 5.1s 13.3 ms main.gd 2658, jukebox.gd 1190 []
+MESSGRUND camp 5.2s 10.8 ms main.gd 2893, handytempo.gd 1346 []
+MESSGRUND camp 5.2s 10.2 ms main.gd 2205, handytempo.gd 1529 []
+MESSGRUND camp 5.2s 8.9 ms main.gd 2729, handytempo.gd 971 []
+MESSGRUND camp 5.2s 11.9 ms main.gd 4861, handytempo.gd 1332 []
+MESSGRUND camp 5.3s 9.0 ms main.gd 2448, handytempo.gd 1040 []
+MESSGRUND camp 5.3s 9.3 ms main.gd 3402, handytempo.gd 985 []
+MESSGRUND camp 5.3s 9.4 ms main.gd 2381, handytempo.gd 1299 []
+MESSGRUND camp 5.3s 10.8 ms main.gd 2488, handytempo.gd 1132 []
+MESSGRUND camp 5.3s 12.7 ms main.gd 2770, jukebox.gd 2061 []
+MESSGRUND camp 5.4s 8.8 ms main.gd 2332, handytempo.gd 1377 []
+MESSGRUND camp 5.4s 10.6 ms main.gd 4208, handytempo.gd 954 []
+MESSGRUND camp 5.4s 9.6 ms main.gd 2991, handytempo.gd 1118 []
+MESSGRUND camp 5.4s 11.3 ms main.gd 3015, handytempo.gd 1872 []
+MESSGRUND camp 5.5s 11.1 ms main.gd 3310, handytempo.gd 1206 []
+MESSGRUND camp 5.5s 9.9 ms main.gd 2461, handytempo.gd 1036 []
+MESSGRUND camp 5.5s 9.4 ms main.gd 2498, handytempo.gd 1422 []
+MESSGRUND camp 5.5s 9.0 ms main.gd 2500, handytempo.gd 1016 []
+MESSGRUND camp 5.6s 9.6 ms main.gd 2167, hud2.gd 1453 []
+MESSGRUND camp 5.6s 16.2 ms main.gd 4557, schrift.gd 2643 []
+MESSGRUND camp 5.6s 18.2 ms main.gd 5898, handytempo.gd 4235 ["gespeichert"]
+MESSGRUND camp 5.7s 8.9 ms main.gd 2567, handytempo.gd 990 []
+MESSGRUND camp 5.7s 10.2 ms main.gd 2588, handytempo.gd 1380 []
+MESSGRUND camp 5.7s 11.1 ms main.gd 2347, handytempo.gd 1502 []
+MESSGRUND camp 5.7s 9.8 ms main.gd 3510, handytempo.gd 1012 []
+MESSGRUND camp 5.8s 8.7 ms main.gd 2061, handytempo.gd 1397 []
+MESSGRUND camp 5.8s 10.2 ms main.gd 3774, handytempo.gd 1144 []
+MESSGRUND camp 5.8s 13.1 ms main.gd 5138, handytempo.gd 1015 []
+MESSGRUND camp 5.8s 9.7 ms main.gd 2584, handytempo.gd 1363 []
+MESSGRUND camp 5.9s 11.8 ms main.gd 2420, jukebox.gd 2092 []
+MESSGRUND camp 5.9s 9.2 ms main.gd 2685, handytempo.gd 1037 []
+MESSGRUND camp 5.9s 10.6 ms main.gd 2455, handytempo.gd 1360 []
+MESSGRUND camp 5.9s 10.6 ms main.gd 3030, handytempo.gd 1097 []
+MESSGRUND camp 6.0s 9.9 ms main.gd 2325, handytempo.gd 1534 []
+MESSGRUND camp 6.0s 11.0 ms main.gd 4498, handytempo.gd 1318 []
+MESSGRUND camp 6.0s 8.7 ms main.gd 2038, handytempo.gd 999 []
+MESSGRUND camp 6.0s 10.0 ms main.gd 2696, handytempo.gd 1103 []
+MESSGRUND camp 6.1s 11.3 ms main.gd 3093, handytempo.gd 1347 []
+MESSGRUND camp 6.1s 9.3 ms main.gd 2460, handytempo.gd 1080 []
+MESSGRUND camp 6.1s 11.1 ms main.gd 2570, jukebox.gd 1593 []
+MESSGRUND camp 6.1s 13.3 ms main.gd 3402, handytempo.gd 1399 []
+MESSGRUND camp 6.2s 10.4 ms main.gd 3803, handytempo.gd 929 []
+MESSGRUND camp 6.2s 12.4 ms main.gd 2478, kurs.gd 1605 []
+MESSGRUND camp 6.2s 10.2 ms main.gd 2842, handytempo.gd 1768 []
+MESSGRUND camp 6.2s 10.7 ms main.gd 2936, handytempo.gd 1162 []
+MESSGRUND camp 6.3s 9.0 ms main.gd 2584, handytempo.gd 1019 []
+MESSGRUND camp 6.3s 8.6 ms main.gd 2561, handytempo.gd 1307 []
+MESSGRUND camp 6.3s 9.0 ms main.gd 2066, handytempo.gd 960 []
+MESSGRUND camp 6.3s 11.1 ms main.gd 5077, handytempo.gd 966 []
+MESSGRUND camp 6.4s 12.9 ms main.gd 2294, jukebox.gd 2037 []
+MESSGRUND camp 6.4s 9.9 ms main.gd 2753, handytempo.gd 1074 []
+MESSGRUND camp 6.4s 11.6 ms rueckkehr.gd 2867, main.gd 2072 []
+MESSGRUND camp 6.4s 10.7 ms main.gd 2750, handytempo.gd 1329 []
+MESSGRUND camp 6.5s 12.1 ms main.gd 2697, schrift.gd 2597 []
+MESSGRUND camp 6.5s 9.5 ms main.gd 3184, handytempo.gd 1460 []
+MESSGRUND camp 6.5s 9.2 ms main.gd 2362, handytempo.gd 1337 []
+MESSGRUND camp 6.5s 12.0 ms main.gd 4336, gerede.gd 1340 []
+MESSGRUND camp 6.6s 9.6 ms main.gd 2140, handytempo.gd 1061 []
+MESSGRUND camp 6.6s 9.6 ms main.gd 2608, handytempo.gd 1359 []
+MESSGRUND camp 6.6s 9.7 ms main.gd 2520, handytempo.gd 1320 []
+MESSGRUND camp 6.6s 16.2 ms main.gd 3264, handytempo.gd 1339 []
+MESSGRUND camp 6.7s 9.2 ms main.gd 2362, handytempo.gd 1511 []
+MESSGRUND camp 6.7s 10.4 ms main.gd 2616, handytempo.gd 1105 []
+MESSGRUND camp 6.7s 8.4 ms main.gd 2127, handytempo.gd 1085 []
+MESSGRUND camp 6.7s 11.4 ms main.gd 4475, handytempo.gd 1800 []
+MESSGRUND camp 6.8s 9.8 ms main.gd 2755, handytempo.gd 1136 []
+MESSGRUND camp 6.8s 9.5 ms main.gd 2829, handytempo.gd 1017 []
+MESSGRUND camp 6.8s 11.4 ms main.gd 2251, handytempo.gd 1418 []
+MESSGRUND camp 6.8s 9.9 ms main.gd 3199, handytempo.gd 1070 []
+MESSGRUND camp 6.9s 10.8 ms main.gd 2425, handytempo.gd 1128 []
+MESSGRUND camp 6.9s 9.6 ms main.gd 2623, handytempo.gd 1464 []
+MESSGRUND camp 6.9s 14.1 ms main.gd 5541, handytempo.gd 1479 []
+MESSGRUND camp 7.0s 9.9 ms main.gd 2518, handytempo.gd 1029 []
+MESSGRUND camp 7.0s 9.3 ms main.gd 2274, handytempo.gd 1432 []
+MESSGRUND camp 7.0s 10.1 ms main.gd 2622, handytempo.gd 1687 []
+MESSGRUND camp 7.0s 11.1 ms main.gd 2648, handytempo.gd 1125 []
+MESSGRUND camp 7.1s 9.2 ms main.gd 2836, handytempo.gd 1414 []
+MESSGRUND camp 7.1s 10.8 ms main.gd 3103, handytempo.gd 1097 []
+MESSGRUND camp 7.1s 8.5 ms main.gd 2422, handytempo.gd 1085 []
+MESSGRUND camp 7.1s 11.6 ms main.gd 3756, handytempo.gd 1392 []
+MESSGRUND camp 7.2s 12.2 ms main.gd 2589, handytempo.gd 1084 []
+MESSGRUND camp 7.2s 8.7 ms main.gd 2215, handytempo.gd 1070 []
+MESSGRUND camp 7.2s 13.0 ms main.gd 3425, hud2.gd 1503 []
+MESSGRUND camp 7.2s 10.3 ms main.gd 2733, handytempo.gd 1076 []
+MESSGRUND camp 7.3s 10.6 ms main.gd 2642, handytempo.gd 1498 []
+MESSGRUND camp 7.3s 9.2 ms main.gd 2391, handytempo.gd 1464 []
+MESSGRUND camp 7.3s 10.3 ms main.gd 4165, handytempo.gd 1027 []
+MESSGRUND camp 7.3s 9.8 ms main.gd 2109, handytempo.gd 1070 []
+MESSGRUND camp 7.4s 9.0 ms main.gd 2458, handytempo.gd 1509 []
+MESSGRUND camp 7.4s 10.1 ms main.gd 2358, handytempo.gd 1065 []
+MESSGRUND camp 7.4s 12.3 ms main.gd 2663, jukebox.gd 2095 []
+MESSGRUND camp 7.4s 9.8 ms main.gd 2337, handytempo.gd 1556 []
+MESSGRUND camp 7.5s 9.9 ms main.gd 2572, handytempo.gd 1289 []
+MESSGRUND camp 7.5s 10.2 ms main.gd 2271, handytempo.gd 1112 []
+MESSGRUND camp 7.5s 11.7 ms main.gd 5017, handytempo.gd 1515 []
+MESSGRUND camp 7.5s 9.7 ms main.gd 2188, handytempo.gd 1580 []
+MESSGRUND camp 7.6s 11.1 ms main.gd 4336, handytempo.gd 1250 []
+MESSGRUND camp 7.6s 12.4 ms main.gd 3110, handytempo.gd 1487 []
+MESSGRUND camp 7.6s 10.9 ms main.gd 2884, handytempo.gd 1357 []
+MESSGRUND camp 7.6s 9.4 ms main.gd 2200, handytempo.gd 1519 []
+MESSGRUND camp 7.7s 12.4 ms main.gd 2799, handytempo.gd 1628 []
+MESSGRUND camp 7.7s 12.6 ms main.gd 4381, handytempo.gd 1088 []
+MESSGRUND camp 7.7s 10.7 ms main.gd 2713, handytempo.gd 1313 []
+MESSGRUND camp 7.7s 10.4 ms main.gd 2606, handytempo.gd 1478 []
+MESSGRUND camp 7.8s 10.0 ms main.gd 2668, handytempo.gd 1360 []
+MESSGRUND camp 7.8s 10.5 ms main.gd 2639, handytempo.gd 1716 []
+MESSGRUND camp 7.8s 9.8 ms main.gd 2891, handytempo.gd 1630 []
+MESSGRUND camp 7.8s 9.9 ms main.gd 2426, handytempo.gd 1096 []
+MESSGRUND camp 7.9s 10.1 ms main.gd 3101, handytempo.gd 1276 []
+MESSGRUND camp 7.9s 15.1 ms main.gd 4378, jukebox.gd 2110 []
+MESSGRUND camp 7.9s 9.6 ms main.gd 2371, handytempo.gd 1315 []
+MESSGRUND camp 7.9s 10.8 ms main.gd 3549, handytempo.gd 1178 []
+MESSGRUND camp 8.0s 10.9 ms main.gd 2712, handytempo.gd 1581 []
+MESSGRUND camp 8.0s 11.5 ms main.gd 2862, handytempo.gd 1148 []
+MESSGRUND camp 8.0s 9.6 ms main.gd 2588, handytempo.gd 1250 []
+MESSGRUND camp 8.1s 10.1 ms main.gd 2768, handytempo.gd 1952 []
+MESSGRUND camp 8.1s 11.4 ms main.gd 4372, handytempo.gd 1324 []
+MESSGRUND camp 8.1s 14.1 ms main.gd 5345, handytempo.gd 1097 []
+MESSGRUND camp 8.1s 10.0 ms main.gd 2798, handytempo.gd 1559 []
+MESSGRUND camp 8.2s 13.7 ms main.gd 2606, jukebox.gd 1667 []
+MESSGRUND camp 8.2s 11.1 ms main.gd 3889, handytempo.gd 1432 []
+MESSGRUND camp 8.2s 12.2 ms main.gd 2467, handytempo.gd 1472 []
+MESSGRUND camp 8.2s 9.8 ms main.gd 2545, handytempo.gd 1328 []
+MESSGRUND camp 8.3s 10.5 ms main.gd 3943, handytempo.gd 1057 []
+MESSGRUND camp 8.3s 9.9 ms main.gd 2668, handytempo.gd 1633 []
+MESSGRUND camp 8.3s 11.3 ms main.gd 3227, handytempo.gd 1618 []
+MESSGRUND camp 8.3s 9.9 ms main.gd 3181, handytempo.gd 1220 []
+MESSGRUND camp 8.4s 10.4 ms main.gd 2189, handytempo.gd 1445 []
+MESSGRUND camp 8.4s 9.1 ms main.gd 2665, handytempo.gd 1325 []
+MESSGRUND camp 8.4s 11.4 ms main.gd 2158, jukebox.gd 2128 []
+MESSGRUND camp 8.4s 12.5 ms main.gd 4423, handytempo.gd 1541 []
+MESSGRUND camp 8.5s 9.3 ms main.gd 2091, handytempo.gd 1127 []
+MESSGRUND camp 8.5s 10.6 ms main.gd 3072, handytempo.gd 1194 []
+MESSGRUND camp 8.5s 9.6 ms main.gd 2190, handytempo.gd 1507 []
+MESSGRUND camp 8.5s 10.7 ms main.gd 2617, handytempo.gd 1319 []
+MESSGRUND camp 8.6s 9.6 ms main.gd 2411, handytempo.gd 1640 []
+MESSGRUND camp 8.6s 9.9 ms main.gd 2982, handytempo.gd 1688 []
+MESSGRUND camp 8.6s 13.1 ms main.gd 5008, handytempo.gd 1509 []
+MESSGRUND camp 8.6s 11.4 ms main.gd 3078, handytempo.gd 1250 []
+MESSGRUND camp 8.7s 12.6 ms main.gd 2886, handytempo.gd 1468 []
+MESSGRUND camp 8.7s 9.7 ms main.gd 2674, handytempo.gd 1363 []
+MESSGRUND camp 8.7s 10.1 ms main.gd 2355, handytempo.gd 1139 []
+MESSGRUND camp 8.8s 13.0 ms main.gd 2757, handytempo.gd 1718 []
+MESSGRUND camp 8.8s 11.4 ms main.gd 4404, handytempo.gd 1110 []
+MESSGRUND camp 8.8s 10.2 ms main.gd 2967, handytempo.gd 1424 []
+MESSGRUND camp 8.8s 10.0 ms main.gd 2412, handytempo.gd 1998 []
+MESSGRUND camp 8.9s 11.7 ms main.gd 3034, handytempo.gd 1315 []
+MESSGRUND camp 8.9s 9.9 ms main.gd 2634, handytempo.gd 1121 []
+MESSGRUND camp 8.9s 10.9 ms main.gd 2222, handytempo.gd 1679 []
+MESSGRUND camp 8.9s 9.2 ms main.gd 2579, handytempo.gd 1132 []
+MESSGRUND camp 9.0s 12.0 ms main.gd 4438, handytempo.gd 1266 []
+MESSGRUND camp 9.0s 10.5 ms main.gd 2440, handytempo.gd 1473 []
+MESSGRUND camp 9.0s 10.3 ms main.gd 2498, handytempo.gd 1394 []
+MESSGRUND camp 9.0s 9.9 ms main.gd 3018, handytempo.gd 1155 []
+MESSGRUND camp 9.1s 10.6 ms main.gd 2293, handytempo.gd 1619 []
+MESSGRUND camp 9.1s 10.4 ms main.gd 3298, handytempo.gd 1583 []
+MESSGRUND camp 9.1s 9.5 ms main.gd 2887, handytempo.gd 1303 []
+MESSGRUND camp 9.1s 10.5 ms main.gd 2943, handytempo.gd 1441 []
+MESSGRUND camp 9.2s 12.1 ms main.gd 4727, handytempo.gd 1242 []
+MESSGRUND camp 9.2s 12.3 ms main.gd 2450, handytempo.gd 1088 []
+MESSGRUND camp 9.2s 10.4 ms main.gd 2468, handytempo.gd 1661 []
+MESSGRUND camp 9.2s 10.0 ms main.gd 2949, handytempo.gd 1078 []
+MESSGRUND camp 9.3s 11.3 ms main.gd 2758, hud2.gd 1449 []
+MESSGRUND camp 9.3s 10.4 ms main.gd 2636, handytempo.gd 1499 []
+MESSGRUND camp 9.3s 9.2 ms main.gd 2482, handytempo.gd 1453 []
+MESSGRUND camp 9.3s 9.3 ms main.gd 2417, handytempo.gd 1630 []
+MESSGRUND camp 9.4s 9.2 ms main.gd 2171, handytempo.gd 1613 []
+MESSGRUND camp 9.4s 12.1 ms main.gd 4712, handytempo.gd 1097 []
+MESSGRUND camp 9.4s 13.6 ms main.gd 2885, jukebox.gd 2047 []
+MESSGRUND camp 9.4s 10.6 ms main.gd 3123, handytempo.gd 1505 []
+MESSGRUND camp 9.5s 9.0 ms main.gd 2314, handytempo.gd 1319 []
+MESSGRUND camp 9.5s 10.3 ms main.gd 2712, handytempo.gd 1146 []
+MESSGRUND camp 9.5s 11.1 ms main.gd 2390, handytempo.gd 1635 []
+MESSGRUND camp 9.5s 10.6 ms main.gd 2632, gerede.gd 1408 []
+MESSGRUND camp 9.6s 11.1 ms main.gd 4573, handytempo.gd 1237 []
+MESSGRUND camp 9.6s 10.8 ms main.gd 2862, handytempo.gd 1980 []
+MESSGRUND camp 9.6s 11.8 ms main.gd 2553, handytempo.gd 1705 []
+MESSGRUND camp 9.6s 10.9 ms main.gd 2906, handytempo.gd 1113 []
+MESSGRUND camp 9.7s 10.8 ms main.gd 2650, handytempo.gd 1610 []
+MESSGRUND camp 9.7s 11.4 ms main.gd 2445, handytempo.gd 1108 []
+MESSGRUND camp 9.7s 11.1 ms main.gd 2868, handytempo.gd 1469 []
+MESSGRUND camp 9.8s 10.3 ms main.gd 2892, handytempo.gd 1516 []
+MESSGRUND camp 9.8s 13.2 ms main.gd 5717, handytempo.gd 1263 []
+MESSGRUND camp 9.8s 10.1 ms main.gd 2736, handytempo.gd 1155 []
+MESSGRUND camp 9.8s 10.9 ms main.gd 2565, handytempo.gd 1678 []
+MESSGRUND camp 9.9s 9.8 ms main.gd 2486, handytempo.gd 1569 []
+MESSGRUND camp 9.9s 10.2 ms main.gd 2801, handytempo.gd 1237 []
+MESSGRUND camp 9.9s 11.1 ms main.gd 3162, handytempo.gd 1515 []
+MESSGRUND camp 9.9s 13.4 ms main.gd 2913, jukebox.gd 2113 []
+MESSGRUND camp 10.0s 9.9 ms main.gd 2701, handytempo.gd 1186 []
+MESSGRUND camp 10.0s 12.2 ms main.gd 5121, handytempo.gd 1571 []
+MESSGRUND camp 10.0s 9.5 ms main.gd 2146, handytempo.gd 1103 []
+MESSGRUND camp 10.0s 11.9 ms main.gd 2979, handytempo.gd 1282 []
+MESSGRUND camp 10.1s 10.2 ms main.gd 2641, handytempo.gd 1467 []
+MESSGRUND camp 10.1s 10.8 ms main.gd 3278, handytempo.gd 1308 []
+MESSGRUND camp 10.1s 10.2 ms main.gd 2862, handytempo.gd 1570 []
+MESSGRUND camp 10.1s 11.9 ms main.gd 3396, handytempo.gd 1582 []
+MESSGRUND camp 10.2s 9.9 ms main.gd 2589, handytempo.gd 1103 []
+MESSGRUND camp 10.2s 13.5 ms main.gd 4913, jukebox.gd 1693 []
+MESSGRUND camp 10.2s 13.1 ms main.gd 2490, handytempo.gd 1278 []
+MESSGRUND camp 10.3s 10.1 ms main.gd 2739, handytempo.gd 1099 []
+MESSGRUND camp 10.3s 9.1 ms main.gd 2128, handytempo.gd 906 []
+MESSGRUND camp 10.3s 10.6 ms main.gd 2844, handytempo.gd 1348 []
+MESSGRUND camp 10.3s 8.1 ms main.gd 2171, handytempo.gd 865 []
+MESSGRUND camp 10.3s 8.7 ms main.gd 2394, handytempo.gd 1087 []
+MESSGRUND camp 10.4s 10.8 ms main.gd 2200, handytempo.gd 1802 []
+MESSGRUND camp 10.4s 11.8 ms main.gd 5483, handytempo.gd 1058 []
+MESSGRUND camp 10.4s 11.0 ms main.gd 3477, handytempo.gd 936 []
+MESSGRUND camp 10.4s 12.5 ms main.gd 2717, jukebox.gd 2120 []
+MESSGRUND camp 10.5s 9.7 ms main.gd 2326, handytempo.gd 968 []
+MESSGRUND camp 10.5s 10.7 ms main.gd 3224, handytempo.gd 1034 []
+MESSGRUND camp 10.5s 9.2 ms main.gd 2219, handytempo.gd 1295 []
+MESSGRUND camp 10.5s 11.3 ms main.gd 3349, handytempo.gd 1149 []
+MESSGRUND camp 10.6s 10.6 ms main.gd 2359, handytempo.gd 1028 []
+MESSGRUND camp 10.6s 11.3 ms main.gd 4344, handytempo.gd 1315 []
+MESSGRUND camp 10.6s 9.6 ms main.gd 2161, handytempo.gd 1788 []
+MESSGRUND camp 10.7s 9.1 ms main.gd 2630, handytempo.gd 1042 []
+MESSGRUND camp 10.7s 10.7 ms main.gd 2486, handytempo.gd 1261 []
+MESSGRUND camp 10.7s 11.0 ms main.gd 2951, handytempo.gd 1070 []
+MESSGRUND camp 10.7s 11.2 ms main.gd 2364, handytempo.gd 919 []
+MESSGRUND camp 10.7s 10.9 ms main.gd 2643, handytempo.gd 1451 []
+MESSGRUND camp 10.8s 10.8 ms main.gd 3897, handytempo.gd 898 []
+MESSGRUND camp 10.8s 12.0 ms main.gd 3429, handytempo.gd 1053 []
+MESSGRUND camp 10.8s 10.1 ms main.gd 2575, handytempo.gd 1274 []
+MESSGRUND camp 10.9s 10.8 ms main.gd 3510, handytempo.gd 1130 []
+MESSGRUND camp 10.9s 9.2 ms main.gd 2404, handytempo.gd 1437 []
+MESSGRUND camp 10.9s 11.3 ms main.gd 2720, handytempo.gd 1374 []
+MESSGRUND camp 10.9s 11.6 ms main.gd 3349, jukebox.gd 1076 []
+MESSGRUND camp 11.0s 9.4 ms main.gd 2388, handytempo.gd 1048 []
+MESSGRUND camp 11.0s 12.2 ms main.gd 5067, handytempo.gd 1234 []
+MESSGRUND camp 11.0s 10.1 ms main.gd 2738, handytempo.gd 1105 []
+MESSGRUND camp 11.0s 9.7 ms main.gd 2789, handytempo.gd 912 []
+MESSGRUND camp 11.1s 10.9 ms main.gd 2251, handytempo.gd 1355 []
+MESSGRUND camp 11.1s 9.2 ms main.gd 2377, interact.gd 884 []
+MESSGRUND camp 11.1s 8.3 ms main.gd 2267, handytempo.gd 1071 []
+MESSGRUND camp 11.1s 10.9 ms main.gd 2837, handytempo.gd 1251 []
+MESSGRUND camp 11.2s 8.9 ms main.gd 2455, handytempo.gd 1501 []
+MESSGRUND camp 11.2s 11.4 ms main.gd 4037, handytempo.gd 891 []
+MESSGRUND camp 11.2s 12.2 ms main.gd 3394, handytempo.gd 1406 []
+MESSGRUND camp 11.2s 13.9 ms main.gd 2831, handytempo.gd 943 []
+MESSGRUND camp 11.3s 8.8 ms main.gd 2702, handytempo.gd 992 []
+MESSGRUND camp 11.3s 9.8 ms main.gd 2653, handytempo.gd 1249 []
+MESSGRUND camp 11.3s 9.6 ms main.gd 2038, hud2.gd 1400 []
+MESSGRUND camp 11.3s 10.3 ms main.gd 2799, handytempo.gd 928 []
+MESSGRUND camp 11.4s 10.4 ms main.gd 3932, handytempo.gd 1376 []
+MESSGRUND camp 11.4s 9.4 ms main.gd 2514, handytempo.gd 906 []
+MESSGRUND camp 11.4s 8.5 ms main.gd 2077, handytempo.gd 1439 []
+MESSGRUND camp 11.4s 12.9 ms rueckkehr.gd 3118, main.gd 2493 []
+MESSGRUND camp 11.5s 14.9 ms main.gd 3106, jukebox.gd 2135 []
+MESSGRUND camp 11.5s 9.5 ms main.gd 3056, handytempo.gd 930 []
+MESSGRUND camp 11.5s 8.6 ms main.gd 2173, handytempo.gd 1357 []
+MESSGRUND camp 11.5s 8.8 ms main.gd 2554, handytempo.gd 890 []
+MESSGRUND camp 11.6s 12.9 ms main.gd 5751, handytempo.gd 1024 []
+MESSGRUND camp 11.6s 11.0 ms main.gd 2645, handytempo.gd 1248 []
+MESSGRUND camp 11.6s 8.9 ms main.gd 2352, handytempo.gd 1446 []
+MESSGRUND camp 11.6s 9.1 ms main.gd 2521, handytempo.gd 991 []
+MESSGRUND camp 11.7s 10.3 ms main.gd 2448, handytempo.gd 1752 []
+MESSGRUND camp 11.7s 9.4 ms main.gd 2475, handytempo.gd 965 []
+MESSGRUND camp 11.7s 9.3 ms main.gd 2520, handytempo.gd 959 []
+MESSGRUND camp 11.7s 9.9 ms main.gd 2566, handytempo.gd 1275 []
+MESSGRUND camp 11.8s 12.8 ms main.gd 4241, handytempo.gd 983 []
+MESSGRUND camp 11.8s 13.0 ms main.gd 3069, handytempo.gd 1275 []
+MESSGRUND camp 11.8s 10.2 ms main.gd 3231, handytempo.gd 1254 []
+MESSGRUND camp 11.8s 10.4 ms main.gd 2687, handytempo.gd 922 []
+MESSGRUND camp 11.9s 9.6 ms main.gd 2482, handytempo.gd 1004 []
+MESSGRUND camp 11.9s 10.5 ms main.gd 2684, handytempo.gd 1371 []
+MESSGRUND camp 11.9s 9.7 ms main.gd 3066, handytempo.gd 1495 []
+MESSGRUND camp 11.9s 10.6 ms main.gd 4204, handytempo.gd 979 []
+MESSGRUND camp 12.0s 12.9 ms main.gd 2739, jukebox.gd 2068 []
+MESSGRUND camp 12.0s 11.8 ms main.gd 3758, handytempo.gd 1337 []
+MESSGRUND camp 12.0s 8.7 ms main.gd 2168, handytempo.gd 922 []
+MESSGRUND camp 12.0s 10.4 ms main.gd 2827, handytempo.gd 1444 []
+MESSGRUND camp 12.1s 8.1 ms main.gd 2197, handytempo.gd 914 []
+MESSGRUND camp 12.1s 10.7 ms main.gd 2835, handytempo.gd 1372 []
+MESSGRUND camp 12.1s 12.2 ms main.gd 4921, handytempo.gd 1249 []
+MESSGRUND camp 12.1s 11.0 ms main.gd 3419, handytempo.gd 1037 []
+MESSGRUND camp 12.2s 8.8 ms main.gd 2410, handytempo.gd 1449 []
+MESSGRUND camp 12.2s 9.7 ms main.gd 2498, handytempo.gd 1486 []
+MESSGRUND camp 12.2s 11.2 ms main.gd 2495, jukebox.gd 1595 []
+MESSGRUND camp 12.2s 10.2 ms main.gd 2850, handytempo.gd 1042 []
+MESSGRUND camp 12.3s 12.6 ms main.gd 3330, handytempo.gd 1208 []
+MESSGRUND camp 12.3s 11.2 ms main.gd 4541, handytempo.gd 966 []
+MESSGRUND camp 12.3s 8.6 ms main.gd 2621, handytempo.gd 879 []
+MESSGRUND camp 12.3s 9.7 ms main.gd 2100, handytempo.gd 1404 []
+MESSGRUND camp 12.4s 9.7 ms main.gd 2586, interact.gd 884 []
+MESSGRUND camp 12.4s 8.7 ms main.gd 1972, handytempo.gd 1078 []
+MESSGRUND camp 12.4s 8.5 ms main.gd 2491, handytempo.gd 1230 []
+MESSGRUND camp 12.4s 8.6 ms main.gd 2218, handytempo.gd 1417 []
+MESSGRUND camp 12.4s 8.4 ms main.gd 2445, handytempo.gd 905 []
+MESSGRUND camp 12.5s 13.0 ms main.gd 2278, jukebox.gd 2047 []
+MESSGRUND camp 12.5s 10.7 ms main.gd 4562, handytempo.gd 916 []
+MESSGRUND camp 12.5s 9.1 ms main.gd 2445, handytempo.gd 1051 []
+MESSGRUND camp 12.5s 8.6 ms main.gd 2126, handytempo.gd 1262 []
+MESSGRUND camp 12.6s 11.3 ms main.gd 2770, gerede.gd 1309 []
+MESSGRUND camp 12.6s 9.7 ms main.gd 2490, handytempo.gd 908 []
+MESSGRUND camp 12.6s 10.2 ms main.gd 2547, handytempo.gd 1548 []
+MESSGRUND camp 12.6s 8.8 ms main.gd 2277, handytempo.gd 1273 []
+MESSGRUND camp 12.7s 10.0 ms main.gd 3122, handytempo.gd 1105 []
+MESSGRUND camp 12.7s 8.9 ms main.gd 2318, handytempo.gd 1730 []
+MESSGRUND camp 12.7s 14.3 ms main.gd 6228, handytempo.gd 1083 []
+MESSGRUND camp 12.7s 9.3 ms main.gd 2184, handytempo.gd 938 []
+MESSGRUND camp 12.7s 9.8 ms main.gd 2788, handytempo.gd 1471 []
+MESSGRUND camp 12.8s 11.2 ms main.gd 2665, handytempo.gd 924 []
+MESSGRUND camp 12.8s 10.9 ms main.gd 2723, handytempo.gd 1193 []
+MESSGRUND camp 12.8s 9.3 ms main.gd 2825, handytempo.gd 1284 []
+MESSGRUND camp 12.8s 10.0 ms main.gd 2842, handytempo.gd 1048 []
+MESSGRUND camp 12.9s 8.8 ms main.gd 2303, handytempo.gd 1040 []
+MESSGRUND camp 12.9s 13.3 ms main.gd 4290, wildtiere.gd 1664 []
+MESSGRUND camp 12.9s 9.7 ms main.gd 2351, handytempo.gd 1003 []
+MESSGRUND camp 12.9s 9.9 ms main.gd 2732, handytempo.gd 1559 []
+MESSGRUND camp 13.0s 11.9 ms main.gd 2329, hud2.gd 1467 []
+MESSGRUND camp 13.0s 9.8 ms main.gd 2934, handytempo.gd 1039 []
+MESSGRUND camp 13.0s 8.9 ms main.gd 2487, handytempo.gd 1119 []
+MESSGRUND camp 13.0s 10.8 ms main.gd 3134, handytempo.gd 1398 []
+MESSGRUND camp 13.1s 10.2 ms main.gd 4069, handytempo.gd 900 []
+MESSGRUND camp 13.1s 10.2 ms main.gd 3005, handytempo.gd 1108 []
+MESSGRUND camp 13.1s 9.4 ms main.gd 2124, handytempo.gd 1240 []
+MESSGRUND camp 13.1s 9.3 ms main.gd 2689, handytempo.gd 1053 []
+MESSGRUND camp 13.2s 11.4 ms main.gd 3307, handytempo.gd 1058 []
+MESSGRUND camp 13.2s 8.6 ms main.gd 2055, handytempo.gd 1354 []
+MESSGRUND camp 13.2s 9.4 ms main.gd 3300, handytempo.gd 1350 []
+MESSGRUND camp 13.2s 9.3 ms main.gd 2090, jukebox.gd 1167 []
+MESSGRUND camp 13.2s 9.7 ms main.gd 2537, handytempo.gd 1343 []
+MESSGRUND camp 13.3s 16.1 ms main.gd 5000, handytempo.gd 1046 []
+MESSGRUND camp 13.3s 10.1 ms main.gd 3424, handytempo.gd 1071 []
+MESSGRUND camp 13.3s 10.0 ms main.gd 3054, handytempo.gd 1449 []
+MESSGRUND camp 13.3s 9.1 ms main.gd 2510, handytempo.gd 1004 []
+MESSGRUND camp 13.4s 11.2 ms main.gd 2569, hud2.gd 1450 []
+MESSGRUND camp 13.4s 10.4 ms main.gd 2813, handytempo.gd 1406 []
+MESSGRUND camp 13.4s 8.9 ms main.gd 2240, handytempo.gd 1078 []
+MESSGRUND camp 13.4s 9.1 ms main.gd 3104, handytempo.gd 1058 []
+MESSGRUND camp 13.5s 11.2 ms main.gd 3938, handytempo.gd 1853 []
+MESSGRUND camp 13.5s 12.3 ms main.gd 2943, jukebox.gd 2147 []
+MESSGRUND camp 13.5s 11.7 ms main.gd 2543, handytempo.gd 1109 []
+MESSGRUND camp 13.5s 9.5 ms main.gd 2654, handytempo.gd 1431 []
+MESSGRUND camp 13.6s 10.8 ms main.gd 3616, handytempo.gd 1082 []
+MESSGRUND camp 13.6s 9.2 ms main.gd 2962, handytempo.gd 1120 []
+MESSGRUND camp 13.6s 9.9 ms main.gd 2771, handytempo.gd 1825 []
+MESSGRUND camp 13.6s 10.3 ms main.gd 2686, handytempo.gd 1000 []
+MESSGRUND camp 13.7s 11.0 ms main.gd 4349, handytempo.gd 1036 []
+MESSGRUND camp 13.7s 9.5 ms main.gd 2495, handytempo.gd 1333 []
+MESSGRUND camp 13.7s 9.0 ms main.gd 2318, handytempo.gd 1083 []
+MESSGRUND camp 13.7s 10.0 ms main.gd 2770, handytempo.gd 1570 []
+MESSGRUND camp 13.8s 10.8 ms main.gd 2647, handytempo.gd 1485 []
+MESSGRUND camp 13.8s 12.1 ms main.gd 2301, hud2.gd 1446 []
+MESSGRUND camp 13.8s 9.8 ms main.gd 3229, handytempo.gd 1124 []
+MESSGRUND camp 13.8s 9.6 ms main.gd 2893, handytempo.gd 1397 []
+MESSGRUND camp 13.9s 9.1 ms main.gd 2740, handytempo.gd 1063 []
+MESSGRUND camp 13.9s 11.9 ms main.gd 4989, handytempo.gd 1106 []
+MESSGRUND camp 13.9s 10.5 ms main.gd 2492, handytempo.gd 1443 []
+MESSGRUND camp 13.9s 9.1 ms main.gd 2458, handytempo.gd 990 []
+MESSGRUND camp 14.0s 9.8 ms main.gd 2550, handytempo.gd 1070 []
+MESSGRUND camp 14.0s 9.6 ms main.gd 2219, handytempo.gd 1404 []
+MESSGRUND camp 14.0s 14.7 ms main.gd 3139, jukebox.gd 2138 []
+MESSGRUND camp 14.0s 9.3 ms main.gd 2292, handytempo.gd 1063 []
+MESSGRUND camp 14.0s 11.0 ms main.gd 4253, handytempo.gd 1369 []
+MESSGRUND camp 14.1s 9.0 ms main.gd 2222, handytempo.gd 1017 []
+MESSGRUND camp 14.1s 10.0 ms main.gd 3376, handytempo.gd 1076 []
+MESSGRUND camp 14.1s 10.5 ms main.gd 2526, handytempo.gd 1323 []
+MESSGRUND camp 14.1s 9.8 ms main.gd 2493, handytempo.gd 1109 []
+MESSGRUND camp 14.2s 10.4 ms main.gd 3096, handytempo.gd 1053 []
+MESSGRUND camp 14.2s 9.8 ms main.gd 2649, handytempo.gd 1481 []
+MESSGRUND camp 14.2s 8.1 ms main.gd 2193, handytempo.gd 932 []
+MESSGRUND camp 14.2s 9.4 ms main.gd 2152, handytempo.gd 1063 []
+MESSGRUND camp 14.3s 12.6 ms main.gd 4183, handytempo.gd 1752 []
+MESSGRUND camp 14.3s 12.2 ms main.gd 2126, handytempo.gd 1027 []
+MESSGRUND camp 14.3s 9.8 ms main.gd 2859, handytempo.gd 1082 []
+MESSGRUND camp 14.3s 9.8 ms main.gd 2410, handytempo.gd 1404 []
+MESSGRUND camp 14.4s 10.7 ms main.gd 2927, handytempo.gd 1028 []
+MESSGRUND camp 14.4s 9.5 ms main.gd 2814, handytempo.gd 1056 []
+MESSGRUND camp 14.4s 8.7 ms main.gd 2527, handytempo.gd 1381 []
+MESSGRUND camp 14.4s 8.4 ms main.gd 2319, handytempo.gd 1090 []
+MESSGRUND camp 14.4s 11.5 ms main.gd 4855, handytempo.gd 993 []
+MESSGRUND camp 14.5s 10.8 ms main.gd 2727, handytempo.gd 1450 []
+MESSGRUND camp 14.5s 9.0 ms main.gd 2831, handytempo.gd 959 []
+MESSGRUND camp 14.5s 12.1 ms main.gd 2524, jukebox.gd 2123 []
+MESSGRUND camp 14.5s 9.3 ms main.gd 2530, handytempo.gd 1355 []
+MESSGRUND camp 14.6s 9.5 ms main.gd 2254, handytempo.gd 1068 []
+MESSGRUND camp 14.6s 10.7 ms main.gd 2754, handytempo.gd 1148 []
+MESSGRUND camp 14.6s 10.6 ms main.gd 2848, handytempo.gd 1836 []
+MESSGRUND camp 14.7s 11.0 ms main.gd 4553, handytempo.gd 1021 []
+MESSGRUND camp 14.7s 8.9 ms main.gd 2205, handytempo.gd 1360 []
+MESSGRUND camp 14.7s 11.4 ms main.gd 2530, handytempo.gd 1067 []
+MESSGRUND camp 14.7s 9.7 ms main.gd 2383, handytempo.gd 1057 []
+MESSGRUND camp 14.7s 9.8 ms main.gd 2575, handytempo.gd 1392 []
+MESSGRUND camp 14.8s 9.3 ms main.gd 2216, handytempo.gd 1412 []
+MESSGRUND camp 14.8s 12.6 ms main.gd 2858, handytempo.gd 1185 []
+MESSGRUND camp 14.8s 10.8 ms main.gd 2905, handytempo.gd 1415 []
+MESSGRUND camp 14.8s 11.4 ms main.gd 4255, handytempo.gd 981 []
+MESSGRUND camp 14.9s 9.6 ms main.gd 2848, handytempo.gd 1098 []
+MESSGRUND camp 14.9s 9.6 ms main.gd 2534, handytempo.gd 1466 []
+MESSGRUND camp 14.9s 8.9 ms main.gd 2397, handytempo.gd 1006 []
+MESSGRUND camp 14.9s 10.9 ms main.gd 2719, handytempo.gd 1124 []
+MESSGRUND camp 15.0s 9.3 ms main.gd 2223, handytempo.gd 1355 []
+MESSGRUND camp 15.0s 9.5 ms main.gd 2950, handytempo.gd 1034 []
+MESSGRUND camp 15.0s 10.9 ms main.gd 2241, jukebox.gd 1119 []
+MESSGRUND camp 15.0s 9.9 ms main.gd 2681, handytempo.gd 1994 []
+MESSGRUND camp 15.1s 12.8 ms main.gd 5481, handytempo.gd 964 []
+MESSGRUND camp 15.1s 10.1 ms main.gd 2240, handytempo.gd 1096 []
+MESSGRUND camp 15.1s 9.4 ms main.gd 2835, handytempo.gd 1346 []
+MESSGRUND camp 15.1s 9.8 ms main.gd 2977, handytempo.gd 1073 []
+MESSGRUND camp 15.2s 10.4 ms main.gd 2871, handytempo.gd 1107 []
+MESSGRUND camp 15.2s 11.6 ms main.gd 4171, handytempo.gd 1403 []
+MESSGRUND camp 15.2s 8.5 ms main.gd 2562, handytempo.gd 989 []
+MESSGRUND camp 15.2s 9.5 ms main.gd 2149, handytempo.gd 1027 []
+MESSGRUND camp 15.2s 11.1 ms main.gd 4389, handytempo.gd 1339 []
+MESSGRUND camp 15.3s 10.4 ms main.gd 2677, jukebox.gd 1179 []
+MESSGRUND camp 15.3s 13.6 ms main.gd 3049, handytempo.gd 1524 []
+MESSGRUND camp 15.3s 9.8 ms main.gd 2716, handytempo.gd 1406 []
+MESSGRUND camp 15.3s 10.8 ms main.gd 3032, handytempo.gd 1001 []
+MESSGRUND camp 15.4s 8.8 ms main.gd 2346, handytempo.gd 1090 []
+MESSGRUND camp 15.4s 9.3 ms main.gd 3091, handytempo.gd 1317 []
+MESSGRUND camp 15.4s 10.4 ms main.gd 2374, handytempo.gd 1097 []
+MESSGRUND camp 15.4s 9.0 ms main.gd 2617, handytempo.gd 1071 []
+MESSGRUND camp 15.5s 11.1 ms main.gd 4102, handytempo.gd 1548 []
+MESSGRUND camp 15.5s 10.4 ms main.gd 3056, handytempo.gd 1000 []
+MESSGRUND camp 15.5s 9.1 ms main.gd 2165, handytempo.gd 1079 []
+MESSGRUND camp 15.5s 14.3 ms main.gd 3504, jukebox.gd 2201 []
+MESSGRUND camp 15.6s 11.6 ms main.gd 2250, handytempo.gd 1698 []
+MESSGRUND camp 15.6s 8.8 ms main.gd 2853, handytempo.gd 999 []
+MESSGRUND camp 15.6s 10.6 ms main.gd 2328, handytempo.gd 1802 []
+MESSGRUND camp 15.6s 10.5 ms main.gd 3051, handytempo.gd 1060 []
+MESSGRUND camp 15.7s 11.8 ms main.gd 5266, handytempo.gd 1060 []
+MESSGRUND camp 15.7s 9.5 ms main.gd 2644, handytempo.gd 1378 []
+MESSGRUND camp 15.7s 9.2 ms main.gd 2351, handytempo.gd 1180 []
+MESSGRUND camp 15.7s 10.1 ms main.gd 2810, handytempo.gd 1043 []
+MESSGRUND camp 15.8s 11.1 ms main.gd 2409, handytempo.gd 1472 []
+MESSGRUND camp 15.8s 9.8 ms main.gd 2217, jukebox.gd 1159 []
+MESSGRUND camp 15.8s 12.3 ms main.gd 3092, handytempo.gd 1111 []
+MESSGRUND camp 15.8s 9.7 ms main.gd 2221, handytempo.gd 1851 []
+MESSGRUND camp 15.9s 10.5 ms main.gd 2599, handytempo.gd 1195 []
+MESSGRUND camp 15.9s 13.0 ms main.gd 5138, handytempo.gd 1066 []
+MESSGRUND camp 15.9s 10.9 ms main.gd 3628, handytempo.gd 1465 []
+MESSGRUND camp 15.9s 10.1 ms main.gd 3493, handytempo.gd 972 []
+MESSGRUND camp 16.0s 9.8 ms main.gd 2561, handytempo.gd 1157 []
+MESSGRUND camp 16.0s 11.2 ms main.gd 2842, handytempo.gd 1453 []
+MESSGRUND camp 16.0s 8.9 ms main.gd 2452, handytempo.gd 1051 []
+MESSGRUND camp 16.0s 12.8 ms main.gd 3185, jukebox.gd 2119 []
+MESSGRUND camp 16.1s 12.6 ms main.gd 5361, handytempo.gd 1426 []
+MESSGRUND camp 16.1s 10.8 ms main.gd 2765, handytempo.gd 1476 []
+MESSGRUND camp 16.1s 10.7 ms main.gd 2881, handytempo.gd 1164 []
+MESSGRUND camp 16.1s 9.2 ms main.gd 2747, handytempo.gd 1334 []
+MESSGRUND camp 16.2s 8.6 ms main.gd 2135, handytempo.gd 1051 []
+MESSGRUND camp 16.2s 9.1 ms main.gd 2924, handytempo.gd 984 []
+MESSGRUND camp 16.2s 10.9 ms main.gd 2903, handytempo.gd 1525 []
+MESSGRUND camp 16.2s 10.5 ms main.gd 2218, handytempo.gd 1546 []
+MESSGRUND camp 16.3s 20.9 ms netze.gd 8188, main.gd 5307 []
+MESSGRUND camp 16.3s 13.5 ms main.gd 3492, jukebox.gd 1664 []
+MESSGRUND camp 16.3s 12.0 ms main.gd 2480, handytempo.gd 1040 []
+MESSGRUND camp 16.4s 9.2 ms main.gd 2532, handytempo.gd 1453 []
+MESSGRUND camp 16.4s 11.2 ms main.gd 2662, handytempo.gd 1474 []
+MESSGRUND camp 16.4s 8.1 ms main.gd 2190, handytempo.gd 1025 ["flach", "aus dem Grafikchip"]
+MESSGRUND camp 16.5s 15.5 ms main.gd 4663, rueckkehr.gd 3088 ["flach", "aus dem Grafikchip"]
+MESSGRUND camp 16.5s 10.1 ms main.gd 2885, handytempo.gd 1380 []
+MESSGRUND camp 16.5s 12.8 ms main.gd 2419, jukebox.gd 2071 []
+MESSGRUND camp 16.6s 10.5 ms main.gd 2675, handytempo.gd 1014 ["flach", "aus dem Grafikchip"]
+MESSGRUND camp 16.6s 9.9 ms main.gd 2871, handytempo.gd 1436 ["aus dem Grafikchip"]
+MESSGRUND camp 16.6s 9.5 ms main.gd 2618, handytempo.gd 1789 ["netze"]
+MESSGRUND camp 16.6s 9.4 ms main.gd 2983, handytempo.gd 1162 []
+MESSGRUND camp 16.7s 12.4 ms main.gd 4266, handytempo.gd 1400 []
+MESSGRUND camp 16.7s 10.5 ms main.gd 2682, handytempo.gd 1159 []
+MESSGRUND camp 16.7s 9.4 ms main.gd 2714, handytempo.gd 1016 []
+MESSGRUND camp 16.7s 10.1 ms main.gd 2874, handytempo.gd 1444 []
+MESSGRUND camp 16.8s 10.0 ms main.gd 2453, handytempo.gd 1350 []
+MESSGRUND camp 16.8s 10.7 ms main.gd 2990, handytempo.gd 1139 []
+MESSGRUND camp 16.8s 10.5 ms main.gd 2553, handytempo.gd 1451 []
+MESSGRUND camp 16.8s 14.4 ms main.gd 5096, handytempo.gd 1041 []
+MESSGRUND camp 16.9s 9.1 ms main.gd 2391, handytempo.gd 1026 []
+MESSGRUND camp 16.9s 10.9 ms main.gd 3110, handytempo.gd 1965 []
+MESSGRUND camp 16.9s 11.8 ms main.gd 2572, handytempo.gd 1049 []
+MESSGRUND camp 16.9s 11.1 ms main.gd 3286, handytempo.gd 1219 []
+MESSGRUND camp 17.0s 9.0 ms main.gd 2450, handytempo.gd 1375 []
+MESSGRUND camp 17.0s 9.9 ms main.gd 3386, handytempo.gd 1098 []
+MESSGRUND camp 17.0s 11.4 ms main.gd 4102, handytempo.gd 1086 []
+MESSGRUND camp 17.0s 12.5 ms main.gd 2521, handytempo.gd 1480 []
+MESSGRUND camp 17.1s 10.3 ms main.gd 2726, handytempo.gd 1201 []
+MESSGRUND camp 17.1s 10.6 ms main.gd 2999, handytempo.gd 1136 ["chunks"]
+MESSGRUND camp 17.1s 11.9 ms main.gd 3292, handytempo.gd 1363 []
+MESSGRUND camp 17.2s 10.2 ms main.gd 3210, handytempo.gd 1555 []
+MESSGRUND camp 17.2s 9.3 ms main.gd 2242, handytempo.gd 1014 []
+MESSGRUND camp 17.2s 12.2 ms main.gd 4888, handytempo.gd 1416 []
+MESSGRUND camp 17.2s 9.7 ms main.gd 2765, handytempo.gd 1088 []
+MESSGRUND camp 17.2s 10.1 ms main.gd 2861, handytempo.gd 1124 []
+MESSGRUND camp 17.3s 9.7 ms main.gd 2835, handytempo.gd 1338 []
+MESSGRUND camp 17.3s 11.6 ms main.gd 2436, handytempo.gd 1178 []
+MESSGRUND camp 17.3s 9.5 ms main.gd 2363, handytempo.gd 1013 []
+MESSGRUND camp 17.3s 12.6 ms main.gd 3231, handytempo.gd 1396 []
+MESSGRUND camp 17.4s 12.0 ms main.gd 5033, handytempo.gd 1026 []
+MESSGRUND camp 17.4s 9.7 ms main.gd 2366, handytempo.gd 1618 []
+MESSGRUND camp 17.4s 10.3 ms main.gd 2637, handytempo.gd 1369 []
+MESSGRUND camp 17.5s 10.0 ms main.gd 2720, handytempo.gd 1093 []
+MESSGRUND camp 17.5s 10.9 ms main.gd 2466, handytempo.gd 1049 []
+MESSGRUND camp 17.5s 9.6 ms main.gd 2681, handytempo.gd 1476 []
+MESSGRUND camp 17.5s 9.0 ms main.gd 2605, handytempo.gd 1131 []
+MESSGRUND camp 17.5s 12.4 ms main.gd 2410, jukebox.gd 2065 []
+MESSGRUND camp 17.6s 9.0 ms main.gd 2279, handytempo.gd 1356 []
+MESSGRUND camp 17.6s 12.6 ms main.gd 4730, handytempo.gd 1061 []
+MESSGRUND camp 17.6s 10.0 ms main.gd 2216, handytempo.gd 2023 []
+MESSGRUND camp 17.6s 10.1 ms main.gd 2555, handytempo.gd 1416 []
+MESSGRUND camp 17.7s 10.0 ms main.gd 2263, handytempo.gd 1521 []
+MESSGRUND camp 17.7s 9.6 ms main.gd 2437, handytempo.gd 1103 []
+MESSGRUND camp 17.7s 10.5 ms main.gd 3089, handytempo.gd 1363 []
+MESSGRUND camp 17.7s 8.7 ms main.gd 2449, handytempo.gd 1046 []
+MESSGRUND camp 17.8s 9.3 ms main.gd 2902, handytempo.gd 1029 []
+MESSGRUND camp 17.8s 12.4 ms main.gd 4248, handytempo.gd 1403 []
+MESSGRUND camp 17.8s 8.8 ms main.gd 2250, handytempo.gd 1047 []
+MESSGRUND camp 17.8s 10.4 ms main.gd 2526, handytempo.gd 1226 []
+MESSGRUND camp 17.9s 12.0 ms main.gd 2524, handytempo.gd 1434 []
+MESSGRUND camp 17.9s 10.8 ms main.gd 2850, handytempo.gd 1096 []
+MESSGRUND camp 17.9s 10.5 ms main.gd 2970, handytempo.gd 1053 []
+MESSGRUND camp 17.9s 10.9 ms main.gd 2531, handytempo.gd 2238 []
+MESSGRUND camp 18.0s 11.5 ms main.gd 5054, handytempo.gd 965 []
+MESSGRUND camp 18.0s 9.4 ms main.gd 2329, handytempo.gd 1049 []
+MESSGRUND camp 18.0s 9.2 ms main.gd 2494, handytempo.gd 1341 []
+MESSGRUND camp 18.0s 11.8 ms main.gd 2855, handytempo.gd 1199 []
+MESSGRUND camp 18.1s 11.8 ms main.gd 3188, jukebox.gd 1112 []
+MESSGRUND camp 18.1s 10.3 ms main.gd 2538, handytempo.gd 1757 []
+MESSGRUND camp 18.1s 8.6 ms main.gd 2380, handytempo.gd 992 []
+MESSGRUND camp 18.1s 9.1 ms main.gd 2477, handytempo.gd 1089 []
+MESSGRUND camp 18.2s 12.6 ms main.gd 4216, handytempo.gd 1329 []
+MESSGRUND camp 18.2s 10.1 ms main.gd 2498, handytempo.gd 1498 []
+MESSGRUND camp 18.2s 10.3 ms main.gd 3434, handytempo.gd 1045 []
+MESSGRUND camp 18.2s 9.7 ms main.gd 2661, handytempo.gd 1392 []
+MESSGRUND camp 18.3s 9.1 ms main.gd 2243, handytempo.gd 1041 []
+MESSGRUND camp 18.3s 11.8 ms main.gd 3484, handytempo.gd 1069 []
+MESSGRUND camp 18.3s 9.2 ms main.gd 2283, handytempo.gd 1305 []
+MESSGRUND camp 18.3s 9.7 ms main.gd 2335, handytempo.gd 1053 []
+MESSGRUND camp 18.4s 11.3 ms main.gd 4058, handytempo.gd 1137 []
+MESSGRUND camp 18.4s 11.8 ms main.gd 2518, handytempo.gd 1343 []
+MESSGRUND camp 18.4s 10.7 ms main.gd 2687, hud2.gd 1215 []
+MESSGRUND camp 18.4s 9.5 ms main.gd 2817, handytempo.gd 991 []
+MESSGRUND camp 18.5s 9.1 ms main.gd 2043, handytempo.gd 1740 []
+MESSGRUND camp 18.5s 8.8 ms main.gd 2172, handytempo.gd 993 []
+MESSGRUND camp 18.5s 9.0 ms main.gd 2532, handytempo.gd 1036 []
+MESSGRUND camp 18.5s 10.2 ms main.gd 2295, handytempo.gd 1297 []
+MESSGRUND camp 18.6s 16.1 ms main.gd 5756, jukebox.gd 2104 []
+MESSGRUND camp 18.6s 11.8 ms main.gd 3306, handytempo.gd 1347 []
+MESSGRUND camp 18.6s 11.4 ms main.gd 2868, handytempo.gd 1442 []
+MESSGRUND camp 18.7s 9.3 ms main.gd 2111, handytempo.gd 933 []
+MESSGRUND camp 18.7s 9.8 ms main.gd 2837, handytempo.gd 979 []
+MESSGRUND camp 18.7s 9.8 ms main.gd 2370, handytempo.gd 1758 []
+MESSGRUND camp 18.7s 10.2 ms main.gd 2678, handytempo.gd 1050 []
+MESSGRUND camp 18.8s 9.8 ms main.gd 2610, handytempo.gd 992 []
+MESSGRUND camp 18.8s 10.5 ms main.gd 3459, handytempo.gd 1475 []
+MESSGRUND camp 18.8s 11.3 ms main.gd 3475, handytempo.gd 1030 []
+MESSGRUND camp 18.8s 9.1 ms main.gd 2457, handytempo.gd 1008 []
+MESSGRUND camp 18.9s 10.0 ms main.gd 2500, handytempo.gd 1300 []
+MESSGRUND camp 18.9s 10.8 ms main.gd 2446, handytempo.gd 1013 []
+MESSGRUND camp 18.9s 12.9 ms main.gd 3586, handytempo.gd 1132 []
+MESSGRUND camp 18.9s 10.3 ms main.gd 2787, handytempo.gd 1299 []
+MESSGRUND camp 19.0s 10.5 ms main.gd 3254, handytempo.gd 1392 []
+MESSGRUND camp 19.0s 13.4 ms main.gd 3188, handytempo.gd 1270 []
+MESSGRUND camp 19.0s 11.7 ms main.gd 4687, handytempo.gd 1340 []
+MESSGRUND camp 19.0s 9.1 ms main.gd 2514, handytempo.gd 991 []
+MESSGRUND camp 19.1s 10.8 ms main.gd 2688, hud2.gd 1007 []
+MESSGRUND camp 19.1s 12.2 ms main.gd 3227, handytempo.gd 1379 []
+MESSGRUND camp 19.1s 8.5 ms main.gd 2096, handytempo.gd 936 []
+MESSGRUND camp 19.1s 12.1 ms main.gd 5138, hud2.gd 981 []
+MESSGRUND camp 19.2s 9.9 ms main.gd 2609, handytempo.gd 1350 []
+MESSGRUND camp 19.2s 10.8 ms main.gd 2880, handytempo.gd 1045 []
+MESSGRUND camp 19.2s 9.7 ms main.gd 2334, handytempo.gd 1406 []
+MESSGRUND camp 19.2s 11.2 ms main.gd 3381, handytempo.gd 1355 []
+MESSGRUND camp 19.3s 8.9 ms main.gd 2335, handytempo.gd 939 []
+MESSGRUND camp 19.3s 8.8 ms main.gd 2518, handytempo.gd 954 []
+MESSGRUND camp 19.3s 11.3 ms main.gd 2263, handytempo.gd 1344 []
+MESSGRUND camp 19.3s 13.1 ms main.gd 5758, jukebox.gd 1210 []
+MESSGRUND camp 19.4s 9.8 ms main.gd 2437, handytempo.gd 917 []
+MESSGRUND camp 19.4s 9.2 ms main.gd 2831, handytempo.gd 1307 []
+MESSGRUND camp 19.4s 9.6 ms main.gd 3243, handytempo.gd 950 []
+MESSGRUND camp 19.4s 13.2 ms main.gd 2958, handytempo.gd 1005 []
+MESSGRUND camp 19.5s 9.6 ms main.gd 2653, handytempo.gd 1362 []
+MESSGRUND camp 19.5s 9.8 ms main.gd 2355, handytempo.gd 1519 []
+MESSGRUND camp 19.5s 8.7 ms main.gd 2354, handytempo.gd 920 []
+MESSGRUND camp 19.5s 11.8 ms main.gd 5311, handytempo.gd 1265 []
+MESSGRUND camp 19.6s 11.8 ms main.gd 2609, hud2.gd 1428 []
+MESSGRUND camp 19.6s 9.0 ms main.gd 2837, handytempo.gd 945 []
+MESSGRUND camp 19.6s 12.4 ms main.gd 2831, jukebox.gd 2039 []
+MESSGRUND camp 19.6s 9.1 ms main.gd 2170, handytempo.gd 1378 []
+MESSGRUND camp 19.6s 9.4 ms main.gd 2588, handytempo.gd 1018 []
+MESSGRUND camp 19.7s 10.4 ms main.gd 2421, handytempo.gd 1318 []
+MESSGRUND camp 19.7s 9.4 ms main.gd 2552, handytempo.gd 975 []
+MESSGRUND camp 19.7s 10.8 ms main.gd 4837, handytempo.gd 912 []
+MESSGRUND camp 19.7s 10.5 ms main.gd 2741, handytempo.gd 1735 []
+MESSGRUND camp 19.8s 8.3 ms main.gd 2258, handytempo.gd 1010 []
+MESSGRUND camp 19.8s 10.0 ms main.gd 2788, handytempo.gd 942 []
+MESSGRUND camp 19.8s 10.2 ms main.gd 2255, handytempo.gd 1321 []
+MESSGRUND camp 19.8s 8.5 ms main.gd 2098, handytempo.gd 906 []
+MESSGRUND camp 19.9s 8.8 ms main.gd 2862, handytempo.gd 918 []
+MESSGRUND camp 19.9s 8.7 ms main.gd 2130, handytempo.gd 1289 []
+MESSGRUND camp 19.9s 11.5 ms main.gd 3652, handytempo.gd 1034 []
+MESSGRUND camp 19.9s 10.5 ms main.gd 4146, handytempo.gd 919 []
+MESSGRUND camp 19.9s 12.5 ms main.gd 2541, handytempo.gd 1277 []
+MESSGRUND camp 20.0s 9.2 ms main.gd 2288, handytempo.gd 921 []
+MESSGRUND camp 20.0s 10.0 ms main.gd 2468, handytempo.gd 1462 []
+MESSGRUND camp 20.0s 9.2 ms main.gd 2124, handytempo.gd 1282 []
+MESSHUD camp hinweis 2243, m_update_price_board 458, _ziel_tick 277, p_physics_process 262, m_server_tick 124, _blick_namen 90, p_update_visuals 86, m_band_anim 85, p_local_move 74, p_local_chop 67, m_update_hud 67, mmoney_mult 47, m_stream_chunks 39, m_update_daylight 36, m_local_auto 30, affen 28, lampen 21, m_altar_tick 15, mbag_cap 8, p_idle_anim 7, m_animate_ship 5, schriftbreite 5, p_viewmodel 5, _geld_tick 5, m_koenig_anim 4, _ruhig_tick 4, m_geheim_tick 4, m_clock 3, pweich 2, m_camp2_tick 2, p_kamera_stoss 2, m_mine_tick 2, m_feuer_flackern 1, m_rollen_tick 1, m_update_goal 1, _pill_tick 1, m_jz_tick 1, _ring_tick 1, _erklaeren 1, m_update_bodies 1, m_ents_anim 1, m_footprints_tick 1, _code_zeile 1, p_local_shoot 0, p_weiter_pruefen 0, m_workers_visual 0, m_parrot_visuals 0, m_fish_tick 0, p_transport_visuals 0, m_build_tick 0, m_build_bar_tick 0, mis_night 0, mmill_mult 0, m_posten_tick 0, m_squirrels_tick 0, m_erf_tick 0, m_heat_tick 0, m_insel_tick 0, m_radio_out_tick 0, m_lan_tick 0
+MESSZIEL camp suche 2452, _kandidaten 1764, ratenrechnen 1525, funktionen.gd 727, raten_baum 451, raten_spass 391, raten_werkzeug 317, raten_stationen 313, draussen.gd 148, _zustand 84, raten_camp 67, raten_plaetze 42, dorf.gd 41, schleichen.gd 38, holz2.gd 27, geschichten.gd 23, welt6.gd 19, bauwerk.gd 18, minen2.gd 17, feste.gd 17, kunden.gd 12, werkstatt.gd 12, koehlerei.gd 12, stationen.gd 11, campleben.gd 11, welt3.gd 10, tiere.gd 9, helfermarkt.gd 8, werkzeuge2.gd 7, laster.gd 7
+MESSSKRIPT camp us=3791 main.gd 1856, netze.gd 228, interact.gd 197, kreise.gd 128, spaetzonen.gd 115, hud2.gd 108, campstreit.gd 43, schrift.gd 37, bauwerk.gd 35, tutorial.gd 34, badehaus.gd 29, fern_tilda.gd 28, holz2.gd 28, schleichen.gd 27, halle.gd 27, huhnchef.gd 21, duell.gd 20, campmusik.gd 18, gasthuette.gd 17, meldungen.gd 17, skulpturen.gd 16, fern_schafe.gd 14, waechter.gd 14, klausi.gd 13, campkatze.gd 12, kapistall.gd 10, hotbar.gd 10, affenbande.gd 10, raten.gd 10, fern_domino.gd 10, totems.gd 10, zeitung.gd 9, bodenbild.gd 9, vogelscheuche.gd 9, eigenklang.gd 9, haende.gd 8, fern_streit.gd 8, laster.gd 8, kurs.gd 8, baustellen.gd 8, berufe.gd 8, rucksack3d.gd 8, jukebox.gd 8, holzhof.gd 8, fern_mammut.gd 8, beute.gd 7, sprechblasen.gd 7, P:ecken.gd 7, waldradio.gd 7, fundbuero.gd 7, leuchtturm.gd 7, P:spaetzonen.gd 7, vogelband.gd 7, fern_kranich.gd 6, tierhof.gd 6, amboss.gd 6, seifenblasen.gd 6, wolkenmaschine.gd 6, gitarre.gd 6, wetterhaus.gd 6, fern_pilz.gd 6, kapitel.gd 6, fern_popcorn.gd 6, spiel6.gd 6, werkbank2.gd 6, fern_netz.gd 6, unwetter.gd 5, karaoke.gd 5, hausbesuch.gd 5, quatsch.gd 5, komfort.gd 5, stationen.gd 5, wippe.gd 5, ausbau.gd 5, kugelbahn.gd 5, funktionen.gd 5, haus.gd 5, riesenspecht.gd 5, nachtleben.gd 5, tipps.gd 5, handwerk.gd 5, bretter.gd 5, zonentor.gd 5, wegvogel.gd 4, hackton.gd 4, netzwelt.gd 4, affendorf.gd 4, pakete.gd 4, wildtiere.gd 4, karussell.gd 4
+MESSTEILE camp je Bild: Skripte 10.54 ms, Malen der Anzeige 10.11 ms
+MESSLAUF camp bild_ms=25.15 p99=36.6 laengstes=46.4 ueber12ms=790 bilder=790 speicher+22 MB
+MESSLAUFWER camp main.gd 2964, handytempo.gd 1232, interact.gd 283, spaetzonen.gd 279, hud2.gd 277, kreise.gd 255, netze.gd 243, jukebox.gd 156, schrift.gd 107, campstreit.gd 101, tutorial.gd 91, bauwerk.gd 84, fern_tilda.gd 78, stationen.gd 76, raten.gd 75, holz2.gd 72, duell.gd 64, klausi.gd 61, huhnchef.gd 60, halle.gd 59, meldungen.gd 55, schleichen.gd 54, campmusik.gd 48, gasthuette.gd 48, waechter.gd 45, sprechblasen.gd 42, skulpturen.gd 38, campkatze.gd 38, bodenbild.gd 36, hotbar.gd 34, badehaus.gd 31, vogelscheuche.gd 30, fern_mammut.gd 29, rucksack3d.gd 28, wuensche.gd 28, kurs.gd 27, kapistall.gd 26, haende.gd 26, fern_schafe.gd 25, look.gd 25, laster.gd 25, komfort.gd 24, berufe.gd 24, baustellen.gd 24, quatsch.gd 23, holzhof.gd 23, waldradio.gd 23, tierhof.gd 22, fern_streit.gd 22, fern_domino.gd 22, unwetter.gd 21, eigenklang.gd 21, gitarre.gd 21, spiel6.gd 20, amboss.gd 20, totems.gd 20, werkbank2.gd 20, verborgen.gd 20, riesenspecht.gd 20, leuchtturm.gd 20
+MESSSPITZE camp 46.4 ms bei 18.6s, Skripte davon 16.1: main.gd 5756, jukebox.gd 2104, handytempo.gd 1004, hud2.gd 941 []
+MESSSPITZE camp 43.8 ms bei 5.2s, Skripte davon 13.3: main.gd 2658, jukebox.gd 1190, handytempo.gd 1083, kreise.gd 744 []
+MESSSPITZE camp 42.7 ms bei 16.3s, Skripte davon 20.9: netze.gd 8188, main.gd 5307, hud2.gd 1384, handytempo.gd 1120 []
+MESSSPITZE camp 40.1 ms bei 16.5s, Skripte davon 15.5: main.gd 4663, rueckkehr.gd 3088, handytempo.gd 1058, schrift.gd 404 ["flach", "aus dem Grafikchip"]
+MESSSPITZE camp 39.6 ms bei 5.7s, Skripte davon 18.2: main.gd 5898, handytempo.gd 4235, kreise.gd 767, spaetzonen.gd 486 ["gespeichert"]
+MESSSPITZE camp 39.2 ms bei 5.1s, Skripte davon 9.9: main.gd 3203, handytempo.gd 1032, netze.gd 368, spaetzonen.gd 255 []
+MESSSPITZE camp 39.0 ms bei 18.6s, Skripte davon 10.2: main.gd 2295, handytempo.gd 1297, schrift.gd 462, netze.gd 379 []
+MESSSPITZE camp 36.6 ms bei 5.6s, Skripte davon 16.2: main.gd 4557, schrift.gd 2643, handytempo.gd 1389, netze.gd 566 []
+MESSSPITZE camp 35.3 ms bei 16.6s, Skripte davon 12.8: main.gd 2419, jukebox.gd 2071, handytempo.gd 1230, hud2.gd 870 []
+MESSSPITZE camp 34.9 ms bei 16.3s, Skripte davon 13.5: main.gd 3492, jukebox.gd 1664, handytempo.gd 1379, interact.gd 439 []
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESSROH zone1 je Bild 20.04 ms (davon Anzeige malen 10.01), Physik-Schritt 1.24 ms, 688 Bilder, 894 Schritte
+MESSGRUND zone1 0.0s 15.2 ms main.gd 5735, netze.gd 1459 []
+MESSGRUND zone1 0.1s 11.1 ms main.gd 2651, handytempo.gd 1126 []
+MESSGRUND zone1 0.1s 11.9 ms main.gd 3760, handytempo.gd 1452 ["chunks"]
+MESSGRUND zone1 0.2s 20.4 ms main.gd 12511, handytempo.gd 2021 ["chunks"]
+MESSGRUND zone1 0.2s 11.3 ms main.gd 4078, handytempo.gd 747 ["chunks"]
+MESSGRUND zone1 0.2s 11.7 ms main.gd 3708, interact.gd 1087 []
+MESSGRUND zone1 0.3s 11.5 ms main.gd 4971, handytempo.gd 1109 []
+MESSGRUND zone1 0.3s 9.9 ms main.gd 2151, handytempo.gd 1222 []
+MESSGRUND zone1 0.4s 11.9 ms main.gd 4102, handytempo.gd 1289 []
+MESSGRUND zone1 0.4s 9.9 ms main.gd 2058, handytempo.gd 1371 []
+MESSGRUND zone1 0.4s 9.4 ms main.gd 2655, handytempo.gd 785 []
+MESSGRUND zone1 0.4s 10.9 ms main.gd 2620, handytempo.gd 1061 []
+MESSGRUND zone1 0.5s 14.3 ms main.gd 4430, handytempo.gd 1486 []
+MESSGRUND zone1 0.5s 17.7 ms kreise.gd 6040, main.gd 2510 []
+MESSGRUND zone1 0.5s 13.7 ms main.gd 4494, hacke6.gd 1381 []
+MESSGRUND zone1 0.6s 11.6 ms main.gd 2514, handytempo.gd 1386 []
+MESSGRUND zone1 0.6s 9.3 ms main.gd 2547, handytempo.gd 855 []
+MESSGRUND zone1 0.6s 12.7 ms jukebox.gd 2324, main.gd 2141 []
+MESSGRUND zone1 0.6s 11.1 ms main.gd 3188, gerede.gd 1332 []
+MESSGRUND zone1 0.7s 10.6 ms main.gd 2696, handytempo.gd 1064 []
+MESSGRUND zone1 0.7s 8.3 ms main.gd 2362, handytempo.gd 757 []
+MESSGRUND zone1 0.7s 8.3 ms main.gd 1986, handytempo.gd 1347 []
+MESSGRUND zone1 0.7s 12.4 ms main.gd 5606, handytempo.gd 761 []
+MESSGRUND zone1 0.8s 9.1 ms main.gd 2308, handytempo.gd 1023 []
+MESSGRUND zone1 0.8s 10.4 ms handytempo.gd 1985, main.gd 1959 []
+MESSGRUND zone1 0.8s 10.1 ms main.gd 2770, handytempo.gd 1079 []
+MESSGRUND zone1 0.8s 8.3 ms main.gd 1712, interact.gd 850 []
+MESSGRUND zone1 0.9s 9.5 ms main.gd 2699, handytempo.gd 1430 []
+MESSGRUND zone1 0.9s 8.5 ms main.gd 1919, handytempo.gd 1221 []
+MESSGRUND zone1 0.9s 9.4 ms main.gd 2714, handytempo.gd 1100 []
+MESSGRUND zone1 0.9s 10.3 ms main.gd 2067, wildtiere.gd 1528 []
+MESSGRUND zone1 1.0s 11.1 ms main.gd 4086, handytempo.gd 971 []
+MESSGRUND zone1 1.0s 8.9 ms main.gd 2066, handytempo.gd 762 []
+MESSGRUND zone1 1.0s 12.2 ms main.gd 2823, handytempo.gd 1389 []
+MESSGRUND zone1 1.0s 9.3 ms main.gd 2118, handytempo.gd 976 []
+MESSGRUND zone1 1.1s 8.8 ms main.gd 2178, handytempo.gd 992 []
+MESSGRUND zone1 1.1s 9.0 ms main.gd 1770, handytempo.gd 1136 []
+MESSGRUND zone1 1.1s 8.3 ms main.gd 2539, handytempo.gd 965 []
+MESSGRUND zone1 1.1s 8.1 ms main.gd 1912, handytempo.gd 1155 []
+MESSGRUND zone1 1.1s 12.3 ms main.gd 2975, handytempo.gd 1975 []
+MESSGRUND zone1 1.2s 10.5 ms main.gd 4351, handytempo.gd 737 []
+MESSGRUND zone1 1.2s 9.7 ms main.gd 2816, handytempo.gd 1028 []
+MESSGRUND zone1 1.2s 9.3 ms main.gd 1822, handytempo.gd 1121 []
+MESSGRUND zone1 1.2s 8.4 ms main.gd 2034, handytempo.gd 1019 []
+MESSGRUND zone1 1.3s 10.5 ms main.gd 2176, handytempo.gd 1206 []
+MESSGRUND zone1 1.3s 8.3 ms main.gd 1917, handytempo.gd 1294 []
+MESSGRUND zone1 1.3s 8.6 ms main.gd 2594, handytempo.gd 736 []
+MESSGRUND zone1 1.4s 10.7 ms main.gd 3362, handytempo.gd 1094 []
+MESSGRUND zone1 1.4s 13.8 ms main.gd 4768, schrift.gd 1384 []
+MESSGRUND zone1 1.4s 8.9 ms main.gd 2087, handytempo.gd 1199 []
+MESSGRUND zone1 1.4s 8.6 ms main.gd 2152, handytempo.gd 1372 []
+MESSGRUND zone1 1.5s 8.7 ms main.gd 2412, handytempo.gd 741 []
+MESSGRUND zone1 1.5s 10.5 ms main.gd 2339, hud2.gd 1056 []
+MESSGRUND zone1 1.5s 13.5 ms kreise.gd 2694, main.gd 2204 []
+MESSGRUND zone1 1.5s 9.2 ms main.gd 2776, handytempo.gd 964 []
+MESSGRUND zone1 1.6s 11.4 ms main.gd 4947, handytempo.gd 695 []
+MESSGRUND zone1 1.6s 9.1 ms main.gd 2069, handytempo.gd 1358 []
+MESSGRUND zone1 1.6s 9.4 ms main.gd 2119, hud2.gd 879 []
+MESSGRUND zone1 1.6s 11.0 ms main.gd 2459, jukebox.gd 1709 []
+MESSGRUND zone1 1.7s 8.4 ms main.gd 2101, handytempo.gd 1151 []
+MESSGRUND zone1 1.7s 8.1 ms main.gd 1883, handytempo.gd 1462 []
+MESSGRUND zone1 1.7s 11.4 ms main.gd 3390, handytempo.gd 1589 []
+MESSGRUND zone1 1.7s 9.6 ms main.gd 2038, handytempo.gd 1375 []
+MESSGRUND zone1 1.8s 10.7 ms main.gd 4677, handytempo.gd 746 []
+MESSGRUND zone1 1.8s 8.5 ms main.gd 2174, handytempo.gd 997 []
+MESSGRUND zone1 1.8s 11.0 ms main.gd 2857, handytempo.gd 1190 []
+MESSGRUND zone1 1.8s 8.2 ms main.gd 1886, handytempo.gd 968 []
+MESSGRUND zone1 1.9s 13.0 ms main.gd 4937, handytempo.gd 1062 []
+MESSGRUND zone1 1.9s 10.4 ms main.gd 2496, handytempo.gd 1601 []
+MESSGRUND zone1 1.9s 11.8 ms main.gd 4872, handytempo.gd 1453 []
+MESSGRUND zone1 2.0s 9.7 ms main.gd 2455, handytempo.gd 966 []
+MESSGRUND zone1 2.0s 10.3 ms main.gd 2543, handytempo.gd 1300 []
+MESSGRUND zone1 2.0s 11.9 ms main.gd 2249, handytempo.gd 995 []
+MESSGRUND zone1 2.0s 8.9 ms main.gd 1957, handytempo.gd 944 []
+MESSGRUND zone1 2.1s 9.6 ms main.gd 3443, handytempo.gd 1357 []
+MESSGRUND zone1 2.1s 8.1 ms main.gd 1813, handytempo.gd 1046 []
+MESSGRUND zone1 2.1s 9.1 ms main.gd 2339, handytempo.gd 981 []
+MESSGRUND zone1 2.1s 12.8 ms main.gd 4056, handytempo.gd 2494 []
+MESSGRUND zone1 2.2s 8.6 ms main.gd 2318, handytempo.gd 977 []
+MESSGRUND zone1 2.2s 9.0 ms main.gd 2382, handytempo.gd 1032 []
+MESSGRUND zone1 2.2s 9.4 ms main.gd 2553, handytempo.gd 1803 []
+MESSGRUND zone1 2.2s 10.5 ms main.gd 2123, handytempo.gd 991 []
+MESSGRUND zone1 2.3s 9.1 ms main.gd 2515, handytempo.gd 1083 []
+MESSGRUND zone1 2.3s 8.5 ms main.gd 2134, handytempo.gd 1319 []
+MESSGRUND zone1 2.3s 8.6 ms main.gd 2657, handytempo.gd 1044 []
+MESSGRUND zone1 2.4s 11.5 ms main.gd 4188, handytempo.gd 1380 []
+MESSGRUND zone1 2.4s 10.3 ms main.gd 1955, hud2.gd 1576 []
+MESSGRUND zone1 2.4s 9.3 ms main.gd 2707, handytempo.gd 1012 []
+MESSGRUND zone1 2.4s 9.8 ms main.gd 2986, handytempo.gd 1359 []
+MESSGRUND zone1 2.5s 10.4 ms main.gd 2676, handytempo.gd 1019 []
+MESSGRUND zone1 2.5s 9.8 ms main.gd 2241, handytempo.gd 1405 []
+MESSGRUND zone1 2.5s 9.4 ms main.gd 2276, handytempo.gd 1363 []
+MESSGRUND zone1 2.5s 14.6 ms main.gd 4982, handytempo.gd 1025 []
+MESSGRUND zone1 2.6s 12.4 ms main.gd 3069, handytempo.gd 1919 []
+MESSGRUND zone1 2.6s 9.1 ms main.gd 2293, handytempo.gd 1305 []
+MESSGRUND zone1 2.6s 8.4 ms main.gd 2494, handytempo.gd 956 []
+MESSGRUND zone1 2.6s 10.2 ms main.gd 2181, handytempo.gd 1105 []
+MESSGRUND zone1 2.7s 13.8 ms main.gd 2565, jukebox.gd 2219 []
+MESSGRUND zone1 2.7s 9.3 ms main.gd 2073, handytempo.gd 977 []
+MESSGRUND zone1 2.7s 10.1 ms main.gd 4115, handytempo.gd 978 []
+MESSGRUND zone1 2.7s 8.8 ms main.gd 1898, handytempo.gd 1328 []
+MESSGRUND zone1 2.8s 9.4 ms main.gd 2262, handytempo.gd 1449 []
+MESSGRUND zone1 2.8s 8.2 ms main.gd 2078, handytempo.gd 957 []
+MESSGRUND zone1 2.8s 12.5 ms main.gd 3693, handytempo.gd 1642 []
+MESSGRUND zone1 2.8s 8.7 ms main.gd 2307, handytempo.gd 932 []
+MESSGRUND zone1 2.8s 8.7 ms main.gd 2769, handytempo.gd 1088 []
+MESSGRUND zone1 2.9s 8.2 ms main.gd 1919, handytempo.gd 1290 []
+MESSGRUND zone1 2.9s 9.2 ms main.gd 2241, handytempo.gd 1002 []
+MESSGRUND zone1 2.9s 11.9 ms main.gd 4278, handytempo.gd 1007 []
+MESSGRUND zone1 2.9s 9.1 ms main.gd 1793, handytempo.gd 1369 []
+MESSGRUND zone1 3.0s 9.3 ms main.gd 2765, handytempo.gd 996 []
+MESSGRUND zone1 3.0s 9.4 ms main.gd 2126, handytempo.gd 1733 []
+MESSGRUND zone1 3.0s 16.1 ms main.gd 3206, kreise.gd 2569 []
+MESSGRUND zone1 3.1s 9.0 ms main.gd 2450, handytempo.gd 1014 []
+MESSGRUND zone1 3.1s 10.7 ms main.gd 4391, handytempo.gd 1302 []
+MESSGRUND zone1 3.1s 9.1 ms main.gd 2258, handytempo.gd 913 []
+MESSGRUND zone1 3.1s 12.1 ms handytempo.gd 3468, main.gd 2395 []
+MESSGRUND zone1 3.2s 11.4 ms main.gd 3335, handytempo.gd 1312 []
+MESSGRUND zone1 3.2s 8.6 ms main.gd 1984, handytempo.gd 1007 []
+MESSGRUND zone1 3.2s 9.5 ms main.gd 2441, handytempo.gd 972 []
+MESSGRUND zone1 3.3s 11.0 ms main.gd 2891, handytempo.gd 1917 []
+MESSGRUND zone1 3.3s 11.2 ms main.gd 3878, handytempo.gd 886 []
+MESSGRUND zone1 3.3s 9.8 ms main.gd 2593, handytempo.gd 1071 []
+MESSGRUND zone1 3.3s 8.7 ms main.gd 2039, handytempo.gd 1292 []
+MESSGRUND zone1 3.4s 9.5 ms main.gd 2436, handytempo.gd 955 []
+MESSGRUND zone1 3.4s 9.4 ms main.gd 2029, handytempo.gd 1027 []
+MESSGRUND zone1 3.4s 8.7 ms main.gd 2364, handytempo.gd 1415 []
+MESSGRUND zone1 3.4s 9.3 ms main.gd 2149, handytempo.gd 945 []
+MESSGRUND zone1 3.5s 12.2 ms rueckkehr.gd 3362, main.gd 2554 []
+MESSGRUND zone1 3.5s 9.3 ms main.gd 2468, handytempo.gd 1391 []
+MESSGRUND zone1 3.5s 11.4 ms main.gd 4288, handytempo.gd 1017 []
+MESSGRUND zone1 3.5s 12.7 ms main.gd 2711, handytempo.gd 1449 []
+MESSGRUND zone1 3.6s 13.7 ms main.gd 4123, handytempo.gd 1811 []
+MESSGRUND zone1 3.6s 9.3 ms main.gd 2353, handytempo.gd 955 []
+MESSGRUND zone1 3.6s 12.9 ms main.gd 3242, meldungen.gd 1679 ["meldung"]
+MESSGRUND zone1 3.6s 9.2 ms main.gd 1921, handytempo.gd 1305 []
+MESSGRUND zone1 3.7s 15.0 ms main.gd 4848, jukebox.gd 1736 []
+MESSGRUND zone1 3.7s 10.3 ms main.gd 2806, handytempo.gd 980 []
+MESSGRUND zone1 3.7s 9.8 ms main.gd 2452, handytempo.gd 1568 []
+MESSGRUND zone1 3.7s 9.5 ms main.gd 2259, handytempo.gd 1016 []
+MESSGRUND zone1 3.8s 9.5 ms main.gd 2214, handytempo.gd 1006 []
+MESSGRUND zone1 3.8s 9.8 ms main.gd 2691, handytempo.gd 1797 []
+MESSGRUND zone1 3.8s 8.8 ms main.gd 1872, handytempo.gd 1093 []
+MESSGRUND zone1 3.8s 9.8 ms main.gd 2323, handytempo.gd 959 []
+MESSGRUND zone1 3.9s 12.2 ms main.gd 3736, handytempo.gd 1391 []
+MESSGRUND zone1 3.9s 9.7 ms main.gd 3093, handytempo.gd 1049 []
+MESSGRUND zone1 3.9s 9.3 ms main.gd 2920, handytempo.gd 1028 []
+MESSGRUND zone1 3.9s 12.1 ms main.gd 2858, handytempo.gd 1431 []
+MESSGRUND zone1 4.0s 9.1 ms main.gd 2194, handytempo.gd 931 []
+MESSGRUND zone1 4.0s 10.0 ms main.gd 2244, netze.gd 1517 []
+MESSGRUND zone1 4.0s 8.5 ms main.gd 1855, handytempo.gd 1247 []
+MESSGRUND zone1 4.0s 13.6 ms main.gd 4009, handytempo.gd 967 []
+MESSGRUND zone1 4.1s 11.5 ms main.gd 2381, handytempo.gd 1695 []
+MESSGRUND zone1 4.1s 10.2 ms main.gd 2959, handytempo.gd 1320 []
+MESSGRUND zone1 4.1s 9.2 ms main.gd 2451, handytempo.gd 1300 []
+MESSGRUND zone1 4.1s 9.6 ms main.gd 2648, handytempo.gd 972 []
+MESSGRUND zone1 4.2s 10.5 ms main.gd 2134, handytempo.gd 1282 []
+MESSGRUND zone1 4.2s 12.2 ms main.gd 5093, handytempo.gd 935 []
+MESSGRUND zone1 4.2s 8.0 ms main.gd 1949, handytempo.gd 919 []
+MESSGRUND zone1 4.3s 10.3 ms main.gd 3460, handytempo.gd 1285 []
+MESSGRUND zone1 4.3s 8.6 ms main.gd 2240, handytempo.gd 890 []
+MESSGRUND zone1 4.3s 8.5 ms main.gd 2180, handytempo.gd 993 []
+MESSGRUND zone1 4.3s 10.0 ms main.gd 2486, handytempo.gd 1746 []
+MESSGRUND zone1 4.4s 9.4 ms main.gd 2777, handytempo.gd 1019 []
+MESSGRUND zone1 4.4s 8.3 ms main.gd 1991, handytempo.gd 905 []
+MESSGRUND zone1 4.4s 10.5 ms main.gd 2351, handytempo.gd 1338 []
+MESSGRUND zone1 4.4s 10.2 ms main.gd 4078, handytempo.gd 864 []
+MESSGRUND zone1 4.4s 11.4 ms main.gd 2181, hud2.gd 1635 []
+MESSGRUND zone1 4.5s 8.7 ms main.gd 2255, handytempo.gd 1252 []
+MESSGRUND zone1 4.5s 10.3 ms main.gd 2315, handytempo.gd 952 []
+MESSGRUND zone1 4.5s 8.5 ms main.gd 1861, handytempo.gd 1076 []
+MESSGRUND zone1 4.5s 12.2 ms main.gd 3140, handytempo.gd 1475 []
+MESSGRUND zone1 4.6s 9.8 ms main.gd 2879, handytempo.gd 960 []
+MESSGRUND zone1 4.6s 13.4 ms main.gd 4248, handytempo.gd 1708 []
+MESSGRUND zone1 4.6s 10.1 ms main.gd 3208, handytempo.gd 1257 []
+MESSGRUND zone1 4.7s 8.7 ms main.gd 2545, handytempo.gd 940 []
+MESSGRUND zone1 4.7s 8.9 ms main.gd 1878, handytempo.gd 940 []
+MESSGRUND zone1 4.7s 13.7 ms main.gd 2404, jukebox.gd 2251 []
+MESSGRUND zone1 4.7s 8.3 ms main.gd 2384, handytempo.gd 891 []
+MESSGRUND zone1 4.8s 9.0 ms main.gd 2697, handytempo.gd 953 []
+MESSGRUND zone1 4.8s 8.1 ms main.gd 1945, handytempo.gd 1333 []
+MESSGRUND zone1 4.8s 12.6 ms main.gd 4951, handytempo.gd 962 []
+MESSGRUND zone1 4.8s 8.8 ms main.gd 1790, hud2.gd 924 []
+MESSGRUND zone1 4.9s 10.2 ms main.gd 2341, handytempo.gd 1795 []
+MESSGRUND zone1 4.9s 8.1 ms main.gd 2119, handytempo.gd 878 []
+MESSGRUND zone1 4.9s 10.7 ms main.gd 3311, handytempo.gd 977 []
+MESSGRUND zone1 4.9s 8.8 ms main.gd 1975, handytempo.gd 1247 []
+MESSGRUND zone1 4.9s 8.6 ms main.gd 2483, handytempo.gd 922 []
+MESSGRUND zone1 5.0s 9.5 ms main.gd 2500, handytempo.gd 940 []
+MESSGRUND zone1 5.0s 9.8 ms main.gd 2952, handytempo.gd 1400 []
+MESSGRUND zone1 5.0s 10.1 ms main.gd 3531, handytempo.gd 885 []
+MESSGRUND zone1 5.1s 13.3 ms main.gd 2896, handytempo.gd 981 []
+MESSGRUND zone1 5.1s 9.8 ms main.gd 2483, handytempo.gd 1341 []
+MESSGRUND zone1 5.1s 9.4 ms main.gd 1927, handytempo.gd 1844 []
+MESSGRUND zone1 5.1s 9.3 ms main.gd 2660, handytempo.gd 908 []
+MESSGRUND zone1 5.2s 11.1 ms main.gd 2980, handytempo.gd 1401 []
+MESSGRUND zone1 5.2s 8.3 ms main.gd 2391, handytempo.gd 898 []
+MESSGRUND zone1 5.2s 9.7 ms main.gd 2304, handytempo.gd 941 []
+MESSGRUND zone1 5.2s 10.7 ms main.gd 4184, handytempo.gd 1272 []
+MESSGRUND zone1 5.3s 9.3 ms main.gd 2159, handytempo.gd 923 []
+MESSGRUND zone1 5.3s 9.8 ms main.gd 2623, handytempo.gd 937 []
+MESSGRUND zone1 5.3s 9.6 ms main.gd 2582, handytempo.gd 1505 []
+MESSGRUND zone1 5.3s 9.9 ms main.gd 2266, handytempo.gd 996 []
+MESSGRUND zone1 5.4s 9.3 ms main.gd 2818, handytempo.gd 1148 []
+MESSGRUND zone1 5.4s 10.3 ms main.gd 3512, handytempo.gd 1768 []
+MESSGRUND zone1 5.4s 14.9 ms main.gd 4361, hacke6.gd 1457 []
+MESSGRUND zone1 5.5s 8.9 ms main.gd 2525, handytempo.gd 895 []
+MESSGRUND zone1 5.5s 10.1 ms main.gd 2111, handytempo.gd 1442 []
+MESSGRUND zone1 5.5s 8.6 ms main.gd 2559, handytempo.gd 892 []
+MESSGRUND zone1 5.5s 9.9 ms main.gd 2294, handytempo.gd 1278 []
+MESSGRUND zone1 5.6s 9.1 ms main.gd 2609, handytempo.gd 1249 []
+MESSGRUND zone1 5.6s 12.0 ms main.gd 2812, handytempo.gd 1046 []
+MESSGRUND zone1 5.6s 12.0 ms main.gd 3105, hud2.gd 1053 []
+MESSGRUND zone1 5.6s 15.4 ms main.gd 7595, handytempo.gd 1816 []
+MESSGRUND zone1 5.7s 9.7 ms main.gd 2017, handytempo.gd 1371 []
+MESSGRUND zone1 5.7s 11.6 ms main.gd 2744, jukebox.gd 1646 []
+MESSGRUND zone1 5.7s 10.3 ms main.gd 3930, handytempo.gd 1254 []
+MESSGRUND zone1 5.8s 10.4 ms main.gd 2556, handytempo.gd 1171 []
+MESSGRUND zone1 5.8s 9.3 ms main.gd 2385, handytempo.gd 1407 []
+MESSGRUND zone1 5.8s 11.1 ms main.gd 5009, handytempo.gd 851 []
+MESSGRUND zone1 5.9s 8.7 ms main.gd 2292, handytempo.gd 1034 []
+MESSGRUND zone1 5.9s 10.9 ms main.gd 2213, handytempo.gd 1356 []
+MESSGRUND zone1 5.9s 9.9 ms main.gd 3044, handytempo.gd 1053 []
+MESSGRUND zone1 5.9s 8.9 ms main.gd 1914, handytempo.gd 1342 []
+MESSGRUND zone1 6.0s 8.8 ms main.gd 2443, handytempo.gd 1360 []
+MESSGRUND zone1 6.0s 9.5 ms main.gd 2319, handytempo.gd 959 []
+MESSGRUND zone1 6.0s 9.5 ms main.gd 2216, handytempo.gd 1140 []
+MESSGRUND zone1 6.0s 8.3 ms main.gd 2182, handytempo.gd 1329 []
+MESSGRUND zone1 6.0s 11.3 ms main.gd 4936, handytempo.gd 1075 []
+MESSGRUND zone1 6.1s 9.2 ms main.gd 2110, handytempo.gd 951 []
+MESSGRUND zone1 6.1s 13.7 ms main.gd 3215, handytempo.gd 1500 []
+MESSGRUND zone1 6.1s 9.1 ms main.gd 1865, handytempo.gd 1279 []
+MESSGRUND zone1 6.2s 8.9 ms main.gd 2451, handytempo.gd 1064 []
+MESSGRUND zone1 6.2s 9.1 ms main.gd 1893, handytempo.gd 1802 []
+MESSGRUND zone1 6.2s 10.3 ms main.gd 2867, handytempo.gd 1103 []
+MESSGRUND zone1 6.2s 9.7 ms main.gd 2509, handytempo.gd 915 []
+MESSGRUND zone1 6.3s 11.8 ms main.gd 4433, handytempo.gd 1370 []
+MESSGRUND zone1 6.3s 8.1 ms main.gd 1865, handytempo.gd 923 []
+MESSGRUND zone1 6.3s 9.5 ms main.gd 2333, handytempo.gd 1105 []
+MESSGRUND zone1 6.3s 8.1 ms main.gd 1960, handytempo.gd 1237 []
+MESSGRUND zone1 6.4s 8.4 ms main.gd 2179, handytempo.gd 1036 []
+MESSGRUND zone1 6.4s 9.3 ms main.gd 2152, handytempo.gd 1012 []
+MESSGRUND zone1 6.4s 10.1 ms main.gd 2881, handytempo.gd 1445 []
+MESSGRUND zone1 6.4s 9.9 ms main.gd 2029, handytempo.gd 1535 []
+MESSGRUND zone1 6.5s 12.1 ms main.gd 5642, handytempo.gd 1080 []
+MESSGRUND zone1 6.5s 10.0 ms main.gd 1817, handytempo.gd 1250 []
+MESSGRUND zone1 6.5s 9.8 ms main.gd 2439, handytempo.gd 1069 []
+MESSGRUND zone1 6.5s 9.7 ms main.gd 2249, handytempo.gd 926 []
+MESSGRUND zone1 6.6s 9.8 ms main.gd 2446, handytempo.gd 1412 []
+MESSGRUND zone1 6.6s 8.6 ms main.gd 2662, handytempo.gd 879 []
+MESSGRUND zone1 6.6s 11.2 ms main.gd 2276, handytempo.gd 1114 []
+MESSGRUND zone1 6.6s 14.4 ms main.gd 4584, handytempo.gd 1942 []
+MESSGRUND zone1 6.7s 10.4 ms main.gd 2494, gerede.gd 1323 []
+MESSGRUND zone1 6.7s 9.4 ms main.gd 2446, handytempo.gd 1339 []
+MESSGRUND zone1 6.7s 13.1 ms main.gd 2384, jukebox.gd 2186 []
+MESSGRUND zone1 6.8s 9.2 ms main.gd 2503, handytempo.gd 907 []
+MESSGRUND zone1 6.8s 9.0 ms main.gd 1861, handytempo.gd 1073 []
+MESSGRUND zone1 6.8s 8.4 ms main.gd 2163, handytempo.gd 1321 []
+MESSGRUND zone1 6.8s 11.4 ms main.gd 4941, handytempo.gd 1033 []
+MESSGRUND zone1 6.8s 8.5 ms main.gd 2342, handytempo.gd 873 []
+MESSGRUND zone1 6.9s 10.5 ms main.gd 2730, handytempo.gd 1398 []
+MESSGRUND zone1 6.9s 10.0 ms main.gd 2145, hud2.gd 1532 []
+MESSGRUND zone1 6.9s 9.1 ms main.gd 2390, handytempo.gd 1036 []
+MESSGRUND zone1 6.9s 9.3 ms main.gd 2389, handytempo.gd 1795 []
+MESSGRUND zone1 7.0s 9.8 ms main.gd 2654, handytempo.gd 1080 []
+MESSGRUND zone1 7.0s 9.5 ms main.gd 1854, handytempo.gd 1455 []
+MESSGRUND zone1 7.0s 10.9 ms main.gd 4287, handytempo.gd 960 []
+MESSGRUND zone1 7.1s 8.5 ms main.gd 1879, handytempo.gd 1082 []
+MESSGRUND zone1 7.1s 10.3 ms main.gd 2862, handytempo.gd 1725 []
+MESSGRUND zone1 7.1s 11.5 ms main.gd 1888, handytempo.gd 1444 []
+MESSGRUND zone1 7.2s 10.0 ms main.gd 2524, handytempo.gd 996 []
+MESSGRUND zone1 7.2s 9.6 ms main.gd 2796, handytempo.gd 1385 []
+MESSGRUND zone1 7.2s 10.5 ms main.gd 2995, handytempo.gd 1363 []
+MESSGRUND zone1 7.2s 8.9 ms main.gd 2178, handytempo.gd 1026 []
+MESSGRUND zone1 7.3s 11.9 ms main.gd 5333, handytempo.gd 1515 []
+MESSGRUND zone1 7.3s 9.7 ms main.gd 2050, handytempo.gd 1064 []
+MESSGRUND zone1 7.3s 11.6 ms main.gd 3423, handytempo.gd 1274 []
+MESSGRUND zone1 7.4s 10.0 ms main.gd 2474, handytempo.gd 1504 []
+MESSGRUND zone1 7.4s 10.1 ms main.gd 3389, handytempo.gd 1122 []
+MESSGRUND zone1 7.4s 9.1 ms main.gd 2125, handytempo.gd 1038 []
+MESSGRUND zone1 7.4s 9.4 ms main.gd 2007, handytempo.gd 1560 []
+MESSGRUND zone1 7.5s 11.8 ms main.gd 3949, handytempo.gd 1551 []
+MESSGRUND zone1 7.5s 9.0 ms main.gd 2574, handytempo.gd 1151 []
+MESSGRUND zone1 7.5s 9.1 ms main.gd 2264, handytempo.gd 1461 []
+MESSGRUND zone1 7.5s 12.8 ms main.gd 3944, handytempo.gd 1994 []
+MESSGRUND zone1 7.6s 9.4 ms main.gd 2085, handytempo.gd 1151 []
+MESSGRUND zone1 7.6s 9.3 ms main.gd 2843, handytempo.gd 1462 []
+MESSGRUND zone1 7.6s 12.4 ms main.gd 3792, handytempo.gd 1115 []
+MESSGRUND zone1 7.7s 11.8 ms main.gd 2535, handytempo.gd 1462 []
+MESSGRUND zone1 7.7s 8.6 ms main.gd 2484, handytempo.gd 1081 []
+MESSGRUND zone1 7.7s 9.5 ms main.gd 1859, handytempo.gd 1514 []
+MESSGRUND zone1 7.7s 12.3 ms main.gd 2660, jukebox.gd 1690 []
+MESSGRUND zone1 7.8s 9.7 ms main.gd 2245, handytempo.gd 1076 []
+MESSGRUND zone1 7.8s 9.2 ms main.gd 2357, handytempo.gd 1113 []
+MESSGRUND zone1 7.8s 8.8 ms main.gd 2142, handytempo.gd 1410 []
+MESSGRUND zone1 7.8s 10.9 ms main.gd 4791, handytempo.gd 1097 []
+MESSGRUND zone1 7.9s 9.1 ms main.gd 1929, handytempo.gd 1086 []
+MESSGRUND zone1 7.9s 10.5 ms main.gd 2999, handytempo.gd 1560 []
+MESSGRUND zone1 7.9s 8.8 ms main.gd 1849, handytempo.gd 1019 []
+MESSGRUND zone1 7.9s 9.5 ms main.gd 2831, handytempo.gd 1171 []
+MESSGRUND zone1 8.0s 9.5 ms main.gd 2177, handytempo.gd 1878 []
+MESSGRUND zone1 8.0s 9.2 ms main.gd 2853, handytempo.gd 1122 []
+MESSGRUND zone1 8.0s 10.5 ms main.gd 2195, handytempo.gd 2014 []
+MESSGRUND zone1 8.0s 12.3 ms main.gd 3814, handytempo.gd 1444 []
+MESSGRUND zone1 8.1s 8.8 ms main.gd 1774, handytempo.gd 1105 []
+MESSGRUND zone1 8.1s 11.2 ms main.gd 3962, handytempo.gd 1832 []
+MESSGRUND zone1 8.1s 11.2 ms main.gd 1985, handytempo.gd 1882 []
+MESSGRUND zone1 8.2s 12.5 ms main.gd 3174, handytempo.gd 1124 []
+MESSGRUND zone1 8.2s 9.1 ms main.gd 1875, handytempo.gd 1087 []
+MESSGRUND zone1 8.2s 11.4 ms main.gd 4308, handytempo.gd 1517 []
+MESSGRUND zone1 8.2s 10.4 ms main.gd 1920, handytempo.gd 1699 []
+MESSGRUND zone1 8.3s 10.0 ms main.gd 3499, handytempo.gd 1160 []
+MESSGRUND zone1 8.3s 15.2 ms main.gd 2704, handytempo.gd 2315 []
+MESSGRUND zone1 8.3s 10.8 ms main.gd 2792, handytempo.gd 1217 []
+MESSGRUND zone1 8.4s 9.3 ms main.gd 2319, handytempo.gd 1086 []
+MESSGRUND zone1 8.4s 12.2 ms main.gd 4975, handytempo.gd 1549 []
+MESSGRUND zone1 8.4s 14.2 ms main.gd 3270, handytempo.gd 1777 []
+MESSGRUND zone1 8.4s 9.5 ms main.gd 2527, handytempo.gd 1277 []
+MESSGRUND zone1 8.5s 15.1 ms rueckkehr.gd 3365, handytempo.gd 2254 []
+MESSGRUND zone1 8.5s 10.7 ms main.gd 2604, handytempo.gd 1604 []
+MESSGRUND zone1 8.5s 9.3 ms main.gd 2171, handytempo.gd 1045 []
+MESSGRUND zone1 8.5s 11.4 ms main.gd 4014, handytempo.gd 1503 []
+MESSGRUND zone1 8.6s 9.9 ms main.gd 2195, handytempo.gd 1082 []
+MESSGRUND zone1 8.6s 10.4 ms main.gd 3110, handytempo.gd 1112 []
+MESSGRUND zone1 8.6s 9.4 ms main.gd 2249, handytempo.gd 1459 []
+MESSGRUND zone1 8.7s 16.5 ms kreise.gd 2606, main.gd 2525 []
+MESSGRUND zone1 8.7s 10.4 ms main.gd 2252, handytempo.gd 1114 []
+MESSGRUND zone1 8.7s 11.7 ms main.gd 2909, handytempo.gd 1979 []
+MESSGRUND zone1 8.7s 13.1 ms main.gd 4395, handytempo.gd 1034 []
+MESSGRUND zone1 8.8s 11.6 ms jukebox.gd 2210, main.gd 2151 []
+MESSGRUND zone1 8.8s 11.5 ms main.gd 3522, handytempo.gd 1462 []
+MESSGRUND zone1 8.8s 9.2 ms main.gd 2256, handytempo.gd 1112 []
+MESSGRUND zone1 8.9s 9.4 ms main.gd 2758, handytempo.gd 1058 []
+MESSGRUND zone1 8.9s 9.4 ms main.gd 2020, handytempo.gd 1471 []
+MESSGRUND zone1 8.9s 9.9 ms main.gd 2206, handytempo.gd 1519 []
+MESSGRUND zone1 8.9s 10.6 ms main.gd 4388, handytempo.gd 1108 []
+MESSGRUND zone1 9.0s 10.2 ms main.gd 2397, handytempo.gd 1523 []
+MESSGRUND zone1 9.0s 10.2 ms main.gd 3935, handytempo.gd 1115 []
+MESSGRUND zone1 9.0s 11.8 ms main.gd 2866, handytempo.gd 1196 []
+MESSGRUND zone1 9.0s 9.9 ms main.gd 2162, handytempo.gd 1975 []
+MESSGRUND zone1 9.1s 9.2 ms main.gd 2920, handytempo.gd 985 []
+MESSGRUND zone1 9.1s 8.7 ms main.gd 2843, handytempo.gd 1098 []
+MESSGRUND zone1 9.1s 9.9 ms main.gd 2267, handytempo.gd 1531 []
+MESSGRUND zone1 9.1s 9.3 ms main.gd 1923, handytempo.gd 1521 []
+MESSGRUND zone1 9.2s 14.8 ms main.gd 4554, wuensche.gd 1114 []
+MESSGRUND zone1 9.2s 9.9 ms main.gd 2652, handytempo.gd 1498 []
+MESSGRUND zone1 9.2s 10.3 ms main.gd 2848, handytempo.gd 1085 []
+MESSGRUND zone1 9.2s 8.5 ms main.gd 2021, handytempo.gd 1127 []
+MESSGRUND zone1 9.3s 10.9 ms main.gd 2202, handytempo.gd 1420 []
+MESSGRUND zone1 9.3s 10.6 ms main.gd 3272, handytempo.gd 1642 []
+MESSGRUND zone1 9.3s 10.5 ms main.gd 2816, handytempo.gd 1125 []
+MESSGRUND zone1 9.3s 11.3 ms main.gd 4754, handytempo.gd 1441 []
+MESSGRUND zone1 9.4s 9.1 ms main.gd 1781, handytempo.gd 1075 []
+MESSGRUND zone1 9.4s 9.7 ms main.gd 2628, handytempo.gd 1095 []
+MESSGRUND zone1 9.4s 10.2 ms main.gd 2292, handytempo.gd 1447 []
+MESSGRUND zone1 9.4s 9.3 ms main.gd 2450, handytempo.gd 1099 []
+MESSGRUND zone1 9.5s 17.5 ms netze.gd 8791, main.gd 2290 []
+MESSGRUND zone1 9.5s 12.1 ms main.gd 4997, handytempo.gd 1394 []
+MESSGRUND zone1 9.6s 11.4 ms main.gd 2297, handytempo.gd 1524 ["netze", "flach", "aus dem Grafikchip"]
+MESSGRUND zone1 9.6s 9.5 ms main.gd 2529, handytempo.gd 1152 []
+MESSGRUND zone1 9.6s 10.7 ms main.gd 3430, handytempo.gd 1418 []
+MESSGRUND zone1 9.7s 12.6 ms main.gd 3203, handytempo.gd 1158 []
+MESSGRUND zone1 9.7s 11.3 ms main.gd 2331, gerede.gd 1355 ["flach", "aus dem Grafikchip"]
+MESSGRUND zone1 9.7s 11.4 ms main.gd 4425, handytempo.gd 1507 []
+MESSGRUND zone1 9.8s 13.0 ms main.gd 2397, jukebox.gd 1679 []
+MESSGRUND zone1 9.8s 10.6 ms main.gd 2968, handytempo.gd 1684 []
+MESSGRUND zone1 9.9s 10.9 ms main.gd 2920, handytempo.gd 1416 ["aus dem Grafikchip"]
+MESSGRUND zone1 9.9s 9.5 ms main.gd 2308, handytempo.gd 1145 ["netze", "aus dem Grafikchip"]
+MESSGRUND zone1 9.9s 8.7 ms main.gd 2167, handytempo.gd 1101 ["netze"]
+MESSGRUND zone1 9.9s 11.6 ms main.gd 3880, handytempo.gd 1443 []
+MESSGRUND zone1 10.0s 9.7 ms main.gd 2898, handytempo.gd 1080 []
+MESSGRUND zone1 10.0s 11.4 ms main.gd 2669, handytempo.gd 1275 []
+MESSGRUND zone1 10.0s 8.8 ms main.gd 2138, handytempo.gd 1387 []
+MESSGRUND zone1 10.0s 8.6 ms main.gd 2320, handytempo.gd 1104 []
+MESSGRUND zone1 10.1s 9.4 ms main.gd 2612, handytempo.gd 1105 []
+MESSGRUND zone1 10.1s 10.1 ms main.gd 2415, handytempo.gd 2011 []
+MESSGRUND zone1 10.1s 14.1 ms main.gd 5237, handytempo.gd 1030 []
+MESSGRUND zone1 10.1s 9.3 ms main.gd 2322, handytempo.gd 1566 []
+MESSGRUND zone1 10.2s 12.6 ms main.gd 3027, handytempo.gd 1480 []
+MESSGRUND zone1 10.2s 10.8 ms main.gd 3662, handytempo.gd 1160 []
+MESSGRUND zone1 10.2s 10.9 ms main.gd 2291, handytempo.gd 1552 []
+MESSGRUND zone1 10.2s 9.9 ms main.gd 2415, handytempo.gd 1491 []
+MESSGRUND zone1 10.3s 8.8 ms main.gd 2322, handytempo.gd 1039 []
+MESSGRUND zone1 10.3s 10.8 ms main.gd 4499, handytempo.gd 1085 []
+MESSGRUND zone1 10.3s 8.9 ms main.gd 1760, handytempo.gd 1412 []
+MESSGRUND zone1 10.3s 10.4 ms main.gd 2162, handytempo.gd 1661 []
+MESSGRUND zone1 10.4s 10.0 ms main.gd 2653, handytempo.gd 1058 []
+MESSGRUND zone1 10.4s 9.0 ms main.gd 2328, handytempo.gd 1488 []
+MESSGRUND zone1 10.4s 8.3 ms main.gd 1966, handytempo.gd 1033 []
+MESSGRUND zone1 10.4s 8.9 ms main.gd 2639, handytempo.gd 1096 []
+MESSGRUND zone1 10.5s 10.5 ms main.gd 2619, handytempo.gd 1395 []
+MESSGRUND zone1 10.5s 12.6 ms main.gd 5328, handytempo.gd 1144 []
+MESSGRUND zone1 10.5s 9.6 ms main.gd 2232, handytempo.gd 1075 []
+MESSGRUND zone1 10.5s 10.6 ms main.gd 3240, handytempo.gd 1524 []
+MESSGRUND zone1 10.6s 10.0 ms main.gd 1999, handytempo.gd 1078 []
+MESSGRUND zone1 10.6s 10.8 ms main.gd 2434, handytempo.gd 1653 []
+MESSGRUND zone1 10.6s 11.4 ms main.gd 3304, handytempo.gd 1436 []
+MESSGRUND zone1 10.7s 8.7 ms main.gd 2459, handytempo.gd 1178 ["meldung"]
+MESSGRUND zone1 10.7s 15.9 ms main.gd 4716, wuensche.gd 1167 []
+MESSGRUND zone1 10.7s 10.0 ms main.gd 3057, handytempo.gd 1500 []
+MESSGRUND zone1 10.7s 9.0 ms main.gd 2041, handytempo.gd 1042 []
+MESSGRUND zone1 10.8s 10.2 ms main.gd 2407, handytempo.gd 1150 []
+MESSGRUND zone1 10.8s 13.9 ms main.gd 2301, jukebox.gd 2170 []
+MESSGRUND zone1 10.8s 9.3 ms main.gd 3070, handytempo.gd 1129 []
+MESSGRUND zone1 10.8s 8.4 ms main.gd 1865, handytempo.gd 1100 []
+MESSGRUND zone1 10.9s 10.0 ms main.gd 2448, handytempo.gd 1993 []
+MESSGRUND zone1 10.9s 12.9 ms main.gd 4083, handytempo.gd 1198 []
+MESSGRUND zone1 10.9s 9.2 ms main.gd 2809, handytempo.gd 1099 []
+MESSGRUND zone1 10.9s 9.8 ms main.gd 2533, handytempo.gd 1387 []
+MESSGRUND zone1 11.0s 9.4 ms main.gd 2768, handytempo.gd 1150 []
+MESSGRUND zone1 11.0s 10.2 ms main.gd 2140, handytempo.gd 1113 []
+MESSGRUND zone1 11.0s 10.7 ms main.gd 2505, hud2.gd 1557 []
+MESSGRUND zone1 11.0s 8.2 ms main.gd 1817, handytempo.gd 1081 []
+MESSGRUND zone1 11.1s 8.4 ms main.gd 2346, handytempo.gd 1103 []
+MESSGRUND zone1 11.1s 10.5 ms main.gd 3464, handytempo.gd 1460 []
+MESSGRUND zone1 11.1s 10.9 ms main.gd 2697, handytempo.gd 1645 []
+MESSGRUND zone1 11.1s 12.4 ms main.gd 4314, handytempo.gd 1481 ["chunks"]
+MESSGRUND zone1 11.2s 11.5 ms main.gd 4251, handytempo.gd 1560 []
+MESSGRUND zone1 11.2s 12.3 ms main.gd 2492, handytempo.gd 1104 []
+MESSGRUND zone1 11.2s 9.3 ms main.gd 2170, handytempo.gd 1131 []
+MESSGRUND zone1 11.2s 8.9 ms main.gd 2111, handytempo.gd 1459 []
+MESSGRUND zone1 11.3s 12.3 ms main.gd 4909, handytempo.gd 1140 []
+MESSGRUND zone1 11.3s 9.2 ms main.gd 2195, handytempo.gd 1170 []
+MESSGRUND zone1 11.3s 11.0 ms main.gd 2594, handytempo.gd 1558 []
+MESSGRUND zone1 11.3s 9.5 ms main.gd 2653, handytempo.gd 1065 []
+MESSGRUND zone1 11.4s 10.1 ms main.gd 2315, handytempo.gd 1642 []
+MESSGRUND zone1 11.4s 10.4 ms main.gd 2472, handytempo.gd 1544 []
+MESSGRUND zone1 11.4s 10.6 ms main.gd 2757, handytempo.gd 1143 []
+MESSGRUND zone1 11.4s 8.5 ms main.gd 2213, handytempo.gd 1064 []
+MESSGRUND zone1 11.5s 9.0 ms main.gd 2140, handytempo.gd 1542 []
+MESSGRUND zone1 11.5s 10.6 ms main.gd 3997, handytempo.gd 1041 []
+MESSGRUND zone1 11.5s 10.1 ms main.gd 2593, handytempo.gd 1117 []
+MESSGRUND zone1 11.5s 10.2 ms main.gd 2308, handytempo.gd 1483 []
+MESSGRUND zone1 11.6s 10.8 ms main.gd 3371, handytempo.gd 1148 []
+MESSGRUND zone1 11.6s 9.8 ms main.gd 2466, handytempo.gd 1081 []
+MESSGRUND zone1 11.6s 9.8 ms main.gd 2534, handytempo.gd 1967 []
+MESSGRUND zone1 11.6s 11.4 ms main.gd 3231, handytempo.gd 1083 []
+MESSGRUND zone1 11.7s 10.5 ms main.gd 3913, handytempo.gd 1187 []
+MESSGRUND zone1 11.7s 11.9 ms main.gd 2294, handytempo.gd 1442 []
+MESSGRUND zone1 11.7s 8.3 ms main.gd 2260, handytempo.gd 1073 []
+MESSGRUND zone1 11.7s 10.4 ms main.gd 2636, handytempo.gd 1211 []
+MESSGRUND zone1 11.8s 11.3 ms main.gd 2274, handytempo.gd 1466 []
+MESSGRUND zone1 11.8s 11.6 ms main.gd 2668, jukebox.gd 1659 []
+MESSGRUND zone1 11.8s 8.6 ms main.gd 2038, handytempo.gd 1113 []
+MESSGRUND zone1 11.9s 13.2 ms main.gd 5198, handytempo.gd 1419 []
+MESSGRUND zone1 11.9s 9.8 ms main.gd 2525, handytempo.gd 1583 []
+MESSGRUND zone1 11.9s 10.4 ms main.gd 2909, handytempo.gd 1063 []
+MESSGRUND zone1 11.9s 10.3 ms main.gd 3569, handytempo.gd 1476 ["chunks"]
+MESSGRUND zone1 12.0s 12.5 ms main.gd 4025, handytempo.gd 1106 []
+MESSGRUND zone1 12.0s 9.9 ms main.gd 2809, handytempo.gd 1170 []
+MESSGRUND zone1 12.0s 10.8 ms main.gd 3837, handytempo.gd 1383 []
+MESSGRUND zone1 12.0s 9.2 ms main.gd 2075, handytempo.gd 1072 []
+MESSGRUND zone1 12.1s 11.4 ms main.gd 3897, handytempo.gd 1045 []
+MESSGRUND zone1 12.1s 8.8 ms main.gd 2088, handytempo.gd 1419 []
+MESSGRUND zone1 12.1s 8.9 ms main.gd 2050, handytempo.gd 1039 []
+MESSGRUND zone1 12.1s 9.2 ms handytempo.gd 2051, main.gd 2017 []
+MESSGRUND zone1 12.2s 9.1 ms main.gd 2598, handytempo.gd 1445 []
+MESSGRUND zone1 12.2s 10.2 ms main.gd 2415, handytempo.gd 1128 []
+MESSGRUND zone1 12.2s 11.4 ms main.gd 2713, handytempo.gd 1061 []
+MESSGRUND zone1 12.2s 12.7 ms main.gd 5215, handytempo.gd 1457 []
+MESSGRUND zone1 12.3s 8.7 ms main.gd 2120, handytempo.gd 1031 []
+MESSGRUND zone1 12.3s 10.5 ms main.gd 3459, handytempo.gd 1140 []
+MESSGRUND zone1 12.3s 10.1 ms main.gd 1911, handytempo.gd 1382 []
+MESSGRUND zone1 12.4s 9.5 ms main.gd 2644, handytempo.gd 1107 []
+MESSGRUND zone1 12.4s 10.1 ms main.gd 2206, handytempo.gd 1597 []
+MESSGRUND zone1 12.4s 12.8 ms main.gd 4454, handytempo.gd 2177 []
+MESSGRUND zone1 12.4s 11.1 ms main.gd 4603, handytempo.gd 996 []
+MESSGRUND zone1 12.5s 9.4 ms main.gd 2056, handytempo.gd 1079 []
+MESSGRUND zone1 12.5s 9.2 ms main.gd 2320, handytempo.gd 1371 []
+MESSGRUND zone1 12.5s 10.2 ms main.gd 2709, interact.gd 926 []
+MESSGRUND zone1 12.5s 8.8 ms main.gd 2649, handytempo.gd 882 ["chunks"]
+MESSGRUND zone1 12.6s 8.9 ms main.gd 2121, handytempo.gd 1308 []
+MESSGRUND zone1 12.6s 8.8 ms main.gd 2738, handytempo.gd 864 []
+MESSGRUND zone1 12.6s 9.3 ms main.gd 2248, handytempo.gd 953 []
+MESSGRUND zone1 12.6s 13.7 ms main.gd 4537, handytempo.gd 1776 []
+MESSGRUND zone1 12.7s 9.5 ms main.gd 2911, handytempo.gd 979 []
+MESSGRUND zone1 12.7s 8.6 ms main.gd 2373, handytempo.gd 836 []
+MESSGRUND zone1 12.7s 12.6 ms main.gd 2145, handytempo.gd 1379 []
+MESSGRUND zone1 12.7s 11.7 ms main.gd 3384, handytempo.gd 855 []
+MESSGRUND zone1 12.8s 9.2 ms main.gd 2157, handytempo.gd 1229 []
+MESSGRUND zone1 12.8s 13.5 ms main.gd 3951, jukebox.gd 2204 []
+MESSGRUND zone1 12.9s 10.2 ms main.gd 2767, handytempo.gd 896 []
+MESSGRUND zone1 12.9s 10.0 ms main.gd 2474, handytempo.gd 1354 []
+MESSGRUND zone1 12.9s 10.7 ms main.gd 3009, handytempo.gd 1693 []
+MESSGRUND zone1 12.9s 9.5 ms main.gd 2942, handytempo.gd 937 []
+MESSGRUND zone1 13.0s 10.1 ms main.gd 2775, handytempo.gd 1412 []
+MESSGRUND zone1 13.0s 12.1 ms main.gd 5048, handytempo.gd 879 []
+MESSGRUND zone1 13.0s 9.6 ms main.gd 2462, handytempo.gd 826 []
+MESSGRUND zone1 13.1s 9.8 ms main.gd 2652, handytempo.gd 1289 []
+MESSGRUND zone1 13.1s 10.2 ms main.gd 2945, handytempo.gd 940 []
+MESSGRUND zone1 13.1s 9.0 ms main.gd 2360, handytempo.gd 895 []
+MESSGRUND zone1 13.1s 9.9 ms main.gd 2072, handytempo.gd 1637 []
+MESSGRUND zone1 13.2s 17.2 ms wildtiere.gd 7816, main.gd 2608 []
+MESSGRUND zone1 13.2s 12.1 ms main.gd 4230, handytempo.gd 908 []
+MESSGRUND zone1 13.2s 10.5 ms main.gd 3036, handytempo.gd 1266 []
+MESSGRUND zone1 13.2s 12.3 ms main.gd 2769, handytempo.gd 849 []
+MESSGRUND zone1 13.3s 10.0 ms main.gd 2060, handytempo.gd 953 []
+MESSGRUND zone1 13.3s 11.0 ms main.gd 2559, handytempo.gd 1877 []
+MESSGRUND zone1 13.3s 9.7 ms main.gd 3198, handytempo.gd 888 []
+MESSGRUND zone1 13.4s 10.2 ms main.gd 3692, handytempo.gd 1257 []
+MESSGRUND zone1 13.4s 9.7 ms main.gd 2160, hud2.gd 850 []
+MESSGRUND zone1 13.4s 10.2 ms main.gd 2447, handytempo.gd 1385 []
+MESSGRUND zone1 13.4s 10.2 ms main.gd 2819, handytempo.gd 1214 []
+MESSGRUND zone1 13.5s 12.8 ms rueckkehr.gd 3263, main.gd 2169 []
+MESSGRUND zone1 13.5s 8.8 ms main.gd 2438, handytempo.gd 817 []
+MESSGRUND zone1 13.5s 10.5 ms main.gd 2286, handytempo.gd 1384 []
+MESSGRUND zone1 13.6s 10.9 ms main.gd 4710, handytempo.gd 698 []
+MESSGRUND zone1 13.6s 8.4 ms main.gd 1999, handytempo.gd 896 []
+MESSGRUND zone1 13.6s 8.8 ms main.gd 2199, handytempo.gd 1117 []
+MESSGRUND zone1 13.6s 9.6 ms main.gd 2327, handytempo.gd 1017 []
+MESSGRUND zone1 13.6s 10.5 ms main.gd 2386, hud2.gd 854 []
+MESSGRUND zone1 13.7s 11.2 ms main.gd 3552, handytempo.gd 1689 ["chunks"]
+MESSGRUND zone1 13.7s 9.2 ms main.gd 3042, handytempo.gd 745 []
+MESSGRUND zone1 13.7s 10.0 ms main.gd 3663, handytempo.gd 918 []
+MESSGRUND zone1 13.8s 12.4 ms main.gd 2251, handytempo.gd 1417 []
+MESSGRUND zone1 13.8s 9.3 ms main.gd 2264, handytempo.gd 923 []
+MESSGRUND zone1 13.8s 8.7 ms main.gd 2292, handytempo.gd 759 []
+MESSGRUND zone1 13.8s 10.3 ms main.gd 2253, handytempo.gd 1281 []
+MESSGRUND zone1 13.9s 13.9 ms main.gd 2496, jukebox.gd 2352 []
+MESSGRUND zone1 13.9s 10.3 ms main.gd 3547, handytempo.gd 876 []
+MESSGRUND zone1 13.9s 11.6 ms main.gd 3937, handytempo.gd 1095 []
+MESSGRUND zone1 13.9s 9.4 ms main.gd 2168, handytempo.gd 1350 []
+MESSGRUND zone1 14.0s 19.3 ms main.gd 11584, handytempo.gd 750 []
+MESSGRUND zone1 14.0s 9.4 ms main.gd 2608, handytempo.gd 1248 []
+MESSGRUND zone1 14.0s 9.6 ms main.gd 2401, handytempo.gd 755 []
+MESSGRUND zone1 14.0s 9.3 ms main.gd 2522, hud2.gd 878 []
+MESSGRUND zone1 14.1s 10.2 ms main.gd 2728, handytempo.gd 1162 []
+MESSGRUND zone1 14.1s 11.4 ms main.gd 4985, handytempo.gd 866 []
+MESSGRUND zone1 14.1s 9.1 ms main.gd 1728, handytempo.gd 1134 []
+MESSGRUND zone1 14.1s 9.1 ms main.gd 2468, handytempo.gd 1333 []
+MESSGRUND zone1 14.2s 10.0 ms main.gd 2395, hud2.gd 845 []
+MESSGRUND zone1 14.2s 11.9 ms main.gd 2560, handytempo.gd 1827 []
+MESSGRUND zone1 14.2s 8.7 ms main.gd 2203, handytempo.gd 1081 []
+MESSGRUND zone1 14.2s 8.1 ms main.gd 2321, handytempo.gd 916 []
+MESSGRUND zone1 14.3s 10.1 ms main.gd 1801, handytempo.gd 727 []
+MESSGRUND zone1 14.3s 11.8 ms main.gd 3934, hud2.gd 1437 []
+MESSGRUND zone1 14.3s 9.6 ms main.gd 2310, handytempo.gd 769 []
+MESSGRUND zone1 14.3s 9.4 ms main.gd 2993, handytempo.gd 882 []
+MESSGRUND zone1 14.4s 10.1 ms main.gd 3393, handytempo.gd 1107 ["chunks"]
+MESSGRUND zone1 14.4s 10.8 ms main.gd 3990, handytempo.gd 929 ["chunks"]
+MESSGRUND zone1 14.4s 10.7 ms main.gd 3540, hud2.gd 844 []
+MESSGRUND zone1 14.4s 12.3 ms main.gd 4400, handytempo.gd 1475 []
+MESSGRUND zone1 14.5s 10.7 ms main.gd 3554, handytempo.gd 1161 []
+MESSGRUND zone1 14.5s 9.5 ms main.gd 3026, handytempo.gd 881 []
+MESSGRUND zone1 14.5s 9.6 ms main.gd 2095, handytempo.gd 1072 []
+MESSGRUND zone1 14.5s 11.5 ms main.gd 2650, interact.gd 967 []
+MESSGRUND zone1 14.6s 8.1 ms main.gd 1909, handytempo.gd 738 []
+MESSGRUND zone1 14.6s 9.0 ms main.gd 2696, handytempo.gd 1245 []
+MESSGRUND zone1 14.6s 9.0 ms main.gd 2276, handytempo.gd 720 []
+MESSGRUND zone1 14.6s 8.4 ms main.gd 2289, handytempo.gd 901 []
+MESSGRUND zone1 14.7s 10.9 ms main.gd 2247, handytempo.gd 1826 []
+MESSGRUND zone1 14.7s 12.6 ms main.gd 5055, handytempo.gd 877 []
+MESSGRUND zone1 14.7s 9.4 ms main.gd 2186, handytempo.gd 789 []
+MESSGRUND zone1 14.7s 10.2 ms main.gd 2796, handytempo.gd 1687 []
+MESSGRUND zone1 14.8s 10.0 ms main.gd 2190, handytempo.gd 802 []
+MESSGRUND zone1 14.8s 11.1 ms main.gd 2463, handytempo.gd 915 []
+MESSGRUND zone1 14.8s 10.4 ms main.gd 2723, handytempo.gd 1126 []
+MESSGRUND zone1 14.8s 10.4 ms main.gd 3231, handytempo.gd 882 []
+MESSGRUND zone1 14.9s 12.8 ms jukebox.gd 2792, main.gd 1985 []
+MESSGRUND zone1 14.9s 15.0 ms main.gd 5632, handytempo.gd 1646 []
+MESSGRUND zone1 14.9s 8.2 ms main.gd 1833, handytempo.gd 718 []
+MESSGRUND zone1 15.0s 10.1 ms main.gd 2710, handytempo.gd 884 []
+MESSGRUND zone1 15.0s 10.7 ms main.gd 2244, handytempo.gd 1218 ["chunks"]
+MESSGRUND zone1 15.0s 9.1 ms main.gd 2600, handytempo.gd 1334 []
+MESSGRUND zone1 15.0s 8.2 ms main.gd 2308, handytempo.gd 743 []
+MESSGRUND zone1 15.1s 8.3 ms main.gd 2159, handytempo.gd 1197 []
+MESSGRUND zone1 15.1s 11.1 ms main.gd 4022, hud2.gd 840 []
+MESSGRUND zone1 15.1s 9.7 ms main.gd 2641, handytempo.gd 920 []
+MESSGRUND zone1 15.1s 9.6 ms main.gd 2034, handytempo.gd 1462 []
+MESSGRUND zone1 15.2s 9.0 ms main.gd 2528, handytempo.gd 861 []
+MESSGRUND zone1 15.2s 9.4 ms main.gd 2475, interact.gd 811 []
+MESSGRUND zone1 15.2s 9.8 ms main.gd 2620, handytempo.gd 1272 []
+MESSGRUND zone1 15.2s 11.7 ms begegnung.gd 2179, main.gd 1883 []
+MESSGRUND zone1 15.3s 11.7 ms main.gd 4900, handytempo.gd 885 []
+MESSGRUND zone1 15.3s 52.7 ms wildtiere.gd 43168, main.gd 1815 []
+MESSGRUND zone1 15.4s 18.9 ms schrift.gd 4926, main.gd 3634 []
+MESSGRUND zone1 15.4s 10.1 ms main.gd 2072, jukebox.gd 1206 []
+MESSGRUND zone1 15.4s 9.5 ms main.gd 2562, handytempo.gd 1242 []
+MESSGRUND zone1 15.4s 8.1 ms main.gd 1909, handytempo.gd 718 []
+MESSGRUND zone1 15.5s 9.4 ms main.gd 2412, handytempo.gd 919 []
+MESSGRUND zone1 15.5s 11.4 ms main.gd 3694, handytempo.gd 1081 []
+MESSGRUND zone1 15.5s 10.8 ms main.gd 2601, wetterhaus.gd 1476 []
+MESSGRUND zone1 15.5s 10.6 ms main.gd 2585, handytempo.gd 1338 []
+MESSGRUND zone1 15.6s 10.6 ms main.gd 2461, handytempo.gd 1819 []
+MESSGRUND zone1 15.6s 9.0 ms main.gd 2159, interact.gd 827 []
+MESSGRUND zone1 15.6s 9.8 ms main.gd 2631, handytempo.gd 893 []
+MESSGRUND zone1 15.6s 9.5 ms main.gd 1820, jukebox.gd 1203 []
+MESSGRUND zone1 15.7s 10.6 ms main.gd 4086, handytempo.gd 829 []
+MESSGRUND zone1 15.7s 10.4 ms main.gd 2892, handytempo.gd 788 []
+MESSGRUND zone1 15.7s 10.0 ms main.gd 3263, handytempo.gd 1223 []
+MESSGRUND zone1 15.7s 10.6 ms main.gd 1849, gerede.gd 1345 []
+MESSGRUND zone1 15.8s 9.2 ms main.gd 2583, handytempo.gd 873 []
+MESSGRUND zone1 15.8s 8.4 ms main.gd 1809, handytempo.gd 1118 []
+MESSGRUND zone1 15.8s 11.2 ms main.gd 2418, handytempo.gd 1592 []
+MESSGRUND zone1 15.8s 11.6 ms main.gd 4590, handytempo.gd 759 []
+MESSGRUND zone1 15.9s 15.1 ms main.gd 3835, handytempo.gd 1334 []
+MESSGRUND zone1 15.9s 11.4 ms main.gd 2667, jukebox.gd 2266 []
+MESSGRUND zone1 15.9s 10.2 ms main.gd 2603, handytempo.gd 920 []
+MESSGRUND zone1 15.9s 10.6 ms main.gd 2437, handytempo.gd 1144 []
+MESSGRUND zone1 16.0s 8.2 ms main.gd 1965, handytempo.gd 992 []
+MESSGRUND zone1 16.0s 9.0 ms main.gd 1896, hud2.gd 837 []
+MESSGRUND zone1 16.0s 11.1 ms main.gd 4330, handytempo.gd 1208 []
+MESSGRUND zone1 16.0s 13.1 ms main.gd 2965, sprechblasen.gd 1779 []
+MESSGRUND zone1 16.1s 9.9 ms main.gd 2398, handytempo.gd 1435 []
+MESSGRUND zone1 16.1s 9.3 ms main.gd 2137, handytempo.gd 1160 []
+MESSGRUND zone1 16.1s 10.6 ms main.gd 2255, handytempo.gd 1325 []
+MESSGRUND zone1 16.1s 10.9 ms main.gd 2679, handytempo.gd 782 []
+MESSGRUND zone1 16.2s 9.1 ms main.gd 2394, handytempo.gd 1286 []
+MESSGRUND zone1 16.2s 8.5 ms main.gd 2247, handytempo.gd 746 []
+MESSGRUND zone1 16.2s 10.1 ms main.gd 3798, handytempo.gd 870 []
+MESSGRUND zone1 16.2s 12.2 ms main.gd 3128, handytempo.gd 1163 []
+MESSGRUND zone1 16.3s 12.2 ms schrift.gd 2613, main.gd 2331 []
+MESSGRUND zone1 16.3s 8.6 ms main.gd 2136, handytempo.gd 742 []
+MESSGRUND zone1 16.3s 10.7 ms main.gd 2438, handytempo.gd 1712 []
+MESSGRUND zone1 16.4s 9.1 ms main.gd 2350, handytempo.gd 751 []
+MESSGRUND zone1 16.4s 11.7 ms main.gd 2194, handytempo.gd 950 []
+MESSGRUND zone1 16.4s 14.7 ms main.gd 5054, jukebox.gd 2266 []
+MESSGRUND zone1 16.4s 8.3 ms main.gd 1981, handytempo.gd 839 []
+MESSGRUND zone1 16.5s 9.9 ms main.gd 2590, schleichen.gd 978 []
+MESSGRUND zone1 16.5s 9.9 ms main.gd 2256, handytempo.gd 1247 []
+MESSGRUND zone1 16.5s 10.4 ms main.gd 2579, hud2.gd 822 []
+MESSGRUND zone1 16.5s 8.1 ms main.gd 1918, handytempo.gd 851 []
+MESSGRUND zone1 16.6s 8.8 ms main.gd 2221, handytempo.gd 1092 []
+MESSGRUND zone1 16.6s 11.0 ms main.gd 3710, handytempo.gd 1335 []
+MESSGRUND zone1 16.6s 9.8 ms main.gd 2921, handytempo.gd 882 []
+MESSGRUND zone1 16.6s 13.4 ms main.gd 2587, jukebox.gd 1648 []
+MESSGRUND zone1 16.7s 9.8 ms main.gd 2718, handytempo.gd 724 []
+MESSGRUND zone1 16.7s 8.9 ms main.gd 2230, interact.gd 919 []
+MESSGRUND zone1 16.7s 9.5 ms main.gd 2681, handytempo.gd 1150 []
+MESSGRUND zone1 16.7s 11.0 ms main.gd 2653, schrift.gd 1553 []
+MESSGRUND zone1 16.8s 11.6 ms main.gd 3823, hud2.gd 1431 []
+MESSGRUND zone1 16.8s 9.2 ms main.gd 2082, handytempo.gd 1238 []
+MESSGRUND zone1 16.8s 8.9 ms main.gd 2533, handytempo.gd 757 []
+MESSGRUND zone1 16.8s 10.7 ms main.gd 2456, handytempo.gd 1362 []
+MESSGRUND zone1 16.9s 10.3 ms main.gd 2122, handytempo.gd 1168 []
+MESSGRUND zone1 16.9s 15.8 ms main.gd 2850, jukebox.gd 2219 []
+MESSGRUND zone1 16.9s 9.2 ms main.gd 2752, handytempo.gd 752 []
+MESSGRUND zone1 16.9s 12.6 ms main.gd 4972, handytempo.gd 1214 []
+MESSGRUND zone1 17.0s 12.6 ms main.gd 3654, handytempo.gd 1017 []
+MESSGRUND zone1 17.0s 9.6 ms main.gd 3277, handytempo.gd 874 []
+MESSGRUND zone1 17.0s 9.5 ms main.gd 1751, handytempo.gd 1080 []
+MESSGRUND zone1 17.1s 10.4 ms main.gd 2934, handytempo.gd 925 []
+MESSGRUND zone1 17.1s 8.1 ms main.gd 1979, handytempo.gd 725 []
+MESSGRUND zone1 17.1s 10.3 ms main.gd 2626, handytempo.gd 1730 []
+MESSGRUND zone1 17.1s 10.9 ms main.gd 3859, handytempo.gd 1176 []
+MESSGRUND zone1 17.2s 14.0 ms main.gd 3246, schrift.gd 2657 ["chunks"]
+MESSGRUND zone1 17.2s 10.8 ms main.gd 2269, handytempo.gd 1100 ["meldung"]
+MESSGRUND zone1 17.2s 9.4 ms main.gd 2457, interact.gd 979 []
+MESSGRUND zone1 17.2s 9.0 ms main.gd 2090, handytempo.gd 807 []
+MESSGRUND zone1 17.3s 13.5 ms main.gd 5818, handytempo.gd 1305 ["gespeichert"]
+MESSGRUND zone1 17.3s 15.9 ms main.gd 4787, stationen.gd 2461 []
+MESSGRUND zone1 17.3s 9.9 ms main.gd 3090, handytempo.gd 891 []
+MESSGRUND zone1 17.4s 11.1 ms main.gd 3079, handytempo.gd 1681 []
+MESSGRUND zone1 17.4s 13.7 ms main.gd 2483, jukebox.gd 1112 []
+MESSGRUND zone1 17.4s 10.4 ms main.gd 3047, hud2.gd 1007 []
+MESSGRUND zone1 17.5s 8.8 ms main.gd 2158, handytempo.gd 1276 []
+MESSGRUND zone1 17.5s 11.9 ms main.gd 5343, handytempo.gd 719 ["chunks"]
+MESSGRUND zone1 17.5s 9.8 ms main.gd 2149, handytempo.gd 916 []
+MESSGRUND zone1 17.6s 11.2 ms main.gd 3433, handytempo.gd 1138 []
+MESSGRUND zone1 17.6s 9.3 ms main.gd 2019, hud2.gd 980 []
+MESSGRUND zone1 17.6s 11.1 ms main.gd 2564, handytempo.gd 1246 []
+MESSGRUND zone1 17.6s 10.3 ms main.gd 2175, handytempo.gd 1282 []
+MESSGRUND zone1 17.7s 12.6 ms main.gd 4833, jukebox.gd 1273 []
+MESSGRUND zone1 17.7s 10.7 ms main.gd 3827, handytempo.gd 894 ["chunks"]
+MESSGRUND zone1 17.7s 12.2 ms main.gd 3943, handytempo.gd 1180 []
+MESSGRUND zone1 17.7s 10.5 ms main.gd 2628, schrift.gd 1185 []
+MESSGRUND zone1 17.8s 10.0 ms main.gd 3448, handytempo.gd 785 []
+MESSGRUND zone1 17.8s 9.1 ms main.gd 2409, handytempo.gd 1257 []
+MESSGRUND zone1 17.8s 11.8 ms main.gd 5212, handytempo.gd 722 []
+MESSGRUND zone1 17.9s 11.3 ms main.gd 2554, handytempo.gd 1532 []
+MESSGRUND zone1 17.9s 11.0 ms main.gd 2057, handytempo.gd 1635 []
+MESSGRUND zone1 17.9s 14.8 ms main.gd 2464, jukebox.gd 2256 []
+MESSGRUND zone1 17.9s 9.6 ms main.gd 2135, interact.gd 882 []
+MESSGRUND zone1 18.0s 10.6 ms main.gd 2753, handytempo.gd 1274 []
+MESSGRUND zone1 18.0s 17.8 ms main.gd 5950, hud2.gd 1407 []
+MESSGRUND zone1 18.0s 11.3 ms main.gd 4034, handytempo.gd 908 ["chunks"]
+MESSGRUND zone1 18.1s 10.8 ms main.gd 3934, handytempo.gd 1133 []
+MESSGRUND zone1 18.1s 14.0 ms main.gd 3367, schrift.gd 2558 []
+MESSGRUND zone1 18.1s 10.2 ms main.gd 2465, handytempo.gd 830 []
+MESSGRUND zone1 18.1s 9.5 ms handytempo.gd 2096, main.gd 1956 []
+MESSGRUND zone1 18.2s 11.9 ms main.gd 5291, handytempo.gd 764 []
+MESSGRUND zone1 18.2s 10.3 ms main.gd 2725, handytempo.gd 910 []
+MESSGRUND zone1 18.2s 9.4 ms main.gd 2588, handytempo.gd 1157 []
+MESSGRUND zone1 18.2s 9.2 ms main.gd 2321, hud2.gd 989 []
+MESSGRUND zone1 18.3s 8.2 ms main.gd 1837, handytempo.gd 762 []
+MESSGRUND zone1 18.3s 8.5 ms main.gd 2175, handytempo.gd 1217 []
+MESSGRUND zone1 18.3s 10.2 ms main.gd 2311, handytempo.gd 788 []
+MESSGRUND zone1 18.3s 8.8 ms main.gd 2367, handytempo.gd 872 []
+MESSGRUND zone1 18.4s 11.2 ms main.gd 4467, handytempo.gd 1042 []
+MESSGRUND zone1 18.4s 9.0 ms main.gd 1864, handytempo.gd 891 []
+MESSGRUND zone1 18.4s 16.8 ms main.gd 2719, kreise.gd 2491 []
+MESSGRUND zone1 18.4s 11.3 ms main.gd 3246, handytempo.gd 1288 []
+MESSGRUND zone1 18.5s 8.5 ms main.gd 2300, handytempo.gd 762 []
+MESSGRUND zone1 18.5s 12.2 ms rueckkehr.gd 3190, main.gd 2671 []
+MESSGRUND zone1 18.5s 12.5 ms main.gd 4568, handytempo.gd 1085 []
+MESSGRUND zone1 18.5s 10.3 ms main.gd 3000, handytempo.gd 878 []
+MESSGRUND zone1 18.6s 8.8 ms main.gd 1972, handytempo.gd 744 []
+MESSGRUND zone1 18.6s 9.6 ms main.gd 2377, handytempo.gd 1233 []
+MESSGRUND zone1 18.6s 8.7 ms main.gd 2124, handytempo.gd 730 []
+MESSGRUND zone1 18.6s 9.9 ms main.gd 2836, handytempo.gd 939 []
+MESSGRUND zone1 18.7s 12.4 ms main.gd 1905, jukebox.gd 1638 []
+MESSGRUND zone1 18.7s 11.6 ms main.gd 4787, handytempo.gd 826 []
+MESSGRUND zone1 18.7s 10.7 ms main.gd 2743, bretter.gd 1158 []
+MESSGRUND zone1 18.8s 12.9 ms main.gd 2550, bretter.gd 2396 []
+MESSGRUND zone1 18.8s 12.2 ms main.gd 2081, handytempo.gd 1896 []
+MESSGRUND zone1 18.8s 10.0 ms main.gd 3479, handytempo.gd 877 []
+MESSGRUND zone1 18.8s 9.1 ms main.gd 2153, handytempo.gd 1141 []
+MESSGRUND zone1 18.9s 8.7 ms main.gd 2282, handytempo.gd 904 []
+MESSGRUND zone1 18.9s 10.9 ms main.gd 3703, handytempo.gd 744 []
+MESSGRUND zone1 18.9s 11.2 ms main.gd 2402, handytempo.gd 1307 []
+MESSGRUND zone1 18.9s 16.1 ms kreise.gd 2478, jukebox.gd 2219 []
+MESSGRUND zone1 19.0s 9.8 ms main.gd 2689, handytempo.gd 1061 []
+MESSGRUND zone1 19.0s 11.4 ms main.gd 3865, handytempo.gd 1155 ["chunks"]
+MESSGRUND zone1 19.0s 14.1 ms main.gd 3027, schrift.gd 2610 []
+MESSGRUND zone1 19.1s 14.6 ms main.gd 6303, hud2.gd 881 []
+MESSGRUND zone1 19.1s 8.6 ms main.gd 2027, handytempo.gd 1195 []
+MESSGRUND zone1 19.1s 9.6 ms main.gd 2491, interact.gd 1081 []
+MESSGRUND zone1 19.1s 9.8 ms main.gd 2420, handytempo.gd 1342 []
+MESSGRUND zone1 19.2s 10.0 ms main.gd 3092, handytempo.gd 1135 []
+MESSGRUND zone1 19.2s 9.9 ms main.gd 2178, handytempo.gd 1337 []
+MESSGRUND zone1 19.2s 9.1 ms main.gd 2317, handytempo.gd 737 []
+MESSGRUND zone1 19.2s 10.5 ms main.gd 2104, handytempo.gd 1877 []
+MESSGRUND zone1 19.3s 13.1 ms main.gd 5517, handytempo.gd 725 []
+MESSGRUND zone1 19.3s 9.4 ms main.gd 2750, handytempo.gd 883 []
+MESSGRUND zone1 19.3s 9.8 ms main.gd 2030, handytempo.gd 1138 []
+MESSGRUND zone1 19.3s 10.3 ms main.gd 2475, handytempo.gd 884 []
+MESSGRUND zone1 19.4s 8.7 ms main.gd 2037, handytempo.gd 741 []
+MESSGRUND zone1 19.4s 9.1 ms main.gd 2369, handytempo.gd 1215 []
+MESSGRUND zone1 19.4s 11.5 ms main.gd 3648, jukebox.gd 1204 []
+MESSGRUND zone1 19.5s 15.2 ms main.gd 2842, handytempo.gd 1401 []
+MESSGRUND zone1 19.5s 9.6 ms main.gd 2400, handytempo.gd 1140 []
+MESSGRUND zone1 19.5s 10.1 ms main.gd 3575, handytempo.gd 933 []
+MESSGRUND zone1 19.5s 9.3 ms main.gd 2304, handytempo.gd 822 []
+MESSGRUND zone1 19.6s 9.7 ms main.gd 2422, handytempo.gd 1223 []
+MESSGRUND zone1 19.6s 12.1 ms main.gd 3700, hud2.gd 863 []
+MESSGRUND zone1 19.6s 9.9 ms main.gd 2889, handytempo.gd 925 ["chunks"]
+MESSGRUND zone1 19.6s 9.6 ms main.gd 2474, handytempo.gd 1208 []
+MESSGRUND zone1 19.7s 11.1 ms main.gd 2513, handytempo.gd 1386 []
+MESSGRUND zone1 19.7s 11.2 ms main.gd 2646, jukebox.gd 1262 []
+MESSGRUND zone1 19.7s 10.9 ms main.gd 2694, handytempo.gd 1672 []
+MESSGRUND zone1 19.8s 9.7 ms main.gd 3006, handytempo.gd 841 []
+MESSGRUND zone1 19.8s 9.2 ms main.gd 2365, handytempo.gd 925 []
+MESSGRUND zone1 19.8s 9.1 ms main.gd 2426, handytempo.gd 1180 []
+MESSGRUND zone1 19.8s 10.3 ms main.gd 4298, handytempo.gd 897 []
+MESSGRUND zone1 19.9s 9.6 ms main.gd 2174, handytempo.gd 850 []
+MESSGRUND zone1 19.9s 9.2 ms main.gd 2649, handytempo.gd 1210 []
+MESSGRUND zone1 19.9s 13.6 ms main.gd 2706, schrift.gd 2443 []
+MESSGRUND zone1 19.9s 9.4 ms main.gd 2538, handytempo.gd 979 []
+MESSGRUND zone1 20.0s 10.5 ms jukebox.gd 2212, main.gd 2029 []
+MESSGRUND zone1 20.0s 34.2 ms wildtiere.gd 22333, main.gd 1906 []
+MESSGRUND zone1 20.0s 11.9 ms main.gd 4019, handytempo.gd 809 []
+MESSHUD zone1 hinweis 2222, m_update_price_board 461, p_physics_process 307, _ziel_tick 287, m_server_tick 145, p_update_visuals 117, p_local_chop 93, _blick_namen 81, m_update_hud 76, p_local_move 74, m_stream_chunks 65, mmoney_mult 46, m_update_daylight 43, affen 40, m_local_auto 40, lampen 22, m_altar_tick 15, mbag_cap 8, m_update_bodies 8, p_idle_anim 7, m_geheim_tick 6, schriftbreite 6, m_animate_ship 6, p_viewmodel 5, m_koenig_anim 4, _ruhig_tick 4, m_squirrels_tick 4, m_clock 3, m_band_anim 3, pweich 2, m_camp2_tick 2, p_kamera_stoss 2, _pill_tick 2, m_mine_tick 2, m_feuer_flackern 1, m_rollen_tick 1, m_update_goal 1, _ring_tick 1, p_local_shoot 1, m_jz_tick 1, _erklaeren 1, m_ents_anim 1, m_footprints_tick 1, _code_zeile 1, _geld_tick 1, p_weiter_pruefen 0, m_workers_visual 0, m_parrot_visuals 0, m_fish_tick 0, p_transport_visuals 0, m_build_tick 0, m_build_bar_tick 0, mis_night 0, mmill_mult 0, m_posten_tick 0, m_erf_tick 0, m_heat_tick 0, m_insel_tick 0, m_radio_out_tick 0, m_lan_tick 0
+MESSZIEL zone1 suche 2424, _kandidaten 1759, ratenrechnen 1476, funktionen.gd 701, raten_baum 452, raten_spass 396, raten_stationen 340, raten_werkzeug 335, draussen.gd 145, _zustand 94, raten_camp 76, raten_plaetze 50, dorf.gd 44, schleichen.gd 39, welt3.gd 32, holz2.gd 26, geschichten.gd 24, welt6.gd 20, minen2.gd 18, bauwerk.gd 17, feste.gd 17, kunden.gd 13, stationen.gd 12, werkstatt.gd 12, koehlerei.gd 12, campleben.gd 12, tiere.gd 10, helfermarkt.gd 9, werkzeuge2.gd 9, berufe.gd 6
+MESSSKRIPT zone1 us=3855 main.gd 1746, netze.gd 190, hud2.gd 150, hacke6.gd 139, interact.gd 132, spaetzonen.gd 105, raten.gd 64, campstreit.gd 56, kreise.gd 45, schrift.gd 41, wildtiere.gd 38, bauwerk.gd 35, tutorial.gd 34, schleichen.gd 32, holz2.gd 32, musikanten.gd 27, wetterhaus.gd 26, halle.gd 25, karussell.gd 23, meldungen.gd 23, bretter.gd 20, huhnchef.gd 18, gasthuette.gd 17, skulpturen.gd 15, waechter.gd 14, fern_schafe.gd 13, campmusik.gd 11, affenbande.gd 11, tierhof.gd 10, fern_domino.gd 10, wolkenmaschine.gd 10, hotbar.gd 10, hackspass.gd 9, totems.gd 9, laster.gd 9, seifenblasen.gd 9, eigenklang.gd 9, jukebox.gd 9, rucksack3d.gd 9, fern_pilz.gd 9, bodenbild.gd 9, zerhau.gd 8, berufe.gd 8, fern_streit.gd 8, fern_mammut.gd 8, beute.gd 8, kurs.gd 8, holzhof.gd 8, sprechblasen.gd 8, campkatze.gd 8, haende.gd 8, pakete.gd 8, wippe.gd 8, wanderstempel.gd 7, spieluhr.gd 7, nussknacker.gd 7, P:spaetzonen.gd 7, fern_popcorn.gd 7, kugelbahn.gd 7, P:ecken.gd 7, elefant.gd 7, waldradio.gd 7, baustellen.gd 7, vogelband.gd 7, amboss.gd 6, fern_kranich.gd 6, inseldorf.gd 6, minicamp.gd 6, spiegelhaus.gd 6, gitarre.gd 6, fern_netz.gd 6, andenken.gd 6, stiefel.gd 6, klausi.gd 6, spiel6.gd 6, karaoke.gd 5, hausbesuch.gd 5, funktionen.gd 5, quatsch.gd 5, affenstreich.gd 5, wegvogel.gd 5, badehaus.gd 5, leuchtturm.gd 5, zonentor.gd 5, stationen.gd 5, seefische.gd 5, komfort.gd 5, riesenspecht.gd 5, werkbank2.gd 5, nachtleben.gd 5
+MESSTEILE zone1 je Bild: Skripte 10.49 ms, Malen der Anzeige 10.46 ms
+MESSLAUF zone1 bild_ms=26.28 p99=43.2 laengstes=69.3 ueber12ms=754 bilder=754 speicher+22 MB
+MESSLAUFWER zone1 main.gd 2841, handytempo.gd 1177, interact.gd 294, hud2.gd 278, spaetzonen.gd 269, netze.gd 243, kreise.gd 176, wildtiere.gd 142, schrift.gd 137, jukebox.gd 112, campstreit.gd 99, tutorial.gd 98, bauwerk.gd 91, raten.gd 83, holz2.gd 79, meldungen.gd 69, schleichen.gd 67, halle.gd 61, schattentheater.gd 56, stationen.gd 55, gasthuette.gd 50, waechter.gd 47, musikanten.gd 41, fern_streit.gd 41, campmusik.gd 40, skulpturen.gd 39, bodenbild.gd 39, hotbar.gd 37, sprechblasen.gd 34, rucksack3d.gd 30, fern_mammut.gd 29, wuensche.gd 29, kurs.gd 29, spieluhr.gd 29, huhnchef.gd 29, haende.gd 27, look.gd 27, wetterhaus.gd 27, fern_schafe.gd 26, laster.gd 26, quatsch.gd 26, berufe.gd 25, baustellen.gd 25, komfort.gd 25, holzhof.gd 24, kugelbahn.gd 24, bretter.gd 24, gitarre.gd 23, hackgefuehl.gd 23, wetterwette.gd 23, eigenklang.gd 23, tierhof.gd 23, fern_domino.gd 23, spiel6.gd 22, rueckkehr.gd 22, unwetter.gd 22, leuchtturm.gd 21, amboss.gd 21, totems.gd 21, verborgen.gd 21
+MESSSPITZE zone1 69.3 ms bei 15.4s, Skripte davon 52.7: wildtiere.gd 43168, main.gd 1815, handytempo.gd 1582, interact.gd 435 []
+MESSSPITZE zone1 48.1 ms bei 20.0s, Skripte davon 34.2: wildtiere.gd 22333, main.gd 1906, handytempo.gd 1320, hud2.gd 870 []
+MESSSPITZE zone1 46.2 ms bei 17.4s, Skripte davon 13.7: main.gd 2483, jukebox.gd 1112, handytempo.gd 967, raten.gd 656 []
+MESSSPITZE zone1 45.7 ms bei 0.3s, Skripte davon 11.5: main.gd 4971, handytempo.gd 1109, netze.gd 326, spaetzonen.gd 242 []
+MESSSPITZE zone1 44.4 ms bei 9.8s, Skripte davon 11.4: main.gd 4425, handytempo.gd 1507, interact.gd 545, spaetzonen.gd 241 []
+MESSSPITZE zone1 43.9 ms bei 1.9s, Skripte davon 13.0: main.gd 4937, handytempo.gd 1062, hud2.gd 917, interact.gd 904 []
+MESSSPITZE zone1 43.4 ms bei 0.2s, Skripte davon 11.3: main.gd 4078, handytempo.gd 747, interact.gd 446, schrift.gd 393 ["chunks"]
+MESSSPITZE zone1 43.2 ms bei 0.3s, Skripte davon 11.7: main.gd 3708, interact.gd 1087, handytempo.gd 1009, hud2.gd 936 []
+MESSSPITZE zone1 43.1 ms bei 17.4s, Skripte davon 11.1: main.gd 3079, handytempo.gd 1681, netze.gd 417, interact.gd 284 []
+MESSSPITZE zone1 42.8 ms bei 7.4s, Skripte davon 11.6: main.gd 3423, handytempo.gd 1274, hud2.gd 678, raten.gd 652 []
+MESSSPEICHER 3.8 ms, aufheben 0.3 ms
+MESS ende hoechstens=737 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP mess
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 2 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
+ERROR: 2 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 159: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 206: leaked 174752 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 207: leaked 283972 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=425
