@@ -987,10 +987,11 @@ func _update_visuals(delta: float) -> void:
 	if sid != shown_sammel or (sid >= 0 and sammel.visible == bm):
 		shown_sammel = sid
 		if sid >= 0:
-			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid))
+			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid, player_name))
 			if vsammel:
 				vsammel.mesh = sammel.mesh
 			stufen_zier(tier)
+		main.beute.verrueckt.x217.halten(self)  # Runde 217: Funken an der Wunderkerze
 		sammel.visible = sid >= 0 and not bm
 		if vsammel:
 			vsammel.visible = sammel.visible
