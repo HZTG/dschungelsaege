@@ -80,6 +80,24 @@ func _lauf() -> void:
 			break
 		await _warte(0.5)
 	_pruef(FERNS.all(func(o): return fk.get(o).node.visible), "alle Orte stehen")
+	fk.fern_klettern.headless = false   # ohne Bild baut sonst niemand den Baum, und man fällt durch
+	var kb: Node = await _an("fern_klettern", Vector3(0, 0, -3.5))
+	for i in kb.STUFEN:            # wirklich hinauf, Brett für Brett: wer durchfällt, steht danach unten
+		_hin(kb.wo(kb.ecke(i)))
+		await _warte(0.6)
+		if absf(kb.ich_hier().y - kb.ecke(i).y) > 0.5:
+			_pruef(false, "Brett %d trägt nicht (%s)" % [i, kb.ich_hier()])
+	_hin(kb.wo(kb.NEST))
+	await _warte(1.5)
+	_pruef(kb.ich_hier().y > 9.5, "das Riesennest trägt (%s)" % kb.ich_hier())
+	fk.fern_pilzlift.headless = false
+	var pl: Node = await _an("fern_pilzlift", Vector3(0, 0, -5.0))
+	_hin(pl.wo(pl.LIFT))
+	await _warte(12.5)
+	_pruef(pl.ich_hier().y > 11.0, "der Pilz-Aufzug bringt mich hoch (%s)" % pl.ich_hier())
+	_hin(pl.wo(pl.BALKON))
+	await _warte(1.5)
+	_pruef(pl.ich_hier().y > 11.0, "der Balkon trägt (%s)" % pl.ich_hier())
 	var o: Vector3 = fk.stumpf.wegstelle(2)
 	main.set_tree_states(PackedInt32Array([main._trees_near(o, 40.0)[0]]), 1)
 	fk.stumpf.ruhe = true          # sonst wächst er dem Gast vor der Nase nach
@@ -192,10 +210,14 @@ func _gast3() -> void:
 			await _warte(0.4)
 		await _warte(7.0)
 	_pruef(m.stufe_() == 3, "Frosch-Lied gelöst (%d)" % m.stufe_())
-	m = await _an("fern_klettern", Vector3(0, 10.3, 0))
+	fk.fern_klettern.headless = false
+	m = await _an("fern_klettern", Vector3(0, 0, -3.5))   # erst davor stehen, sonst ist der Baum noch gar nicht gebaut
+	var vorher: int = m.x("n")
+	_hin(m.wo(Vector3(0, 10.3, 0)))
+	await _warte(1.0)
 	m.will(0)
 	await _warte(1.0)
-	_pruef(m.x("n") == 1, "oben auf dem Kletterbaum (%.1f)" % main.local_player.global_position.y)
+	_pruef(m.x("n") > vorher, "oben auf dem Kletterbaum (%s, %s)" % [m.ich_hier(), m.drin != null])
 	var stumpf_ := -1
 	for k in main.t_state.size():
 		if main.t_state[k] == 1:

@@ -104,7 +104,7 @@ func _malen() -> void:
 	if k < 0:
 		return
 	var g := 230.0 if uhr < gross_bis else 170.0
-	var r: Rect2 = Rect2(Vector2(main.ui_root.size.x * 0.5 - g * 0.5, 120), Vector2(g, g)) if uhr < gross_bis else Rect2(Vector2(295 if main.mobile else 18, main.ui_root.size.y * 0.5 - (86.0 if main.mobile else 60.0)), Vector2(g, g))
+	var r: Rect2 = Rect2(Vector2(main.ui_root.size.x * 0.5 - g * 0.5, 120), Vector2(g, g)) if uhr < gross_bis else Rect2(Vector2(295 if main.mobile else 18, main.ui_root.size.y * 0.5 - (104.0 if main.mobile else 60.0)), Vector2(g, g))
 	var o := ort_k(k)
 	var ich_: Vector3 = main.local_player.global_position
 	var weit := clampf(ich_ab(o) * 1.25, 48.0, 110.0)

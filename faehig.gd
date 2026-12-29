@@ -973,7 +973,7 @@ func selbsttest() -> Array:
 	main.prog.upg = {}
 	# Wirkung: Baum vor mir, Baum hinter mir, Wächter
 	main.unlocked_zone = 8
-	var i: int = main._trees_near(main._polar(1, 0.9, 0.5), 25.0).filter(func(t): return main.t_hp[t] > 0.0)[0]
+	var i: int = main._trees_near(main._polar(1, 0.9, 0.5), 25.0).filter(func(t): return main.t_hp[t] > 0.0 and main._trees_near(main.tree_pos(t), 5.0).size() < 5)[0]  # nicht im Dickicht: die Abprall-Axt nimmt nur die nächsten sechs
 	var bp: Vector3 = main.tree_pos(i)
 	me.position = bp + Vector3(main.tree_r(i) + 1.5, 0.5, 0)
 	await get_tree().create_timer(0.1).timeout
@@ -986,7 +986,7 @@ func selbsttest() -> Array:
 		await get_tree().create_timer(1.6).timeout
 		var weg: float = 1e6 - main.t_hp[i]
 		if (k == "ab_stampf") != (weg < 0.5):  # Stampfer nach hinten trifft nicht
-			f.append("wirkung %s %.1f" % [k, weg])
+			f.append("wirkung %s %.1f (Ziel %d von %s)" % [k, weg, i, ziele(me.position, reich(k, 1)).slice(0, 8)])
 	srv_ms.clear()
 	main.t_hp[i] = 1e6
 	req("ab_stampf", Vector3.LEFT, "")
