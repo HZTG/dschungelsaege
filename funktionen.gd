@@ -1072,6 +1072,7 @@ func _process(_delta: float) -> void:
 # ---------------------------------------------------------------- Spaß-Ecke: gemeinsame Helfer
 
 var _alter := {}                # Modul -> Sekunden im Spiel
+var schritt := 0.0              # handytempo.gd: so viel Zeit ist vergangen, wenn ein ferner Ort nur jedes vierte Bild dran ist
 
 
 ## Frisch gebaut: unter dem Boden warten, bis der Platz feststeht
@@ -1085,7 +1086,7 @@ func setzen(m: Node, t: float) -> void:
 	var n: Node3D = m.node
 	if n.visible:
 		return
-	_alter[m] = float(_alter.get(m, 0.0)) + get_process_delta_time()
+	_alter[m] = float(_alter.get(m, 0.0)) + (schritt if schritt > 0.0 else get_process_delta_time())
 	var da: bool = main.prog.get("fk_platz", {}).get(n.name, []).size() == 4
 	if multiplayer.is_server():
 		if not da and float(_alter[m]) < t or main.prog.is_empty():
