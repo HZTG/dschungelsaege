@@ -170,7 +170,7 @@ func malen(c: Control, g: Vector2) -> void:
 		schrift(c, tr("Nach vorn lenken lässt den Motor an") if ich0 else tr("Gleich geht es los. Festhalten!"), Vector2(16, 40), 22, Color(1, 0.95, 0.8), g.x - 32, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	schrift(c, tr("%d m") % int(meter), Vector2(18, 41), 26, Color(1, 0.9, 0.5))
-	schrift(c, tr("%d Rempler") % rempler, Vector2(120, 41), 24, Color(1, 0.7, 0.5))
+	schrift(c, tr("Rempler: %d") % rempler, Vector2(120, 41), 24, Color(1, 0.7, 0.5))
 	var r := Rect2(g.x - 210, 22, 190, 22)
 	c.draw_rect(r, Color(0, 0, 0, 0.5))
 	c.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(tank / TANK_S, 0, 1), r.size.y)), Color(0.45, 0.85, 0.35) if tank > 12.0 else Color(0.95, 0.35, 0.2))
@@ -487,7 +487,7 @@ func leer_fx(m: int, r: int, rekord: bool) -> void:
 		in_sek(i * 0.3, func(): ton("st_wusch", sofa.global_position, -2.0, 0.7 - 0.1 * i))
 	rede(sofa, 2.6, "Tank leer. Bitte alle aufstehen. Ich brauche ein Schläfchen.", 3.2)
 	if ich_fahre_mit():
-		main.show_banner(tr("%d Meter, %d Rempler") % [m, r], tr("Neuer Sofa-Rekord!") if rekord else tr("Rekord: %d Meter") % int(stand("sofa").get("m", 0)))
+		main.show_banner(tr("%d Meter, Rempler: %d") % [m, r], tr("Neuer Sofa-Rekord!") if rekord else tr("Rekord: %d Meter") % int(stand("sofa").get("m", 0)))
 		if rekord:
 			main.play_fanfare()
 			main.confetti_at(sofa.global_position + Vector3(0, 2.4, 0))
@@ -610,13 +610,19 @@ func posen() -> void:
 		req_an()
 		for i in 30:
 			_fahren(main.local_player, Vector2(0, 0), 0.05)
-			await get_tree().create_timer(0.05).timeout])
+			await get_tree().create_timer(0.05).timeout
+		print("DBG ", sofa.global_transform, sofa.is_visible_in_tree(), " kam ", get_viewport().get_camera_3d().global_position, " sp ", main.local_player.global_position)
+		for c in sofa.get_children():
+			if c is MeshInstance3D:
+				print("DBG ", c.name, c.visible, c.global_transform, c.mesh, c.get_surface_override_material(0) if c.mesh else null, c.material_override, c.transparency, c.visibility_range_end, c.get_aabb())])
 	main.shot_posen.append(["sofa_vorn", func():
+		an = false       # steht fürs Bild still
 		var o: Vector3 = sofa.global_position
 		bildkamera(o + Basis(Vector3.UP, sofa.rotation.y) * Vector3(1.6, 1.7, -4.2), o + Vector3(0, 0.9, 0))
 		await get_tree().create_timer(0.4).timeout])
 	main.shot_posen.append(["sofa_aus", func():
 		bildkamera(Vector3.ZERO, Vector3.ZERO, true)
+		an = true
 		tank = 0.01
 		for i in 90:
 			if an:

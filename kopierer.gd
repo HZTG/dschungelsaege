@@ -69,7 +69,7 @@ func bauen() -> void:
 	deckel.rotation.x = 1.25
 	licht = neu219("KoLicht", node, Vector3(-1.0, 1.15, 0.05))
 	licht.visible = false
-	schild_l = fk.schild(node, "", Vector3(-0.35, 0.62, -0.79), 30, Color(0.95, 0.93, 0.85))
+	schild_l = fk.schild(node, "", Vector3(-0.35, 0.88, -0.79), 22, Color(0.95, 0.93, 0.85))
 	schild_l.width = 330.0
 	schild_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
@@ -600,8 +600,8 @@ func posen() -> void:
 	main.shot_posen.append(["kopierer_druck", func():
 		ph_fx("druck", 99, "sonne", -1)
 		wer = 99
-		await get_tree().create_timer(2.6).timeout])
-	main.shot_posen.append(["kopierer_blatt", func(): await get_tree().create_timer(2.6).timeout])
+		await get_tree().create_timer(0.9).timeout])
+	main.shot_posen.append(["kopierer_blatt", func(): await get_tree().create_timer(1.0).timeout])
 	for p in PLAENE:
 		main.shot_posen.append(["kopierer_" + p, func():
 			ph_fx("", 0, "", -1)
