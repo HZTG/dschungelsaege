@@ -915,9 +915,10 @@ func _aufschlag() -> void:
 	_liegt_bereit()
 	# das große Ding springt aus der Krone
 	var ziel := gross.position
-	gross.position = Vector3(10.0, 2.0, 0)
+	var g: Node3D = gross      # wer jetzt weggeht, baut "gross" ab, während es noch fliegt
+	g.position = Vector3(10.0, 2.0, 0)
 	var tw := gross.create_tween()
-	tw.tween_method(func(t: float): gross.position = Vector3(10.0, 2.0, 0).lerp(ziel, t) + Vector3(0, sin(t * PI) * 4.0, 0), 0.0, 1.0, 1.1)
+	tw.tween_method(func(t: float): g.position = Vector3(10.0, 2.0, 0).lerp(ziel, t) + Vector3(0, sin(t * PI) * 4.0, 0), 0.0, 1.0, 1.1)
 	tw.parallel().tween_property(gross, "rotation:y", 0.35 + TAU * 2.0, 1.1)
 	tw.tween_callback(func():
 		main.play_sfx(["klingel", "st_kicher", "quiek", "scheppern"][art()], w(ziel), 2.0, 0.7)
