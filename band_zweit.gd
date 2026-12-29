@@ -432,8 +432,9 @@ func _tour(g: int) -> void:
 	var bt: Node = fk.bandtour
 	fk.campfest.rest = 0.0
 	await _warte(1.0)
+	var nein: String = bt.hindernis(5)
 	await _soll(g, "wagen")
-	_pruef(bt.phase == "laden" and fk.trudeband.dabei(), "Mia schickt die Band los, Trude kommt mit: %s" % bt.phase)
+	_pruef(bt.phase == "laden" and fk.trudeband.dabei(), "Mia schickt die Band los, Trude kommt mit: %s %s %s" % [bt.phase, nein, bt.hindernis(5)])
 	bt.seit = 0.0
 	main.local_player.global_position = bt.wagen_ort() + Vector3(2, 0.3, 2)
 	bt.req_mit(true)

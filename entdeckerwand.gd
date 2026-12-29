@@ -5,6 +5,7 @@ extends "res://einfallort.gd"
 ## Die geheimen Orte zeigt schon der Globus und Opas Fotos hängen dort (andenken.gd), sie kommen hier nicht noch einmal vor.
 ## Kein eigener Spielstand: alles steht schon in prog (spaet, verb, zq, wunder, affendorf).
 
+const Fern216 := preload("res://fern216.gd")
 const PLATZ := AABB(Vector3(-3.2, 0.1, -0.7), Vector3(6.4, 3.6, 1.3))
 const RINGE := [62.0, 64.0]
 const MODELL := "dorf199"
@@ -57,7 +58,7 @@ func liste(feld: int) -> Array:
 		for m in [fk.kullertal, fk.yeti]:  # Runde 215
 			a.append(["q" + m.art, m.name_da, m.bild_name(), m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
 		for m in fk.module:  # Update 216: mehrere Orte teilen sich eine Zone, darum der eigene Name als Schlüssel
-			if m.get("bild_"):
+			if m is Fern216:
 				a.append(["g" + m.art, m.name_da, m.bild_name(), m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
 		if main.inseln_open():
 			a.append(["i", "Dschungel-Dorf", "insel", NICHT, main.prog.get("dorf199", {}).has("da"), tr("Auf der ersten Insel riecht es nach Suppe, und abends hört man Trommeln.")])
@@ -97,7 +98,7 @@ func wo_ist(k: String) -> Vector3:
 					return m.node.position if m.node.visible else Vector3.INF
 		"g":
 			for m in fk.module:
-				if m.get("bild_") and m.art == k.substr(1):
+				if m is Fern216 and m.art == k.substr(1):
 					return m.node.position if m.node.visible else Vector3.INF
 		"i": return main.INSELN[0].pos
 		"l": return fk.zonenleute.ort(n).p
