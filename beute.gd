@@ -29,7 +29,7 @@ const ART := {
 # Modell-Index (aexte.SAMMEL) -> Art. 12..16 erst ab Episch, 17..19 nur Legendär
 const M_ART := ["beil", "beil", "axt", "axt", "spalter", "spalter", "axt", "beil", "beil", "axt", "axt", "beil",
 	"spalter", "axt", "spalter", "axt", "beil", "spalter", "axt", "spalter", "axt", "axt", "spalter", "axt", "axt",
-	"axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt"]  # Runde 216: die verrückten Äxte (verrueckt.gd)
+	"axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt", "axt"]  # Runde 216: die verrückten Äxte (verrueckt.gd)
 const OPA_M := 20              # Update 158/163: Opas Axt, Stufe 1 bis 5 = Modell 20 bis 24, kommt nur von Opa selbst, nie aus der Beute. Ab 25 = verrückte Äxte (verrueckt.gd)
 var verrueckt := preload("res://verrueckt.gd").new()
 ## Update 163: nur noch acht andere Äxte, jede gibt es einmal und jede kann etwas Eigenes (Modell -> Eigenschaft).
@@ -337,19 +337,19 @@ func beute_fx(pn: String, a: Dictionary, pos: Vector3, quelle: String) -> void:
 	var c: Color = SELTEN[s].c
 	main.float_text(pos + Vector3(0, 3.2, 0), "%s: %s" % [SELTEN[s].n, name_von(a)], c, 54 + s * 8)
 	main.play_sfx("klingel" if s >= 2 else "buy", pos, -4.0 + s, 0.9 + s * 0.06)
-	_axt_aufsteigen(pos, a, c, pn)
+	_axt_aufsteigen(pos, a, c)
 	if main.local_player and main.local_player.player_name == pn:
 		main.show_banner(("NEUE AXT!" if s < 3 else ("EPISCHE AXT!" if s == 3 else "LEGENDÄRE AXT!")),
 			"%s  (%s, %s)  ·  Deine Beute-Äxte hängen am Axt-Ständer" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
 
 
 ## Die Axt steigt drehend aus dem Baum auf, mit Lichtsäule in Seltenheitsfarbe
-func _axt_aufsteigen(pos: Vector3, a: Dictionary, c: Color, pn := "") -> void:
+func _axt_aufsteigen(pos: Vector3, a: Dictionary, c: Color) -> void:
 	var n := Node3D.new()
 	main.add_child(n)
 	n.global_position = pos + Vector3(0, 1.0, 0)
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.aexte.mesh(int(a.m), pn)
+	mi.mesh = main.aexte.mesh(int(a.m))
 	mi.scale = Vector3.ONE * 1.6
 	n.add_child(mi)
 	var saeule := MeshInstance3D.new()
@@ -797,9 +797,6 @@ func bauen() -> void:
 	verrueckt.main = main
 	verrueckt.name = "VerrueckteAexte"
 	add_child(verrueckt)
-	verrueckt.x217.main = main
-	verrueckt.x217.name = "Aexte217"
-	verrueckt.add_child(verrueckt.x217)
 	staender = Node3D.new()
 	staender.name = "AxtStaender"
 	main.add_child(staender)
@@ -851,7 +848,7 @@ func _staender_auffrischen() -> void:
 	for i in mini(liste.size(), 8):
 		var a: Dictionary = liste[i]
 		var mi := MeshInstance3D.new()
-		mi.mesh = main.aexte.mesh(int(a.m), main.local_player.player_name if main.local_player else "")
+		mi.mesh = main.aexte.mesh(int(a.m))
 		mi.set_meta("axt", true)
 		mi.position = Vector3(-0.9 + (i % 4) * 0.6, 1.78 - (i / 4) * 0.9 - 0.45, 0.1)
 		mi.rotation = Vector3(0, -PI / 2.0, 0)

@@ -7,7 +7,6 @@ uniform float regen = 0.0;
 uniform float wind = 0.0;
 uniform vec2 richtung = vec2(1.0, 0.0);
 uniform float hell = 1.0;
-uniform float flocken = 0.0;  // Runde 217: im Winter fällt Schnee statt Regen, mit demselben Netz
 uniform float boden = 0.0;
 uniform vec4 dach = vec4(0.0);  // xyz = Figur, w = Umkreis, in dem es unter einem Dach trocken bleibt
 varying float deck;
@@ -25,12 +24,12 @@ void vertex() {
 	vec3 p;
 	deck = 0.0;
 	phase = 0.0;
-	if (UV2.y > (s == 4 ? wind : regen) || (s == 3 && flocken > 0.5)) {
+	if (UV2.y > (s == 4 ? wind : regen)) {
 		VERTEX = vec3(0.0, -90.0, 0.0);
 	} else if (s < 3) {
 		float r = s == 0 ? 6.0 : (s == 1 ? 14.0 : 30.0);
 		float hoch = s == 0 ? 9.0 : (s == 1 ? 13.0 : 20.0);
-		float tempo = (s == 0 ? 15.0 : 19.0) * (0.85 + 0.3 * z.x) * (flocken > 0.5 ? 0.11 : 1.0);
+		float tempo = (s == 0 ? 15.0 : 19.0) * (0.85 + 0.3 * z.x);
 		vec2 schraeg = richtung * (0.06 + 0.42 * wind);
 		p.y = (fract(z.y - TIME * tempo / hoch - cam.y / hoch) - 0.42) * hoch;
 		p.xz = (fract(z.xz - cam.xz / (2.0 * r)) - 0.5) * 2.0 * r - schraeg * p.y;
@@ -41,15 +40,8 @@ void vertex() {
 		float lang = s == 0 ? 0.6 : (s == 1 ? 1.0 : 2.2);
 		float breit = s == 0 ? 0.011 : (s == 1 ? 0.022 : 0.06);
 		deck = (s == 0 ? 0.42 : (s == 1 ? 0.36 : 0.2)) * smoothstep(0.7, 2.2, length(blick));
-		farbe = mix(vec3(0.36, 0.42, 0.55), vec3(0.74, 0.82, 0.9), hell);
-		if (flocken > 0.5) {
-			p.x += 0.35 * sin(TIME * (0.8 + z.x) + z.z * 20.0);
-			lang = s == 0 ? 0.05 : (s == 1 ? 0.09 : 0.17);
-			breit = lang;
-			deck = 0.95 * smoothstep(0.9, 2.4, length(blick));
-			farbe = mix(vec3(0.5, 0.56, 0.7), vec3(0.97, 0.98, 1.0), hell);
-		}
 		if (dach.w > 0.0 && distance(p.xz, dach.xz) < dach.w) { deck = 0.0; }
+		farbe = mix(vec3(0.36, 0.42, 0.55), vec3(0.74, 0.82, 0.9), hell);
 		VERTEX = p + quer * UV.x * breit - ab * UV.y * lang;
 	} else if (s == 3) {
 		float t = TIME * (2.4 + z.y) + z.x * 7.0;

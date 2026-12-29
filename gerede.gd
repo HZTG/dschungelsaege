@@ -29,6 +29,7 @@ func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 3.05) -> void:
 	if headless or wer == null or not is_instance_valid(wer):
 		return
 	rest = sek
+	frage = -1
 	sprecher = wer
 	blase.text = text
 	blase.set_meta("wer", wer)  # brabbeln.gd: seine Stimme
@@ -52,17 +53,66 @@ func _process(delta: float) -> void:
 		return
 	warte = 3.0
 	var lp = main.local_player
-	if lp == null or main.overlay_kind != "" or fk.antwort.offen() or main.film.an or fk.bandheld.spiele or fk.schattentheater.spiele or main.anfang.aktiv() or main.hud2.ruhe() or not main.tutor.fertig() or main._dist_c(lp.global_position) > main.ZR[0] + 20.0:
+	if lp == null or main.overlay_kind != "" or main.film.an or fk.bandheld.spiele or fk.schattentheater.spiele or main.anfang.aktiv() or main.hud2.ruhe() or not main.tutor.fertig() or main._dist_c(lp.global_position) > main.ZR[0] + 20.0:
 		return
 	var wer := naechster(lp.global_position)
 	if wer == null:
 		return
 	warte = randf_range(PAUSE.x, PAUSE.y)
-	if randf() < 0.45:  # Update 213: ein kleines Gespräch, du darfst antworten (Runde 219: antwort.gd)
-		fk.antwort.ansprechen(wer)
+	if randf() < 0.45:  # Update 213: ein kleines Gespräch, du darfst antworten
+		_ansprechen(wer)
 		return
 	var s := satz()
 	sagt(wer, s, 3.0 + s.length() * 0.045)
+
+
+# ---------------------------------------------------------------- Update 213: Gespräch mit [E]
+
+## [Er spricht dich an, seine Antwort, wenn du mit [E] antwortest]
+const GESPRAECH := [
+	["Hallo %s! Sag schnell: Banane oder Kokosnuss?", "Beides? Das habe ich mich nie getraut."],
+	["%s, sitzt meine Mütze gerade?", "Dann ist wohl der Kopf schief. Danke!"],
+	["Na, %s? Schwer, so ein Rucksack?", "Ich trage nur Sorgen. Die sind leichter."],
+	["%s! Kannst du mir das Jodeln beibringen?", "Jodeliiii! Oh. Das war ein Elch."],
+	["Hast du heute schon gelacht, %s?", "Hahaha! Jetzt habe ich angefangen."],
+	["Psst, %s. Glaubst du, die Bäume hören uns?", "Dann sagen wir lieber etwas Nettes. Schöne Rinde!"],
+	["%s, was würdest du mit hundert Hüten machen?", "Alle übereinander? Genau mein Plan!"],
+	["Riechst du das auch, %s?", "Gut, dass du ehrlich bist. Ich gehe baden."],
+	["%s, wie nennt man einen Baum, der schläft?", "Schlafholz! Hihi. Den erzähle ich weiter."],
+	["Ich habe heute Nacht von dir geträumt, %s.", "Du warst eine Ente. Aber eine sehr fleißige."],
+	["%s! Links oder rechts herum ums Feuer?", "Mutig! Ich gehe seit Jahren nur geradeaus."],
+	["Darf ich dich etwas fragen, %s?", "Danke, das war schon die Frage."],
+]
+var frage := -1
+var frage_zuletzt := -1
+
+
+func _ansprechen(wer: Node3D) -> void:
+	frage = randi() % GESPRAECH.size()
+	if frage == frage_zuletzt:
+		frage = (frage + 1) % GESPRAECH.size()
+	frage_zuletzt = frage
+	var i := frage
+	sagt(wer, tr(GESPRAECH[i][0]) % fk.ich(), 8.0)
+	frage = i  # sagt() räumt eine alte Frage weg
+
+
+func target(_pos: Vector3) -> Array:
+	if frage < 0 or rest <= 0.0 or not is_instance_valid(sprecher) or not fk.schaut(sprecher.global_position + Vector3(0, 1.4, 0), 5.0, 0.86):
+		return []
+	return ["antwort"]
+
+
+func prompt(_t: Array) -> String:
+	return "[E] Antworten"
+
+
+func use(_t: Array) -> void:
+	if frage < 0:
+		return
+	var i := frage
+	sagt(sprecher, tr(GESPRAECH[i][1]), 5.0)
+	fk.campstreit.huepfen(sprecher)
 
 
 ## Sagt er gerade selbst etwas (Begrüßung im Museum, am Stand)? Dann macht unsere Blase Platz.
@@ -177,6 +227,8 @@ func selbsttest() -> Array:
 	if l.size() < 3 or not l.any(func(t): return "812" in t) or l.any(func(t): return "%" in t):
 		f.append("gerede %s" % [l])
 	main.stats = alt
+	if GESPRAECH.any(func(g): return g[0].count("%s") != 1 or g[1] == ""):
+		f.append("gerede gespräch")
 	return f
 
 

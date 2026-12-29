@@ -180,7 +180,6 @@ const PLAN := {
 	"FotoRaetsel": [9.0, 244.0, 0.0, 2.0, 1.2, "Foto-Rätsel", "spass"],
 	"ErfinderBuehne": [-56.0, 247.1, 0.0, 6.0, 5.0, "Erfinder-Bühne", "wohnen"],  # Runde 215
 	"EichelHaus": [-12.5, 262.0, -90.0, 2.0, 2.0, "Pumpels Eichel", "wohnen"],  # Runde 215: erst nach dem Nussfest
-	"Quatschplatz": [-11.3, 202.5, 180.0, 6.8, 5.4, "Quatschplatz", "spass"],  # Runde 219
 	"Eisdiele": [61.0, 244.0, 0.0, 2.8, 2.0, "Eisdiele", "spass"],  # Runde 215
 	"Traubogen": [-49.0, 225.0, 90.0, 6.0, 4.8, "Traubogen", "wohnen"],  # Runde 215
 	"Detektei": [-30.0, 210.0, 0.0, 6.0, 4.8, "Detektei", "wohnen"],  # Runde 215
@@ -238,7 +237,6 @@ const BAU := {
 	"BauSuedOst": [5.7, 337.0, 90.0, 3.2, 1.9],
 	"BauSuedWest": [-5.7, 337.0, -90.0, 3.2, 1.9],
 	"BauOst": [66.0, 276.6, 0.0, 3.2, 1.9],
-	"AxtMalplatz": [60.8, 304.6, 0.0, 2.6, 2.4, "Axt-Malplatz", "handwerk"],  # Runde 217
 	"BauGasse": [53.5, 304.6, 0.0, 3.2, 1.9],
 }
 ## Runde 215: acht runde Steinplätze für eigene Sachen (schmuckplatz.gd), gut zu sehen vom Weg aus: [x, z, Drehung, Breite, Tiefe]

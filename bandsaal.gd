@@ -183,7 +183,6 @@ func vorab(m: Node) -> void:
 	if main.dorf == null or main.dorf.anker == null:
 		return
 	preload("res://bandbahn.gd").vorab(main)
-	preload("res://bandpogo.gd").vorab()
 	for t in TEILE:
 		main.netze.flach(main.glb_mesh("res://models/%s.glb" % GLB, t))
 	innen = main.dorf.anker_xf().affine_inverse()
@@ -224,8 +223,6 @@ func _steht(g: GeometryInstance3D) -> bool:
 
 
 func gehoert(g: GeometryInstance3D) -> bool:
-	if g.has_meta("im_saal"):   # Runde 219: eigene Haare, Sprung ins Publikum
-		return true
 	if not g.is_inside_tree() or g.layers & ~BIT & ~(1 << (main.funktionen.SPRECH_EBENE - 1)) == 0:
 		return false   # Sprechblasen bleiben draußen
 	if bogen != null and bogen.is_ancestor_of(g) or _bahn(g):

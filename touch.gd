@@ -130,17 +130,12 @@ func _liste(wo: String) -> Array:
 					for i in 3:
 						var kn: Array = main.funktionen.bandwahl.KNOPF[i]
 						l.append(_k("wahl%d" % i, "mu", Vector2((i - 1) * 236, -92), 80, kn[0], kn[1], {"tu": main.funktionen.bandwahl.druecken.bind(i), "kachel": Vector2(222, 132), "hell": true}))
-					l.append(_k("wahl3", "mu", Vector2(0, -212), 60, main.funktionen.bandwahl.um_text(), "f_pokal", {"tu": main.funktionen.bandwahl.umschalten, "kachel": Vector2(458, 92)}))
-				if main.funktionen.bandzettel.da():   # Runde 219
-					l.append(_k("zettel", "ru", Vector2(-112, -262), 60, "Spielen wir!", "f_brief", {"tu": main.funktionen.bandzettel.druecken, "kachel": Vector2(190, 104), "hell": true}))
-				if main.funktionen.bandsprung.da():
-					l.append(_k("sprung", "lu", Vector2(112, -262), 60, "Ins Publikum springen", "kn_springen", {"tu": main.funktionen.bandsprung.druecken, "kachel": Vector2(190, 104), "hell": true}))
+					if main.funktionen.bandwahl.zu_zweit():
+						l.append(_k("wahl3", "mu", Vector2(0, -212), 60, main.funktionen.bandwahl.UM[main.funktionen.bandkampf.modus], "f_pokal", {"tu": main.funktionen.bandwahl.umschalten, "kachel": Vector2(458, 92)}))
 				return l
 			l.append_array(_saiten())
 			if main.funktionen.bandheld.harz_da():
 				l.append(_k("harz", "ru", Vector2(-92, -346) if main.funktionen.bandheld.wer.size() < 4 else Vector2(-262, -256), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
-			if main.funktionen.bandhaare.da():   # Runde 219
-				l.append(_k("haare", "lu", Vector2(92, -346) if main.funktionen.bandheld.wer.size() < 4 else Vector2(262, -256), 52, "Haare", "", {"tu": main.funktionen.bandhaare.schuetteln, "hell": true}))
 			return l
 		"schatten":  # Update 213: zehn Figuren unten, rechts die große Taste für Maul, Flügel und Ohren. Wischen bewegt die Hände
 			var th: Node = main.funktionen.schattentheater
@@ -1071,9 +1066,6 @@ func _malen() -> void:
 		var blass: bool = b.get("blass", false) and not an
 		if b.has("kachel"):
 			draw_style_box(main.guistil.leiste_sb(an), Rect2(b.p - b.kachel * 0.5, b.kachel))
-			var pfeil: float = {"lenk_l": -1.0, "lenk_r": 1.0}.get(b.id, 0.0)   # Lenken: großer Pfeil statt leerer Kiste
-			if pfeil != 0.0:
-				draw_colored_polygon(PackedVector2Array([b.p + Vector2(38 * pfeil, -14), b.p + Vector2(-26 * pfeil, -56), b.p + Vector2(-26 * pfeil, 28)]), Color(1.0, 0.8, 0.25, 1.0 if an else 0.85))
 		else:
 			_scheibe(b.p, b.r, Color(HOLZ, HOLZ.a * (0.55 if blass else 1.0)), Color.TRANSPARENT, 0.0)
 			if b.has("farbe"):
@@ -2025,7 +2017,7 @@ func _spiele_test() -> Array:
 	var lied_da: Array = bh.lied_da
 	bh.lied_da = ["", 0]
 	var band: Array = _liste(lage())
-	if lage() != "band" or band.size() != (7 if m.funktionen.bandhaare.da() else 6) or band.filter(func(b): return b.has("farbe") and b.r >= 70).size() != 4:
+	if lage() != "band" or band.size() != 6 or band.filter(func(b): return b.has("farbe") and b.r >= 70).size() != 4:
 		f.append("touch band: %s, %d Knöpfe" % [lage(), band.size()])
 	f.append_array(_frei_test("band"))
 	if not m.juke.playing and not bh.fremd():  # Runde 207: nach dem Lied drei große Tasten

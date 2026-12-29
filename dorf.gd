@@ -743,8 +743,6 @@ func _bogen() -> void:
 	n.add_child(mi)
 	var l: Label3D = main.funktionen.schild(n, "Fritz' Dschungel-Band", Vector3(0, 3.5, -0.15), 60, Color(0.3, 0.17, 0.07))
 	l.visibility_range_end = 45.0
-	if main.funktionen.bandname:
-		main.funktionen.bandname.schild(l, 3.6)   # Runde 219
 	main.funktionen.kollision(n, [[Vector3(0.8, 3.0, 0.8), Vector3(-3.7, 1.5, 0)], [Vector3(0.8, 3.0, 0.8), Vector3(3.7, 1.5, 0)]])
 
 

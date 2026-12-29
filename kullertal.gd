@@ -97,32 +97,12 @@ func heim() -> void:
 
 # ---------------------------------------------------------------- Das Tal
 
-## Runde 217: das Wintertal (wintertal.gd) ist auch so ein Tal und füllt diese vier anders aus
-func mitte() -> Vector3:
-	return M
-
-
-func spiele() -> Array:
-	return SPIELE
-
-
-## Hält Wände, wo man nicht hindurchlaufen soll, und bereitet Strecken vor
-func _fest() -> void:
-	BAHN.bauen()
-	fk.kollision(tal, [[Vector3(5.0, 4.4, 3.2), FASS + Vector3(0, 2.2, 0.9)]])
-
-
-## Wer gerade fährt, darf über den Rand vom Platz
-func frei_weit() -> bool:
-	return fk.feld.wer == fk.seifenkiste
-
-
-func innen(p: Vector3) -> bool:
-	return p.x < -3500.0 and absf(p.z - mitte().z) < 800.0
+static func innen(p: Vector3) -> bool:
+	return p.x < -3500.0 and absf(p.z - M.z) < 800.0
 
 
 func beschaeftigt(s: int, ausser: Node = null) -> bool:
-	return spiele().any(func(n): return fk.get(n) != ausser and fk.get(n).phase != "" and s in fk.get(n).spieler)
+	return SPIELE.any(func(n): return fk.get(n) != ausser and fk.get(n).phase != "" and s in fk.get(n).spieler)
 
 
 func stueck(name_: String, pos: Vector3, eltern: Node3D, gr := 1.0, ry := 0.0) -> MeshInstance3D:
@@ -148,25 +128,21 @@ func _process(delta: float) -> void:
 	if hier and tal == null:
 		_errichten()
 		if lp.global_position.y < 0.0:   # hier gespeichert und wieder eingestiegen
-			lp.global_position = mitte() + ANKUNFT
+			lp.global_position = M + ANKUNFT
 	elif not hier and tal:
-		if fk.feld.wer and spiele().any(func(n): return fk.get(n) == fk.feld.wer):
+		if fk.feld.wer and fk.feld.wer.name in ["Limbo", "StillePost", "SaegeMalen", "RiesenKostuem", "SeifenKiste"]:
 			fk.feld.lass(fk.feld.wer)
 		_abreissen()
 	if tal == null:
 		return
-	if not frei_weit():   # der Platz hat einen Rand
-		var ab_ := Vector2(lp.global_position.x - mitte().x, lp.global_position.z - mitte().z)
+	if fk.feld.wer != fk.seifenkiste:   # der Platz hat einen Rand
+		var ab_ := Vector2(lp.global_position.x - M.x, lp.global_position.z - M.z)
 		if ab_.length() > RAND:
 			ab_ = ab_.limit_length(RAND)
-			lp.global_position.x = mitte().x + ab_.x
-			lp.global_position.z = mitte().z + ab_.y
+			lp.global_position.x = M.x + ab_.x
+			lp.global_position.z = M.z + ab_.y
 	if headless:
 		return
-	leben(delta)
-
-
-func leben(_delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	for i in fahnen.size():
 		fahnen[i].rotation.y = 0.35 * sin(t * 2.2 + i)
@@ -174,7 +150,7 @@ func leben(_delta: float) -> void:
 
 
 func _abreissen() -> void:
-	for n in spiele():
+	for n in SPIELE:
 		fk.get(n).node = null
 	tal.queue_free()
 	tal = null
@@ -186,10 +162,11 @@ func _abreissen() -> void:
 func _errichten() -> void:
 	if tal:
 		return
+	BAHN.bauen()
 	tal = Node3D.new()
-	tal.name = "Tal" + art
+	tal.name = "Kullertal"
 	main.add_child(tal)
-	tal.global_position = mitte()
+	tal.global_position = M
 	var sb := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var b := BoxShape3D.new()
@@ -198,12 +175,12 @@ func _errichten() -> void:
 	cs.position = Vector3(0, -1.0, 0)
 	sb.add_child(cs)
 	tal.add_child(sb)
-	_fest()
+	fk.kollision(tal, [[Vector3(5.0, 4.4, 3.2), FASS + Vector3(0, 2.2, 0.9)]])
 	if not headless:
 		fern_alt = main.local_player.cam.far
 		main.local_player.cam.far = maxf(fern_alt, 420.0)
 		_landschaft()
-	for n in spiele():
+	for n in SPIELE:
 		var s: Node = fk.get(n)
 		s.node = Node3D.new()
 		s.node.name = "Tal" + n
@@ -434,7 +411,7 @@ func fuer_bild() -> void:
 			break
 		await get_tree().process_frame
 	_errichten()
-	main._pose(mitte() + ANKUNFT, mitte(), 0.0)
+	main._pose(M + ANKUNFT, M, 0.0)
 	main.meld.set_process(false)
 	if main.meld.karte:
 		main.meld.karte.visible = false

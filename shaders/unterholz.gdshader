@@ -4,7 +4,6 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 
 uniform float tag = 1.0;
-global uniform float camp_schnee;  // Runde 217: weiße Spitzen im Winter
 #include "res://shaders/holzwelt.gdshaderinc"
 uniform vec4 frei = vec4(0.0);  // Update 165: hier steht gerade ein großer Moment (xy = Mitte, z = Radius), das Gras macht Platz
 uniform float wind = 1.0;
@@ -21,7 +20,6 @@ void vertex() {
 	glanz = COLOR.a < 0.25 ? farbe * INSTANCE_CUSTOM.a : vec3(0.0);
 	vec3 o = MODEL_MATRIX[3].xyz;
 	farbe *= 0.9 + 0.2 * hash(floor(o.xz * 3.0));
-	farbe = mix(farbe, vec3(0.8, 0.88, 0.98), camp_schnee * smoothstep(0.12, 0.6, VERTEX.y) * 0.8 * step(distance(o.xz, vec2(0.0, 270.0)), 150.0 + 50.0 * hash(floor(o.xz * 0.25))));
 	float h = clamp(VERTEX.y, 0.0, 1.6);
 	h *= h * step(COLOR.a, 0.75);                     // Stein und Holz stehen still
 	VERTEX.x += sin(TIME * 1.5 + o.x * 0.3 + o.z * 0.22) * 0.12 * h * wind;

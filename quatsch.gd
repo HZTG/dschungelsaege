@@ -160,7 +160,7 @@ func _schubsen(s: int, to: int) -> void:
 	var a: Vector3 = main._player(s).global_position
 	var b: Vector3 = main._player(to).global_position
 	var m: Vector3 = main._flat(main.station_pos.teich)
-	if main._flat(b).distance_to(m) < TEICH_R + 3.2 and not traegt.has(to) and not main.funktionen.eis.teich_zu():  # am Ufer: ab ins Wasser
+	if main._flat(b).distance_to(m) < TEICH_R + 3.2 and not traegt.has(to):  # am Ufer: ab ins Wasser
 		main._stat(s, "teich", 1)
 		_absetzen(to)
 		platsch_fx.rpc(to, main._flat(b))

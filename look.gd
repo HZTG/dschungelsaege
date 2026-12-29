@@ -149,8 +149,6 @@ func aussehen(who: String, skin := 0, p: Node = null, dazu := {}) -> Dictionary:
 			ex.append({"teil": "Torso", "key": "mond", "datei": EINFALL, "netz": "Mond", "ort": Transform3D(Basis.from_scale(Vector3.ONE * 0.075), Vector3(0.24, 0.86, -0.24))})
 	if a.hut >= 0 and a.hut < HUETE.size() and not a.has("narr"):
 		ex.append({"teil": "Head", "key": "hut%d" % a.hut, "datei": GLB, "netz": "Hut%d" % a.hut, "ort": kopf})
-	if not menue and main.funktionen and main.funktionen.bandnieten:   # Runde 219: Ketten, Mähne, Schminke
-		ex.append_array(main.funktionen.bandnieten.fuer(who, a.get("dazu", [])))
 	a["extra"] = ex
 	return a
 

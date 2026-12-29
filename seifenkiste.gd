@@ -907,7 +907,7 @@ func finger(t: Control) -> Array:
 	var m := meiner()
 	if m == null:
 		return []
-	var gr := Vector2(minf(280.0, t.size.x * 0.22), 180)
+	var gr := Vector2(minf(330.0, t.size.x * 0.25), 270)
 	return [t._k("lenk_l", "lu", Vector2(gr.x * 0.5 + 18, -gr.y * 0.5 - 18), 100, "Links", "", {"act": "move_left", "kachel": gr}),
 		t._k("lenk_r", "ru", Vector2(-gr.x * 0.5 - 18, -gr.y * 0.5 - 18), 100, "Rechts", "", {"act": "move_right", "kachel": gr}),
 		t._k("schub", "ru", Vector2(-gr.x * 0.5 - 18, -gr.y - 98), 66, "Seife!", "", {"tu": schieben, "hell": m.seife >= 0.33 and m.schub <= 0.0, "blass": m.seife < 0.33})]

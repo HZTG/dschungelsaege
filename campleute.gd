@@ -653,19 +653,15 @@ func use(t: Array) -> void:
 			if t[1]:
 				req_herr.rpc_id(1)
 			elif not herr.is_empty():
-				herr.blase.visible = false
-				fk.antwort.ansprechen(herr.n, "Herr von Zapfenstein", 2.75, true)
+				herr.blase.text = GEHT[randi() % GEHT.size()]
+				herr.blase.visible = true
 		"gast":
-			if gast.is_empty() or fk.antwort.offen():
+			if gast.is_empty():
 				return
+			gast.blase.text = GAESTE[gast.i][2][gast_satz % 3]
+			gast.blase.visible = true
 			gast_satz += 1
-			if gast_satz % 2 == 1:   # Runde 219: jedes zweite Mal fragt er dich etwas
-				gast.blase.visible = false
-				fk.antwort.ansprechen(gast.n, GAESTE[gast.i][1], 2.45, true)
-			else:
-				gast.blase.text = GAESTE[gast.i][2][gast_satz / 2 % 3]
-				gast.blase.visible = true
-				gast_t = 0.0
+			gast_t = 0.0
 			main.play_sfx("pop", gast_n.global_position, -8.0, 0.8)
 			req_gast.rpc_id(1)
 		_:

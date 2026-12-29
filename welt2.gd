@@ -225,7 +225,6 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_dis
 uniform float voll = 1.0;
 uniform float finster = 0.0;
 uniform float a = 1.0;
-uniform vec4 birne = vec4(1.0);  // Runde 217: Farbe der Mond-Birne, w = 0 wer oben bei ihr steht (mondleiter.gd)
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
@@ -235,8 +234,7 @@ void fragment() {
 	vec3 col = vec3(0.95, 0.94, 0.85) - 0.12 * step(0.75, fract(sin(dot(floor(p * 7.0), vec2(12.9, 78.2))) * 437.5));
 	float halo = smoothstep(1.0, 0.5, r) * 0.25;
 	vec3 c = mix(col, vec3(0.06, 0.08, 0.15), sh);
-	c *= birne.rgb;
-	float al = max(disk, halo * (1.0 - finster)) * birne.a;
+	float al = max(disk, halo * (1.0 - finster));
 	if (finster > 0.5) {
 		c = mix(vec3(1.0, 0.9, 0.7) * 2.0, vec3(0.01), disk);
 		al = max(disk, smoothstep(1.0, 0.5, r) * 0.9);

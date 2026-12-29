@@ -203,7 +203,7 @@ func _spiel(nm: String, m: Node3D, n: Node3D, v: Dictionary, delta: float) -> vo
 ## Ab und zu sagt der nächste Helfer etwas (eine Blase für alle: gerede.gd)
 func _reden(delta: float) -> void:
 	rede_t -= delta
-	if rede_t > 0.0 or fk.gerede.rest > 0.0 or fk.antwort.offen() or main.overlay_kind != "":
+	if rede_t > 0.0 or fk.gerede.rest > 0.0 or main.overlay_kind != "":
 		return
 	rede_t = 3.0
 	var i: int = reihe[0]
@@ -212,11 +212,7 @@ func _reden(delta: float) -> void:
 		return
 	rede_t = randf_range(REDE.x, REDE.y)
 	var kp: Array = main.berufe.koerper(n)
-	var hoch: float = 1.5 + (kp[0] as AABB).size.y
-	if randf() < 0.4:   # Runde 219: er will etwas von dir wissen
-		fk.antwort.ansprechen(n, str(main.prog.hw[i].n), hoch)
-		return
-	fk.gerede.sagt(n, tr((ding(str(main.prog.hw[i].n))[6] as Array).pick_random()), 4.5, hoch)
+	fk.gerede.sagt(n, tr((ding(str(main.prog.hw[i].n))[6] as Array).pick_random()), 4.5, 1.5 + (kp[0] as AABB).size.y)
 
 
 func ueber(nm: String) -> String:

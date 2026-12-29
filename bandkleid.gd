@@ -2,14 +2,11 @@ extends "res://spassort.gd"
 ## Runde 216 Bühnenkleidung: Wer mit der Band spielt, zieht sich um. Vier Sätze im Rock-Stil, dazu die Goldenen Nieten als Belohnung für alle fünf harten
 ## Lieder. Spieler bekommen Haare, Brille, Jacke und Hose aus dem Kleiderkasten (figurbau.gd, kein Teil mehr zu zeichnen), die Band trägt Kopfschmuck
 ## (art/bandshow216.py). Ohne eigene Wahl passt der Satz zum Lied. Nach dem Lied hat jeder wieder an, was er vorher anhatte.
-## Gemerkt: main.prog.bandkleid {Name: Wahl}, 0 = passend zum Lied, 1 bis 5 = Satz, 6 = ich bleibe, wie ich bin, 7 = Ketten und Nieten, 8 = Lange Mähne.
-## Der Host prüft. Was dazukommt (Ketten, Mähne), baut bandnieten.gd.
+## Gemerkt: main.prog.bandkleid {Name: Wahl}, 0 = passend zum Lied, 1 bis 5 = Satz, 6 = ich bleibe, wie ich bin. Der Host prüft.
 
 const BUEHNE := preload("res://bandbuehne.gd")
 const SATZ := preload("res://bandsatz.gd")
-const NAMEN := ["Rock", "Metal", "Grunge", "Nu Metal", "Goldene Nieten", "Ketten und Nieten", "Lange Mähne"]
-const GOLD_W := 5
-const FOLGE := [0, 1, 2, 3, 4, 7, 8, 5, 6]   # so blättert man durch. Runde 219: 7 und 8 kamen dazu, 5 und 6 stehen schon in alten Spielständen
+const NAMEN := ["Rock", "Metal", "Grunge", "Nu Metal", "Goldene Nieten"]
 const GOLD_AB := 3              # so viele Sterne auf jedem harten Lied
 const EIGEN := 6
 ## Stil vom Lied (bandlieder.gd "stil") -> Satz
@@ -20,9 +17,7 @@ static var SAETZE := [
 	{"hut": -2, "ha": 7, "bf": 3, "bl": 0, "br": 4, "ob": 5, "ob_a": 18, "ob_b": 17, "ob_m": 0, "ja": 1, "ja_a": 17, "ja_b": 1, "ho": 0, "ho_a": 18, "ho_b": 17, "ho_m": 0, "hl": 0, "um": 0, "sc": 0, "sc_a": 18, "sc_b": 1, "tr": 1},
 	{"hut": -2, "ha": 2, "bf": 4, "bl": 0, "ob": 0, "ob_a": 5, "ob_b": 13, "ob_m": 2, "ja": 0, "ho": 0, "ho_a": 7, "ho_b": 9, "ho_m": 0, "hl": 0, "um": 0, "sc": 1, "sc_a": 18, "sc_b": 15, "tr": 2},
 	{"hut": -1, "mf": 1, "ha": 1, "bl": 2, "ob": 4, "ob_a": 18, "ob_b": 1, "ob_m": 0, "ja": 0, "ho": 3, "ho_a": 17, "ho_b": 18, "ho_m": 0, "hl": 5, "hl_a": 18, "um": 0, "sc": 1, "sc_a": 15, "sc_b": 1, "tr": 2},
-	{"hut": -2, "ha": 6, "bf": 2, "bl": 6, "ob": 5, "ob_a": 18, "ob_b": 3, "ob_m": 0, "ja": 4, "ja_a": 3, "ja_b": 18, "ho": 0, "ho_a": 18, "ho_b": 3, "ho_m": 0, "hl": 3, "hl_a": 18, "hl_b": 3, "um": 5, "um_a": 18, "um_b": 3, "sc": 0, "sc_a": 3, "sc_b": 18, "tr": 1},
-	{"hut": -2, "ha": 6, "bl": 0, "br": 4, "ob": 5, "ob_a": 18, "ob_b": 17, "ob_m": 0, "ja": 4, "ja_a": 18, "ja_b": 17, "ho": 0, "ho_a": 18, "ho_b": 17, "ho_m": 0, "hl": 0, "um": 0, "sc": 0, "sc_a": 18, "sc_b": 17, "tr": 1, "dazu": ["Ketten"]},
-	{"hut": -2, "ha": 6, "bl": 0, "ob": 1, "ob_a": 1, "ob_b": 18, "ob_m": 0, "ja": 1, "ja_a": 9, "ja_b": 18, "ho": 0, "ho_a": 9, "ho_b": 9, "ho_m": 0, "hl": 0, "um": 0, "sc": 0, "sc_a": 18, "sc_b": 17, "tr": 1, "dazu": ["Maehne"]}]
+	{"hut": -2, "ha": 6, "bf": 2, "bl": 6, "ob": 5, "ob_a": 18, "ob_b": 3, "ob_m": 0, "ja": 4, "ja_a": 3, "ja_b": 18, "ho": 0, "ho_a": 18, "ho_b": 3, "ho_m": 0, "hl": 3, "hl_a": 18, "hl_b": 3, "um": 5, "um_a": 18, "um_b": 3, "sc": 0, "sc_a": 3, "sc_b": 18, "tr": 1}]
 ## Wo der Kopfschmuck sitzt: [Mitte, Größe] vom Kopf-Knoten aus, Reihenfolge wie bandsatz.WER
 const KOPF := {SATZ.FRITZ: [Vector3(0, 0.25, -0.05), Vector3(0.31, 0.31, 0.31)], SATZ.BONGO: [Vector3(0, 0.23, -0.05), Vector3(0.33, 0.32, 0.33)], SATZ.RONNY: [Vector3(0, 1.655, 0), Vector3(0.36, 0.36, 0.36)],
 	SATZ.TIKI: [Vector3(0, 0.88, 0), Vector3(0.21, 0.21, 0.21)], SATZ.QUAKI: [Vector3(0, 1.06, 0), Vector3(0.5, 0.42, 0.29)], SATZ.ROSI: [Vector3(0, 0.4, 0), Vector3(0.12, 0.13, 0.13)],
@@ -35,12 +30,7 @@ var satz_da := -1
 
 
 func _wahl(nm: String) -> int:
-	return clampi(int(main.prog.get("bandkleid", {}).get(nm, 0)), 0, FOLGE.size() - 1)
-
-
-## Wahl -> Nummer in SAETZE
-static func satz_nr(w: int) -> int:
-	return w - 1 if w < EIGEN else w - 2
+	return clampi(int(main.prog.get("bandkleid", {}).get(nm, 0)), 0, EIGEN)
 
 
 ## Die Goldenen Nieten gibt es, wenn jemand auf allen harten Liedern genug Sterne hat
@@ -63,7 +53,7 @@ func fuer(p: Node) -> Dictionary:
 	var w := _wahl(p.player_name)
 	if w == EIGEN:
 		return {}
-	return SAETZE[satz_nr(w) if w > 0 else maxi(0, satz_da)]
+	return SAETZE[w - 1 if w > 0 else maxi(0, satz_da)]
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -74,7 +64,7 @@ func req_wahl(i: int) -> void:
 
 func _waehlen(s: int, i: int) -> bool:
 	var nm: String = main._pname(s)
-	if main._player(s) == null or i < 0 or i >= FOLGE.size() or i == GOLD_W and not hat_gold(nm):
+	if main._player(s) == null or i < 0 or i > EIGEN or i == NAMEN.size() and not hat_gold(nm):
 		return false
 	var d: Dictionary = main.prog.get("bandkleid", {}).duplicate(true)
 	d[nm] = i
@@ -136,14 +126,14 @@ func kachel(o: Control) -> void:
 	var g: Node = main.guistil
 	var w := _wahl(fk.ich())
 	var gold := hat_gold(fk.ich())
-	var name_: String = "Passend zum Lied" if w == 0 else ("Meine eigenen Sachen" if w == EIGEN else NAMEN[satz_nr(w)])
+	var name_: String = "Passend zum Lied" if w == 0 else ("Meine eigenen Sachen" if w == EIGEN else NAMEN[w - 1])
 	var hin: String = tr("Auf der Bühne trägst du: %s.") % tr(name_)
 	if not gold:
 		hin += " " + tr("Für die Goldenen Nieten brauchst du auf jedem Lied der Seite „Hart und dröhnend“ drei Sterne.")
-	g.kachel(o, "bk_%d" % (w - 1 if w > 0 and w < EIGEN else {7: 1}.get(w, 0)), g.GOLD, "Bühnenkleidung", hin, [["Etwas anderes anziehen", true, func():
-		var n: int = FOLGE[(FOLGE.find(w) + 1) % FOLGE.size()]
-		if n == GOLD_W and not gold:
-			n = EIGEN
+	g.kachel(o, "bk_%d" % (w - 1 if w > 0 and w < EIGEN else 0), g.GOLD, "Bühnenkleidung", hin, [["Etwas anderes anziehen", true, func():
+		var n := (w + 1) % (EIGEN + 1)
+		if n == NAMEN.size() and not gold:
+			n += 1
 		req_wahl.rpc_id(1, n)
 		get_tree().create_timer(0.25).timeout.connect(func():
 			if main.overlay_kind == "fk_" + str(fk.bandheld.name):
@@ -156,10 +146,10 @@ func selbsttest() -> Array:
 	var f := []
 	var L := preload("res://lookliste.gd")
 	for i in SAETZE.size():
-		if i < GOLD_W and (main.icon_tex("bk_%d" % i) == null or main.glb_mesh(BUEHNE.GLB, "Kopf%d" % i) == null):
+		if main.icon_tex("bk_%d" % i) == null or main.glb_mesh(BUEHNE.GLB, "Kopf%d" % i) == null:
 			f.append("bandkleid: Bild oder Kopf %d fehlt" % i)
 		for k in SAETZE[i]:
-			if not k in ["hut", "dazu"] and (not L.WERTE.has(k) or SAETZE[i][k] < 0 or SAETZE[i][k] > L.WERTE[k][0]):
+			if k != "hut" and (not L.WERTE.has(k) or SAETZE[i][k] < 0 or SAETZE[i][k] > L.WERTE[k][0]):
 				f.append("bandkleid: Satz %d, %s passt nicht" % [i, k])
 	for s in main.juke.SONGS:
 		if s.get("hart", false) and not STILE.has(str(s.get("stil", ""))):
@@ -172,7 +162,7 @@ func selbsttest() -> Array:
 	var lp = main.local_player
 	if lp and not fuer(lp).is_empty():
 		f.append("bandkleid: Bühnenkleidung ohne Bühne")
-	if _waehlen(ich, 5) or _waehlen(ich, 9) or not _waehlen(ich, 7) or not _waehlen(ich, 2):
+	if _waehlen(ich, 5) or _waehlen(ich, 9) or not _waehlen(ich, 2):
 		f.append("bandkleid: Wahl falsch geprüft")
 	fk.bandheld.wer = {ich: [0, 0, 0, 0]}
 	if lp and fuer(lp) != SAETZE[1]:
@@ -194,7 +184,7 @@ func selbsttest() -> Array:
 func posen() -> void:
 	var c := Camera3D.new()
 	c.fov = 40.0
-	for i in [0, 1, 2, 3, 4, 7, 8]:
+	for i in 5:
 		main.shot_posen.append(["bk_satz%d" % i, func():
 			var b: Node = fk.bandheld
 			if i == 0:
@@ -207,16 +197,14 @@ func posen() -> void:
 					main.add_child(c)
 			main.juke.title = main.juke.SONGS[20].t
 			set_process(false)
-			satz_da = i if i < 5 else 1
-			var wahl_: int = i + 1 if i < 5 else i
-			main.prog["bandkleid"] = {"Mia": wahl_, "Ben": wahl_, "Lena": wahl_}
-			main.prog["bandkleid"][fk.ich()] = wahl_
-			main.prog["bandgesicht"] = {"Mia": [2, 3, 1], "Ben": [7, 0, 1], "Lena": [3, 7, 4]} if i > 5 else {}
+			satz_da = i
+			main.prog["bandkleid"] = {"Mia": i + 1, "Ben": i + 1, "Lena": i + 1}
+			main.prog["bandkleid"][fk.ich()] = i + 1
 			if koepfe.is_empty():
 				_bauen()
 			for w in koepfe:
 				koepfe[w].visible = true
-				koepfe[w].mesh = main.glb_mesh(BUEHNE.GLB, "Kopf%d" % satz_da)
+				koepfe[w].mesh = main.glb_mesh(BUEHNE.GLB, "Kopf%d" % i)
 			b.ebene.visible = false
 			var a: Transform3D = main.dorf.anker_xf()
 			for n in 60:

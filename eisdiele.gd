@@ -138,10 +138,6 @@ func fuellen() -> void:
 	var frei_ := kenner(fk.ich())
 	kopf("EISDIELE", icon, "Such dir bis zu drei Kugeln aus. Deine Waffel steht auf der Theke.")
 	var g: Node = main.guistil
-	if fk.wintertal.offen():   # Runde 217
-		g.kachel(main.overlay_body, "sz_wintertal", Color(0.6, 0.85, 1.0), "Frostis Hintertür", "Dahinter liegt das Wintertal: Bob, Eishockey, Iglu, und immer Schnee.", [["Hindurch!", true, func():
-			main.open_overlay("")
-			fk.wintertal.rein()]])
 	var preis: float = 0.0 if frei_ else fk.preis(PREIS) * kugeln.size()
 	var oben: Array = [["Alles weg", not kugeln.is_empty(), _leeren], ["Nehmen!", not kugeln.is_empty(), _bestellen] + ([] if frei_ else [preis])]
 	g.kachel(main.overlay_body, icon, Color(1.0, 0.62, 0.77), tr("%d von 3 Kugeln") % kugeln.size(), tr("Für Eis-Kenner kostet es nichts mehr.") if frei_ else tr("Probiert: %d von %d Sorten") % [probiert(fk.ich()).size(), SORTEN.size() + TAGES.size()], oben)

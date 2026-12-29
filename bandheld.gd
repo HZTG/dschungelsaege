@@ -199,7 +199,7 @@ func fuer_lied(n: PackedInt32Array) -> PackedInt32Array:
 
 ## Bestimmt gerade jemand anderes, was gespielt wird?
 func fremd() -> bool:
-	return fk.bandzugabe.laeuft() or fk.bandsprung.laeuft() or fk.bandmehr.frage.an or fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.bandtour.unterwegs()
+	return fk.bandmehr.frage.an or fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.bandtour.unterwegs()
 
 
 func _spiel_lied(i: int, s := 1) -> void:
@@ -379,9 +379,6 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 		return
 	main.dorf.lohn(s, treffer, n, beste)
 	fk.bandkampf.dazu(s, treffer, n, beste)
-	fk.bandzugabe.fertig(s, float(treffer) / n, ganz)   # Runde 219
-	fk.bandmanager.fertig(float(treffer) / n, ganz)
-	fk.bandzettel.fertig(s, titel, float(treffer) / n)
 	fk.bandhut.trinkgeld(s, titel, treffer, n, ganz, wer.size(), int(wer[s][2]) if wer.has(s) else 0)
 	fk.wunschabend.gespielt(s, titel, treffer, n, ganz)
 	if not ganz or treffer * 2 < n:
@@ -556,7 +553,6 @@ func tat(was: int, i: int, punkte: int, reihe: int) -> void:
 ## Harz gezündet: Funken über der Bühne, alle springen
 func fest(s: int) -> void:
 	fest_bis = Time.get_ticks_msec() + int(BN.Lauf.HARZ_MS)
-	fk.bandduell.harz(s)
 	if headless:
 		return
 	var a: Transform3D = main.dorf.anker_xf()
@@ -746,7 +742,7 @@ func _input(e: InputEvent) -> void:
 	var fo := get_viewport().gui_get_focus_owner()
 	if fo is LineEdit or fo is TextEdit:
 		return
-	if fk.bandzettel.eingabe(e) or fk.bandsprung.eingabe(e) or fk.bandwahl.eingabe(e) or fk.bandhaare.eingabe(e):
+	if fk.bandwahl.eingabe(e):
 		pass
 	elif e is InputEventKey:
 		var c: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
@@ -843,7 +839,6 @@ func _abrechnen(b: Dictionary) -> void:
 		if e[0] == fk.ich():
 			vorher = int(e[2])
 	anzeige.ergebnis(l, str(b.titel), ganz and l.treffer * 2 >= l.noten.size() and l.punkte > vorher)
-	fk.bandhaare.melden()
 	req_ergebnis.rpc_id(1, l.treffer, l.noten.size(), l.beste, int(l.punkte), ganz)
 	var st: int = int(main.cfg.get("band_stufe", 0))
 	var neu := clampi(st + (1 if l.quote() >= 0.9 else (-1 if l.quote() < 0.6 else 0)), 0, BN.STUFEN - 1)
@@ -1108,8 +1103,6 @@ func _fill_platz() -> void:
 			req_platz.rpc_id(1, w, int(main.cfg.get("band_stufe", 0)), wahl, not bool(main.cfg.get("band_geuebt", false)))]])
 	fk.bandmehr.kachel(o)   # Runde 216: unter den Instrumenten, die kommen zuerst
 	fk.bandkleid.kachel(o)
-	fk.bandnieten.kachel(o)   # Runde 219
-	fk.bandname.kachel(o)
 
 
 ## Was unter einem Lied steht: die eigenen Sterne, sonst wer vorn auf der Tafel ist

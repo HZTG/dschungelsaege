@@ -153,17 +153,14 @@ func _process(delta: float) -> void:
 		gezeigt = z
 		_blaetter()
 		if not erst and force == "" and not d.headless():
-			if z == "regen" and main.unwetter.flocken():
-				main.show_banner("ES SCHNEIT", "Bäume wachsen schneller · Holz wird nass, im Holzhof trocknet es")
-			elif z == "regen":
+			if z == "regen":
 				main.show_banner("REGENZEIT", "Bäume wachsen schneller · Holz wird nass, im Holzhof trocknet es")
 			else:
 				main.show_banner("TROCKENZEIT", "Holz ist leicht: +2 Stämme im Rucksack · +10 % Geld")
 	if d.headless():
 		return
-	var winter: bool = main.unwetter.flocken()
-	var guss: float = 0.0 if winter else main.unwetter.regen  # Runde 212: auch Dschungelregen und Gewitter machen Pfützen, bei viel Regen schneller
-	nass_k = move_toward(nass_k, 1.0 if guss > 0.3 else (0.6 if regenzeit() and not winter else 0.0), 0.25 / 40.0 * (1.0 + 2.0 * guss))
+	var guss: float = main.unwetter.regen  # Runde 212: auch Dschungelregen und Gewitter machen Pfützen, bei viel Regen schneller
+	nass_k = move_toward(nass_k, 1.0 if guss > 0.3 else (0.6 if regenzeit() else 0.0), 0.25 / 40.0 * (1.0 + 2.0 * guss))
 	pegel = move_toward(pegel, PEGEL[z], 0.25 / 60.0)
 	for w in main._water_mats:
 		if not w.begins_with("0.00"):  # Becken, Brunnen und Höhlen bleiben immer gleich voll

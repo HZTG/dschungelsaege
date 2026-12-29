@@ -9,7 +9,6 @@ uniform sampler2DArray rinden : source_color, filter_nearest_mipmap, repeat_enab
 uniform int mob_fade = 0;      // Handy: 2 = Ansicht von oben: Stämme enden über der Figur (wie laub.gdshader)
 const float MOB_WEIT = 15.0;
 uniform float tag = 1.0;       // 0 Nacht .. 1 Tag
-global uniform float camp_schnee;  // Runde 217: Schneehaube auf den Stümpfen (Camp bis Zone 3)
 uniform float ringlicht = 0.0; // Update 214: großer Vollmond, die Jahresringe leuchten (ringnacht.gd)
 
 const float KACHEL = 4.0;      // Meter je Kachel (64 Pixel)
@@ -173,11 +172,6 @@ void fragment() {
 			col *= 1.0 - 0.6 * ringlicht;  // das Holz tritt zurück, dann leuchten die Ringe auch neben einer Fackel
 			float welle = fract(d * 1.4 - TIME * 0.3 + tseed);
 			emit = mix(vec3(1.0, 0.55, 0.12), vec3(1.0, 0.92, 0.6), welle) * (step(0.4, fract(r * 0.34)) * (0.5 + 1.6 * welle * welle * welle) + 0.12) * ringlicht;
-		}
-		if (camp_schnee > 0.0 && cust.b + cust.a < 0.02) {  // was der Baum erlebt hat, bleibt lesbar
-			vec3 wo = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-			float haube = length(lpos.xz + vec2(0.12, 0.1)) + 0.09 * sin(ang * 5.0 + tseed * 9.0);
-			col = mix(col, vec3(0.86, 0.92, 1.0) * (0.92 + 0.08 * step(0.5, fract(r * 0.27))), camp_schnee * step(haube, 0.62) * step(distance(wo.xz, vec2(0.0, 270.0)), 200.0));
 		}
 	}
 	// Kerbe: echter Keil im Stamm, zeigt zum Hackenden und wird mit jedem Schlag tiefer. Der Blickstrahl läuft

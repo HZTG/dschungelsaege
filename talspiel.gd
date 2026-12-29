@@ -10,7 +10,6 @@ const RINGE := [58.0]
 var ort := Vector3.ZERO        # im Tal
 var ort_ry := 0.0
 var weit := 9.0                # so nah muss man zum Mitmachen sein
-var schluessel := "kuller"  # hier steht im Spielstand, was bleibt
 var platz := 4                 # so viele können mitspielen
 var titel := ""
 var phase := ""
@@ -20,13 +19,8 @@ var uhr := 0.0
 var warte := 0.0               # Host
 
 
-## In welchem Tal steht das Spiel? (Runde 217: das Wintertal hat eigene, winterspiel.gd)
-func talort() -> Node:
-	return fk.kullertal
-
-
 func offen() -> bool:
-	return talort().offen()
+	return fk.kullertal.offen()
 
 
 func ort_da() -> bool:
@@ -66,11 +60,11 @@ func bin_dabei() -> bool:
 
 
 func welt(p := Vector3.ZERO) -> Vector3:
-	return talort().mitte() + ort + Basis(Vector3.UP, ort_ry) * p
+	return fk.kullertal.M + ort + Basis(Vector3.UP, ort_ry) * p
 
 
 func leute_im_tal() -> Array:
-	return main.players_node.get_children().filter(func(p): return talort().innen(p.global_position))
+	return main.players_node.get_children().filter(func(p): return fk.kullertal.innen(p.global_position))
 
 
 func da(s: int, r := 0.0) -> bool:
@@ -81,12 +75,12 @@ func da(s: int, r := 0.0) -> bool:
 @rpc("any_peer", "call_local", "reliable")
 func req_dazu() -> void:
 	var s: int = main._sender()
-	if not multiplayer.is_server() or not offen() or not phase in ["", "warte"] or s in spieler or spieler.size() >= platz or not da(s) or talort().beschaeftigt(s, self):
+	if not multiplayer.is_server() or not offen() or not phase in ["", "warte"] or s in spieler or spieler.size() >= platz or not da(s) or fk.kullertal.beschaeftigt(s, self):
 		return
 	if phase == "":
 		warte = WARTE_S if leute_im_tal().size() > 1 else 1.5
 		if leute_im_tal().size() > 1:
-			main._send_team(0, {"kuller": "%s wartet im Kullertal auf Mitspieler: %s!", "winter": "%s wartet im Wintertal auf Mitspieler: %s!", "kur": "%s wartet in Bad Schnarch auf Mitspieler: %s!"}[schluessel] % [main._pname(s), titel])
+			main._send_team(0, "%s wartet im Kullertal auf Mitspieler: %s!" % [main._pname(s), titel])
 	setze("warte", spieler + [s], [])
 
 
@@ -134,7 +128,7 @@ func _process(delta: float) -> void:
 		return
 	uhr += delta
 	if phase != "" and multiplayer.is_server():
-		var bleibt := spieler.filter(func(p): return main._player(p) != null and talort().innen(main._player(p).global_position))
+		var bleibt := spieler.filter(func(p): return main._player(p) != null and fk.kullertal.innen(main._player(p).global_position))
 		if bleibt.is_empty():
 			setze("", [], [])
 		elif bleibt.size() < spieler.size():
@@ -168,7 +162,7 @@ func raus() -> void:
 # ---------------------------------------------------------------- Helfer
 
 func modell(name: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0, ry := 0.0) -> MeshInstance3D:
-	return talort().stueck(name, pos, eltern if eltern else node, gr, ry)
+	return fk.kullertal.stueck(name, pos, eltern if eltern else node, gr, ry)
 
 
 func gelenk(pos := Vector3.ZERO, eltern: Node3D = null) -> Node3D:
@@ -195,14 +189,14 @@ func lohn(s: int, was: String, wert: float, satz: String, mal := 3) -> void:
 
 
 func merken(k: String, v: Variant) -> void:
-	var a: Dictionary = main.prog.get(schluessel, {}).duplicate()
+	var a: Dictionary = main.prog.get("kuller", {}).duplicate()
 	a[k] = v
-	main.prog[schluessel] = a
+	main.prog["kuller"] = a
 	main.sync_prog.rpc(main.prog)
 
 
 func weiss(k: String, sonst: Variant) -> Variant:
-	return main.prog.get(schluessel, {}).get(k, sonst)
+	return main.prog.get("kuller", {}).get(k, sonst)
 
 
 ## Anzeige: am PC unten, am Handy oben, dort liegen unten die Daumen
@@ -233,8 +227,8 @@ func namen(l: Array) -> String:
 ## Kontrollbild im Tal
 func bild_pose(nm: String, von: Vector3, auf_: Vector3, neig: float, tun := Callable(), nach := 1.2) -> void:
 	main.shot_posen.append([nm, func():
-		await talort().fuer_bild()
-		for n in talort().spiele():
+		await fk.kullertal.fuer_bild()
+		for n in fk.kullertal.SPIELE:
 			fk.get(n).stand("", [], [], 0.0)
 		main._pose(welt(von), welt(auf_), neig)
 		if tun.is_valid():
