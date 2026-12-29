@@ -49,7 +49,31 @@ const SACHEN := {
 	"garderobe": ["Garderobe", 5, "w", "Der Hut hängt hier, seit es ihn gibt."],
 	"wanduhr": ["Wanduhr", 8, "w", "Der Kuckuck ist im Museum gesucht."],
 	"goldwand": ["Plattenwand", 0, "w", "Deine Goldenen Schallplatten. Leg eine auf!"],  # nicht zu bauen, goldplatten.gd schenkt sie
+	# Runde 215: vom Affen-Flohmarkt (KAUF), geliefert wird in die Möbelkiste
+	"bananenlampe": ["Bananenlampe", 0, "b", "Leuchtet reif. Bitte nicht schälen."],
+	"kaesetisch": ["Käsetisch", 0, "b", "In einem Loch wohnt eine Maus. Sie zahlt keine Miete."],
+	"wolkensofa": ["Wolkensofa", 0, "b", "Weich wie eine Wolke. Regnet nur dienstags."],
+	"kaktus": ["Kaktus-Garderobe", 0, "b", "Er heißt Señor Autsch. Jacken hält er gern, Hände nicht."],
+	"donut": ["Donut-Sessel", 0, "b", "Mit echten Streuseln. Man klebt ein wenig."],
+	"frosch": ["Frosch-Hocker", 0, "b", "Beim Hinsetzen macht er fast kein Quak."],
+	"spiegelei": ["Spiegelei-Teppich", 0, "t", "Nicht umrühren!"],
+	"pizza": ["Pizza-Teppich", 0, "t", "Ein Stück fehlt. Niemand war es."],
+	"singfisch": ["Singender Fisch", 0, "w", "Kennt ein Lied und viele schiefe Töne."],
+	"verstaerker": ["Verstärker mit Hörnern", 0, "b", "Geht bis elf. Der Nachbar zieht gerade um."],
+	"discokugel": ["Discokugel", 0, "b", "Aus Scherben von mindestens drei Spiegeln."],
+	"waschbaer": ["Waschbär-Kissen", 0, "b", "Es klaut nichts. Es guckt nur so."],
+	# Geschenke: stubenwerk.gd, sockenland.gd, hochzeit.gd
+	"zimmerbaum": ["Zacharias, der Zimmerbaum", 0, "b", "Einmal am Tag gießen. Er redet dann auch weniger."],
+	"murkelbank": ["Murkels Werkbank", 0, "b", "Hier entsteht jede Nacht ein Stuhl. Sagt Murkel."],
+	"murkelstuhl": ["Murkels Meisterwerk", 0, "b", "Es ist wirklich ein Stuhl! Drei Beine reichen."],
+	"sockenthron": ["Sockenthron", 0, "b", "Vom König persönlich eingesessen."],
+	"hochzeitsbild": ["Hochzeitsbild", 0, "w", "Alle haben gelacht. Einer hat Torte im Bart."],
 }
+## Kaufen statt bauen: [Preis in Stämmen, Farbe 1, Farbe 2] (Nummern in lookliste.FARBEN)
+const KAUF := {"bananenlampe": [8, 3, 5], "kaesetisch": [10, 3, 2], "wolkensofa": [14, 15, 7], "kaktus": [7, 5, 2], "donut": [12, 11, 15], "frosch": [7, 4, 5], "spiegelei": [5, 3, 15], "pizza": [6, 1, 3],
+	"singfisch": [9, 7, 2], "verstaerker": [14, 18, 1], "discokugel": [12, 17, 11], "waschbaer": [8, 16, 15]}
+const GESCHENK := ["goldwand", "zimmerbaum", "murkelbank", "murkelstuhl", "sockenthron", "hochzeitsbild"]
+const FARBEN := preload("res://lookliste.gd")
 
 var hand := ""                # dieses Möbel hängt gerade vor mir
 var dreh := 0
@@ -80,7 +104,7 @@ func satz(k: String) -> String:
 func gibt_es(k: String, wer := "") -> bool:
 	if k == "kopfbaum":
 		return fk.kopfhoehle.hat_baum(wer if wer != "" else fk.ich())
-	return k != "goldwand" and not info(k).is_empty() and (not k.begins_with("f_") or fk.museum.hat_fund(k.trim_prefix("f_")))
+	return not k in GESCHENK and not KAUF.has(k) and not info(k).is_empty() and (not k.begins_with("f_") or fk.museum.hat_fund(k.trim_prefix("f_")))
 
 
 func icon(k: String) -> String:
@@ -88,7 +112,7 @@ func icon(k: String) -> String:
 
 
 func _mesh(k: String) -> Mesh:
-	return main.haus._moebel_mesh(k) if main.haus.MOEBEL.has(k) else main.glb_mesh("res://models/%s.glb" % ("hoehle" if k == "kopfbaum" else GLB), info(k)[3])
+	return main.haus._moebel_mesh(k) if main.haus.MOEBEL.has(k) else main.glb_mesh("res://models/%s.glb" % ("hoehle" if k == "kopfbaum" else "haus215" if KAUF.has(k) or k in GESCHENK and k != "goldwand" else GLB), info(k)[3])
 
 
 func kasten(k: String) -> AABB:
@@ -116,9 +140,9 @@ func baue(k: String, n: Node3D, einfach := false) -> MeshInstance3D:
 	if einfach or headless:
 		return mi
 	match k:
-		"lampe", "laterne":
+		"lampe", "laterne", "bananenlampe":
 			var l := OmniLight3D.new()
-			l.position = Vector3(0, 1.5, 0) if k == "lampe" else Vector3(0, 1.5, -0.35)
+			l.position = Vector3(0, 1.5, -0.35) if k == "laterne" else Vector3(0, 1.5, 0)
 			l.light_color = Color(1.0, 0.8, 0.5)
 			l.light_energy = 0.9
 			l.omni_range = 3.2
@@ -140,6 +164,99 @@ func baue(k: String, n: Node3D, einfach := false) -> MeshInstance3D:
 				n.add_child(dreher)
 				dreher.add_to_group("haus_zeiger_%s" % ("h" if z[0] < 0.12 else "m"))
 	return mi
+
+
+# ---------------------------------------------------------------- Kaufen und Farben (Runde 215)
+
+func farben(d: Dictionary, k: String) -> Array:
+	return d.get("f", {}).get(k, KAUF[k].slice(1))
+
+
+## Die Flächen F1 und F2 im Modell bekommen die gewählten Farben
+func faerben(mi: MeshInstance3D, k: String, d: Dictionary) -> void:
+	if not KAUF.has(k) or headless:
+		return
+	var f := farben(d, k)
+	for i in mi.mesh.get_surface_count():
+		var nm := str(mi.mesh.surface_get_material(i).resource_name)
+		if nm.begins_with("F1") or nm.begins_with("F2"):
+			mi.set_surface_override_material(i, fk.mat(FARBEN.FARBEN[clampi(int(f[0 if nm.begins_with("F1") else 1]), 1, FARBEN.FARBEN.size() - 1)][1]))
+
+
+func preis(k: String) -> float:
+	return float(KAUF[k][0]) * main.zone_value(main.unlocked_zone)
+
+
+## Kaufen geht am Affen-Flohmarkt und an der eigenen Möbelkiste (die Affen liefern)
+@rpc("any_peer", "call_local", "reliable")
+func req_kauf(k: String) -> void:
+	if not host() or not KAUF.has(k):
+		return
+	var s: int = main._sender()
+	var nm: String = main._pname(s)
+	var i: int = main.haus.index_von(nm)
+	if i < 0 or not (fk.steht_bei(s, main.haus.grund[i].node, REICHWEITE + 3.0) or fk.flohmarkt.offen() and fk.steht_bei(s, fk.flohmarkt.node, 8.0)):
+		return
+	var d: Dictionary = main.haus.daten(nm).duplicate(true)
+	if int(d.get("st", 0)) < 2:
+		main._tell(s, "Dafür brauchst du erst eine Hütte. Bring Stämme zu deinem Bauplatz!")
+		return
+	if d.get("m", {}).has(k):
+		return
+	if main.money < preis(k):
+		main._tell(s, "Dafür fehlt noch etwas Geld.")
+		return
+	main.money -= preis(k)
+	d["m"][k] = 1
+	var p: Dictionary = d.get("p", {})
+	p[k] = []
+	d["p"] = p
+	main.haus._setzen(nm, d)
+	main._send_team(0, "")
+	main.sync_prog.rpc(main.prog)
+	main._tell(s, tr("Gekauft: %s! Es wartet in deiner Möbelkiste.") % tr(SACHEN[k][0]))
+	neu_fx.rpc_id(s)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_farbe(k: String, welche: int, farbe: int) -> void:
+	var nm: String = main._pname(main._sender())
+	var d: Dictionary = main.haus.daten(nm).duplicate(true)
+	if not host() or not KAUF.has(k) or not d.get("m", {}).has(k) or not welche in [0, 1] or farbe < 1 or farbe >= FARBEN.FARBEN.size():
+		return
+	var f: Array = farben(d, k).duplicate()
+	f[welche] = farbe
+	if not d.has("f"):
+		d["f"] = {}
+	d.f[k] = f
+	main.haus._setzen(nm, d)
+	main.sync_prog.rpc(main.prog)
+	neu_fx.rpc_id(main._sender())
+
+
+@rpc("authority", "call_local", "reliable")
+func neu_fx() -> void:
+	main.haus.sig = ""
+	main.overlay_auffrischen()
+
+
+## Zwei Knöpfe zum Durchblättern der Farben
+func farb_knoepfe(d: Dictionary, k: String) -> Array:
+	var a := []
+	for w in 2:
+		var f := int(farben(d, k)[w])
+		a.append([tr("Farbe %d: %s") % [w + 1, tr(FARBEN.FARBEN[f][0])], true, func(): req_farbe.rpc_id(1, k, w, f % (FARBEN.FARBEN.size() - 1) + 1)])
+	return a
+
+
+## Alle Möbel zum Kaufen als Kacheln (hier und im Flohmarkt)
+func laden(body: Node) -> void:
+	var g: Node = main.guistil
+	var d: Dictionary = main.haus.daten(fk.ich())
+	var r: GridContainer = g.raster(body)
+	for k in KAUF:
+		var da: bool = d.get("m", {}).has(k)
+		g.kachel(r, icon(k), g.GOLD, SACHEN[k][0], tr(SACHEN[k][3]) + ("\n[color=#2f7a1f][b]%s[/b][/color]" % tr("Gehört dir") if da else ""), farb_knoepfe(d, k) if da else [["Kaufen", int(d.get("st", 0)) >= 2, func(): req_kauf.rpc_id(1, k), preis(k)]], "card_max" if da else "card")
 
 
 # ---------------------------------------------------------------- Plätze
@@ -492,7 +609,12 @@ func fill() -> void:
 				kn = [["Hinstellen", true, aufnehmen.bind(k)]]
 			else:
 				kn = [["Umstellen", true, aufnehmen.bind(k)], ["Wegräumen", true, func(): req_stellen.rpc_id(1, k, [])]]
+			if KAUF.has(k):
+				kn.append_array(farb_knoepfe(d, k))
 			g.kachel(r, icon(k), g.GOLD, i[0], satz(k), kn, "card" if teil[1] != neu or holz >= int(i[1]) else "card_off")
+	if st >= 2:
+		g.leiste(body, "Lustige Möbel, die Affen vom Flohmarkt liefern")
+		laden(body)
 
 
 # ---------------------------------------------------------------- Prüfen

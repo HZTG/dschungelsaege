@@ -42,7 +42,7 @@ static var FORM := {
 	"fundbuero": {"h": [[0]], "i": {"*": 0}, "frag": {"*": 0}},
 	"sondertag": {"tag": 0, "art": "", "vor": 0},
 	"hoehle": {"f": 1, "wer": {"*": 1}},
-	"schatten": {"w": 0, "st": {"*": [0]}, "tag": 0, "mal": 0},
+	"schatten": {"w": 0, "st": {"*": [0]}, "tag": 0, "mal": 0, "eigen": {"*": [{"n": 7, "e": 5, "b": [[7, 17, 9, 9, 5]]}]}},
 	"zank": {"tag": 0, "s": 0, "wer": ""},
 	"scheuche": {"wer": "", "sk": 0, "hut": 0, "n": 0, "tag": 0},
 	"neu216": [""], "fotoraetsel": {"id": 0, "von": "", "p": [0, 0], "b": [0, 0, 0], "tag": "", "gef": ""}, "affenwurf": {"b": {"*": 0}, "w": ["", 0]}, "wackelturm": {"r": ["", 0], "h": {"*": 0}}, "schnecken": {"*": 0}, "kapimehr": {"bau": 1, "an": [""]},
@@ -51,7 +51,8 @@ static var FORM := {
 	"pakete": [{"id": 0, "von": "", "fuer": "", "item": "", "text": "", "farbe": 3}],
 	"tiefe": {"tag": 0, "dran": 5, "tief": 0, "fund": [""], "k": [KAMMER, KAMMER, KAMMER, KAMMER, KAMMER]}, "grossmom": {"t": 0, "letzt": "", "kommt": "", "n": {"*": 0}},
 	"exp_wer": {"*": 0}, "runde_zeit": {"*": 0}, "geraete": {"*": [["", ""]]},
-	"haus": {"*": {"st": 3, "holz": 0, "m": {"*": 0}}},
+	"haus": {"*": {"st": 3, "holz": 0, "m": {"*": 0}, "f": {"*": [0]}}},
+	"stube": {"*": {"auf": 1, "tag": 0, "mt": 0, "mn": 0, "zt": 0, "zs": 5, "sk": 0, "st": 0}},
 	"look": {"*": preload("res://lookliste.gd").form()}, "look_da": {"*": [""]},
 	"beute": {"*": {"a": [{"id": 0, "m": 24, "s": 4, "z": 0, "st": 0, "w": 0, "t": {"*": 0}, "gast": 1}], "eq": 0, "n": 0, "opa_n": {"*": 0}}},
 }
