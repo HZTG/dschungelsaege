@@ -12,7 +12,7 @@ const STUECKE := 38
 const FUSS_H := 2.35
 const HOCH := 76.0            # so weit fährt der Korb
 const KORB := Vector3(0, 0, 1.95)
-const SOCKEL := Vector3(0, HOCH + 3.35, 3.2)       # Fassung unten am Mond
+const SOCKEL := Vector3(0, HOCH + 4.1, 4.9)       # Fassung unten am Mond
 const SITZ := [Vector3(-0.28, 0.12, 0.25), Vector3(0.28, 0.12, 0.25), Vector3(-0.28, 0.12, -0.25), Vector3(0.28, 0.12, -0.25)]
 const HAUER := 52.0           # so viele Schläge braucht einer allein ohne ein einziges Stück Holz
 const DREH := 8               # Drehungen je Birne
@@ -43,7 +43,6 @@ var gesagt_h := 0             # Host: letzter Satz zur Höhe
 var gaeste := {}              # für spaetzonen.gd: Spieler -> Platz
 var boden := Vector3.ZERO     # hier steigt man aus
 var himmel_neu := true
-var mond_an := 1.0
 
 
 func _init() -> void:
@@ -59,9 +58,9 @@ func anfang(o: Vector3) -> Dictionary:
 	hilf.clear()
 	var best := o             # die Leiter geht gerade nach oben: möglichst weit weg von den Kronen
 	var frei := _luft(o)
-	for v in 8:
-		var q := buehne(o, 0.0, 16.0, platz_r)
-		if q != Vector3.INF and _luft(q) > frei:
+	for v in 24:
+		var q := o + Vector3(randf_range(-14.0, 14.0), 0, randf_range(-14.0, 14.0))
+		if _luft(q) > frei and passt(q, platz_r):
 			frei = _luft(q)
 			best = q
 	var alt := int(stand("nacht").get("leiter", 0))
@@ -364,6 +363,10 @@ func _oben_bauen() -> void:
 	bau["neu"] = teil("MondBirne", o, SOCKEL)
 	for x in [bau.alt, bau.neu]:
 		x.rotation.x = PI
+	var grau := ShaderMaterial.new()          # die alte Birne: rußig, aber gut zu sehen
+	grau.shader = Shader.new()
+	grau.shader.code = "shader_type spatial;\nrender_mode unshaded, fog_disabled, shadows_disabled;\nvoid fragment() { ALBEDO = pow(COLOR.rgb, vec3(0.6)) * (0.75 + 0.35 * dot(normalize(NORMAL), vec3(0.3, 0.6, 0.74))); }"
+	bau.alt.material_override = grau
 	bau.neu.material_override = _stoff()
 	var eule := Node3D.new()
 	o.add_child(eule)
@@ -414,7 +417,6 @@ func _himmel(delta: float) -> void:
 			f = Color.WHITE * (0.75 if z < 0.09 or z > 0.2 and z < 0.27 else 0.2)
 		f.a = 0.0 if float(bau.get("h", 0.0)) > 30.0 and gaeste.has(ich_id()) else 1.0
 	himmel_neu = laeuft()
-	mond_an = move_toward(mond_an, f.r, delta * 6.0)
 	m.set_shader_parameter("birne", Vector4(f.r, f.g, f.b, f.a))
 
 

@@ -203,7 +203,7 @@ func aufbau() -> void:
 	b.position = st.bett
 	b.rotation.y = st.br
 	teil("Bett", b)
-	bau["decke"] = teil("Decke", b)
+	bau["decke"] = teil("Decke", b, Vector3(0, 0.2, 0))
 	fk.teil(b, "camp213", "NwLaterne", Vector3(0.95, 0.55, 1.0)).material_override = main.zonen.blick_stoff
 	fk.kollision(b, [[Vector3(1.25, 0.6, 2.3), Vector3(0, 0.3, 0)]])
 	bau["bett"] = b
@@ -265,7 +265,7 @@ func bewegen(delta: float) -> void:
 	var b: Node3D = bau.bett
 	bau.decke.visible = st.ph == "zu"
 	if liegt:
-		f.global_transform = b.global_transform * Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0.78, bau.hoch * 0.5 + 0.25)).scaled_local(Vector3.ONE * minf(1.0, 1.7 / bau.hoch))
+		f.global_transform = b.global_transform * Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0.62, 1.0 - bau.hoch * minf(1.0, 1.7 / bau.hoch))).scaled_local(Vector3.ONE * minf(1.0, 1.7 / bau.hoch))
 		for x in beine:
 			x.rotation.x = 0.0
 		if bau.arm:
