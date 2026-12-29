@@ -47,6 +47,12 @@ func hier(p: Vector3, r: float) -> bool:
 	return m != null and m.laeuft() and m.o_().distance_to(p) < m.radius_n + r
 
 
+## Leuchtpflanzen: steht hier gerade ein Bett, eine Leiter oder eine Tanzfläche?
+func kahl(p: Vector3) -> bool:
+	var m := modul_()
+	return m != null and m.laeuft() and m.kahl().any(func(k): return p.distance_to(main._flat(k[0])) < k[1] + 0.3)
+
+
 ## Kompass, kleine Karte und Weltkarte: [Ort, Name, Farbe] oder leer
 func zeichen() -> Array:
 	var m := modul_()

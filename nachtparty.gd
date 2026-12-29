@@ -18,7 +18,7 @@ const SCHRITTE := {
 	"dreh": ["Dreht euch! Schneller als mein Opa im Fass!", "Dreh dich im Kreis!"],
 	"schleich": ["Runter mit dem Popo! Ganz tief ducken!", "Ducken!"],
 	"frier": ["STOPP! Wer sich bewegt, ist ein Baum! Und ihr wisst, was ihr mit Bäumen macht ...", "Nicht bewegen!"],
-	"lauf": ["POLONAISE! Alle im Kreis um die Kugel!", "Lauf um die Kugel!"],
+	"lauf": ["POLONAISE! Alle im Kreis um die Tanzfläche!", "Lauf im Kreis!"],
 	"tanz": ["Freies Tanzen! Zeigt, was ihr könnt! Oder eben nicht!", "Tanzen!"]}
 ## [Name, Satz vom Pult, was der Igel sagt]
 const MOTTOS := [
@@ -60,6 +60,10 @@ func anfang(o: Vector3) -> Dictionary:
 	tempo_t.clear()
 	reihe.clear()
 	return {"o": o, "r": platz_r, "mo": int(stand("nacht").get("nachtparty", 0)) % MOTTOS.size(), "ph": "heimlich", "tuer": o + (main.CENTER - o).normalized() * (platz_r - 0.4), "n": 0, "was": "", "laune": 0.0, "schreck": 0}
+
+
+func kahl() -> Array:
+	return [[o_(), float(st.r) + 0.3], [st.tuer, 1.0]]
 
 
 func boden_r() -> float:

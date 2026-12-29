@@ -66,6 +66,10 @@ func anfang(o: Vector3) -> Dictionary:
 		"ast": aeste, "ab_": 0, "quak": froesche, "still": 0}
 
 
+func kahl() -> Array:
+	return [[st.bett, 1.7]]
+
+
 # ---------------------------------------------------------------- Host
 
 func host_takt(delta: float) -> void:

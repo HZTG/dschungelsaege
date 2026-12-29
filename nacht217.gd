@@ -25,6 +25,11 @@ func bauen() -> void:
 	genau = true
 
 
+## Kreise [Ort, Radius], in denen gerade kein Gras und kein Busch steht
+func kahl() -> Array:
+	return []
+
+
 func laeuft() -> bool:
 	return not st.is_empty()
 
@@ -92,6 +97,7 @@ func _process(delta: float) -> void:
 	elif not nah and not bau.is_empty() and ich_ab(mitte()) > FERN + 15.0:
 		abbau()
 	if not bau.is_empty():
+		_maehen(delta)
 		bewegen(delta)
 
 
@@ -105,7 +111,43 @@ func zeig_ort() -> Vector3:
 	return mitte()
 
 
+## Gras und Büsche in den Kreisen von kahl() werden winzig, je Bild ein Netz. Wächst ein Block erst später, ist er dann dran
+func _maehen(delta: float) -> void:
+	var m: Dictionary = bau.get_or_add("maehen", {"t": 0.0, "warten": [], "fertig": {}, "weg": []})
+	m.t -= delta
+	if m.warten.is_empty():
+		if m.t > 0.0 or main.plants_root == null or not main.plants_root.visible:
+			return
+		m.t = 1.0
+		for mi in main.plants_root.get_children():
+			if mi is MultiMeshInstance3D and not m.fertig.has(mi.get_instance_id()):
+				m.warten.append(mi)
+	while not m.warten.is_empty():
+		var mi = m.warten.pop_back()
+		if not is_instance_valid(mi) or mi.multimesh == null:
+			continue
+		m.fertig[mi.get_instance_id()] = true
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		var hier := kahl().filter(func(k): return box.grow(k[1]).has_point(Vector3(k[0].x, box.get_center().y, k[0].z)))
+		if hier.is_empty():
+			continue
+		for i in mi.multimesh.instance_count:
+			var t: Transform3D = mi.multimesh.get_instance_transform(i)
+			var p: Vector3 = main._flat(mi.global_transform * t.origin)
+			if hier.any(func(k): return p.distance_to(main._flat(k[0])) < k[1]):
+				m.weg.append([mi, i, t])
+				mi.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), t.origin))
+		return
+
+
+func _nachwachsen() -> void:
+	for w in bau.get("maehen", {}).get("weg", []):
+		if is_instance_valid(w[0]) and w[0].multimesh and w[1] < w[0].multimesh.instance_count:
+			w[0].multimesh.set_instance_transform(w[1], w[2])
+
+
 func abbau() -> void:
+	_nachwachsen()
 	if not bau.is_empty() and is_instance_valid(bau.n):
 		bau.n.queue_free()
 	bau = {}

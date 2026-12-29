@@ -119,15 +119,21 @@ func _gast1() -> void:
 	for i in 400:
 		if m.st.get("ph", "") != "hand":
 			break
-		lp.global_position = lp.global_position.move_toward(m.st.bett + Vector3(0, 0.3, 0), 0.45)
+		var ri: Vector3 = main._flat(m.st.bett - lp.global_position).normalized()
+		var war: Vector3 = lp.global_position
+		lp.global_position = war.move_toward(m.st.bett + Vector3(0, 0.3, 0), 0.45)
 		await _warte(0.1)
+		if main._flat(lp.global_position - war).length() < 0.2 and i % 100 < 95:   # ein Stamm: außen herum
+			for k in 6:
+				lp.global_position += ri.rotated(Vector3.UP, 1.4 if i % 200 < 100 else -1.4) * 0.45
+				await _warte(0.1)
 	await _warte(0.5)
 	if m.st.ph == "bett":
 		_hin(m.st.bett + Vector3(2.0, 0, 0))
 		await _warte(0.6)
 		m.use(["decke", 0])
 		await _warte(0.6)
-	_pruef(m.st.get("ph", "") == "zu", "zugedeckt (%s)" % m.st.get("ph", ""))
+	_pruef(m.st.get("ph", "") == "zu", "zugedeckt (%s, noch %.1f m, Gast %.1f m)" % [m.st.get("ph", ""), m.st.get("p", m.st.get("bett", Vector3.ZERO)).distance_to(m.st.get("bett", Vector3.ZERO)), main._flat(lp.global_position).distance_to(m.st.get("bett", Vector3.ZERO))])
 	m = await _an("gespenst")
 	await _warte(1.0)
 	_hin(m.st.b + (m.st.o - m.st.b).normalized() * 2.0)
@@ -138,11 +144,12 @@ func _gast1() -> void:
 	await _bis(func(): return m.st.ph == "uebt", 3.0)
 	_pruef(m.st.ph == "uebt", "Bettina übt (%s)" % m.st.ph)
 	_hin(m.st.b + Vector3(2.0, 0, 1.0))
-	for i in 80:
+	for i in 140:
 		if m.st.get("ph", "") != "uebt":
 			break
-		lp.velocity.y = 9.0
-		await _warte(0.7)
+		if lp.is_on_floor():              # sonst steigt er bei jedem Mal höher
+			lp.velocity.y = 9.0
+		await _warte(0.4)
 	_pruef(m.st.get("ph", "") in ["spukt", "froh"], "Bettina spukt")
 	m = await _an("polarlicht")
 	for k in 3:
@@ -200,6 +207,7 @@ func _gast1() -> void:
 
 ## Kommt dazu, während das Polarlicht schon läuft
 func _gast2() -> void:
+	await _bis(func(): return fk.nachtregie.dran != "", 30.0)      # zwischen zwei Abenteuern ist kurz nichts los
 	_pruef(fk.nachtregie.dran != "" and fk.nachtregie.modul_().laeuft(), "sieht, was gerade los ist (%s)" % fk.nachtregie.dran)
 	await _bis(func(): return fk.nachtregie.dran == "mondleiter", 240.0)
 	await _bis(func(): return fk.mondleiter.st.get("ph", "") == "fertig", 240.0)

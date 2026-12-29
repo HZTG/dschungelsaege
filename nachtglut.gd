@@ -82,6 +82,7 @@ var wellen: Array = []        # [x, z, Alter, Stärke]
 var takt := 0.0
 var neu := []                # das Feld, das gerade entsteht, und wie weit es ist
 var schritt := 0
+var los := ""                # für dieses Abenteuer ist schon Platz gemacht
 var gehoert := {}             # diese Nacht schon berührt (nur ich)
 var ton_nr := 0
 
@@ -152,6 +153,8 @@ func _takt() -> void:
 						fehlt.append(m + Vector2i(dx, dz))
 			if fehlt.is_empty():
 				_zusammen()
+		elif los != fk.nachtregie.dran and fehlt.is_empty():       # ein Abenteuer beginnt oder endet: Platz machen
+			_zusammen()
 	for pl in main.players_node.get_children():
 		if pl.global_position.distance_to(main.local_player.global_position) < 40.0 and pl.global_position.y < 3.0:
 			_beruehrt(pl)
@@ -252,6 +255,7 @@ func _stoffe_bauen() -> void:
 
 
 func _zusammen() -> void:
+	los = fk.nachtregie.dran
 	if stoffe.is_empty():
 		_stoffe_bauen()
 	var je := {}
@@ -266,6 +270,8 @@ func _zusammen() -> void:
 				felder.erase(f)
 			continue
 		for e in felder[f]:
+			if fk.nachtregie.kahl(e[1].origin):
+				continue
 			je.get_or_add(e[0], []).append(e)
 			alles.append(e)
 			pflanzen.append([e[1].origin, alt.get(e[1].origin, -99.0), e[2]])
