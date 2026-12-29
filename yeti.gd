@@ -243,7 +243,7 @@ func fx(was: String, d: Array) -> void:
 			tanz = 0.0
 			sagen(tr("WARM! WARM! WARM!"), Vector3(0, 6.2, -0.5), 5.0)
 			ton("br_tief", Vector3(0, 3, 0), 2.0, 0.8)
-			ton("jubel", Vector3(0, 3, 0), -4.0)
+			ton("applaus", Vector3(0, 3, 0), -4.0)
 			main.confetti_at(wo(Vector3(0, 4, -2)))
 		"wurf":
 			var p = main._player(int(d[0]))

@@ -453,6 +453,12 @@ func target(pos: Vector3) -> Array:
 
 
 const SPASS_TIPPS := [
+	["kullertal", "Tipp: Im Kullertal baut ihr Seifenkisten und rast den Berg hinunter. Allein fährst du gegen Affen oder gegen den Geist von Opa Ewald."],
+	["seifenkiste", "Tipp: Beim Seifenkisten-Rennen füllt jede Seife den Schub. Links am Rand geht es nach der dritten langen Kurve zur Abkürzung."],
+	["limbo", "Tipp: Beim Limbo gewinnt, wer am längsten wartet. Aber nicht zu lange!"],
+	["kostuem", "Tipp: Im Kuh-Kostüm hilft Zählen: links, rechts, links, rechts. Beide zur gleichen Zeit!"],
+	["yeti", "Tipp: Hat der Yeti einen kalten Fuß, dann folge dem roten Wollfaden. An seinem Ende liegt die Socke."],
+	["ufo", "Tipp: Manchmal holt ein Ufo alle Affen ab. Fünf Minuten lang klaut dann niemand euer Holz."],
 	["karaoke", "Tipp: Beim Karaoke hält man die langen Balken fest, bis sie zu Ende sind. Dann geben die Frösche mehr Punkte."],
 	["bowling", "Tipp: Beim Bowling rollt der Stamm am besten, wenn der Zeiger in der grünen Mitte steht. Zu fest geworfen läuft er krumm."],
 	["teamtag", "Tipp: Bei Blau gegen Rot zählt nicht nur die Menge. Klopf den Stapel gerade und steck Blumen an."],

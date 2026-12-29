@@ -318,7 +318,7 @@ func _landschaft() -> void:
 	for i in 60:
 		var w := i * TAU / 60.0
 		var r := rng.randf_range(255.0, 330.0)
-		wmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(rng.randf_range(26, 44), rng.randf_range(9, 20), rng.randf_range(26, 44))), Vector3(cos(w) * r, rng.randf_range(-2, 8), sin(w) * r)))
+		wmm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(rng.randf_range(26, 44), rng.randf_range(9, 20), rng.randf_range(26, 44))), Vector3(cos(w) * r, rng.randf_range(-2, 8), sin(w) * r * 1.35)))
 	var wi := MultiMeshInstance3D.new()
 	wi.multimesh = wmm
 	wi.material_override = wm
@@ -449,6 +449,7 @@ func posen() -> void:
 	main.shot_posen.append(["kullertal_oben", func():
 		var c := Camera3D.new()
 		main.add_child(c)
+		get_tree().create_timer(2.5).timeout.connect(c.queue_free)
 		c.far = 900.0
 		c.global_position = M + Vector3(150, 130, 60)
 		c.look_at(M + Vector3(-10, 20, -190))

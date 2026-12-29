@@ -11,7 +11,7 @@ GRUEN = lin('6fae3a'); GRUEN2 = lin('4f8a2e'); TINTE = lin('3a2a22'); GELB = lin
 
 
 def auge(n, m, r, vorn=Y, farbe=DUNKEL):
-    n.kugel(m, r, 7, 4, WEISS); q = Vector(m) + vorn * r * .68; n.kugel(q, r * .58, 6, 3, farbe); n.kugel(q + vorn * r * .4 + Vector((r * .17, 0, r * .24)), r * .18, 4, 2, glut(WEISS))
+    n.kugel(m, r, 6, 3, WEISS); q = Vector(m) + vorn * r * .68; n.kugel(q, r * .58, 6, 3, farbe); n.kugel(q + vorn * r * .4 + Vector((r * .17, 0, r * .24)), r * .18, 4, 2, glut(WEISS))
 
 
 def lofti(n, zr, k, col, dreh=0.0, m=(0, 0)):
@@ -35,13 +35,13 @@ def kiste(n, m, g, col): brett(n, m, X, Y, g, col)
 # ---------------------------------------------------------------- Eingang: ein großes Fass im Hügel
 n = neu(1)
 erde = bunt(GRUEN, GRUEN2, lin('7d9c45'))
-n.kugel((0, -1.4, -.5), 4.0, 14, 6, erde, .5, 1, .95)
+n.kugel((0, -1.4, -.5), 4.0, 12, 5, erde, .5, 1, .95)
 for i in range(9): w = 60 + i * 30; n.klump(P(w, 3.8, .1), random.uniform(.35, .7), bunt(GRAU, GRAU2)() if i % 2 else GRUEN2)
-n.loft([n.ring((0, y, 1.7), r, 16, 0, Y) for y, r in ((1.2, 1.75), (1.9, 1.95), (2.5, 1.9), (2.75, 1.78))], lambda p: hell(HOLZ if int(math.atan2(p.x, p.z - 1.7) * 6) % 2 else HELL, random.uniform(.9, 1.08)), False)
-for y, r in ((1.6, 1.92), (2.45, 1.97)): n.loft([n.ring((0, y + d, 1.7), r + .02, 16, 0, Y) for d in (-.09, .09)], GRAU2, False)
-n.loft([n.ring((0, 2.76, 1.7), r, 16, 0, Y) for r in (1.8, 1.45)], HOLZ2, False)
-n.loft([n.ring((0, 2.2, 1.7), 1.5, 16, 0, Y)], glut(lin('ffb347'), .55), True)
-for i in range(3): n.loft([n.ring((0, 2.24 + .02 * i, 1.7), r, 14, 0, Y) for r in (1.25 - .4 * i, 1.1 - .4 * i)], glut(lin('fff0b0'), .9), False)
+n.loft([n.ring((0, y, 1.7), r, 13, 0, Y) for y, r in ((1.2, 1.75), (1.9, 1.95), (2.5, 1.9), (2.75, 1.78))], lambda p: hell(HOLZ if int(math.atan2(p.x, p.z - 1.7) * 6) % 2 else HELL, random.uniform(.9, 1.08)), False)
+for y, r in ((1.6, 1.92), (2.45, 1.97)): n.loft([n.ring((0, y + d, 1.7), r + .02, 13, 0, Y) for d in (-.09, .09)], GRAU2, False)
+n.loft([n.ring((0, 2.76, 1.7), r, 13, 0, Y) for r in (1.8, 1.45)], HOLZ2, False)
+n.loft([n.ring((0, 2.2, 1.7), 1.5, 13, 0, Y)], glut(lin('ffb347'), .55), True)
+for i in range(3): n.loft([n.ring((0, 2.24 + .02 * i, 1.7), r, 11, 0, Y) for r in (1.25 - .4 * i, 1.1 - .4 * i)], glut(lin('fff0b0'), .9), False)
 brett(n, (0, 2.85, 3.95), X, Z, (4.6, .95, .14), HELL); brett(n, (0, 2.8, 3.95), X, Z, (4.8, 1.12, .1), HOLZ2)
 for s in (-1, 1):
     stange(n, (s * 2.35, 2.75, 0), (s * 2.35, 2.75, 5.0), .1, HOLZ, 6)
@@ -91,7 +91,7 @@ for x in (-1.6, 1.6): kiste(n, (x, 0, 1.2), (.14, .5, 2.4), HOLZ)
 for z in (.35, 1.05, 1.75): kiste(n, (0, 0, z), (3.2, .5, .09), HELL)
 kiste(n, (0, 0, 2.45), (3.6, .7, .12), ROT); brett(n, (0, -.24, 1.2), X, Z, (3.2, 2.4, .05), HOLZ2)
 fertig(n, "KuRegal")
-for nm, c in (("KuPokal0", GOLD), ("KuPokal1", METALL), ("KuPokal2", lin('c9824a'))):
+for nm, c in (("KuPokal0", WEISS),):   # die Farbe gibt das Spiel
     n = neu(11); kiste(n, (0, 0, .05), (.26, .26, .1), HOLZ2); lofti(n, ((.1, .08), (.2, .04), (.26, .1), (.36, .17), (.52, .19)), 9, bunt(c, a=.95, b=1.1))
     for s in (-1, 1): n.rohr([(s * .17, 0, .48), (s * .3, 0, .44), (s * .27, 0, .3), (s * .14, 0, .28)], [.024] * 4, 5, c)
     n.klump((0, .19, .42), .05, ROT); fertig(n, nm)
@@ -124,10 +124,6 @@ n = neu(27)                                                              # Schan
 for i in range(6): y = -1.6 + .55 * i; h = .02 + .2 * i ** 1.15; brett(n, (0, y + .27, h * .75 + .08), X, Vector((0, 1, .33)), (4.2, .6, .12), HELL if i % 2 else HOLZ)
 for s in (-1, 1): stange(n, (s * 1.9, 1.5, 0), (s * 1.9, 1.5, 1.0), .1, HOLZ2, 5); stange(n, (s * 1.9, 1.5, 1.2), (s * 1.9, 1.5, 2.1), .05, HOLZ, 4); n.blatt((s * 1.9, 1.5, 2.05), (s, 0, 0), .7, .45, GELB, .1, 0, 1)
 fertig(n, "HiSchanze")
-n = neu(28)                                                              # Pfeil-Schild für die Abkürzung
-stange(n, (0, 0, 0), (0, 0, 2.4), .1, HOLZ, 6); brett(n, (0, .1, 2.1), X, Z, (1.9, .75, .1), GELB)
-for d in (-1, 1): brett(n, (-.45, .17, 2.1 + d * .13), Vector((1, 0, d * .9)), Vector((-d * .9, 0, 1)), (.6, .16, .05), ROT)
-brett(n, (.25, .17, 2.1), X, Z, (.9, .16, .05), ROT); fertig(n, "HiPfeil")
 n = neu(29)                                                              # Tor im Fels für die Abkürzung
 for w in range(-80, 81, 20): n.klump((math.sin(math.radians(w)) * 3.2, random.uniform(-.3, .3), math.cos(math.radians(w)) * 3.3 + .1), random.uniform(.95, 1.25), bunt(GRAU, GRAU2)())
 n.klump((-3.4, 0, .4), 1.1, GRAU2); n.klump((3.4, 0, .4), 1.1, GRAU); auge(n, (-.8, 1.0, 4.1), .4); auge(n, (.8, 1.0, 4.1), .4); fertig(n, "HiFels")
@@ -144,9 +140,9 @@ n = neu(41); rin = lambda p: hell(HELL if abs(p.y) > 1.18 else (HOLZ if random.r
 leib(n, [(-1.3, .66, .46, .4), (-1.2, .66, .54, .46), (.9, .66, .54, .46), (1.3, .66, .44, .38)], 10, rin); kiste(n, (0, -.25, 1.06), (.62, .95, .1), DUNKEL)
 n.klump((.4, .7, 1.02), .2, GRUEN2); n.rohr([(-.45, .4, .85), (-.75, .5, 1.15)], [.09, .06], 6, HOLZ); n.klump((-.8, .52, 1.25), .22, GRUEN); auge(n, (-.2, 1.2, .9), .13); auge(n, (.2, 1.2, .9), .13); fertig(n, "RuStamm")
 n = neu(42); wa = lambda p: hell(WEISS, random.uniform(.95, 1.03))       # Badewanne
-n.loft([[Vector((math.cos(i / 14 * TAU) * a, math.sin(i / 14 * TAU) * b - .05, z)) for i in range(14)] for a, b, z in ((.32, .8, .38), (.52, 1.12, .55), (.6, 1.25, 1.0), (.68, 1.34, 1.04), (.66, 1.32, 1.1), (.55, 1.18, 1.06), (.5, 1.1, .92))], wa, False, True)
-n.loft([[Vector((math.cos(i / 14 * TAU) * .53, math.sin(i / 14 * TAU) * 1.13 - .05, .95)) for i in range(14)]], lin('9fe0f5'), True)
-for i in range(8): n.kugel((random.uniform(-.4, .4), .3 + random.uniform(0, .7), .97), random.uniform(.1, .18), 6, 3, WEISS, .3)
+n.loft([[Vector((math.cos(i / 11 * TAU) * a, math.sin(i / 11 * TAU) * b - .05, z)) for i in range(11)] for a, b, z in ((.32, .8, .38), (.52, 1.12, .55), (.6, 1.25, 1.0), (.68, 1.34, 1.04), (.66, 1.32, 1.1), (.55, 1.18, 1.06), (.5, 1.1, .92))], wa, False, True)
+n.loft([[Vector((math.cos(i / 11 * TAU) * .53, math.sin(i / 11 * TAU) * 1.13 - .05, .95)) for i in range(11)]], lin('9fe0f5'), True)
+for i in range(5): n.kugel((random.uniform(-.4, .4), .3 + random.uniform(0, .7), .97), random.uniform(.1, .18), 6, 3, WEISS, .3)
 n.rohr([(0, 1.15, 1.05), (0, 1.15, 1.35), (0, .95, 1.38), (0, .88, 1.24)], [.05] * 4, 6, GOLD); n.kugel((.32, .7, 1.12), .13, 7, 4, GELB); n.klump((.32, .82, 1.24), .075, GELB); n.blatt((.32, .87, 1.23), (0, 1, 0), .12, .09, ROT); fertig(n, "RuWanne")
 n = neu(43); ba = lambda p: hell(HOLZ2 if abs(p.y) > 1.5 else GELB, random.uniform(.94, 1.05))   # Banane
 leib(n, [(-1.75, 1.35, .07, .08), (-1.55, 1.18, .2, .16), (-.9, .72, .44, .32), (0, .55, .5, .3), (.9, .7, .42, .3), (1.5, 1.08, .2, .16), (1.7, 1.24, .1, .1)], 7, ba)
@@ -218,10 +214,10 @@ n.klump((-.4, .1, .95), .3, WEISS); n.klump((.3, 0, .95), .3, TINTE); n.klump((.
 FE = bunt(lin('eef4fa'), lin('d9e6f2'), lin('c8d8ea')); HA = lin('8fb4d8')
 def zotteln(n, m, r, k, lang, h=0.0):
     for i in range(k): w = i * 360 / k + random.uniform(-9, 9); n.blatt(Vector(m) + P(w, r, h), P(w, .5, -1), lang, .42, FE(), .25, .15, 1)
-n = neu(80); n.kugel((0, 0, 1.75), 1.75, 13, 8, FE, 0, 1, 1.05); n.kugel((0, .75, 1.55), 1.25, 11, 6, lambda p: hell(HA, random.uniform(.96, 1.05)), .1, .9)
-for h, r in ((2.9, 1.2), (2.2, 1.68), (1.4, 1.72), (.7, 1.5)): zotteln(n, (0, 0, 0), r, 13, .8, h)
+n = neu(80); n.kugel((0, 0, 1.75), 1.75, 11, 7, FE, 0, 1, 1.05); n.kugel((0, .75, 1.55), 1.25, 9, 5, lambda p: hell(HA, random.uniform(.96, 1.05)), .1, .9)
+for h, r in ((2.9, 1.2), (2.2, 1.68), (1.4, 1.72), (.7, 1.5)): zotteln(n, (0, 0, 0), r, 10, .85, h)
 fertig(n, "YeLeib")
-n = neu(81); n.kugel((0, 0, .75), 1.05, 10, 6, FE, 0, 1, .95); n.kugel((0, .5, .62), .72, 9, 5, lambda p: hell(HA, random.uniform(.97, 1.05)), .08, .92); zotteln(n, (0, -.1, 0), .95, 12, .6, .95); zotteln(n, (0, 0, 0), .5, 8, .5, 1.72)
+n = neu(81); n.kugel((0, 0, .75), 1.05, 10, 6, FE, 0, 1, .95); n.kugel((0, .5, .62), .72, 9, 5, lambda p: hell(HA, random.uniform(.97, 1.05)), .08, .92); zotteln(n, (0, -.1, 0), .95, 9, .66, .95); zotteln(n, (0, 0, 0), .5, 6, .55, 1.72)
 for s in (-1, 1): auge(n, (s * .33, 1.02, .82), .2); n.rohr([(s * .55, 1.0, 1.12), (s * .22, 1.12, 1.2)], [.05, .05], 5, FE())
 n.kugel((0, 1.18, .58), .17, 8, 5, lin('5f7fae')); n.rohr([(-.35, 1.08, .32), (0, 1.17, .2), (.35, 1.08, .32)], [.035] * 3, 4, TINTE); [kiste(n, (x, 1.16, .2), (.1, .06, .13), WEISS) for x in (-.13, .13)]; fertig(n, "YeKopf")
 n = neu(82); n.rohr([(0, 0, 0), (0, .15, -.8), (0, .5, -1.55)], [.5, .46, .4], 8, FE); [n.blatt((math.cos(a) * .4, .15 + math.sin(a) * .4, -.4 - .5 * (i % 3)), (math.cos(a) * .4, math.sin(a) * .4, -1), .6, .4, FE(), .25, .1, 1) for i, a in enumerate(x * .7 for x in range(9))]
@@ -234,13 +230,12 @@ for var, (a, b, c) in enumerate(((ROT, CREME, GRUEN), (BLAU, GELB, WEISS), (LILA
     n.loft([[Vector((x * .66, y, .5 + z * .62)) for x, z in ((-1, 0), (-.7, -.72), (0, -1), (.7, -.72), (1, 0), (.7, .72), (0, 1), (-.7, .72))] for y in (-1.5, -1.42, -1.15, -.9, -.6, -.3)], lambda p, a=a, q=q: hell(a, 1.05) if p.y < -1.2 else q(p), False)
     n.loft([[Vector((x * bb, .1 + y * t, z)) for x, y in ((-1, -.7), (-.6, -1), (.6, -1), (1, -.7), (1, .7), (.6, 1), (-.6, 1), (-1, .7))] for z, bb, t in ((-.12, .55, .42), (.3, .66, .6), (1.0, .64, .5), (1.6, .62, .45), (1.95, .5, .34), (2.08, .2, .12))], q, True, True); fertig(n, "YeSocke%d" % var)
 n = neu(87); [n.klump((x, y, z), r, bunt(GRAU, lin('a9b4bd'))(), .8) for x, y, z, r in ((0, -.4, .3, 1.7), (1.5, -.9, .1, .9), (-1.6, -.7, .1, 1.0))]; [n.klump((x, y, z), r, WEISS, .45) for x, y, z, r in ((0, -.6, 1.35, 1.25), (1.5, -.9, .75, .7), (-1.6, -.7, .85, .75), (.9, .9, .05, .6), (-1.2, 1.1, .04, .7))]; fertig(n, "YeFels")
-n = neu(88); [n.kugel((0, 0, 0), .34, 9, 6, bunt(ROT, a=.9, b=1.1))]; [n.rohr([(math.cos(a) * .33, math.sin(a) * .33 * math.cos(t), math.sin(a) * .33 * math.sin(t)) for a in (x * 1.05 for x in range(7))], [.03] * 7, 3, hell(ROT, 1.2)) for t in (.3, 1.6)]; fertig(n, "YeKnaeuel")
 
 # ---------------------------------------------------------------- Ufo
-n = neu(90); lofti(n, ((-.55, 1.0), (-.4, 1.7), (-.05, 3.1), (.12, 3.2), (.3, 3.0), (.75, 1.6), (.85, 1.4)), 18, lambda p: hell(METALL if p.z > .1 else GRAU2, random.uniform(.93, 1.07)))
-n.kugel((0, 0, .8), 1.35, 12, 6, lin('8fe3d0'), .5, 1, .85); lofti(n, ((-.72, .95), (-.55, 1.0)), 12, glut(lin('c8ff9a')))
+n = neu(90); lofti(n, ((-.55, 1.0), (-.4, 1.7), (-.05, 3.1), (.12, 3.2), (.3, 3.0), (.75, 1.6), (.85, 1.4)), 14, lambda p: hell(METALL if p.z > .1 else GRAU2, random.uniform(.93, 1.07)))
+n.kugel((0, 0, .8), 1.35, 10, 5, lin('8fe3d0'), .5, 1, .85); lofti(n, ((-.72, .95), (-.55, 1.0)), 12, glut(lin('c8ff9a')))
 brett(n, (0, 2.95, .3), X, Vector((0, -.8, .5)), (1.3, .5, .05), GELB); [stange(n, (s * 1.3, -1.3, -.3), (s * 1.9, -1.9, -.9), .06, METALL, 4) for s in (-1, 1)]; fertig(n, "UfRumpf")
-n = neu(91); [n.klump(P(i * 30, 3.12, .1), .17, glut((lin('ff7a6a'), lin('ffe27a'), lin('8affb0'))[i % 3]), 1, 0) for i in range(12)]; fertig(n, "UfLichter")
+n = neu(91); [n.kugel(P(i * 30, 3.12, .1), .17, 4, 2, glut((lin('ff7a6a'), lin('ffe27a'), lin('8affb0'))[i % 3])) for i in range(12)]; fertig(n, "UfLichter")
 n = neu(92); AL = bunt(lin('8fd45a'), lin('7cc24a')); lofti(n, ((0, .22), (.35, .26), (.55, .12)), 8, TUERKIS); n.kugel((0, 0, .85), .42, 9, 5, AL, 0, 1, .85)
 for s in (-1, 1): auge(n, (s * .17, .33, .92), .14); stange(n, (s * .15, 0, 1.15), (s * .28, 0, 1.5), .025, GRUEN2, 4); n.kugel((s * .28, 0, 1.52), .07, 6, 4, glut(GELB)); n.rohr([(s * .22, 0, .45), (s * .42, .15, .35)], [.05, .05], 5, AL)
 fertig(n, "UfAlien")
@@ -259,11 +254,11 @@ if __name__ == "__main__":
         "kullertal": [("KuTor", EINS)] + wagen("RuKiste", "RaRad", "LeTraktor", 3.6) + [("KuFass", T((-3.4, 3.2, .55)))],
         "yeti": [("YeFels", EINS), ("YeLeib", T((0, 0, .9))), ("YeKopf", T((0, .1, 3.9))), ("YeArm", T((-1.5, .2, 3.3))), ("YeArm", T((1.5, .2, 3.3))), ("YeFuss", T((-.8, 2.4, 0))), ("YeSocke0", T((.8, 2.4, 0)))],
         "a_wagen": wagen("RuKiste", "RaHolz", "LeSeil", 0) + wagen("RuStamm", "RaStein", "LeLoeffel", 2.5) + wagen("RuWanne", "RaKaese", "LeTraktor", 5) + wagen("RuBanane", "RaRad", "LeSeil", 7.5) + wagen("RuKlo", "RaHolz", "LeSeil", 10) + [("QuProp", EINS), ("QuBlatt", T((0, -1.4, 1.75))), ("QuSchirm", T((2.5, -.9, .9))), ("QuGlocke", T((5, 1.2, 1.1))), ("QuFeder", T((7.5, 1.2, .7))), ("QuFaust", T((7.5, 2.4, .7))), ("HiHuhn", T((10, .9, .6)))],
-        "a_hind": [(m, T((i * 3.2, 0, 0))) for i, m in enumerate(("HiHuhn", "HiKapi", "HiHeu", "HiPilz", "HiSeife", "HiPfuetze", "HiSchaum", "HiSchanze", "HiPfeil"))] + [("HiFels", T((33, 0, 0)))],
+        "a_hind": [(m, T((i * 3.2, 0, 0))) for i, m in enumerate(("HiHuhn", "HiKapi", "HiHeu", "HiPilz", "HiSeife", "HiPfuetze", "HiSchaum", "HiSchanze"))] + [("HiFels", T((33, 0, 0)))],
         "a_tal": [(m, T((i * 6.5, 0, 0))) for i, m in enumerate(("KuZaun", "KuBaum", "KuTanne", "KuTribuene", "KuWerkstatt", "KuPodest", "KuRegal"))] + [("KuBogen", T((50, 0, 0)))],
         "a_spiel": [("LiStumpf", EINS), ("LiStamm", T((0, 0, 1.2)) @ R(-.3, 4, 'Y')), ("PoRohr", T((14, 0, 0))), ("PoSchild", T((18.5, 0, 0))), ("MaEimer", T((21, 0, 0))), ("KoTruhe", T((23, 0, 0)))],
         "a_kuh": [("KoVorn", T((0, 1, 0))), ("KoMitte", T((0, -.7, 0))), ("KoHinten", T((0, -1.4, 0))), ("KoKopf", T((0, 1.9, 2.95))), ("KoSchwanz", T((0, -2.0, 2.1)))],
-        "a_ufo": [("UfRumpf", T((0, 0, 3))), ("UfLichter", T((0, 0, 3))), ("UfAlien", T((3.5, 1, 0))), ("UfKoffer", T((4.6, 1, 0))), ("UfHaarreif", T((5.5, 1, 0))), ("UfAnd0", T((6.3, 1, 0))), ("UfAnd1", T((7, 1, 0))), ("UfAnd2", T((7.7, 1, 0))), ("KuPokal0", T((8.5, 1, 0))), ("KuPokal1", T((9.2, 1, 0)))],
+        "a_ufo": [("UfRumpf", T((0, 0, 3))), ("UfLichter", T((0, 0, 3))), ("UfAlien", T((3.5, 1, 0))), ("UfKoffer", T((4.6, 1, 0))), ("UfHaarreif", T((5.5, 1, 0))), ("UfAnd0", T((6.3, 1, 0))), ("UfAnd1", T((7, 1, 0))), ("UfAnd2", T((7.7, 1, 0))), ("KuPokal0", T((8.5, 1, 0)))],
     }
     if len(sys.argv) < 2: raus(os.path.join(D, "..", "models", "kuller216.glb"), list(out.values()))
     for z, teile in BILD.items():
