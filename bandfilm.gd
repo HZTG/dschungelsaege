@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.juke == null or fk.bandheld == null:
 		return
 	var b: Node = fk.bandheld
-	var da: bool = b.spiele and not b.headless and an() and b.ruhe.an and b.bahnen.has(main._my_id())
+	var da: bool = b.spiele and not b.headless and an() and not fk.bandmehr.frage.an and b.ruhe.an and b.bahnen.has(main._my_id())
 	if tuch and is_instance_valid(tuch):
 		tuch.visible = da
 	if not da:

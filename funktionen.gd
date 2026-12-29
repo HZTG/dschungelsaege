@@ -466,7 +466,7 @@ const SPASS_TIPPS := [
 	["vogelband", "Tipp: In Zone 7 steht die Bühne der Goldschnäbel. Sie halten sich für die beste Band der Welt. Spiel gegen sie, dann werdet ihr Freunde!"],
 	["strassenmusik", "Tipp: Nimm deine Gitarre im Wald in die Hand und klapp den Koffer auf. Spielst du im Takt, bleibt stehen, wer vorbeikommt."],
 	["bandkampf", "Tipp: Steht ihr zu zweit vor der Bühne, könnt ihr zusammen oder gegeneinander spielen. Am Ende hebt das Publikum die Kellen und entscheidet."],
-	["bandshow", "Tipp: Nach dem letzten Ton vom Lied kommt der Schlusswirbel. Haut alle auf die Tasten, so schnell ihr könnt. Euer Rekord bleibt stehen!"],
+	["bandshow", "Tipp: Nach dem letzten Ton vom Lied kommt der Schlusswirbel. Haut alle drauf, so schnell ihr könnt. Euer Rekord bleibt stehen!"],
 	["bandshow", "Tipp: Tiefe Töne vom Bass gehen bis in den Wald. Spiel viele davon, dann wacht hinter der Bühne jemand sehr Großes auf."],
 	["bandkleid", "Tipp: An der Bühne gibt es Bühnenkleidung. Schaffst du auf jedem Lied der Seite „Hart und dröhnend“ drei Sterne, bekommst du die Goldenen Nieten."],
 	["bandmehr", "Tipp: Nimm vor der Bühne den Taktstock. Dann singen die Tiere vom Waldrand, und du dirigierst sie."],
