@@ -43,8 +43,6 @@ var warte := RUHE
 var seit_hoch := INF
 var gebremst: Array = []  # [Knoten, Zeit seit dem letzten Mal]
 var bild_nr := 0
-var rufe := 0
-var tak_us := 0
 var probe := 0            # nur Messung (handymess.gd): 1 = drosseln wie bis Update 213, 2 = wie jetzt
 var fern: Array = []      # [Laub, Rinde] ohne discard
 var saum := preload("res://waldsaum.gd").new()
@@ -326,8 +324,6 @@ func takten(delta: float) -> void:
 				n.set_process(false)
 				gebremst.append([n, 0.0, datei in NUR_CAMP, false, 0])  # hinten: selten dran, Messung
 	var jedes := 1 if int(main.cfg.quality) > 0 and int(main.cfg.spar) == 0 else (3 if int(main.cfg.spar) >= 3 else 2)
-	if probe == 3:
-		jedes = 1
 	var weg: bool = main.players_node.get_child_count() == 1 and main.local_player != null and main._dist_c(main.local_player.global_position) > CAMP_WEIT
 	bild_nr += 1
 	for i in gebremst.size():
@@ -340,7 +336,6 @@ func takten(delta: float) -> void:
 				g[0]._process(g[1])
 				if probe > 0:
 					g[4] += Time.get_ticks_usec() - ab
-					rufe += 1
 			g[1] = 0.0
 
 

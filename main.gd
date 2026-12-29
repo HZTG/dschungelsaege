@@ -6162,9 +6162,7 @@ func _process(delta: float) -> void:
 		licht_dt = 0.0
 	_feuer_flackern()
 	if mobile and in_game and (tempo.probe > 0 or DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty()):
-		var ttt := Time.get_ticks_usec()
 		tempo.takten(delta)
-		tempo.tak_us += Time.get_ticks_usec() - ttt
 	_parrot_visuals(delta)
 	_fish_tick(delta)
 	_geheim_tick(delta)
