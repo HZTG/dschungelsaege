@@ -49,8 +49,8 @@ func aufbau() -> void:
 		planke(Vector3(1.24, 0.16, 1.2), Vector3(0, -0.08, -0.25), g)
 		stufen.append(g)
 	fern("Riesennest", NEST - Vector3(0, 0.15, 0))
-	var sb := saeule(1.7, 0.3, NEST - Vector3(0, 0.25, 0))
-	sb.name = "NestBoden"
+	for w in 2:                    # zwei Kästen über Kreuz: durch einen Zylinder fällt man genau in der Mitte hindurch
+		planke(Vector3(2.9, 0.5, 2.9), NEST - Vector3(0, 0.2, 0)).rotation.y = w * PI / 4.0
 	ei = fern("Riesenei", NEST + Vector3(0.6, 0.05, 0.5))
 
 
