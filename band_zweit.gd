@@ -376,6 +376,11 @@ func _berg(g: int) -> void:
 		_pruef(int(main.inv[g].get(ding, 0)) == vor + 1, "Grotte %d: ein %s, auch beim zweiten Mal" % [k, ding])
 
 
+func _warum(g: int, m: Node) -> String:
+	var p = main._player(g)
+	return "offen %s, nah %s, Gast %s, Ort %s, Bild %d" % [m.offen(), m.spieler_nah(g, 9.0), p.global_position if p else "fehlt", m.node.global_position if m.get("node") else "?", Engine.get_frames_per_second()]
+
+
 ## Ein Applaus oder ein Lied von vorher kann noch laufen: erst weiter, wenn eine Sekunde lang nichts im Weg ist
 func _frei_fuer(was: String, hindernis: Callable) -> void:
 	var ruhig := 0
@@ -399,7 +404,7 @@ func _konzert(g: int) -> void:
 	await _frei_fuer("Konzert", kz.hindernis)
 	var geld: float = main.money
 	await _soll(g, "plakat")
-	_pruef(kz.phase == "einlass" and kz.programm[0] == fk.bandheld.FEST, "Mia lädt ein und sucht das Lied aus dem Wald aus: %s %s" % [kz.phase, kz.programm])
+	_pruef(kz.phase == "einlass" and kz.programm[0] == fk.bandheld.FEST, "Mia lädt ein und sucht das Lied aus dem Wald aus: %s %s %s" % [kz.phase, kz.programm, _warum(g, kz)])
 	await _soll(g, "einlass")
 	kz.seit = 99.0
 	await _bis("Vorgruppe aus dem Wald", func(): return kz.phase == "vorband" and fk.konzertschau.vor_z == 23)
@@ -447,7 +452,7 @@ func _tour(g: int) -> void:
 	var bt: Node = fk.bandtour
 	await _frei_fuer("Tour", bt.hindernis.bind(5))
 	await _soll(g, "wagen")
-	_pruef(bt.phase == "laden" and fk.trudeband.dabei(), "Mia schickt die Band los, Trude kommt mit: %s %s" % [bt.phase, bt.hindernis(5)])
+	_pruef(bt.phase == "laden" and fk.trudeband.dabei(), "Mia schickt die Band los, Trude kommt mit: %s %s" % [bt.phase, _warum(g, bt)])
 	bt.seit = 0.0
 	main.local_player.global_position = bt.wagen_ort() + Vector3(2, 0.3, 2)
 	bt.req_mit(true)
