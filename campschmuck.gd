@@ -175,6 +175,8 @@ func _stellen(k: String, d: String) -> void:
 		for s in [erst, -erst]:
 			versuche.append([Vector3(s * (hw + ab.end.z + 0.2), 0, z), -s * PI / 2])
 		z += 0.6
+	if d == "Waescheleine":   # Wäsche hängt hinten, vorn verdeckt sie das Schild
+		versuche.reverse()
 	for i in 4:
 		for s in [erst, -erst]:
 			versuche.append([Vector3(s * (hw - ab.size.x * 0.5 - i * 0.5), 0, -ht - ab.end.z - 0.2), 0.0])
@@ -198,8 +200,10 @@ func _wegreihe() -> void:
 				var ab := _mass(d)
 				for i in 8:   # steht dort etwas, rückt es ein Stück weiter
 					var p: Vector3 = LP.MITTE + lang * (t + i * 0.75) + quer * (float(w[1]) + s * (float(w[2]) * 0.5 + 0.35 - ab.position.z))
+					if w[1] == LP.GASSE_Z and s > 0.0 and p.x < -22.0:   # hier biegt der Holzlaster aus (fahrer_weg.gd)
+						continue
 					var xf := Transform3D(Basis.looking_at(-quer * s), p)
-					if _passt(xf, ab):
+					if _passt(xf, ab) and main.lplan.flaeche(p, "", 1.8) == "":   # Ausbauten ragen vorn über die Grundfläche
 						_merken(d, LP.viertel_bei(p), xf, ab)
 						nr += 1
 						break
@@ -289,7 +293,7 @@ func _dinge_bauen() -> void:
 			je[q] = []
 		je[q].append([me, s[2]])
 	for k in LP.SCHMUCK:   # die Steinkreise für eigene Sachen (schmuckplatz.gd)
-		var e: Array = LP.BAU[k]
+		var e: Array = LP.SCHMUCK[k]
 		var o := Vector3(e[0], 0, e[1])
 		var q := "%s_%d" % [LP.viertel_bei(o), int(o.distance_to(LP.MITTE) > 40.0)]
 		je.get_or_add(q, []).append([main.glb_mesh(NEU, "Schmuckplatz"), Transform3D(Basis(Vector3.UP, deg_to_rad(e[2])), o)])

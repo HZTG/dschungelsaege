@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/sm_klo.png-49f1e59bfba83e655f85e5a1fec0cf81.c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1

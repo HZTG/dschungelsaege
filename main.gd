@@ -54,9 +54,9 @@ uniform vec3 grass_a : source_color = vec3(0.175, 0.52, 0.1);
 uniform vec3 grass_b : source_color = vec3(0.34, 0.68, 0.145);
 uniform vec3 dirt_a : source_color = vec3(0.4, 0.29, 0.17);
 uniform vec3 dirt_b : source_color = vec3(0.52, 0.4, 0.25);
-uniform vec3 weg_a : source_color = vec3(0.68, 0.56, 0.37);  // Camp-Wege: heller Sand statt roter Erde
-uniform vec3 weg_b : source_color = vec3(0.8, 0.68, 0.47);
-uniform vec3 stein_c : source_color = vec3(0.72, 0.69, 0.62);
+uniform vec3 weg_a : source_color = vec3(0.62, 0.5, 0.32);  // Camp-Wege: heller Sand statt roter Erde
+uniform vec3 weg_b : source_color = vec3(0.75, 0.62, 0.42);
+uniform vec3 stein_c : source_color = vec3(0.66, 0.63, 0.56);
 uniform vec3 kies : source_color = vec3(0.62, 0.6, 0.55);
 uniform vec3 spaene : source_color = vec3(0.85, 0.68, 0.4);
 varying vec2 wp;
@@ -157,6 +157,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		// Runde 215: Höfe sind Rasen mit runden Trittsteinen statt brauner Erde
 		vec2 tz = pp / 1.15 + vec2(hash(vec2(floor(pp.y / 1.15), 5.0)) * 0.5, 0.0);
 		float tr = 1.0 - step(0.42 + 0.06 * hash(floor(tz) + 2.0), length((fract(tz) - 0.5) * vec2(1.0, 1.15)));
+		tr *= step(hash(floor(tz) + 9.0), 0.7);
 		vec3 rund = stein_c * (0.86 + 0.24 * hash(floor(tz) + 6.0)) * (0.95 + 0.1 * korn);
 		if (bl <= 0.3) { boden = mix(col * vec3(1.05, 1.0, 0.85), rund, tr); }
 		else if (bl > 0.7) { boden = mix(erde, spaene, 0.35 + 0.4 * step(0.45, noise(pp * 1.4)) * step(0.3, korn)); }
@@ -184,7 +185,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		vec2 zf2 = fract(zq);
 		float fuge = mix(0.8, step(0.09, zf2.x) * step(zf2.x, 0.95) * step(0.12, zf2.y), nah);
 		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
-			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, ringweg < 2.4 ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.62) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
+			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, ringweg < 2.4 ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.86) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
 			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
 		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
 		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
@@ -192,13 +193,17 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		if (platz) { erde *= mix(0.55, 1.0, smoothstep(1.6, 4.5, d + noise(pp * 1.5))); }  // Ruß am Feuer
 		vec3 weg = mix(erde, mix(erde * 0.68, platte, fuge), pflaster);
 		weg *= 1.0 - 0.12 * smoothstep(0.75, 0.5, str);  // zum Rand etwas dunkler
+#ifdef BILD
+		weg *= 1.18;  // das Handy zeigt den Boden dunkler
+		boden *= 1.08;
+#endif
 		// Kante: Grasbüschel laufen über einen halben Meter in den Weg aus
 		float franse = (korn - 0.5) * 0.2 + (hash(floor(vec2(pp.x * 8.0, pp.y * 3.0))) - 0.5) * 0.1;
 		col = mix(col, boden, step(0.5, hof + franse));
 		col = mix(col, weg, step(0.5, str + franse));
 #ifdef BILD
 		if (str + franse >= 0.5 && max(abs(rel.x), abs(rel.y)) < 81.0) {
-			vec3 fern = mix(erde, mix(erde * 0.68, stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)), 0.8), pflaster) * (1.0 - 0.12 * smoothstep(0.75, 0.5, str));
+			vec3 fern = mix(erde, mix(erde * 0.68, stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)), 0.8), pflaster) * (1.0 - 0.12 * smoothstep(0.75, 0.5, str)) * 1.18;
 			weit_hell = clamp(dot(fern, vec3(1.0)) / max(dot(weg, vec3(1.0)), 0.01), 0.1, 1.9);
 		}
 #endif
@@ -219,7 +224,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		float weg_s = lm.r + welle * 0.6;
 		float hof_s = lm.g + welle;
 		float liegt = schnee * smoothstep(98.0, 84.0, d + noise(pp * 0.3) * 12.0) * (1.0 - step(0.44, weg_s));
-		liegt *= mix(1.0, 0.72 * step(0.42, noise(pp * 1.3)), step(0.5, hof_s));  // vor den Türen nur ein Hauch
+		liegt *= mix(1.0, 0.85 * step(0.3, noise(pp * 1.3)), step(0.5, hof_s));  // vor den Türen nur ein Hauch
 		vec3 decke = mix(vec3(0.6, 0.71, 0.9), vec3(0.84, 0.9, 0.98), floor(n * 5.0) / 5.0 + 0.2);
 		decke = mix(decke, vec3(0.95, 0.97, 1.0), step(0.2, weg_s));  // der Wall vom Schaufeln
 		col = mix(col, decke, clamp(liegt, 0.0, 1.0));

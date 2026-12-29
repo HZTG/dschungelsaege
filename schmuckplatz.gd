@@ -10,7 +10,7 @@ const GLB := "camp215"
 const SICHT := 48.0
 const NAH := 7.0
 const SOCKEL := 0.15
-const START := {"SchmuckFeuerWest": "zwerg"}
+const START := {"SchmuckFeuerSued": "zwerg"}
 ## Ding: [Name, Modell, bewegtes Teil, wo es sitzt, Freischaltung [Art, Zahl], was man dafür tut, was es sagt]
 const DINGE := {
 	"zwerg": ["Gartenzwerg Günther", "DingZwerg", "DingZwergAxt", Vector3(0, 0.5, -0.22), ["zone", 1], "", ["Seit drei Jahren hacke ich an dem Stumpf. Bald ist er durch.", "Pscht. Ich bin in Wirklichkeit ein Meter neunzig."]],
@@ -30,6 +30,7 @@ const DINGE := {
 }
 const FEST_DINGE := ["kugel", "hai", "kuerbis", "mond"]
 
+static var ORTE: Array = LP.SCHMUCK.keys()
 var steht := {}                # Platz -> {n, teil, ding, ruhe, an}
 var stand := "-"
 var dran := ""                 # Platz, vor dem ich gerade stehe
@@ -45,11 +46,11 @@ func offen() -> bool:
 
 
 static func ort(k: String) -> Vector3:
-	return Vector3(LP.BAU[k][0], 0, LP.BAU[k][1])
+	return Vector3(LP.SCHMUCK[k][0], 0, LP.SCHMUCK[k][1])
 
 
 static func dreh(k: String) -> float:
-	return deg_to_rad(float(LP.BAU[k][2]))
+	return deg_to_rad(float(LP.SCHMUCK[k][2]))
 
 
 func plaetze() -> Dictionary:
@@ -100,7 +101,7 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "SchmuckPlaetze"
 	main.add_child(node)
-	fk.kollision(node, LP.SCHMUCK.map(func(k): return [Vector3(1.0, 1.4, 1.0), ort(k) + Vector3(0, 0.7, 0)]))
+	fk.kollision(node, ORTE.map(func(k): return [Vector3(1.0, 1.4, 1.0), ort(k) + Vector3(0, 0.7, 0)]))
 	if not headless:
 		blase = fk.blase(node, 2.4)
 
@@ -192,7 +193,7 @@ func _abgleich() -> void:
 		if str(d.get(k, "")) != steht[k].ding:
 			steht[k].n.queue_free()
 			steht.erase(k)
-	for k in LP.SCHMUCK:
+	for k in ORTE:
 		var ding := str(d.get(k, ""))
 		if not DINGE.has(ding) or steht.has(k):
 			continue
@@ -230,7 +231,7 @@ func _neues() -> void:
 # ---------------------------------------------------------------- [E]
 
 func target(_pos: Vector3) -> Array:
-	for k in LP.SCHMUCK:
+	for k in ORTE:
 		if main._flat(main.local_player.global_position).distance_to(ort(k)) < 4.0 and fk.schaut(ort(k) + Vector3(0, 0.8, 0), 4.0, 0.84):
 			return ["platz", k]
 	return []
@@ -277,7 +278,7 @@ func fill() -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_stell(platz: String, ding: String) -> void:
-	if not host() or not platz in LP.SCHMUCK or (ding != "" and not hat(ding)):
+	if not host() or not platz in ORTE or (ding != "" and not hat(ding)):
 		return
 	var p: Node3D = main._player(main._sender())
 	if p == null or main._flat(p.global_position).distance_to(ort(platz)) > 7.0:
@@ -303,7 +304,7 @@ func selbsttest() -> Array:
 	var f := []
 	if gestellt({"a": "zwerg", "b": "klo"}, "b", "zwerg") != {"b": "zwerg"} or gestellt({"a": "zwerg"}, "a", "") != {}:
 		f.append("schmuckplatz doppelt")
-	for k in LP.SCHMUCK:
+	for k in ORTE:
 		if LP.auf_strasse(ort(k), 1.0) or main.lplan.flaeche(ort(k), k, 1.0) != "":
 			f.append("schmuckplatz %s steht im Weg" % k)
 	for ding in DINGE:
@@ -315,15 +316,15 @@ func selbsttest() -> Array:
 	var war: Vector3 = lp.global_position
 	main.prog.erase("schmuck_da")
 	main.prog["schmuck"] = {}
-	lp.global_position = ort(LP.SCHMUCK[1])
-	req_stell(LP.SCHMUCK[1], "hai")
+	lp.global_position = ort(ORTE[1])
+	req_stell(ORTE[1], "hai")
 	if not plaetze().is_empty():
 		f.append("schmuckplatz stellt auf, was keiner hat")
 	if not geben("hai") or geben("hai") or not hat("hai"):
 		f.append("schmuckplatz Andenken")
-	req_stell(LP.SCHMUCK[1], "hai")
-	req_stell(LP.SCHMUCK[4], "hai")   # zu weit weg
-	if plaetze() != {LP.SCHMUCK[1]: "hai"}:
+	req_stell(ORTE[1], "hai")
+	req_stell(ORTE[4], "hai")   # zu weit weg
+	if plaetze() != {ORTE[1]: "hai"}:
 		f.append("schmuckplatz aufstellen %s" % plaetze())
 	lp.global_position = war
 	for e in [["schmuck", alt], ["schmuck_da", alt_da]]:
@@ -343,18 +344,18 @@ func _alle_hin() -> void:
 func posen() -> void:
 	var dinge: Array = DINGE.keys()
 	for runde in 2:
-		for i in (LP.SCHMUCK.size() if runde == 0 else dinge.size() - LP.SCHMUCK.size()):
-			main.shot_posen.append(["schmuck_" + dinge[runde * LP.SCHMUCK.size() + i], func():
+		for i in (ORTE.size() if runde == 0 else dinge.size() - ORTE.size()):
+			main.shot_posen.append(["schmuck_" + dinge[runde * ORTE.size() + i], func():
 				_alle_hin()
 				var d := {}
-				for q in LP.SCHMUCK.size():
-					if runde * LP.SCHMUCK.size() + q < dinge.size():
-						d[LP.SCHMUCK[q]] = dinge[runde * LP.SCHMUCK.size() + q]
+				for q in ORTE.size():
+					if runde * ORTE.size() + q < dinge.size():
+						d[ORTE[q]] = dinge[runde * ORTE.size() + q]
 				main.prog["schmuck"] = d
-				var o := ort(LP.SCHMUCK[i])
-				main._pose(o + Basis(Vector3.UP, dreh(LP.SCHMUCK[i])) * Vector3(0.8, 0.1, -3.4), o + Vector3(0, 1.0, 0), -0.08)
+				var o := ort(ORTE[i])
+				main._pose(o + Basis(Vector3.UP, dreh(ORTE[i])) * Vector3(0.8, 0.1, -3.4), o + Vector3(0, 1.0, 0), -0.08)
 				await get_tree().create_timer(2.4).timeout])
 	main.shot_posen.append(["schmuck_fenster", func():
-		dran = LP.SCHMUCK[1]
+		dran = ORTE[1]
 		main._pose(ort(dran) + Vector3(2.0, 0.1, -2.4), ort(dran), -0.1)
 		await fk.zeig_fenster(self, ort(dran) + Vector3(0, 0.8, 0))])

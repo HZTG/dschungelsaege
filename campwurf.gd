@@ -81,8 +81,7 @@ func _umbau() -> void:
 	treffer = 0
 	art = soll()
 	var cj: Node = fk.campjahr
-	for i in cj.schmuck.size():
-		cj.schmuck[i].visible = art != "wasser" or i % 3 != 0
+	_blumen()
 	if art == "":
 		return
 	if cj.orte.is_empty():
@@ -103,6 +102,13 @@ func _umbau() -> void:
 			h[1].visibility_range_end = 60.0
 
 
+## Wo Melonenmänner stehen, machen die Sommerblumen Platz (campjahr.gd baut sie manchmal später)
+func _blumen() -> void:
+	var l: Array = fk.campjahr.schmuck
+	for i in range(0, l.size(), 3):
+		l[i].visible = art != "wasser"
+
+
 func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.prog.is_empty() or node == null:
 		return
@@ -111,6 +117,8 @@ func _process(delta: float) -> void:
 		acc = 1.0
 		if soll() != art and (headless or soll() != "schnee" or fk.campjahr.zeit == 3):   # erst wenn die Schneemänner stehen
 			_umbau()
+		elif art == "wasser":
+			_blumen()
 	if art == "":
 		return
 	if host():
@@ -366,7 +374,7 @@ func posen() -> void:
 				return
 			var o: Vector3 = ziele[0].o
 			var zu: Vector3 = (LP.MITTE - o).normalized()
-			main._pose(o + zu * 5.0 + Vector3(0, 0.1, 0), o + Vector3(0, 0.9, 0), 0.0)
+			main._pose(o + zu.rotated(Vector3.UP, 0.5) * 4.0 + Vector3(0, 0.1, 0), o + Vector3(0, 0.9, 0), 0.0)
 			vorrat[1] = 3
 			req_wurf(main.local_player.yaw, 0.0, true)
 			await get_tree().create_timer(0.22).timeout])
