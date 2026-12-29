@@ -15,7 +15,7 @@ ROT = mat("StoffRot", (0.85, 0.24, 0.2)); BLAU = mat("StoffBlau", (0.2, 0.46, 0.
 LILA = mat("StoffLila", (0.5, 0.3, 0.62)); GRUEN = mat("LeafGruen", (0.36, 0.66, 0.28)); LAUB2 = mat("LeafHell", (0.55, 0.78, 0.3)); SCHW = mat("GlattSchwarz", (0.12, 0.1, 0.12)); WEISS = mat("GlattWeiss", (0.96, 0.95, 0.92))
 TON = mat("LehmTon", (0.8, 0.42, 0.26)); GLOW = mat("LampGlow", (1.0, 0.85, 0.45), emit=(1.0, 0.7, 0.3)); TUERK = mat("LampTuerkis", (0.4, 1.0, 0.85), emit=(0.3, 1.0, 0.8))
 F1 = mat("F1Stoff", (0.9, 0.5, 0.2)); F2 = mat("F2Stoff", (1.0, 0.92, 0.75)); KAESE = mat("GlattKaese", (1.0, 0.8, 0.28)); KAESE2 = mat("GlattKaese2", (0.86, 0.6, 0.14)); TEIG = mat("GlattTeig", (0.9, 0.66, 0.36))
-FELL = mat("GlattMaul", (0.27, 0.25, 0.33)); FELL2 = mat("GlattMaul2", (0.4, 0.37, 0.47)); NASE = mat("GlattNase", (1.0, 0.55, 0.62)); BRAUN = mat("GlattDackel", (0.5, 0.27, 0.13)); BRAUN2 = mat("GlattDackel2", (0.8, 0.5, 0.25))
+FELL = mat("GlattMaul", (0.44, 0.38, 0.5)); FELL2 = mat("GlattMaul2", (0.68, 0.6, 0.72)); NASE = mat("GlattNase", (1.0, 0.55, 0.62)); BRAUN = mat("GlattDackel", (0.5, 0.27, 0.13)); BRAUN2 = mat("GlattDackel2", (0.8, 0.5, 0.25))
 ERDE = mat("LehmErde", (0.42, 0.29, 0.2)); GRAU = mat("StoneGrau", (0.6, 0.58, 0.6))
 A, B = {}, {}
 def neu(o, name, wo=A, origin=(0, 0, 0)): wo[name] = rund_kit.farben_in_ecken(join([x for x in o if x], name, origin))
@@ -199,9 +199,18 @@ for d, nm in ((A, "haus215"), (B, "fest215")):
     print(nm, sum(dreiecke(o) for o in d.values()), "Dreiecke", len(d))
 alle = {**A, **B}
 if "icons" in sys.argv:
+    import re   # Bilder in den Farben, in denen das Stück im Laden steht
     nur = sys.argv[sys.argv.index("icons") + 1:]
+    farb = [tuple(map(float, c.split(","))) if c else (1, 1, 1) for c in re.findall(r'\["[^"]+", Color(?:\.WHITE|\(([^)]+)\))\]', re.search(r"FARBEN := (.+?)\n##", open(os.path.join(D, "..", "lookliste.gd"), encoding="utf-8").read(), re.S)[1])]
+    kauf = {k: (int(a), int(b)) for k, a, b in re.findall(r'"(\w+)": \[\d+, (\d+), (\d+)\]', open(os.path.join(D, "..", "einrichten.gd"), encoding="utf-8").read())}
+    grund = lambda m: next(x for x in m.node_tree.nodes if x.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+    def dazu(n):   # was im Spiel als eigenes Teil daran hängt
+        t, p = {"Ein_discokugel": ("DiscoKugel", (0, 0.1, 1.4)), "Ein_zimmerbaum": ("ZbKrone", (0, 0, 0.3))}.get(n, (None, 0))
+        if t is None: return []
+        alle[t].location = p; bpy.context.view_layer.update(); return [alle[t]]
     for n, o in alle.items():
-        if n.startswith("Ein_") and (not nur or n[4:] in nur): render_icon(os.path.join(D, "..", "icons", n.lower() + ".png"), [o], 128, cam_dir=(0.8, 1.7, 0.6 if n not in ("Ein_pizza", "Ein_spiegelei") else 2.2))
+        for m, f in zip((F1, F2), kauf.get(n[4:], ())): grund(m).default_value = grund(mat("Muster%d" % f, farb[f])).default_value[:]
+        if n.startswith("Ein_") and (not nur or n[4:] in nur): render_icon(os.path.join(D, "..", "icons", n.lower() + ".png"), [o] + dazu(n), 128, cam_dir=(0.8, 1.7, 0.6 if n not in ("Ein_pizza", "Ein_spiegelei") else 2.2))
 elif sys.argv[-1].startswith("/"):
     for g, d in ((0, A), (1, B)):
         l = list(d.values()); 
