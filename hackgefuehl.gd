@@ -94,10 +94,14 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 	elif main.gh:  # Runde 212: gewöhnliche Treffer zeigen keine Zahl mehr, die Zahl ist etwas Besonderes
 		main.gh.probeschlag(pos)
 	stau = 0.0
+	if stufe_c > 0 and not crit and baum >= 0:      # Update 219: je höher die Combo, desto größer der Einschlag
+		ring(pos + aus * 0.05, aus, KOMBO_FARBE[mini(stufe_c, 3)], 0.5 + 0.22 * mini(stufe_c, 4))
+		if stufe_c >= 2:
+			splitter(pos, aus, _rinde(baum, c), _innen(baum, c), stufe_c >= 3)
 	ton.hieb(pos, crit, lp, baum, 0.0, perfekt, krit_n if crit else 0)
 	if lp:
 		lp.halt = halt
-		lp.stoss((1.25 if crit else (0.85 if perfekt > 0 else 0.7)) * tempo)
+		lp.stoss((1.25 if crit else (0.85 if perfekt > 0 else 0.7) + 0.1 * mini(stufe_c, 3)) * tempo)
 
 
 ## main.set_tree_hp: jemand hat getroffen (auch Mitspieler und Helfer)
@@ -786,6 +790,32 @@ func _ringe_bauen() -> void:
 		r_n.append(mi)
 		r_t.append(0.0)
 		r_gr.append(1.0)
+
+
+var stufe_c := 0
+var glut_c: StandardMaterial3D
+
+
+## Update 219: die Combo ist eine Stufe höher (oder vorbei): die Axt bekommt die Farbe der Stufe, dazu ein heller Klang
+func combo_stufe(s: int, hoch: bool) -> void:
+	if headless or main.local_player == null:
+		return
+	if hoch:
+		main.play_sfx("klingel", null, -7.0, 0.9 + 0.15 * mini(s, 4))
+		main.local_player.stoss(0.5)
+	if s == stufe_c and not hoch:
+		return
+	stufe_c = s
+	if glut_c == null:
+		glut_c = StandardMaterial3D.new()
+		glut_c.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glut_c.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glut_c.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	glut_c.albedo_color = Color(KOMBO_FARBE[mini(s, 3)], 0.1 + 0.07 * mini(s, 3))
+	var p = main.local_player
+	for a in [p.sammel, p.vsammel] + p.tools + p.view_tools:
+		if a and (a.material_overlay == null or a.material_overlay == glut_c):   # Glutaxt und Glanz behalten ihren eigenen Schein
+			a.material_overlay = glut_c if s > 0 else null
 
 
 func ring(pos: Vector3, aus: Vector3, c: Color, gross: float) -> void:

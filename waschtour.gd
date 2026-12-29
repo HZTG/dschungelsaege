@@ -439,7 +439,7 @@ func _kunde(f: Node3D, p: Node3D, delta: float) -> void:
 	var lauf: bool = f.tempo > 0.2
 	unten.tempo = f.tempo
 	f.bewegen(delta, "")
-	f.k.position = Vector3(0.07 * wank, 0.95 + 0.03 * absf(wank), 0)
+	f.k.position = Vector3(0.07 * wank, 1.2 + 0.03 * absf(wank), 0)
 	mantel.rotation = Vector3(0, 0, 0.07 * wank * (1.6 if lauf else 0.7))
 	f.k.rotation.z = mantel.rotation.z * 1.6
 	unten.global_transform = f.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.1))
@@ -461,7 +461,7 @@ func _umfallen(verkauft: bool) -> void:
 		f.teile[g].visible = true
 	unten.teile.ArmL.visible = true
 	unten.teile.ArmR.visible = true
-	f.schild.hand = Vector3(-0.45, 1.62, -0.05)
+	f.schild.hand = Vector3(-0.45, 1.62, -0.05) * FIGUR.GR
 	mantel.rotation = Vector3(-PI / 2, 0.4, 0)
 	mantel.reparent(haus().node)
 	mantel.position.y = 0.42
@@ -581,7 +581,7 @@ func _am_laster(f: Node3D, delta: float) -> void:
 			f.schild.hand = Vector3(-0.75, 1.9, 0)
 			_schreien(delta)
 	if int(ev.ph) in [0, 3]:
-		f.schild.hand = Vector3(-0.45, 1.62, -0.05)
+		f.schild.hand = Vector3(-0.45, 1.62, -0.05) * FIGUR.GR
 
 
 func _schreien(delta: float) -> void:
@@ -784,6 +784,15 @@ func posen() -> void:
 		_phase(1)
 		er().sagen(tr("GUTEN TAG. ICH BIN EIN MENSCH. EINEN FISCH BITTE."), 30.0)
 		await ma.get_tree().create_timer(1.5).timeout])
+	for i in 3:
+		ma.shot_posen.append(["ronny_%d" % i, func():      # Update 219: er allein, von nah
+			await los_.call("mantel", 0, 0, 0.1, lp, lp + Vector3(-6, 0, 0)).call()
+			aus_fx()
+			haus().nimm("tour")
+			er().anziehen([FIGUR.RONNY, FIGUR.RONNY.merged({"hut": 3, "ta": 1, "ja": 0}, true), FIGUR.RONNY.merged({"ob": 2, "ja": 3, "ta": 2, "ho": 4}, true)][i])
+			er().global_position = ma._flat(lp + Vector3(-2.6, 0, 0))
+			er().rotation.y = -PI / 2 + [0.25, -0.5, 2.6][i]
+			await ma.get_tree().create_timer(0.8).timeout])
 	ma.shot_posen.append(["waschtour_klau", func():
 		await los_.call("klau", 1, 0, 0.1, lp, lp + Vector3(-6, 0, 0)).call()
 		er().global_position = ma._flat(lp + Vector3(-1.2, 0, 0))
