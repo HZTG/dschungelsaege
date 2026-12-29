@@ -4,6 +4,7 @@ extends "res://freunde217.gd"
 ## Die drei Orte im Wald kommen nacheinander (REIHE219), damit nicht alles auf einmal ruft.
 
 const GV := "verrueckt219"
+const Neu219 := preload("res://verr219.gd")
 ## [Modul, ab Zone, Satz zum ersten Mal]
 const REIHE219 := [
 	["knopf", 1, "Im Wald steht ein großer roter Knopf. Auf dem Schild steht: Nicht drücken! Folgt den Pfeilen am Boden."],
@@ -18,6 +19,22 @@ static var takt9 := 0.0          # Host: Zeit bis zur nächsten Sache
 
 func offen() -> bool:
 	return alle or probe or stand("da").has(str(get_meta("wo", "")))
+
+
+## Alle anderen Orte der Zone suchen sich zuerst einen Platz, je Aufruf einer (sonst fände die große Fest-Wiese keinen mehr)
+func _finden() -> bool:
+	var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
+	if multiplayer.is_server() and not fp.has(str(node.name)):
+		for m in fk.module:
+			if m.get("wild") == wild and m.has_method("_finden") and not m is Neu219 and not fp.has(str(m.node.name)) and int(m.such_ab) <= Time.get_ticks_msec():
+				m._finden()
+				return false
+	if super():
+		return true
+	if multiplayer.is_server() and wild < int(main.unlocked_zone):   # alles voll: eine Zone weiter ist bestimmt noch Platz
+		wild += 1
+		such_ab = 0
+	return false
 
 
 ## Host, von knopf.gd aus: der nächste Ort kommt

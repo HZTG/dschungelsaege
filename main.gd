@@ -9497,7 +9497,7 @@ func _update_base_visuals() -> void:
 func _haende_frei() -> bool:
 	if local_player == null or funktionen == null:
 		return true
-	if laster.platz_von(_my_id()) >= 0 or draussen.bahn.platz_von(_my_id()) >= 0:
+	if laster.platz_von(_my_id()) >= 0 or draussen.bahn.platz_von(_my_id()) >= 0 or funktionen.sofa.platz_von(_my_id()) >= 0:
 		notify_local("Steig zuerst aus, dann kannst du bauen.")
 		return false
 	if fish_state != "":

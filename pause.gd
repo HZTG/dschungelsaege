@@ -199,6 +199,8 @@ func feststecken() -> void:
 	var me := multiplayer.get_unique_id()
 	if main.laster and main.laster.platz_von(me) >= 0:
 		main.laster.req_aussteigen.rpc_id(1)
+	if main.funktionen and main.funktionen.sofa.platz_von(me) >= 0:
+		main.funktionen.sofa.req_ab.rpc_id(1)
 		await get_tree().create_timer(0.4).timeout  # erst sagt der Gastgeber, dass der Sitz frei ist
 	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
 		main.draussen.bahn.req_aus.rpc_id(1)
