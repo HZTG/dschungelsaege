@@ -54,6 +54,7 @@ func _ort() -> void:
 	n.kiste(Vector3(-0.35, 1.3, 0.05), Vector3(1.3, 1.4, 0.05), BK.f("f2e2c0"), Vector3(-0.08, 0, 0))
 	for y in [0.62, 1.98]:
 		n.kiste(Vector3(-0.35, y, 0.03 + (y - 1.3) * 0.08), Vector3(1.42, 0.09, 0.09), hell_, Vector3(-0.08, 0, 0))
+	n.kiste(Vector3(-0.35, 2.2, 0.07), Vector3(1.4, 0.27, 0.07), BK.f("e8c48a"))
 	for i in 9:   # Kleckse auf dem Brett
 		var p := Vector3(-0.35 + n.rng.randf_range(-0.58, 0.58), n.rng.randf_range(0.72, 1.9), 0)
 		p.z = 0.012 + (p.y - 1.3) * 0.08
@@ -80,7 +81,7 @@ func _ort() -> void:
 	pinsel.position = Vector3(-0.2, 0.36, -0.12)
 	igel.add_child(pinsel)
 	figur = {"n": igel, "k": igel, "blase": fk.blase(node, 2.5)}
-	schild("AXT-MALPLATZ", Vector3(-0.35, 2.2, 0.0), 26)
+	schild("AXT-MALPLATZ", Vector3(-0.35, 2.2, 0.025), 27)
 	_zeigen()
 
 

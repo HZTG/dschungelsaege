@@ -7,7 +7,7 @@ extends "res://wald216.gd"
 
 const BAU := preload("res://riese217_bau.gd")
 const WF := preload("res://wegfrei.gd")
-const FLAECHE := AABB(Vector3(-4.8, 0.1, -4.1), Vector3(17.0, 6.0, 6.3))   # braucht er im Liegen
+const FLAECHE := AABB(Vector3(-4.8, 0.1, -11.0), Vector3(17.0, 6.0, 13.2))   # hier stehen so lange keine Bäume: 6 m tief braucht er im Liegen, davor ist freie Sicht
 const KREISE := [-1.2, 3.7, 8.6]   # drei Kreise entlang der Fläche müssen frei sein
 const KREIS_R := 3.1
 const ARBEIT := 105.0          # Sekunden Hacken, bis er fällt
@@ -133,8 +133,7 @@ func _versuch(z: int, meiden: Array, weit: float) -> Dictionary:
 	var q: float = lerpf(main.ZR[z - 1], main.ZR[z], randf_range(0.12, 0.88))
 	var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
 	var quer := Vector3(-sin(a), 0, cos(a)) * (1.0 if randf() < 0.5 else -1.0)   # vom Weg weg
-	var schraeg := 0.3 if weit < 4.0 else 1.3                                     # erst ordentlich neben dem Weg, notfalls schräg
-	var ry := atan2(quer.x, quer.z) + randf_range(-schraeg, schraeg)              # Gesicht zum Weg (-Z)
+	var ry := atan2(quer.x, quer.z) + randf_range(-1.3, 1.3)   # ungefähr Gesicht zum Weg (-Z)
 	var b := Basis(Vector3.UP, ry)
 	var p: Vector3 = main._at_q(a, q) + quer * (6.4 + randf() * weit + 3.0 * absf(sin(ry - atan2(quer.x, quer.z)))) - b * Vector3(4.5, 0, 0)
 	var n := 0
@@ -150,7 +149,7 @@ func _versuch(z: int, meiden: Array, weit: float) -> Dictionary:
 func platz_suchen(z: int, versuche := 2500) -> Dictionary:
 	var meiden := _meiden_kurz(z)
 	for v in versuche:
-		var f := _versuch(z, meiden, 1.0 + 20.0 * v / versuche)
+		var f := _versuch(z, meiden, 8.0 + 19.0 * v / versuche)
 		if not f.is_empty():
 			return f
 	return {}
@@ -167,9 +166,9 @@ func weiter_suchen() -> Dictionary:
 		var u: int = maxi(1, int(main.unlocked_zone))
 		var z := randi_range(maxi(1, u - 1), u)
 		such = {"z": z, "v": 0, "m": _meiden_kurz(z)}
-	for i in 6:
+	for i in 3:
 		such["v"] = int(such.v) + 1
-		var f := _versuch(int(such.z), such.m, 1.0 + 20.0 * int(such.v) / 2500.0)
+		var f := _versuch(int(such.z), such.m, 8.0 + 19.0 * int(such.v) / 2500.0)
 		if not f.is_empty():
 			f["z"] = int(such.z)
 			such = {}
