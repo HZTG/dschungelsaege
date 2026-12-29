@@ -1,40 +1,40 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 216
-Bäume: 223350  ms: 11294
-Welt gebaut in 22033 ms
+Bäume: 223350  ms: 10296
+Welt gebaut in 21610 ms
 KURZWEI Host ok   der Koffer steht im Wald
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 216
-Bäume: 223350  ms: 11388
-Welt gebaut in 22915 ms
+Bäume: 223350  ms: 10700
+Welt gebaut in 22198 ms
 KURZWEI Host ok   Gast ist im Tal
 KURZWEI Host ok   Turnstunde zu zweit
-KURZWEI Host ok   Turnstunde ist zu Ende: [801, [["Lumberjack71", 20.0, 1], ["Pinky", 14.5, -2], ["Schorsch", 14.4, -3], ["Rosalinde", 8.0, -1], ["Lumberjack60", 2.2, 787039514]]]
+KURZWEI Host ok   Turnstunde ist zu Ende: [440, [["Lumberjack51", 20.0, 1], ["Rosalinde", 14.6, -1], ["Pinky", 13.4, -2], ["Schorsch", 11.4, -3], ["Lumberjack15", 1.8, 1400500568]]]
 KURZWEI Host ok   Turnstunde: beide haben denselben Stand
 KURZWEI Host ok   Kissenschlacht zu zweit
-KURZWEI Host ok   Kissenschlacht ist zu Ende: [2, [["Lumberjack71", 99, 53, 1], ["Bongo", 33, 41, -2], ["Lumberjack60", 91, 101, 787039514], ["Schnuffel", 21, 91, -1]], 787039514]
-KURZWEI Host ok   beide treffen: { 1: 99, -1: 21, 787039514: 91, -2: 33 }
+KURZWEI Host ok   Kissenschlacht ist zu Ende: [2, [["Lumberjack51", 99, 69, 1], ["Bongo", 35, 41, -2], ["Lumberjack15", 93, 105, 1400500568], ["Schnuffel", 20, 72, -1]], 1400500568]
+KURZWEI Host ok   beide treffen: { 1: 99, 1400500568: 93, -2: 35, -1: 20 }
 KURZWEI Host ok   der Gast sieht dieselben Kämpfer
 KURZWEI Host ok   Kissenschlacht: beide haben denselben Stand
 KURZWEI Host ok   Handtuch-Krieg zu zweit
-KURZWEI Host ok   Handtuch-Krieg ist zu Ende: [2, [5, 5, 5, 4, -1, 1, 0, -1, -1, 1, -1, 1, -1, -1], [["Lumberjack60", 3, 787039514], ["Kapitän Gähn", 3, -2], ["Lumberjack71", 1, 1], ["Bongo", 1, -1]]]
+KURZWEI Host ok   Handtuch-Krieg ist zu Ende: [2, [5, 0, 4, 0, -1, 1, 1, -1, 4, -1, -1, 5, -1, -1], [["Lumberjack15", 2, 1400500568], ["Lumberjack51", 2, 1], ["Bongo", 2, -1], ["Kapitän Gähn", 2, -2]]]
 KURZWEI Host ok   beide sehen dieselben Handtücher
 KURZWEI Host ok   beide haben Liegen
 KURZWEI Host ok   Handtuch-Krieg: beide haben denselben Stand
 KURZWEI Host ok   Sprungturm zu zweit
-KURZWEI Host ok   Sprungturm ist zu Ende: [[-1, 1, 787039514], 2, 1.616602, 1.52493899999999, 3977, [["Lumberjack60", 28, 787039514], ["Lumberjack71", 28, 1], ["Bongo", 24, -1]]]
+KURZWEI Host ok   Sprungturm ist zu Ende: [[-1, 1, 1400500568], 2, 1.616602, 1.52493899999999, 6306, [["Lumberjack51", 30, 1], ["Lumberjack15", 27, 1400500568], ["Bongo", 20, -1]]]
 KURZWEI Host ok   beide springen gut, auch über die Leitung
 KURZWEI Host ok   Sprungturm: beide haben denselben Stand
 KURZWEI Host ok   Vortrag zu zweit
-KURZWEI Host ok   Vortrag ist zu Ende: [67221, 2, 2]
+KURZWEI Host ok   Vortrag ist zu Ende: [89189, 2, 2]
 KURZWEI Host ok   Vortrag: beide haben denselben Stand
 KURZWEI Gast ok   ohne Badesachen kommt keiner hinein
 KURZWEI Host ok   der Gast darf in den Whirlpool
-KURZWEI Host ok   der Gast wählt ein Faultier: { "t": 0.74042422870425, "s": 729, "x": [9.0, 0, 0], "wer": { "Lumberjack60": 0 }, "tag": 0, "sieg": 0 }
+KURZWEI Host ok   der Gast wählt ein Faultier: { "t": 0.73569492222267, "s": 804, "x": [4.0, 0, 0], "wer": { "Lumberjack15": 0 }, "tag": 0, "sieg": 0 }
 KURZWEI Host ok   Whirlpool und Rennen: beide haben denselben Stand
-KURZWEI Host ok   der Spielstand passt zur Form: { "turnen": [20.0, "Lumberjack71"], "kissen": { "Lumberjack71": 1 }, "huhn": { "Lumberjack60": 1 }, "tuch": [3, "Lumberjack60"], "platsch": [28, "Lumberjack60"], "eule": { "Lumberjack71": 1, "Lumberjack60": 1 }, "bad": { "Lumberjack60": 1 }, "enten": 1, "rennen": { "t": 0.74042422870425, "s": 729, "x": [9.0, 0, 0], "wer": { "Lumberjack60": 0 }, "tag": 0, "sieg": 0 } }
+KURZWEI Host ok   der Spielstand passt zur Form: { "turnen": [20.0, "Lumberjack51"], "kissen": { "Lumberjack51": 1 }, "huhn": { "Lumberjack15": 1 }, "tuch": [2, "Lumberjack15"], "platsch": [30, "Lumberjack51"], "eule": { "Lumberjack51": 1, "Lumberjack15": 1 }, "bad": { "Lumberjack15": 1 }, "enten": 1, "rennen": { "t": 0.73569492222267, "s": 804, "x": [4.0, 0, 0], "wer": { "Lumberjack15": 0 }, "tag": 0, "sieg": 0 } }
 KURZWEI ENDE OK
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
@@ -48,4 +48,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=348
+FERTIG code=0 sekunden=345
