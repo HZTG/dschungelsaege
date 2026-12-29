@@ -621,7 +621,7 @@ func posen() -> void:
 			var ohne := []
 			if e[3]:
 				e[3].visible = false
-				var pf := (e[3] == node)
+				var pf: bool = (e[3] == node)
 				(self if pf else hz).set_process(false)
 				ohne = await _zahl()
 				(self if pf else hz).set_process(true)
