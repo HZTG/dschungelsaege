@@ -176,6 +176,7 @@ const PLAN := {
 	"SchneckenRennen": [48.0, 312.0, 180.0, 8.4, 5.0, "Schneckenrennen", "spass"],
 	"TukanPost": [-4.0, 244.0, -90.0, 2.0, 1.2, "Tukan-Post", "spass"],
 	"FotoRaetsel": [9.0, 244.0, 0.0, 2.0, 1.2, "Foto-Rätsel", "spass"],
+	"Eisdiele": [61.0, 244.0, 0.0, 2.8, 2.0, "Eisdiele", "spass"],  # Runde 215
 	"KapiKarren": [-12.0, 258.0, 180.0, 1.8, 3.8, "Kapi-Karren", "wohnen"],
 	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
 	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],

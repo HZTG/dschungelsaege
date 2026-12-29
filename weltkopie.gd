@@ -42,7 +42,7 @@ static var FORM := {
 	"sondertag": {"tag": 0, "art": "", "vor": 0},
 	"hoehle": {"f": 1, "wer": {"*": 1}},
 	"schatten": {"w": 0, "st": {"*": [0]}, "tag": 0, "mal": 0},
-	"flohzirkus": {"*": [0]}, "chamaeleon": {"tag": 0, "x": 0, "z": 0, "r": 0, "art": "", "wer": [""], "n": {"*": 0}},
+	"eis": {"*": [""]}, "flohzirkus": {"*": [0]}, "chamaeleon": {"tag": 0, "x": 0, "z": 0, "r": 0, "art": "", "wer": [""], "n": {"*": 0}},
 	"zank": {"tag": 0, "s": 0, "wer": ""},
 	"scheuche": {"wer": "", "sk": 0, "hut": 0, "n": 0, "tag": 0},
 	"neu216": [""], "fotoraetsel": {"id": 0, "von": "", "p": [0, 0], "b": [0, 0, 0], "tag": "", "gef": ""}, "affenwurf": {"b": {"*": 0}, "w": ["", 0]}, "wackelturm": {"r": ["", 0], "h": {"*": 0}}, "schnecken": {"*": 0}, "kapimehr": {"bau": 1, "an": [""]},
