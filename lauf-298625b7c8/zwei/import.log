@@ -2544,11 +2544,11 @@ reimport: begin: (Re)Importing Assets steps: 12
 	reimport: step 3: sz_fern_gipfel.png
 	reimport: step 4: sz_fern_kahn.png
 	reimport: step 5: sz_fern_klavier.png
-	reimport: step 6: sz_fern_mucki.png
 	reimport: step 7: sz_fern_reise.png
 	reimport: step 8: sz_fern_rutsche.png
 	reimport: step 9: sz_fern_schwinger.png
 	reimport: step 10: sz_fern_stuehle.png
+	reimport: step 11: sz_fern_zoll.png
 	reimport: step 12: Finalizing Asset Import...
 reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 752
