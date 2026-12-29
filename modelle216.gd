@@ -25,6 +25,7 @@ static func bild_von(nm: String) -> B:
 		"tr": _traum(b, nm)
 		"ei": _ei(b, nm, z)
 		"sk": _kroete(b, nm)
+		"se": _see(b, nm)
 		"bild": _bild(b, nm)
 	return b
 
@@ -431,12 +432,16 @@ static func _ei(b: B, nm: String, _z: int) -> void:
 				var w := TAU * i / 14.0
 				b.kugel(Vector3(cos(w) * 4.6, 1.35, sin(w) * 4.6), 0.55, B.f(["7fb24a", "8fc255", "6aa03e"][i % 3]), 6, 4, Vector3(1.3, 0.5, 1))
 			b.loft([B.ring(Vector3(0, 0.02, 0), 4.4, 14), B.ring(Vector3(0, 0.5, 0), 3.4, 14)], B.f("c9b06a"))
-		"ei_ofen":   # kleiner Wärme-Ofen mit Gesicht
+		"ei_ofen", "ei_ofenaus":   # kleiner Wärme-Ofen mit Gesicht, aus = er schläft
+			var an := nm == "ei_ofen"
 			b.loft([B.ring(Vector3(0, 0, 0), 0.5, 9), B.ring(Vector3(0, 0.9, 0), 0.55, 9), B.ring(Vector3(0, 1.15, 0), 0.3, 9)], [B.f("4a4f58"), B.f("5d636e")])
 			b.rohr([Vector3(0, 1.1, 0.1), Vector3(0, 1.8, 0.15), Vector3(0.25, 2.0, 0.15)], [0.12], 7, B.f("3d424a"))
-			b.kiste(Vector3(0, 0.45, -0.5), Vector3(0.56, 0.4, 0.12), B.f("ff9a3a", true))
+			b.kiste(Vector3(0, 0.45, -0.5), Vector3(0.56, 0.4, 0.12), B.f("ff9a3a", true) if an else B.f("23262b"))
 			for s in [-1.0, 1.0]:
-				b.auge(Vector3(0.2 * s, 0.88, -0.48), 0.11)
+				if an:
+					b.auge(Vector3(0.2 * s, 0.88, -0.48), 0.11)
+				else:
+					b.kiste(Vector3(0.2 * s, 0.86, -0.53), Vector3(0.2, 0.045, 0.05), B.f("c9ced6"))
 				b.kiste(Vector3(0.3 * s, 0.05, -0.3), Vector3(0.16, 0.14, 0.4), B.f("3d424a"))
 
 
@@ -481,3 +486,41 @@ static func _kroete(b: B, nm: String) -> void:
 				b.kugel(Vector3(0.7 + 0.5 * i, 0.2 - 0.02 * i, 0.12 * i + (0.25 if i % 2 else -0.2)), 0.14, B.f("3b9478"), 6, 3, Vector3(1, 0.4, 1))
 		"sk_hinten":
 			b.loft([B.ring(Vector3(0, 0, 0), 0.5, 8, Vector3.RIGHT, 0.4), B.ring(Vector3(1.0, 0, 0.35), 0.55, 8, Vector3.RIGHT, 0.25), B.ring(Vector3(1.8, 0, 0.95), 0.2, 8, Vector3.RIGHT, 0.3)], [haut, B.f("7fd0b4")])
+
+
+# ---------------------------------------------------------------- Ottokar aus dem Bergsee (verb_dorf.gd)
+
+static func _see(b: B, nm: String) -> void:
+	var haut := B.f("4f7fa8")
+	match nm:
+		"se_hals":   # taucht unten aus dem Wasser, oben sitzt der Kopf bei (0, 4.4, -0.9)
+			b.rohr([Vector3(0, -2.5, 0.6), Vector3(0, 0, 0.9), Vector3(0, 2.0, 0.55), Vector3(0, 3.6, -0.3), Vector3(0, 4.4, -0.9)], [1.05, 0.95, 0.78, 0.62, 0.58], 10, [haut, B.f("5a8db8"), haut, B.f("5a8db8")])
+			b.rohr([Vector3(0, -2.0, -0.12), Vector3(0, 0.2, 0.2), Vector3(0, 2.0, 0.0), Vector3(0, 3.3, -0.72)], [0.62, 0.6, 0.5, 0.36], 8, B.f("e8dcae"))
+			for i in 7:
+				var t := i / 6.0
+				var p := Vector3(0, 0, 1.75).lerp(Vector3(0, 4.3, -0.2), t) + Vector3(0, 0, 0.25 * sin(t * PI))
+				b.rohr([p, p + Vector3(0, 0.25, 0.55)], [0.28, 0.03], 5, B.f("f2a24a"))
+		"se_kopf":   # Nacken im Ursprung
+			b.kugel(Vector3(0, 0.35, -0.6), 1.0, [B.f("4f7fa8"), B.f("5a8db8"), B.f("689cc6")], 11, 7, Vector3(0.95, 0.85, 1.1))
+			b.kugel(Vector3(0, 0.12, -1.75), 0.75, B.f("6aa0ca"), 10, 6, Vector3(1.0, 0.72, 1.1))
+			for s in [-1.0, 1.0]:
+				b.auge(Vector3(0.5 * s, 0.95, -1.1), 0.3)
+				b.kugel(Vector3(0.26 * s, 0.42, -2.4), 0.11, B.f("2a4560"), 6, 4)
+				b.rohr(bogen(Vector3(0.6 * s, 0.1, -2.1), Vector3(1.4 * s, 0.2, -2.3), Vector3(1.6 * s, -0.8, -1.9), 4), [0.08, 0.07, 0.05, 0.03], 5, B.f("e8dcae"))   # Schnurrbart
+				b.rohr([Vector3(0.75 * s, 0.6, -0.2), Vector3(1.5 * s, 0.95, 0.25)], [0.3, 0.04], 6, B.f("f2a24a"))
+			b.rohr(bogen(Vector3(-0.42, -0.14, -2.32), Vector3(0, -0.36, -2.6), Vector3(0.42, -0.14, -2.32), 4), [0.05], 5, B.f("2a4560"))
+			# eine Badeente sitzt auf ihm, schon immer
+			b.kugel(Vector3(0, 1.45, -0.55), 0.34, B.f("ffd23f"), 8, 5, Vector3(1, 0.75, 1.25))
+			b.kugel(Vector3(0, 1.82, -0.82), 0.22, B.f("ffd23f"), 8, 5)
+			b.kiste(Vector3(0, 1.8, -1.06), Vector3(0.18, 0.07, 0.18), B.f("f2762e"))
+			for s in [-1.0, 1.0]:
+				b.kiste(Vector3(0.1 * s, 1.9, -1.01), Vector3(0.05, 0.05, 0.04), B.f("231a14"))
+		"se_buckel":
+			b.loft([B.ring(Vector3(-1.5, -0.6, 0), 0.75, 8, Vector3(0.4, 1, 0)), B.ring(Vector3(-0.8, 0.45, 0), 0.8, 8, Vector3(1, 0.6, 0)), B.ring(Vector3(0.2, 0.75, 0), 0.8, 8, Vector3.RIGHT), B.ring(Vector3(1.1, 0.35, 0), 0.72, 8, Vector3(1, -0.7, 0)), B.ring(Vector3(1.7, -0.6, 0), 0.62, 8, Vector3(0.4, -1, 0))], [haut, B.f("5a8db8")])
+			for i in 3:
+				b.rohr([Vector3(-0.7 + 0.8 * i, 1.2 if i == 1 else 0.95, 0), Vector3(-0.5 + 0.8 * i, 1.85 if i == 1 else 1.5, 0)], [0.27, 0.03], 5, B.f("f2a24a"))
+		"se_boje":
+			b.loft([B.ring(Vector3(0, -0.35, 0), 0.3, 9), B.ring(Vector3(0, 0.05, 0), 0.52, 9), B.ring(Vector3(0, 0.3, 0), 0.45, 9), B.ring(Vector3(0, 0.55, 0), 0.2, 9)], [B.f("e0473c"), B.f("fbf6ea"), B.f("e0473c")])
+			b.rohr([Vector3(0, 0.5, 0), Vector3(0, 1.35, 0)], [0.04], 5, B.f("7a5233"))
+			b.scheibe([Vector2(-0.32, 1.02), Vector2(0.32, 1.02), Vector2(0.32, 1.4), Vector2(-0.32, 1.4)], 0.06, B.f("ffd34a"))
+			b.rohr([Vector3(0.45, 0.15, -0.2), Vector3(0.62, -0.4, -0.3), Vector3(0.5, -1.4, -0.2)], [0.05], 5, B.f("e6d6a8"))

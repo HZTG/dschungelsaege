@@ -115,4 +115,6 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	for k in fk.waldplatz.liste(5, "knochen"):
-		pose("knochen", k, 5, "knochen", 0.45, func(_k, d): d.t = 0.0, 0.2, 2.8)
+		pose("knochen", k, 5, "knochen", 0.45, func(_k, d):
+			main.prog.erase("knochen")
+			d.t = 0.0, 0.2, 2.8)

@@ -5817,6 +5817,7 @@ func _fill_ende() -> void:
 	var fe: Dictionary = finale.last_entry()  # Update 61: Sterne dieser Saison
 	if not fe.is_empty():
 		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: geschafft · alle haben mitgehauen · unter %d Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp." % finale.stern_stunden(season), [])
+	guistil.hinweis(overlay_body, "Schaut heute Nacht in den Himmel. Da steht jetzt ein neues Sternbild für jeden von euch.")  # Runde 216
 	draussen.insel.runde.wahl(overlay_body)  # Update 166
 	guistil.hinweis(overlay_body, "Axt, Rucksack, Sägemühle und Upgrades kosten dann %d Mal so viel wie in Runde 1." % RUNDE.preis(season + 1))
 	var sicher := prestige_confirm > Time.get_ticks_msec()
@@ -5969,6 +5970,7 @@ func _fill_overlay_inner() -> void:
 				funktionen.kapitel.inhalt(overlay_body)
 			2:
 				_fill_erfolge()
+				funktionen.abenteuer.inhalt(overlay_body)  # Runde 216
 				funktionen.lustig.inhalt(overlay_body)
 			3:
 				funktionen.rueckkehr.inhalt(overlay_body)
@@ -19363,7 +19365,7 @@ func _erf_tick(delta: float) -> void:
 	if erf_acc < 3.0:
 		return
 	erf_acc = 0.0
-	PLATTFORM.abgleichen(prog.get("erf", []) + prog.get("lustig", []))
+	PLATTFORM.abgleichen(prog.get("erf", []) + prog.get("lustig", []) + prog.get("abenteuer", []))
 	if not multiplayer.is_server():
 		return
 	var tb := 0

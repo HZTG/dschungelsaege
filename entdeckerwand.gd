@@ -11,7 +11,7 @@ const MODELL := "dorf199"
 const VERBORGEN := [4, 5, 6, 8, 9, 10, 11]       # Nummern in verborgen.gd ORTE, jeder Ort nur einmal
 const NICHT := 25                                # Zone 25 und die Wurzeln bleiben eine Überraschung
 const FELDER := ["Orte", "Leute", "Wunder"]
-const SPALTEN := [8, 5, 3]
+const SPALTEN := [9, 5, 3]
 const ZEILEN := [6, 5, 4]
 const FELD := Vector2(1.66, 1.88)
 const FELD_X := [1.83, 0.0, -1.83]               # Vorderseite ist -Z: links für den Betrachter ist +X
@@ -54,6 +54,13 @@ func liste(feld: int) -> Array:
 		a.append(["a", "Affen-Dorf", "affenkoenig", af.AB_ZONE, af.q() > 0, tr("Im Wald gibt es ein Dorf, in dem nur Affen wohnen. Ihr Baumhaus ist kaputt.")])
 		for m in [fk.fern_mammut, fk.fern_popcorn, fk.fern_pilz, fk.fern_schafe, fk.fern_kranich, fk.fern_streit, fk.fern_netz, fk.fern_domino, fk.fern_tilda, fk.vogelband, fk.fern_schlange, fk.fern_ameisenbaer, fk.fern_kroko, fk.fern_maschine, fk.fern_axtbaum, fk.fern_zeit, fk.fern_karla, fk.fern_skelett]:  # Runde 210
 			a.append(["f%d" % m.wild, m.name_da, "sz_fern%d" % m.wild, m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
+		var pr: Dictionary = main.prog   # Runde 216: was seit Runde 215 dazukam und nicht zu den Fern-Orten gehört
+		for e in [["x1", "Sockenland", "ein_sockenthron", 1, pr.get("stube", {}).values().any(func(d): return int(d.get("sk", 0)) > 0), "In deinem Haus fehlt immer eine Socke. Folge dem Gang unter deinem Haus."],
+			["x4", "Kopfüber-Höhle", "vb_hoehle", fk.kopfhoehle.ZONE, int(pr.get("hoehle", {}).get("f", 0)) > 0, "Irgendwo am Waldweg liegt ein Loch, in dem oben unten ist."],
+			["x7", "Ottokar im Bergsee", "otto216", 7, int(pr.get("verb", {}).get("otto", 0)) > 0, "Im versunkenen Dorf hängt eine Glocke an einer Boje. Läutet sie drei Mal."],
+			["x9", "Bibber-Ei", "ei216", 9, int(pr.get("riesenei", {}).get("s", 0)) + int(pr.get("riesenei", {}).get("o", 0)) > 0, "In Zone 9 klappert ein Ei mit den Zähnen. Ihm ist kalt."],
+			["x13", "Traum des Riesen", "traum216", 13, int(pr.get("traum", {}).get("n", 0)) > 0, "Lehnt euch an das Ohr des schlafenden Riesen in Zone 13."]]:
+			a.append([e[0], e[1], e[2], e[3], e[4], tr(e[5])])
 		if main.inseln_open():
 			a.append(["i", "Dschungel-Dorf", "insel", NICHT, main.prog.get("dorf199", {}).has("da"), tr("Auf der ersten Insel riecht es nach Suppe, und abends hört man Trommeln.")])
 	elif feld == 1:
@@ -87,6 +94,13 @@ func wo_ist(k: String) -> Vector3:
 				if m.get("name_da") != null and m.wild == n:
 					return m.node.position if m.node.visible else Vector3.INF
 		"i": return main.INSELN[0].pos
+		"x":
+			match n:
+				1: return Vector3.INF   # unter jedem Haus
+				4: return fk.kopfhoehle.EINGANG
+				7: return main.draussen.verborgen.ort(5).p
+				9: return fk.riesenei.node.position if fk.riesenei.node else Vector3.INF
+			return main.draussen.spaet.ort(13).p
 		"l": return fk.zonenleute.ort(n).p
 	var o: Node3D = fk.wunder._naechste(n)
 	return o.global_position if o else Vector3.INF

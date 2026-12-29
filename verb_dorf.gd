@@ -2,6 +2,7 @@ extends RefCounted
 ## Update 171: Versunkenes Dorf. Ein Bergsee auf einem Hügel. In der Trockenzeit (klima.gd, zwei Spieltage) sinkt das Wasser,
 ## und man geht zwischen den Häusern herum. In der Regenzeit steigt es wieder, nur die Turmspitze schaut heraus.
 ## Fünf Erinnerungen liegen in den Häusern. Sind alle beim Bürgermeister (ein Wels im Brunnen), gehen im Dorf die Lichter an, für immer.
+## Runde 216: Im vollen See hängt tief unten eine zweite Glocke. Wer sie an der Boje dreimal läutet, weckt Ottokar (prog.verb.otto = wie oft).
 ## Dazu in jeder Trockenzeit drei neue Muscheln. x() = Trockenzeit * 8 + geöffnete Muscheln, prog.verb.d = gefundene Erinnerungen
 
 
@@ -39,6 +40,22 @@ class Dorf extends "res://verb_ding.gd":
 	var n_ := 0
 	var gemeldet := false
 	var welle := false
+	# Runde 216: im vollen See hängt an der Boje ein Seil, und tief unten eine zweite Glocke. Dreimal läuten weckt Ottokar.
+	const OTTO := 42.0             # so lange bleibt er wach
+	const BOJE_N := 3
+	const GAEHN := ["Uaaah. Wer läutet denn da? Ist schon wieder Montag?", "Wie lange habe ich geschlafen? Zweihundert Jahre? Dann noch fünf Minuten.", "Oh, Besuch! Nicht erschrecken. Ich bin Ottokar. Ich esse nur Algen. Und einmal einen Hut.", "Pssst. Der Bürgermeister darf nicht wissen, dass ich hier keine Miete zahle."]
+	const KRAUL := ["Ha... ha... HATSCHIIII!", "Nicht an der Nase! Da bin ich ki... ki... TSCHIII!", "Oh, das tut gut. Weiter lin... HATSCHI!"]
+	var boje: Node3D
+	var otto: Node3D
+	var otto_kopf: Node3D
+	var buckel: Node3D
+	var otto_t := 99.0
+	var bim := 0.0
+	var nies := 9.0
+	var laeuten := 0               # Host
+	var laeut_ms := -99999         # Host
+	var wach_ms := -99999          # Host
+	var nase_ms := -99999          # Host
 
 	static func ort_im(h: int, seite: float, aussen: float, y: float) -> Vector3:
 		var w: float = 180.0 if h == 4 else HAUS[h]
@@ -89,7 +106,52 @@ class Dorf extends "res://verb_ding.gd":
 		var l: Label3D = sp.d.schild("BERGSEE\nBei Trockenheit bitte\nFüße abputzen", node, P(16, 12.75, 4.92) + Vector3(0, 0, -0.09), 34, Color(0.26, 0.14, 0.06), PI)
 		l.line_spacing = -8.0
 		l.double_sided = false
+		boje = gelenk(P(90, 8.2, VOLL))
+		_m("se_boje", Vector3.ZERO, boje)
+		otto = gelenk(P(270, 1.5, -9.0))
+		_m("se_hals", Vector3.ZERO, otto)
+		otto_kopf = gelenk(Vector3(0, 4.4, -0.9), otto)
+		_m("se_kopf", Vector3.ZERO, otto_kopf)
+		buckel = gelenk(Vector3(0.4, 0, 3.6), otto)
+		buckel.rotation.y = 1.5
+		_m("se_buckel", Vector3.ZERO, buckel)
 		zeigen()
+
+	func _m(nm: String, p: Vector3, eltern: Node3D) -> void:
+		var mi := MeshInstance3D.new()
+		mi.mesh = preload("res://modelle216.gd").netz(nm)
+		mi.material_override = main.zonen.blick_stoff
+		mi.position = p
+		mi.visibility_range_end = 200.0
+		eltern.add_child(mi)
+
+	func ottos() -> int:
+		return int(main.prog.get("verb", {}).get("otto", 0))
+
+	func otto_wach() -> bool:
+		return otto_t < OTTO
+
+	## Er taucht auf, schaut sich um und sinkt nach einer Weile schnarchend zurück
+	func _otto(delta: float) -> void:
+		otto_t += delta
+		bim = maxf(0.0, bim - delta * 0.6)
+		nies += delta
+		boje.visible = pegel > 2.6
+		boje.position.y = pegel + 0.06 * sin(uhr * 1.3)
+		boje.rotation = Vector3(0.06 * sin(uhr * 1.1), 0, 0.07 * sin(uhr * 0.9) + 0.35 * bim * sin(uhr * 11.0))
+		var auf := smoothstep(0.0, 3.5, otto_t) * (1.0 - smoothstep(OTTO - 5.0, OTTO, otto_t))
+		otto.visible = auf > 0.0
+		if not otto.visible:
+			return
+		otto.position.y = lerpf(-7.5, pegel - 1.6, auf) + 0.12 * sin(uhr * 1.2)
+		var l := ich()
+		var zu := l - otto.position
+		otto.rotation.y = lerp_angle(otto.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 1.2))
+		var hol := smoothstep(0.0, 1.2, nies) * (1.0 - smoothstep(1.2, 1.35, nies))
+		var tschi := smoothstep(1.2, 1.35, nies) * (1.0 - smoothstep(1.5, 2.6, nies))
+		otto_kopf.rotation.x = 0.1 * sin(uhr * 0.9) + 0.55 * hol - 0.75 * tschi - 0.25
+		otto_kopf.rotation.z = 0.08 * sin(uhr * 0.7)
+		buckel.position.y = 1.0 + 0.35 * sin(uhr * 1.1 + 1.0)
 
 	func platz(i: int) -> Array:
 		var r := RandomNumberGenerator.new()
@@ -133,6 +195,7 @@ class Dorf extends "res://verb_ding.gd":
 		kahn.position = P(62, 9.9, maxf(pegel - 0.05, 1.72)) + Vector3(0, 0.05 * sin(uhr * 1.1) if pegel > 1.8 else 0.0, 0)
 		kahn.rotation = Vector3(0, 0.5, 0.04 * sin(uhr * 0.9)) if pegel > 1.8 else Vector3(0.0, 0.5, -0.32)
 		redet = maxf(0.0, redet - delta)
+		_otto(delta)
 		schwung = maxf(0.0, schwung - delta * 0.35)
 		glocke.rotation.x = sin(uhr * 5.0) * 0.6 * schwung
 		var l := ich()
@@ -162,6 +225,36 @@ class Dorf extends "res://verb_ding.gd":
 			return
 		if was == "schau":
 			alle("schau", [i % 3])
+			return
+		if was == "boje" and pegel > 2.6:
+			var t := Time.get_ticks_msec()
+			if t - laeut_ms < 700 or t - wach_ms < OTTO * 1000.0:
+				return
+			laeuten = laeuten + 1 if t - laeut_ms < 20000 else 1
+			laeut_ms = t
+			alle("boje", [laeuten])
+			if laeuten >= BOJE_N:
+				laeuten = 0
+				wach_ms = t
+				var vd: Dictionary = main.prog.get_or_add("verb", {})
+				vd["otto"] = ottos() + 1
+				main.sync_prog.rpc(main.prog)
+				alle("otto", [ottos()])
+				if ottos() == 1:
+					main._send_team(0, "%s hat tief im Bergsee jemanden geweckt! Er heißt Ottokar und hat eine Ente auf dem Kopf." % main._pname(s))
+			return
+		if was == "nase":
+			var t := Time.get_ticks_msec()
+			if t - wach_ms < OTTO * 1000.0 - 6000.0 and t - nase_ms > 4000:
+				nase_ms = t
+				alle("nase", [randi() % KRAUL.size()])
+				for p in dabei(18.0):
+					if main.funktionen.heute_frei(p.peer_id, "ottokar", 1):
+						main.funktionen.heute_plus(p.peer_id, "ottokar")
+						var g: float = main.funktionen.preis(5.0)
+						main.money += g
+						main._give(p.peer_id, "fisch", 2)
+						main._tell(p.peer_id, "Ottokar hat zwei Fische ausgeniest. Einer schaut beleidigt.  +%s Geld" % main.fmt(g))
 			return
 		if not trocken():
 			return
@@ -193,6 +286,42 @@ class Dorf extends "res://verb_ding.gd":
 
 	func fx(was: String, d: Array) -> void:
 		match was:
+			"boje":
+				bim = 1.0
+				var k := clampi(int(d[0]), 1, BOJE_N)
+				ton("glocke", welt(Vector3(0, 0.5, 0)), 3.0, 0.8 - 0.12 * k)
+				ton("blubber", welt(boje.position), 0.0, 0.8)
+				funken(boje.position + Vector3(0, 0.2, 0), Color(0.75, 0.95, 1.0), 10)
+				sagen(["Tief unten macht es Boooong.", "Boooong. Da unten hat sich etwas bewegt.", "BOOOONG. Oh."][k - 1], boje.position + Vector3(0, 2.0, 0), 3.0)
+			"otto":
+				otto_t = -1.2
+				spaeter(1.2, func():
+					ton("spritz", welt(Vector3(0, pegel, 0)), 6.0, 0.5)
+					ton("rumpel", welt(Vector3(0, pegel, 0)), 2.0, 0.7)
+					for i in 5:
+						funken(P(72 * i, 2.4, pegel + 0.3), Color(0.8, 0.95, 1.0), 16))
+				spaeter(4.8, func():
+					ton("sz_wal", otto_kopf.global_position, 6.0, 0.6)
+					sagen(GAEHN[(int(d[0]) - 1) % GAEHN.size()], otto.position + Vector3(0, 7.6, 0), 6.0))
+				spaeter(OTTO - 3.0, func():
+					sagen("So. Gute Nacht. Und lasst die Ente, wo sie ist.", otto.position + Vector3(0, 7.4, 0), 4.0)
+					ton("sz_schnarch", otto_kopf.global_position, 3.0, 0.8))
+			"nase":
+				nies = 0.0
+				sagen(KRAUL[int(d[0]) % KRAUL.size()], otto.position + Vector3(0, 7.6, 0), 3.0)
+				ton("schluck", otto_kopf.global_position, 3.0, 0.6)
+				spaeter(1.25, func():
+					ton("spritz", otto_kopf.global_position, 8.0, 0.6)
+					ton("ei_trompete", otto_kopf.global_position, 0.0, 0.7)
+					var l := ich()
+					for i in 4:
+						funken(otto.position + Vector3(0, 4.4, 0) + (l - otto.position).normalized() * (2.0 + i), Color(0.8, 0.95, 1.0), 16)
+					if Vector2(l.x, l.z).length() < 13.0:   # weich ans Ufer gepustet
+						var lp = main.local_player
+						var weg := (l - otto.position) * Vector3(1, 0, 1)
+						lp.velocity.y = 6.5
+						lp.push = node.global_basis * weg.normalized() * 9.0
+						main.play_sfx("boing", lp.global_position, -4.0))
 			"schau":
 				sagen(["Tief unten siehst du ein Dach. Und noch eins!", "Da unten schwimmt ein Fisch durch ein Fenster.", "Wenn es lange trocken ist, sinkt der See."][clampi(int(d[0]), 0, 2)], P(0, 11.0, 4.6), 4.0)
 				ton("platsch", welt(P(0, 9.0, 3.0)), -8.0, 1.2)
@@ -233,6 +362,10 @@ class Dorf extends "res://verb_ding.gd":
 		var weit := Vector2(l.x, l.z).length()
 		if weit > 15.0:
 			return []
+		if pegel > 2.6 and otto_wach() and otto_t > 3.5 and otto_t < OTTO - 6.0 and nies > 4.0 and schaut(welt(otto.position + Vector3(0, 3.4, 0)), 9.5, 0.8):
+			return ["nase"]
+		if pegel > 2.6 and not otto_wach() and schaut(welt(boje.position + Vector3(0, 0.5, 0)), 4.6, 0.72):
+			return ["boje"]
 		if pegel > 2.0:
 			return ["schau"] if weit > 10.0 and schaut(welt(Vector3(l.x, 0, l.z).normalized() * (weit - 2.4) + Vector3(0, 3.0, 0)), 3.6, 0.7) else []
 		if weit > 9.5:
@@ -257,6 +390,10 @@ class Dorf extends "res://verb_ding.gd":
 				return "[E] Die Glocke läuten"
 			"schau":
 				return "[E] In den See schauen"
+			"boje":
+				return "[E] Die Glocke tief im Wasser läuten"
+			"nase":
+				return "[E] Ottokar an der Nase kraulen"
 		return "[E] Mit dem Bürgermeister reden"
 
 	func use(t: Array) -> void:
@@ -271,6 +408,14 @@ class Dorf extends "res://verb_ding.gd":
 			bitte(1, "fund", 0)
 			if not sp.liste("d").is_empty():
 				f.append("verb dorf fund unter Wasser")
+			pegel = VOLL
+			for i in 3:
+				laeut_ms = Time.get_ticks_msec() - 1000
+				bitte(1, "boje", 0)
+			bitte(1, "nase", 0)
+			if ottos() != 1 or main.funktionen.heute_n(1, "ottokar") != 1:
+				f.append("verb dorf Ottokar %d" % ottos())
+			main.prog.verb.erase("otto")
 			main.draussen.klima.force = "trocken"
 			for i in 5:
 				bitte(1, "fund", i)
@@ -290,7 +435,12 @@ class Dorf extends "res://verb_ding.gd":
 			main.draussen.klima.force = "regen" if voll else "trocken"
 			pegel = VOLL if voll else LEER
 			sp.daten()["d"] = [0, 1, 2, 3, 4] if alle_da else []
-		return [["dorf_voll", 0.45, P(8, 14.4, 3.0), Vector3(0, 3, 0), -0.12, stell.bind(true, false)],
+		return [["dorf_otto", 0.45, P(200, 14.6, 3.1), Vector3(0, 5, 0), 0.06, func():
+				stell.call(true, true)
+				otto_t = 5.0
+				otto.position.y = pegel - 1.6
+				sagen(GAEHN[2], otto.position + Vector3(0, 7.6, 0), 9.0)],
+			["dorf_voll", 0.45, P(8, 14.4, 3.0), Vector3(0, 3, 0), -0.12, stell.bind(true, false)],
 			["dorf_leer", 0.45, P(8, 13.0, 3.7), Vector3(0, 1, 0), -0.3, stell.bind(false, false)],
 			["dorf_platz", 0.45, P(20, 6.4, 0.2), Vector3(0, 1.0, 1), -0.02, stell.bind(false, false)],
 			["dorf_haus", 0.45, ort_im(1, 0.0, -2.3, 0.2), ort_im(1, -0.2, 1, 1), -0.05, stell.bind(false, false)],

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Die EINE Stelle für Steam-Erfolge. Heute gibt es kein Steam-Konto, darum meldet diese Datei noch nichts nach außen.
-## Das Spiel vergibt seine Erfolge wie immer (main.ERFOLGE, lustig.LISTE). main._erf_tick ruft abgleichen() alle 3 Sekunden
+## Das Spiel vergibt seine Erfolge wie immer (main.ERFOLGE, lustig.LISTE, abenteuer.LISTE). main._erf_tick ruft abgleichen() alle 3 Sekunden
 ## auf JEDEM Rechner auf, auch bei Gästen und auch für Erfolge aus alten Spielständen. Jeder Name wird je Spielstart einmal gemeldet.
 ## Steam anschließen: in melden() die zwei Aufrufe von GodotSteam eintragen, mehr nicht:
 ##   Steam.setAchievement(api_name(id)); Steam.storeStats()
@@ -91,7 +91,7 @@ static func melden(_id: String) -> void:
 
 ## Alle Erfolge, die Steam kennen muss: [Kennung, Name, Text]
 static func liste(main: Node) -> Array:
-	return main.ERFOLGE + main.funktionen.lustig.LISTE
+	return main.ERFOLGE + main.funktionen.lustig.LISTE + main.funktionen.abenteuer.LISTE
 
 
 static func selbsttest(main: Node) -> Array:

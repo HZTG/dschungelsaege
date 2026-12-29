@@ -17,7 +17,7 @@ const HUEFTE := Vector3(0, 2.45, 0)
 ## Knochen -> [Ort im Leib, Größe]
 const ORT := [Vector3(0, 1.75, -3.05), Vector3(0, 1.7, -3.3), Vector3(0, 0.25, -1.5), Vector3(0, 0.05, -0.95), Vector3(0, 0.0, 0.55), Vector3(0, 0.0, 2.05), Vector3(-0.75, -0.05, -0.95), Vector3(0.75, -0.05, -0.95),
 	Vector3(-0.68, -0.05, 2.1), Vector3(0.68, -0.05, 2.1), Vector3(0, 0.05, 2.45), Vector3(0, -0.15, 4.0)]
-const ABSTAND := 4.2
+const ABSTAND := 6.5
 const FREUDE := 6.0
 const PFOTE := 1800.0
 
@@ -212,7 +212,8 @@ func _laufen(delta: float) -> void:
 		if spur.size() > 60:
 			spur.pop_front()
 	if ort_ == Vector3.INF or ort_.distance_to(q) > 45.0:
-		ort_ = spur[0] if spur[0].distance_to(q) < 45.0 else q
+		var her: Vector3 = Vector3(0, 0, 1) if ort_ == Vector3.INF else q.direction_to(ort_)   # nach einem Teleport nicht mitten im Freund
+		ort_ = spur[0] if spur.size() > 1 and spur[0].distance_to(q) < 45.0 else main._flat(q + her * ABSTAND)
 		spur = [ort_, q]
 	var lp: Vector3 = main.local_player.global_position
 	if main._flat(lp).distance_to(ort_) > 95.0:   # keiner sieht ihn: nur mitrechnen
