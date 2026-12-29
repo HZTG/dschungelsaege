@@ -265,7 +265,7 @@ func _backen(teile: Array, glatt := false, tausch := {}) -> ArrayMesh:
 			var i := 1 if not glatt and sm and sm.albedo_texture and sm.resource_name.contains("Wood") else 0
 			var farbe: Color = tausch.get(sm.resource_name, sm.albedo_color) if sm else Color(0.4, 0.65, 0.8)
 			farbe = farbe.lightened(0.14).srgb_to_linear() * 1.3  # ohne Textur und klein: etwas heller, sonst versinkt es
-			var a := me.surface_get_arrays(si)
+			var a := preload("res://flaechen.gd").lies(me, si)
 			_dazu(genau[i], a, t[1], farbe)
 			if hat_fern:
 				var fl: Array = FERN.flaeche(me, si)
