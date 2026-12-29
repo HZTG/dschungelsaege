@@ -109,7 +109,7 @@ func teil(nm: String, pos := Vector3.ZERO, eltern: Node3D = null, gr := 1.0, ry 
 	if klein or main.mobile:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if klein:
-		mi.visibility_range_end = DINGE_S
+		mi.visibility_range_end = DINGE_S if not main.mobile else 32.0
 	(eltern if eltern else drin).add_child(mi)
 	return mi
 
