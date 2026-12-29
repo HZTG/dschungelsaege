@@ -324,11 +324,11 @@ func _ein_ort(g: int, art: String) -> void:
 	_einmal(plus, soll, art)
 
 
-## Dazwischen kann noch eine Überraschung aus quatsch.gd kommen (immer zwölf Stämme) oder eine Tagesaufgabe der Zunft (25 oder 50)
+## Dazwischen kann noch eine Überraschung aus quatsch.gd kommen (immer zwölf Stämme) eine Tagesaufgabe der Zunft (25 oder 50) oder ein seltener Besucher aus dem Wald (je Spieler 5)
 func _einmal(plus: float, soll: float, was: String) -> void:
 	var stamm: float = main.zone_value(main.unlocked_zone) * main.lohn_mult()
 	var gut := false
-	for q in [0.0, 12.0]:
+	for q in [0.0, 5.0, 10.0, 12.0, 17.0, 22.0]:
 		for u in [0.0, 25.0, 50.0]:
 			gut = gut or absf(plus - (q + u) * stamm - soll) < soll * 0.1
 	_pruef(gut, "%s: genau einmal belohnt (%.2f)" % [was, plus / soll])
@@ -376,12 +376,27 @@ func _berg(g: int) -> void:
 		_pruef(int(main.inv[g].get(ding, 0)) == vor + 1, "Grotte %d: ein %s, auch beim zweiten Mal" % [k, ding])
 
 
+## Ein Applaus oder ein Lied von vorher kann noch laufen: erst weiter, wenn eine Sekunde lang nichts im Weg ist
+func _frei_fuer(was: String, hindernis: Callable) -> void:
+	var ruhig := 0
+	for i in 60:
+		fk.campfest.rest = 0.0
+		await _warte(0.5)
+		var nein: String = hindernis.call()
+		ruhig = ruhig + 1 if nein == "" else 0
+		if nein != "":
+			print("BANDZWEI Host wartet auf %s: %s" % [was, nein])
+		if ruhig >= 3:
+			return
+	_pruef(false, "%s kann nicht anfangen: %s" % [was, hindernis.call()])
+
+
 ## Mia lädt ein, der Gastgeber spielt Tuba mit, Ben kommt mitten hinein
 func _konzert(g: int) -> void:
 	var kz: Node = fk.konzert
 	main.prog["konzert"] = {"r": 3, "hin": 4}
 	main.stop_song.rpc()
-	await _warte(1.0)
+	await _frei_fuer("Konzert", kz.hindernis)
 	var geld: float = main.money
 	await _soll(g, "plakat")
 	_pruef(kz.phase == "einlass" and kz.programm[0] == fk.bandheld.FEST, "Mia lädt ein und sucht das Lied aus dem Wald aus: %s %s" % [kz.phase, kz.programm])
@@ -430,11 +445,9 @@ func _konzert(g: int) -> void:
 ## Mia schickt die Band los und fährt hinten mit, der Gastgeber auch. Lena kommt dazu und findet noch Platz auf Trude
 func _tour(g: int) -> void:
 	var bt: Node = fk.bandtour
-	fk.campfest.rest = 0.0
-	await _warte(1.0)
-	var nein: String = bt.hindernis(5)
+	await _frei_fuer("Tour", bt.hindernis.bind(5))
 	await _soll(g, "wagen")
-	_pruef(bt.phase == "laden" and fk.trudeband.dabei(), "Mia schickt die Band los, Trude kommt mit: %s %s %s" % [bt.phase, nein, bt.hindernis(5)])
+	_pruef(bt.phase == "laden" and fk.trudeband.dabei(), "Mia schickt die Band los, Trude kommt mit: %s %s" % [bt.phase, bt.hindernis(5)])
 	bt.seit = 0.0
 	main.local_player.global_position = bt.wagen_ort() + Vector3(2, 0.3, 2)
 	bt.req_mit(true)
