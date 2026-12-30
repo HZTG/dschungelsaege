@@ -1,1 +1,1 @@
-[{"name":"karte","bild":true,"minuten":20,"args":"--shot --host --port=7000 --weltkarte --wait=6"},{"name":"party","bild":true,"minuten":20,"args":"--shot --host --port=7000 --spass=nachtparty"}]
+[{"name":"a","bild":true,"minuten":20,"args":"--shot --host --port=7000 --deutsch --pchud --pcgr=1920x1080"},{"name":"b","bild":true,"minuten":20,"args":"--shot --host --port=7000 --pchud --pcgr=1280x720"}]

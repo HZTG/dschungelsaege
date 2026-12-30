@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 220  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 221  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -19527,7 +19527,10 @@ func _draw_compass() -> void:
 	var w := compass.size.x
 	var h := compass.size.y
 	var k := h / 24.0  # alles wächst mit der Leiste
-	compass.draw_style_box(hud_sb(), Rect2(0, 0, w, h))  # Update 84: schlicht
+	if hud2 and hud2.brett:
+		compass.draw_style_box(hud2.brett, Rect2(-14, -8, w + 28, h + 16))
+	else:
+		compass.draw_style_box(hud_sb(), Rect2(0, 0, w, h))  # Update 84: schlicht
 	var yaw: float = local_player.yaw
 	for i in 16:
 		var x := _compass_x(-i * PI / 8.0, yaw, w)
