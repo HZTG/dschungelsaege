@@ -291,7 +291,7 @@ class Unbekannt extends "res://ecke.gd":
 		return ["stiefel"] if kuehn <= 0.0 and schaut(welt(STIEFEL), 4.2, 0.7) else []
 
 	func prompt(_t: Array) -> String:
-		return "[E] Den Riesen-Stiefel anprobieren"
+		return "[E] Den Riesenstiefel anprobieren"
 
 	func use(_t: Array) -> void:
 		will("stiefel")

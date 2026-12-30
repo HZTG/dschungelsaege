@@ -117,7 +117,7 @@ func req_frage() -> void:
 		if fk.heute_frei(s, "flocke", 1):
 			plus("lob")
 			main._give(s, "eiskristall", 1)
-		lohn(s, "flocke", 4.0, "Herr Flocke schenkt dir seinen Lieblings-Eiszapfen.", 1)
+		lohn(s, "flocke", 4.0, "Herr Flocke schenkt dir seinen Lieblingseiszapfen.", 1)
 	elif n >= 3:
 		frage_n[s] = [jetzt, 0]
 		satz_fx.rpc(s, "So. Jetzt reicht es!", [], "wurf")

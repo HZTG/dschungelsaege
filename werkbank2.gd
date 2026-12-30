@@ -16,9 +16,9 @@ const STUECKE := {"keil": ["WbKeil", Vector3(-0.47, 1.08, -0.15)], "sandale": ["
 	"scheuche": ["WbScheuche", Vector3(0.5, 1.08, -0.1)]}
 const EGO_T := 3.0     # so lange dauert die Hand-Szene, dann ist das Stück fertig
 const PROJ := [
-	{"name": "Werkzeugwand", "holz": 25, "bonus": "+5 % Hack-Schaden für alle", "zone": 1},
-	{"name": "Schnitzbank", "holz": 60, "bonus": "Werkbank-Sachen wirken doppelt so lange", "zone": 2},
-	{"name": "Holz-Kran", "holz": 150, "bonus": "+5 % Holzpreis für alle", "zone": 3},
+	{"name": "Werkzeugwand", "holz": 25, "bonus": "+5 % Schaden für alle", "zone": 1},
+	{"name": "Schnitzbank", "holz": 60, "bonus": "Sachen von der Werkbank wirken doppelt so lange", "zone": 2},
+	{"name": "Holzkran", "holz": 150, "bonus": "+5 % Holzpreis für alle", "zone": 3},
 ]
 const TEILE := 4
 const BLICK := 0.975

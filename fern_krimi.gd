@@ -15,7 +15,7 @@ const FAELLE := [
 	[2, ["Es hat gewackelt, als jemand Großes kam.", "Von unten klang es nach sehr schweren Schritten.", "Ich? Ich habe nur kurz am Kuchen gerochen. Mit dem ganzen Mund."]],
 	[2, ["Ich passe in den Kuchen hinein. Aber er nicht in mich.", "Mir hat er nicht einmal ein Stück angeboten!", "Welcher Kuchen? Der mit der Sahne, links oben, zweite Schicht? Nie gesehen."]]]
 const UNSCHULD := ["Ich? NIEMALS! Schau in meinen Bauch! Leer!", "Ich bin beleidigt. Aber nur ein bisschen.", "Falsch! Der echte Dieb kichert schon."]
-const GESTEHT := ["Na gut! Ich war es! Er hat mich so angeschaut! Mit Sahne! BÖÖÖRPS!", "Ja, ja, ja! Es war ein Notfall! Ein Kuchen-Notfall! BÖÖÖRPS!", "Ertappt. Aber er war sooo lecker. BÖÖÖRPS! Entschuldigung."]
+const GESTEHT := ["Na gut! Ich war es! Er hat mich so angeschaut! Mit Sahne! BÖÖÖRPS!", "Ja, ja, ja! Es war ein Notfall! Ein Kuchennotfall! BÖÖÖRPS!", "Ertappt. Aber er war sooo lecker. BÖÖÖRPS! Entschuldigung."]
 
 var figur: Array = []
 var gehoert := 0              # Bits: wen habe ich schon gefragt (nur ich)
@@ -25,7 +25,7 @@ var rot := [0.0, 0.0, 0.0]
 
 
 func _init() -> void:
-	_neu("krimi", 11, 5.0, "Der Kuchen-Krimi", "Lumi: Ein Tisch, ein leerer Teller und drei, die in die Luft schauen. Hier fehlt ein Kuchen!", "hecken")
+	_neu("krimi", 11, 5.0, "Der Kuchenkrimi", "Lumi: Ein Tisch, ein leerer Teller und drei, die in die Luft schauen. Hier fehlt ein Kuchen!", "hecken")
 	bild_ = "torte"
 
 

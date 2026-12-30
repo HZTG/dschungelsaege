@@ -31,13 +31,13 @@ const GENUG := 12                # so viele Töne, dann freut sich die Orgel
 
 
 func kapitel() -> Array:
-	return [[5, "Das leuchtende Rohr anschlagen", "Im Kristall-Hain summt etwas. Schlagt das leuchtende Rohr an!", "Die Orgel erinnert sich. Zwei neue Rohre wachsen!"],
+	return [[5, "Das leuchtende Rohr anschlagen", "Im Kristallhain summt etwas. Schlagt das leuchtende Rohr an!", "Die Orgel erinnert sich. Zwei neue Rohre wachsen!"],
 		[6, "Das leuchtende Rohr anschlagen", "Die Orgel summt lauter. Spielt ihr die nächsten Töne vor!", "Alle sieben Rohre stehen wieder!"],
-		[8, "Das leuchtende Rohr anschlagen", "Die Orgel wartet auf ihr großes Lied. Spielt es zusammen!", "Die Kristall-Orgel singt im ganzen Wald!"]]
+		[8, "Das leuchtende Rohr anschlagen", "Die Orgel wartet auf ihr großes Lied. Spielt es zusammen!", "Die Kristallorgel singt im ganzen Wald!"]]
 
 
 func werkzeug() -> Array:
-	return ["Echo-Axt", "Triffst du genau im Takt, schlägt eine gläserne Axt gleich noch einmal zu."]
+	return ["Echoaxt", "Triffst du genau im Takt, schlägt eine gläserne Axt gleich noch einmal zu."]
 
 
 func warten() -> String:
@@ -143,7 +143,7 @@ func kapitel_fx(k: int) -> void:
 # ---------------------------------------------------------------- Runde 207: nachspielen
 
 func wende() -> Array:
-	return ["Die Orgel hat ein neues Lied gelernt. Hört zu und spielt es Rohr für Rohr nach!", "Ihr könnt das neue Lied! Die Kristall-Orgel singt es im ganzen Wald.", "kristall", 2]
+	return ["Die Orgel hat ein neues Lied gelernt. Hört zu und spielt es Rohr für Rohr nach!", "Ihr könnt das neue Lied! Die Kristallorgel singt es im ganzen Wald.", "kristall", 2]
 
 
 ## [Stück, Ton]
@@ -320,7 +320,7 @@ func wieder() -> Array:
 
 
 func wieder_satz(_t: Array) -> String:
-	return "[E] An die Kristall-Orgel setzen"
+	return "[E] An die Kristallorgel setzen"
 
 
 func wieder_tun(_t: Array) -> void:
@@ -329,7 +329,7 @@ func wieder_tun(_t: Array) -> void:
 
 func fenster(body: Node) -> void:
 	var g: Node = main.guistil
-	main.overlay_title.text = "KRISTALL-ORGEL"
+	main.overlay_title.text = "KRISTALLORGEL"
 	g.kachel(body, "sz_24", g.GOLD, "Selbst spielen", "Jeder Ton schickt einen bunten Strahl in den Himmel. Du kannst dein Lied auch aufnehmen.", [["Spielen", true, func(): _cm().nehmen(_cm().ORGEL)]], "card_max", -1, true)
 	g.kachel(body, "sz_24", Color(0.7, 0.9, 1.0), "Das große Lied der Orgel", "Sie spielt es von allein, und der ganze Wald leuchtet.", [["Anhören", true, func():
 		main.open_overlay("")

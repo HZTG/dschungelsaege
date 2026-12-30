@@ -306,43 +306,43 @@ const SIZE_WOOD := [1, 2, 3]
 # Zonen: Gebiet, Holzart, Rinde, Blaetter, Kronenform
 const ZONES := [
 	{},
-	{"name": "Bambus-Lichtung", "wood": "Bambus", "bark": Color(0.62, 0.8, 0.32), "leaf": Color(0.45, 0.85, 0.3)},
+	{"name": "Bambuslichtung", "wood": "Bambus", "bark": Color(0.62, 0.8, 0.32), "leaf": Color(0.45, 0.85, 0.3)},
 	{"name": "Kiefernhain", "wood": "Kiefer", "bark": Color(0.5, 0.33, 0.2), "leaf": Color(0.18, 0.52, 0.3)},
-	{"name": "Farn-Senke", "wood": "Baumfarn", "bark": Color(0.42, 0.36, 0.22), "leaf": Color(0.3, 0.7, 0.25)},
+	{"name": "Farnsenke", "wood": "Baumfarn", "bark": Color(0.42, 0.36, 0.22), "leaf": Color(0.3, 0.7, 0.25)},
 	{"name": "Gummiwald", "wood": "Gummibaum", "bark": Color(0.58, 0.52, 0.44), "leaf": Color(0.3, 0.72, 0.25)},
-	{"name": "Bananen-Hain", "wood": "Bananenholz", "bark": Color(0.55, 0.5, 0.3), "leaf": Color(0.55, 0.85, 0.2)},
-	{"name": "Teak-Tal", "wood": "Teak", "bark": Color(0.62, 0.42, 0.22), "leaf": Color(0.45, 0.72, 0.2)},
+	{"name": "Bananenhain", "wood": "Bananenholz", "bark": Color(0.55, 0.5, 0.3), "leaf": Color(0.55, 0.85, 0.2)},
+	{"name": "Teaktal", "wood": "Teak", "bark": Color(0.62, 0.42, 0.22), "leaf": Color(0.45, 0.72, 0.2)},
 	{"name": "Nebelwald", "wood": "Nebelholz", "bark": Color(0.5, 0.5, 0.56), "leaf": Color(0.45, 0.68, 0.62)},
-	{"name": "Orchideen-Hang", "wood": "Orchideenholz", "bark": Color(0.45, 0.35, 0.3), "leaf": Color(0.9, 0.45, 0.75)},
-	{"name": "Mahagoni-Schlucht", "wood": "Mahagoni", "bark": Color(0.58, 0.22, 0.15), "leaf": Color(0.28, 0.62, 0.2)},
+	{"name": "Orchideenhang", "wood": "Orchideenholz", "bark": Color(0.45, 0.35, 0.3), "leaf": Color(0.9, 0.45, 0.75)},
+	{"name": "Mahagonischlucht", "wood": "Mahagoni", "bark": Color(0.58, 0.22, 0.15), "leaf": Color(0.28, 0.62, 0.2)},
 	{"name": "Mangrovensumpf", "wood": "Mangrove", "bark": Color(0.52, 0.46, 0.34), "leaf": Color(0.5, 0.58, 0.24)},
-	{"name": "Lianen-Dickicht", "wood": "Lianenholz", "bark": Color(0.28, 0.38, 0.22), "leaf": Color(0.1, 0.56, 0.34)},
-	{"name": "Ebenholz-Höhen", "wood": "Ebenholz", "bark": Color(0.2, 0.15, 0.17), "leaf": Color(0.16, 0.42, 0.26)},
-	{"name": "Bambus-Schlucht", "wood": "Schluchtbambus", "bark": Color(0.55, 0.68, 0.3), "leaf": Color(0.4, 0.75, 0.3)},  # Update 127 (war Wasserfall-Klippen)
-	{"name": "Herbst-Ahornwald", "wood": "Ahorn", "bark": Color(0.5, 0.38, 0.28), "leaf": Color(0.95, 0.42, 0.12)},
-	{"name": "Mangroven-Ufer", "wood": "Ufermangrove", "bark": Color(0.42, 0.36, 0.24), "leaf": Color(0.22, 0.5, 0.3)},  # Update 127 (war Eisenholz-Wald)
-	{"name": "Vulkanhang", "wood": "Glutholz", "bark": Color(0.26, 0.12, 0.1), "leaf": Color(0.98, 0.45, 0.15)},
-	{"name": "Aschewald", "wood": "Aschholz", "bark": Color(0.3, 0.28, 0.28), "leaf": Color(0.55, 0.55, 0.5)},
+	{"name": "Lianendickicht", "wood": "Lianenholz", "bark": Color(0.28, 0.38, 0.22), "leaf": Color(0.1, 0.56, 0.34)},
+	{"name": "Ebenholzhöhen", "wood": "Ebenholz", "bark": Color(0.2, 0.15, 0.17), "leaf": Color(0.16, 0.42, 0.26)},
+	{"name": "Bambusschlucht", "wood": "Schluchtbambus", "bark": Color(0.55, 0.68, 0.3), "leaf": Color(0.4, 0.75, 0.3)},  # Update 127 (war Wasserfall-Klippen)
+	{"name": "Herbstahornwald", "wood": "Ahorn", "bark": Color(0.5, 0.38, 0.28), "leaf": Color(0.95, 0.42, 0.12)},
+	{"name": "Mangrovenufer", "wood": "Ufermangrove", "bark": Color(0.42, 0.36, 0.24), "leaf": Color(0.22, 0.5, 0.3)},  # Update 127 (war Eisenholz-Wald)
+	{"name": "Vulkanhang", "wood": "Feuerholz", "bark": Color(0.26, 0.12, 0.1), "leaf": Color(0.98, 0.45, 0.15)},
+	{"name": "Aschewald", "wood": "Eschenholz", "bark": Color(0.3, 0.28, 0.28), "leaf": Color(0.55, 0.55, 0.5)},
 	{"name": "Kristallgrotte", "wood": "Kristallholz", "bark": Color(0.5, 0.72, 0.92), "leaf": Color(0.55, 0.88, 1.0)},
-	{"name": "Leuchtpilz-Wald", "wood": "Mondholz", "bark": Color(0.35, 0.38, 0.6), "leaf": Color(0.45, 0.55, 0.95)},
+	{"name": "Leuchtpilzwald", "wood": "Mondholz", "bark": Color(0.35, 0.38, 0.6), "leaf": Color(0.45, 0.55, 0.95)},
 	{"name": "Wolkenwald", "wood": "Wolkenholz", "bark": Color(0.5, 0.55, 0.46), "leaf": Color(0.78, 0.88, 0.82)},  # Update 127: moosiger Nebelwald
 	{"name": "Kirschblütengarten", "wood": "Kirschholz", "bark": Color(0.45, 0.25, 0.22), "leaf": Color(1.0, 0.7, 0.82)},
 	{"name": "Goldener Hain", "wood": "Goldholz", "bark": Color(0.82, 0.62, 0.2), "leaf": Color(1.0, 0.82, 0.25)},
 	{"name": "Sternenwald", "wood": "Sternholz", "bark": Color(0.18, 0.2, 0.32), "leaf": Color(0.3, 0.35, 0.85)},
-	{"name": "Kristall-Hain", "wood": "Prismenholz", "bark": Color(0.72, 0.8, 0.95), "leaf": Color(0.6, 0.95, 0.7)},  # Update 127 (war Regenbogen-Wald)
-	{"name": "Uralt-Grenze", "wood": "Uraltholz", "bark": Color(0.42, 0.26, 0.42), "leaf": Color(0.62, 0.36, 0.88)},
+	{"name": "Kristallhain", "wood": "Regenbogenholz", "bark": Color(0.72, 0.8, 0.95), "leaf": Color(0.6, 0.95, 0.7)},  # Update 127 (war Regenbogen-Wald)
+	{"name": "Uralter Wald", "wood": "Mammutholz", "bark": Color(0.42, 0.26, 0.42), "leaf": Color(0.62, 0.36, 0.88)},
 	# Update 43: Insel-Baeume hinter dem Mega-Baum (t_zone MAX_ZONE+1..+3, Wert waechst mit eurer besten Zone mit)
-	{"name": "Riesenpilz-Wald", "wood": "Riesenpilz", "bark": Color(0.95, 0.8, 0.6), "leaf": Color(0.85, 0.2, 0.16)},
+	{"name": "Riesenpilzwald", "wood": "Riesenpilz", "bark": Color(0.95, 0.8, 0.6), "leaf": Color(0.85, 0.2, 0.16)},
 	{"name": "Versteinerter Wald", "wood": "Steinholz", "bark": Color(0.7, 0.62, 0.5), "leaf": Color(0.72, 0.68, 0.58)},
-	{"name": "Schnee-Berg", "wood": "Schneetanne", "bark": Color(0.32, 0.22, 0.16), "leaf": Color(0.3, 0.52, 0.46)},
+	{"name": "Schneeberg", "wood": "Schneetanne", "bark": Color(0.32, 0.22, 0.16), "leaf": Color(0.3, 0.52, 0.46)},
 ]
 # Bossbaeume: kein Kampf, nur riesig viel Leben. Heilen sich, wenn keiner haut.
 const BOSSES := [
 	{"name": "Opa Eiche", "bark": Color(0.45, 0.3, 0.18), "leaf": Color(0.3, 0.6, 0.22), "item": "melone"},
-	{"name": "Bananen-Riese", "bark": Color(0.6, 0.48, 0.25), "leaf": Color(0.85, 0.88, 0.25), "item": "banane"},
-	{"name": "Kokos-Kanone", "bark": Color(0.55, 0.4, 0.25), "leaf": Color(0.35, 0.75, 0.3), "item": "kokos"},
-	{"name": "Kristall-Koloss", "bark": Color(0.45, 0.65, 0.95), "leaf": Color(0.6, 0.9, 1.0), "item": "juwel"},
-	{"name": "Goldener Ur-Baum", "bark": Color(0.85, 0.65, 0.2), "leaf": Color(1.0, 0.85, 0.3), "item": "gold"},
+	{"name": "Bananenriese", "bark": Color(0.6, 0.48, 0.25), "leaf": Color(0.85, 0.88, 0.25), "item": "banane"},
+	{"name": "Kokoskanone", "bark": Color(0.55, 0.4, 0.25), "leaf": Color(0.35, 0.75, 0.3), "item": "kokos"},
+	{"name": "Kristallkoloss", "bark": Color(0.45, 0.65, 0.95), "leaf": Color(0.6, 0.9, 1.0), "item": "juwel"},
+	{"name": "Goldener Urbaum", "bark": Color(0.85, 0.65, 0.2), "leaf": Color(1.0, 0.85, 0.3), "item": "gold"},
 ]
 const Tempel := preload("res://tempel.gd")  # Update 149
 const TEMPLES := [Vector3(77, 0, 179), Vector3(-221, 0, 49), Vector3(316, 0, 519), Vector3(-354, 0, 783), Vector3(762, 0, 518)]  # Update 49: mit der Karte nach aussen gewandert
@@ -350,33 +350,33 @@ const TEMPLES := [Vector3(77, 0, 179), Vector3(-221, 0, 49), Vector3(316, 0, 519
 # Gebaeude im Camp (Plätze: lagerplan.gd)
 const BUILDINGS := {
 	"schmiede": {"name": "Schmiede"},
-	"rucksack": {"name": "Rucksack-Laden"},
+	"rucksack": {"name": "Rucksackladen"},
 	"muehle": {"name": "Sägemühle"},
 	"garage": {"name": "Garage"},
-	"auktion": {"name": "Holz-Auktion"},
+	"auktion": {"name": "Holzauktion"},
 	"rad": {"name": "Glücksrad"},
-	"huette": {"name": "Helfer-Markt"},
+	"huette": {"name": "Helfermarkt"},
 	"truhe": {"name": "Holzlager"},
 	"werkbank": {"name": "Werkbank"},
 	"portal": {"name": "Teleporter"},
-	"trophaeen": {"name": "Trophäen-Regal"},
-	"hafen": {"name": "Luftschiff-Landeplatz"},
-	"altar": {"name": "Ur-Altar"},
+	"trophaeen": {"name": "Trophäenregal"},
+	"hafen": {"name": "Landeplatz fürs Luftschiff"},
+	"altar": {"name": "Steinaltar"},
 	"teich": {"name": "Angelteich"},
-	"erfinder": {"name": "Baumeister-Hütte"},
+	"erfinder": {"name": "Baumeisterhütte"},
 	"schreinerei": {"name": "Schreinerei"},  # Update 87: in die Handwerker-Gasse (vorher 29, 263)
 }
 # Helfer-Arten: nur noch das Aussehen (Helfer-Plan: alle gleich stark, die Eigenschaft macht den Unterschied).
 # "price" braucht nur noch die Erstattung alter Spielstände. Den Drohnen-Schwarm gibt es nicht mehr als Bewerber.
 const HELPERS := [
-	{"name": "Holzfäller-Lehrling", "price": 150.0, "color": Color(0.9, 0.3, 0.3)},
+	{"name": "Holzfällerlehrling", "price": 150.0, "color": Color(0.9, 0.3, 0.3)},
 	{"name": "Biber", "price": 2000.0, "color": Color(0.55, 0.35, 0.18)},
 	{"name": "Affe", "price": 25000.0, "color": Color(0.45, 0.28, 0.15)},
 	{"name": "Ochse", "price": 400000.0, "color": Color(0.55, 0.34, 0.18)},
 	{"name": "Waschbär", "price": 8000000.0, "color": Color(0.52, 0.52, 0.55)},
 	{"name": "Specht", "price": 150000000.0, "color": Color(0.85, 0.15, 0.12)},
-	{"name": "Holz-Golem", "price": 3000000000.0, "color": Color(0.45, 0.3, 0.18)},
-	{"name": "Drohnen-Schwarm", "price": 60000000000.0, "color": Color(0.2, 1.0, 1.0)},
+	{"name": "Holzgolem", "price": 3000000000.0, "color": Color(0.45, 0.3, 0.18)},
+	{"name": "Drohnenschwarm", "price": 60000000000.0, "color": Color(0.2, 1.0, 1.0)},
 ]
 const HELPER_MAX := 3  # Update 39 (Adrian: "Begrenzte Begleiter"): pro Helfer-Art hoechstens 3  # v34 (Adrian): Helfer immer noch "zu doll", Idle soll nur noch ein kleiner Bonus sein
 var inv_tab := 0
@@ -386,18 +386,18 @@ var overlay_help: Label
 const TOOL_TIERS := [  # Update 84 (Adrian: "warum hab ich schon wieder so schnell ne Kettensäge ... das ist ein Holzfäller-Spiel"):
 	# erst sieben Aexte, die erste Kettensaege kommt um Zone 12 als grosser Moment. "m" = Modell Tool<m> in art/werkzeuge.py
 	{"name": "Holzaxt", "cd": 0.45, "m": 0}, {"name": "Stahlaxt", "cd": 0.4, "m": 1}, {"name": "Bartaxt", "cd": 0.36, "m": 2},
-	{"name": "Kristallaxt", "cd": 0.3, "m": 5}, {"name": "Lava-Axt", "cd": 0.25, "m": 7}, {"name": "Wikinger-Donneraxt", "cd": 0.21, "m": 9},
-	{"name": "Mond-Sichelaxt", "cd": 0.18, "m": 12}, {"name": "Kettensäge", "cd": 0.14, "saw": true, "m": 3}, {"name": "Turbo-Säge", "cd": 0.12, "saw": true, "m": 4},
-	{"name": "Laser-Säge", "cd": 0.1, "saw": true, "m": 6}, {"name": "Quanten-Säge", "cd": 0.09, "saw": true, "m": 8}, {"name": "Plasma-Säge", "cd": 0.08, "saw": true, "m": 10},
-	{"name": "Donner-Säge", "cd": 0.07, "saw": true, "m": 11}, {"name": "Sternen-Säge", "cd": 0.06, "saw": true, "m": 13}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true, "m": 14},
+	{"name": "Kristallaxt", "cd": 0.3, "m": 5}, {"name": "Lava-Axt", "cd": 0.25, "m": 7}, {"name": "Wikingeraxt", "cd": 0.21, "m": 9},
+	{"name": "Mondsichelaxt", "cd": 0.18, "m": 12}, {"name": "Kettensäge", "cd": 0.14, "saw": true, "m": 3}, {"name": "Turbosäge", "cd": 0.12, "saw": true, "m": 4},
+	{"name": "Lasersäge", "cd": 0.1, "saw": true, "m": 6}, {"name": "Quantensäge", "cd": 0.09, "saw": true, "m": 8}, {"name": "Plasmasäge", "cd": 0.08, "saw": true, "m": 10},
+	{"name": "Donnersäge", "cd": 0.07, "saw": true, "m": 11}, {"name": "Sternensäge", "cd": 0.06, "saw": true, "m": 13}, {"name": "Goldenes Sägeblatt", "cd": 0.05, "blade": true, "m": 14},
 ]
 const WEAPONS := [  # Update 85 (Adrian: "die Waffen sind kacke ... das ist ein Holzfäller-Spiel"): alles Holzfaeller-Werkzeug, Modelle in art/waffen2.py
 	{"name": "Wurfbeil", "price": 25000, "range": 30.0, "dmg": 1, "cd": 0.6, "zone": 4, "model": "Wurfbeil", "proj": "ProjBeil", "dreh": true},
 	{"name": "Flößerhaken", "price": 250000, "range": 26.0, "dmg": 2, "cd": 0.8, "zone": 6, "model": "Floesserhaken", "proj": "ProjHaken"},
-	{"name": "Keil-Armbrust", "price": 2000000, "range": 34.0, "dmg": 3, "cd": 0.9, "zone": 8, "model": "KeilArmbrust", "proj": "ProjKeil"},
-	{"name": "Harz-Spritze", "price": 20000000, "range": 28.0, "dmg": 3, "cd": 0.35, "zone": 9, "model": "HarzSpritze", "proj": "ProjHarz", "kleb": true},
-	{"name": "Stamm-Kanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 13, "model": "StammKanone", "proj": "ProjStamm", "dreh": true},
-	{"name": "Sägen-Werfer", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 19, "model": "SaegenWerfer", "proj": "ProjSaege", "zurueck": true},
+	{"name": "Keilarmbrust", "price": 2000000, "range": 34.0, "dmg": 3, "cd": 0.9, "zone": 8, "model": "KeilArmbrust", "proj": "ProjKeil"},
+	{"name": "Harzspritze", "price": 20000000, "range": 28.0, "dmg": 3, "cd": 0.35, "zone": 9, "model": "HarzSpritze", "proj": "ProjHarz", "kleb": true},
+	{"name": "Stammkanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 13, "model": "StammKanone", "proj": "ProjStamm", "dreh": true},
+	{"name": "Sägenwerfer", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 19, "model": "SaegenWerfer", "proj": "ProjSaege", "zurueck": true},
 ]
 const ITEMS := {
 	"kokos": {"name": "Kokosnuss", "color": Color(0.55, 0.36, 0.2), "sell": 12, "use": "Schneller laufen (60 s)"},
@@ -405,8 +405,8 @@ const ITEMS := {
 	"banane": {"name": "Banane", "color": Color(1, 0.88, 0.2), "sell": 8, "use": "Affen lassen dich in Ruhe (90 s)"},
 	"honig": {"name": "Glas Honig", "color": Color(1.0, 0.66, 0.12), "sell": 90, "use": "Schneller laufen (2 Min.)"},  # Update 170: bienen.gd
 	"gold": {"name": "Goldene Frucht", "color": Color(1, 0.75, 0.05), "sell": 600, "use": "Doppeltes Geld fürs Team (30 s)"},
-	"juwel": {"name": "Tempel-Juwel", "color": Color(0.3, 0.9, 1.0), "sell": 1200, "use": ""},
-	"fisch": {"name": "Dschungel-Barsch", "color": Color(0.35, 0.6, 0.4), "sell": 3, "use": ""},
+	"juwel": {"name": "Tempeljuwel", "color": Color(0.3, 0.9, 1.0), "sell": 1200, "use": ""},
+	"fisch": {"name": "Dschungelbarsch", "color": Color(0.35, 0.6, 0.4), "sell": 3, "use": ""},
 	"goldfisch": {"name": "Seltener Fisch", "color": Color(1, 0.75, 0.15), "sell": 19, "use": ""},
 	"stiefel": {"name": "Alter Stiefel", "color": Color(0.4, 0.26, 0.15), "sell": 1, "use": ""},
 	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 3, "use": "Holz bringt 30 % mehr Geld (90 s)"},
@@ -419,59 +419,59 @@ const ITEMS := {
 	"schrank": {"name": "Schrank", "color": Color(0.6, 0.4, 0.22), "sell": 240, "use": ""},
 	"pferd": {"name": "Schaukelpferd", "color": Color(0.78, 0.56, 0.33), "sell": 357, "use": ""},
 	"boot": {"name": "Holzboot", "color": Color(0.6, 0.4, 0.22), "sell": 648, "use": ""},
-	"thron": {"name": "Holz-Thron", "color": Color(1, 0.75, 0.2), "sell": 1800, "use": ""},
+	"thron": {"name": "Holzthron", "color": Color(1, 0.75, 0.2), "sell": 1800, "use": ""},
 	# Update 59: neue Schreinerei-Rezepte
 	"holzkiste": {"name": "Versandkiste", "color": Color(0.76, 0.54, 0.32), "sell": 64, "use": ""},
 	"leiter": {"name": "Leiter", "color": Color(0.6, 0.4, 0.22), "sell": 72, "use": ""},
 	"fass": {"name": "Fass", "color": Color(0.6, 0.4, 0.22), "sell": 80, "use": ""},
-	"glaterne": {"name": "Glühwürmchen-Laterne", "color": Color(0.8, 1.0, 0.4), "sell": 140, "use": ""},
+	"glaterne": {"name": "Glühwürmchenlaterne", "color": Color(0.8, 1.0, 0.4), "sell": 140, "use": ""},
 	"haengematte": {"name": "Hängematte", "color": Color(0.85, 0.2, 0.2), "sell": 290, "use": ""},
 	"tabak": {"name": "Tabakblatt", "color": Color(0.62, 0.42, 0.18), "sell": 40, "use": ""},
-	"gras": {"name": "Gras-Knospe", "color": Color(0.45, 0.7, 0.3), "sell": 120, "use": ""},
-	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 40, "use": "+30 % Hack-Schaden (5 min)"},
+	"gras": {"name": "Grasknospe", "color": Color(0.45, 0.7, 0.3), "sell": 120, "use": ""},
+	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 40, "use": "+30 % Schaden (5 min)"},
 	"joint": {"name": "Joint", "color": Color(0.9, 0.85, 0.7), "sell": 160, "use": "Riesige Schwachstellen + Fressflash (6 min)"},
 	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 120, "use": "Holz verkaufen +50 % (7 min)"},
 	"sporen": {"name": "Leuchtsporen", "color": Color(0.6, 0.35, 0.8), "sell": 1200, "use": "+1 Stamm pro gefälltem Baum (4 min)"},
-	"fossil": {"name": "Ammonit-Fossil", "color": Color(0.75, 0.62, 0.45), "sell": 5000, "use": ""},
-	"relikt": {"name": "Zwergen-Relikt", "color": Color(1.0, 0.78, 0.25), "sell": 4000, "use": ""},
+	"fossil": {"name": "Ammonit", "color": Color(0.75, 0.62, 0.45), "sell": 5000, "use": ""},
+	"relikt": {"name": "Zwergenrelikt", "color": Color(1.0, 0.78, 0.25), "sell": 4000, "use": ""},
 	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
 	"eiskristall": {"name": "Eiskristall", "color": Color(0.65, 0.88, 1.0), "sell": 1800, "use": "Doppelt so stark hacken (3 min)"},
 	# Update 44 Minen: Erze fuer die Zwergen-Schmiede
-	"splitter": {"name": "Axt-Splitter", "color": Color(0.75, 0.78, 0.85), "sell": 20, "use": ""},  # Update 115: aus zerlegten Äxten
+	"splitter": {"name": "Axtsplitter", "color": Color(0.75, 0.78, 0.85), "sell": 20, "use": ""},  # Update 115: aus zerlegten Äxten
 	"kupfer": {"name": "Kupfererz", "color": Color(0.9, 0.5, 0.25), "sell": 150, "use": ""},
 	"eisen": {"name": "Eisenerz", "color": Color(0.62, 0.4, 0.32), "sell": 300, "use": ""},
 	"gluterz": {"name": "Gluterz", "color": Color(1.0, 0.45, 0.1), "sell": 600, "use": ""},
-	"kristall": {"name": "Höhlen-Kristall", "color": Color(0.45, 0.9, 1.0), "sell": 1500, "use": ""},
+	"kristall": {"name": "Höhlenkristall", "color": Color(0.45, 0.9, 1.0), "sell": 1500, "use": ""},
 	"bernstein": {"name": "Bernstein", "color": Color(1.0, 0.65, 0.15), "sell": 1200, "use": ""},
-	"pilz": {"name": "Dschungel-Pilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefälltem Baum (2 min)"},
+	"pilz": {"name": "Dschungelpilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefälltem Baum (2 min)"},
 	"keil": {"name": "Spaltkeil", "color": Color(0.74, 0.52, 0.31), "sell": 6, "use": "Doppelt so stark hacken (2 min)"},  # Update 103: Werkbank
-	"sandale": {"name": "Rinden-Sandalen", "color": Color(0.6, 0.4, 0.23), "sell": 6, "use": "Schneller laufen (150 s)"},
-	"scheuche": {"name": "Affen-Scheuche", "color": Color(0.85, 0.3, 0.25), "sell": 9, "use": "Affen lassen dich in Ruhe (150 s)"},
+	"sandale": {"name": "Rindensandalen", "color": Color(0.6, 0.4, 0.23), "sell": 6, "use": "Schneller laufen (150 s)"},
+	"scheuche": {"name": "Affenscheuche", "color": Color(0.85, 0.3, 0.25), "sell": 9, "use": "Affen lassen dich in Ruhe (150 s)"},
 	"gitarre": {"name": "Gitarre", "color": Color(0.93, 0.66, 0.33), "sell": 0, "use": "Lied aussuchen und beim Laufen spielen"},
 	"kiste": {"name": "Fundkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
-	"samen": {"name": "Dschungel-Samen", "color": Color(0.55, 0.62, 0.25), "sell": 30, "use": ""},  # Update 120: Erkundung
+	"samen": {"name": "Dschungelsamen", "color": Color(0.55, 0.62, 0.25), "sell": 30, "use": ""},  # Update 120: Erkundung
 	"edelholz": {"name": "Edelholz", "color": Color(0.62, 0.2, 0.14), "sell": 250, "use": ""},
-	"schnipsel": {"name": "Karten-Schnipsel", "color": Color(0.93, 0.86, 0.68), "sell": 20, "use": ""},
-	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
+	"schnipsel": {"name": "Kartenschnipsel", "color": Color(0.93, 0.86, 0.68), "sell": 20, "use": ""},
+	"seite": {"name": "Tagebuchseite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fürs Team"},
 	# v34 Hexenkessel: Traenke halten lange, Feuerwerk ist reine Show (und manchmal ein Knaller in der Hand)
-	"trank_kraft": {"name": "Kraft-Trank", "color": Color(0.95, 0.15, 0.12), "sell": 150, "use": "Doppelt so stark hacken (8 min)"},
-	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 60, "use": "Schneller laufen (8 min)"},
-	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 50, "use": "Holz bringt 30 % mehr Geld (10 min)"},
-	"ente": {"name": "Gummi-Ente", "color": Color(1, 0.85, 0.15), "sell": 12, "use": ""},  # Update 42: Quietsch! (beim Angeln)
+	"trank_kraft": {"name": "Krafttrank", "color": Color(0.95, 0.15, 0.12), "sell": 150, "use": "Doppelt so stark hacken (8 min)"},
+	"trank_flink": {"name": "Tempotrank", "color": Color(0.2, 0.85, 1.0), "sell": 60, "use": "Schneller laufen (8 min)"},
+	"trank_glueck": {"name": "Goldtrank", "color": Color(1.0, 0.8, 0.1), "sell": 50, "use": "Holz bringt 30 % mehr Geld (10 min)"},
+	"ente": {"name": "Gummiente", "color": Color(1, 0.85, 0.15), "sell": 12, "use": ""},  # Update 42: Quietsch! (beim Angeln)
 	"harz": {"name": "Harz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
-	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 110, "use": "Riesiges Feuerwerk für alle! (selten knallt es in der Hand)"},
+	"feuerwerk": {"name": "Riesenrakete", "color": Color(0.9, 0.15, 0.12), "sell": 110, "use": "Riesiges Feuerwerk für alle! (selten knallt es in der Hand)"},
 }
 ## Mehrzahl, wo sie anders heißt ("3 Bananen")
 const ITEMS_VIELE := {
-	"kokos": "Kokosnüsse", "melone": "Melonen", "banane": "Bananen", "honig": "Gläser Honig", "gold": "Goldene Früchte", "juwel": "Tempel-Juwele", "fisch": "Dschungel-Barsche",
+	"kokos": "Kokosnüsse", "melone": "Melonen", "banane": "Bananen", "honig": "Gläser Honig", "gold": "Goldene Früchte", "juwel": "Tempeljuwele", "fisch": "Dschungelbarsche",
 	"goldfisch": "Seltene Fische", "grillfisch": "Grillfische", "stiefel": "Alte Stiefel", "glueck": "Glückskarten", "karte": "Schatzkarten",
-	"stuhl": "Stühle", "tisch": "Tische", "schrank": "Schränke", "pferd": "Schaukelpferde", "boot": "Holzboote", "thron": "Holz-Throne",
-	"holzkiste": "Versandkisten", "leiter": "Leitern", "fass": "Fässer", "glaterne": "Glühwürmchen-Laternen", "haengematte": "Hängematten", "zigarette": "Zigaretten",
-	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammonit-Fossilien", "eiskristall": "Eiskristalle", "kristall": "Höhlen-Kristalle",
-	"relikt": "Zwergen-Relikte", "pilz": "Dschungel-Pilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affen-Scheuchen",
-	"sandale": "Rinden-Sandalen", "kiste": "Fundkisten", "seite": "Tagebuch-Seiten", "trank_kraft": "Kraft-Tränke", "trank_flink": "Flink-Tränke", "trank_glueck": "Gold-Tränke",
-	"ente": "Gummi-Enten", "tabak": "Tabakblätter", "gras": "Gras-Knospen", "feuerwerk": "Riesen-Raketen",
+	"stuhl": "Stühle", "tisch": "Tische", "schrank": "Schränke", "pferd": "Schaukelpferde", "boot": "Holzboote", "thron": "Holzthrone",
+	"holzkiste": "Versandkisten", "leiter": "Leitern", "fass": "Fässer", "glaterne": "Glühwürmchenlaternen", "haengematte": "Hängematten", "zigarette": "Zigaretten",
+	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammoniten", "eiskristall": "Eiskristalle", "kristall": "Höhlenkristalle",
+	"relikt": "Zwergenrelikte", "pilz": "Dschungelpilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affenscheuchen",
+	"sandale": "Rindensandalen", "kiste": "Fundkisten", "seite": "Tagebuchseiten", "trank_kraft": "Krafttränke", "trank_flink": "Tempotränke", "trank_glueck": "Goldtränke",
+	"ente": "Gummienten", "tabak": "Tabakblätter", "gras": "Grasknospen", "feuerwerk": "Riesenraketen",
 }
 
 
@@ -485,7 +485,7 @@ const SKINS := [
 	{"name": "Grünes Karohemd", "a": Color(0.2, 0.65, 0.25), "b": Color(0.05, 0.2, 0.05), "hat": Color(1, 0.65, 0.1)},
 	{"name": "Gelb-Schwarz", "a": Color(1, 0.85, 0.15), "b": Color(0.1, 0.1, 0.1), "hat": Color(0.1, 0.1, 0.1)},
 	{"name": "Rosa Bonbon", "a": Color(1, 0.55, 0.75), "b": Color(0.6, 0.2, 0.4), "hat": Color(1, 1, 1)},
-	{"name": "Holzfäller-Profi", "a": Color(0.6, 0.38, 0.15), "b": Color(0.9, 0.7, 0.25), "hat": Color(1, 0.8, 0.1)},
+	{"name": "Holzfällerprofi", "a": Color(0.6, 0.38, 0.15), "b": Color(0.9, 0.7, 0.25), "hat": Color(1, 0.8, 0.1)},
 	# v31: neue Looks mit eigener Bartfarbe
 	{"name": "Rotbart", "a": Color(0.15, 0.35, 0.2), "b": Color(0.05, 0.12, 0.06), "hat": Color(0.2, 0.2, 0.22), "beard": Color(0.75, 0.25, 0.08)},
 	{"name": "Waldschrat", "a": Color(0.45, 0.4, 0.35), "b": Color(0.2, 0.17, 0.14), "hat": Color(0.35, 0.25, 0.15), "beard": Color(0.78, 0.78, 0.76)},
@@ -1226,7 +1226,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("save"):
 		if multiplayer.is_server():
 			save_game()
-			notify_local("Gespeichert!" if not kreativ.an else "Im Kreativ-Modus wird nicht gespeichert.")
+			notify_local("Gespeichert!" if not kreativ.an else "Im Kreativmodus wird nicht gespeichert.")
 		else:
 			notify_local("Nur der Host kann speichern (der Spielstand liegt bei ihm).")
 
@@ -3324,7 +3324,7 @@ func tree_pos(i: int) -> Vector3:
 const HOLZ_DIE := ["Kiefer", "Mangrove", "Ufermangrove", "Schneetanne"]
 func tree_name(i: int) -> String:
 	if t_zone[i] == 0:
-		return "Hain-Bambus"
+		return "Hainbambus"
 	var holz: String = ZONES[t_zone[i]].wood
 	if t_size[i] == 1:
 		return holz
@@ -3721,11 +3721,11 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	elif type == "knoten":  # Update 117: Wurzel-Knoten halten den Schild des Wächters
 		bark = Color(0.35, 0.55, 0.3)
 		leaf = Color(0.5, 1.0, 0.6)
-		name = "WURZEL-KNOTEN" if boss == 0 else "KNOSPE"  # Update 199: Knospen vom Blütenschelm
+		name = "WURZELKNOTEN" if boss == 0 else "KNOSPE"  # Update 199: Knospen vom Blütenschelm
 	elif type == "nebelriese":  # Update 116
 		bark = Color(0.38, 0.42, 0.78)
 		leaf = Color(0.45, 0.72, 1.0)
-		name = "NEBEL-RIESE  (wehrt sich!)"
+		name = "NEBELRIESE  (wehrt sich!)"
 	var n := Node3D.new()
 	n.position = pos
 	add_child(n)
@@ -4044,7 +4044,7 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
 			for k in 3:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), BOSSES[s.boss].item, 0)
-			_send_team(0, "%s ist gefallen! Letzter Schlag: %s. Team-Bonus +%s Geld und ganz viel Holz!" % [BOSSES[s.boss].name, who, fmt(bonus)])
+			_send_team(0, "%s ist gefallen! Letzter Schlag: %s. Teambonus +%s Geld und ganz viel Holz!" % [BOSSES[s.boss].name, who, fmt(bonus)])
 			book_add("boss_%d" % s.boss)
 			prog_event("special", 1.0)
 		"ent":
@@ -4055,7 +4055,7 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			for k in 3:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), "harz", 0)
 			_server_spawn_drop(_around(s.pos, s.r + 2.0), "juwel", 0)
-			_send_team(0, "Der WALD-ENT ist umgefallen! Letzter Schlag: %s. Team-Bonus +%s Geld, Holz und Harz!" % [who, fmt(eb)])
+			_send_team(0, "Der WALD-ENT ist umgefallen! Letzter Schlag: %s. Teambonus +%s Geld, Holz und Harz!" % [who, fmt(eb)])
 			book_add("ent")
 			prog_event("special", 1.0)
 		"waechter":
@@ -4213,11 +4213,11 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	elif type == "ent":
 		notify.rpc("Ein WALD-ENT stapft durch Zone %d! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl)." % z)
 	elif type == "waechter":
-		notify.rpc("Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone %d! Erst wenn er fällt, geht es weiter (Kompass: Wächter)." % (z + 1))
+		notify.rpc("Ein uralter WÄCHTERBAUM bewacht den Weg in Zone %d! Erst wenn er fällt, geht es weiter (Kompass: Wächter)." % (z + 1))
 	elif type == "juwel":
 		notify.rpc("Ein JUWELENBAUM ist in Zone %d aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!" % z)
 	else:
-		notify.rpc("BOSS-ALARM! %s ist in Zone %d erwacht! Alle hin, sonst heilt er sich!" % [BOSSES[boss].name, z])
+		notify.rpc("BOSSALARM! %s ist in Zone %d erwacht! Alle hin, sonst heilt er sich!" % [BOSSES[boss].name, z])
 	return id
 
 
@@ -4615,7 +4615,7 @@ func _build_camp() -> void:
 	_mesh(_cyl(0.0, 4.05, 1.2, 6), o + Vector3(0, 3.9, 0), Color(0.9, 0.35, 0.25), st)
 	_mesh(_sphere(0.9), o + Vector3(2.5, 0.8, -2), Color(0.5, 0.35, 0.2), st)
 	_dress(st, "RucksackLaden", [], "res://models/handel.glb")  # Update 149: Riesen-Rucksack (art/handel.py)
-	_label("RUCKSACK-LADEN\n[E] größere Rucksäcke", o + Vector3(0, 6.5, 0), st, 80)
+	_label("RUCKSACKLADEN\n[E] größere Rucksäcke", o + Vector3(0, 6.5, 0), st, 80)
 	# Werkstatt (Holz-Magnet)
 	st = _station("garage", camp)
 	_box(Vector3(8, 4, 8), o + Vector3(0, 2, 3), Color(0.45, 0.55, 0.7), st)
@@ -4623,7 +4623,7 @@ func _build_camp() -> void:
 	var mag := _mesh(_cyl(0.45, 0.45, 0.4, 14), o + Vector3(0, 5.6, -0.6), Color(0.9, 0.2, 0.2), st)  # haengt am Kran
 	mag.rotation.x = PI / 2
 	_dress(st, "Garage", [mag], "res://models/werkviertel.glb")  # Update 149: Tonnendach (art/werkviertel.py)
-	_label("GARAGE\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
+	_label("GARAGE\n[E] Holzmagnet", o + Vector3(0, 7, 3), st, 80)
 	# Auktion
 	st = _station("auktion", camp)
 	_box(Vector3(4, 1.2, 2), o + Vector3(0, 0.6, 0), Color(0.7, 0.45, 0.25), st)
@@ -4631,7 +4631,7 @@ func _build_camp() -> void:
 	_box(Vector3(0.2, 3, 0.2), o + Vector3(1.8, 1.5, 0), Color(0.5, 0.3, 0.15), st, false)
 	_box(Vector3(4.4, 0.2, 2.4), o + Vector3(0, 3, 0), Color(0.95, 0.3, 0.3), st, false)
 	_dress(st, "Auktion", [], "res://models/handel.glb")
-	_label("HOLZ-AUKTION\n[E] Holz versteigern", o + Vector3(0, 5, 0), st, 80)
+	_label("HOLZAUKTION\n[E] Holz versteigern", o + Vector3(0, 5, 0), st, 80)
 	# Gluecksrad
 	st = _station("rad", camp)
 	_box(Vector3(0.4, 3.5, 0.4), o + Vector3(0, 1.75, 0), Color(0.5, 0.3, 0.15), st)
@@ -4649,7 +4649,7 @@ func _build_camp() -> void:
 	st = _station("huette", camp)  # Update 77: die Huette ist jetzt der Helfer-Markt (Stand + Bewerber, hmarkt)
 	_box(Vector3(1.8, 1.0, 1.0), o + Vector3(0, 0.5, 0), Color(0.5, 0.33, 0.18), st)
 	_dress(st, "HelferMarkt", [], "res://models/helferhof.glb")  # Update 149: Stand unter der Riesen-Mütze (art/helferhof.py)
-	_label("HELFER-MARKT", o + Vector3(0, 4.6, 0), st, 60)
+	_label("HELFERMARKT", o + Vector3(0, 4.6, 0), st, 60)
 	helper_root = Node3D.new()
 	st.add_child(helper_root)
 	# Holzlager (frueher Team-Truhe; der Schluessel "truhe" bleibt fuer alte Spielstaende)
@@ -4717,7 +4717,7 @@ func _build_camp() -> void:
 	cs.position = Vector3(0, 1.7, 0)
 	col.add_child(cs)
 	est.add_child(col)
-	var elb := _label("BAUMEISTER-HÜTTE\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
+	var elb := _label("BAUMEISTERHÜTTE\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
 	elb.name = "lbl"
 	est.visible = false  # Update 95 (Adrian: Erfinder-Werkstatt gefiel ihm nicht); Update 99: stationen.gd baut hier die Baumeister-Hütte
 	col.queue_free()
@@ -6115,7 +6115,7 @@ func _fill_werkbank() -> void:
 		var nb: Dictionary = BASE_LEVELS[base_level]
 		var holz: bool = wood_store >= int(nb.wood)
 		guistil.kachel(overlay_body, "au_werkbank%d" % clampi(base_level + 1, 2, 5), guistil.GOLD, "Camp: %s" % nb.name,
-			"Geld-Bonus %d %% → [color=#2f7a1f][b]%d %%[/b][/color]\nBauplatz %d m → [color=#2f7a1f][b]%d m[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus dem Holzlager" % [int(base_bonus() * 100.0 + 0.5), int(nb.bonus * 100), int(b.radius), int(nb.radius), "#2f7a1f" if holz else "#9a3b1e", nb.wood] + helfer2.rabatt_satz(),
+			"Geldbonus %d %% → [color=#2f7a1f][b]%d %%[/b][/color]\nBauplatz %d m → [color=#2f7a1f][b]%d m[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus dem Holzlager" % [int(base_bonus() * 100.0 + 0.5), int(nb.bonus * 100), int(b.radius), int(nb.radius), "#2f7a1f" if holz else "#9a3b1e", nb.wood] + helfer2.rabatt_satz(),
 			[["Ausbauen", holz, func(): req_buy.rpc_id(1, "basis"), basis_preis()]], "card", base_level, true)
 	else:
 		guistil.kachel(overlay_body, "au_werkbank5", guistil.GOLD, "Camp: %s" % b.name, "Fertig ausgebaut: +%d %% Geld" % int(base_bonus() * 100.0 + 0.5), [], "card_max", base_level)
@@ -6152,12 +6152,12 @@ func _fill_portal() -> void:
 func _fill_schmiede() -> void:
 	overlay_title.text = "SCHMIEDE"
 	if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
-		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Kettensägen-Bank im Viertel Handwerk.", [], "card_max")
+		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Kettensägenbank im Viertel Handwerk.", [], "card_max")
 	elif axt_zu() == "" or not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
 		_shop_row(tool_kauf_name(), "Schaden %s → %s" % [fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
 		menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
 	guistil.kachel(overlay_body, "zwerge", guistil.GOLD, "Schleifstein", "+25 % Schaden für 5 Minuten" + ("\n[color=#2f7a1f][b]Noch scharf![/b][/color]" if has_buff("scharf") else ""), [["Schärfen", true, func(): req_sharpen.rpc_id(1), sharpen_cost()]], "card", -1, true)
-	guistil.kachel(overlay_body, "tool8", guistil.GOLD, "Axt-Sammlung  %d / %d" % [aexte.owned().size(), aexte.SAMMEL.size()], "Äxte selbst schmieden und in die Hand nehmen.", [["Ansehen", true, func(): open_overlay("aexte")]], "card", -1, true)
+	guistil.kachel(overlay_body, "tool8", guistil.GOLD, "Axtsammlung  %d / %d" % [aexte.owned().size(), aexte.SAMMEL.size()], "Äxte selbst schmieden und in die Hand nehmen.", [["Ansehen", true, func(): open_overlay("aexte")]], "card", -1, true)
 	_fill_runen()
 	guistil.leiste(overlay_body, "Waffen gegen Affen (Rechtsklick)")
 	for i in WEAPONS.size():
@@ -6173,9 +6173,9 @@ func _fill_schmiede() -> void:
 func _fill_garage() -> void:
 	overlay_title.text = "GARAGE"
 	if magnet_level >= 10:
-		guistil.kachel(overlay_body, "st_werkstatt", guistil.GOLD, "Holz-Magnet", "Voll ausgebaut!", [], "card_max")
-	elif not _cap_note("Holz-Magnet", magnet_level):
-		_shop_row("Holz-Magnet Stufe %d" % (magnet_level + 1), "Zieht Holz zu dir: %d m → %d m" % [int(magnet_r()), int(magnet_r() + 1.6)], magnet_price(), "magnet")
+		guistil.kachel(overlay_body, "st_werkstatt", guistil.GOLD, "Holzmagnet", "Voll ausgebaut!", [], "card_max")
+	elif not _cap_note("Holzmagnet", magnet_level):
+		_shop_row("Holzmagnet Stufe %d" % (magnet_level + 1), "Zieht Holz zu dir: %d m → %d m" % [int(magnet_r()), int(magnet_r() + 1.6)], magnet_price(), "magnet")
 	if papagei_lvl() >= PARROT_MAX:
 		guistil.kachel(overlay_body, "papagei", guistil.GOLD, "Papagei Paco", "Voll ausgebildet!", [], "card_max")
 	elif papagei_lvl() > 0:
@@ -6186,7 +6186,7 @@ func _fill_garage() -> void:
 
 
 func _fill_hafen() -> void:
-	overlay_title.text = "LUFTSCHIFF-LANDEPLATZ"
+	overlay_title.text = "LANDEPLATZ FÜRS LUFTSCHIFF"
 	if ship.is_empty():
 		guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "Gerade ist kein Luftschiff da", "Es kommt alle 10 Minuten und zahlt den [b]dreifachen Preis[/b] für eine Holzart.", [], "card_off")
 		return
@@ -6194,7 +6194,7 @@ func _fill_hafen() -> void:
 	var k: PanelContainer = guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "%d x %s" % [int(ship.want), ZONES[int(ship.zone)].wood], "Aus Zone %d. Komm mit dem Holz her, es wird von selbst geladen." % int(ship.zone), [], "card_max")
 	guistil.balken(guistil.spalte(k), float(ship.got), float(ship.want), "%d / %d" % [int(ship.got), int(ship.want)])
 	var ra: GridContainer = guistil.raster(overlay_body)
-	guistil.kachel(ra, "item_gold", guistil.GOLD, "Dreifacher Preis", "Alles geliefert: Extra-Geld und eine goldene Frucht!", [])
+	guistil.kachel(ra, "item_gold", guistil.GOLD, "Dreifacher Preis", "Alles geliefert: extra Geld und eine goldene Frucht!", [])
 	guistil.kachel(ra, "f_messen", guistil.GOLD, "Noch %d:%02d Minuten" % [rest / 60, rest % 60], "Dann fliegt es wieder ab.", [])
 
 
@@ -6379,7 +6379,7 @@ func _update_hud(delta: float) -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glück", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glück", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Bertas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung"}.get(b, b))
+			bonus.append({"speed": "Kokostempo", "power": "Melonenkraft", "monkey": "Bananenschutz", "sell": "Grillfischbonus", "pilz": "Pilzkraft", "zig": "Zigarettenkraft", "joint": "Jointglück", "zigarre": "Zigarrenboss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauenglück", "geschichte": "Opas Geschichte", "pilzring": "Feenkraft vom Pilzring", "torte": "Geburtstagstorte", "brot": "Bertas Brot", "tee": "Nachtmarkttee", "laune": "Lagerfeuerlaune", "duett": "Mit der Band gespielt", "karte": "Glücksschwung"}.get(b, b))
 	if not bonus.is_empty():
 		t = ", ".join(bonus)
 	hud.text = t
@@ -6428,14 +6428,14 @@ func _update_goal() -> void:
 		var nz := unlocked_zone + 1
 		var price := zone_kosten(nz)
 		if price <= 0.0:  # Update 117: Wächter-Zonen
-			goal_label.text = ("ZIEL: Den WÄCHTER vor Zone %d fällen (Kompass: Wächter)" % nz) if waechter.blockiert(nz) else (("ZIEL: Zone %d ab Holzfäller-Level %d" % [nz, lvl_fuer_zone(nz)] if season < 2 else "ZIEL: Zone %d ab Runden-Level %d (ihr seid bei %d)" % [nz, lvl_fuer_zone(nz), weg_level()]) if lvl_fehlt(nz) > 0 else "ZIEL: Die Hecke zu Zone %d ist frei, hin und [E]!" % nz)
+			goal_label.text = ("ZIEL: Den WÄCHTER vor Zone %d fällen (Kompass: Wächter)" % nz) if waechter.blockiert(nz) else (("ZIEL: Zone %d ab Holzfällerlevel %d" % [nz, lvl_fuer_zone(nz)] if season < 2 else "ZIEL: Zone %d ab Rundenlevel %d (ihr seid bei %d)" % [nz, lvl_fuer_zone(nz), weg_level()]) if lvl_fehlt(nz) > 0 else "ZIEL: Die Hecke zu Zone %d ist frei, hin und [E]!" % nz)
 			goal_bar.value = 100.0 if not waechter.blockiert(nz) else 0.0
 		else:
 			goal_label.text = "ZIEL: Zone %d freischlagen (%s)   %s / %s" % [nz, ZONES[nz].name, fmt(money), fmt(price)]
 			goal_bar.value = clampf(money / price, 0.0, 1.0) * 100.0
 	else:
 		var m: Dictionary = specials.get(0, {})
-		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 goldene Sägeblätter)" if won else "ZIEL: Den MEGA-BAUM fällen!  Er ragt über den ganzen Wald.")
+		goal_label.text = ("GEWONNEN!  Neue Runde am Steinaltar (+25 goldene Sägeblätter)" if won else "ZIEL: Den MEGA-BAUM fällen!  Er ragt über den ganzen Wald.")
 		goal_bar.value = (1.0 - m.hp / m.max) * 100.0 if not m.is_empty() else 100.0
 
 
@@ -6529,11 +6529,11 @@ func _interact_prompt() -> String:
 		"teich":
 			return {"": "[E] Angel auswerfen", "cast": "...", "wait": "Warte auf das rote !   (zu früh ziehen = weg)", "bite": "JETZT ZIEHEN!" if mobile else "JETZT KLICKEN!"}.get(fish_state, "")
 		"tempel":
-			return "[E] Tempel-Schatz öffnen" if temple_ready[t[1]] else "Tempel ist leer. Kommt später wieder."
+			return "[E] Tempelschatz öffnen" if temple_ready[t[1]] else "Tempel ist leer. Kommt später wieder."
 		"auktion":
 			if unlocked_zone < 2:
-				return "Holz-Auktion: ab Zone 2"
-			return "[E] Rucksack-Holz versteigern (Glückssache: x0.3 bis x5)"
+				return "Holzauktion: ab Zone 2"
+			return "[E] Rucksackholz versteigern (Glückssache: x0.3 bis x5)"
 		"rad":
 			if unlocked_zone < 2:
 				return "Glücksrad: ab Zone 2"
@@ -6543,9 +6543,9 @@ func _interact_prompt() -> String:
 			if lvl_fehlt(wz) > 0 and season >= 2:
 				return runden_satz(wz)
 			if lvl_fehlt(wz) > 0:  # Update 115
-				return "Zone %d braucht Holzfäller-Level %d (ihr seid Level %d). Fällt weiter Bäume!" % [wz, lvl_fuer_zone(wz), int(prog.get("lvl", 0)) + 1]
+				return "Zone %d braucht Holzfällerlevel %d (ihr seid Level %d). Fällt weiter Bäume!" % [wz, lvl_fuer_zone(wz), int(prog.get("lvl", 0)) + 1]
 			if waechter.blockiert(wz):
-				return "Erst den WÄCHTER-BAUM fällen (Kompass: Wächter), dann geht die Hecke auf"
+				return "Erst den WÄCHTERBAUM fällen (Kompass: Wächter), dann geht die Hecke auf"
 			if probe.zu():
 				return "[E] Das Tor zu Zone %d ansehen" % wz
 			if zone_kosten(wz) <= 0.0:
@@ -6574,11 +6574,11 @@ func _interact_prompt() -> String:
 		"portal":
 			return "[E] Teleporter"
 		"fabrik":
-			return "[E] Fabrik" if fab_open else ("[E] Fabrik-Gelände kaufen" if unlocked_zone >= FAB_ZONE else "Fabrik-Gelände: ab Zone %d" % FAB_ZONE)
+			return "[E] Fabrik" if fab_open else ("[E] Fabrikgelände kaufen" if unlocked_zone >= FAB_ZONE else "Fabrikgelände: ab Zone %d" % FAB_ZONE)
 		"geheim":
 			return "[E] Geheime Hütte: Pflanzen und Drehtisch"
 		"koenig":
-			return "[E] Affen-König: Tribut und Handel"
+			return "[E] Affenkönig: Tribut und Handel"
 		"floss":
 			if t[1] == 1:
 				return "[E] Mit dem Floß zurück zum Mega-Baum"
@@ -6588,9 +6588,9 @@ func _interact_prompt() -> String:
 		"mine":
 			return "[E] Förderkorb: Etage wählen" if unlocked_zone >= int(ETAGEN[0].zone) else "Mine: ab Zone %d" % int(ETAGEN[0].zone)
 		"zwerge":
-			return "[E] Zwergen-Schmiede: Erze verarbeiten"
+			return "[E] Zwergenschmiede: Erze verarbeiten"
 		"seilbahn":
-			return "[E] Seilbahn runter ins Dschungel-Dorf"
+			return "[E] Seilbahn runter ins Dschungeldorf"
 		"radio":
 			return "[E] Radio: eigene Musik für alle" + ("   (läuft: %s)" % juke.radio_file.get_basename() if juke and juke.radio_file != "" else "")
 		"schwert":
@@ -6690,13 +6690,13 @@ func _interact_prompt() -> String:
 		"bandpause":
 			return "[E] Band spielen lassen" if band_pause() else "[E] Band stoppen (Ruhe bitte!)"
 		"wappen":
-			return "[E] Team-Wappen und Fahne ändern"
+			return "[E] Teamwappen und Fahne ändern"
 		"auftraege":
-			return "[E] Auftragsbrett: Lieferungen, Stempel, Jahreszeiten-Pfad"
+			return "[E] Auftragsbrett: Lieferungen, Stempel, Jahreszeitenpfad"
 		"lichtung":
 			return "Geheime Lichtung (schon entdeckt: +2 %% Geld)" if lichtung_found(t[1]) else "[E] Geheime Lichtung entdecken!"
 		"hafen":
-			return "[E] Luftschiff-Auftrag" if not ship.is_empty() else "Luftschiff-Landeplatz (das Schiff kommt alle 10 Minuten)"
+			return "[E] Luftschiffauftrag" if not ship.is_empty() else "Landeplatz fürs Luftschiff (das Schiff kommt alle 10 Minuten)"
 		_:
 			return "[E] " + BUILDINGS[t[0]].name
 
@@ -7298,7 +7298,7 @@ func sync_team(data: Array, msg: String) -> void:
 	if zone > int(cfg.look_zone):
 		for l in guistil.LOOKS.LOOKS:
 			if l.ab > int(cfg.look_zone) and l.ab <= zone:
-				meld.klein("Neuer Fenster-Look: %s! Einstellungen, Reiter Anzeige." % l.name)
+				meld.klein("Neuer Fensterlook: %s! Einstellungen, Reiter Anzeige." % l.name)
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
@@ -8057,7 +8057,7 @@ func req_buy(kind: String) -> void:
 				_tell(sender, axt_zu())
 				return
 			if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
-				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk zusammen!")
+				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Kettensägenbank im Viertel Handwerk zusammen!")
 				return
 			price = tool_price()
 			what = tool_kauf_name() if tool_schritt(tool_level) == "Neue Axt" else "%s für die Axt" % tool_schritt(tool_level)
@@ -8077,10 +8077,10 @@ func req_buy(kind: String) -> void:
 			if unlocked_zone >= MAX_ZONE:
 				return
 			if lvl_fehlt(unlocked_zone + 1) > 0:  # Update 115
-				_tell(sender, "Zone %d braucht Holzfäller-Level %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)] if season < 2 else runden_satz(unlocked_zone + 1))
+				_tell(sender, "Zone %d braucht Holzfällerlevel %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)] if season < 2 else runden_satz(unlocked_zone + 1))
 				return
 			if waechter.blockiert(unlocked_zone + 1):  # Update 72
-				_tell(sender, "Erst den WÄCHTER-BAUM am Waldweg fällen! (Kompass: Wächter)")
+				_tell(sender, "Erst den WÄCHTERBAUM am Waldweg fällen! (Kompass: Wächter)")
 				return
 			if probe.zu():  # Update 167
 				probe.ende(sender)
@@ -8098,7 +8098,7 @@ func req_buy(kind: String) -> void:
 			if magnet_level >= mini(10, up_cap()):
 				return
 			price = magnet_price()
-			what = "einen stärkeren Holz-Magnet"
+			what = "einen stärkeren Holzmagnet"
 		var ab when ABILITIES.has(ab):  # Update 149: Fähigkeiten lernen und verbessern (faehig.gd)
 			if faehig.stufe(ab) >= faehig.grenze(ab):
 				return
@@ -8133,7 +8133,7 @@ func req_buy(kind: String) -> void:
 			if base_level >= BASE_LEVELS.size():
 				return
 			price = basis_preis()
-			what = "den Camp-Ausbau: " + BASE_LEVELS[base_level].name
+			what = "den Campausbau: " + BASE_LEVELS[base_level].name
 			if wood_store < int(BASE_LEVELS[base_level].wood):
 				_tell(sender, "Zu wenig Holz im Holzlager! Ihr braucht %d." % BASE_LEVELS[base_level].wood)
 				return
@@ -8204,7 +8204,7 @@ func req_buy(kind: String) -> void:
 		if neu != "":
 			notify.rpc(neu)
 		var tips := {FAB_ZONE: "NEU: Die Mine und die Fabrik!",
-			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
+			7: "NEU: Mine Etage 2, die Zwergenhallen mit der alten Zwergenschmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
 
@@ -8316,7 +8316,7 @@ func req_spin() -> void:
 	wheel.remove_meta("spinning")
 	var msg := ""
 	if r < 0.5:  # v29: im Schnitt verliert man jetzt (vorher +55 % pro Dreh = unendlich Geld)
-		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost) if not gratis else "Niete beim Gratis-Dreh. Um Mitternacht (echte Uhr) gibt es den nächsten!"
+		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost) if not gratis else "Niete beim Gratisdreh. Um Mitternacht (echte Uhr) gibt es den nächsten!"
 		funktionen.pech.reinfall(sender)
 	elif r < 0.7:
 		money += cost * 2.0
@@ -8368,14 +8368,14 @@ func req_temple(i: int) -> void:
 	var msg := ""
 	if r < 0.4:
 		_give(sender, "juwel", 1)
-		msg = "ein Tempel-Juwel"
+		msg = "ein Tempeljuwel"
 	elif r < 0.7:
 		_give(sender, "gold", 1)
 		msg = "eine Goldene Frucht"
 	else:
 		var g := zone_value(unlocked_zone) * 30.0 * lohn_mult()
 		money += g
-		msg = "%s Gold-Münzen" % fmt(g)
+		msg = "%s Goldmünzen" % fmt(g)
 	_send_team(0, "%s hat im Tempel %s gefunden!" % [p.player_name, msg])
 	await get_tree().create_timer(300.0).timeout
 	if in_game:
@@ -9032,7 +9032,7 @@ func _store_text(path: String, text: String) -> void:
 const PIECES := [
 	{"name": "Holzboden", "cost": 4, "lvl": 1, "r": 2.0},
 	{"name": "Holzwand", "cost": 6, "lvl": 1, "r": 2.0},
-	{"name": "Fenster-Wand", "cost": 7, "lvl": 1, "r": 2.0},
+	{"name": "Fensterwand", "cost": 7, "lvl": 1, "r": 2.0},
 	{"name": "Dach", "cost": 6, "lvl": 1, "r": 2.2},
 	{"name": "Zaun", "cost": 3, "lvl": 1, "r": 2.0},
 	{"name": "Bank", "cost": 4, "lvl": 1, "r": 1.2},
@@ -9044,7 +9044,7 @@ const PIECES := [
 	{"name": "Fahne", "cost": 12, "lvl": 2, "r": 0.5},
 	{"name": "Brunnen", "cost": 60, "lvl": 3, "r": 1.8},
 	{"name": "Baumhaus", "cost": 120, "lvl": 3, "r": 2.6},
-	{"name": "Gold-Statue", "cost": 250, "lvl": 3, "r": 1.0},
+	{"name": "Goldstatue", "cost": 250, "lvl": 3, "r": 1.0},
 	{"name": "Holzlager", "cost": 8, "lvl": 1, "r": 2.0},
 	# v20: Blender-Modelle (art/basis.py, art/schreinerei.py)
 	{"name": "Laterne", "cost": 4, "lvl": 1, "r": 0.5, "m": "Laterne"},
@@ -9055,8 +9055,8 @@ const PIECES := [
 	{"name": "Stuhl", "cost": 3, "lvl": 1, "r": 0.6, "m": "Stuhl", "f": "moebel"},
 	{"name": "Schrank", "cost": 6, "lvl": 1, "r": 0.8, "m": "Schrank", "f": "moebel"},
 	{"name": "Schaukelpferd", "cost": 8, "lvl": 2, "r": 0.9, "m": "Pferd", "f": "moebel"},
-	{"name": "Holz-Thron", "cost": 60, "lvl": 3, "r": 1.0, "m": "Thron", "f": "moebel"},
-	{"name": "Riesenbaum-Lager", "cost": 150, "lvl": 4, "r": 3.8, "m": "Riesenlager", "info": "Lager für 250 Stämme"},
+	{"name": "Holzthron", "cost": 60, "lvl": 3, "r": 1.0, "m": "Thron", "f": "moebel"},
+	{"name": "Riesenbaumlager", "cost": 150, "lvl": 4, "r": 3.8, "m": "Riesenlager", "info": "Lager für 250 Stämme"},
 	{"name": "Taverne", "cost": 300, "lvl": 4, "r": 4.6, "m": "Taverne", "info": "+5 % Geld fürs Team"},
 	# Update 34 "Groesseres Camp" (art/camp2.py)
 	{"name": "Tor", "cost": 6, "lvl": 1, "r": 2.0, "m": "Tor", "f": "camp2", "info": "Geht von allein auf, wenn jemand kommt"},
@@ -9065,32 +9065,32 @@ const PIECES := [
 	{"name": "Werkzeugwand", "cost": 5, "lvl": 1, "r": 1.4, "m": "Werkzeugwand", "f": "camp2"},
 	{"name": "Essensglocke", "cost": 8, "lvl": 1, "r": 1.0, "m": "Glockengestell", "f": "camp2", "info": "[E] läuten: ruft alle ins Camp"},
 	{"name": "Briefkasten", "cost": 4, "lvl": 1, "r": 0.6, "m": "Briefkasten", "f": "camp2", "info": "[E] Post lesen"},
-	{"name": "Baumhaus-Etage", "cost": 30, "lvl": 2, "r": 2.4, "m": "Etage", "f": "camp2", "info": "Plattform mit Treppe, man kann hoch"},
-	{"name": "Zähler-Schild", "cost": 5, "lvl": 1, "r": 1.3, "m": "Zaehler", "f": "camp2", "info": "Zeigt, was euer Team geschafft hat"},
+	{"name": "Baumhausetage", "cost": 30, "lvl": 2, "r": 2.4, "m": "Etage", "f": "camp2", "info": "Plattform mit Treppe, man kann hoch"},
+	{"name": "Zählerschild", "cost": 5, "lvl": 1, "r": 1.3, "m": "Zaehler", "f": "camp2", "info": "Zeigt, was euer Team geschafft hat"},
 	{"name": "Kerbenpfosten", "cost": 2, "lvl": 1, "r": 0.5, "m": "Pfosten", "f": "camp2", "info": "Eine Kerbe pro 100 Bäume"},
-	{"name": "Katzenkorb", "cost": 6, "lvl": 1, "r": 0.8, "m": "Korb", "f": "camp2", "info": "Mit Camp-Katze. [E] streicheln"},
+	{"name": "Katzenkorb", "cost": 6, "lvl": 1, "r": 0.8, "m": "Korb", "f": "camp2", "info": "Mit Campkatze. [E] streicheln"},
 	# Update 59 "Werkstatt & freies Bauen" (art/werkstatt.py, Logik in werkstatt.gd). "geld" = Deko-Shop, kostet Geld statt Holz
 	{"name": "Treppe", "cost": 10, "lvl": 1, "r": 2.0, "m": "Treppe", "f": "werkstatt", "info": "Hoch auf Wände und Plattformen"},
 	{"name": "Steg", "cost": 8, "lvl": 1, "r": 2.0, "m": "Steg", "f": "werkstatt", "info": "Holzsteg auf Pfählen, auch übers Wasser"},
 	{"name": "Plattform", "cost": 20, "lvl": 1, "r": 2.0, "m": "Plattform", "f": "werkstatt", "info": "Zweiter Stock! Leiter vorne, oben weiterbauen"},
-	{"name": "Glühwürmchen-Laterne", "cost": 6, "lvl": 1, "r": 0.6, "m": "GLaterne", "f": "werkstatt", "info": "Nachts schwirren Glühwürmchen drum herum"},
+	{"name": "Glühwürmchenlaterne", "cost": 6, "lvl": 1, "r": 0.6, "m": "GLaterne", "f": "werkstatt", "info": "Nachts schwirren Glühwürmchen drum herum"},
 	{"name": "Hängematte", "cost": 12, "lvl": 1, "r": 1.8, "m": "Haengematte", "f": "werkstatt", "info": "[E] ausruhen: +10 % Schaden (3 min)"},
 	{"name": "Zelt", "cost": 15, "lvl": 1, "r": 1.6, "m": "Zelt", "f": "werkstatt", "info": "[E] wird DEIN Zelt. Nickerchen: +15 % Schaden (6 min)"},
-	{"name": "Vorratskeller", "cost": 40, "lvl": 2, "r": 1.6, "m": "Keller", "f": "werkstatt", "info": "Obst-Boni halten 50 % länger"},
+	{"name": "Vorratskeller", "cost": 40, "lvl": 2, "r": 1.6, "m": "Keller", "f": "werkstatt", "info": "Obstboni halten 50 % länger"},
 	{"name": "Fass", "cost": 4, "lvl": 1, "r": 0.5, "m": "Fass", "f": "werkstatt"},
 	{"name": "Kiste", "cost": 3, "lvl": 1, "r": 0.5, "m": "Kiste", "f": "werkstatt"},
 	{"name": "Leiter", "cost": 3, "lvl": 1, "r": 0.4, "m": "Leiter", "f": "werkstatt", "info": "[Leertaste] an der Leiter: hochklettern"},
-	{"name": "Gartenzwerg", "cost": 0, "geld": 4000.0, "lvl": 1, "r": 0.4, "m": "Gartenzwerg", "f": "werkstatt", "info": "Deko-Shop"},
-	{"name": "Flamingo", "cost": 0, "geld": 6000.0, "lvl": 1, "r": 0.5, "m": "Flamingo", "f": "werkstatt", "info": "Deko-Shop"},
-	{"name": "Teppich", "cost": 0, "geld": 5000.0, "lvl": 1, "r": 1.2, "m": "Teppich", "f": "werkstatt", "info": "Deko-Shop"},
-	{"name": "Blumenampel", "cost": 0, "geld": 3000.0, "lvl": 1, "r": 0.6, "m": "Blumenampel", "f": "werkstatt", "info": "Deko-Shop"},
-	{"name": "Windspiel", "cost": 0, "geld": 7000.0, "lvl": 1, "r": 0.6, "m": "Windspiel", "f": "werkstatt", "info": "Deko-Shop: klingt im Wind"},
-	{"name": "Staffelei", "cost": 0, "geld": 15000.0, "lvl": 2, "r": 0.8, "m": "Staffelei", "f": "werkstatt", "info": "Deko-Shop"},
-	{"name": "Totem", "cost": 0, "geld": 40000.0, "lvl": 2, "r": 0.6, "m": "Totem", "f": "werkstatt", "info": "Deko-Shop"},
-	{"name": "Axt-Wand", "cost": 12, "lvl": 1, "r": 2.4, "m": "AxtWand", "f": "aexte", "info": "Zeigt eure Axt-Sammlung. [E] öffnen"},
+	{"name": "Gartenzwerg", "cost": 0, "geld": 4000.0, "lvl": 1, "r": 0.4, "m": "Gartenzwerg", "f": "werkstatt", "info": "Dekoshop"},
+	{"name": "Flamingo", "cost": 0, "geld": 6000.0, "lvl": 1, "r": 0.5, "m": "Flamingo", "f": "werkstatt", "info": "Dekoshop"},
+	{"name": "Teppich", "cost": 0, "geld": 5000.0, "lvl": 1, "r": 1.2, "m": "Teppich", "f": "werkstatt", "info": "Dekoshop"},
+	{"name": "Blumenampel", "cost": 0, "geld": 3000.0, "lvl": 1, "r": 0.6, "m": "Blumenampel", "f": "werkstatt", "info": "Dekoshop"},
+	{"name": "Windspiel", "cost": 0, "geld": 7000.0, "lvl": 1, "r": 0.6, "m": "Windspiel", "f": "werkstatt", "info": "Dekoshop: klingt im Wind"},
+	{"name": "Staffelei", "cost": 0, "geld": 15000.0, "lvl": 2, "r": 0.8, "m": "Staffelei", "f": "werkstatt", "info": "Dekoshop"},
+	{"name": "Totem", "cost": 0, "geld": 40000.0, "lvl": 2, "r": 0.6, "m": "Totem", "f": "werkstatt", "info": "Dekoshop"},
+	{"name": "Axtwand", "cost": 12, "lvl": 1, "r": 2.4, "m": "AxtWand", "f": "aexte", "info": "Zeigt eure Axtsammlung. [E] öffnen"},
 	# Update 93 "Fließbänder & Lager" (art/foerder.py, Logik in foerder.gd). Fließband: Anfang + Ende klicken, 1 Holz je 2 m
 	{"name": "Fließband", "cost": 1, "lvl": 1, "r": 0.6, "m": "BandStueck", "f": "foerder", "info": "Anfang klicken, Ende klicken. Geht auch an den Waldwegen"},
-	{"name": "Einwurf-Trichter", "cost": 6, "lvl": 1, "r": 1.2, "m": "Trichter", "f": "foerder", "info": "An einen Bandanfang stellen. Rucksack und Schubkarren hier leeren"},
+	{"name": "Trichter", "cost": 6, "lvl": 1, "r": 1.2, "m": "Trichter", "f": "foerder", "info": "An einen Bandanfang stellen. Rucksack und Schubkarren hier leeren"},
 	{"name": "Lagerhalle", "cost": 40, "lvl": 1, "r": 3.6, "m": "Lagerhalle", "f": "foerder", "info": "+120 Platz im Holzlager. Bänder können hier enden"},
 ]
 const WERK_T := 37  # erstes Bauteil aus werkstatt.glb
@@ -9114,9 +9114,9 @@ const RACK_CAP := 30      # Staemme pro gebautem Holzlager
 const BASE_LEVELS := [
 	{"name": "Hütte", "radius": 70.0, "bonus": 0.0, "wood": 0, "money": 0.0},
 	{"name": "Festung", "radius": 90.0, "bonus": 0.10, "wood": 150, "money": 20000.0},
-	{"name": "Baumhaus-Stadt", "radius": 115.0, "bonus": 0.25, "wood": 600, "money": 2000000.0},
-	{"name": "Dschungel-Dorf", "radius": 145.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
-	{"name": "Holzfäller-Metropole", "radius": 180.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
+	{"name": "Baumhausstadt", "radius": 115.0, "bonus": 0.25, "wood": 600, "money": 2000000.0},
+	{"name": "Dschungeldorf", "radius": 145.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
+	{"name": "Holzfällermetropole", "radius": 180.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
 ]
 const CRAFTS := {"keil": 5, "sandale": 5, "scheuche": 6}  # Update 103 (werkbank2.gd)
 const MAX_PIECES := 1000
@@ -9306,7 +9306,7 @@ func can_place(type: int, p: Vector3, rot := 0.0) -> String:
 	if type < 0 or type >= PIECES.size() or not p.is_finite():
 		return "?"
 	if PIECES[type].lvl > base_level:
-		return "Braucht Camp-Stufe %s" % BASE_LEVELS[PIECES[type].lvl - 1].name
+		return "Braucht Campstufe %s" % BASE_LEVELS[PIECES[type].lvl - 1].name
 	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius and not (foerder and foerder.draussen_ok(type, p)):  # Update 93: Trichter an Waldwegen
 		return "Zu weit weg vom Camp (Camp ausbauen = mehr Platz)"
 	for k in station_pos:
@@ -9697,8 +9697,8 @@ const FAB_PRICE := 15000.0
 const FAB_ZONE := 4
 const MACHINES := [
 	{"key": "saege", "name": "Bandsäge", "desc": "1 Stamm → 2 Bretter + Sägespäne", "rate": 1.0, "price": 4000.0},
-	{"key": "recycler", "name": "Recycler", "desc": "3 Sägespäne → 1 Pellet (Ofen-Brennstoff)", "rate": 1.2, "price": 3000.0},
-	{"key": "ofen", "name": "Trocken-Ofen", "desc": "Brett → Trockenbrett (x1.35 Wert). Ohne Pellets nur 25 % Tempo", "rate": 1.6, "price": 7000.0},
+	{"key": "recycler", "name": "Recycler", "desc": "3 Sägespäne → 1 Pellet (Ofenbrennstoff)", "rate": 1.2, "price": 3000.0},
+	{"key": "ofen", "name": "Trockenofen", "desc": "Brett → Trockenbrett (x1.35 Wert). Ohne Pellets nur 25 % Tempo", "rate": 1.6, "price": 7000.0},
 	{"key": "schreiner", "name": "Schreinerei", "desc": "3 Trockenbretter → 1 Möbelstück (x1.8 Wert)", "rate": 0.45, "price": 15000.0},
 	{"key": "kiste", "name": "Verkaufskiste", "desc": "Verkauft fertige Ware automatisch", "rate": 2.5, "price": 2000.0},
 ]
@@ -9841,7 +9841,7 @@ func _build_fab() -> void:
 		_box(side[1], side[0] + Vector3(0, 0.7, 0), Color(0.45, 0.45, 0.5), fab_fence)
 	_hide_meshes(fab_fence, [])
 	_zaun_reihe("ZaunFabrik", Vector3(-0.1, 0, 0), h, fab_fence, 3)
-	_label("FABRIK-GELÄNDE\n[E] kaufen (ab Zone %d)" % FAB_ZONE, Vector3(-h - 1, 4, 0), fab_fence, 80)
+	_label("FABRIKGELÄNDE\n[E] kaufen (ab Zone %d)" % FAB_ZONE, Vector3(-h - 1, 4, 0), fab_fence, 80)
 	_label("FABRIK", Vector3(0.5, 8.6, -3.5), fab_root, 140)
 	# Maschinen in einer Reihe, links rein, rechts raus
 	var xs := [-6.0, -6.0, 0.0, 6.0, 11.0]
@@ -10131,7 +10131,7 @@ func req_fab_deposit() -> void:
 func fab_buy(kind: String) -> Array:
 	## Preis und Text fuer req_buy
 	if kind == "fabrik":
-		return [preis_heute(FAB_PRICE), "das Fabrik-Gelände"] if not fab_open and unlocked_zone >= FAB_ZONE else []
+		return [preis_heute(FAB_PRICE), "das Fabrikgelände"] if not fab_open and unlocked_zone >= FAB_ZONE else []
 	if not fab_open:
 		return []
 	if kind == "lager":
@@ -10210,7 +10210,7 @@ func _ship_tick(delta: float) -> void:
 			var want := 15 + 5 * players_node.get_child_count() + z * 2
 			ship = {"zone": z, "want": want, "got": 0, "bonus": 3.0, "left": SHIP_STAY, "paid": 0.0}
 			sync_ship.rpc(ship)
-			notify.rpc("Das Export-Luftschiff ist gelandet! Es kauft %d x %s zum DREIFACHEN Preis (3 Minuten)." % [want, ZONES[z].wood])
+			notify.rpc("Das Exportluftschiff ist gelandet! Es kauft %d x %s zum DREIFACHEN Preis (3 Minuten)." % [want, ZONES[z].wood])
 	else:
 		ship.left -= delta
 		if ship.left <= 0.0 or ship.got >= ship.want:
@@ -10274,7 +10274,7 @@ func _build_ship_pad(camp: Node3D) -> void:
 		var a := TAU * i / 4.0
 		_glow(_mesh(_sphere(0.2), Vector3(cos(a) * 3.0, 0.4, sin(a) * 3.0), Color(1, 0.3, 0.3), st), Color(1, 0.2, 0.2), 2.0)
 	_dress(st, "HafenPad", [], "res://models/handel.glb")
-	var l := _label("LUFTSCHIFF-LANDEPLATZ", Vector3(0, 3, 0), st, 70)
+	var l := _label("LANDEPLATZ FÜRS LUFTSCHIFF", Vector3(0, 3, 0), st, 70)
 	l.name = "lbl"
 	ship_node = Node3D.new()
 	add_child(ship_node)
@@ -10319,11 +10319,11 @@ const TALENTS := {
 	"axt": {"name": "Scharfe Klinge", "desc": "+10 % Schaden", "max": 20},
 	"helfer": {"name": "Fleißige Helfer", "desc": "Helfer arbeiten 5 % schneller", "max": 5},  # Helfer-Plan: Nebenbonus
 	"start": {"name": "Startkapital", "desc": "Mehr Startgeld in jeder Runde", "max": 10},
-	"rucksack": {"name": "Riesen-Rucksack", "desc": "+5 Plätze im Rucksack", "max": 10},
+	"rucksack": {"name": "Riesenrucksack", "desc": "+5 Plätze im Rucksack", "max": 10},
 	"krit": {"name": "Adlerauge", "desc": "Kritische Treffer +0.5x stärker", "max": 6},
 	"gold": {"name": "Goldglück", "desc": "Goldbäume kommen 30 % öfter", "max": 8},
-	"magnet": {"name": "Start-Magnet", "desc": "Holz-Magnet startet eine Stufe höher", "max": 5},
-	"zone": {"name": "Wegkenner", "desc": "Zonen-Wege 10 % billiger", "max": 5},
+	"magnet": {"name": "Startmagnet", "desc": "Holzmagnet startet eine Stufe höher", "max": 5},
+	"zone": {"name": "Wegkenner", "desc": "Zonenwege 10 % billiger", "max": 5},
 	"offline": {"name": "Zähe Helfer", "desc": "Helfer werden 10 % langsamer müde", "max": 5},  # Helfer-Plan: kein Offline-Geld mehr
 }
 
@@ -10469,7 +10469,7 @@ func neue_runde_los() -> void:
 		set_special_hp.rpc(0, MEGA_HP)
 	sync_fab.rpc(_fab_data())
 	_send_team(0, "NEUE RUNDE %d! Das Team hat %d goldene Sägeblätter bekommen (jetzt %d = +%d %% Geld)." % [season, got, blades, blades * 10])
-	_send_team(0, "Axt, Rucksack, Sägemühle und Upgrades kosten in dieser Runde %d Mal so viel. Die Hecken öffnet euer Runden-Level, es fängt wieder bei 1 an." % RUNDE.preis(season))
+	_send_team(0, "Axt, Rucksack, Sägemühle und Upgrades kosten in dieser Runde %d Mal so viel. Die Hecken öffnet euer Rundenlevel, es fängt wieder bei 1 an." % RUNDE.preis(season))
 	_send_team(0, "Eure gefundenen Äxte behaltet ihr. Sie werden mit jeder neuen Zone wieder so stark wie vorher.")
 	save_game()
 
@@ -10608,7 +10608,7 @@ func _build_altar(camp: Node3D) -> void:
 		fl.position = f.position + Vector3(0, 0.4, 0)
 		piv.add_child(fl)
 		fires.append(fl)
-	var l := _label("UR-ALTAR\n[E] Neue Runde & Talente", Vector3(0, 6.2, 0), st, 80)
+	var l := _label("STEINALTAR\n[E] Neue Runde & Talente", Vector3(0, 6.2, 0), st, 80)
 	l.name = "lbl"
 	altar_fx = {"st": piv, "blade": blade, "light": light, "runes": runes, "minis": minis, "fires": fires, "lbl": l}
 
@@ -10641,7 +10641,7 @@ func _altar_tick(delta: float) -> void:
 			m.rotation = Vector3(0, -an, t * 3.0)
 	for fl in altar_fx.fires:
 		fl.light_energy = 0.7 + randf() * 0.25
-	altar_fx.lbl.text = "UR-ALTAR\n%s" % ("[E] Neue Runde bereit! +%d Blätter" % blades_now() if ready else "[E] Neue Runde & Talente")
+	altar_fx.lbl.text = "STEINALTAR\n%s" % ("[E] Neue Runde bereit! +%d Blätter" % blades_now() if ready else "[E] Neue Runde & Talente")
 	altar_fx.lbl.modulate = Color(1, 0.85, 0.3) if ready and int(t * 2.0) % 2 == 0 else Color.WHITE
 
 
@@ -10654,7 +10654,7 @@ func _fill_altar() -> void:
 	var now := blades_now()
 	var ra: GridContainer = guistil.raster(overlay_body)
 	guistil.kachel(ra, "ur_blatt", guistil.GOLD, "%d goldene Sägeblätter" % blades, "Ihr habt [b]+%d %%[/b] Geld für immer." % (blades * 10), [], "card_max")
-	guistil.kachel(ra, "tool3", guistil.GOLD, "%d Talentpunkte frei" % talent_points(), "Lernen: am Talent-Baum neben dem Altar.", [])
+	guistil.kachel(ra, "tool3", guistil.GOLD, "%d Talentpunkte frei" % talent_points(), "Lernen: am Talentbaum neben dem Altar.", [])
 	var base := int(floor(sqrt(season_earned / 50000.0)))
 	var next_at := pow(float(base + 1), 2.0) * 50000.0
 	var prev_at := pow(float(base), 2.0) * 50000.0
@@ -11161,8 +11161,8 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Rucksack"], ["build", "Bauen"], ["drehen", "Bauteil drehen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Zeigen (halten: Sprüche)"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team (halten: Sprüche)"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
-	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affen-Sache wechseln"], ["tut_skip", "Einführung überspringen"],
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprallaxt"], ["ab_sog", "Holzsog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfällerwut"], ["ab_riese", "Riesenaxt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team (halten: Sprüche)"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
+	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affenabwehr wechseln"], ["tut_skip", "Einführung überspringen"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
 const EINST_ZWEI := 1100.0 # ab dieser Fenster-Breite stehen die Einstellungen in zwei Spalten
@@ -11377,13 +11377,13 @@ func _fill_settings() -> void:
 			if mobile:  # Runde 201: das Wichtigste zuerst
 				_settings_option(g, "Grafik", tempo.NAMEN, tempo.auto_name(), func(i: int): tempo.waehlen(i))
 				if in_game:
-					_btn(g, "Ruckel-Messung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
+					_btn(g, "Ruckelmessung beenden" if komfort.ruckel.an else "Ruckelt es? Eine Minute messen", true, func():
 						open_overlay("")
 						komfort.ruckel.schalten(not komfort.ruckel.an))
-					_btn(g, "Handy-Test: 50 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
+					_btn(g, "Handytest: 50 Sekunden, sucht selbst, was bremst", true, func(): komfort.handytest.starten())
 			if not mobile:
 				var q := clampi(int(cfg.quality), 0, 3)
-				_settings_option(g, "Grafik-Qualität", [tr("Automatisch") + ("  (%s)" % tr(QUALITY_NAMES[q]) if cfg.auto_q else "")] + QUALITY_NAMES, 0 if cfg.auto_q else q + 1, func(i: int):
+				_settings_option(g, "Grafikqualität", [tr("Automatisch") + ("  (%s)" % tr(QUALITY_NAMES[q]) if cfg.auto_q else "")] + QUALITY_NAMES, 0 if cfg.auto_q else q + 1, func(i: int):
 					cfg.auto_q = i == 0  # wer selbst wählt, behält seine Wahl
 					cfg.auto_q_hoch = 0
 					_set_cfg("quality", mini(q, 2) if i == 0 else i - 1)
@@ -11423,19 +11423,19 @@ func _fill_settings() -> void:
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
 			if mobile:
-				_settings_slider(g, "Wisch-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+				_settings_slider(g, "Wischtempo", "sens", 0.2, 3.0, 0.05, "x")
 			else:
-				_settings_slider(g, "Maus-Tempo", "sens", MAUSPROBE.KLEIN, MAUSPROBE.GROSS, 0.01, "x")
+				_settings_slider(g, "Maustempo", "sens", MAUSPROBE.KLEIN, MAUSPROBE.GROSS, 0.01, "x")
 				MAUSPROBE.einstellungen(self, g, g.get_child(-1).get_child(1))
 			if not mobile and not Input.get_connected_joypads().is_empty():
 				_settings_slider(g, "Tempo rechter Stick", "sens_pad", 0.2, 3.0, 0.05, "x")
 			if not mobile:
 				_settings_check(g, "Hoch und runter umdrehen", "maus_um")
 			if mobile:
-				_settings_slider(g, "Knopf-Größe", "knopf", 80, 130, 5, " %")
+				_settings_slider(g, "Knopfgröße", "knopf", 80, 130, 5, " %")
 				_settings_check(g, "Kurz vibrieren beim Kaufen", "vibr_kauf")
 			if komfort:
-				_settings_slider(g, "Kamera-Abstand" if mobile else "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
+				_settings_slider(g, "Kameraabstand" if mobile else "Kameraabstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
 		3:
 			_settings_slider(g, "Größe: Fenster", "menu", 0.7, 1.5, 0.05, "x")
 			_settings_slider(g, "Größe: Anzeigen und Schrift", "hud", 0.7, 1.6, 0.05, "x")
@@ -12050,7 +12050,7 @@ func _selftest() -> void:
 		fails.append_array(komfort.hund.selbsttest())  # Update 195
 		fails.append_array(await netzwelt.selbsttest())
 		if hmarkt and hmarkt._im_startweg(hmarkt.bank.global_position):
-			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")
+			fails.append("Bewerberbank steht im Weg vom Start zum Feuer")
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in await tutor.selbsttest():
@@ -12179,7 +12179,7 @@ func _selftest() -> void:
 				fails.append("Bauteil ohne Bild: " + str(PIECES[i].name))
 			teil.free()
 		if hmarkt._an_der_band(hmarkt.bank_pos()):
-			fails.append("Bewerber-Bank steht an der Band")
+			fails.append("Bewerberbank steht an der Band")
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
@@ -15505,25 +15505,25 @@ func book_entries() -> Array:
 	for z in range(1, ZONES.size()):
 		out.append(["holz_%d" % z, ZONES[z].wood, "riesenpilz" if z == MAX_ZONE + 1 else "ha_%d" % z])
 	out.append(["inseln", "Mit dem Floß zu den Inseln", "floss"])
-	out.append(["aussicht", "Aussichtsturm im Dschungel-Dorf", "insel"])
-	out.append(["seilbahn", "Seilbahn vom Schnee-Berg", "insel"])
+	out.append(["aussicht", "Aussichtsturm im Dschungeldorf", "insel"])
+	out.append(["seilbahn", "Seilbahn vom Schneeberg", "insel"])
 	for k in ETAGEN.size():
 		out.append(["etage_%d" % (k + 1), "Mine Etage %d: %s" % [k + 1, ETAGEN[k].name], "mine"])
 	out.append(["grotte", "Geheime Grotte hinter dem Wasserfall", "mine"])
-	out.append(["zwerge", "In der Zwergen-Schmiede geschmiedet", "zwerge"])
+	out.append(["zwerge", "In der Zwergenschmiede geschmiedet", "zwerge"])
 	out.append(["band", "Fritz' Band zugehört", "band"])
 	out.append(["skelett", "Untoten Zwerg zerbröselt", "skelettzwerg"])
 	for i in BOSSES.size():
 		out.append(["boss_%d" % i, BOSSES[i].name, "st_trophaeen"])
 	out.append(["goldbaum", "Goldbaum", "st_truhe"])
 	out.append(["juwelbaum", "Juwelenbaum", "x_tempel"])
-	out.append(["affe", "Banditen-Affe K.O.", "affe"])
+	out.append(["affe", "Banditenaffe K.O.", "affe"])
 	out.append(["goldaffe", "Goldaffe erwischt", "affe"])
-	out.append(["koenig", "Tribut beim Affen-König", "affenkoenig"])
+	out.append(["koenig", "Tribut beim Affenkönig", "affenkoenig"])
 	out.append(["ent", "Wald-Ent gefällt", "ent"])
-	out.append(["waechter", "Wächter-Baum gefällt", "x_waechter"])  # Update 72
+	out.append(["waechter", "Wächterbaum gefällt", "x_waechter"])  # Update 72
 	out.append(["expedition", "Expedition ins Nebeltal geschafft", "x_waechter"])
-	out.append(["nebelriese", "Nebel-Riese gefällt", "x_waechter"])  # Update 116
+	out.append(["nebelriese", "Nebelriese gefällt", "x_waechter"])  # Update 116
 	out.append(["gross", "Großauftrag geschafft", "auftrag"])
 	for k in ITEMS:
 		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists(PLATTFORM.bild("item_" + k)) else ""])
@@ -15632,7 +15632,7 @@ func _prog_day_check() -> void:
 		for peer in _all_peers():
 			_tagesgabe(peer)
 		if not funktionen.rueckkehr.empfang():  # Update 213: sonst steht es im Fenster zur Begrüßung
-			_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
+			_send_team(0, "TAGESBONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
 
@@ -15763,8 +15763,8 @@ const EVENTS := {
 	"erdbeben": {"name": "ERDBEBEN", "text": "Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.", "secs": 40.0},
 	"ausbruch": {"name": "VULKANAUSBRUCH", "text": "Der Vulkan spuckt glühende Steine! Sie kühlen zu wertvollem Obsidian ab. Lauft hin und sammelt!", "secs": 75.0},
 	"nebel": {"name": "NEBELTAG", "text": "Dichter Nebel! Der Händler zahlt 30 % mehr für alles Holz. Bleibt zusammen.", "secs": 120.0},
-	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Im Wald gehen Blumen auf, die man sonst nie sieht. Und alle bekommen den Nachtschicht-Bonus.", "secs": 110.0},
-	"affenparty": {"name": "AFFEN-PARTY", "text": "Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.", "secs": 60.0},
+	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Im Wald gehen Blumen auf, die man sonst nie sieht. Und alle bekommen den Nachtschichtbonus.", "secs": 110.0},
+	"affenparty": {"name": "AFFENPARTY", "text": "Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.", "secs": 60.0},
 	"regen": {"name": "DSCHUNGELREGEN", "text": "Überall sprießen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
 var world_event := ""
@@ -16452,7 +16452,7 @@ func req_fish() -> void:
 	if f == "stiefel":
 		_tell(sender, "Ein alter Stiefel... naja. Immerhin fürs Sammelbuch!")
 	elif f == "ente":
-		_send_team(0, "QUIETSCH! %s hat eine Gummi-Ente geangelt!" % _pname(sender))
+		_send_team(0, "QUIETSCH! %s hat eine Gummiente geangelt!" % _pname(sender))
 	else:
 		_tell(sender, "%s gefangen! +%s Geld" % [ITEMS[f].name, fmt(bonus)])
 
@@ -16464,37 +16464,37 @@ const UPG_CATS := ["Werkzeug", "Sammeln", "Mühle", "Bewegung", "Boost", "Automa
 const UPGRADES := {
 	"schaerfe": [0, "Scharfe Schneide", "+8 % Schaden", "tool3", 12, 150.0, 2.45, 1, []],
 	"tempo": [0, "Schneller Schwung", "2.5 % schneller hacken", "tool2", 10, 400.0, 2.2, 1, ["schaerfe", 1]],
-	"kritkraft": [0, "Wucht-Treffer", "Kritische Treffer +0.25x", "t_krit", 12, 1500.0, 2.0, 1, ["schaerfe", 2]],
+	"kritkraft": [0, "Wuchttreffer", "Kritische Treffer +0.25x", "t_krit", 12, 1500.0, 2.0, 1, ["schaerfe", 2]],
 	"combo": [0, "Combo-Meister", "Combo geht 5 % höher", "tool5", 10, 5000.0, 2.1, 2, ["tempo", 2]],
-	"domino": [0, "Domino-Kraft", "Fallende Bäume reißen andere mit: jede Stufe dickere Bäume und ein Glied mehr", "tool6", 8, 2500.0, 2.6, 1, ["schaerfe", 2]],
-	"taschen": [1, "Extra-Taschen", "+2 Plätze im Rucksack", "st_rucksack", 20, 120.0, 1.6, 1, []],
-	"doppelt": [1, "Doppel-Stamm", "+4 % Chance auf einen Extra-Stamm", "tool0", 15, 900.0, 1.9, 1, ["taschen", 2]],
-	"glueck": [1, "Glücks-Bündel", "+1 % Chance: Stamm ist 10x wert", "t_gold", 15, 3000.0, 2.0, 1, ["doppelt", 2]],
+	"domino": [0, "Dominokraft", "Fallende Bäume reißen andere mit: jede Stufe dickere Bäume und ein Glied mehr", "tool6", 8, 2500.0, 2.6, 1, ["schaerfe", 2]],
+	"taschen": [1, "Extrataschen", "+2 Plätze im Rucksack", "st_rucksack", 20, 120.0, 1.6, 1, []],
+	"doppelt": [1, "Doppelstamm", "+4 % Chance auf einen Stamm extra", "tool0", 15, 900.0, 1.9, 1, ["taschen", 2]],
+	"glueck": [1, "Glücksbündel", "+1 % Chance: Stamm ist 10x wert", "t_gold", 15, 3000.0, 2.0, 1, ["doppelt", 2]],
 	"goldnase": [1, "Goldnase", "+0.5 % Chance: Baum spuckt Münzregen (20x Holzwert)", "t_gold", 10, 15000.0, 2.1, 3, ["glueck", 2]],
-	"magnetplus": [1, "Super-Magnet", "+0.6 m Magnet-Reichweite", "t_magnet", 10, 2500.0, 2.0, 2, []],
+	"magnetplus": [1, "Supermagnet", "+0.6 m Magnetreichweite", "t_magnet", 10, 2500.0, 2.0, 2, []],
 	"preis": [2, "Feiner Schliff", "+6 % Holzpreis", "st_muehle", 30, 150.0, 1.5, 1, []],
-	"nachtschicht": [2, "Nachtzuschlag", "+10 % Nacht-Bonus", "t_offline", 10, 2000.0, 1.9, 1, ["preis", 3]],
-	"zinsen": [2, "Holz-Bank", "Jede Minute 0.2 % Zinsen, mit Obergrenze", "st_truhe", 10, 50000.0, 2.5, 3, ["preis", 8]],
+	"nachtschicht": [2, "Nachtzuschlag", "+10 % Nachtbonus", "t_offline", 10, 2000.0, 1.9, 1, ["preis", 3]],
+	"zinsen": [2, "Holzbank", "Jede Minute 0.2 % Zinsen, mit Obergrenze", "st_truhe", 10, 50000.0, 2.5, 3, ["preis", 8]],
 	"treue": [2, "Treue Kunden", "+4 % Chance: ein Verkauf zählt doppelt", "u_treue", 5, 8000.0, 2.4, 2, ["preis", 4]],
-	"rinde": [2, "Rinden-Presse", "+2 % vom Holzwert sofort, wenn ein Baum fällt", "u_rinde", 8, 20000.0, 2.2, 3, ["preis", 5]],
+	"rinde": [2, "Rindenpresse", "+2 % vom Holzwert sofort, wenn ein Baum fällt", "u_rinde", 8, 20000.0, 2.2, 3, ["preis", 5]],
 	"laufen": [3, "Flinke Stiefel", "+4 % Laufgeschwindigkeit", "item_stiefel", 12, 300.0, 1.9, 1, []],
 	"sprung": [3, "Sprungfedern", "+6 % Sprunghöhe", "t_zone", 8, 800.0, 2.0, 1, ["laufen", 2]],
 	"doppelsprung": [3, "Doppelsprung", "In der Luft nochmal springen", "t_zone", 1, 6000.0, 1.0, 2, ["sprung", 3]],
-	"pilzflug": [3, "Pilz-Trampolin", "Sprungpilze schleudern 15 % höher", "t_zone", 5, 2500.0, 2.0, 2, []],
+	"pilzflug": [3, "Pilztrampolin", "Sprungpilze schleudern 15 % höher", "t_zone", 5, 2500.0, 2.0, 2, []],
 	"wind": [3, "Rückenwind", "+5 % Tempo auf Straßen und Trampelpfaden", "u_wind", 6, 1500.0, 2.0, 1, ["laufen", 1]],
 	"fruchtzeit": [4, "Lange Wirkung", "Früchte wirken 15 % länger", "st_werkbank", 10, 1200.0, 1.9, 1, []],
 	"goldfrucht": [4, "Goldene Ernte", "+20 % mehr Früchte aus Kronen", "t_gold", 10, 8000.0, 2.0, 2, ["fruchtzeit", 2]],
-	"ereignis": [4, "Wetter-Magie", "Welt-Ereignisse dauern 15 % länger", "st_portal", 8, 30000.0, 2.2, 2, []],
+	"ereignis": [4, "Wettermagie", "Weltereignisse dauern 15 % länger", "st_portal", 8, 30000.0, 2.2, 2, []],
 	"atem": [4, "Langer Atem", "Combo hält 0.4 s länger", "u_atem", 5, 6000.0, 2.2, 2, []],
 	"ziel": [4, "Zielauge", "+5 % Schaden auf die weiche Stelle", "u_ziel", 6, 12000.0, 2.2, 2, []],
 	"affenfreund": [5, "Affenfreund", "Affen klauen 6 % seltener", "affe", 10, 4000.0, 2.0, 2, []],
 	"laune": [5, "Gute Laune", "Helfer werden 4 % langsamer müde", "helfer0", 5, 2000.0, 2.0, 1, []],  # Update 106: statt "Antreiber"
 	"papagei": [5, "Flinker Paco", "Papagei fliegt 0.3 s öfter", "papagei", 8, 20000.0, 2.3, 2, []],
-	"trupp": [5, "Trupp-Kraft", "Helfer schlagen an markierten Bäumen 20 % stärker", "u_trupp", 5, 5000.0, 2.2, 2, []],  # beide: trupp.gd
-	"trupp_zeit": [5, "Trupp-Geduld", "Helfer bleiben 10 s länger bei einem markierten Baum", "u_zeit", 5, 3500.0, 2.0, 2, []],
+	"trupp": [5, "Truppkraft", "Helfer schlagen an markierten Bäumen 20 % stärker", "u_trupp", 5, 5000.0, 2.2, 2, []],  # beide: trupp.gd
+	"trupp_zeit": [5, "Truppgeduld", "Helfer bleiben 10 s länger bei einem markierten Baum", "u_zeit", 5, 3500.0, 2.0, 2, []],
 	"xp": [6, "Lernfähig", "+10 % Holzfäller-XP", "st_trophaeen", 15, 600.0, 1.8, 1, []],
 	"rabatt": [6, "Feilscher", "Upgrades hier 2 % billiger", "st_auktion", 10, 5000.0, 2.3, 1, ["xp", 2]],
-	"angel": [6, "Angel-Ruhe", "Fische beißen eher, und du hast 0.2 s mehr Zeit", "u_angel", 5, 900.0, 1.9, 1, []],
+	"angel": [6, "Angelruhe", "Fische beißen eher, und du hast 0.2 s mehr Zeit", "u_angel", 5, 900.0, 1.9, 1, []],
 	"setzling": [6, "Setzling", "+3 % Chance: ein gefällter Baum wächst gleich nach", "u_setzling", 8, 4000.0, 2.1, 2, []],
 	"kopf": [6, "Schneller Kopf", "Fähigkeiten laden 4 % schneller", "u_kopf", 8, 4.0e6, 1.9, 12, []],
 }
@@ -16537,7 +16537,7 @@ func upg_lock(k: String) -> String:
 	if k == "angel" and baustellen.zu("teich"):  # Update 178
 		return "Erst den Angelteich bauen"
 	if k == "laune" and baustellen.zu("huette"):  # Update 196: ohne Helfer bringt sie nichts
-		return "Erst den Helfer-Markt bauen"
+		return "Erst den Helfermarkt bauen"
 	var req: Array = d[8]
 	if not req.is_empty() and u(req[0]) < int(req[1]):
 		return "Braucht %s Stufe %d" % [UPGRADES[req[0]][1], int(req[1])]
@@ -16570,7 +16570,7 @@ func req_upg(k: String) -> void:
 
 
 func _fill_upgrades() -> void:
-	overlay_title.text = "BAUMEISTER-HÜTTE"
+	overlay_title.text = "BAUMEISTERHÜTTE"
 	var namen := []
 	for i in UPG_CATS.size():
 		var can := 0
@@ -16655,7 +16655,7 @@ func runden_xp(l: int) -> float:
 
 ## Was der Hecke zu Zone z in einer späteren Runde noch fehlt
 func runden_satz(z: int) -> String:
-	return "Zone %d braucht Runden-Level %d, ihr seid bei %d. Fällt Bäume, es fehlen noch %d Erfahrung." % [z, lvl_fuer_zone(z), weg_level(), runden_fehlt(z)]
+	return "Zone %d braucht Rundenlevel %d, ihr seid bei %d. Fällt Bäume, es fehlen noch %d Erfahrung." % [z, lvl_fuer_zone(z), weg_level(), runden_fehlt(z)]
 
 
 func runden_fehlt(z: int) -> int:
@@ -16669,7 +16669,7 @@ func _add_xp(amount: float) -> bool:
 		var zu := lvl_fehlt(unlocked_zone + 1) > 0
 		prog["rxp"] = float(prog.get("rxp", 0.0)) + amount
 		if zu and lvl_fehlt(unlocked_zone + 1) == 0 and unlocked_zone < probe.grenze():
-			_send_team(0, "Runden-Level %d! Für die Hecke zu Zone %d reicht das jetzt." % [weg_level(), unlocked_zone + 1])
+			_send_team(0, "Rundenlevel %d! Für die Hecke zu Zone %d reicht das jetzt." % [weg_level(), unlocked_zone + 1])
 	var lv := int(prog.get("lvl", 0))
 	var up := false
 	while float(prog.xp) >= xp_need(lv) and lv < MAX_LVL - 1:
@@ -16686,7 +16686,7 @@ func _add_xp(amount: float) -> bool:
 			extra = " + eine neue Axt für jeden"
 		var nz := unlocked_zone + 1
 		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if season < 2 and nz <= probe.grenze() and lvl_fuer_zone(nz) == lv + 1 else ""
-		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Werte-Punkt ([O])%s" % [fmt(gift), extra, zt])
+		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Wertepunkt ([O])%s" % [fmt(gift), extra, zt])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0
 
@@ -16719,7 +16719,7 @@ func level_fx(lv: int, text: String) -> void:
 
 @rpc("authority", "call_local", "unreliable")
 func lucky_fx(pos: Vector3) -> void:
-	float_text(pos + Vector3(0, 2, 0), "GLÜCKS-BÜNDEL x10!", Color(1, 0.85, 0.2), 90)
+	float_text(pos + Vector3(0, 2, 0), "GLÜCKSBÜNDEL x10!", Color(1, 0.85, 0.2), 90)
 	play_sfx("funkeln", pos, 0.0, 1.0)
 
 
@@ -16734,7 +16734,7 @@ func _interest_tick(delta: float) -> void:
 	var z := minf(money * 0.002 * u("zinsen"), zone_value(unlocked_zone) * 150.0 * u("zinsen"))
 	if z > 0.0:
 		money += z
-		_send_team(0, "Holz-Bank: +%s Zinsen" % fmt(z))
+		_send_team(0, "Holzbank: +%s Zinsen" % fmt(z))
 
 
 # ---------------------------------------------------------------- Version 14: Pixel-Art-UI-Set (art/ui.py -> res://ui/)
@@ -16771,7 +16771,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"koenig": "Mach ihm Geschenke, dann klauen seine Affen weniger.",
 	"wappen": "Die Fahne im Camp zeigt es allen.",
 	"auftraege": "Bring die Sachen her und kassiere.",
-	"mine": "Unten gibt es Erze für die Zwergen-Schmiede.",
+	"mine": "Unten gibt es Erze für die Zwergenschmiede.",
 	"zwerge": "Erze aus der Mine machen dich für immer stärker.",
 	"karten": "Zieh eine Karte. Eine Belohnung ist dir sicher!",
 	"frage": "Antworte ganz in Ruhe.",
@@ -17002,7 +17002,7 @@ const PSTATS := [
 	["tragen", "Tragen", "+1 Platz im Rucksack", 30],
 	["tempo", "Tempo", "+3 % schneller laufen", 20],
 	["haendler", "Händler", "+3 % Geld beim Verkaufen", 30],
-	["glueck", "Glück", "+3 % Chance auf einen Extra-Stamm", 20],
+	["glueck", "Glück", "+3 % Chance auf einen Stamm extra", 20],
 ]
 
 
@@ -17041,7 +17041,7 @@ func req_stat(k: String) -> void:
 
 const MASTERY_STEPS := [25, 100, 400, 1500, 5000]
 const TITLES := [[0, "Grünschnabel"], [30, "Holzhacker"], [150, "Baumfäller"], [600, "Waldmeister"], [2500, "Baumflüsterer"], [10000, "Holzlegende"]]
-const RECORDS := {"combo": "Längste Combo", "domino": "Größte Domino-Kette", "verkauf": "Meistes Geld auf einmal"}
+const RECORDS := {"combo": "Längste Combo", "domino": "Größte Dominokette", "verkauf": "Meistes Geld auf einmal"}
 var tree_hitter := {}   # Baum -> [peer, ms] fuer Team-Combos
 var saw_heat := 0.0
 var saw_over := 0.0
@@ -17761,7 +17761,7 @@ func lumi_talk() -> void:
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
 		"Tipp: Im Rucksack [Tab] kannst du alles auf einmal verkaufen. Was ein Schloss hat, bleibt da.",
 		"Tipp: Auf der Rangliste im Camp ist deine Zeile gold.",
-		"Tipp: Domino-Kraft wächst an deinem eigenen Baum. Jede Stufe reißt mehr Bäume mit.",
+		"Tipp: Dominokraft wächst an deinem eigenen Baum. Jede Stufe reißt mehr Bäume mit.",
 		"Na, verlaufen? Ich fliege am Lagerfeuer rum. Komm vorbei, dann lache ich dich persönlich aus."]
 	lumi_say(str(lines[randi() % lines.size()]))
 
@@ -17869,7 +17869,7 @@ func _juke_setup() -> void:
 func _on_files_dropped(files: PackedStringArray) -> void:
 	var added: Array = juke.import_files(files)
 	if added.is_empty():
-		notify_local("Nur Musik-Dateien gehen: .mid (Fritz spielt) oder .mp3/.ogg (Radio).")
+		notify_local("Nur Musikdateien gehen: .mid (Fritz spielt) oder .mp3/.ogg (Radio).")
 		return
 	notify_local("Neue Lieder für Fritz: " + ", ".join(added))
 	fritz_tab = 1
@@ -18390,7 +18390,7 @@ func _use_map(peer: int) -> void:
 	for i in TEMPLES.size():
 		if temple_ready[i] and pp.distance_to(TEMPLES[i]) < pp.distance_to(best):
 			best = TEMPLES[i]
-			what = "Tempel-Schatz"
+			what = "Tempelschatz"
 	for id in specials:
 		var sp: Vector3 = specials[id].node.global_position
 		if pp.distance_to(sp) < pp.distance_to(best):
@@ -18736,7 +18736,7 @@ func _geheim_tick(delta: float) -> void:
 
 ## Host: Psst-Hinweis, sobald GEHEIM_ZONE offen ist
 func _geheim_hint() -> void:
-	_send_team(0, "Psst... im Teak-Tal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.")
+	_send_team(0, "Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.")
 	pass  # Update 87: kein Ping mit Spielernamen mehr fuer den Huetten-Hinweis (wirkte wie ein Fremder)
 
 
@@ -19125,7 +19125,7 @@ const KAPI_PREIS := [1.0, 12.0, 22.0, 22.0]   # vv-mitte: Stufe 3 kostete das 14
 const KAPI_SPEED := [1.0, 1.55, 1.85, 2.2]
 const KAPI_BAG := [0, 3, 6, 10]
 const TRANSPORT_ZONE := {"kapi": 2, "gleiter": 4, "haken": 6}
-const TRANSPORT_NAME := {"kapi": "Reittier Kapi", "gleiter": "Blätter-Gleiter", "haken": "Enterhaken"}
+const TRANSPORT_NAME := {"kapi": "Reittier Kapi", "gleiter": "Blättergleiter", "haken": "Enterhaken"}
 
 
 func kapi_lvl() -> int:
@@ -19150,7 +19150,7 @@ func _transport_can(k: String) -> bool:
 
 func _fill_transport() -> void:
 	var desc := {
-		"kapi": "Dein Riesen-Wasserschwein. [H]: aufsteigen. %d %% schneller, +%d Holz" % [int((KAPI_SPEED[mini(kapi_lvl() + 1, KAPI_MAX)] - 1.0) * 100.0), KAPI_BAG[mini(kapi_lvl() + 1, KAPI_MAX)]],
+		"kapi": "Dein Riesenwasserschwein. [H]: aufsteigen. %d %% schneller, +%d Holz" % [int((KAPI_SPEED[mini(kapi_lvl() + 1, KAPI_MAX)] - 1.0) * 100.0), KAPI_BAG[mini(kapi_lvl() + 1, KAPI_MAX)]],
 		"gleiter": "Im Fallen [Leertaste] halten und segeln.",
 		"haken": "[G]: an Bäume und Felsen ziehen, bis 40 m weit.",
 	}
@@ -19297,7 +19297,7 @@ func _found_page(sender: int) -> void:
 	sync_prog.rpc(prog)
 	if not prog.book.has("item_seite"):
 		prog.book["item_seite"] = 0
-	_send_team(0, "%s hat eine Tagebuch-Seite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
+	_send_team(0, "%s hat eine Tagebuchseite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
 	page_fx.rpc(b.size())
 
 
@@ -19305,7 +19305,7 @@ func _found_page(sender: int) -> void:
 func page_fx(n: int) -> void:
 	tb_tab = TB_TABS.size() - 1  # [J] schlägt gleich die Legende auf, vor Zone 3 im Tagebuch, danach in Opas Notizbuch
 	funktionen.notizbuch.letzte = 4
-	show_banner("TAGEBUCH-SEITE %d" % n, "Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
+	show_banner("TAGEBUCHSEITE %d" % n, "Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
 	play_fanfare()
 
 
@@ -19332,13 +19332,13 @@ func _open_kiste(sender: int) -> void:
 		msg = "einen Obstkorb"
 	elif r < 0.9:
 		_give(sender, "pilz", 3)
-		msg = "3 Dschungel-Pilze"
+		msg = "3 Dschungelpilze"
 	elif r < 0.97:
 		_give(sender, "goldpilz", 1)
 		msg = "einen GOLDPILZ"
 	else:
 		_give(sender, "juwel", 1)
-		msg = "ein TEMPEL-JUWEL!"
+		msg = "ein TEMPELJUWEL!"
 	_send_team(0, "%s macht eine Fundkiste auf: %s!" % [_pname(sender), msg])
 
 
@@ -19391,7 +19391,7 @@ func meteor_fx(pos: Vector3, dur := 2.2) -> void:
 # ---------------------------------------------------------------- v27 Zusammen spielen
 
 const EMOTES := [["Hallo!", "wink"], ["Juhu!", "jump"], ["Haha!", "lach"], ["Hierher!", "zeig"], ["Danke!", "wink"], ["GG!", "jump"],
-	["Tanzen!", "tanz"], ["Luftgitarre!", "gitarre"], ["Polka!", "polka"], ["Jubel-Pose!", "jubel"],
+	["Tanzen!", "tanz"], ["Luftgitarre!", "gitarre"], ["Polka!", "polka"], ["Jubelpose!", "jubel"],
 	["Hilfe!", "wink"], ["Ja!", "jump"], ["Nein!", "nein"], ["Super gemacht!", "jubel"], ["Achtung!", "zeig"], ["Wartet auf mich!", "wink"], ["Ab ins Camp!", "zeig"]]  # Update 216: für das Rad (zeigen.gd)  # Update 69  # Update 41: Tanz-Emotes
 const DANCES := ["tanz", "gitarre", "polka"]
 const ERFOLGE := [
@@ -19404,11 +19404,11 @@ const ERFOLGE := [
 	["zone6", "Tief im Dschungel", "Zone 9 freigeschaltet."],
 	["zone10", "Wo noch keiner war", "Zone 15 freigeschaltet."],
 	["mio", "Millionär", "1 Mio Geld verdient."],
-	["mrd", "Holz-Baron", "5 Mio Geld verdient."],
+	["mrd", "Holzbaron", "5 Mio Geld verdient."],
 	["blatt", "Neuanfang", "Das erste goldene Sägeblatt bekommen."],
 	["buch10", "Sammler", "10 Einträge im Sammelbuch."],
 	["licht5", "Entdecker", "5 geheime Lichtungen gefunden."],
-	["seiten", "Die ganze Legende", "Alle 12 Tagebuch-Seiten gefunden."],
+	["seiten", "Die ganze Legende", "Alle 12 Tagebuchseiten gefunden."],
 	["helfer20", "Chef vom Ganzen", "6 Helfer arbeiten im Camp."],
 	["basis3", "Baumeister", "Camp auf Stufe 3 gebracht."],
 	["team", "Zusammen stark", "Mit mindestens 2 Leuten gespielt."],
@@ -19548,7 +19548,7 @@ func _draw_compass() -> void:
 	if me.x < CAVE_X - 200.0 and mh != null and _flat(me).distance_to(_flat(mh)) < 140.0:
 		marks.append([mh, "Mein Haus", Color(0.95, 0.8, 0.55)])  # Update 121
 	if me.x < CAVE_X - 200.0 and tbaum and tbaum.node and tbaum.node.visible and _flat(me).distance_to(_flat(tbaum.node.global_position)) < 140.0:
-		marks.append([tbaum.node.global_position, "Talent-Baum", Color(1.0, 0.75, 0.2)])  # Update 101 (Adrian: "wo ist der baum")
+		marks.append([tbaum.node.global_position, "Talentbaum", Color(1.0, 0.75, 0.2)])  # Update 101 (Adrian: "wo ist der baum")
 	if me.x < CAVE_X - 200.0 and holzhof and holzhof.node and _flat(me).distance_to(_flat(holzhof.node.global_position)) < 140.0:
 		marks.append([holzhof.node.global_position, "Holzhof", Color(0.95, 0.7, 0.4)])  # Update 105
 	if me.x < CAVE_X - 200.0 and rangtafel and rangtafel.node and _flat(me).distance_to(_flat(rangtafel.node.global_position)) < 140.0:
@@ -19633,7 +19633,7 @@ func _fill_weltkarte() -> void:
 	fz.text = finale.progress_text()
 	fz.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l := _lbl(overlay_body, 15, Color(0.85, 0.8, 0.65))
-	l.text = "Gelb = Camp   Rot = Mega-Baum   Lila = Tempel   Orange = Vulkan   Gold = Affen-König   Grau = Mine   Braun = Pfade   Grün = Lichtung   Blau = Mitspieler   Pfeil = du"
+	l.text = "Gelb = Camp   Rot = Mega-Baum   Lila = Tempel   Orange = Vulkan   Gold = Affenkönig   Grau = Mine   Braun = Pfade   Grün = Lichtung   Blau = Mitspieler   Pfeil = du"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(780, 0)
 
@@ -20482,7 +20482,7 @@ func bell_fx(id: int, who: String) -> void:
 const LETTERS := [
 	["Fritz", "Lieber Holzfäller,\nich habe ein neues Lied gelernt. Naja, fast. Komm vorbei und wünsch dir was!\nIhr habt schon %s Bäume gefällt. Das hört man bis zu meinem Ast.\nDein Fritz"],
 	["Lumi", "Hallo du!\nIch flieg jeden Tag über euer Camp. Es wird immer größer!\n%s Bäume, ich hab mitgezählt. Hau auf die weiche Stelle in der Rinde, dann geht es schneller.\nLumi"],
-	["Die Affen", "AN DIE HOLZ-LEUTE.\nWIR HABEN EUCH BEOBACHTET. %s BÄUME?! RESPEKT.\nWIR KLAUEN TROTZDEM WEITER.\nGez. Zacke und die Bande"],
+	["Die Affen", "AN DIE HOLZLEUTE.\nWIR HABEN EUCH BEOBACHTET. %s BÄUME?! RESPEKT.\nWIR KLAUEN TROTZDEM WEITER.\nGez. Zacke und die Bande"],
 	["Das Sägewerk", "Rechnung Nr. 4711\nGesägte Bäume bisher: %s\nZu zahlen: nichts. Weitermachen.\nMit freundlichen Sägespänen"],
 	["Paco", "SQUAAAK! Paco hier.\n%s Bäume! Paco will Kekse.\nPaco hat das Wort KEKS gelernt. KEKS. KEKS.\nPaco"],
 	["Oma Holzfäller", "Mein lieber Schatz,\nzieh dich warm an im Dschungel. Und iss genug Melonen!\n%s Bäume sagt man mir. Ich bin so stolz.\nDeine Oma"],
@@ -20877,9 +20877,9 @@ func _dorf_free(sp: Vector3, taken: Array) -> bool:
 func _fill_helfer_team() -> void:
 	if dorf_lvl() < DORF.size():
 		var d: Dictionary = DORF[dorf_lvl()]
-		_shop_row("Helfer-Dorf: %s" % d.name, "%s. Gute Laune macht Helfer schneller." % d.desc, dorf_price(), "dorf")
+		_shop_row("Helferdorf: %s" % d.name, "%s. Gute Laune macht Helfer schneller." % d.desc, dorf_price(), "dorf")
 	else:
-		guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Das Helfer-Dorf ist fertig", "Alle wohnen in Häuschen!", [], "card_max")
+		guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Das Helferdorf ist fertig", "Alle wohnen in Häuschen!", [], "card_max")
 	var hw: Array = prog.get("hw", [])
 	if hw.is_empty():
 		guistil.kachel(overlay_body, "f_sprechen", guistil.GOLD, "Noch keine Helfer", "Am Lagerfeuer warten Bewerber an der Bank. Geh hin und drück [E].", [], "card_off")
@@ -20901,10 +20901,10 @@ func _fill_helfer_team() -> void:
 # Runen-Amboss an der Schmiede (Verzauberungen fuers ganze Team, ab Zone 3) und Axt werfen [X] ab Zone 2.
 
 const RUNES := {
-	"blitz": {"name": "Blitz-Rune", "desc": "%d %% Chance: ein Blitz springt auf den nächsten Baum", "per": 6, "color": Color(1.0, 0.85, 0.2)},
-	"gier": {"name": "Gier-Rune", "desc": "%d %% Chance auf einen Extra-Stamm", "per": 5, "color": Color(0.35, 1.0, 0.35)},
-	"wind": {"name": "Wind-Rune", "desc": "%d %% schneller hacken", "per": 5, "color": Color(0.4, 0.9, 1.0)},
-	"schatz": {"name": "Schatz-Rune", "desc": "%d.%d %% Chance: Juwel oder Harz im Baum", "per": 12, "color": Color(0.85, 0.45, 1.0)},
+	"blitz": {"name": "Blitzrune", "desc": "%d %% Chance: ein Blitz springt auf den nächsten Baum", "per": 6, "color": Color(1.0, 0.85, 0.2)},
+	"gier": {"name": "Gierrune", "desc": "%d %% Chance auf einen Stamm extra", "per": 5, "color": Color(0.35, 1.0, 0.35)},
+	"wind": {"name": "Windrune", "desc": "%d %% schneller hacken", "per": 5, "color": Color(0.4, 0.9, 1.0)},
+	"schatz": {"name": "Schatzrune", "desc": "%d.%d %% Chance: Juwel oder Harz im Baum", "per": 12, "color": Color(0.85, 0.45, 1.0)},
 }
 const RUNE_MAX := 3
 const RUNE_ZONE := 4
@@ -21162,7 +21162,7 @@ func _shot_clear(i: int, cf: Vector3) -> bool:
 func _fill_runen() -> void:
 	guistil.leiste(overlay_body, "Runen fürs Werkzeug")
 	if unlocked_zone < RUNE_ZONE:
-		guistil.kachel(overlay_body, "rune_blitz", guistil.GOLD, "Runen-Amboss", "Ab Zone %d" % RUNE_ZONE, [], "card_off")
+		guistil.kachel(overlay_body, "rune_blitz", guistil.GOLD, "Runenamboss", "Ab Zone %d" % RUNE_ZONE, [], "card_off")
 		return
 	var ra: GridContainer = guistil.raster(overlay_body)
 	for k in RUNES:
@@ -21439,7 +21439,7 @@ func _migrate_115() -> void:
 			used += int(v)
 		if used > neu + 1:
 			pst[n] = {}
-	_send_team(0, "Neu: Holzfäller-Level bis 50 und eigene Äxte! Euer Level ist jetzt %d (passend zu Zone %d). Werte-Punkte bitte neu verteilen ([O])." % [neu + 1, unlocked_zone])
+	_send_team(0, "Neu: Holzfällerlevel bis 50 und eigene Äxte! Euer Level ist jetzt %d (passend zu Zone %d). Wertepunkte bitte neu verteilen ([O])." % [neu + 1, unlocked_zone])
 
 
 func _cap_levels() -> void:
@@ -21548,7 +21548,7 @@ func _build_koenig() -> void:
 	cs.position.y = 2.0
 	body.add_child(cs)
 	koenig.add_child(body)
-	koenig_lbl = _label("AFFEN-KÖNIG", Vector3(0, 5.2, 0), koenig, 56)
+	koenig_lbl = _label("AFFENKÖNIG", Vector3(0, 5.2, 0), koenig, 56)
 	koenig_lbl.modulate = Color(1, 0.85, 0.35)
 	koenig_lbl.visibility_range_end = 60.0
 	if DisplayServer.get_name() == "headless":
@@ -21594,7 +21594,7 @@ func _koenig_anim(delta: float) -> void:
 	koenig_parts.Krone.position.y = 2.94 + absf(lach) * 2.0
 	koenig_parts.Krone.rotation.z = sin(t * 0.7) * 0.05 + lach
 	koenig_berg.scale = Vector3.ONE * (0.5 + 0.25 * g)
-	koenig_lbl.text = "AFFEN-KÖNIG\n%s" % ("★".repeat(g) + "☆".repeat(KG_MAX - g))
+	koenig_lbl.text = "AFFENKÖNIG\n%s" % ("★".repeat(g) + "☆".repeat(KG_MAX - g))
 
 
 ## Host: Gunst sinkt langsam, bei voller Gunst bringen Affen Geschenke
@@ -21609,7 +21609,7 @@ func _koenig_tick(delta: float) -> void:
 			prog.kg = kg_gunst() - 1
 			prog.kg_t = now
 			sync_prog.rpc(prog)
-			notify.rpc("Der Affen-König ist ein bisschen beleidigt (Gunst %d/%d). Bringt ihm Tribut!" % [kg_gunst(), KG_MAX])
+			notify.rpc("Der Affenkönig ist ein bisschen beleidigt (Gunst %d/%d). Bringt ihm Tribut!" % [kg_gunst(), KG_MAX])
 	if kg_gunst() < KG_MAX:
 		kg_gift_acc = KG_GIFT
 		return
@@ -21647,7 +21647,7 @@ func req_tribut(kind: String) -> void:
 	prog.kg = kg_gunst() + 1
 	prog.kg_t = Time.get_unix_time_from_system()
 	sync_prog.rpc(prog)
-	_send_team(0, "%s hat dem Affen-König Tribut gebracht! Gunst %d/%d." % [p.player_name, kg_gunst(), KG_MAX])
+	_send_team(0, "%s hat dem Affenkönig Tribut gebracht! Gunst %d/%d." % [p.player_name, kg_gunst(), KG_MAX])
 	koenig_fx.rpc("lach")
 	book_add("koenig")
 
@@ -21694,7 +21694,7 @@ func monkey_fx(i: int, kind: String) -> void:
 
 
 func _fill_koenig() -> void:
-	overlay_title.text = "AFFEN-KÖNIG"
+	overlay_title.text = "AFFENKÖNIG"
 	var g := kg_gunst()
 	var mood: String = ["Er ist beleidigt. Seine Affen klauen öfter!", "Er brummt.", "Er nickt.", "Er lächelt.", "Er lacht laut.", "Er liebt euch! Affen bringen Geschenke."][g]
 	guistil.kachel(overlay_body, "affenkoenig", guistil.GOLD, "Gunst  %s%s" % ["★".repeat(g), "☆".repeat(KG_MAX - g)], "%s\nAffen lassen euch zu [b]%d %%[/b] in Ruhe.%s" % [mood, g * 15, "\nOhne Tribut geht alle 30 Minuten 1 Stern weg." if g > 0 else ""], [], "card_max" if g > 0 else "card")
@@ -21940,7 +21940,7 @@ func _build_band() -> void:
 	flag.position = Vector3(1.32, 5.3, 0)
 	f.add_child(flag)
 	band.flag = flag
-	_label("Team-Wappen", Vector3(0, 7.0, 0), f, 30).visibility_range_end = 30.0
+	_label("Teamwappen", Vector3(0, 7.0, 0), f, 30).visibility_range_end = 30.0
 	_wappen_visual()
 	_build_band2()
 
@@ -22056,7 +22056,7 @@ func _band_near() -> bool:
 
 
 func _fill_wappen() -> void:
-	overlay_title.text = "TEAM-WAPPEN"
+	overlay_title.text = "TEAMWAPPEN"
 	if funktionen.flagge.offen():  # Update 168
 		guistil.kachel(overlay_body, "f_wappen", guistil.GOLD, "Eigene Flagge", "Malt sie selbst. Sie weht auf den Toren, auf dem Turm und am Schiff.", [["Eigene Flagge malen", true, func(): funktionen.oeffnen(funktionen.flagge, FLAG_POS)]], "card_max", -1, true)
 	var w: Array = prog.get("wappen", [0, 0])
@@ -22117,7 +22117,7 @@ const AUF_ITEMS := ["fisch", "harz", "kokos", "banane", "melone"]
 const STEMPEL_MAX := 10
 const JZ_SECS := 6 * 3600
 const JZ_NAMES := ["Frühling", "Sommer", "Herbst", "Winter"]
-const JZ_BONUS := ["Pfad-Punkte x1,5", "Gummi-Enten beim Angeln dreimal so oft", "Holz bringt 10 % mehr Geld", "Mehr Sternschnuppen am Himmel"]
+const JZ_BONUS := ["Pfadpunkte x1,5", "Gummienten beim Angeln dreimal so oft", "Holz bringt 10 % mehr Geld", "Mehr Sternschnuppen am Himmel"]
 const JZ_TINT := [Color(0.95, 1.15, 0.8), Color(1, 1, 1), Color(2.2, 0.85, 0.3), Color(2.0, 1.55, 2.3)]
 const PFAD_STEP := 20.0    # Pfade aus Spielständen vor Runde 209, neue: siehe _ensure_auftraege
 const AUF_ALT := 2         # so viele Zonen darf das Holz einer Lieferung hinter der besten offenen Zone liegen
@@ -22222,7 +22222,7 @@ func _auftraege_selbsttest() -> Array:
 			f.append("lieferungen wollen dasselbe Holz %s" % [holz])
 			break
 	if int(prog.gross.n) != 120 or int(prog.gross.have) != 60 or prog.pfad.has("s") or int(prog.pfad.got) != 1:
-		f.append("laufender Grossauftrag oder Pfad verloren %s %s" % [prog.gross, prog.pfad])
+		f.append("laufender Großauftrag oder Pfad verloren %s %s" % [prog.gross, prog.pfad])
 	_pfad_add(10.0)
 	if int(prog.pfad.got) != 2:
 		f.append("alter Pfad braucht jetzt mehr Punkte %s" % prog.pfad)
@@ -22230,7 +22230,7 @@ func _auftraege_selbsttest() -> Array:
 	prog.pfad.got = PFAD.size()
 	_ensure_auftraege()
 	if int(prog.gross.n) != gross_menge(10) or int(prog.pfad.get("s", 0)) != pfad_stufe(10):
-		f.append("neuer Grossauftrag oder Pfad %s %s" % [prog.gross, prog.pfad])
+		f.append("neuer Großauftrag oder Pfad %s %s" % [prog.gross, prog.pfad])
 	prog = alt[0]
 	unlocked_zone = alt[1]
 	sync_prog.rpc(prog)
@@ -22548,10 +22548,10 @@ const INSEL_REGROW := 90.0
 const INSEL_DZ := -912  # Update 49: Inseln liegen mit der groesseren Karte weiter im Norden
 const INSEL_ITEM_CHANCE := 0.08
 const INSELN := [  # Index 0 = Dorf; Index k = t_zone MAX_ZONE + k
-	{"name": "Dschungel-Dorf", "pos": Vector3(0, 0, -1322), "r": 26.0, "item": "", "col": Color(0.42, 0.66, 0.28), "tex": "halme"},
-	{"name": "Riesenpilz-Wald", "pos": Vector3(-84, 0, -1368), "r": 32.0, "item": "sporen", "col": Color(0.45, 0.6, 0.34), "tex": "halme"},
+	{"name": "Dschungeldorf", "pos": Vector3(0, 0, -1322), "r": 26.0, "item": "", "col": Color(0.42, 0.66, 0.28), "tex": "halme"},
+	{"name": "Riesenpilzwald", "pos": Vector3(-84, 0, -1368), "r": 32.0, "item": "sporen", "col": Color(0.45, 0.6, 0.34), "tex": "halme"},
 	{"name": "Versteinerter Wald", "pos": Vector3(0, 0, -1412), "r": 32.0, "item": "fossil", "col": Color(0.6, 0.6, 0.5), "tex": "halme"},
-	{"name": "Schnee-Berg", "pos": Vector3(98, 0, -1378), "r": 46.0, "item": "eiskristall", "col": Color(0.93, 0.96, 1.0), "tex": ""},
+	{"name": "Schneeberg", "pos": Vector3(98, 0, -1378), "r": 46.0, "item": "eiskristall", "col": Color(0.93, 0.96, 1.0), "tex": ""},
 ]
 const FLOSS_POS := Vector3(16, 0, -1208)        # Floss-Rampe im Camp-Gebiet, gleich beim Mega-Baum
 const SEA_A := Vector3(10, -0.05, -1262)        # hier legt das Floss hinter der Mauer ab
@@ -22675,7 +22675,7 @@ func _build_inseln() -> void:
 	add_child(insel_water)
 	_solid_box(Vector3(MEER_X * 2.0, 2, 1100), Transform3D(Basis(), Vector3(0, -9, -1540)))
 	# Floss-Rampe am Mega-Baum
-	var fr := _insel_part("Floss", FLOSS_POS + Vector3(0, 0.25, 0), 0.0)
+	var fr := _insel_part("Floß", FLOSS_POS + Vector3(0, 0.25, 0), 0.0)
 	for k in 3:
 		var roll := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
@@ -22713,7 +22713,7 @@ func _build_inseln() -> void:
 	var dorf: Vector3 = INSELN[0].pos
 	_insel_part("Steg", DOCK_END + Vector3(0, 0.12, 1.0), 0.0)
 	_solid_box(Vector3(2.6, 0.3, 12.0), Transform3D(Basis(), DOCK_END + Vector3(0, -0.05, -5.0)))
-	_insel_part("Floss", DOCK_END + Vector3(2.6, -0.25, 0.5), 0.15)
+	_insel_part("Floß", DOCK_END + Vector3(2.6, -0.25, 0.5), 0.15)
 	for h in [[Vector3(16, 0, -2), -1.0]]:  # die anderen drei Häuser sind begehbar, siehe inseldorf.gd
 		var hp: Vector3 = dorf + h[0]
 		_insel_part("Pfahlhaus", hp, h[1])
@@ -22861,7 +22861,7 @@ func _insel_use(t: Array) -> void:
 			local_player.global_position = TURM_POS + Vector3(0.8, 10.4, 0.8)
 			local_player.velocity = Vector3.ZERO
 			play_sfx("pop", null, -4.0, 0.7)
-			notify_local("Was für eine Aussicht!  Links Riesenpilze, geradeaus Steinwald, rechts der Schnee-Berg.")
+			notify_local("Was für eine Aussicht!  Links Riesenpilze, geradeaus Steinwald, rechts der Schneeberg.")
 			req_insel.rpc_id(1, "aussicht")
 		"seilbahn":
 			var a3 := seil_top() + Vector3(0, 4.3, 0)
@@ -22899,7 +22899,7 @@ func _ride_start(kind: String, a: Vector3, b: Vector3, dur: float, sag: float) -
 	local_player.global_position = a
 	if kind == "floss":
 		if ride_vis == null:
-			ride_vis = _insel_part("Floss", a, 0.0)
+			ride_vis = _insel_part("Floß", a, 0.0)
 		ride_off = Vector3(0.3, -0.22, 0.4)
 		ride_vis.visible = true
 		play_sfx("kette", a, -2.0, 0.8)
@@ -22915,7 +22915,7 @@ func ride_done() -> void:
 		local_player.global_position = DOCK_END + Vector3(0, 0.6, 0.5)
 		if is_instance_valid(ride_vis):
 			ride_vis.visible = false
-		notify_local("Willkommen im Dschungel-Dorf!  Hängebrücken führen zu den drei Wald-Inseln.")
+		notify_local("Willkommen im Dschungeldorf!  Hängebrücken führen zu den drei Waldinseln.")
 		req_insel.rpc_id(1, "inseln")
 	elif ride_kind == "lore":
 		minen2.lore_done()  # Update 67
@@ -23040,17 +23040,17 @@ func _clear_ids(pos: Vector3, r: float) -> PackedInt32Array:
 const MINE_POS := Vector3(-38, 0, 517)
 const CAVE_R := 26.0
 const ETAGEN := [
-	{"name": "Kupfer-Stollen", "zone": 6, "ores": ["kupfer", 12], "ores2": ["kupfer", 0], "rare": "bernstein", "light": Color(1.0, 0.72, 0.42)},
-	{"name": "Zwergen-Hallen", "zone": 10, "ores": ["eisen", 9], "ores2": ["kupfer", 4], "rare": "bernstein", "light": Color(0.75, 0.85, 1.0)},
+	{"name": "Kupferstollen", "zone": 6, "ores": ["kupfer", 12], "ores2": ["kupfer", 0], "rare": "bernstein", "light": Color(1.0, 0.72, 0.42)},
+	{"name": "Zwergenhallen", "zone": 10, "ores": ["eisen", 9], "ores2": ["kupfer", 4], "rare": "bernstein", "light": Color(0.75, 0.85, 1.0)},
 	{"name": "Lava- und Kristallhöhle", "zone": 15, "ores": ["gluterz", 8], "ores2": ["kristall", 5], "rare": "relikt", "light": Color(1.0, 0.5, 0.25)},
 ]
 const ORE_MESH := {"kupfer": "ErzKupfer", "eisen": "ErzEisen", "gluterz": "ErzGlut", "kristall": "Kristallader"}
 const ORE_RESPAWN := 150.0
 const ORE_RARE := 0.12
 const ZW := {  # Zwergen-Schmiede: Kosten je Stufe
-	"wetz": {"name": "Wetzstein der Zwerge", "txt": "+8 %% Axt-Schaden je Stufe", "icon": "zwerge", "cost": [{"kupfer": 8}, {"kupfer": 10, "eisen": 8}, {"eisen": 12, "gluterz": 8}]},
-	"klinge": {"name": "Erz-Klinge", "txt": "+1 Schaden für alle Waffen je Stufe", "icon": "item_eisen", "cost": [{"eisen": 8}, {"eisen": 10, "gluterz": 6}, {"gluterz": 10, "kristall": 3}]},
-	"ruestung": {"name": "Zwergen-Rüstung", "txt": "Fallende Bäume quetschen dich kaum noch", "icon": "item_relikt", "cost": [{"eisen": 15, "relikt": 1}]},
+	"wetz": {"name": "Wetzstein der Zwerge", "txt": "+8 %% Axtschaden je Stufe", "icon": "zwerge", "cost": [{"kupfer": 8}, {"kupfer": 10, "eisen": 8}, {"eisen": 12, "gluterz": 8}]},
+	"klinge": {"name": "Erzklinge", "txt": "+1 Schaden für alle Waffen je Stufe", "icon": "item_eisen", "cost": [{"eisen": 8}, {"eisen": 10, "gluterz": 6}, {"gluterz": 10, "kristall": 3}]},
+	"ruestung": {"name": "Zwergenrüstung", "txt": "Fallende Bäume quetschen dich kaum noch", "icon": "item_relikt", "cost": [{"eisen": 15, "relikt": 1}]},
 	"helm": {"name": "Grubenhelm", "txt": "Licht in der Mine und +1 Erz pro Ader", "icon": "helm", "cost": [{"kupfer": 6, "bernstein": 1}]},
 }
 const GRUFT_EVERY := 600.0
@@ -23229,7 +23229,7 @@ func _build_cave(k: int, rng: RandomNumberGenerator) -> void:
 		for j in 4:
 			var a := PI + TAU * j / 4.0 + 0.4
 			_mine_part("Saeule", ap + Vector3(cos(a), 0, sin(a)) * 8.0, a, 1.0, true)
-		_label("ZWERGEN-SCHMIEDE  [E]", ap + Vector3(0, 3.4, 0), self, 64)
+		_label("ZWERGENSCHMIEDE  [E]", ap + Vector3(0, 3.4, 0), self, 64)
 	if k == 2:  # Lava (nur gluehender Fels, harmlos) + Gruft
 		for lp in [[Vector3(-8, 0, -6), 3.2], [Vector3(9, 0, -10), 2.4], [Vector3(-4, 0, 9), 2.0]]:
 			_build_lava(c + lp[0], lp[1])
@@ -23484,7 +23484,7 @@ func _fill_mine() -> void:
 
 
 func _fill_zwerge() -> void:
-	overlay_title.text = "ZWERGEN-SCHMIEDE"
+	overlay_title.text = "ZWERGENSCHMIEDE"
 	for key in ZW:
 		var z: Dictionary = ZW[key]
 		var lvl := zw_lvl(key)

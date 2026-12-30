@@ -152,7 +152,7 @@ func _gast() -> void:
 	await _warte(1.0)
 	var bild := Image.create(64, 36, false, Image.FORMAT_RGB8).save_jpg_to_buffer(0.8)
 	fk.fotos.req_foto.rpc_id(1, bild, "baum")
-	_pruef(await _bis(func(): return not f.laeuft(), 6.0) and str(f.daten().get("gef", "")) == fk.ich(), "Foto-Rätsel gelöst")
+	_pruef(await _bis(func(): return not f.laeuft(), 6.0) and str(f.daten().get("gef", "")) == fk.ich(), "Fotorätsel gelöst")
 	await _warte(3.0)
 	frage.rpc_id(1)
 	await _bis(func(): return not host_stand.is_empty(), 10.0)

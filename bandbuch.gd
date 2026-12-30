@@ -13,7 +13,7 @@ const GUT := 3                             # ab so vielen Sternen zählt ein Lie
 const BLATT_S := 7.0
 ## [Gruppe, Schmuckstück], Bild icons/bb_N.png
 const GRUPPEN := [["Fritz' erste Lieder", "Goldene Note"], ["Fritz' große Lieder", "Rotes Herz"], ["Lieder vom Lagerfeuer", "Kleine Flamme"], ["Lieder aus Zone 1 bis 5", "Grünes Blatt"],
-	["Lieder aus Zone 6 bis 10", "Lila Orchidee"], ["Lieder aus Zone 11 bis 15", "Blauer Tropfen"], ["Lieder aus Zone 16 bis 20", "Funkel-Kristall"], ["Lieder aus Zone 21 bis 25", "Großer Stern"],
+	["Lieder aus Zone 6 bis 10", "Lila Orchidee"], ["Lieder aus Zone 11 bis 15", "Blauer Tropfen"], ["Lieder aus Zone 16 bis 20", "Funkelkristall"], ["Lieder aus Zone 21 bis 25", "Großer Stern"],
 	["Laut und wild", "Gelber Blitz"], ["Leise und verträumt", "Kleiner Mond"], ["Hart und dröhnend", "Kleine E-Gitarre"]]
 ## Wo das Band mit dem Schmuck hängt: Musiker -> [Mitte, Drehung, Breite]. Was hier fehlt, trägt es vorn quer (Trommeln, Marimba), Pauke und eigenes Holz je nach Größe (_am_holz)
 const BAND_ORT := {0: [Vector3(-0.28, 1.0, -0.56), Vector3(0, 0, -0.39), 0.8], 2: [Vector3(0.06, 0.98, -0.84), Vector3.ZERO, 0.56], 3: [Vector3(0, 1.2, -0.62), Vector3(0, 0, 0), 0.6],
@@ -81,7 +81,7 @@ func naechstes() -> Array:
 		return []
 	offene.sort_custom(func(x, y): return fehlt(ich, x) * 10 + x < fehlt(ich, y) * 10 + y)
 	var g: int = offene[0]
-	return [tr("Im Band-Buch neben der Bühne: „%s“. Lieder, die dir dort auf fünf Sterne fehlen: %d. Dann hängt ein neues Schmuckstück an deinem Instrument.") % [tr(GRUPPEN[g][0]), maxi(1, fehlt(ich, g))], ort()]
+	return [tr("Im Bandbuch neben der Bühne: „%s“. Lieder, die dir dort auf fünf Sterne fehlen: %d. Dann hängt ein neues Schmuckstück an deinem Instrument.") % [tr(GRUPPEN[g][0]), maxi(1, fehlt(ich, g))], ort()]
 
 
 func ort() -> Vector3:
@@ -170,7 +170,7 @@ func _bauen() -> void:
 		schrift_l = _text_auf(brett_, 0.29, 27)
 		schrift_r = _text_auf(brett_, -0.29, 24)
 		fk.pflanzen_neu(pult.position)
-	var l := tr("Band-Buch")
+	var l := tr("Bandbuch")
 	var r := tr("%d von %d\nSternen") % [summe(fk.ich()), alle_titel().size() * VOLL]
 	if schrift_l.text != l or schrift_r.text != r:
 		schrift_l.text = l
@@ -230,7 +230,7 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Band-Buch lesen: alle Lieder und deine Sterne"
+	return "[E] Bandbuch lesen: alle Lieder und deine Sterne"
 
 
 func use(_t: Array) -> void:
@@ -244,7 +244,7 @@ func stern_text(n: int) -> String:
 
 func fill() -> void:
 	var ich: String = fk.ich()
-	main.overlay_title.text = "BAND-BUCH"
+	main.overlay_title.text = "BANDBUCH"
 	if seite == fk.banddschungel.BUCH:
 		fk.banddschungel.seite()
 		return
@@ -254,7 +254,7 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var o: Control = main.overlay_body
 	var meine := stuecke(ich)
-	var k: PanelContainer = g.kachel(o, "f_stern", g.GOLD, "Deine Band-Sterne", "Spielst du alle fünf Lieder auf einer Seite mit fünf Sternen, bekommt dein Instrument ein Schmuckstück.", [], "card_max")
+	var k: PanelContainer = g.kachel(o, "f_stern", g.GOLD, "Deine Bandsterne", "Spielst du alle fünf Lieder auf einer Seite mit fünf Sternen, bekommt dein Instrument ein Schmuckstück.", [], "card_max")
 	g.balken(g.spalte(k), summe(ich), alle_titel().size() * VOLL, "%d / %d" % [summe(ich), alle_titel().size() * VOLL])
 	fk.banddschungel.kachel(o)
 	fk.bandsuche.ziel_kachel(o)

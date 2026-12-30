@@ -18,7 +18,7 @@ func _init() -> void:
 	z = -34
 	ab = 20
 	plaetze = 0
-	titel = "Spiegel-Haus"
+	titel = "Spiegelhaus"
 	neu_text = "Stell dich davor und lach über dich selbst!"
 	icon = "sb_spiegel"
 	PLATZ = AABB(Vector3(-5.1, 0.1, -2.1), Vector3(10.2, 4.6, 4.2))
@@ -42,7 +42,7 @@ func _ort() -> void:
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(g)
 	kiste(Vector3(9.9, 3.4, 2.0), Vector3(0, 1.7, 0.42))
-	schild("SPIEGEL-HAUS", Vector3(0, 3.62, -0.96), 44, Color(0.28, 0.16, 0.07)).rotation.x = 0.5
+	schild("SPIEGELHAUS", Vector3(0, 3.62, -0.96), 44, Color(0.28, 0.16, 0.07)).rotation.x = 0.5
 
 
 ## Von vorn gesehen steht der erste Spiegel links

@@ -496,7 +496,7 @@ func _aufpassen() -> void:
 		hin_t -= 0.5
 		if hin_t <= 0.0:
 			daten().hin = 1
-			main._send_team(0, "Am Camp-Rand stecken Pflöcke mit roten Bändern. Dort könnt ihr Schienen für eine Waldbahn legen.")
+			main._send_team(0, "Am Camprand stecken Pflöcke mit roten Bändern. Dort könnt ihr Schienen für eine Waldbahn legen.")
 
 
 # ---------------------------------------------------------------- Host: Bitten der Spieler

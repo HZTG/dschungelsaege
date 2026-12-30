@@ -13,7 +13,7 @@ const SORTEN := [
 	["PoRuebe", "Singrübe", "Die Singrübe übt seit hundert Jahren dasselbe Lied. Man hört es.", "LA LA LAAAA! Noch mal von vorn?"],
 	["PoGurke", "Raketengurke", "Bitte zurücktreten! Die Gurke will zu ihren Verwandten auf dem Mars.", "Zehn, neun, acht ... was kommt nach acht?"],
 	["PoErbse", "Kichererbse", "Jetzt wisst ihr, warum die Kichererbse so heißt.", "Hihihi! Nicht kitzeln! Hihi! Ich platze!"],
-	["PoMelone", "Regenbogen-Melone", "Beim Pflücken ist der Regenbogen herausgefallen. Das macht sie immer.", "Vorsicht, ich bin randvoll mit Farben."]]
+	["PoMelone", "Regenbogenmelone", "Beim Pflücken ist der Regenbogen herausgefallen. Das macht sie immer.", "Vorsicht, ich bin randvoll mit Farben."]]
 const VORHANG := "shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 uniform float da = 0.0;

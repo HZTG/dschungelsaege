@@ -291,7 +291,7 @@ func _process(delta: float) -> void:
 	var ph := phase()
 	if ph != phase_alt:
 		if ph == "kommt" and phase_alt == "" and zeit_force < 0.0:
-			main.notify_local("Die Händler-Karawane kommt ans Camp! Seltene Waren und heute: %s doppelt bezahlt." % main.ZONES[wunsch_zone()].wood)
+			main.notify_local("Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: %s doppelt bezahlt." % main.ZONES[wunsch_zone()].wood)
 		elif ph == "offen" and zeit_force < 0.0:
 			main.play_sfx("fanfare", node.global_position, -6.0, 1.2)
 		phase_alt = ph
@@ -384,7 +384,7 @@ func _schilder() -> void:
 
 func _karte() -> void:
 	var w := waren()
-	var s := "[b]Händler-Karawane[/b]  ·  bis zum Abend da\n"
+	var s := "[b]Händlerkarawane[/b]  ·  bis zum Abend da\n"
 	for x in w:
 		s += "%s: %s  (noch %d)\n" % [main.ITEMS[x].name, main.fmt(preis(x)), maxi(0, VORRAT - gekauft(x))]
 	s += "Ankauf: [b]%s[/b] für den doppelten Preis (Waage, [E])" % main.ZONES[wunsch_zone()].wood

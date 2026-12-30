@@ -137,7 +137,7 @@ func tor_auf() -> bool:
 
 ## Weltkarte: Fragezeichen gibt es keins, der Ort steht dort, sobald jemand davor war
 func karte() -> Array:
-	return [[EINGANG, "Kopfüber-Höhle", "vb_hoehle", true]] if main.prog.get("hoehle", {}).get("f", 0) else []
+	return [[EINGANG, "Kopfüberhöhle", "vb_hoehle", true]] if main.prog.get("hoehle", {}).get("f", 0) else []
 
 
 ## Kleine Karte: [Mitte, Halbmesser, Farbe] von der Halle, dem See und den Kipp-Ringen
@@ -254,7 +254,7 @@ func rein() -> void:
 	main._fade(func():
 		main.teleport_to(ort() + DRIN.START)
 		main.local_player.yaw = 0.0
-		main.show_banner("KOPFÜBER-HÖHLE", "Hier wachsen die Bäume von der Decke"))
+		main.show_banner("KOPFÜBERHÖHLE", "Hier wachsen die Bäume von der Decke"))
 
 
 ## Heim geht es immer, von beiden Leitern aus und für jeden allein
@@ -389,7 +389,7 @@ func schatz(s: int) -> bool:
 	var g: float = 6.0 * main.zone_value(ZONE) * main.lohn_mult()
 	main.money += g
 	main.funktionen.erfahrung.geben(s, "fund")
-	main._send_team(0, "%s hat den Kopfüber-Baum gefunden. +%s Geld" % [nm, main.fmt(g)])
+	main._send_team(0, "%s hat den Kopfüberbaum gefunden. +%s Geld" % [nm, main.fmt(g)])
 	main._tell(s, "Er wartet in der Möbelkiste in deinem Haus. Bauen kostet dich kein Holz.")
 	main.sync_prog.rpc(main.prog)
 	schatz_fx.rpc()

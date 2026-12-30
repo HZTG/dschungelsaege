@@ -366,7 +366,7 @@ func _rekord(g: int) -> void:
 
 func _berg(g: int) -> void:
 	await _soll(g, "berg")
-	_pruef(int(main.inv[g].get("eiskristall", 0)) == 1, "Mammut-Dame: ein Eiskristall, auch beim zweiten Klopfen")
+	_pruef(int(main.inv[g].get("eiskristall", 0)) == 1, "Mammutdame: ein Eiskristall, auch beim zweiten Klopfen")
 	main.prog.erase("grotte_lied")
 	for k in 2:
 		var ding: String = main.ETAGEN[k].rare
@@ -622,7 +622,7 @@ func _honig() -> void:
 func _g_wunsch() -> void:
 	var wa: Node = fk.wunschabend
 	await _am_feuer(Vector3(-6, 0, 1))
-	await _bis("der Wunsch-Abend ist angekommen", func(): return wa.aktiv() and wa.wer_will(dat[1]) == wa.GAESTE[dat[0]][1])
+	await _bis("der Wunschabend ist angekommen", func(): return wa.aktiv() and wa.wer_will(dat[1]) == wa.GAESTE[dat[0]][1])
 	await _bis_sicht("drei Gäste mit Schildern", func(): return wa.gaeste.size() == 3 and wa.gaeste.all(func(x): return x.da and x.schild.visible), 25.0)
 	await _foto("wunsch")
 	if not headless:
@@ -838,7 +838,7 @@ func _g_berg() -> void:
 	await _warte(1.0)
 	sb.use(["c3", sb, "eis"])
 	await _bis("hat den Eiskristall in der Tasche", func(): return int(main.my_inv.get("eiskristall", 0)) == 1)
-	await _bis_sicht("Mammut-Dame ist wach", func(): return sb.auf.visible and not sb.zu.visible)
+	await _bis_sicht("Mammutdame ist wach", func(): return sb.auf.visible and not sb.zu.visible)
 	await _foto("mammut")
 	sb.use(["c3", sb, "eis"])
 	await _hin(sb.glocke_pos() + Vector3(0, 0.3, 0), sb.glocke_pos() + Vector3(0, 1.6, 0))
@@ -910,7 +910,7 @@ func _g_spaet() -> void:
 	_pruef(int(main.minen2.grotten.raum[0].fest) > Time.get_ticks_msec(), "Grotten-Fest läuft noch")
 	_pruef(fk.buehne.stufe() == 6 and fk.waldlieder.gebracht() == [23] and [3, 4, 5].all(func(k): return fk.bandsuche.dabei(k)), "Bühne, Lied und Bandmitglieder")
 	_pruef(fk.bandheld.wer.get(1, [0])[0] == 15, "Gastgeber hat die Tuba")
-	_pruef(fk.wunschabend.da_liste().size() == 1, "das Geschenk vom Wunsch-Abend")
+	_pruef(fk.wunschabend.da_liste().size() == 1, "das Geschenk vom Wunschabend")
 	_pruef(fk.wanderstempel.zahl() == 5 and fk.spassrekorde.rekord("karussell") == dat[2], "Stempel und Rekorde")
 	await _am_feuer(Vector3(-7, 0, 1))
 	await _bis("hört das Lied mit", func(): return main.juke.playing and main.juke.title == dat[1], 20.0)

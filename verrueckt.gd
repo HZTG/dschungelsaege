@@ -9,21 +9,21 @@ const AB := 25                # Modell-Nummern, nach Opas fünf Stufen
 const N := 15
 ## [Name, was sie macht, Klang beim Schlag, Tonhöhe, Klang wenn ein Baum fällt, wie man sie bekommt]
 const LISTE := [
-	["Gummi-Axt", "Wabbelt. Fällt ein Baum, hüpfen alle in der Nähe hoch.", "boing", 1.25, "boing", "Springt im Trampolin-Netz in Zone 5."],
+	["Gummiaxt", "Wabbelt. Fällt ein Baum, hüpfen alle in der Nähe hoch.", "boing", 1.25, "boing", "Springt im Trampolinnetz in Zone 5."],
 	["Frischer Fisch", "Er zappelt noch. Aus jedem Baum springen kleine Fische.", "slap", 0.9, "platsch", "Bringt Tilda in Zone 1 drei Stiefel. In einem steckt ein Fisch."],
-	["Tröten-Axt", "Trötet bei jedem Schlag eine Stufe höher. Am Ende kommt der Tusch.", "ei_trompete", 0.8, "fanfare", "Spielt ein Lied mit der Band."],
-	["Käse-Beil", "Riecht streng. Fällt ein Baum, laufen die Mäuse herbei.", "plumps", 1.4, "quiek", "Backt drei Pizzen im Camp."],
+	["Trötenaxt", "Trötet bei jedem Schlag eine Stufe höher. Am Ende kommt der Tusch.", "ei_trompete", 0.8, "fanfare", "Spielt ein Lied mit der Band."],
+	["Käsebeil", "Riecht streng. Fällt ein Baum, laufen die Mäuse herbei.", "plumps", 1.4, "quiek", "Backt drei Pizzen im Camp."],
 	["Wölkchen", "Regnet ein bisschen. Danach steht ein Regenbogen über dem Stumpf.", "z_wind", 1.5, "z_tropf", "Treibt die Wolkenschafe in Zone 20 nach Hause."],
 	["Disco-Axt", "Fällt ein Baum, wird der Stumpf zur Tanzfläche.", "schelle", 1.0, "klatsch", "Erlebt einen verrückten Tag."],
-	["Kaktus-Axt", "Sagt bei jedem Schlag Aua. Danach blüht sie vor Freude.", "z_laub", 1.6, "funkeln", "Lernt Krokodil Knirsch in Zone 10 kennen."],
-	["Ballon-Axt", "Quietscht. Jeder Baum lässt fünf Ballons steigen.", "ei_wehwah", 1.8, "pop", "Bekommt Besuch von Tante Emma und kauft etwas."],
-	["Pömpel-Axt", "Plopp! Aus dem Stumpf schießt eine Fontäne.", "schluck", 0.8, "spritz", "Findet in der eigenen Hütte einen Gang."],
-	["Kissen-Axt", "Federleicht. Nach jedem Baum hüpft ein Schaf über den Stumpf.", "stoff", 0.8, "ei_mond", "Findet einen Baum in eurem Bett."],
-	["Geister-Axt", "Man sieht fast durch sie hindurch. Der Geist vom Baum sagt noch Tschüss.", "huhu", 1.5, "huhu", "Erlebt zehn Nächte im Dschungel."],
-	["Kuckucks-Axt", "Tickt bei jedem Schlag. Fällt ein Baum, ruft der Kuckuck, wie spät es ist.", "ticktack", 1.0, "kuckuck", "Fällt zusammen 500 Bäume."],
-	["Wunderkerze", "Sprüht immer Funken. Fällt ein Baum, malt sie ein Herz in die Luft.", "z_kling", 1.5, "funkeln", "Bringt zusammen einen Wander-Riesen zu Fall."],   # Runde 217, siehe aexte217.gd
+	["Kaktusaxt", "Sagt bei jedem Schlag Aua. Danach blüht sie vor Freude.", "z_laub", 1.6, "funkeln", "Lernt Krokodil Knirsch in Zone 10 kennen."],
+	["Ballonaxt", "Quietscht. Jeder Baum lässt fünf Ballons steigen.", "ei_wehwah", 1.8, "pop", "Bekommt Besuch von Tante Emma und kauft etwas."],
+	["Pömpelaxt", "Plopp! Aus dem Stumpf schießt eine Fontäne.", "schluck", 0.8, "spritz", "Findet in der eigenen Hütte einen Gang."],
+	["Kissenaxt", "Federleicht. Nach jedem Baum hüpft ein Schaf über den Stumpf.", "stoff", 0.8, "ei_mond", "Findet einen Baum in eurem Bett."],
+	["Geisteraxt", "Man sieht fast durch sie hindurch. Der Geist vom Baum sagt noch Tschüss.", "huhu", 1.5, "huhu", "Erlebt zehn Nächte im Dschungel."],
+	["Kuckucksaxt", "Tickt bei jedem Schlag. Fällt ein Baum, ruft der Kuckuck, wie spät es ist.", "ticktack", 1.0, "kuckuck", "Fällt zusammen 500 Bäume."],
+	["Wunderkerze", "Sprüht immer Funken. Fällt ein Baum, malt sie ein Herz in die Luft.", "z_kling", 1.5, "funkeln", "Bringt zusammen einen Wanderriesen zu Fall."],   # Runde 217, siehe aexte217.gd
 	["Meckerliese", "Beschwert sich über alles. Auch über dich.", "slap", 1.5, "st_hmpf", "Fällt zusammen 100 Bäume."],
-	["Deine bunte Axt", "Selbst angemalt. Am Axt-Malplatz im Camp malst du sie jederzeit um.", "holzblock", 1.3, "funkeln", "Mal sie dir selbst am Axt-Malplatz im Camp."],
+	["Deine bunte Axt", "Selbst angemalt. Am Axtmalplatz im Camp malst du sie jederzeit um.", "holzblock", 1.3, "funkeln", "Mal sie dir selbst am Axtmalplatz im Camp."],
 ]
 const AUA := ["Aua!", "Autsch!", "Das piekst!", "Uff!", "Hihi, das kitzelt!", "Au! Au! Au!"]
 const GEIST := ["Buuuh! Ich war ein guter Baum!", "Tschüss! Ich spuke jetzt im Schrank.", "Endlich fliegen!", "Sag dem Specht, er schuldet mir noch was."]

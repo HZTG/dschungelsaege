@@ -146,7 +146,7 @@ class Museum extends Grund:
 		["stuhl", "Hut", "Ein Hut mit vier Beinen. Damit er nicht wegläuft."],
 		["messer", "Spiegel", "Ein ganz schmaler Spiegel. Wer hineinschaut, sieht einen schmalen Affen."],
 		["fass", "Hose", "Eine Hose aus Holz. Sehr warm. Hinsetzen geht nicht."]]
-	const START := "Willkommen im Affen-Museum! Alles hier ist uralt. Von letzter Woche."
+	const START := "Willkommen im Affenmuseum! Alles hier ist uralt. Von letzter Woche."
 	const ENDE := "Das war alles! Der Eintritt kostet zwei Bananen. Ach was, hier, nehmt welche."
 	var gesehen := 0
 	var affe := {}
@@ -169,7 +169,7 @@ class Museum extends Grund:
 	func bauen() -> void:
 		teil("MuseumHaus")
 		kiste(Vector3(5.2, 3.2, 0.3), Vector3(0, 1.6, 1.9))
-		schrift("AFFEN-MUSEUM", Vector3(0, 4.2, -0.04), 66)
+		schrift("AFFENMUSEUM", Vector3(0, 4.2, -0.04), 66)
 		ding = []
 		var a := auswahl()
 		for i in 4:
@@ -213,7 +213,7 @@ class Museum extends Grund:
 		alle("zeig", [i])
 		if gesehen == 15:
 			sp.fertig(z, s, 5.0)
-			geschenk(s, "banane", 2, "Der Museums-Affe hat dir 2 Bananen geschenkt. Das war der Eintritt, nur andersrum.")
+			geschenk(s, "banane", 2, "Der Museumsaffe hat dir 2 Bananen geschenkt. Das war der Eintritt, nur andersrum.")
 
 	func fx(_was: String, d: Array) -> void:
 		var i := clampi(int(d[0]), 0, 3)

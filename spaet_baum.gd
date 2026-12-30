@@ -139,7 +139,7 @@ func bitte(p: int, was: String, _i: int) -> void:
 		if klopf >= 3:
 			daten()["baum"] = 1
 			main.sync_prog.rpc(main.prog)
-			main._send_team(0, "%s hat den Flüster-Baum geweckt. Alles wird grün!" % main._pname(p))
+			main._send_team(0, "%s hat den Flüsterbaum geweckt. Alles wird grün!" % main._pname(p))
 		sp.fx.rpc(z, "klopf", [klopf])
 	elif was == "herz" and wach() and bei(p, welt(Vector3(0, 8.5, 0)), 4.5):
 		sp.fx.rpc(z, "herz", [])

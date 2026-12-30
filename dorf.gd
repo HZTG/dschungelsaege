@@ -20,11 +20,11 @@ const POST_POS := Vector3(LP.PLAN.Post[0], 0, LP.PLAN.Post[1])
 var LAMPEN: Array = preload("res://campwege.gd").platz_laternen()  # dieselben Laternen wie am Platz, keine eigenen daneben
 const FINE_ARM := 0.77  # waagrechter Abstand Schulter -> Schlegelkopf (art/faultier.py)
 const MARKT := [Vector3(-11, 0, 6), Vector3(11, 0, 6), Vector3(0, 0, -13)]  # relativ zum Festplatz
-const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Überraschung!", 25.0]]
+const WAREN := [["tee", "WareTee", "Nachtmarkttee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempeljuwel", 40.0], ["kiste", "WareKiste", "Wunderkiste: Überraschung!", 25.0]]
 const BUFF := {"brot": 1.06, "tee": 1.08, "laune": 1.08, "duett": 1.1, "karte": 1.15}  # karte: Glueckskarte (gaensehaut.gd)
 const BRIEFE := ["Liebe Grüße von Oma Faultier! Iss genug Bananen.", "Händler Mo schreibt: \"Ich komme bald wieder, mein Freund!\"",
 	"Gnom Gustav: \"Fang mich doch!\" (Er hat Geld in den Umschlag gelegt.)", "Brief vom Mega-Baum: \"...\" (Er ist nicht sehr gesprächig.)",
-	"Zwerg Bruni: \"Glück auf! Hier ein bisschen Erz-Geld.\"", "Fiete vom Insel-Dorf: \"Die Fische beißen! Komm mal vorbei.\"",
+	"Zwerg Bruni: \"Glück auf! Hier ein bisschen Erzgeld.\"", "Fiete vom Inseldorf: \"Die Fische beißen! Komm mal vorbei.\"",
 	"Lumi: \"Ich bin so stolz auf dich!\"", "Ronny hält ein Schild hoch: \"Bass ist Leben. Applaus ist Pflicht.\""]
 
 var ronny: Node3D
@@ -212,7 +212,7 @@ func _markt() -> void:
 		var w: Array = WAREN[k]
 		for j in 4:
 			_part(n, str(w[1]), Vector3(-0.55 + j * 0.37, 0.9, -0.05), randf_range(-0.5, 0.5))
-		main._label(["Tee", "Sternstaub", "Wunder-Kisten"][k], Vector3(0, 2.7, 0), n, 34).visibility_range_end = 30.0
+		main._label(["Tee", "Sternstaub", "Wunderkisten"][k], Vector3(0, 2.7, 0), n, 34).visibility_range_end = 30.0
 		var l := OmniLight3D.new()
 		l.position = Vector3(0.78, 2.0, 0.25)
 		l.light_color = [Color(0.6, 1, 0.7), Color(0.7, 0.8, 1.0), Color(1, 0.75, 0.4)][k]
@@ -336,7 +336,7 @@ func prompt(t: Array) -> String:
 		"markt":
 			var w: Array = WAREN[int(t[2])]
 			if int(t[2]) == 2 and main.halle.gratis():
-				return "[E] Markt-Kiste: 1 x %s (%s)" % [main.ITEMS[kiste_heute()].name, main.fmt(waren_preis(2))] if kiste_heute() != "" else "Heute ausverkauft"
+				return "[E] Marktkiste: 1 x %s (%s)" % [main.ITEMS[kiste_heute()].name, main.fmt(waren_preis(2))] if kiste_heute() != "" else "Heute ausverkauft"
 			return "[E] %s (%s)" % [w[2], main.fmt(waren_preis(int(t[2])))]
 		"spielen":
 			return "[E] Mit der Band mitspielen"
@@ -422,13 +422,13 @@ func req_brief() -> void:
 	var dabei := ""
 	if randf() < 0.15:
 		main._give(s, "juwel", 1)
-		dabei = "Im Umschlag: 1 Tempel-Juwel!"
+		dabei = "Im Umschlag: 1 Tempeljuwel!"
 	else:
 		var g := preis(30.0)
 		main.money += g
 		dabei = "Im Umschlag: %s Geld" % main.fmt(g)
 	var von: Array = main.funktionen.campleute.brief(who)  # Update 159: wem ihr geholfen habt, der schreibt
-	main.funktionen.campleute.zustellen(s, von if not von.is_empty() else ["Die Tukan-Post", txt], dabei)
+	main.funktionen.campleute.zustellen(s, von if not von.is_empty() else ["Die Tukanpost", txt], dabei)
 	main.sync_prog.rpc(main.prog)
 
 
@@ -445,22 +445,22 @@ func req_markt(k: int) -> void:
 	match k:
 		0:
 			_buff(s, "tee", 300.0)
-			main._tell(s, "Warmer Nachtmarkt-Tee: +8 % Schaden für 5 Minuten.")
+			main._tell(s, "Warmer Nachtmarkttee: +8 % Schaden für 5 Minuten.")
 		1:
 			main._give(s, "juwel", 1)
-			main._tell(s, "Sternstaub funkelt... und wird zu einem Tempel-Juwel!")
+			main._tell(s, "Sternstaub funkelt... und wird zu einem Tempeljuwel!")
 		2:
 			if kiste_heute() != "":
 				main._give(s, kiste_heute(), 1)
-				main._tell(s, "Markt-Kiste: 1 x %s!" % main.ITEMS[kiste_heute()].name)
+				main._tell(s, "Marktkiste: 1 x %s!" % main.ITEMS[kiste_heute()].name)
 			elif randf() < 0.5:
 				var g := preis(randf_range(12.0, 30.0))
 				main.money += g
-				main._tell(s, "Wunder-Kiste: %s Geld!" % main.fmt(g))
+				main._tell(s, "Wunderkiste: %s Geld!" % main.fmt(g))
 			else:
 				var it: String = ["goldfisch", "trank_kraft", "trank_glueck", "feuerwerk"][randi() % 4]
 				main._give(s, it, 1)
-				main._tell(s, "Wunder-Kiste: 1 x %s!" % main.ITEMS[it].name)
+				main._tell(s, "Wunderkiste: 1 x %s!" % main.ITEMS[it].name)
 
 
 ## Host: jemand hat ein Lied mitgespielt (bandheld.gd). Es gibt Laune, nie Geld
@@ -474,10 +474,10 @@ func lohn(s: int, hits: int, n: int, kombo: int) -> void:
 		return
 	_buff(s, "duett", 240.0)
 	main.funktionen.gitarre.verdient(s, hits, n)  # Update 149: 3 gute Lieder = Fritz' zweite Gitarre
-	var txt := "%s spielt mit der Band! (%d/%d Noten, beste Kombo %d)  +10 %% Schaden für 4 Minuten." % [main._pname(s), hits, n, kombo]
+	var txt := "%s spielt mit der Band! (%d/%d Noten, beste Combo %d)  +10 %% Schaden für 4 Minuten." % [main._pname(s), hits, n, kombo]
 	if hits * 100 >= n * 85:
 		_buff(s, "laune", 300.0)
-		txt += "  Fast fehlerfrei: dazu Lagerfeuer-Laune +8 %!"
+		txt += "  Fast fehlerfrei: dazu Lagerfeuerlaune +8 %!"
 	main._send_team(0, txt)
 
 
@@ -748,7 +748,7 @@ func _bogen() -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(BUEHNE_GLB, "BandBogen")
 	n.add_child(mi)
-	var l: Label3D = main.funktionen.schild(n, "Fritz' Dschungel-Band", Vector3(0, 3.5, -0.15), 60, Color(0.3, 0.17, 0.07))
+	var l: Label3D = main.funktionen.schild(n, "Fritz' Dschungelband", Vector3(0, 3.5, -0.15), 60, Color(0.3, 0.17, 0.07))
 	l.visibility_range_end = 45.0
 	main.funktionen.kollision(n, [[Vector3(0.8, 3.0, 0.8), Vector3(-3.7, 1.5, 0)], [Vector3(0.8, 3.0, 0.8), Vector3(3.7, 1.5, 0)]])
 

@@ -96,7 +96,7 @@ func naechstes() -> Dictionary:
 		return _z("zone", "t_zone", "Öffne Zone %d" % nz, "Geh zur Hecke und drück [E].", m.hud2.mauer(pp), "Hecke", true)
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
-		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Kettensägen-Bank", true)
+		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Kettensägenbank", true)
 	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
 	if not er.is_empty():
 		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
@@ -113,10 +113,10 @@ func naechstes() -> Dictionary:
 		var wo: Node3D = m.funktionen.wunder._naechste(wz)
 		return _z("wunder_%d" % wz, "wu_%d" % wz, "Weck das Wunder in Zone %d" % wz, "Geh zum besonderen Ort mit den Glühwürmchen und drück [E].", wo.global_position if wo else Vector3.INF, "Zone %d" % wz, true)
 	if m.funktionen.kapitel.offen() >= 0:
-		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Kapitel-Pfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Kapitel-Pfahl", true)
+		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Totempfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Totempfahl", true)
 	if ende:
 		if m.won:
-			return _z("neu", "x_altar", "Starte eine neue Runde", "Du hast den Mega-Baum geschafft. Am Ur-Altar geht es weiter.", m.station_pos.get("altar", Vector3.INF), "Ur-Altar")
+			return _z("neu", "x_altar", "Starte eine neue Runde", "Du hast den Mega-Baum geschafft. Am Steinaltar geht es weiter.", m.station_pos.get("altar", Vector3.INF), "Steinaltar")
 		var mb: Node = m.draussen.spaet.dinge[25]
 		return _z("mega", "sz_25", "Auf zum Mega-Baum", "Er schläft noch. Fällt noch %d Bäume in Zone 25, dann geht es an eurem Lager weiter." % mb.fehlt(), Vector3.INF, "Mega-Baum", true)
 	if waechter and lf <= 0:
@@ -151,7 +151,7 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	if m.geschichten:
 		var q: Dictionary = m.geschichten.quest()
 		if not m.geschichten.quest_zu_zone(q):  # Bäume in dieser Zone fällen steht schon in der Überschrift
-			was = tr("Opas Auftrag:") + " " + ("" if m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else m.geschichten.quest_satz(q) + " ") + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
+			was = tr("Opas Auftrag:") + " " + ("" if m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else m.geschichten.quest_satz(q) + " ") + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Rundenlevel %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER

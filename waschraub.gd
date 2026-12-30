@@ -132,7 +132,7 @@ func _schritt(st: int) -> void:
 			haus().fund(2)
 			b_pos = haus().welt(Vector3(1.0, 0, -4.4))
 			b_art = 0
-			main._send_team(0, tr("Der Keks-Raub ist geglückt! Es sind noch %d von 100 Teilen Keks übrig, der Rest ist in Dieter.") % int(gr * 100.0))
+			main._send_team(0, tr("Der Keksraub ist geglückt! Es sind noch %d von 100 Teilen Keks übrig, der Rest ist in Dieter.") % int(gr * 100.0))
 	_senden()
 
 
@@ -246,7 +246,7 @@ func req_raub(was: String, i := 0) -> void:
 				r = {"st": 1, "plan": plan_heute(), "wer": [id], "n": 0, "f": 0, "keks": DOSE, "tr": 0}
 				t = 0.0
 				_senden()
-				main._send_team(0, tr("%s plant mit Ronny den großen Keks-Raub! An der Tafel neben seiner Bude könnt ihr mitmachen.") % main._pname(id))
+				main._send_team(0, tr("%s plant mit Ronny den großen Keksraub! An der Tafel neben seiner Bude könnt ihr mitmachen.") % main._pname(id))
 			elif int(r.st) == 1:
 				if id in r.wer:
 					_schritt(2)
@@ -345,12 +345,12 @@ func _neuer_schritt(von: int) -> void:
 			_abbauen()
 		1:
 			cousins.klemm.sagen(tr(PLAENE[r.plan][1]), SAMMELN_S)
-			ro.sagen(tr("Der große Keks-Raub! Wer ist dabei?"), 8.0)
+			ro.sagen(tr("Der große Keksraub! Wer ist dabei?"), 8.0)
 			main.play_sfx("papier", tafel_ort(), -3.0)
 		2:
 			main.play_sfx("trillerpfeife", tafel_ort(), -8.0)
 			if dabei():
-				main.show_banner(tr("DER GROSSE KEKS-RAUB"), tr(["Schleich zu Bertas Riesenkeks. Bleib stehen, wenn sie schaut!", "Schlag auf die drei Topfdeckel, dann schnapp dir den Keks!", "Geh zu Bertas Keks und zieh, wenn der Haken genau darüber ist!"][r.plan]))
+				main.show_banner(tr("DER GROSSE KEKSRAUB"), tr(["Schleich zu Bertas Riesenkeks. Bleib stehen, wenn sie schaut!", "Schlag auf die drei Topfdeckel, dann schnapp dir den Keks!", "Geh zu Bertas Keks und zieh, wenn der Haken genau darüber ist!"][r.plan]))
 			berta_sagt(tr("Mein Meisterkeks! 40 Kilo! Den fasst keiner an!"), 5.0)
 		3:
 			main.play_sfx("fanfare", r.keks, -8.0)
@@ -655,8 +655,8 @@ func prompt(z: Array) -> String:
 	match z[0]:
 		"wr_tafel":
 			if int(r.st) == 1:
-				return "[E] Los geht's!" if dabei() else "[E] Beim Keks-Raub mitmachen"
-			return "Klemms Zettel: Heute wird verdaut. Morgen neuer Plan" if erledigt() else tr("[E] Den großen Keks-Raub planen: %s") % tr(PLAENE[plan_heute()][0])
+				return "[E] Los geht's!" if dabei() else "[E] Beim Keksraub mitmachen"
+			return "Klemms Zettel: Heute wird verdaut. Morgen neuer Plan" if erledigt() else tr("[E] Den großen Keksraub planen: %s") % tr(PLAENE[plan_heute()][0])
 		"wr_deckel":
 			return "[E] Auf den Topfdeckel hauen"
 		"wr_heben":

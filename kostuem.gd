@@ -384,7 +384,7 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] In das Kuh-Kostüm schlüpfen" if phase == "" else "[E] Hinten in die Kuh schlüpfen"
+	return "[E] In das Kuhkostüm schlüpfen" if phase == "" else "[E] Hinten in die Kuh schlüpfen"
 
 
 func use(_t: Array) -> void:

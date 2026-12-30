@@ -1031,9 +1031,9 @@ func fabrik() -> void:
 	m.overlay_title.text = "FABRIK"
 	if not m.fab_open:
 		if m.unlocked_zone < m.FAB_ZONE:
-			kachel(body, "fab_m0", FAB_FARBE[0], "Fabrik-Gelände", "Kann man ab [b]Zone %d[/b] kaufen." % m.FAB_ZONE, [], "card_off")
+			kachel(body, "fab_m0", FAB_FARBE[0], "Fabrikgelände", "Kann man ab [b]Zone %d[/b] kaufen." % m.FAB_ZONE, [], "card_off")
 		else:
-			m._shop_row("Fabrik-Gelände kaufen", "Holz wird zu Brettern, Trockenbrettern und Möbeln. Viel mehr Geld pro Stamm!", m.preis_heute(m.FAB_PRICE), "fabrik")
+			m._shop_row("Fabrikgelände kaufen", "Holz wird zu Brettern, Trockenbrettern und Möbeln. Viel mehr Geld pro Stamm!", m.preis_heute(m.FAB_PRICE), "fabrik")
 		return
 	var buf: Dictionary = m.fab_view.get("buf", {})
 	_kette(body, buf)

@@ -12,14 +12,14 @@ extends Node
 const AB := 7                  # ab dieser Zone fährt der Korb in die Tiefe
 const N := 5
 const GLB := "res://models/tiefe.glb"
-const NAMEN := ["Pilzgarten", "Zahnrad-Halle", "Eiskammer", "Kristall-Dom", "Festsaal der Zwerge"]
+const NAMEN := ["Pilzgarten", "Zahnradhalle", "Eiskammer", "Kristalldom", "Festsaal der Zwerge"]
 const TIPP := ["Zieh die Hebel so, wie die Bilder über dem Tor hängen.", "Stell die Weichen: erst zu den Kristallen, dann auf die goldene Platte.", "Leg Steine auf die Waage, bis der Zeiger auf dem grünen Pfeil steht."]
 const LICHT := [Color(0.86, 0.84, 0.95), Color(1.0, 0.88, 0.74), Color(0.9, 0.95, 1.0), Color(0.9, 0.84, 1.0), Color(1.0, 0.89, 0.72)]
 const HELL := [1.5, 1.1, 0.95, 1.75, 1.15]
 const FUNDE := {
-	"loeffel": ["Brunis Grabe-Löffel", "Damit hat der Ur-Ur-Opa von Bruni die ganze Mine gegraben."], "helm": ["Kleiner Helm", "Innen steht: Bitte nicht als Suppenschüssel benutzen."],
+	"loeffel": ["Brunis Buddellöffel", "Damit hat der Ur-Ur-Opa von Bruni die ganze Mine gegraben."], "helm": ["Kleiner Helm", "Innen steht: Bitte nicht als Suppenschüssel benutzen."],
 	"kamm": ["Goldener Bartkamm", "Da hängt noch ein Knoten drin."], "krug": ["Bierkrug mit Schaum", "Der Schaum ist seit hundert Jahren frisch."],
-	"stiefel": ["Linker Stiefel", "Der rechte läuft bestimmt noch irgendwo herum."], "wecker": ["Zwergen-Wecker", "Klingelt nur alle hundert Jahre."],
+	"stiefel": ["Linker Stiefel", "Der rechte läuft bestimmt noch irgendwo herum."], "wecker": ["Zwergenwecker", "Klingelt nur alle hundert Jahre."],
 	"teddy": ["Kuschelbär Brummbart", "Auch harte Zwerge schlafen nicht gern allein."], "krone": ["Winzige Krone", "Der König hatte einen sehr kleinen Kopf."],
 	"laterne": ["Ewige Laterne", "Keiner weiß, wo der Schalter ist."], "socke": ["Ringelsocke", "Riecht noch. Leider."]}
 const MUSEUM := ["loeffel", "helm"]    # diese zwei hat auch das Museum (museum.gd, fund)
@@ -715,7 +715,7 @@ func prompt(t: Array) -> String:
 		"hoch":
 			return "[E] Mit dem Korb nach oben"
 		"lore":
-			return "[E] Einsteigen: tiefer hinunter" if hi < N - 1 else "[E] Mit der Schatz-Lore nach oben"
+			return "[E] Einsteigen: tiefer hinunter" if hi < N - 1 else "[E] Mit der Schatzlore nach oben"
 		"hebel":
 			return "[E] Lore losschicken" if int(plan(int(st().tag))[hi].r) == 1 and int(t[1]) == 3 else "[E] Hebel ziehen"
 		"fund":

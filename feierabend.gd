@@ -160,7 +160,7 @@ func _process(delta: float) -> void:
 		sig = s
 		_tafel()
 	if cl.schaut(tafel.global_position + Vector3(0, 1.3, 0), 6.0):
-		main.stationen.fremd = [tafel.global_position + Vector3(0, 2.3, 0), main.icon_tex("item_seite"), "[b]Feierabend-Tafel[/b]\nSetz dich nachts 30 s ans Feuer ([E]).\nMorgen fürs Team: [b]+3 %[/b] Geld pro Spieler.\nMit Stockbrot oder Marshmallow +1 % mehr."]
+		main.stationen.fremd = [tafel.global_position + Vector3(0, 2.3, 0), main.icon_tex("item_seite"), "[b]Feierabendtafel[/b]\nSetz dich nachts 30 s ans Feuer ([E]).\nMorgen fürs Team: [b]+3 %[/b] Geld pro Spieler.\nMit Stockbrot oder Marshmallow +1 % mehr."]
 
 
 func _host(delta: float) -> void:

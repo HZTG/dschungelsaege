@@ -92,7 +92,7 @@ func bekommen(geld: float, gabe: String, gleich: int) -> void:
 	if gabe != "":
 		t += tr(" und %s") % tr(main.ITEMS[gabe].name)
 	if fk.bandheld.anzeige and fk.bandheld.spiele:
-		fk.bandheld.anzeige.trinkgeld(t, tr("Dieses Lied kennen sie heute schon. Ein anderes bringt mehr.") if gleich > 0 else (tr("Euer Band-Zauber hat mehr Trinkgeld gebracht.") if fk.bandheld.wer.size() > 1 and fk.bandheld.zauber.n >= fk.bandheld.zauber.VOLL else ""))
+		fk.bandheld.anzeige.trinkgeld(t, tr("Dieses Lied kennen sie heute schon. Ein anderes bringt mehr.") if gleich > 0 else (tr("Euer Bandzauber hat mehr Trinkgeld gebracht.") if fk.bandheld.wer.size() > 1 and fk.bandheld.zauber.n >= fk.bandheld.zauber.VOLL else ""))
 	else:
 		main.notify_local(t)
 
@@ -220,7 +220,7 @@ func selbsttest() -> Array:
 	for i in 20:   # ein ganzer Camp-Tag nur Musik, lauter verschiedene Lieder
 		viel += spiele.call("L%d" % i, 100)
 	if viel > gut * 10.5:
-		f.append("bandhut Camp-Tag ohne Deckel: %.1f Stämme" % viel)
+		f.append("bandhut Camptag ohne Deckel: %.1f Stämme" % viel)
 	if fk.heute_n(s, "hutgut") != 23 or int(main.prog.bandhut[1]) != 24:
 		f.append("bandhut zählt falsch %d %s" % [fk.heute_n(s, "hutgut"), main.prog.bandhut])
 	var gaben := 0

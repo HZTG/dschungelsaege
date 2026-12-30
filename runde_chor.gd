@@ -92,7 +92,7 @@ func aufstellen(neu := false) -> void:
 	node.rotation.y = main.LP.dreh("RundenChor")
 	_teil("ChorHaus", Vector3.ZERO)
 	_teil("ChorBorte%d" % ((main.season - 2) % 6), Vector3.ZERO).visibility_range_end = 90.0
-	main.draussen.schild("RUNDEN-CHOR", node, Vector3(0, 2.36, -0.78), 60, Color(0.3, 0.16, 0.07), PI).visibility_range_end = 45.0
+	main.draussen.schild("CHOR", node, Vector3(0, 2.36, -0.78), 60, Color(0.3, 0.16, 0.07), PI).visibility_range_end = 45.0
 	for i in n:
 		var k := _teil("PfahlKopf%d" % MODELL[i], Vector3(0, DACH, 0.05) + SITZ[i])
 		k.scale = Vector3.ONE * KOPF

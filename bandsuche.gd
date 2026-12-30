@@ -131,7 +131,7 @@ func _host(delta: float) -> void:
 		if haus_pos(k) != Vector3.INF:
 			fk.pflanzen_neu(haus_pos(k))
 			if k > 2 and offen():
-				main._send_team(0, "In Zone %d macht jemand Musik. Am Konzert-Bogen hängt ein neuer Zettel." % z)
+				main._send_team(0, "In Zone %d macht jemand Musik. Am Konzertbogen hängt ein neuer Zettel." % z)
 		main.sync_prog.rpc(main.prog)
 		return
 

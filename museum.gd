@@ -18,14 +18,14 @@ const PLATZ := AABB(Vector3(-6.3, 0.1, -7.0), Vector3(12.6, 4.6, 12.2))  # Haus 
 const SAMMLUNGEN := {
 	"fossil": {"name": "Fossilien & Steine", "stuecke": ["fossil", "relikt", "obsidian", "bernstein", "kristall", "eiskristall"]},
 	"fund": {"name": "Fundstücke", "stuecke": ["ente", "sporen", "goldpilz", "juwel", "seite"]},
-	"holz": {"name": "Seltene Hölzer", "stuecke": ["Ebenholz", "Glutholz", "Kristallholz", "Mondholz", "Goldholz", "Sternholz", "Prismenholz", "Uraltholz"]},
+	"holz": {"name": "Seltene Hölzer", "stuecke": ["Ebenholz", "Feuerholz", "Kristallholz", "Mondholz", "Goldholz", "Sternholz", "Regenbogenholz", "Mammutholz"]},
 }
 const MODELL := {"fossil": ["inseln", "FossilItem", 0.9], "bernstein": ["minen", "ItemBernstein", 1.6], "obsidian": ["vulkan", "Obsidian", 0.75],
 	"kristall": ["minen", "ItemKristall", 1.2], "eiskristall": ["inseln", "Eiskristall", 1.0], "relikt": ["minen", "ItemRelikt", 1.2],
 	"ente": ["auftraege", "Ente", 0.6], "sporen": ["inseln", "Sporen", 0.8], "goldpilz": ["welt", "Goldpilz", 0.9], "juwel": ["fruechte", "Juwel", 0.85]}
-const WO := {"fossil": "Versteinerter Wald (Insel)", "bernstein": "Minen", "obsidian": "Vulkan", "kristall": "Minen, Kristall-Adern",
-	"eiskristall": "Schnee-Berg (Insel)", "relikt": "Minen, Zwergen-Gruft", "ente": "Angeln", "sporen": "Riesenpilz-Wald (Insel)",
-	"goldpilz": "selten im Wald", "juwel": "Tempel und Steinbäume", "seite": "Opas Tagebuch-Seiten im Wald"}
+const WO := {"fossil": "Versteinerter Wald (Insel)", "bernstein": "Minen", "obsidian": "Vulkan", "kristall": "Minen, Kristalladern",
+	"eiskristall": "Schneeberg (Insel)", "relikt": "Minen, Zwergengruft", "ente": "Angeln", "sporen": "Riesenpilzwald (Insel)",
+	"goldpilz": "selten im Wald", "juwel": "Tempel und Steinbäume", "seite": "Opas Tagebuchseiten im Wald"}
 const BONUS_JE := 0.05
 const LOHN := 1.5
 const KURATOR := Vector3(0, 0, 4.05)
@@ -33,7 +33,7 @@ const GANG := [Vector3(-3.25, 0, -2.0), Vector3(-3.25, 0, 0.5), Vector3(-3.0, 0,
 	Vector3(1.6, 0, -3.75), Vector3(-1.6, 0, -3.75)]  # Rundgang um die Sockel, immer zum Nachbarn
 ## Funde: id -> [Name, Schild, ab Zone]. Modell: funde.glb, Fund_<id>. Der erste steht groß in der Mitte.
 const FUNDE := {
-	"schuh": ["Riesen-Holzschuh", "Größe 98. Der zweite wird noch gesucht. Der Besitzer auch.", 20],
+	"schuh": ["Riesenholzschuh", "Größe 98. Der zweite wird noch gesucht. Der Besitzer auch.", 20],
 	"saege": ["Opas alte Zugsäge", "Hat zwei Griffe. Opa sagt: Der andere war immer schuld.", 1],
 	"loeffel": ["Verbogener Löffel", "Die Suppe war stärker.", 2],
 	"laterne": ["Rostige Laterne", "Geht nie aus. Sie ging aber auch noch nie an.", 3],
@@ -43,7 +43,7 @@ const FUNDE := {
 	"flasche": ["Flaschenpost", "Auf dem Zettel steht: Bitte Flasche zurückbringen.", 8],
 	"gebiss": ["Hölzernes Gebiss", "Jemand kaut seitdem nur noch Brei.", 10],
 	"kompass": ["Sturer Kompass", "Zeigt immer genau zum Mittagessen.", 12],
-	"helm": ["Zwergen-Helm", "Passt auf jedes Ei. Sonst auf nichts.", 14],
+	"helm": ["Zwergenhelm", "Passt auf jedes Ei. Sonst auf nichts.", 14],
 	"fuss": ["Großer Fußabdruck", "Keiner weiß, von wem. Aber er war barfuß.", 17],
 }
 ## Geheime Orte im Wald (ecken.gd, Art mit "eck_" davor) -> was dort lag
@@ -281,7 +281,7 @@ func bauen() -> void:
 	for x in [-0.95, 0.95]:
 		_brett(haenge, Vector3(0.04, 1.2, 0.04), Vector3(x, 0.8, 0), Color(0.62, 0.5, 0.32))
 	for s in [-1, 1]:  # von beiden Seiten zu lesen
-		fk.schild(haenge, "MUSEUMS-FUNDE", Vector3(0, 0, 0.055 * s), 40, Color(0.3, 0.2, 0.1), PI if s < 0 else 0.0)
+		fk.schild(haenge, "MUSEUMSFUNDE", Vector3(0, 0, 0.055 * s), 40, Color(0.3, 0.2, 0.1), PI if s < 0 else 0.0)
 	fk.schild(node, "FUNDSTÜCKE", Vector3(5.64, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), -PI / 2)
 	fk.schild(node, "SELTENE HÖLZER", Vector3(0, 3.5, 4.63), 34, Color(0.3, 0.2, 0.1), PI)
 	var rund: StaticBody3D = fk.kollision(node, [])  # die Sockel als eine runde Säule: außen herum gehen

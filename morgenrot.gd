@@ -44,7 +44,7 @@ func on_fell(s: int, idx: int) -> bool:
 	if not glueht(idx):
 		return false
 	main._give(s, "edelholz", HOLZ)
-	main._send_team(0, "%s hat einen Morgenrot-Baum gefällt: %d Edelholz!" % [main._pname(s), HOLZ])
+	main._send_team(0, "%s hat einen Morgenrotbaum gefällt: %d Edelholz!" % [main._pname(s), HOLZ])
 	fk.ereignis(s, "morgenrot")
 	fx.rpc(main.tree_pos(idx), main.tree_h(idx))
 	return true

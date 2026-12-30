@@ -8,7 +8,7 @@ const R := 2.2
 const SICHT_ := 90.0
 const TEXTE := [
 	["Zwei Kinder und ein Trieb", "Zwei kleine Leute, ganz schief geschnitzt. Zwischen ihnen wächst etwas Winziges.\n\nDarunter steht: E und F."],
-	["Die kleine Kanne", "Eine rostige Kinder-Gießkanne. Jemand hat sie nie weggeworfen.\n\nDarunter steht: Jeden Tag eine. Auch bei Regen."],
+	["Die kleine Kanne", "Eine rostige Kindergießkanne. Jemand hat sie nie weggeworfen.\n\nDarunter steht: Jeden Tag eine. Auch bei Regen."],
 	["Der Mess-Stab", "Kerben bis hoch über deinen Kopf. Unten steht: E, 1 Meter 10.\n\nGanz oben steht nur: Er. Er hat mich überholt."],
 	["Das rote Herz", "Eine Axt für Kinder lehnt am Pfosten. Sie ist ganz stumpf.\n\nDarunter steht: Den hier nicht. Versprochen."],
 	["Der kleine Schlitten", "Ein Schlitten, mitten im Dschungel. Komisch.\n\nDarunter steht: F wohnt jetzt im Schnee. Ich passe solange auf ihn auf."]]

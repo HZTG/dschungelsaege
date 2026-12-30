@@ -103,7 +103,7 @@ func _level_teil(nz: int) -> float:
 
 func _mega() -> Dictionary:
 	if main.won:
-		return {"icon": "x_altar", "titel": "Starte eine neue Runde", "text": "Du hast den Mega-Baum geschafft. Am Ur-Altar geht es weiter."}
+		return {"icon": "x_altar", "titel": "Starte eine neue Runde", "text": "Du hast den Mega-Baum geschafft. Am Steinaltar geht es weiter."}
 	var mb: Node = main.draussen.spaet.dinge[25]
 	var jetzt: Dictionary = mb.ziel()
 	var schritt: int = mb.kap() + clampi(mb.s() - 1, 0, 7)  # drei Kapitel im Lager, dann sieben Stufen am Baum
@@ -169,7 +169,7 @@ func wartet() -> Array:
 	var pakete: int = fk.pakete.vor_haus(ich).size()
 	dazu.call("Grundstueck%d" % main.haus.index_von(ich), pakete > 0, "f_brief", "Ein Päckchen für dich", "Es steht vor deiner Hütte.")
 	var geschenke: int = main.freunde.my_gifts(ich).size()
-	dazu.call("GeschenkeBaum", geschenke > 0 or int(p.get("gbaum_tag", {}).get(ich, -1)) != heute, "st_gbaum", "Ein Geschenk für dich" if geschenke > 0 else "Dein Geschenk von heute", "Es liegt unter dem Geschenke-Baum.")
+	dazu.call("GeschenkeBaum", geschenke > 0 or int(p.get("gbaum_tag", {}).get(ich, -1)) != heute, "st_gbaum", "Ein Geschenk für dich" if geschenke > 0 else "Dein Geschenk von heute", "Es liegt unter dem Geschenkebaum.")
 	dazu.call("Post", main.dorf.brief_da(), "f_brief", "Ein neuer Brief", "Der Tukan hat Post gebracht.")
 	if main.feste.feiertag() != "" and int(p.get("feier_tag", {}).get(ich, -1)) != heute:
 		out.append(["f_pokal", "Heute ist ein Fest", "Auf dem Festplatz gibt es etwas für dich.", ""])
@@ -179,7 +179,7 @@ func wartet() -> Array:
 	dazu.call("Gaertnerei", range(fk.garten.BEETE.size()).any(func(i): return fk.garten.stand(i) >= 1.0), "item_melone", "Reifes Obst", "Ernte es in der Gärtnerei.")
 	dazu.call("Bienenwiese", fk.bienen.stand().k.any(func(n): return float(n) >= 1.0), "item_honig", "Frischer Honig", "Die Bienen haben ein Glas voll gemacht.")
 	dazu.call("Zuchtgarten", range(fk.zucht.stand().b.size()).any(func(i): return fk.zucht.stufe(i) == 3 and fk.heute_frei(main._my_id(), "zucht%d" % i, 1)), "item_samen", "Schüttel deinen Baum", "Im Zuchtgarten hängt etwas dran.")
-	dazu.call("Harzkueche", not fk.harzkueche.topf().is_empty() and fk.harzkueche.rest() <= 0.0, "item_harz", "Der Topf ist fertig", "Füll ihn in der Harz-Küche ab.")
+	dazu.call("Harzkueche", not fk.harzkueche.topf().is_empty() and fk.harzkueche.rest() <= 0.0, "item_harz", "Der Topf ist fertig", "Füll ihn in der Harzküche ab.")
 	var ko: Dictionary = p.get("koehl", {})
 	dazu.call("Kohlenmeiler", str(ko.get("m", {}).get("s", "")) == "fertig", "item_kohle", "Holzkohle ist fertig", "Brich den Kohlenmeiler auf.")
 	dazu.call("Koehlerplatz", str(ko.get("o", {}).get("s", "")).begins_with("fertig_"), "item_kohle", "Der Ofen ist fertig", "Räum ihn in der Köhlerei aus.")
@@ -218,7 +218,7 @@ func selbsttest() -> Array:
 	main.baustellen.alle = false  # sonst fehlen in der Vorschau alle Gebäude
 	for z in range(2, main.MAX_ZONE + 1):
 		for e in neues(z):
-			if main.icon_tex(e[0]) == null or str(e[1]) == "" or (e[0] == "st_huette" and e[1] != "Helfer-Markt"):
+			if main.icon_tex(e[0]) == null or str(e[1]) == "" or (e[0] == "st_huette" and e[1] != "Helfermarkt"):
 				f.append("aufgaben Vorschau Zone %d: %s" % [z, e])
 	main.baustellen.alle = steht_alles
 	main.inv_tab = 2

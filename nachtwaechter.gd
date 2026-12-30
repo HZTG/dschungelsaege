@@ -206,7 +206,7 @@ func erzaehlen(a: Dictionary, b: Dictionary) -> Array:
 		var n: int = b[nm].baeume - int(vor.baeume)
 		alle += n
 		if b[nm].boss > int(vor.boss):
-			wahr.push_front(tr("%s hat im Dunkeln einen Boss-Baum umgelegt. Ich habe mir die Ohren zugehalten.") % nm)
+			wahr.push_front(tr("%s hat im Dunkeln einen Bossbaum umgelegt. Ich habe mir die Ohren zugehalten.") % nm)
 		if b[nm].hutklau > int(vor.hutklau):
 			wahr.append(tr("Ein Affe ist mit der Mütze von %s vorbeigerannt. Ich habe gewunken.") % nm)
 		if n > 0:

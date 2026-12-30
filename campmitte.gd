@@ -53,7 +53,7 @@ const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer", 
 ## Sätze für Orte, die weder Bucht noch Baustelle sind
 const WOZU := {"SchlafBaum": "Schlafen, bis es hell wird", "AbreissKalender": "Such dir einen verrückten Tag aus", "BilderWand": "Bilder von allen, die hier mitgemacht haben", "ZettelBrett": "Zettel aufhängen und Klatsch von gestern lesen", "TeamBrett": "Wo ist wer? Winken und schenken", "Kreidetafel": "Bonus für einen Abend am Feuer",
 	"Aufgaben": "Neue Aufträge für das Team", "TippsPult": "Alles zum Nachlesen", "Kartentisch": "Die Weltkarte zum Anfassen", "RitzTafel": "Namen, die ihr in Bäume geritzt habt", "VorherHeute": "Das Camp am ersten Tag und jetzt", "Schaukasten": "Falter und Leuchtpilze",
-	"Lesepult": "Euer Tagebuch", "Erinnerungstruhe": "Andenken an alte Runden", "Post": "Jeden Tag ein neuer Brief", "SuchPfahl": "Hier findest du jeden Ort", "Farbtoepfe": "Fahnen und Tore anmalen", "Radio": "Musik an oder aus", "Ente": "Wie viele Gummi-Enten habt ihr?",
+	"Lesepult": "Euer Tagebuch", "Erinnerungstruhe": "Andenken an alte Runden", "Post": "Jeden Tag ein neuer Brief", "SuchPfahl": "Hier findest du jeden Ort", "Farbtoepfe": "Fahnen und Tore anmalen", "Radio": "Musik an oder aus", "Ente": "Wie viele Gummienten habt ihr?",
 	"RundenChor": "Alte Runden singen ein Lied", "GastPlatz": "Abends sitzt hier ein Gast", "Karaoke": "Singen mit der Band", "Ableger": "Ein Kind vom Mega-Baum", "ErinnerungsEcke": "Hier hängt, was ihr alles gefunden habt", "EntdeckerWand": "Bilder vom ganzen Wald, und was noch fehlt",
 	"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Lagerfeuer", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
@@ -101,7 +101,7 @@ func bauen() -> void:
 
 	var f := _knoten("Farbtoepfe")
 	fk.teil(f, GLB, "FarbRegal", Vector3.ZERO)
-	fk.schild(f, "CAMP-FARBEN", Vector3(0, 1.85, -0.0), 34, Color(0.25, 0.14, 0.05))
+	fk.schild(f, "CAMPFARBEN", Vector3(0, 1.85, -0.0), 34, Color(0.25, 0.14, 0.05))
 	fk.kollision(f, [[Vector3(2.3, 2.0, 0.7), Vector3(0, 1.0, 0)]])
 
 	var v := _knoten("VorherHeute")
@@ -451,7 +451,7 @@ func prompt(t: Array) -> String:
 		"suchen":
 			return "[E] Wo ist was? Ort suchen"
 		"farben":
-			return "[E] Camp-Farben aussuchen"
+			return "[E] Campfarben aussuchen"
 	return "[E] Camp vorher und heute anschauen"
 
 
@@ -496,7 +496,7 @@ func _fenster_suchen() -> void:
 func _fenster_farben() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
-	main.overlay_title.text = "CAMP-FARBEN"
+	main.overlay_title.text = "CAMPFARBEN"
 	var wer := str(_farben().get("wer", ""))
 	g.hinweis(body, "Jeder darf streichen. Alle sehen die neuen Farben sofort." + ("" if wer == "" else " Zuletzt war dran: %s." % wer))
 	var ks := TEILE.keys()

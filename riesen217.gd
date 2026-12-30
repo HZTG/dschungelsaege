@@ -20,7 +20,7 @@ const STREICH_S := 2.6
 const ZU_S := 16.0
 const NAMEN := ["Herr Morgenpost", "Bammel-Bernd", "Haus Wackelzahn", "Ritter Rostfrei"]
 const FARBE := [Color(1.0, 0.75, 0.35), Color(0.7, 0.8, 1.0), Color(1.0, 0.6, 0.35), Color(0.8, 0.88, 0.95)]
-const DING := ["die Riesen-Tasse", "sein Riesen-Teddy", "eine besetzte Badewanne", "sein Riesen-Helm"]
+const DING := ["die Riesentasse", "sein Riesenteddy", "eine besetzte Badewanne", "sein Riesenhelm"]
 const GROESSE := [1.0, 1.0, 1.0, 0.85]
 
 const SAGT := [
@@ -87,7 +87,7 @@ func bauen() -> void:
 	node.name = "WanderRiese"
 	node.visible = false
 	main.add_child(node)
-	titel = "Wander-Riese"
+	titel = "Wanderriese"
 	dorf = load("res://riesendorf217.gd").new()
 	dorf.name = "RiesenDorf"
 	dorf.r = self

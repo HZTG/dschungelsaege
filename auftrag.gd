@@ -13,13 +13,13 @@ const RATEN_S := 210.0
 const PLATZ_R := 14.5                   # so weit vom Feuer zählt es
 ## [was im Umschlag steht, was man raten kann, wie viel, Einheit]
 const TUN := [
-	["Hüpf heute zwölfmal auf dem Lagerfeuer-Platz herum.", "Hüpft dauernd herum", 12, "Hüpfer"],
+	["Hüpf heute zwölfmal auf dem Lagerfeuerplatz herum.", "Hüpft dauernd herum", 12, "Hüpfer"],
 	["Lauf zweimal ganz um das Lagerfeuer herum.", "Läuft im Kreis ums Feuer", 2, "Runden"],
 	["Bleib vor dem jungen Baum am Platz zehn Sekunden ganz still stehen.", "Bewundert den jungen Baum", 10, "Sekunden"],
-	["Tanze dreimal auf dem Lagerfeuer-Platz. Tanzen kannst du im Team-Fenster.", "Tanzt ohne Grund", 3, "Tänze"],
-	["Schleich zwölf Meter weit über den Lagerfeuer-Platz.", "Schleicht wie ein Dieb", 12, "Meter"],
-	["Lauf fünfzehn Meter rückwärts über den Lagerfeuer-Platz.", "Läuft rückwärts", 15, "Meter"],
-	["Wink dreimal auf dem Platz. Winken kannst du im Team-Fenster.", "Winkt allen zu", 3, "Winker"],
+	["Tanze dreimal auf dem Lagerfeuerplatz. Tanzen kannst du im Teamfenster.", "Tanzt ohne Grund", 3, "Tänze"],
+	["Schleich zwölf Meter weit über den Lagerfeuerplatz.", "Schleicht wie ein Dieb", 12, "Meter"],
+	["Lauf fünfzehn Meter rückwärts über den Lagerfeuerplatz.", "Läuft rückwärts", 15, "Meter"],
+	["Wink dreimal auf dem Platz. Winken kannst du im Teamfenster.", "Winkt allen zu", 3, "Winker"],
 	["Hau acht Sekunden lang Löcher in die Luft, mitten auf dem Platz.", "Hackt Löcher in die Luft", 8, "Sekunden"],
 ]
 const LEUTE := [["Hannes", 5, "Hut_pflanzer"], ["Frieda", 7, "Hut_koehler"], ["Knut", 2, ""]]
@@ -414,7 +414,7 @@ func fill() -> void:
 		return
 	if mein >= 0 and ph() == "tag":
 		g.kachel(body, "item_seite", g.GOLD, "Dein geheimer Auftrag", "[b]%s[/b]\n%s" % [tr(TUN[mein][0]), tr("Geschafft! Lass dir nichts anmerken.") if mein_n >= float(TUN[mein][2]) else tr("Bis jetzt: %d von %d %s" % [int(mein_n), int(TUN[mein][2]), tr(TUN[mein][3])])], [], "card_max", -1, true)
-		g.hinweis(body, "Erzähl es keinem! Pass lieber auf, was die anderen am Lagerfeuer-Platz Seltsames tun. Heute Abend wird hier geraten.")
+		g.hinweis(body, "Erzähl es keinem! Pass lieber auf, was die anderen am Lagerfeuerplatz Seltsames tun. Heute Abend wird hier geraten.")
 		return
 	g.hinweis(body, "Jeder zieht einen lustigen Auftrag, von dem die anderen nichts wissen. Leute aus dem Camp machen auch mit. Abends wird geraten, wer was tun musste.")
 	var geht: bool = ph() == "tag" or main.day_time >= VON and main.day_time <= BIS

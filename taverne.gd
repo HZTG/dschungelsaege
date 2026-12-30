@@ -16,11 +16,11 @@ var headless := DisplayServer.get_name() == "headless"
 
 const PLATZ := AABB(Vector3(-5.2, 0.1, -9.6), Vector3(10.4, 6.2, 17.0))  # Haus + Biergarten + Platz davor
 const DRINKS := [
-	{"key": "punsch", "name": "Kokos-Punsch", "info": "+12 % Schaden", "preis": 4.0, "sek": 900.0, "frucht": "Kokos"},
-	{"key": "limo", "name": "Bananen-Limo", "info": "+12 % schneller laufen", "preis": 4.0, "sek": 900.0, "frucht": "Banane"},
-	{"key": "spezial", "name": "Wirts-Spezial", "info": "+10 % Schaden und Tempo, nur abends", "preis": 9.0, "sek": 1500.0, "frucht": "Melone"},
-	{"key": "hopser", "name": "Hüpf-Brause", "info": "+20 % höher springen", "preis": 5.0, "sek": 900.0, "frucht": "Banane", "st": 1, "ort": Vector3(-4.5, 1.1, -2.75)},
-	{"key": "leucht", "name": "Glüh-Limo", "info": "Du leuchtest im Dunkeln", "preis": 5.0, "sek": 900.0, "frucht": "GoldFrucht", "st": 3, "ort": Vector3(-4.5, 1.1, -3.85)},
+	{"key": "punsch", "name": "Kokospunsch", "info": "+12 % Schaden", "preis": 4.0, "sek": 900.0, "frucht": "Kokos"},
+	{"key": "limo", "name": "Bananenlimo", "info": "+12 % schneller laufen", "preis": 4.0, "sek": 900.0, "frucht": "Banane"},
+	{"key": "spezial", "name": "Spezial vom Wirt", "info": "+10 % Schaden und Tempo, nur abends", "preis": 9.0, "sek": 1500.0, "frucht": "Melone"},
+	{"key": "hopser", "name": "Hüpfbrause", "info": "+20 % höher springen", "preis": 5.0, "sek": 900.0, "frucht": "Banane", "st": 1, "ort": Vector3(-4.5, 1.1, -2.75)},
+	{"key": "leucht", "name": "Glühlimo", "info": "Du leuchtest im Dunkeln", "preis": 5.0, "sek": 900.0, "frucht": "GoldFrucht", "st": 3, "ort": Vector3(-4.5, 1.1, -3.85)},
 ]
 const RUNDE := 4.0                          # Preis je Spieler für die Runde für alle
 const FEIER := 40.0                         # so lange feiern alle nach dem Seil der Kuckucks-Uhr
@@ -44,7 +44,7 @@ const MEHR := [["helfer", "Helfer0", Vector3(3.3, 0, -3.5), -90.0, 1], ["kunden"
 	["helfer", "Helfer6", Vector3(-1.9, 0, -7.2), 90.0, 4], ["kunden", "Kunde0", Vector3(-2.5, 0, -8.5), 150.0, 4]]
 const Stufen := preload("res://hausstufen.gd")
 const BRING := {"banane": [2, 5], "kokos": [2, 4], "melone": [1, 3], "harz": [3, 6], "pilz": [2, 4], "fisch": [1, 3]}
-const MOTIVE := {"affe": "einem Affen", "baum": "einem Baum", "freund": "einem Freund", "kapi": "einem Kapi", "tier": "einem Begleiter-Tier"}
+const MOTIVE := {"affe": "einem Affen", "baum": "einem Baum", "freund": "einem Freund", "kapi": "einem Kapi", "tier": "einem Begleitertier"}
 const AUFTRAG_ARTEN := ["bring", "bring", "foto", "spende", "kapi", "ernte"]
 const RUF_JE := 5
 const MELODIE := [0, 0, 7, 5, 4, 0, -3, 0, 5, 5, 9, 7, 4, 2, -5, 0]
@@ -75,10 +75,10 @@ var leuchter: Array = []      # Lichter an Spielern mit Glüh-Limo
 
 func _ready() -> void:
 	stufen = Stufen.new(self, "taverne", "Taverne", "pc_taverne", [0, 40, 100, 220, 450, 900], [3, 4, 7, 10, 14, 18], ["",
-		"Eine Saft-Theke mit Hüpf-Brause und ein langer Stammtisch",
+		"Eine Safttheke mit Hüpfbrause und ein langer Stammtisch",
 		"Ein Balkon mit Gästen und eine Glocke: Runde für alle!",
-		"Ein Maibaum mit bunten Laternen, dazu Glüh-Limo",
-		"Ein Turm mit Kuckucks-Uhr. Zieh am Seil!",
+		"Ein Maibaum mit bunten Laternen, dazu Glühlimo",
+		"Ein Turm mit Kuckucksuhr. Zieh am Seil!",
 		"Gold am Krug und am Turm, dazu jeden Tag ein Getränk umsonst"])
 	add_child(stufen)
 
@@ -125,7 +125,7 @@ func auftrag_text(a: Dictionary) -> String:
 		"spende":
 			return "Spende etwas im Museum!"
 		"kapi":
-			return "Füttere ein Kapi im Kapi-Stall!"
+			return "Füttere ein Kapi im Kapistall!"
 		"ernte":
 			return "Ernte etwas in der Gärtnerei!"
 	return ""
@@ -242,7 +242,7 @@ func req_runde() -> void:
 	if fk.heute_frei(s, "runde", 1):  # der Ruf steigt nur einmal am Camp-Tag
 		fk.heute_plus(s, "runde")
 		tav().ruf = ruf() + 1
-	main._send_team(0, "%s gibt eine Runde aus: Kokos-Punsch für alle!" % main._pname(s))
+	main._send_team(0, "%s gibt eine Runde aus: Kokospunsch für alle!" % main._pname(s))
 	runde_fx.rpc()
 
 
@@ -374,7 +374,7 @@ func _fertig(s: int, a: Dictionary) -> void:
 	a.fertig = true
 	t.ruf = int(t.ruf) + 1
 	main.money += g
-	main._send_team(0, "Dorf-Auftrag erledigt: %s hat %s geholfen. +%s, Ruf der Taverne %d." % [main._pname(s), NAMEN[int(a.gast)], main.fmt(g), int(t.ruf)])
+	main._send_team(0, "Dorfauftrag erledigt: %s hat %s geholfen. +%s, Ruf der Taverne %d." % [main._pname(s), NAMEN[int(a.gast)], main.fmt(g), int(t.ruf)])
 	if int(t.ruf) % RUF_JE == 0 and int(t.ruf) / RUF_JE <= 5:
 		main._send_team(0, "Bruno: \"Ihr seid Stammgäste! Getränke halten jetzt %d %% länger.\"" % int(round((dauer_mult() - 1.0) * 100.0)))
 	main.sync_prog.rpc(main.prog)
@@ -708,12 +708,12 @@ func _karte(z: Array) -> void:
 	elif z[0] in ["glocke", "seil", "hahn"]:
 		return  # der Satz am Fadenkreuz reicht
 	elif z[0] == "wirt":
-		s = "[b]Wirt Bruno[/b]  ·  Taverne zum Dicken Stamm\nRuf: [b]%d[/b]  ·  Getränke halten +%d %% länger\nAbends ist es voll, mit Musik und Wirts-Spezial." % [ruf(), int(round((dauer_mult() - 1.0) * 100.0))]
-		s += "\n[color=#6b4a1e]Dorf-Aufträge haben die Gäste an den Tischen.[/color]"
+		s = "[b]Wirt Bruno[/b]  ·  Taverne zum Dicken Stamm\nRuf: [b]%d[/b]  ·  Getränke halten +%d %% länger\nAbends ist es voll, mit Musik und dem Spezial vom Wirt." % [ruf(), int(round((dauer_mult() - 1.0) * 100.0))]
+		s += "\n[color=#6b4a1e]Dorfaufträge haben die Gäste an den Tischen.[/color]"
 		wp = node.global_transform * (WIRT + Vector3(1.0, 2.0, 0))
 	else:
 		var a := auftrag_von(int(z[1]))
-		s = "[b]%s[/b]  ·  Dorf-Auftrag\n" % NAMEN[int(z[1])]
+		s = "[b]%s[/b]  ·  Dorfauftrag\n" % NAMEN[int(z[1])]
 		if a.is_empty():
 			s += "Hat gerade keinen Wunsch."
 		elif bool(a.fertig):

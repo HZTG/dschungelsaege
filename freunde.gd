@@ -12,7 +12,7 @@ const BAUM_POS := Vector3(LP.PLAN.GeschenkeBaum[0], 0, LP.PLAN.GeschenkeBaum[1])
 const WARTEN_MAX := 60           # so viele Geschenke passen unter den Baum
 const STUCK_MS := 15000          # so lange nicht bewegt = festgesteckt
 const TABS := ["Emotes & Geschenke", "Handeln", "Zuschauen", "Statistik"]
-const STAT_NAMES := {"baeume": "Bäume gefällt", "holz": "Holz verkauft", "geld": "Geld verdient", "boss": "Boss-Treffer",
+const STAT_NAMES := {"baeume": "Bäume gefällt", "holz": "Holz verkauft", "geld": "Geld verdient", "boss": "Bosstreffer",
 	"spezial": "Besondere Bäume", "laufen": "Meter gelaufen", "geschenke": "Geschenke gemacht", "rettungen": "Freunde gerettet", "schubser": "Geschubst"}
 
 var tab := 0
@@ -61,7 +61,7 @@ func _ready() -> void:
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 50.0
 	add_child(l)
-	var lb: Label3D = main._label("GESCHENKE-BAUM\n[E] Geschenke auspacken", Vector3(0, 6.0, 0), b, 70)
+	var lb: Label3D = main._label("GESCHENKEBAUM\n[E] Geschenke auspacken", Vector3(0, 6.0, 0), b, 70)
 	lb.modulate = Color(1, 0.9, 0.6)
 	paket_mesh = main.glb_mesh(GLB, "Paket")
 	deckel_mesh = main.glb_mesh(GLB, "PaketDeckel")
@@ -94,7 +94,7 @@ func wrap(from: int, to: int, item: String, n := 1) -> bool:
 	main.prog["geschenke"] = l
 	main._stat(from, "geschenke", 1)
 	main.sync_prog.rpc(main.prog)
-	main.notify.rpc_id(to, "Ein Geschenk von %s wartet am GESCHENKE-BAUM im Camp!" % main._pname(from))
+	main.notify.rpc_id(to, "Ein Geschenk von %s wartet am GESCHENKEBAUM im Camp!" % main._pname(from))
 	return true
 
 
@@ -128,7 +128,7 @@ func req_open() -> void:
 	var day: int = main.echter_tag()
 	var tage: Dictionary = main.prog.get("gbaum_tag", {})
 	if int(tage.get(who, -1)) == day:
-		main._tell(s, "Dein Tages-Geschenk hast du heute schon. Um Mitternacht (echte Uhr) hängt ein neues am Baum!")
+		main._tell(s, "Dein Tagesgeschenk hast du heute schon. Um Mitternacht (echte Uhr) hängt ein neues am Baum!")
 		return
 	tage[who] = day
 	main.prog["gbaum_tag"] = tage
@@ -149,7 +149,7 @@ func req_open() -> void:
 		main.money += m
 		txt = "%s Geld" % main.fmt(m)
 	main.sync_prog.rpc(main.prog)
-	unwrap_fx.rpc(s, txt, "dem Geschenke-Baum")
+	unwrap_fx.rpc(s, txt, "dem Geschenkebaum")
 
 
 @rpc("authority", "call_local", "reliable")
@@ -407,7 +407,7 @@ func prompt(t: Array) -> String:
 	match str(t[1]):
 		"baum":
 			var g := my_gifts(_me()).size()
-			return "[E] %d Geschenk%s auspacken!" % [g, "" if g == 1 else "e"] if g > 0 else "[E] Tages-Geschenk vom Geschenke-Baum"
+			return "[E] %d Geschenk%s auspacken!" % [g, "" if g == 1 else "e"] if g > 0 else "[E] Tagesgeschenk vom Geschenkebaum"
 		"raus":
 			return "[E] %s rausziehen!" % main._pname(int(t[2]))
 		"schubs":

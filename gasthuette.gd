@@ -59,7 +59,7 @@ var raus: Array = []
 
 func _init() -> void:
 	ab = 2
-	titel = "Gäste-Hütte"
+	titel = "Gästehütte"
 	neu_text = "Der Gast vom Lagerfeuer bleibt jetzt über Nacht."
 	icon = "ein_bett"
 	PLATZ = AABB(Vector3(-2.4, 0.1, -3.5), Vector3(4.8, 4.6, 5.9))

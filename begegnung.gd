@@ -90,14 +90,14 @@ func _line(kind: String, pl: Node3D) -> String:
 	match kind:
 		"helfer":
 			lines = ["Chef! Heute schon was gegessen?", "Ich hab einen Baum gesehen, der hat mich angeguckt.", "Wenn ich groß bin, werd ich Kettensäge.",
-				"Hast du die Gummi-Enten gefunden? Ich hör sie quaken...", "In der Glücks-Halle soll einer den Jackpot geknackt haben!",
+				"Hast du die Gummienten gefunden? Ich hör sie quaken...", "In der Glückshalle soll einer den Jackpot geknackt haben!",
 				"Mein Rücken... aber egal, weiter geht's!", "Schöner Bart übrigens."]
 			if night:
 				lines += ["Hörst du das auch? ...war nur ein Affe.", "Nachts sind die Bäume irgendwie größer."]
 			if logs > 0:
 				lines += ["Wow, %d Stämme auf einmal! Respekt." % logs, "Bring die zur Sägemühle, bevor ein Affe sie klaut!"]
 		"affe":
-			lines = ["Uh uh! Ah ah!", "Ich hab nichts geklaut. Ehrlich.", "Banane? ...Nein? Schade.", "Der Affen-König sagt, du bist okay.",
+			lines = ["Uh uh! Ah ah!", "Ich hab nichts geklaut. Ehrlich.", "Banane? ...Nein? Schade.", "Der Affenkönig sagt, du bist okay.",
 				"Im Glücksspiel bin ich unschlagbar. Uh uh!"]
 			if logs > 0:
 				lines += ["Schöne Stämme... sehr schöne Stämme...", "Darf ich mal halten? Nur kurz!"]

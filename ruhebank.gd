@@ -286,7 +286,7 @@ func anfangen(was: String) -> void:
 
 func fill() -> void:
 	var g: Node = main.guistil
-	main.overlay_title.text = "RUHE-BANK"
+	main.overlay_title.text = "RUHEBANK"
 	var body: VBoxContainer = main.overlay_body
 	g.hinweis(body, "Hier gibt es nichts zu gewinnen. Nur Wasser, Holz und Papier.")
 	for a in [["stein", "Steine flitschen", "Lass flache Steine übers Wasser hüpfen."], ["boot", "Boote falten", "Falte ein Boot aus Papier und setz es mit einer Kerze auf den Teich."], ["schnitz", "Holz schnitzen", "Schnitz eine kleine Figur für das Brett über der Bank."]]:

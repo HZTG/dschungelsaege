@@ -51,7 +51,7 @@ func _init() -> void:
 	_init_name("spiegelteich")
 	wild = ZONE
 	radius = 3.3
-	titel = "Spiegel-Teich"
+	titel = "Spiegelteich"
 
 
 func bauen() -> void:
@@ -190,7 +190,7 @@ func req_winken() -> void:
 	await get_tree().create_timer(5.0).timeout
 	if main.in_game and main._player(s):
 		main._give(s, "splitter", 5)
-		main._tell(s, "Dein altes Ich wirft dir etwas aus dem Wasser zu: 5 Axt-Splitter. Er braucht sie nicht mehr.")
+		main._tell(s, "Dein altes Ich wirft dir etwas aus dem Wasser zu: 5 Axtsplitter. Er braucht sie nicht mehr.")
 
 
 func target(_p: Vector3) -> Array:

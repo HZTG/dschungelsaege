@@ -84,7 +84,7 @@ func _groesse(g: float) -> void:
 ## für die Einstellungen (Reiter Steuerung)
 func einstellungen(parent: Node) -> void:
 	main._settings_check(parent, "Minikarte (unten rechts)", "minikarte")
-	main._settings_slider(parent, "Minikarte-Größe", "minikarte_gr", 0.6, 1.6, 0.05, "x")
+	main._settings_slider(parent, "Größe der Minikarte", "minikarte_gr", 0.6, 1.6, 0.05, "x")
 
 
 func _achteck(c: Vector2, r: float) -> PackedVector2Array:

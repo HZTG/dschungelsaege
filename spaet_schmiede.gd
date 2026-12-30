@@ -18,8 +18,8 @@ var fall := -1.0
 var glut_ := 0.0
 const HIEBE := 8
 const RUHE_S := 300.0        # so lange wartet ein Stern auf euch
-const ZIER := [["Stern-Schnalle", "Sitzt vorne am Gürtel."], ["Mond-Laterne", "Hängt an der Hüfte und leuchtet nachts."], ["Sternen-Glöckchen", "Drei Stück, links an der Hüfte."], ["Schulter-Mond", "Er schläft auf deiner Schulter."],
-	["Kleine Planeten", "Drei Stück kreisen um deinen Bauch."], ["Flügel-Stiefel", "Kleine Flügel an beiden Stiefeln."], ["Hüpf-Sternchen", "Es hüpft dir überall hinterher."], ["Sternen-Reifen", "Einer für jeden Arm."]]
+const ZIER := [["Sternschnalle", "Sitzt vorne am Gürtel."], ["Mondlaterne", "Hängt an der Hüfte und leuchtet nachts."], ["Sternenglöckchen", "Drei Stück, links an der Hüfte."], ["Schultermond", "Er schläft auf deiner Schulter."],
+	["Kleine Planeten", "Drei Stück kreisen um deinen Bauch."], ["Flügelstiefel", "Kleine Flügel an beiden Stiefeln."], ["Hüpfsternchen", "Es hüpft dir überall hinterher."], ["Sternenreifen", "Einer für jeden Arm."]]
 const ZIER_BILD := ["zier_0", "zier_1", "zier_2", "zier_3", "zier_4", "zier_5", "zier_6", "zier_7"]
 var stern_z := ""            # "", "faellt", "liegt", "getragen", "amboss"
 var stern_o := Vector3.ZERO  # wo er liegt
@@ -49,7 +49,7 @@ func kapitel() -> Array:
 
 
 func werkzeug() -> Array:
-	return ["Sternen-Stiefel", "Spring in der Luft noch einmal. Wenn du landest, bebt der Boden und trifft alle Bäume um dich herum."]
+	return ["Sternenstiefel", "Spring in der Luft noch einmal. Wenn du landest, bebt der Boden und trifft alle Bäume um dich herum."]
 
 
 func warten() -> String:
@@ -315,7 +315,7 @@ func fenster(body: Node) -> void:
 	var ich := zier_von(main._pname(main._my_id()))
 	var da: Array = ich.get("da", []).map(func(x): return int(x))
 	var an_ := int(ich.get("an", -1))
-	main.overlay_title.text = "STERNEN-SCHMIEDE"
+	main.overlay_title.text = "STERNENSCHMIEDE"
 	if ich_darf:
 		g.hinweis(body, "Dein Stern ist fertig geschmiedet. Was soll daraus werden?")
 	else:

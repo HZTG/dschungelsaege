@@ -23,21 +23,21 @@ const REIHE := [
 	["ruhebank", 4, "Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen."],
 	["flasche", 5, "Im Wald fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier. Folge den Pfeilen am Boden!"],
 	["spiegelteich", 6, "Im Wald liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut. Folge den Pfeilen am Boden!"],
-	["entdeckerwand", 3, "Im Westen vom Camp steht jetzt die Entdecker-Wand. Dort hängt ein Bild von allem, was ihr schon gefunden habt!"],  # Runde 196
+	["entdeckerwand", 3, "Im Westen vom Camp steht jetzt die Entdeckerwand. Dort hängt ein Bild von allem, was ihr schon gefunden habt!"],  # Runde 196
 	["drachen", 6, "Oben auf dem Aussichtsturm hängt jetzt ein Drachen. Mal ihn an und lass ihn steigen!"],
 ]
 ## Neue Zeilen immer hinten anfügen, band_offen() zählt die Zeilen.
 ## Update 172 Band: kommt in derselben Reihe wie REIHE, was zur kleinsten Zone gehört zuerst
 const BAND := [
-	["konzert", 3, "Am Konzert-Bogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!"],
-	["bandsuche", 4, "Fritz sucht neue Leute für die Band. Am Konzert-Bogen hängt ein Zettel, wo sie wohnen."],
+	["konzert", 3, "Am Konzertbogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!"],
+	["bandsuche", 4, "Fritz sucht neue Leute für die Band. Am Konzertbogen hängt ein Zettel, wo sie wohnen."],
 	["klangholz", 5, "Im Camp steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
 	["bandtour", 6, "Im Camp steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
 	# Update 198
 	["wanderstempel", 5, "An euren geheimen Orten wohnt jetzt die Maus Mila. Geht noch einmal hin, sie hat einen Stempel für euch!"],
 	["trudeband", 11, "Schildkröte Trude mag eure Musik. Auf der nächsten Tour trägt sie der Band die schweren Sachen!"],
 	["waldlieder", 4, "Eure Lieder aus dem Wald stecken jetzt in einem Köcher am Rücken. Bringt die Noten zur Bühne, dann lernt die Band sie!"],
-	["buehne", 8, "Fritz hat einen Plan: Für eure Band-Sterne baut er die Bühne aus. Jeder neue Stern zählt!"],
+	["buehne", 8, "Fritz hat einen Plan: Für eure Bandsterne baut er die Bühne aus. Jeder neue Stern zählt!"],
 	["wunschabend", 5, "An manchen Abenden kommen jetzt Gäste an die Bühne und wünschen sich Lieder. Spielt sie, sie bringen seltene Geschenke mit!"],  # Runde 204
 	["inselkonzert", 5, "Im Camp steht jetzt eine große Tafel mit eurer Insel. Sie zeigt den Weg zum größten Konzert, das es je gab!"],  # Runde 215
 ]

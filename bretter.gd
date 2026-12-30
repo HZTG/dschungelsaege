@@ -794,7 +794,7 @@ func fuellen() -> void:
 	var e := eintrag(id)
 	var g: Node = main.guistil
 	if e[0] == "":
-		kopf("BAUPLATZ", "st_huette", "Such dir aus, was hier stehen soll. Bretter gibt es am Sägebock beim Helfer-Markt.")
+		kopf("BAUPLATZ", "st_huette", "Such dir aus, was hier stehen soll. Bretter gibt es am Sägebock beim Helfermarkt.")
 		var ra: GridContainer = g.raster(main.overlay_body)
 		for a in waehlbar(id):
 			g.kachel(ra, ART[a][1], g.GOLD, ART[a][0], tr(ART[a][2]) + "\n" + tr("Braucht %d Bretter.") % brauch(a), [["Hier bauen", true, func(): _dann(func(): req_waehlen.rpc_id(1, id, a), true)]])

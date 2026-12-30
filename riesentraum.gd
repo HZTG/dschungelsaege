@@ -394,7 +394,7 @@ func req_zeh() -> void:
 			var g: float = fk.preis(LOHN)
 			main.money += g
 			main._give(q.peer_id, "honig", 1)
-			main._tell(q.peer_id, "In deiner Hand liegt ein Glas Traum-Honig. War das doch kein Traum?  +%s Geld" % main.fmt(g))
+			main._tell(q.peer_id, "In deiner Hand liegt ein Glas Traumhonig. War das doch kein Traum?  +%s Geld" % main.fmt(g))
 	if st("m") == 1:
 		main._send_team(0, "%s hat den Traum des Riesen zu Ende geträumt." % main._pname(s))
 

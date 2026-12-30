@@ -94,7 +94,7 @@ func woher(z: int) -> String:
 	for k in fk.buehne.TEILE.size() - kiste_n():
 		if z in kiste(k):
 			var t: Array = fk.buehne.TEILE[kiste_n() + k]
-			teil = tr("Kommt mit „%s“ an der Bühne (%d Band-Sterne).") % [tr(t[1]), t[0]]
+			teil = tr("Kommt mit „%s“ an der Bühne (%d Bandsterne).") % [tr(t[1]), t[0]]
 			break
 	return teil if z == 0 else teil + " " + tr("Oder lern es in Zone %d bei %s.") % [z, tr(MU.LEUTE[z][4])]
 

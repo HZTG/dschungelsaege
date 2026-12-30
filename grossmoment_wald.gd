@@ -280,7 +280,7 @@ class Regen extends "res://grossmoment.gd":
 		cs.position.y = 0.2
 		floss.add_child(cs)
 		node.add_child(floss)
-		teil("Floss", Vector3.ZERO, 0.0, floss)
+		teil("Floß", Vector3.ZERO, 0.0, floss)
 		for x in [-1.72, 1.72]:  # Geländer an der Seite, damit niemand herunterrutscht
 			var g := CollisionShape3D.new()
 			var gb := BoxShape3D.new()

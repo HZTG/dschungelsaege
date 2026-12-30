@@ -66,7 +66,7 @@ func _ready() -> void:
 	stufen = Stufen.new(self, "badehaus", "Badehaus", icon, [0, 40, 120, 300, 700], [2, 3, 6, 11, 16], ["",
 		"Eine zweite Wanne vor dem Haus. Zu zweit baden!",
 		"Ein Dampfbad im Obergeschoss. Dreh am roten Rad!",
-		"Eine Riesen-Ente auf dem Dach. Zieh an der Kette!",
+		"Eine Riesenente auf dem Dach. Zieh an der Kette!",
 		"Gold auf der Kuppel und ein Wasserfall in die Wanne"])
 	add_child(stufen)
 
@@ -158,7 +158,7 @@ func req_dusche(wo := 0) -> void:
 	if main._player(s) == null or wer[wo] != s:
 		return
 	fk.buff(s, "sauber", sek)
-	main._tell(s, "Blitzsauber! +10 %% Lauf-Tempo für %d Minuten.%s%s" % [int(sek / 60.0), "" if warm else " (Kalt geduscht: im Holzlager lag kein Stamm für den Kessel.)", " Die Harz-Seife hält doppelt so lang." if mit else ""])
+	main._tell(s, "Blitzsauber! +10 %% Tempo für %d Minuten.%s%s" % [int(sek / 60.0), "" if warm else " (Kalt geduscht: im Holzlager lag kein Stamm für den Kessel.)", " Die Harzseife hält doppelt so lang." if mit else ""])
 
 
 func dauer(warm: bool, mit_seife: bool) -> float:
@@ -197,7 +197,7 @@ func req_dampf() -> void:
 		var id := int(str(p.name))
 		if da(id):
 			fk.buff(id, "sauber", dauer(false, false))
-			main._tell(id, "Dampfbad! Alle hier sind blitzsauber: +10 %% Lauf-Tempo für %d Minuten." % int(dauer(false, false) / 60.0))
+			main._tell(id, "Dampfbad! Alle hier sind blitzsauber: +10 %% Tempo für %d Minuten." % int(dauer(false, false) / 60.0))
 	main._send_team(0, "")
 	dampf_fx.rpc()
 
@@ -304,7 +304,7 @@ func _nah(_delta: float) -> void:
 		seifen[i].visible = i < seife()
 	if _ziel(5.0) == "dusche":
 		var d := dreck()
-		fk.karte(welt(Vector3(0.5, 2.0, -1.4)), icon, "[b]Badehaus[/b]\nDu bist: %s\nWarmes Wasser braucht 1 Stamm. Harz-Seife im Regal: [b]%d[/b]\nSauber: [b]+10 %% Lauf-Tempo[/b]" % ["[color=#2f7a1f]sauber[/color]" if d <= 0.02 else "[b][color=#7a4a1e]%d %% schmutzig[/color][/b]" % int(d * 100.0), seife()])
+		fk.karte(welt(Vector3(0.5, 2.0, -1.4)), icon, "[b]Badehaus[/b]\nDu bist: %s\nWarmes Wasser braucht 1 Stamm. Harzseife im Regal: [b]%d[/b]\nSauber: [b]+10 %% Tempo[/b]" % ["[color=#2f7a1f]sauber[/color]" if d <= 0.02 else "[b][color=#7a4a1e]%d %% schmutzig[/color][/b]" % int(d * 100.0), seife()])
 
 
 ## Rad, Ente, Dampf und Wasserfall bewegen sich
@@ -366,7 +366,7 @@ func use(z: Array) -> void:
 
 
 func fuellen() -> void:
-	stufen.fenster(tr("Warm geduscht bleibst du %s Minuten blitzsauber: +10 %% Lauf-Tempo.") % main.fmt(dauer(true, false) / 60.0))
+	stufen.fenster(tr("Warm geduscht bleibst du %s Minuten blitzsauber: +10 %% Tempo.") % main.fmt(dauer(true, false) / 60.0))
 
 
 func selbsttest() -> Array:

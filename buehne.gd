@@ -9,7 +9,7 @@ const GLBB := "buehne198"
 const TEILE := [
 	[8, "Lichterketten", "Fritz hat bunte Lichterketten an den Bogen gehängt. Sie blinken im Takt!"],
 	[20, "Scheinwerfer", "Oben am Bogen hängen jetzt zwei Scheinwerfer. Die Band kneift die Augen zu und strahlt."],
-	[35, "Samt-Vorhang", "Die Bühne hat einen roten Vorhang bekommen. Beim Konzert geht er auf!"],
+	[35, "Samtvorhang", "Die Bühne hat einen roten Vorhang bekommen. Beim Konzert geht er auf!"],
 	[55, "Goldene Trommeln", "Bongo hat goldene Trommeln. Er putzt sie dreimal am Tag."],
 	[80, "Nebelkisten", "Zwei Nebelkisten stehen am Bogen. Fritz sagt, das ist alles nur Dampf vom Kochtopf."],
 	[110, "Der große Stern", "Über der Bühne dreht sich der große Stern. Mehr geht nicht: Das ist die schönste Bühne im ganzen Wald!"]]
@@ -62,7 +62,7 @@ func stufe() -> int:
 func satz() -> String:
 	var st := stufe()
 	if st >= TEILE.size():
-		return tr("Eure Bühne ist fertig: %d Band-Sterne!") % sterne()
+		return tr("Eure Bühne ist fertig: %d Bandsterne!") % sterne()
 	return tr("Eure Band hat %d Sterne. Bei %d baut Fritz an der Bühne weiter.") % [sterne(), maxi(int(TEILE[st][0]), sterne())] + (" " + fk.waldlieder.vorschau() if fk.waldlieder.vorschau() != "" else "")
 
 

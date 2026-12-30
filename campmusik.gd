@@ -23,7 +23,7 @@ const NOTEN_NAME := ["C", "D", "E", "F", "G", "A", "H", "C"]
 const FARBEN := [Color(0.87, 0.3, 0.25), Color(0.93, 0.55, 0.2), Color(0.95, 0.78, 0.25), Color(0.5, 0.72, 0.3), Color(0.3, 0.65, 0.6), Color(0.33, 0.5, 0.8), Color(0.55, 0.4, 0.75), Color(0.85, 0.42, 0.6)]
 ## [Name, Text, Modell-Datei, Modell]
 const INSTR := [["Banjo", "Fröhlich und ein bisschen frech.", "spass", "IBanjo"], ["Geige", "Kratzt nur, wenn Opa zuhört.", "spass", "IGeige"], ["Akkordeon", "Ziehen, drücken, lächeln.", "spass", "IAkkoSeite"],
-	["Flöte", "Tiki schaut ganz genau zu.", "spass", "IFloete"], ["Trommel", "Acht Schläge, acht Klänge.", "spass", "Trommel"], ["Frosch-Orgel", "Acht Frösche, acht Töne. Quak!", "tiere", "Frosch"]]
+	["Flöte", "Tiki schaut ganz genau zu.", "spass", "IFloete"], ["Trommel", "Acht Schläge, acht Klänge.", "spass", "Trommel"], ["Froschorgel", "Acht Frösche, acht Töne. Quak!", "tiere", "Frosch"]]
 const BILDER := ["mu_banjo", "mu_geige", "mu_akkordeon", "mu_floete", "mu_trommel", "mu_frosch"]
 const TROMMEL := 4
 const HOLZ_AB := 10       # Update 170: ab hier Instrumente aus eigenem Holz
@@ -409,7 +409,7 @@ func orgel() -> Node:
 
 func instr_name(i: int) -> String:
 	if i == ORGEL:
-		return tr("Kristall-Orgel")
+		return tr("Kristallorgel")
 	return tr(INSTR[i][0]) if i < HOLZ_AB else fk.klangholz.titel(i)
 
 

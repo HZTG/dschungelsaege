@@ -9,7 +9,7 @@ const GRENZE := 260.0       # weiter weg war es kein Versuch
 
 static func fuellen(main: Node, parent: Node, reihe: Node) -> void:
 	main._settings_slider(reihe, "Mit der Band spielen: Töne kommen später", "band_versatz", -100, 300, 5, " ms")
-	main.guistil.hinweis(parent, "Triffst du auf der Notenbahn immer knapp daneben? Mach den Takt-Test.")
+	main.guistil.hinweis(parent, "Triffst du auf der Notenbahn immer knapp daneben? Mach den Takttest.")
 	var k := Button.new()
 	k.text = "Drück im Takt"
 	k.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS

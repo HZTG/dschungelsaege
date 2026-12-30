@@ -217,7 +217,7 @@ func _satz(z: Array) -> String:
 		"lied":
 			return "Spielt drei Lieder mit der Band"
 		"tour":
-			return "Fahrt mit dem Band-Wagen in den Wald"
+			return "Fahrt mit dem Bandwagen in den Wald"
 		"konzert":
 			return "Gebt ein großes Konzert"
 		"museum":
@@ -494,7 +494,7 @@ func _ohne_kachel(ob: Control, e: Dictionary, j: Dictionary) -> void:
 	if int(j.get("l", 0)) > int(e.get("l", 0)) and int(gruss.get("punkte", 0)) > 0:
 		t.append(tr("Euer Level ist %d. Punkte zum Verteilen: %d.") % [int(j.l), int(gruss.punkte)])
 	if int(gruss.get("anteil", 0)) > 0:
-		t.append(tr("Dein Anteil: %d Axt-Splitter für die Schmiede.") % int(gruss.anteil))
+		t.append(tr("Dein Anteil: %d Axtsplitter für die Schmiede.") % int(gruss.anteil))
 	g.kachel(ob, "st_gbaum", g.GOLD, "Das ist ohne dich passiert", "\n".join(t), [], "card_max", -1, true)
 
 
@@ -667,11 +667,11 @@ func alles() -> Array:
 		["w_pinguin", "Winterinsel", mini(int(m.draussen.insel.st("ziel")), insel_n), insel_n, "Baut nach dem Mega-Baum ein Schiff und fahrt hin."],
 		["f_buch", "Kapitel", fk.kapitel.fertig(), 5, "Nach jeder fünften Zone endet ein Kapitel."],
 		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size() - int(not mit), "Sie stehen als Pokale im Regal bei der Rangliste."],
-		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.filter(func(e): return mit or not e[0] in NUR_ZU_ZWEIT or fk.lustig.hat(e[0])).size(), "Macht lauter unvernünftige Sachen."],
+		["f_stern", "Quatschmedaillen", p.get("lustig", []).size(), fk.lustig.LISTE.filter(func(e): return mit or not e[0] in NUR_ZU_ZWEIT or fk.lustig.hat(e[0])).size(), "Macht lauter unvernünftige Sachen."],
 		["pc_buecher" if main.icon_tex("pc_buecher") else "f_buch", "Sammelbuch", p.get("book", {}).size(), m.book_entries().size(), "Alles, was ihr zum ersten Mal findet, kommt hinein."],
 		["tool8", "Äxte", m.aexte.owned().size(), m.aexte.SAMMEL.size(), "Sammelt sie und hängt sie an die Wand."],
 		["x_lichtung", "Geheime Lichtungen", p.get("licht", []).size(), m.MAX_ZONE - 1, "In jeder Zone liegt eine versteckt."],
-		["item_seite", "Tagebuch-Seiten", p.get("buch", []).size(), m.TAGEBUCH.size(), "Sie fallen manchmal aus einem Baum."],
+		["item_seite", "Tagebuchseiten", p.get("buch", []).size(), m.TAGEBUCH.size(), "Sie fallen manchmal aus einem Baum."],
 		["item_fossil", "Museum", fk.museum.gesamt(), _museum_alle(), "Bringt eure Funde zum Kurator."],
 		["opa", "Abzeichen von Opa", m.geschichten.BADGES.filter(func(b): return ([m.my_name] + m.stats.keys()).any(func(n): return m.geschichten.badge_has(b[0], str(n)))).size(), m.geschichten.BADGES.size(), "Opa sitzt am Lagerfeuer und hat immer Arbeit."],
 		["st_trophaeen", "Bossbäume", range(m.BOSSES.size()).filter(func(i): return i in m.trophies).size(), m.BOSSES.size(), "Jeder Bossbaum gibt eine Trophäe."]] + neue()
@@ -685,15 +685,15 @@ func neue() -> Array:
 		bl = maxi(bl, fk.natur.blaetter.zahl(n))
 	var ecken_n: int = main.draussen.ecken.plaetze().size()
 	return [["x_lichtung", "Geheime Orte", mini(ecken_n, maxi(main.draussen.ecken.zahl_gefunden(), int(p.get("eck", {}).get("best", 0)))), ecken_n, "Im Wald leuchtet ein Fragezeichen, wenn einer in der Nähe ist."],
-		["f_sprechen", "Geschichten der Zonen-Leute", range(1, main.MAX_ZONE + 1).filter(func(z): return fk.zonenleute.fertig(z)).size(), main.MAX_ZONE, "In jeder Zone braucht jemand Hilfe."],
+		["f_sprechen", "Geschichten der Leute aus den Zonen", range(1, main.MAX_ZONE + 1).filter(func(z): return fk.zonenleute.fertig(z)).size(), main.MAX_ZONE, "In jeder Zone braucht jemand Hilfe."],
 		["mu_banjo", "Lieder aus dem Wald", p.get("lieder", []).size(), main.MAX_ZONE, "In jeder Zone macht jemand Musik."],
-		["mu_trommel", "Band", fk.bandbuch.geschafft()[0], fk.bandbuch.geschafft()[1], "Spielt jedes Lied mit mindestens drei Sternen. Im Band-Buch neben der Bühne steht, was fehlt."],
-		["wu_25", "Wunder-Bäume", fk.wunder.anzahl(), fk.wunder.WUNDER.size(), "Sie erwachen im Wunder-Garten."],
+		["mu_trommel", "Band", fk.bandbuch.geschafft()[0], fk.bandbuch.geschafft()[1], "Spielt jedes Lied mit mindestens drei Sternen. Im Bandbuch neben der Bühne steht, was fehlt."],
+		["wu_25", "Wunderbäume", fk.wunder.anzahl(), fk.wunder.WUNDER.size(), "Sie erwachen im Wundergarten."],
 		["eck_tiere", "Tierbuch", p.get("tierbuch", {}).size(), fk.tierbuch.ARTEN.size(), "Macht von jedem Tier ein Foto."],
-		["ur_blatt", "Blätter-Album", bl, fk.natur.blaetter.alle(), "Beim Fällen segelt manchmal ein Blatt herunter."],
+		["ur_blatt", "Blätteralbum", bl, fk.natur.blaetter.alle(), "Beim Fällen segelt manchmal ein Blatt herunter."],
 		["sf_opa", "Fische vom Bibersee", p.get("seefische", {}).get("r", {}).size(), fk.seefische.ARTEN.size(), "Jeder Fisch kommt zu einer anderen Zeit."],
 		["ht_foto", "Opas Fotos", p.get("wn", {}).get("fotos", {}).get("f", {}).size(), main.draussen.neu.teile.fotos.FOTOS.size(), "Findet die Stelle auf dem alten Bild."],
-		["ww_sumo", "Bronze an den Spaß-Dingen", fk.spassrekorde.DINGE.keys().filter(func(wo): return wo != "burg" and fk.spassrekorde.stufe(wo) > 0).size(), fk.spassrekorde.DINGE.size() - 1, "Neben jedem großen Ding hängt eine Rekord-Tafel."]]
+		["ww_sumo", "Bronze an den Spielgeräten", fk.spassrekorde.DINGE.keys().filter(func(wo): return wo != "burg" and fk.spassrekorde.stufe(wo) > 0).size(), fk.spassrekorde.DINGE.size() - 1, "Neben jedem großen Ding hängt eine Rekordtafel."]]
 
 
 func _museum_alle() -> int:
@@ -843,10 +843,10 @@ func selbsttest() -> Array:
 		return int(e[2]) == int(e[3])
 	main.prog["erf"] = main.ERFOLGE.map(func(e): return e[0]).filter(func(x): return x != "team")
 	main.prog["lustig"] = fk.lustig.LISTE.map(func(e): return e[0]).filter(func(x): return not x in NUR_ZU_ZWEIT)
-	if not voll.call("Erfolge") or not voll.call("Quatsch-Medaillen"):
+	if not voll.call("Erfolge") or not voll.call("Quatschmedaillen"):
 		f.append("100 Prozent: allein nicht zu schaffen")
 	main.prog.erf.append("team")
-	if not voll.call("Erfolge") or voll.call("Quatsch-Medaillen"):
+	if not voll.call("Erfolge") or voll.call("Quatschmedaillen"):
 		f.append("100 Prozent: mit Mitspieler zählen die Medaillen zu zweit nicht")
 	main.prog["erf"] = war[0]
 	main.prog["lustig"] = war[1]

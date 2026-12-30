@@ -26,7 +26,7 @@ var ich_t := -1.0
 
 func _init() -> void:
 	_init_216("otterbach")
-	titel = "Otter-Rutsche"
+	titel = "Otterrutsche"
 	wild = 2
 	radius = 8.6
 
@@ -43,7 +43,7 @@ func bauen() -> void:
 		[Vector3(2.6, 0.5, 1.2), Vector3(-3.6, 2.8, 0.4)], [Vector3(4.0, 1.7, 1.0), Vector3(3.6, 0.85, 7.7)], [Vector3(4.0, 1.7, 1.0), Vector3(3.6, 0.85, -7.7)]])
 	fk.rolle(node, 0.07, 1.6, Vector3(-6.7, 0.8, -2.0), Color(0.36, 0.2, 0.11))
 	fk.kiste(node, Vector3(1.7, 0.6, 0.07), Vector3(-6.7, 1.5, -2.08), Color(0.5, 0.32, 0.17))
-	fk.schild(node, "OTTER-RUTSCHE", Vector3(-6.7, 1.5, -2.12), 34, Color(1, 0.9, 0.6))
+	fk.schild(node, "OTTERRUTSCHE", Vector3(-6.7, 1.5, -2.12), 34, Color(1, 0.9, 0.6))
 	if headless:
 		return
 	_wasser()

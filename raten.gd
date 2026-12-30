@@ -91,9 +91,9 @@ static func nur_holz(e: Dictionary, geld: float) -> bool:
 func holz_satz(e: Dictionary) -> String:
 	var was := str(e.name).trim_suffix(" ausbauen")
 	var satz := "Bring noch %d Holz ins Lager, dann kannst du die %s ausbauen."
-	if was in ["Rucksack-Laden", "Helfer-Markt", "Holzlaster"]:
+	if was in ["Rucksackladen", "Helfermarkt", "Holzlaster"]:
 		satz = "Bring noch %d Holz ins Lager, dann kannst du den %s ausbauen."
-	elif was in ["Trophäen-Regal", "Badehaus"]:
+	elif was in ["Trophäenregal", "Badehaus"]:
 		satz = "Bring noch %d Holz ins Lager, dann kannst du das %s ausbauen."
 	return tr(satz) % [e.fehlt, tr(was)]
 
@@ -119,13 +119,13 @@ func _stationen() -> void:
 	var grenze: int = main.up_cap()
 	var pos := _station("rucksack")
 	if pos != Vector3.INF and main.bag_level < grenze:
-		_dazu("bag%d" % main.bag_level, "st_rucksack", "Größerer Rucksack", "2 Plätze mehr", main.bag_price(), "Rucksack-Laden", pos, WICHTIG.bag)
+		_dazu("bag%d" % main.bag_level, "st_rucksack", "Größerer Rucksack", "2 Plätze mehr", main.bag_price(), "Rucksackladen", pos, WICHTIG.bag)
 	pos = _station("muehle")
 	if pos != Vector3.INF and main.mill_level < grenze:
 		_dazu("mill%d" % main.mill_level, "st_muehle", "Bessere Sägemühle", "Dein Holz wird mehr wert", main.mill_price(), "Sägemühle", pos, WICHTIG.mill)
 	pos = _station("garage")
 	if pos != Vector3.INF and main.magnet_level < mini(10, grenze):
-		_dazu("magnet%d" % main.magnet_level, "au_magnet", "Holz-Magnet", "Zieht Holz von weiter weg an", main.magnet_price(), "Garage", pos)
+		_dazu("magnet%d" % main.magnet_level, "au_magnet", "Holzmagnet", "Zieht Holz von weiter weg an", main.magnet_price(), "Garage", pos)
 	if pos != Vector3.INF and main.papagei_lvl() < main.PARROT_MAX:
 		_dazu("papagei%d" % main.papagei_lvl(), "papagei", "Papagei Paco", "Holt öfter Holz für dich", main.papagei_price(), "Garage", pos)
 	var lh = main.funktionen.lagerhaus
@@ -149,7 +149,7 @@ func _stationen() -> void:
 			continue
 		var n: int = main.stationen.stufe(st) + 1
 		var holz: int = main.stationen.ST_HOLZ[n]
-		_dazu("ausbau_%s%d" % [st, n], "st_werkstatt" if st == "garage" else "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), "Baumeister-Hütte", pos, WICHTIG.ausbau, holz)
+		_dazu("ausbau_%s%d" % [st, n], "st_werkstatt" if st == "garage" else "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), "Baumeisterhütte", pos, WICHTIG.ausbau, holz)
 
 
 func _plaetze() -> void:
@@ -165,7 +165,7 @@ func _camp() -> void:
 	if main.wz2 and _station("schmiede") != Vector3.INF:
 		for k in ["spitz", "zms"]:
 			if not main.wz2.hat(k) and main.unlocked_zone >= main.wz2.ab_zone(k):
-				_dazu("wand_" + k, "wz_spitzhacke" if k == "spitz" else "wz_zms", "Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge", "Ein neues Werkzeug", main.wz2.preis(k), "Werkzeug-Wand an der Schmiede", main.wz2.wand_pos(), WICHTIG.wand)
+				_dazu("wand_" + k, "wz_spitzhacke" if k == "spitz" else "wz_zms", "Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge", "Ein neues Werkzeug", main.wz2.preis(k), "Werkzeugwand an der Schmiede", main.wz2.wand_pos(), WICHTIG.wand)
 	var bew: Array = main.prog.get("bew", [])
 	if main.hmarkt and not bew.is_empty() and (main.prog.get("hw", []) as Array).is_empty() and main.unlocked_zone >= 2:
 		_dazu("helfer", "helfer0", "Stell einen Helfer ein", "Er arbeitet für dich mit", main.hmarkt.preis(bew[0]), "Bank am Lagerfeuer", main.hmarkt.bank_pos(), WICHTIG.helfer)

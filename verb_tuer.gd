@@ -12,7 +12,7 @@ const HGLB := "res://models/himmel.glb"
 class Hof extends "res://verb_ding.gd":
 	const R := 5.9
 	const TUER := Vector3(0, 1.3, -5.9)
-	const NAME := ["Festung", "Baumhaus-Stadt", "Dschungel-Dorf"]
+	const NAME := ["Festung", "Baumhausstadt", "Dschungeldorf"]
 	var tuer: Node3D
 	var ranken: Array = []
 	var riegel: CollisionShape3D

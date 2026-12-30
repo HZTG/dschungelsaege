@@ -8,29 +8,29 @@ var main: Node
 const GLB := "res://models/aexte.glb"
 const Q_NAME := {1.0: "Normal", 1.2: "Gut", 1.4: "Meisterhaft"}
 const SAMMEL := [
-	{"n": "Kiefern-Beil", "src": "schmied", "cost": {"harz": 5}, "p": {"dmg": 0.05}},
-	{"n": "Kupfer-Beil", "src": "schmied", "cost": {"harz": 3, "kupfer": 4}, "p": {"geld": 0.05}},
-	{"n": "Bart-Axt", "src": "schmied", "cost": {"harz": 10, "kupfer": 3}, "p": {"dmg": 0.08}},
-	{"n": "Harz-Hacker", "src": "schmied", "cost": {"harz": 25}, "p": {"krit": 0.3}},
-	{"n": "Obsidian-Spalter", "src": "schmied", "cost": {"obsidian": 4}, "p": {"dmg": 0.12}},
-	{"n": "Glut-Doppelaxt", "src": "schmied", "cost": {"gluterz": 5, "obsidian": 2}, "p": {"krit": 0.5}},
+	{"n": "Kiefernbeil", "src": "schmied", "cost": {"harz": 5}, "p": {"dmg": 0.05}},
+	{"n": "Kupferbeil", "src": "schmied", "cost": {"harz": 3, "kupfer": 4}, "p": {"geld": 0.05}},
+	{"n": "Bartaxt", "src": "schmied", "cost": {"harz": 10, "kupfer": 3}, "p": {"dmg": 0.08}},
+	{"n": "Harzhacker", "src": "schmied", "cost": {"harz": 25}, "p": {"krit": 0.3}},
+	{"n": "Obsidianspalter", "src": "schmied", "cost": {"obsidian": 4}, "p": {"dmg": 0.12}},
+	{"n": "Glühende Doppelaxt", "src": "schmied", "cost": {"gluterz": 5, "obsidian": 2}, "p": {"krit": 0.5}},
 	{"n": "Eisenbart", "src": "schmied", "cost": {"eisen": 6}, "p": {"dmg": 0.1}},
-	{"n": "Bernstein-Sichel", "src": "schmied", "cost": {"bernstein": 2, "harz": 15}, "p": {"geld": 0.1}},
-	{"n": "Kristall-Sichel", "src": "schmied", "cost": {"kristall": 4}, "p": {"krit": 0.6}},
-	{"n": "Kupfer-Wikinger", "src": "schmied", "cost": {"kupfer": 12, "eisen": 4}, "p": {"dmg": 0.14}},
-	{"n": "Gold-Wikinger", "src": "schmied", "cost": {"juwel": 2, "eisen": 6}, "p": {"geld": 0.15}},
-	{"n": "Mond-Beil", "src": "schmied", "cost": {"kristall": 6, "juwel": 1}, "p": {"krit": 0.8}},
-	{"n": "Boss-Brecher", "src": "drop", "p": {"dmg": 0.15}},
+	{"n": "Bernsteinsichel", "src": "schmied", "cost": {"bernstein": 2, "harz": 15}, "p": {"geld": 0.1}},
+	{"n": "Kristallsichel", "src": "schmied", "cost": {"kristall": 4}, "p": {"krit": 0.6}},
+	{"n": "Kupferwikinger", "src": "schmied", "cost": {"kupfer": 12, "eisen": 4}, "p": {"dmg": 0.14}},
+	{"n": "Goldwikinger", "src": "schmied", "cost": {"juwel": 2, "eisen": 6}, "p": {"geld": 0.15}},
+	{"n": "Mondbeil", "src": "schmied", "cost": {"kristall": 6, "juwel": 1}, "p": {"krit": 0.8}},
+	{"n": "Bossbrecher", "src": "drop", "p": {"dmg": 0.15}},
 	{"n": "Goldener Bart", "src": "drop", "p": {"geld": 0.12}},
-	{"n": "Lava-Schnitter", "src": "drop", "p": {"dmg": 0.18}},
-	{"n": "Dschungel-Zahn", "src": "drop", "p": {"krit": 0.7}},
-	{"n": "Rätsel-Beil", "src": "puzzle", "p": {"dmg": 0.06, "geld": 0.08}},
+	{"n": "Lavaschnitter", "src": "drop", "p": {"dmg": 0.18}},
+	{"n": "Dschungelzahn", "src": "drop", "p": {"krit": 0.7}},
+	{"n": "Rätselbeil", "src": "puzzle", "p": {"dmg": 0.06, "geld": 0.08}},
 	{"n": "Ent-Spalter", "src": "ent", "p": {"dmg": 0.25}},
-	{"n": "Ur-Axt", "src": "saison", "p": {"dmg": 0.2, "krit": 0.5}},
-	{"n": "Weltenbaum-Axt", "src": "mega", "p": {"dmg": 0.3, "geld": 0.2}},
+	{"n": "Uralte Axt", "src": "saison", "p": {"dmg": 0.2, "krit": 0.5}},
+	{"n": "Weltenbaumaxt", "src": "mega", "p": {"dmg": 0.3, "geld": 0.2}},
 ]
-const SRC_TEXT := {"drop": "Fällt manchmal aus Bossbäumen", "puzzle": "In den Puzzle-Truhen (4 Truhen knacken)", "ent": "Legendär: vom Wald-Ent",
-	"saison": "Legendär: beim Start einer neuen Runde am Ur-Altar", "mega": "Legendär: wer den Mega-Baum fällt"}
+const SRC_TEXT := {"drop": "Fällt manchmal aus Bossbäumen", "puzzle": "In den Puzzletruhen (4 Truhen knacken)", "ent": "Legendär: vom Wald-Ent",
+	"saison": "Legendär: beim Start einer neuen Runde am Steinaltar", "mega": "Legendär: wer den Mega-Baum fällt"}
 const FORGE_HITS := 5
 
 var tab := 0
@@ -120,7 +120,7 @@ func grant(id: int, q: float, who: String) -> void:
 		return
 	o[str(id)] = q
 	main.prog["aexte"] = o
-	main._send_team(0, ("%s hat eine neue Axt für die Axt-Wand: %s (%s)!  Jetzt %d von %d." if neu else "%s hat %s noch besser geschmiedet: %s!  (%d/%d)") % [who, SAMMEL[id].n, Q_NAME.get(q, "Normal"), o.size(), SAMMEL.size()])
+	main._send_team(0, ("%s hat eine neue Axt für die Axtwand: %s (%s)!  Jetzt %d von %d." if neu else "%s hat %s noch besser geschmiedet: %s!  (%d/%d)") % [who, SAMMEL[id].n, Q_NAME.get(q, "Normal"), o.size(), SAMMEL.size()])
 	axe_fx.rpc(id, neu)
 
 
@@ -160,7 +160,7 @@ func on_puzzle(done: int, sender: int) -> void:
 
 
 func on_season() -> void:
-	grant(_find("saison"), 1.0, "Der Ur-Altar")
+	grant(_find("saison"), 1.0, "Der Steinaltar")
 
 
 func _find(src: String) -> int:
@@ -265,7 +265,7 @@ func _fill_wall(n: Node3D) -> void:
 func fill() -> void:
 	main.overlay_title.text = "ÄXTE  %d / %d" % [owned().size(), SAMMEL.size()]
 	var body: VBoxContainer = main.overlay_body
-	main.guistil.reiter(body, ["Sammlung", "Schmieden", "Beute-Äxte"], tab, func(i: int):
+	main.guistil.reiter(body, ["Sammlung", "Schmieden", "Beuteäxte"], tab, func(i: int):
 		forge_id = -1
 		if i == 2:  # Update 115: Beute-Äxte haben ihr eigenes Fenster
 			main.open_overlay("beute")

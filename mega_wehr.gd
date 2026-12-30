@@ -198,7 +198,7 @@ func physik(_delta: float) -> void:
 	if lp.is_on_floor():
 		if l.y < 3.0 and g.korb.bis() > 0 and not gesagt:
 			gesagt = true
-			main.notify_local("Weich gelandet! Der Korb-Aufzug bringt dich wieder nach oben.")
+			main.notify_local("Weich gelandet! Der Korbaufzug bringt dich wieder nach oben.")
 		_blatt_weg()
 		return
 	lp.velocity.y = maxf(lp.velocity.y, -7.0)
