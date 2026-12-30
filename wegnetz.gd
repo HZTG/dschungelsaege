@@ -10,7 +10,7 @@ const HALB := 78.0           # halbe Seite des Netzes, Mitte = Lagerfeuer. Auße
 const DICK := 0.31           # halbe Breite eines Läufers, etwas mehr als die Fühler in lagerplan._wand
 const FUELL_US := 1000       # so lange (Mikrosekunden) je Bild beim ersten Füllen
 const PFLEGE := 10           # Zellen je Bild danach
-const FRAGEN := 2            # Wege je Bild, die anderen warten ein Bild
+const FRAGEN := 1            # Wege je Bild, die anderen warten ein Bild
 
 var main: Node
 var netz := AStarGrid2D.new()
@@ -35,7 +35,6 @@ func _init() -> void:
 	netz.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	netz.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	netz.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-	netz.jumping_enabled = true      # rechnet große freie Flächen in Sprüngen
 	netz.update()
 	var f := BoxShape3D.new()
 	f.size = Vector3(DICK * 2.0, 0.1, DICK * 2.0)
@@ -53,7 +52,7 @@ func _process(_delta: float) -> void:
 	while n < PFLEGE if fertig else Time.get_ticks_usec() - t0 < FUELL_US:
 		n += 1
 		if farbe:
-			_faerben(20)
+			_faerben(4 if fertig else 20)
 			continue
 		_zelle(Vector2i(stelle % seite, stelle / seite))
 		stelle += 1

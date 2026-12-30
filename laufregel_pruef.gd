@@ -107,12 +107,6 @@ func probe() -> void:
 	main.unlocked_zone = 9
 	main.funktionen.orte_alle = true
 	await _warte(8.0)
-	if "--nurwege" in OS.get_cmdline_user_args():
-		main.wegnetz.gilt(main.CENTER, main.CENTER)
-		await _warte(30.0)
-		await _umwege()
-		print("PROBE fertig")
-		return
 	await _kunden()
 	await _klemmen()
 	await _tasten()
@@ -379,19 +373,6 @@ func _treffer(a: Vector3, b: Vector3) -> Array:
 	return o
 
 
-func _wer(a: Vector3, b: Vector3) -> Array:
-	var o := []
-	var ausser: Array[RID] = []
-	for i in 8:
-		var q := PhysicsRayQueryParameters3D.create(main._flat(a) + Vector3(0, 0.6, 0), main._flat(b) + Vector3(0, 0.6, 0), 1, ausser)
-		var h: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
-		if h.is_empty():
-			break
-		ausser.append(h.rid)
-		o.append([str(h.collider.get_path()), h.position])
-	return o
-
-
 func _was(a: Vector3, b: Vector3) -> Array:
 	return _treffer(a, b).map(func(n): return "%s bei %.1f/%.1f" % [n, a.x, a.z])
 
@@ -477,7 +458,7 @@ func _quer(c: Vector3, r: float) -> Array:
 		var eng := false
 		for k in 8:
 			var s := Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0)
-			eng = eng or main.lplan._wand(a, s, 1.2) or main.lplan._wand(b, s, 1.2)
+			eng = eng or main.lplan._steckt(a) or main.lplan._steckt(b) or main.lplan._wand(a, s, 1.2) or main.lplan._wand(b, s, 1.2)
 		if not eng and not _treffer(a, b).is_empty():
 			return [a, b]
 	return []
@@ -583,6 +564,20 @@ func _alle_haeuser() -> void:
 		fragen += 1
 		us += dt
 		laengste = maxi(laengste, dt)
+	for sprung in [true, false]:
+		main.wegnetz.netz.jumping_enabled = sprung
+		var ts := 0
+		var tm := 0
+		for i in 200:
+			var w1 := Vector3.FORWARD.rotated(Vector3.UP, i * 0.7) * (20.0 + i % 45)
+			var von: Vector2i = main.wegnetz._frei_bei(main.CENTER + w1)
+			var nach: Vector2i = main.wegnetz._frei_bei(main.CENTER - w1)
+			var t0 := Time.get_ticks_usec()
+			main.wegnetz.netz.get_point_path(von, nach)
+			ts += Time.get_ticks_usec() - t0
+			tm = maxi(tm, Time.get_ticks_usec() - t0)
+		print("PROBE nur Suche, Sprünge %s: Mittel %.2f ms, längste %.2f ms" % [sprung, ts / 200000.0, tm / 1000.0])
+	main.wegnetz.netz.jumping_enabled = false
 	var t1 := Time.get_ticks_usec()
 	for i in 100:
 		main.wegnetz._process(0.01)
@@ -604,6 +599,13 @@ func _alle_haeuser() -> void:
 				var v := Vector3.FORWARD.rotated(Vector3.UP, w * TAU / 8.0)
 				var a: Vector3 = main._flat(c) + v * 8.0
 				var b: Vector3 = main._flat(c) - v * 8.0
+				for r in [8.0, 10.0, 12.0, 6.0]:     # Anfang und Ziel müssen im Freien liegen, nicht im Block des Nachbarhauses
+					a = main._flat(c) + v * r
+					b = main._flat(c) - v * r
+					if not main.lplan._steckt(a) and not main.lplan._steckt(b):
+						break
+				if main.lplan._steckt(a) or main.lplan._steckt(b):
+					continue
 				if range(8).any(func(k): return main.lplan._wand(a, Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0), 1.0) or main.lplan._wand(b, Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0), 1.0)):
 					continue
 				if _treffer(a, b).is_empty():
@@ -630,16 +632,6 @@ func _alle_haeuser() -> void:
 				regel_durch += int(durch > 0)
 				if durch > 0 or t >= 60.0:
 					schlimm.append("%s/%d %.0fs %d" % [h, w, t, durch])
-					if muss:
-						var wn: Node = main.wegnetz
-						var karte := "KARTE %s/%d a %s Raum %d, b %s Raum %d\n" % [h, w, a, wn._raum(wn.zelle(a)), b, wn._raum(wn.zelle(b))]
-						for y in range(-20, 21):
-							for x in range(-26, 27):
-								var zz: Vector2i = wn.zelle(b) + Vector2i(x, y)
-								karte += "B" if x == 0 and y == 0 else "A" if zz == wn.zelle(a) else "#" if wn._raum(zz) == 0 else char(48 + wn._raum(zz) % 70)
-							karte += "\n"
-						print(karte)
-						print("KARTE dort: ", _treffer(b, a), _treffer(a, b).map(func(_x): return ""), _wer(b, a))
 			await get_tree().process_frame
 		_meld("Alle Häuser, %s" % ("muss ankommen" if muss else "darf umdrehen"), da + aufgegeben == wege and (muss or regel_durch == 0), "%d Wege, gerade durch Festes %d, mit Regel durch Festes %d, angekommen %d, umgedreht %d, Zeit %.0f s statt %.0f s gerade. %s" % [wege, gerade_durch, regel_durch, da, aufgegeben, zeit, strecke, schlimm])
 
