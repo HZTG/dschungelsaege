@@ -1,0 +1,39 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 221
+Bäume: 223350  ms: 14133
+Welt gebaut in 31632 ms
+TUTLAUF PC Schritt 1  Awake at last! I am Lumi. Chop down the tree: [left-click]!  []
+TUTLAUF PC Schritt 2  See, you can do it! Walk over the logs to carry them.  []
+TUTLAUF PC Schritt 3  Now the fat one! Go on, it does not bite.  []
+TUTLAUF PC Schritt 4  Uh-oh, here comes Grandpa. Stand up straight and smile!  []
+TUTLAUF PC Schritt 5  Backpack full? Off to the green circle at the sawhorse!  []
+TUTLAUF PC Schritt 6  Sharpen your axe at the anvil with [E]. Not your finger!  []
+TUTLAUF PC Schritt 7  You can do the rest alone. I hope. I will be watching!  [[E] Weiter]
+TUTLAUF PC Schritt 8  Wood storage! Walk into the blue circle and the wood stacks itself.  []
+TUTLAUF PC Schritt 9  Sore back? There is a wheelbarrow in the wood storage. Push it with [E]!  []
+TUTLAUF PC Schritt 10  You found something new! Look in your backpack with [Tab].  []
+TUTLAUF PC Schritt 11  The lumber yard is up! All wood arrives here now.  []
+TUTLAUF PC Schritt 12  This lever: sell or store. Take your pick.  []
+TUTLAUF PC Schritt 13  Deliver in many ways and you get the variety bonus!  [[E] Weiter]
+TUTLAUF PC Schritt 14  This is your own tree. Do not chop it! Press [E] for upgrades.  []
+TUTLAUF PC Schritt 15  Every upgrade makes crystals grow here. Fancy, right?  []
+TUTLAUF PC Schritt 16  You have a free point! Press [O] and spend it.  []
+TUTLAUF PC Schritt 17  In the master builder's hut you make your stations bigger.  []
+TUTLAUF PC Schritt 18  At the workbench you craft wedges, sandals and more.  []
+TUTLAUF PC Schritt 19  A jewel! In the Smithy you can turn it into runes for your axe.  []
+TUTLAUF PC Schritt 20  Applicants are waiting at the bench. [E] hires one.  []
+TUTLAUF PC Schritt 21  Put the helper down anywhere. That is where they will work.  []
+TUTLAUF PC Schritt 22  Press [B] to build conveyor belts. Then the wood moves by itself!  []
+TUTLAUF PC Schritt 23  The Talent Tree! For every golden saw blade you learn something here.  []
+TUTLAUF PC Schritt 24  The Mega Tree stands at the far end of the forest. Grandpa dreams about it at night.  [[E] Weiter]
+TUTLAUF PC Schritt 25  Forgetful? All tips are in the book at the campfire.  []
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=111
