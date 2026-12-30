@@ -14093,6 +14093,11 @@ func _shot() -> void:
 	if "--figurbild" in args and local_player:  # Runde 218: zwölf verschiedene Figuren (lookbilder.gd)
 		look.set_meta("bilder", preload("res://lookbilder.gd").new())
 		look.get_meta("bilder").posen(self)
+	if "--lookbild" in args and local_player:
+		preload("res://lookbogen.gd").posen(self)
+	if "--lookbogen" in args:  # Runde 222: alle Hüte mit allen Frisuren, Brillen und Bärten
+		await preload("res://lookbogen.gd").new().los(self)
+		get_tree().quit()
 	if "--hochbild" in args and local_player:  # Kontrollbilder Zielen (interact.gd)
 		preload("res://interact.gd").posen(self)
 	if "--zielbild" in args and local_player:
@@ -16783,7 +16788,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"opa": "Opa erzählt, und er hat Arbeit für euch.",
 	"bild": "Ein altes Bild. Es verrät, wo ein Schatz liegt.",
 	"sterne": "Klick die Sterne der Reihe nach an: 1, 2, 3 ...",
-	"look": "Zieh an der Figur, dann dreht sie sich.",
+	"look": "Zieh an der Figur, dann dreht sie sich. + holt sie näher heran.",
 	"haendler": "Nur kurz da! Danach zieht er weiter.",
 	"schnitzen": "Jeder Stern bringt dem Team +0,4 % Geld.",
 	"bruni": "Sie kauft Erze zum besseren Preis.",
