@@ -34,7 +34,7 @@ class Affe extends "res://grossmoment.gd":
 
 	func bauen() -> void:
 		for x in [-1.0, 1.0]:
-			var f: Dictionary = Figuren.bauen(main, node, "affe", Vector3(3.1 * x, 0, -3.3), 0.5 * x)
+			var f: Dictionary = Figuren.bauen(main, node, "affe", Vector3(2.6 * x, 0, -3.6), 0.5 * x)
 			freunde.append(f)
 		if st().is_empty():
 			return
@@ -63,7 +63,7 @@ class Affe extends "res://grossmoment.gd":
 		ruf -= delta
 		if ruf <= 0.0 and nah_genug(45.0):
 			ruf = 9.0
-			sagen(WINKEN[int(uhr) % 3], Vector3(-3.1, 2.4, -3.3), 3.0)
+			sagen(WINKEN[int(uhr) % 3], Vector3(-2.6, 2.4, -3.6), 3.0)
 			ton("kicher", mitte(), -3.0, 1.3)
 		var lp = main.local_player
 		if lp == null:

@@ -321,7 +321,7 @@ func _affenmorgen() -> void:
 	lp.yaw = node.global_rotation.y
 	if is_instance_valid(kam):
 		affe_ms = Time.get_ticks_msec() + 3600
-		kam.fov = 44.0
+		kam.fov = 56.0
 		kam.look_at_from_position(wo(Vector3(0.5, 1.7, -7.0)), wo(Vector3(0, 0.8, -3.0)))
 
 
