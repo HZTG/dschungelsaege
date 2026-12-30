@@ -3,11 +3,10 @@ extends RefCounted
 const Figuren := preload("res://figuren.gd")
 
 
-## Auf dem Affen-Altar schwebt eine Zauberbanane. Wer abbeißt, ist ein Affe, klettert auf Bäume und holt Bananen aus den Kronen.
+## Update 220: selten wacht man im Schlafbaum als Affe auf (schlafplatz.gd), klettert auf Bäume und holt Bananen aus den Kronen. Ohne Ankündigung und ohne Altar.
 class Affe extends "res://grossmoment.gd":
 	const ZIEL := 10
-	const WINKEN := ["Uh uh! Beiß ab!", "Ah ah! Komm, sei ein Affe!", "Uh! Da oben hängen Bananen!"]
-	var banane: Node3D
+	const WINKEN := ["Uh uh! Endlich wach!", "Ah ah! Schicker Schwanz!", "Uh! Im Wald hängen Bananen!"]
 	var freunde: Array = []
 	var bund: Array = []
 	var ruf := 2.0
@@ -15,7 +14,7 @@ class Affe extends "res://grossmoment.gd":
 
 	## [Bananen [Baum, Winkel, Höhe], geholt (Bits), Anzahl]
 	func anfang() -> Array:
-		var liste: Array = main._trees_near(mitte(), 40.0).filter(func(i): return main.tree_pos(i).distance_to(mitte()) > 6.5 and main.tree_h(i) > 6.0 and i != main.stur.baum)
+		var liste: Array = main._trees_near(mitte(), 70.0).filter(func(i): return main._dist_c(main.tree_pos(i)) > float(main.ZR[0]) + 1.0 and main._dist_c(main.tree_pos(i)) < float(main.ZR[1]) - 3.0 and main.tree_h(i) > 6.0 and i != main.stur.baum)
 		liste.shuffle()
 		var aus := []
 		for i in liste:
@@ -34,11 +33,8 @@ class Affe extends "res://grossmoment.gd":
 		return main.tree_pos(b[0]) + Vector3(cos(b[1]) * r, h, sin(b[1]) * r)
 
 	func bauen() -> void:
-		teil("AffenAltar")
-		rohr(1.25, 0.8, Vector3.ZERO)
-		banane = teil("ZauberBanane", Vector3(0, 1.75, 0))
 		for x in [-1.0, 1.0]:
-			var f: Dictionary = Figuren.bauen(main, node, "affe", Vector3(2.5 * x, 0, -0.6), 0.5 * x)
+			var f: Dictionary = Figuren.bauen(main, node, "affe", Vector3(3.1 * x, 0, -3.3), 0.5 * x)
 			freunde.append(f)
 		if st().is_empty():
 			return
@@ -56,8 +52,6 @@ class Affe extends "res://grossmoment.gd":
 			bund[i].visible = not (int(st()[1]) >> i & 1)
 
 	func nah(delta: float) -> void:
-		banane.position.y = 1.8 + 0.12 * sin(uhr * 1.8)
-		banane.rotation.y = uhr * 0.9
 		froh = maxf(0.0, froh - delta)
 		for i in 2:
 			var f: Dictionary = freunde[i]
@@ -69,7 +63,7 @@ class Affe extends "res://grossmoment.gd":
 		ruf -= delta
 		if ruf <= 0.0 and nah_genug(45.0):
 			ruf = 9.0
-			sagen(WINKEN[int(uhr) % 3], Vector3(-2.5, 2.4, -0.6), 3.0)
+			sagen(WINKEN[int(uhr) % 3], Vector3(-3.1, 2.4, -3.3), 3.0)
 			ton("kicher", mitte(), -3.0, 1.3)
 		var lp = main.local_player
 		if lp == null:
@@ -104,17 +98,17 @@ class Affe extends "res://grossmoment.gd":
 		ton("pling", o, 0.0, 1.0 + 0.05 * int(st()[2]))
 
 	func target() -> Array:
-		return ["form"] if schaut(mitte() + Vector3(0, 1.6, 0), 4.6, 0.55) else []
+		return ["form"] if sp.form(main._my_id()) == "affe" and schaut(mitte() + Vector3(0, 1.4, 0), 4.6, 0.55) else []
 
 	func prompt(_t: Array) -> String:
-		return "[E] Wieder Mensch werden" if sp.form(main._my_id()) != "" else "[E] Von der Zauberbanane abbeißen"
+		return "[E] Nochmal hinlegen und als Mensch aufwachen"
 
 	func use(_t: Array) -> void:
-		will("form", 0 if sp.form(main._my_id()) != "" else 1)
+		will("form", 0)
 
 	func ziel() -> Array:
 		if sp.form(main._my_id()) == "":
-			return ["Beiß von der Zauberbanane ab. Dann bist du ein Affe!", mitte()]
+			return ["", mitte()]
 		var best := mitte()
 		var weit := 1e9
 		for i in bund.size():

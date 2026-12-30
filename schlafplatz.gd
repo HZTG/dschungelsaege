@@ -29,6 +29,7 @@ var mein_platz := 0
 var rede_s := 6.0
 var rausch_ms := -99999
 var tafel_t := 0.0
+var affe_ms := 0              # so lange zeigt die Kamera noch: ich bin ein Affe
 
 
 func _init() -> void:
@@ -88,7 +89,7 @@ func _process(delta: float) -> void:
 		_host(delta)
 	if not rausch.is_empty():
 		_rauschen(delta)
-	if war_ich != liege.has(ich_id()):
+	if war_ich != liege.has(ich_id()) and Time.get_ticks_msec() > affe_ms:
 		war_ich = not war_ich
 		_kamera(war_ich)
 	if headless:
@@ -141,7 +142,7 @@ func _host(delta: float) -> void:
 	ruhig_s = ruhig_s + delta if nacht() and not liege.is_empty() and wache().is_empty() else 0.0
 	if ruhig_s > 2.2:
 		ruhig_s = 0.0
-		nacht_fx.rpc(main.day_time, fposmod(MORGEN - main.day_time, 1.0), randi() % TRAUM.size())
+		nacht_fx.rpc(main.day_time, fposmod(MORGEN - main.day_time, 1.0), -1 if main.grossmomente.affenmorgen() else randi() % TRAUM.size())
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -296,12 +297,32 @@ func _rauschen(delta: float) -> void:
 	rausch = {}
 	if multiplayer.is_server():
 		main.sync_time.rpc(main.day_time, main.zeit())
+		var wer: Array = liege.keys()
 		liege = {}
 		stand_fx.rpc(liege, 0)
+		if z < 0:
+			main.grossmomente.affentag(wer)
+	if z < 0:
+		_affenmorgen()
+		return
 	if headless:
 		return
 	ton("huhn", wo(Vector3(0, 2.0, 0)), 0.0, 1.0)
 	main.show_banner("GUTEN MORGEN!", TRAUM[(z + ich_id()) % TRAUM.size()])
+
+
+## Update 220: wer geschlafen hat, steht als Affe vor dem Baum und sieht sich kurz von vorn
+func _affenmorgen() -> void:
+	if not war_ich:
+		return
+	var lp = main.local_player
+	_muetze(ich_id(), false)
+	lp.global_position = wo(Vector3((mein_platz - 1.5) * 1.1, 0.1, -3.0))
+	lp.yaw = node.global_rotation.y
+	if is_instance_valid(kam):
+		affe_ms = Time.get_ticks_msec() + 3600
+		kam.fov = 44.0
+		kam.look_at_from_position(wo(Vector3(0.5, 1.7, -7.0)), wo(Vector3(0, 0.8, -3.0)))
 
 
 # ---------------------------------------------------------------- Die Eule holt alle, die noch wach sind
@@ -398,6 +419,14 @@ func selbsttest() -> Array:
 	req_liegen(true)
 	if not liege.is_empty():
 		f.append("schlafplatz: geht von weit weg")
+	liege = {ich_id(): 0}
+	war_ich = true
+	rausch = {"von": 0.9, "weit": 0.1, "t": 0.99, "z": -1}
+	_rauschen(1.0)
+	if main.grossmomente.form(ich_id()) != "affe":
+		f.append("schlafplatz: wacht nicht als Affe auf")
+	main.grossmomente.beenden()
+	war_ich = false
 	node.visible = alt[0]
 	main.local_player.global_position = alt[1]
 	main.day_time = alt[2]
@@ -424,3 +453,14 @@ func posen() -> void:
 		liege = {-5: 0}
 		await get_tree().create_timer(2.4).timeout
 		liege = {-5: 0}])
+	main.shot_posen.append(["schlaf_affe", func():
+		main.unlocked_zone = maxi(2, main.unlocked_zone)
+		main.day_time = 0.3
+		liege = {ich_id(): 1}
+		_kamera(true)
+		war_ich = true
+		mein_platz = 1
+		rausch = {"von": 0.29, "weit": 0.01, "t": 0.99, "z": -1}
+		_rauschen(1.0)
+		affe_ms = Time.get_ticks_msec() + 900000
+		await get_tree().create_timer(3.0).timeout])

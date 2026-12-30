@@ -41,6 +41,11 @@ func bitte(was: String) -> void:
 			_hin(fk.schlafplatz, Vector3(0, 0, -3.2))
 			await _warte(0.6)
 			fk.schlafplatz.req_liegen.rpc_id(1, true)
+		"affe":
+			main.grossmomente.daten()["bett"] = 1
+			main.world_event = ""
+		"mensch":
+			main.grossmomente.ding.will("form", 0)
 		"weit":
 			main.local_player.global_position = main._at_q(main.trail_angle(1, 90.0), 90.0) + Vector3(0, 0.4, 0)
 		"kapi", "tafel", "huhn":
@@ -113,6 +118,21 @@ func _gast() -> void:
 	await _frisch()
 	_pruef(absf(host_stand.uhr - main.day_time) < 0.01 and host_stand.tage == t0 + 1 and main.draussen.klima.tage() == t0 + 1, "gleiche Uhr und genau ein Tag mehr")
 	_pruef(await _bis(func(): return fk.sondertag.an == "musical", 5.0), "der bestellte Musical-Tag ist da")
+	# Update 220: Affentag
+	bitte.rpc_id(1, "affe")
+	bitte.rpc_id(1, "nacht")
+	_hin(sp, Vector3(0, 0, -3.2))
+	await _warte(1.2)
+	sp.req_liegen.rpc_id(1, true)
+	await _warte(1.0)
+	bitte.rpc_id(1, "schlafen")
+	var gm: Node = main.grossmomente
+	_pruef(await _bis(func(): return gm.form(me) == "affe" and gm.form(1) == "affe" and main.local_player.has_meta("grossmoment_affe"), 16.0), "beide wachen als Affen auf")
+	await _warte(1.0)
+	gm.ding.will("form", 0)
+	_pruef(await _bis(func(): return gm.form(me) == "" and not main.local_player.has_meta("grossmoment_affe"), 5.0) and gm.form(1) == "affe", "Gast ist wieder Mensch, der Host noch Affe")
+	bitte.rpc_id(1, "mensch")
+	_pruef(await _bis(func(): return not gm.laeuft(), 6.0), "alle wieder Menschen: der Affentag ist vorbei")
 	# 3. zum Freund
 	bitte.rpc_id(1, "weit")
 	await _warte(2.0)

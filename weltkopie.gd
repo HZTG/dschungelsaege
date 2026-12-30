@@ -59,7 +59,7 @@ static var FORM := {
 	"tagding": {"tag": 0, "art": "", "x": 0, "z": 0, "r": 0, "vor": [""]},
 	"zeitkapsel": {"*": {"i": 5, "item": "", "text": "", "tag": 0, "zone": 0, "baeume": 0}},
 	"pakete": [{"id": 0, "von": "", "fuer": "", "item": "", "text": "", "farbe": 3}],
-	"tiefe": {"tag": 0, "dran": 5, "tief": 0, "fund": [""], "k": [KAMMER, KAMMER, KAMMER, KAMMER, KAMMER]}, "grossmom": {"t": 0, "letzt": "", "kommt": "", "n": {"*": 0}},
+	"tiefe": {"tag": 0, "dran": 5, "tief": 0, "fund": [""], "k": [KAMMER, KAMMER, KAMMER, KAMMER, KAMMER]}, "grossmom": {"t": 0, "letzt": "", "kommt": "", "bett": 0, "n": {"*": 0}},
 	"exp_wer": {"*": 0}, "runde_zeit": {"*": 0}, "geraete": {"*": [["", ""]]},
 	"haus": {"*": {"st": 3, "holz": 0, "m": {"*": 0}, "f": {"*": [0]}}},
 	"hochzeit": {"paare": [{"a": "", "b": "", "tag": 0, "fest": 0}], "camp": {"i": 2, "ba": 5, "bl": 63, "ga": 7, "ho": 8, "tag": 0, "n": 0}},
