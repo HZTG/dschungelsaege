@@ -96,7 +96,8 @@ func meister_fx(peer: int, idx: int) -> void:
 	var aus: Vector3 = (main._flat(p.global_position) - tp).normalized() if p else Vector3.BACK
 	var ort: Vector3 = tp + aus * main.tree_r(idx) + Vector3(0, 1.3, 0)
 	for k in 3:
-		main.hg.ring(ort + aus * 0.1 * k, aus, main.hg.KOMBO_FARBE[0], 2.6 + 1.5 * k)
+		if not main.film.an:  # die Kamera steht dicht daneben
+			main.hg.ring(ort + aus * 0.1 * k, aus, main.hg.KOMBO_FARBE[0], 2.6 + 1.5 * k)
 		main.hg._puste("span_gross", ort, Color(1.0, 0.85, 0.4), (aus + Vector3(0, 0.5 + 0.4 * k, 0)).normalized())
 	main.hg.ton.spiel("hk_kern", ort, 4.0, 0.6)
 	main.hg.ton.spiel("hk_rumms_2", ort, 0.0, 1.3)

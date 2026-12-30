@@ -17,12 +17,12 @@ const BILDER := [
 	[0.0, 0.5, 0.1, 0.5, 0.3, -0.1, 0.3, 0.0, 0.0, -0.5, -0.1, -0.1, 0.05, -0.05, 0.0, 0.0],
 	[0.9, 0.95, -0.15, 1.1, 0.95, 0.5, 1.15, 0.0, -0.05, -0.1, -0.25, -0.2, 0.28, -0.28, -0.15, 0.0],
 	[1.3, 0.9, -0.15, 1.0, 0.9, 0.5, 1.05, 0.05, 0.05, -0.15, -0.15, -0.12, 0.25, -0.25, -0.05, 0.0],
-	[2.0, 2.55, 0.1, 1.5, 2.3, 0.3, 1.4, 0.5, 0.16, 0.1, -0.12, -0.5, 0.2, -0.4, 0.05, 0.0],
-	[2.2, 2.65, 0.1, 1.6, 2.4, 0.3, 1.5, 0.56, 0.2, 0.15, -0.12, -0.55, 0.18, -0.42, 0.05, 0.0],
+	[2.0, 2.5, 0.05, 0.75, 2.4, 0.3, 0.85, 0.42, 0.16, -0.35, -0.12, -0.5, 0.2, -0.4, 0.05, 0.0],
+	[2.2, 2.65, 0.05, 0.85, 2.55, 0.3, 0.95, 0.5, 0.2, -0.25, -0.12, -0.55, 0.18, -0.42, 0.05, 0.0],
 	[3.0, 1.3, -0.12, 0.1, 1.25, 0.45, 0.15, -0.3, -0.22, -1.1, -0.85, -0.3, 0.62, -0.38, -0.05, 0.0],
 	[3.55, 1.27, -0.12, 0.1, 1.22, 0.45, 0.15, -0.32, -0.24, -1.1, -0.9, -0.3, 0.64, -0.38, -0.05, 0.0],
-	[4.15, 0.25, 0.14, 0.15, -0.25, -0.45, 1.25, 0.0, 0.03, -1.03, -0.12, -0.02, 0.12, -0.12, 0.0, 1.0],
-	[5.9, 0.25, 0.14, 0.15, -0.25, -0.45, 1.25, 0.0, 0.05, -1.03, -0.12, -0.02, 0.12, -0.12, 0.08, 1.0]]
+	[4.15, 0.25, 0.14, 0.15, -0.25, -0.45, 1.25, 0.0, 0.03, -1.03, -0.12, -0.02, 0.12, -0.12, 0.0, 0.86],
+	[5.9, 0.25, 0.14, 0.15, -0.25, -0.45, 1.25, 0.0, 0.05, -1.03, -0.12, -0.02, 0.12, -0.12, 0.08, 0.86]]
 const PRUEF := [0.5, 0.8, 1.4, 1.95, 2.05, 2.5, 2.95, 3.15, 3.5, 3.7, 4.5, 5.3]  # an diesen Stellen muss die Kamera frei stehen
 
 var main: Node
@@ -245,16 +245,16 @@ func _ort(t: float, l: Dictionary) -> Array:
 		return [(l.auge as Vector3).lerp(o, smoothstep(0.0, 0.25, t)), (l.blick as Vector3).lerp(kopf - Vector3(0, 0.15, 0) * l.g, smoothstep(0.0, 0.3, t)), lerpf(70.0, 44.0, u)]
 	if t < 2.0:  # nah von vorn
 		var u := (t - 0.8) / 1.2
-		return [_um(l, lerpf(1.05, 0.85, u), lerpf(2.3, 1.95, u), lerpf(1.45, 1.2, u)), kopf - Vector3(0, lerpf(0.15, 0.0, u), 0) * l.g, lerpf(44.0, 48.0, u)]
+		return [_um(l, lerpf(1.05, 0.8, u), lerpf(2.3, 2.15, u), lerpf(1.45, 1.05, u)), kopf + Vector3(0, lerpf(-0.15, 0.22, u * u), 0) * l.g, lerpf(44.0, 60.0, u * u)]
 	if t < TREFF + 0.1:  # neben der Kerbe: die Klinge kommt auf das Bild zu
 		var u := clampf((t - 2.0) / 1.0, 0.0, 1.0)
-		return [hieb + quer * lerpf(1.25, 1.05, u) * l.g * l.k - l.d * 0.05 * l.g + Vector3(0, 0.12 * l.g, 0), (kopf + Vector3(0, 0.25 * l.g, 0)).lerp(hieb - l.d * 0.5 * l.g, u * u), 58.0]
+		return [hieb + quer * lerpf(1.75, 1.35, u) * l.g * l.k - l.d * 0.1 * l.g + Vector3(0, lerpf(-0.1, 0.2, u) * l.g, 0), (kopf + Vector3(0, 0.45 * l.g, 0)).lerp(hieb - l.d * 0.55 * l.g, u * u), 66.0]
 	if t < 3.6:  # Einschlag von der Seite, etwas weiter weg
 		var u := (t - TREFF) / 0.6
 		return [_um(l, 1.55, 3.0 + 0.3 * u, 1.0), hieb - l.d * 0.35 * l.g + Vector3(0, 0.5 * u, 0), 56.0]
 	var u := (t - 3.6) / (DAUER - 0.45 - 3.6)  # tief von vorn, hinter ihm fällt der Baum
-	var o := _um(l, PI - 0.38, 2.5 + 0.35 * u, 0.6 + 0.12 * u)
-	var b: Vector3 = kopf + (l.d as Vector3) * 0.6 + Vector3(0, 0.42, 0) * l.g
+	var o := _um(l, PI - 0.38, 2.9 + 0.35 * u, 0.5 + 0.12 * u)
+	var b: Vector3 = kopf + (l.d as Vector3) * 0.6 * l.g - Vector3(0, 0.12, 0) * l.g
 	var heim := smoothstep(DAUER - 0.45, DAUER, t)
 	var auge: Vector3 = l.p.global_position + Vector3(0, l.auge.y - l.start.y, 0)
 	return [o.lerp(auge, heim), b.lerp(auge + l.d * 3.0, heim), lerpf(60.0, 70.0, heim)]
@@ -452,6 +452,7 @@ func _einschlag(l: Dictionary) -> void:
 	l.welle.visible = true
 	# der Riss
 	var hoch: float = minf(main.tree_h(l.idx) * 0.5, 6.5) / RISSE
+	var aus := (-l.d as Vector3).rotated(Vector3.UP, -0.7 * l.s)  # zur Kamera hin gedreht
 	l.risse = []
 	for i in RISSE:
 		var b: Array = riss_bilder()[i]
@@ -460,8 +461,8 @@ func _einschlag(l: Dictionary) -> void:
 		d.texture_emission = b[1]
 		d.emission_energy = 5.0
 		d.size = Vector3(minf(1.0, l.r * 1.1), l.r * 1.1, hoch)
-		d.basis = Basis((-l.d as Vector3).cross(Vector3.DOWN), -l.d, Vector3.DOWN)
-		d.position = hieb + Vector3(0, hoch * (i + 0.42), 0)
+		d.basis = Basis(aus.cross(Vector3.DOWN), aus, Vector3.DOWN)
+		d.position = main.tree_pos(l.idx) + aus * l.r + Vector3(0, hieb.y + hoch * (i + 0.42), 0)
 		d.visible = false
 		l.n.add_child(d)
 		l.risse.append(d)
@@ -475,7 +476,7 @@ func _zeigen(l: Dictionary, delta: float) -> void:
 		m.visible = false
 	axt.rotation.x = bild(t)[8] * smoothstep(0.0, 0.35, t)
 	axt.visible = not p.hammer.visible
-	var glueht := smoothstep(1.6, 2.4, t) * (1.0 - smoothstep(3.3, 4.6, t))
+	var glueht := smoothstep(1.4, 2.1, t) * (1.0 - smoothstep(3.6, 4.8, t))
 	l.glut.set_shader_parameter("kraft", glueht)
 	var spitze: Vector3 = axt.global_transform * Vector3(0, l.laenge * 0.85, 0)
 	l.licht.global_position = spitze
@@ -542,7 +543,7 @@ func selbsttest() -> Array:
 	for i in range(1, BILDER.size()):
 		if BILDER[i][0] <= BILDER[i - 1][0] or BILDER[i].size() != 16:
 			f.append("meisterschlag Bild %d" % i)
-	if absf(bild(TREFF)[0] - 1.3) > 0.01 or bild(DAUER)[14] != 1.0 or bild(0.0)[14] != 0.0:
+	if absf(bild(TREFF)[0] - 1.3) > 0.01 or bild(DAUER)[14] < 0.8 or bild(0.0)[14] != 0.0:
 		f.append("meisterschlag Haltung")
 	if riss_bilder().size() != RISSE:
 		f.append("meisterschlag Riss")

@@ -707,7 +707,7 @@ var z_i := 0
 
 
 func zahl(pos: Vector3, text: String, c: Color, size: int) -> void:
-	if headless:
+	if headless or main.hs.ms.laeufe.has(main._my_id()):  # keine Zahlen mitten im Meisterschlag
 		return
 	if z_l.size() < Z_N:
 		var l := Label3D.new()

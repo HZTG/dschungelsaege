@@ -18,7 +18,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 p = floor(lp * 40.0 + 0.5) / 40.0;  // grobe Pixel wie überall
+	vec3 p = floor(lp * 56.0 + 0.5) / 56.0;  // grobe Pixel wie überall
 	float an = 0.0;
 	for (int i = 0; i < 4; i++) {
 		an = max(an, (treffer[i].w - distance(p, treffer[i].xyz)) / 0.3);
@@ -26,7 +26,7 @@ void fragment() {
 	if (an <= 0.0) {
 		discard;
 	}
-	vec3 q = p * vec3(4.2, 5.4, 4.2) + 1.7;
+	vec3 q = p * vec3(2.1, 2.9, 2.1) + 1.7;
 	vec3 z = floor(q);
 	float a = 9.0;
 	float b = 9.0;
@@ -35,8 +35,8 @@ void fragment() {
 		float d = distance(q, n + hash3(n));
 		if (d < a) { b = a; a = d; } else if (d < b) { b = d; }
 	} } }
-	float breit = clamp(an, 0.0, 1.0) * 0.13 + 0.02;
-	if (b - a > breit + 0.07) {
+	float breit = clamp(an, 0.0, 1.0) * 0.075 + 0.015;  // außen haarfein
+	if (b - a > breit + 0.05 * step(0.45, hash3(floor(p * 9.0)).x)) {
 		discard;
 	}
 	float tief = step(b - a, breit);
