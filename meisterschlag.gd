@@ -8,7 +8,6 @@ const TREFF := 3.0          # Sekunden bis zum Einschlag
 const DAUER := 5.9
 const FALL := 2.5           # so lange kippt sein Baum, bei allen gleich
 const GEDULD := 0.8         # so lange steht das Bild beim Einschlag und wartet auf den Host
-const RISSE := 7
 const SPUR := 16
 const GOLD := Color(1.0, 0.78, 0.3)
 ## Die ganze Bewegung: Zeit, Arm rechts (vor, seitlich, Ellbogen), Arm links (vor, seitlich, Ellbogen), Drehung, Rumpf, Handgelenk,
@@ -160,7 +159,7 @@ func haltung(p: Node3D) -> void:
 	var b := bild(l.t)
 	p.bew._arm_r(b[0], b[1], b[2], w)
 	p.bew._arm_l(b[3], b[4], b[5], w)
-	p.model.rotation.y = lerp_angle(p.model.rotation.y, atan2(-l.d.x, -l.d.z) + b[6] + b[14] * PI, w)
+	p.model.rotation.y = lerp_angle(p.model.rotation.y, atan2(-l.d.x, -l.d.z) + b[6] + b[14] * PI * (1.0 if l.s > 0.0 else 1.33), w)
 	p.model.rotation.x = lerpf(p.model.rotation.x, b[7], w)
 	p.model.rotation.z = lerpf(p.model.rotation.z, 0.0, w)
 	p.bew.knie = p.bew.knie.lerp(Vector2(b[9], b[10]), w)
@@ -169,6 +168,8 @@ func haltung(p: Node3D) -> void:
 	p.head.rotation = p.head.rotation.lerp(Vector3(b[13], -b[6] * 0.7, 0), w)
 	var hh: float = p.bew.HUEFTE + float(p.bau.l)
 	p.model.position.y = lerpf(p.model.position.y, p.grund_y() - p.sink + (maxf(p.bew._reicht(hh, b[11], -b[9]), p.bew._reicht(hh, b[12], -b[10])) - hh) * float(p.bau.g), w)
+	for m in [p.sammel] + p.tools:  # in der Hand liegt so lange die Axt der Szene
+		m.visible = false
 	if l.t > 0.95 and l.t < 1.35:
 		p.bew.mund = 0.7  # atmet aus
 	p.weht = maxf(p.weht, 0.75 * smoothstep(1.3, 2.2, l.t) * (1.0 - smoothstep(4.2, 5.0, l.t)))  # der Umhang weht im Schwung
@@ -281,9 +282,9 @@ func _seite(l: Dictionary) -> void:
 	var steht: Vector3 = l.p.global_position
 	l.p.global_position = l.ziel  # gerechnet wird von dort, wo er gleich steht
 	var best := 999
-	var wahl := [1.0, 1.0]
+	var wahl := [-1.0, 1.0]
 	for k in [1.0, 0.8, 0.62]:
-		for s in [1.0, -1.0]:
+		for s in [-1.0, 1.0]:  # von rechts sieht man die Axt besser
 			l.s = s
 			l.k = k
 			var n := 0
@@ -391,46 +392,6 @@ func _leucht() -> StandardMaterial3D:
 	return m
 
 
-## Zickzack mit Seitenästen, in RISSE Stücken übereinander: so läuft er den Stamm hinauf
-static var _riss_bilder: Array = []
-static func riss_bilder() -> Array:
-	if not _riss_bilder.is_empty():
-		return _riss_bilder
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 222
-	var hoch := 48 * RISSE
-	var farbe := Image.create(48, hoch, false, Image.FORMAT_RGBA8)
-	var glut := Image.create(48, hoch, false, Image.FORMAT_RGBA8)
-	glut.fill(Color.BLACK)
-	var aeste := [[24.0, hoch - 1.0, -1.0, 5.0, hoch]]   # x, y, Richtung, Breite, Länge
-	for i in 9:
-		aeste.append([-1.0, hoch * (0.1 + 0.09 * i), -1.0, 2.0, rng.randf_range(16.0, 30.0)])
-	var spur := {}
-	for a in aeste:
-		var x: float = a[0] if a[0] >= 0.0 else spur.get(int(a[1]), 24.0)
-		var y: float = a[1]
-		var zug := rng.randf_range(-1.0, 1.0)
-		for k in int(a[4]):
-			if k % 7 == 0:
-				zug = rng.randf_range(-1.3, 1.3) if a[0] >= 0.0 else signf(zug) * rng.randf_range(0.5, 1.4)
-			x += zug + ((24.0 - x) * 0.04 if a[0] >= 0.0 else 0.0)
-			if a[0] >= 0.0:
-				spur[int(y)] = x
-			var breit: float = a[3] * (1.0 - 0.75 * k / a[4])
-			for q in range(-4, 5):
-				var px := int(x) + q
-				if px < 0 or px > 47 or y < 0.0 or absf(q) > breit * 0.5 + 0.6:
-					continue
-				farbe.set_pixel(px, int(y), Color(0.07, 0.03, 0.01, 1.0))
-				if absf(q) < breit * 0.3:
-					glut.set_pixel(px, int(y), Color(1.0, 0.55, 0.12))
-			y -= 1.0
-	for i in RISSE:
-		var teil := Rect2i(0, hoch - 48 * (i + 1), 48, 48)
-		_riss_bilder.append([ImageTexture.create_from_image(farbe.get_region(teil)), ImageTexture.create_from_image(glut.get_region(teil))])
-	return _riss_bilder
-
-
 func _einschlag(l: Dictionary) -> void:
 	if l.ab >= 0.0:
 		return
@@ -450,30 +411,12 @@ func _einschlag(l: Dictionary) -> void:
 		mm.set_instance_color(i, main.hg._innen(l.idx, c) if i % 3 else c.darkened(0.1))
 	l.welle.position = main._flat(hieb) + Vector3(0, l.p.global_position.y + 0.12, 0)
 	l.welle.visible = true
-	# der Riss
-	var hoch: float = minf(main.tree_h(l.idx) * 0.5, 6.5) / RISSE
-	var aus := (-l.d as Vector3).rotated(Vector3.UP, -0.7 * l.s)  # zur Kamera hin gedreht
-	l.risse = []
-	for i in RISSE:
-		var b: Array = riss_bilder()[i]
-		var d := Decal.new()
-		d.texture_albedo = b[0]
-		d.texture_emission = b[1]
-		d.emission_energy = 5.0
-		d.size = Vector3(minf(1.0, l.r * 1.1), l.r * 1.1, hoch)
-		d.basis = Basis(aus.cross(Vector3.DOWN), aus, Vector3.DOWN)
-		d.position = main.tree_pos(l.idx) + aus * l.r + Vector3(0, hieb.y + hoch * (i + 0.42), 0)
-		d.visible = false
-		l.n.add_child(d)
-		l.risse.append(d)
 
 
 func _zeigen(l: Dictionary, delta: float) -> void:
 	var t: float = l.t
 	var p = l.p
 	var axt: MeshInstance3D = l.axt
-	for m in [p.sammel] + p.tools:
-		m.visible = false
 	axt.rotation.x = bild(t)[8] * smoothstep(0.0, 0.35, t)
 	axt.visible = not p.hammer.visible
 	var glueht := smoothstep(1.4, 2.1, t) * (1.0 - smoothstep(3.6, 4.8, t))
@@ -496,23 +439,15 @@ func _zeigen(l: Dictionary, delta: float) -> void:
 		var f: Array = l.flug[i]
 		var o: Vector3 = f[0] * lahm + Vector3(0, -4.9 * lahm * lahm, 0)
 		o.y = maxf(o.y, 0.03 - l.hieb.y + p.global_position.y)
-		l.spaene.multimesh.set_instance_transform(i, Transform3D(Basis(f[1], f[2] * lahm).scaled(Vector3.ONE * f[3]), o))
+		l.spaene.multimesh.set_instance_transform(i, Transform3D(Basis(f[1], f[2] * lahm).scaled(Vector3.ONE * f[3] * (1.001 - smoothstep(4.7, 5.3, t))), o))
 	var u := clampf(nach / 0.9, 0.0, 1.0)
 	l.welle.scale = Vector3(1, 0.25, 1) * lerpf(0.6, 11.0, 1.0 - pow(1.0 - u, 2.2))
 	l.welle.material_override.albedo_color = Color(1.0, 0.9, 0.65, 0.45 * (1.0 - u))
 	if u < 1.0 and main.unwetter:  # Gras, Stämme und Kronen legen sich in die Welle
 		for m: ShaderMaterial in [main.leaf_shader, main.bark_shader, main.unterholz.stoff]:
 			m.set_shader_parameter("sturm", Vector4(l.d.x, l.d.z, maxf(main.unwetter.wind, 1.1 * sin(u * PI)), 0.0))
-	var faellt: Dictionary = main.hg.fall_von(l.idx)
-	for i in l.risse.size():
-		var d: Decal = l.risse[i]
-		if faellt.is_empty() and nach > 0.3:
-			d.visible = false
-			continue
-		d.visible = nach > 0.05 + 0.055 * i
-		d.emission_energy = 5.0 * (1.0 - smoothstep(0.8, 1.8, nach))
-		if not faellt.is_empty() and d.get_parent() != faellt.n:  # er hängt am Stamm und fällt mit
-			d.reparent(faellt.n)
+	for m in main.hg.fall_von(l.idx).get("mats", {}).values():  # der Riss läuft den Stamm hinauf (rinde.gdshader), zur Kamera hin gedreht
+		m.set_shader_parameter("riss", Vector3(minf(main.tree_h(l.idx) * 0.6, 8.0) * smoothstep(0.05, 0.55, nach), 1.0 - smoothstep(0.9, 2.0, nach), 0.75 * l.s))
 
 
 ## Der Bogen: die letzten Orte der Klinge als leuchtendes Band
@@ -545,8 +480,6 @@ func selbsttest() -> Array:
 			f.append("meisterschlag Bild %d" % i)
 	if absf(bild(TREFF)[0] - 1.3) > 0.01 or bild(DAUER)[14] < 0.8 or bild(0.0)[14] != 0.0:
 		f.append("meisterschlag Haltung")
-	if riss_bilder().size() != RISSE:
-		f.append("meisterschlag Riss")
 	return f
 
 

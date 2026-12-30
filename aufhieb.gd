@@ -317,6 +317,7 @@ func _haut(d: Dictionary, m: MeshInstance3D, mitte: Vector3, papier: bool) -> vo
 	s.set_shader_parameter("mitte", mitte)
 	s.set_shader_parameter("treffer", [Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO])
 	if papier:
+		s.set_shader_parameter("fein", 1.8)
 		s.set_shader_parameter("hell", Color(1.0, 0.98, 0.92))
 		s.set_shader_parameter("dunkel", Color(0.3, 0.2, 0.14))
 	m.material_overlay = s

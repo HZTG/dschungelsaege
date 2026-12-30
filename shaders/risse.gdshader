@@ -6,6 +6,7 @@ uniform vec4 treffer[4];                     // xyz im Raum der Kiste, w = so we
 uniform vec3 mitte = vec3(0.0);              // Ursprung dieses Teils im Raum der Kiste
 uniform vec3 dunkel : source_color = vec3(0.09, 0.05, 0.03);
 uniform vec3 hell : source_color = vec3(0.93, 0.74, 0.48);
+uniform float fein = 1.0;                    // kleine Päckchen: engere Risse
 varying vec3 lp;
 
 vec3 hash3(vec3 p) {
@@ -26,7 +27,7 @@ void fragment() {
 	if (an <= 0.0) {
 		discard;
 	}
-	vec3 q = p * vec3(2.1, 2.9, 2.1) + 1.7;
+	vec3 q = p * vec3(2.1, 2.9, 2.1) * fein + 1.7;
 	vec3 z = floor(q);
 	float a = 9.0;
 	float b = 9.0;

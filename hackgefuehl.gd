@@ -601,6 +601,7 @@ func _fall_mat(e: Dictionary, quelle: Material, x: Transform3D, sh: float) -> Ma
 		m.set_shader_parameter("faellt", true)
 		m.set_shader_parameter("ruhe", x)
 		m.set_shader_parameter("schnitt", sh)
+		m.set_shader_parameter("riss", Vector3.ZERO)  # vom Meisterschlag davor
 		for name in ["tint", "tag"]:  # Jahreszeit, Tageslicht
 			var wert = quelle.get_shader_parameter(name)
 			if wert != null:
