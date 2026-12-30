@@ -8,6 +8,8 @@ extends "res://ort7.gd"
 const TAGE_MAX := 6.0
 const SCHRITT := 0.01
 const GLOCKE := 45.0
+const GROSS := ["finsternis", "ausbruch"]
+var fest := false             # Host: die Ereignis-Uhr hat ja gesagt
 const TIPP := {"rausch": "Vorher Holz sammeln, dann alles auf einmal verkaufen!", "goldregen": "Rucksack leeren, damit das Goldholz reinpasst.", "gewitter": "Blitze fällen Bäume. Stell dich an dichten Wald.",
 	"meteor": "Danach wächst am Einschlag ein Goldbaum.", "erdbeben": "Danach fallen Bäume mit halb so vielen Schlägen.", "ausbruch": "Lauf zum Vulkan und sammle Obsidian.",
 	"nebel": "Heb dein Holz auf: der Händler zahlt 30 % mehr.", "finsternis": "Im Wald gehen seltene Blumen auf. Pflück sie, solange es dunkel ist.", "affenparty": "Alle verdienen 20 % mehr.", "regen": "Überall wachsen Pilze zum Sammeln."}
@@ -101,17 +103,31 @@ func morgen_regen() -> float:
 	return n / 20.0
 
 
-## Host, aus main._event_tick: das vorhergesagte Ereignis kommt dran, das nächste wird gezogen
+## Host, aus main._event_tick: das vorhergesagte Ereignis kommt dran, das nächste wird gezogen. "" = noch nicht (event_acc sagt, wann wieder).
+## Erst wenn die Ereignis-Uhr ja sagt, steht der Termin fest, und die Glocke läutet
 func ziehen() -> String:
 	var k: String = str(main.prog.get("wetterstation", {}).get("k", ""))
 	if not main.EVENTS.has(k):
 		k = _los()
+	if not fest and not main.ereignisse.frei:
+		main.event_acc = 10.0
+		if k != "" and not (k == "finsternis" and (main.day_time < 0.27 or main.day_time > 0.72)) and main.ereignisse.darf("welt:" + k, k in GROSS):
+			fest = true
+			main.event_acc = GLOCKE + 5.0
+			tick = 0.0
+		elif k != "" and not main.ereignisse.reif("welt:" + k):
+			main.prog.wetterstation.k = ""
+		return ""
+	fest = false
 	main.prog["wetterstation"] = {"k": _los(), "um": 0.0}
 	return k
 
 
 func _los() -> String:
-	var k: String = main.EVENTS.keys()[randi() % main.EVENTS.size()]
+	var l: Array = main.ereignisse.waehle("welt", main.EVENTS.keys().filter(func(a): return not a in GROSS or main.ereignisse.rest(true) < 600.0))
+	if l.is_empty():
+		return ""
+	var k: String = l.pick_random()
 	if k == "ausbruch" and main.unlocked_zone < main.VULKAN_ZONE:
 		k = "erdbeben"
 	return k
@@ -130,11 +146,13 @@ func _host(delta: float) -> void:
 	if not main.EVENTS.has(str(w.get("k", ""))):
 		w["k"] = _los()
 	var um: float = jetzt() + float(main.event_acc) + (float(main.event_left) if main.world_event != "" else 0.0)
+	if not fest and not main.ereignisse.frei:
+		um = maxf(um, jetzt() + main.ereignisse.rest(str(w.k) in GROSS) + 60.0)
 	var dz := fposmod(float(main.day_time) + (um - jetzt()) / main.DAY_SECONDS, 1.0)
 	if str(w.k) == "finsternis" and (dz < 0.27 or dz > 0.78):  # nachts gibt es keine Sonnenfinsternis (main macht Nebel daraus)
 		w["k"] = "nebel"
 		w["um"] = 0.0
-	if absf(um - float(w.get("um", 0.0))) > 8.0:
+	if absf(um - float(w.get("um", 0.0))) > (8.0 if fest or main.ereignisse.frei else 50.0):
 		w["um"] = um
 		main.sync_prog.rpc(main.prog)
 

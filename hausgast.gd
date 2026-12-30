@@ -206,7 +206,7 @@ func _suchen() -> void:
 			continue
 		daheim[nm] = float(daheim.get(nm, 0.0)) + 1.0
 		var d := _d(nm)
-		if daheim[nm] >= DAHEIM_S and faellig(d, _tag()) and not main.is_night() and not platz_suchen(i).is_empty():
+		if daheim[nm] >= DAHEIM_S and faellig(d, _tag()) and not main.is_night() and not platz_suchen(i).is_empty() and main.ereignisse.darf("hausgast"):
 			anfangen(i, nm, _wer(d))
 			return
 

@@ -50,10 +50,15 @@ func stoppt(sender: int, idx: int, dmg: float) -> bool:
 	if baum < 0 and main.gross_f.has(idx) and not main.draussen.wald.riesen.plan(idx).is_empty():  # Update 160: ein berühmter Riese wacht beim ersten Hieb auf
 		wecken(idx, sender)
 		return true
-	if dmg < main.t_hp[idx] or not will(idx) or randf() > CHANCE:
+	if dmg < main.t_hp[idx] or not will(idx) or not _dran():
 		return false
 	wecken(idx, sender)
 	return true
+
+
+## Im Spiel sagt die Ereignis-Uhr, wann. Bei Tests, wo sie immer ja sagt, bleibt es beim Zufall
+func _dran() -> bool:
+	return randf() < CHANCE if main.ereignisse.frei else main.ereignisse.darf("sturbaum")
 
 
 ## könnte dieser Baum gerade stur werden?
@@ -72,10 +77,10 @@ func helfer(idx: int, pos: Vector3) -> bool:
 		return true
 	if main.gross_f.has(idx) and main.draussen.wald.riesen.ist(idx):  # den weckt nur ein Spieler
 		return true
-	if not will(idx) or randf() > CHANCE:
+	if not will(idx):
 		return false
 	for p in main.players_node.get_children():
-		if p.global_position.distance_to(pos) < 25.0:  # nur wenn es jemand sieht
+		if p.global_position.distance_to(pos) < 25.0 and _dran():  # nur wenn es jemand sieht
 			wecken(idx, 1)
 			return true
 	return false

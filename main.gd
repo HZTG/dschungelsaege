@@ -569,6 +569,7 @@ var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var ereignisse := preload("res://ereignisuhr.gd").new()  # jedes Ereignis fragt hier zuerst: darf()
 var grossmomente: Node         # Update 165: grossmomente.gd (seltene große Momente), hängt an draussen.gd
 var anfang: Node          # Update 158: anfang.gd (Holzfäller gestalten, Szene am Anfang, Opas Axt, erste Kettensäge)
 var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
@@ -8432,6 +8433,7 @@ func _server_tick(delta: float) -> void:
 					break
 	_specials_tick(delta)
 	_koenig_tick(delta)
+	ereignisse.tick(delta)
 	_event_tick(delta)
 	_parrot_tick(delta)
 	_interest_tick(delta)
@@ -12017,6 +12019,7 @@ func _selftest() -> void:
 		if draussen:  # Update 122: Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane
 			fails.append_array(draussen.selbsttest())
 			fails.append_array(await grossmomente.selbsttest())  # Update 165
+			fails.append_array(ereignisse.selbsttest())
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())
@@ -15758,7 +15761,7 @@ func _combo_tick(delta: float) -> void:
 			combo_label.visible = false
 
 
-# ---------------------------------------------------------------- Welt-Ereignisse (alle 6-10 Minuten)
+# ---------------------------------------------------------------- Welt-Ereignisse (wann: ereignisuhr.gd)
 
 const EVENTS := {
 	"rausch": {"name": "HOLZRAUSCH", "text": "60 Sekunden lang ist alles Holz DOPPELT so viel wert!", "secs": 60.0},
@@ -15787,8 +15790,10 @@ func _event_tick(delta: float) -> void:
 		if unlocked_zone >= 2:  # Update 178: erst ankommen, dann Ereignisse
 			event_acc -= delta
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
+			var k: String = funktionen.wetterhaus.ziehen()  # Wetterstation kennt es schon vorher
+			if k == "":  # die Ereignis-Uhr sagt noch nein, oder die Wetterglocke läutet erst
+				return
 			event_acc = randf_range(360.0, 600.0)
-			var k: String = funktionen.wetterhaus.ziehen() if funktionen else EVENTS.keys()[randi() % EVENTS.size()]  # Wetterstation kennt es schon vorher
 			if k == "ausbruch" and unlocked_zone < VULKAN_ZONE:  # Update 37: Vulkan erst ab seiner Zone
 				k = "erdbeben"
 			if k == "finsternis" and is_night():  # Update 66: nur am Tag

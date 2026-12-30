@@ -1,0 +1,178 @@
+extends RefCounted
+## Die eine Uhr für alles, was von selbst passiert (Wunsch Adrian: "Ereignisse passieren viel zu oft"). Nur der Host fragt sie, Aufruf main.ereignisse.
+## Höchstens ein kleines Ereignis je 10 bis 15 Minuten und ein großes je 60, dazwischen ist Ruhe. Dasselbe kommt frühestens nach 10 Camp-Tagen wieder,
+## und erst, wenn alle anderen dran waren, die gerade auch können. Wer nicht fragt, hält niemanden auf.
+##   darf("gruppe:was") direkt vor dem Start, true = los (und verbraucht). Bei false in spätestens 60 Sekunden noch einmal fragen.
+##   doch_nicht(k), wenn danach kein Platz da war. waehle() sucht aus, was dran sein darf. ruht() spart die Platzsuche.
+## Stand: prog.ereignisse {t: Sekunden bis zum nächsten, g: bis zum nächsten großen, n: {Name: Camp-Tag}}
+##
+## GROSS: grossmomente (8 Arten), Sonnenfinsternis und Vulkanausbruch (wetterhaus), ufo, riesen217
+## KLEIN: die 8 anderen Welt-Ereignisse (wetterhaus), nachtregie (5), gespenst, waldregie (8), waldzufall (19), wanderer (13), riesenspecht, waschtour (6),
+##   affenstreich (3), hackwunder (13), campbesuch (je Gast), schwein, Gnom (leben), Händler Mo und Börsen-Glocke (feste), hausgast, campstreit,
+##   sondertag, sturbaum, stoerer (3), bettbaum, radiospur, leuchtspur, tagesding, tagesbaum, lichtung216, kasduell, opafotos, zwischen
+## FREI: was der Spieler startet (streiche, wochenende, grossmomente "affe" beim Schlafen, tagwahl, waschraub, wunschabend, dorffest, pech), Kapitel, die
+##   durchs Fällen kommen (spaet_ereignis), Regen und Wind, Tageszeit, Wächter, Tutorial, Quests, Mega-Baum, Feiertage, Gold- und Bossbäume, ringnacht,
+##   Kunden, Karawane, Tiere und Gerede (begegnung, wildtiere, gerede), der Fehlerbericht (absturz)
+
+const KLEIN := Vector2(600.0, 900.0)
+const GROSS := 3600.0
+const ERSTES := 300.0
+const TAGE := 10
+const SAMMELN := 30.0        # so lange dürfen sich erst alle melden
+const WARTET := 90.0         # so lange gilt eine Frage
+const SCHLAF := 60.0         # nach doch_nicht
+
+var main: Node
+## Tests und Kontrollbilder starten alles direkt. Der Prüf-Spieler (--simbot) spielt wie ein echter
+var frei: bool = not OS.get_cmdline_user_args().is_empty() and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--simbot"))
+var uhr := 0.0
+var offen_s := 0.0
+var fragt := {}              # Gruppe -> [wann, Rang, Los]
+var schlaeft := {}           # Gruppe -> bis wann
+var letzte := {}             # für doch_nicht
+
+
+func stand() -> Dictionary:
+	if not main.prog.get("ereignisse") is Dictionary:
+		main.prog["ereignisse"] = {"t": ERSTES, "g": GROSS, "n": {}}
+	return main.prog.ereignisse
+
+
+func tag() -> int:
+	return int(main.draussen.klima.tage())
+
+
+## Host, aus main._server_tick
+func tick(delta: float) -> void:
+	if not frei and main.players_node.get_child_count() > 0 and main.tutor.fertig() and not main.anfangs_ruhe():
+		_lauf(delta)
+
+
+func _lauf(delta: float) -> void:
+	var d := stand()
+	uhr += delta
+	d["t"] = maxf(0.0, float(d.t) - delta)
+	d["g"] = maxf(0.0, float(d.g) - delta)
+	offen_s = offen_s + delta if d.t <= 0.0 else 0.0
+
+
+func ruht(gross := false) -> bool:
+	return not frei and (float(stand().t) > 0.0 or gross and float(stand().g) > 0.0)
+
+
+## Sekunden, bis die Uhr wieder aufgeht
+func rest(gross := false) -> float:
+	return 0.0 if frei else maxf(float(stand().t), float(stand().g) if gross else 0.0)
+
+
+func reif(k: String) -> bool:
+	var her: int = tag() - int(stand().n.get(k, -TAGE))
+	return frei or her >= TAGE or her < 0
+
+
+## Lief es heute? Für alles, was jeder Rechner aus der Tageszeit rechnet
+func heute(k: String) -> bool:
+	return frei or int(stand().n.get(k, -1)) == tag()
+
+
+## Von diesen das, was am längsten nicht da war
+func waehle(gruppe: String, l: Array) -> Array:
+	if frei:
+		return l
+	var n: Dictionary = stand().n
+	var gut := l.filter(func(x): return reif("%s:%s" % [gruppe, x]))
+	var alt = gut.map(func(x): return int(n.get("%s:%s" % [gruppe, x], -1))).min()
+	return gut.filter(func(x): return int(n.get("%s:%s" % [gruppe, x], -1)) == alt)
+
+
+func darf(k: String, gross := false) -> bool:
+	if frei:
+		return true
+	var g := k.get_slice(":", 0)
+	var d := stand()
+	if not main.multiplayer.is_server() or not reif(k) or gross and float(d.g) > 0.0 or float(schlaeft.get(g, 0.0)) > uhr:
+		return false
+	var ich: Array = [uhr, int(d.n.get(k, -1)) - (1000000 if gross else 0), fragt[g][2] if fragt.has(g) else randf()]
+	fragt[g] = ich
+	if ruht() or offen_s < SAMMELN:
+		return false
+	for b in fragt:
+		var e: Array = fragt[b]
+		if b != g and uhr - e[0] < WARTET and (e[1] < ich[1] or e[1] == ich[1] and e[2] < ich[2]):
+			return false
+	letzte = {"k": k, "t": d.t, "g": d.g, "n": d.n.get(k), "s": offen_s}
+	d["t"] = randf_range(KLEIN.x, KLEIN.y)
+	if gross:
+		d["g"] = GROSS
+	d.n[k] = tag()
+	offen_s = 0.0
+	fragt.clear()
+	print("EREIGNIS %.1f min %s %s" % [float(main.prog.get("spielzeit", 0.0)) / 60.0, "GROSS" if gross else "klein", k])
+	if not main.multiplayer.get_peers().is_empty():
+		main.sync_prog.rpc(main.prog)
+	return true
+
+
+## Es ging doch nicht: die Uhr bleibt offen, und die anderen kommen zuerst dran
+func doch_nicht(k: String) -> void:
+	if letzte.get("k", "") != k:
+		return
+	var d := stand()
+	d["t"] = letzte.t
+	d["g"] = letzte.g
+	if letzte.n == null:
+		d.n.erase(k)
+	else:
+		d.n[k] = letzte.n
+	offen_s = letzte.s
+	schlaeft[k.get_slice(":", 0)] = uhr + SCHLAF
+	letzte = {}
+	print("EREIGNIS zurueck %s" % k)
+
+
+## 25 Stunden im Zeitraffer: Abstände, 10 Tage Pause, jeder kommt dran, auch wer nur selten fragt und wer nie einen Platz findet
+func selbsttest() -> Array:
+	var f := []
+	var alt := [main.prog.get("ereignisse"), main.prog.get("klima"), frei, main.prog.get("spielzeit")]
+	main.prog.erase("ereignisse")
+	frei = false
+	uhr = 0.0
+	offen_s = 0.0
+	fragt.clear()
+	schlaeft.clear()
+	var war := {}
+	var klein := -INF
+	var gross := -INF
+	for s in range(0, 90000, 10):
+		main.prog["klima"] = {"tage": s / 720}
+		main.prog["spielzeit"] = float(s)
+		_lauf(10.0)
+		for a in ["viele:%s" % str(waehle("viele", range(30)).front()), "eins", "nachts", "platzlos", "gross:%s" % str(waehle("gross", range(3)).front())]:
+			if a == "nachts" and s % 720 > 120 or a.ends_with("<null>"):
+				continue
+			var g: bool = a.begins_with("gross")
+			if not darf(a, g):
+				continue
+			if a == "platzlos":
+				doch_nicht(a)
+				continue
+			if s - klein < KLEIN.x or g and s - gross < GROSS or s - float(war.get(a, [-INF]).back()) < (TAGE - 1) * 720.0:
+				f.append("ereignisuhr: %s zu früh bei %d s" % [a, s])
+			klein = s
+			gross = s if g else gross
+			war.get_or_add(a, []).append(s)
+	var n: int = war.values().reduce(func(a, l): return a + l.size(), 0)
+	print("EREIGNISUHR 25 h: %d Ereignisse, %d Arten" % [n, war.size()])
+	if n < 80 or n > 150 or war.size() < 35 or war.values().any(func(l): return l.size() < 2):
+		f.append("ereignisuhr: %d Ereignisse, %d Arten" % [n, war.size()])
+	for i in 2:
+		var k: String = ["ereignisse", "klima"][i]
+		if alt[i] == null:
+			main.prog.erase(k)
+		else:
+			main.prog[k] = alt[i]
+	main.prog["spielzeit"] = alt[3] if alt[3] != null else 0.0
+	frei = alt[2]
+	fragt.clear()
+	schlaeft.clear()
+	return f

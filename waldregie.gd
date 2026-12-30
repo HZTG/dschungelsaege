@@ -49,7 +49,7 @@ func vorrat() -> Array:
 
 
 func naechstes() -> String:
-	var l := vorrat().filter(func(a): return a != zuletzt.back() if a in ["szene", "wanderer"] and not zuletzt.is_empty() else not a in zuletzt)
+	var l := vorrat().filter(func(a): return a in ["szene", "wanderer"] or main.ereignisse.reif("wald:" + a)).filter(func(a): return a != zuletzt.back() if a in ["szene", "wanderer"] and not zuletzt.is_empty() else not a in zuletzt)
 	var a: String = l.pick_random()
 	zuletzt = (zuletzt + [a]).slice(-MERKT)
 	return a
@@ -66,16 +66,19 @@ func _host(delta: float) -> void:
 	if uhr_h > 0.0:
 		return
 	uhr_h = 12.0
-	if stoert():
+	if stoert() or main.ereignisse.ruht():
 		return
 	var l := im_wald()
 	if l.is_empty():
 		return
 	var a := "wanderer" if not fk.wanderer.heute_da() and randf() < 0.5 else naechstes()  # der seltene Besucher kommt früh am Tag
-	if starte(a, l.pick_random()):
+	if not a in ["szene", "wanderer"] and not main.ereignisse.darf("wald:" + a):   # die zwei fragen selbst: es gibt viele davon
+		zuletzt.pop_back()
+	elif starte(a, l.pick_random()):
 		uhr_h = randf_range(PAUSE[0], PAUSE[1])
 	else:
 		zuletzt.pop_back()
+		main.ereignisse.doch_nicht("wald:" + a)
 
 
 func starte(a: String, p: Node) -> bool:

@@ -44,13 +44,18 @@ func schlag(s: int, i: int) -> void:
 	naechst[s] = float(naechst.get(s, randf_range(PAUSE[0], PAUSE[1]) * 0.5)) - minf(vergangen, 3.0)  # nur Zeit, in der wirklich gehackt wird
 	if naechst[s] > 0.0 or main.t_hp[i] < main.tree_max_hp(i) * 0.25:
 		return
+	var n := naechste(s)
+	if n < 0 or not main.ereignisse.darf("wunder:%d" % n):
+		zuletzt[s].pop_back()
+		return
 	naechst[s] = randf_range(PAUSE[0], PAUSE[1])
-	ansagen(s, i, naechste(s))
+	ansagen(s, i, n)
 
 
 func naechste(s: int) -> int:
 	var alt: Array = zuletzt.get(s, [])
-	var n: int = range(ARTEN.size()).filter(func(k): return not k in alt).pick_random()
+	var l: Array = main.ereignisse.waehle("wunder", range(ARTEN.size()).filter(func(k): return not k in alt))
+	var n: int = -1 if l.is_empty() else l.pick_random()
 	zuletzt[s] = (alt + [n]).slice(-7)
 	return n
 
