@@ -31,6 +31,9 @@ var karte: PanelContainer   # Erklär-Kärtchen unter der Maus
 var maus_frei := false      # [Alt] gehalten: Mauszeiger da, zum Drüberfahren
 var ziel := Vector3.INF     # Kompass-Ziel der Ziel-Karte
 var ziel_name := ""
+var brett: StyleBoxTexture  # nur am PC: Holz statt schwarzer Kasten (hud_schilder.gd)
+
+const SCHILDER := preload("res://hud_schilder.gd")
 
 const BUFF_ICON := {"speed": "item_kokos", "power": "item_melone", "monkey": "item_banane", "sell": "item_grillfisch", "pilz": "item_pilz",
 	"gold": "item_gold", "torte": "torte", "brot": "brot", "geschichte": "opa", "karte": "item_juwel", "scharf": "item_messer", "zig": "item_zigarette", "joint": "item_joint", "zigarre": "item_zigarre", "ausgeruht": "item_hocker", "nickerchen": "wk_haengematte",
@@ -100,6 +103,7 @@ func _process(delta: float) -> void:
 	if pill:
 		_pill_tick()
 	if not main.mobile:  # dort touch._anzeigen
+		_ort_tick()
 		_fenster_frei()
 
 
@@ -172,7 +176,7 @@ func _bau() -> void:
 	quests.bauen()
 	quests.offset_left = -14
 	quests.offset_right = -14
-	quests.offset_top = 60
+	quests.offset_top = 60 if m.mobile else 12
 	quests.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	# Uhr oben rechts, im selben Kästchen wie Ort und Zeit (info_label)
 	uhr = Control.new()
@@ -187,10 +191,7 @@ func _bau() -> void:
 	m.info_label.offset_right = -14
 	m.info_label.offset_top = 10
 	if not m.mobile:
-		var ks: StyleBoxFlat = m.hud_sb(6)
-		ks.content_margin_left = 14
-		ks.content_margin_right = 46
-		m.info_label.add_theme_stylebox_override("normal", ks)
+		_schilder()
 	m.info_label.modulate.a = 1.0
 	m.info_label.add_theme_font_size_override("font_size", 21)
 	if m.mobile:  # oben rechts ist die Knopf-Reihe (touch.gd): Uhrzeit und Aufgaben rutschen darunter
@@ -269,6 +270,29 @@ func _bau() -> void:
 	pill_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pill_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pill.visible = false
+
+
+## Geld, Rucksack und Level auf einer Tafel, Ort und Uhr ohne Kasten unter der Zieltafel
+func _schilder() -> void:
+	var m = main
+	brett = SCHILDER.rahmen(true)
+	m.stats_panel.add_theme_stylebox_override("panel", SCHILDER.rahmen())
+	var frei := StyleBoxEmpty.new()
+	frei.content_margin_right = 46
+	m.info_label.add_theme_stylebox_override("normal", frei)
+	m.info_label.add_theme_color_override("font_outline_color", Color(0.13, 0.07, 0.03, 0.95))
+	m.info_label.add_theme_constant_override("outline_size", 8)
+
+
+## Ort und Uhr hängen unter der Zieltafel und rücken hoch, wenn sie zu ist
+func _ort_tick() -> void:
+	var k: Control = quests.kasten
+	var y: float = 10.0
+	if quests.visible and k.is_visible_in_tree():
+		y = k.global_position.y - root.global_position.y + k.size.y * quests.scale.y + 6.0
+	main.info_label.offset_top = y
+	uhr.offset_top = y - 1.0
+	uhr.offset_bottom = y + 33.0
 
 
 ## Der Gastgeber sieht unten links seinen Code zum Einladen, aber nur in den ersten Minuten und solange er allein ist.
