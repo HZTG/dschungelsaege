@@ -1,7 +1,7 @@
 extends "res://wald216.gd"
 ## Runde 217: jede Nacht passiert genau ein Abenteuer im Wald. Der Host sucht eins aus (erst alle nacheinander, die Tierparty zuerst, danach
-## gemischt) und stellt es 35 bis 80 Meter neben jemanden, der im Wald ist, sonst an den Waldrand beim Camp. Damit niemand sucht: Banner, ein
-## Lichtstrahl über den Bäumen, Geräusche aus der Richtung, ein Zeichen auf Kompass und kleiner Karte.
+## gemischt) und stellt es 35 bis 80 Meter neben jemanden, der im Wald ist, sonst an den Waldrand beim Camp. Ein Banner sagt, was los ist, und
+## man hört es aus der Richtung. Kein Zeichen, kein Pfeil, kein Lichtstrahl (Adrian: "sonst findet man jedes Secret ja sofort").
 ## Stand: prog.wald216.nacht {Abenteuer: wie oft geschafft, zuletzt: Nummer, mond...}. Schlafen und Zeit gehören anderen Dateien, hier wird nur gelesen.
 
 const REIHE_N := ["nachtparty", "gespenst", "schlafwandler", "polarlicht", "mondleiter"]
@@ -9,19 +9,6 @@ const AB_ZONE := {"schlafwandler": 1, "gespenst": 1, "polarlicht": 1, "nachtpart
 const GEWICHT := {"schlafwandler": 3, "gespenst": 2, "polarlicht": 2, "nachtparty": 4, "mondleiter": 1}
 const RUF_S := 9.0
 const VERSUCHE := 1200        # Punkte je Größe, bevor es enger werden darf
-const STRAHL := "shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
-uniform vec3 farbe : source_color = vec3(1.0);
-uniform float da = 0.0;
-void fragment() {
-	float quer = abs(dot(normalize(NORMAL), normalize(VIEW)));
-	float v = clamp(UV.y * 2.0, 0.0, 1.0);        // oben 0, unten 1
-	float hoch = pow(v, 1.4);
-	float lauf = 0.75 + 0.25 * sin(v * 26.0 + TIME * 2.4);
-	ALBEDO = farbe * (0.6 + 0.4 * quer);
-	ALPHA = quer * quer * hoch * lauf * da * 0.85;
-}"
-
 var war_nacht := false
 var warte := 14.0             # Host: so lange nach Einbruch der Nacht
 var dran := ""                # alle: das läuft gerade
@@ -29,8 +16,6 @@ var gewesen := false          # Host: heute war schon etwas
 var such := {}                # Host: Suche nach einem Platz, siehe _suchen
 var takt := 0.0
 var ruf_t := 3.0
-var strahl: MeshInstance3D
-var strahl_da := 0.0
 
 
 func bauen() -> void:
@@ -53,7 +38,7 @@ func kahl(p: Vector3) -> bool:
 	return m != null and m.laeuft() and m.kahl().any(func(k): return p.distance_to(main._flat(k[0])) < k[1] + 0.3)
 
 
-## Kompass, kleine Karte und Weltkarte: [Ort, Name, Farbe] oder leer
+## Für Geräusche und Entdecker-Wand: [Ort, Name, Farbe] oder leer
 func zeichen() -> Array:
 	var m := modul_()
 	return [m.zeig_ort(), m.titel_n, m.farbe] if m and m.laeuft() and m.strahl_an else []
@@ -71,7 +56,7 @@ func _process(delta: float) -> void:
 			_host()
 		if not such.is_empty():
 			_weitersuchen()
-	if not headless and (dran != "" or strahl_da > 0.0):
+	if not headless and dran != "":
 		_zeigen(delta)
 
 
@@ -231,8 +216,6 @@ func an_fx(nm: String, d: Dictionary, laut: bool) -> void:
 		return
 	main.show_banner(main.tr(m.titel_n), main.tr(m.satz_n))
 	main.play_sfx("sz_stern", null, -5.0, 0.8)
-	if m.strahl_an and fk.wegvogel.ziel == Vector3.INF and not fk.im_lied():
-		fk.wegvogel.zeig(m.zeig_ort())
 
 
 @rpc("authority", "call_local", "reliable")
@@ -248,32 +231,8 @@ func aus_fx() -> void:
 
 func _zeigen(delta: float) -> void:
 	var z := zeichen()
-	strahl_da = move_toward(strahl_da, 0.0 if z.is_empty() or modul_().eigen_strahl else smoothstep(9.0, 30.0, ich_ab(z[0])), delta * 0.8)
-	if strahl == null:
-		if z.is_empty():
-			return
-		var c := CylinderMesh.new()
-		c.top_radius = 3.6
-		c.bottom_radius = 1.5
-		c.height = 70.0
-		c.radial_segments = 7
-		c.rings = 1
-		c.cap_top = false
-		c.cap_bottom = false
-		var s := ShaderMaterial.new()
-		s.shader = Shader.new()
-		s.shader.code = STRAHL
-		strahl = MeshInstance3D.new()
-		strahl.mesh = c
-		strahl.material_override = s
-		strahl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		main.add_child(strahl)
-	strahl.visible = strahl_da > 0.01
 	if z.is_empty():
 		return
-	strahl.position = z[0] + Vector3(0, 35.0, 0)
-	strahl.material_override.set_shader_parameter("farbe", z[2])
-	strahl.material_override.set_shader_parameter("da", strahl_da)
 	ruf_t -= delta
 	if ruf_t <= 0.0:
 		ruf_t = RUF_S
@@ -344,3 +303,6 @@ func posen() -> void:
 		fk.gespenst.probe_los(2)
 		main._pose(fk.gespenst.o_() + (main.CENTER - fk.gespenst.o_()).normalized() * -42.0, fk.gespenst.o_(), 0.12)
 		await get_tree().create_timer(5.0).timeout])
+	main.shot_posen.append(["nacht_karte", func():  # Update 221: auf der Karte steht nichts davon
+		main.open_overlay("weltkarte")
+		await get_tree().create_timer(2.0).timeout])

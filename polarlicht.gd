@@ -47,7 +47,6 @@ func _init() -> void:
 	farbe = Color(0.35, 1.0, 0.6)
 	ruf = ["sz_stern", 0.7]
 	radius_n = 2.6
-	eigen_strahl = true
 
 
 func hier() -> Vector3:
@@ -138,8 +137,6 @@ func neuer_stand(d: Dictionary) -> void:
 	strahl_an = st.get("ph", "") != "ende"
 	if d.has("k") and not bau.is_empty() and bau.has("fuss"):
 		_pflanze()
-	if d.has("k") and int(d.k) > 0 and not headless and ich_ab(hier()) < 90.0 and fk.wegvogel.ziel == Vector3.INF:
-		fk.wegvogel.zeig(hier())
 
 
 func _stoff(unten: Color, oben: Color, wehen: float) -> ShaderMaterial:

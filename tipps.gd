@@ -124,7 +124,7 @@ const TIPPS := {
 		"Psst... auf jeder geheimen Lichtung ist eine Höhlenmalerei. Sie verrät, wo ein Schatz vergraben ist (X im Boden)!",
 		"Tipp: Jede dritte Nacht ist Vollmond: +10 % Geld bis zum Morgen. Bei Nebel zahlt der Händler sogar 30 % mehr.",
 		"Tipp: Auf dem Festplatz (südöstlich vom Camp, am Rundweg) gibt es Axtwerfen, eine Schnitzbank und die Holz-Börse.",
-		"Tipp: Manchmal kommt Händler Mo vorbei (lila im Kompass). Er hat seltene Sachen, aber nur 4 Minuten!",
+		"Tipp: Manchmal kommt Händler Mo vorbei (lila Punkt auf der Karte). Er hat seltene Sachen, aber nur 4 Minuten!",
 		"Tipp: In jeder neuen Zone werden alle Preise und Holzwerte kleiner. Euer gespartes Geld ist dort also mehr wert.",
 		"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten.",
 	],

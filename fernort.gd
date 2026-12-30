@@ -204,8 +204,7 @@ func _rufen(delta: float) -> void:
 	if ruf_t < (RUF_NACH if fertig else RUF_SPAET) or fk.wegvogel.ziel != Vector3.INF:
 		return
 	gerufen = int(main.season)
-	fk.wegvogel.zeig(node.position)
-	main.notify_local(tr(ruf) + " " + tr("Folge den Pfeilen am Boden!"))
+	main.notify_local(tr(ruf))
 	main.play_sfx("funkeln", null, -4.0)
 
 

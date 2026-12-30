@@ -7,6 +7,7 @@ const BREITE := 360.0
 const GOLD := Color(1, 0.84, 0.35)
 const WICHTIG_AB := 1.0    # Käufe unter diesem Wert sind Kleinkram, der steht nur auf der Holztafel
 const DA := 7.0            # so nah gilt man als angekommen
+const NAH := 45.0          # Entdeckungen erst, wenn man fast davor steht
 ## Lumis Schritte in kurz (Bedingung aus tutorial.SCHRITTE). Ihr Satz steht nur oben auf ihrer Tafel, nie noch einmal hier.
 const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", "Sammle die Stämme ein"], "sold": ["st_muehle", "Verkauf das Holz"],
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
@@ -65,7 +66,7 @@ func naechstes() -> Dictionary:
 	if not wu.is_empty() and not m.raten.spass(wu.id):  # vv-mitte: Spaß-Wünsche zeigen nur Pfeile, hier bleibt das Hauptziel stehen
 		return _z("wunsch_" + wu.id, wu.icon, wu.name, m.raten.holz_satz(wu) if int(wu.get("fehlt", 0)) > 0 else ("Folge den gelben Pfeilen." if m.money >= wu.preis else "Folge den gelben Pfeilen. Dein Geld reicht noch nicht."), wu.pos, wu.ort, true)
 	var mo: Dictionary = m.grossmomente.ziel() if m.grossmomente else {}  # Update 165: ein großer Moment geht vor
-	if not mo.is_empty():
+	if _nah(pp, mo):
 		return _z("moment", "t_zone", mo.titel, mo.text, mo.pos, "Großer Moment", true)
 	if m.draussen:  # Update 166: Werft, Überfahrt und Winterinsel
 		var iz: Dictionary = m.draussen.insel.zielkarte()
@@ -98,20 +99,20 @@ func naechstes() -> Dictionary:
 		var nt: Dictionary = m.sbau.naechstes()
 		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Kettensägen-Bank", true)
 	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
-	if not er.is_empty():
+	if not er.is_empty() and (er.k == 25 or _nah(pp, er)):
 		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
 	var hk: Dictionary = m.draussen.himmel.ziel() if m.draussen else {}  # Update 171: Sternstein, Finsternis-Blumen
-	if not hk.is_empty():
+	if _nah(pp, hk) or hk.get("titel", "").begins_with("Bring"):
 		return _z("himmel_" + hk.titel, "hi_blume4" if hk.titel.begins_with("Pflück") else "hi_stein", hk.titel, hk.text, hk.pos, "Schmiede" if hk.titel.begins_with("Bring") else "Wald", true)
 	var vk: Dictionary = m.draussen.verborgen.ziel() if m.draussen else {}  # Update 171: die Schatzkarte ist fertig
-	if not vk.is_empty():
+	if _nah(pp, vk):
 		return _z("schatzkarte", "vb_karte", vk.titel, vk.text, vk.pos, "Rotes Kreuz", true)
 	if m.funktionen.opaaxt.bereit(m._pname(m._my_id())):  # Update 163
 		return _z("opaaxt", "sa_%d" % m.funktionen.opaaxt.naechste_m(m._pname(m._my_id())), "Bring Opa seine Axt", "Er sitzt am Lagerfeuer und macht sie besser.", m.geschichten.opa_pos(), "Opa Ewald", true)
 	var wz: int = m.funktionen.wunder.bereit()
-	if wz > 0:
-		var wo: Node3D = m.funktionen.wunder._naechste(wz)
-		return _z("wunder_%d" % wz, "wu_%d" % wz, "Weck das Wunder in Zone %d" % wz, "Geh zum besonderen Ort mit den Glühwürmchen und drück [E].", wo.global_position if wo else Vector3.INF, "Zone %d" % wz, true)
+	var wo: Node3D = m.funktionen.wunder._naechste(wz) if wz > 0 else null
+	if wo and _nah(pp, {"pos": wo.global_position}):
+		return _z("wunder_%d" % wz, "wu_%d" % wz, "Weck das Wunder in Zone %d" % wz, "Geh zum besonderen Ort mit den Glühwürmchen und drück [E].", wo.global_position, "Zone %d" % wz, true)
 	if m.funktionen.kapitel.offen() >= 0:
 		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Kapitel-Pfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Kapitel-Pfahl", true)
 	if ende:
@@ -122,6 +123,12 @@ func naechstes() -> Dictionary:
 	if waechter and lf <= 0:
 		return _z("waechter", "t_zone", "Fäll den Wächter vor Zone %d" % nz, m.waechter.trick.tipp(nz - 1), m.waechter.waechter_pos(nz), "Wächter", true)
 	return _faellen(pp, nz, lf)
+
+
+## Update 221 (Adrian: "nicht zu jedem Secret, sonst findet man jedes Secret ja sofort"): Entdeckungen stehen erst hier, wenn man fast davor steht
+func _nah(pp: Vector3, z: Dictionary) -> bool:
+	var o: Vector3 = z.get("pos", Vector3.INF)
+	return o != Vector3.INF and main._flat(pp).distance_to(main._flat(o)) < NAH
 
 
 ## Was man sich gerade leisten kann, oder leer. Update 179 (Adrian: "jedesmal wenn ich genug Geld hab wird meine Hauptmission nicht mehr angezeigt"):
@@ -562,7 +569,19 @@ func selbsttest() -> Array:
 	for wz in m.funktionen.wunder.WUNDER:
 		m.unlocked_zone = wz
 		m.prog["wunder"] = {"n": {str(wz): m.funktionen.wunder.noetig(wz)}}
+		var steht: Vector3 = m.local_player.global_position
+		m.local_player.global_position = m.CENTER
+		if str(naechstes().id).begins_with("wunder"):  # Update 221: aus der Ferne verrät die Karte nichts
+			f.append("zielkarte: verrät Wunder %d schon im Camp" % wz)
+		var lm := Node3D.new()  # die echten stehen im Selbsttest noch nicht
+		lm.set_meta("zone", wz)
+		lm.add_to_group("landmarke")
+		add_child(lm)
+		lm.global_position = m._at_q(0.5, (float(m.ZR[wz - 1]) + float(m.ZR[wz])) * 0.5)
+		m.local_player.global_position = m.funktionen.wunder._naechste(wz).global_position
 		var g := naechstes()
+		m.local_player.global_position = steht
+		lm.free()
 		if m.funktionen.wunder.bereit() != wz or m.icon_tex("wu_%d" % wz) == null:
 			f.append("zielkarte: Wunder %d" % wz)
 		arten[str(g.id).get_slice("_", 0)] = true

@@ -669,8 +669,6 @@ func bild(delta: float) -> void:
 	if schon_gesagt != akt.id and weit < 48.0 and not headless:
 		schon_gesagt = akt.id
 		main.notify_local(tr(SZ[akt.id][3]))
-		if main.funktionen.wegvogel.ziel == Vector3.INF:
-			main.funktionen.wegvogel.zeig(o)
 	ruf_t -= delta
 	if ruf_t <= 0.0 and ende_t < 0.0:
 		ruf_t = randf_range(4.0, 6.0)

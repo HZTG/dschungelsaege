@@ -1,7 +1,7 @@
 extends "res://wald216.gd"
 ## Runde 217: Grundlage für die Abenteuer der Nacht (schlafwandler, gespenst, polarlicht, nachtparty, mondleiter). nachtregie.gd sucht aus, was heute
 ## Nacht los ist, sagt Bescheid und zeigt die Richtung. Der Host spielt (host_takt, wunsch), der Stand st geht an alle.
-## Gebaut wird erst, wenn jemand nah ist: weit weg ist nur der Lichtstrahl der Regie da, und nichts rechnet.
+## Gebaut wird erst, wenn jemand nah ist: weit weg ist nur das Geräusch der Regie da, und nichts rechnet.
 
 const N17 := "res://models/nacht217.glb"
 const FERN := 95.0
@@ -13,8 +13,7 @@ var ruf := ["pling", 1.0]    # Klang, der alle paar Sekunden aus der Richtung ko
 var radius_n := 2.5          # so viel freier Platz wird gesucht
 var kleinster := 1.7         # enger geht es nicht
 var platz_r := 0.0           # Host: so viel Platz war da
-var strahl_an := true         # Kompass, Karte und Lichtstrahl zeigen dorthin
-var eigen_strahl := false    # hat selbst etwas am Himmel, der Strahl der Regie bleibt aus
+var strahl_an := true         # man hört es von weitem
 
 var st := {}                 # Stand auf allen Rechnern, leer = heute Nacht nicht hier
 var bau := {}                # gebaute Sachen, bau.n = der Knoten am Ort
@@ -106,7 +105,7 @@ func mitte() -> Vector3:
 	return o_()
 
 
-## dorthin zeigen Lichtstrahl, Kompass und Vogel
+## von dort kommt das Geräusch
 func zeig_ort() -> Vector3:
 	return mitte()
 
