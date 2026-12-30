@@ -39,7 +39,7 @@ func _init() -> void:
 	_init_name("flasche")
 	wild = ZONE
 	radius = 4.6
-	titel = "Flaschen-Bach"
+	titel = "Flaschenbach"
 
 
 func bauen() -> void:

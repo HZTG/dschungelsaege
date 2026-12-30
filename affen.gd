@@ -13,9 +13,9 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/affenabwehr.glb"
 const WZ := {
-	"topf": {"name": "Lärm-Topf", "preis": 1200.0, "cd": 5.0, "info": "Kelle auf den Topf: Affen in 14 m halten sich die Ohren zu, lassen das Holz fallen und rennen weg."},
-	"spritze": {"name": "Bambus-Spritze", "preis": 8000.0, "cd": 0.9, "info": "Wasserstrahl auf einen Affen (20 m). Er schüttelt sich nass und lässt das Holz fallen."},
-	"koeder": {"name": "Bananen-Köder", "preis": 3000.0, "cd": 30.0, "info": "Korb mit Bananen auslegen. 40 s lang rennen die Affen in 25 m dorthin statt zum Holz."},
+	"topf": {"name": "Krachmacher", "preis": 1200.0, "cd": 5.0, "info": "Kelle auf den Topf: Affen in 14 m halten sich die Ohren zu, lassen das Holz fallen und rennen weg."},
+	"spritze": {"name": "Bambusspritze", "preis": 8000.0, "cd": 0.9, "info": "Wasserstrahl auf einen Affen (20 m). Er schüttelt sich nass und lässt das Holz fallen."},
+	"koeder": {"name": "Bananenköder", "preis": 3000.0, "cd": 30.0, "info": "Korb mit Bananen auslegen. 40 s lang rennen die Affen in 25 m dorthin statt zum Holz."},
 }
 const SITZ_Y := -0.46  # so tief sitzt ein Affe auf dem Boden
 const REIHE := ["topf", "spritze", "koeder"]
@@ -572,7 +572,7 @@ func wechseln() -> void:
 		if hat(t):
 			liste.append(t)
 	if liste.size() == 1:
-		main.notify_local("Noch keine Affen-Sachen. Am Affen-Stand im Viertel Handel gibt es Lärm-Topf, Spritze und Köder.")
+		main.notify_local("Noch nichts gegen Affen. Am Affenstand im Viertel Handel gibt es Krachmacher, Spritze und Köder.")
 		return
 	hand = liste[(liste.find(hand) + 1) % liste.size()]
 	waehle.rpc(hand)
@@ -814,7 +814,7 @@ func use(t: Array) -> void:
 func _karte() -> void:
 	if main.stationen == null:
 		return
-	var s := "[b]Affen-Schreck[/b]  ·  tut keinem Affen weh"
+	var s := "[b]Affenschreck[/b]  ·  tut keinem Affen weh"
 	if schaut_auf != "":
 		var w: Dictionary = WZ[schaut_auf]
 		s = "[b]%s[/b]  ·  %s\n%s" % [w.name, "gekauft" if hat(schaut_auf) else "kostet %s Geld" % main.fmt(main.preis_heute(w.preis)), w.info]
@@ -834,10 +834,10 @@ func _satz() -> String:
 		return ["Na? Zittern die Affen schon?", "Nachschub Bananen? Die wachsen hier überall!", "Klong macht der Topf, weg sind die Affen!"].pick_random()
 	match str(fehlt.pick_random()):
 		"topf":
-			return "Lärm-Topf! Affen hassen Krach! Nur %s!" % main.fmt(main.preis_heute(WZ.topf.preis))
+			return "Krachmacher! Affen hassen Krach! Nur %s!" % main.fmt(main.preis_heute(WZ.topf.preis))
 		"spritze":
-			return "Nasse Affen klauen nicht! Bambus-Spritze, %s!" % main.fmt(main.preis_heute(WZ.spritze.preis))
-	return "Bananen-Köder! Affen lieben Bananen mehr als Holz!"
+			return "Nasse Affen klauen nicht! Bambusspritze, %s!" % main.fmt(main.preis_heute(WZ.spritze.preis))
+	return "Bananenköder! Affen lieben Bananen mehr als Holz!"
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -924,7 +924,7 @@ func posen() -> void:
 			reakt_fx(k, arten[k])
 	ma.shot_posen.append(["affen_stand", func():
 		ma._pose(an.global_transform * Vector3(1.2, 0.5, -6.5), an.global_transform * Vector3(0, 1.4, 0), -0.12)
-		main.kurs.rufen(verkaeufer, "Lärm-Topf! Affen hassen Krach!")])
+		main.kurs.rufen(verkaeufer, "Krachmacher! Affen hassen Krach!")])
 	ma.shot_posen.append(["laerm_topf", func():
 		ma._pose(kn.global_transform * Vector3(0, 0.5, -9.0), kn.global_transform * Vector3(0, 0.5, -30.0), -0.05)
 		hand = "topf"

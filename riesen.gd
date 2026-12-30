@@ -10,7 +10,7 @@ const LEUTE := {
 	12: ["MAMMUT-MANNI", "RsSchal", "Schläft seit 300 Jahren", 14, ["gaehnt", "gaehnt", "faengt", "gaehnt"]],
 	16: ["GLUT-GUSTAV", "RsMonokel", "Zutritt nur mit guten Manieren", 14, ["faengt", "weicht", "faengt", "flext"]],
 	20: ["NEBEL-NORBERT", "RsMuetze", "Pssst! Nicht wecken", 15, ["gaehnt", "weicht", "gaehnt", "weicht"]],
-	24: ["KRISTALL-KLARA", "RsKrone", "Die Königin vom Kristall-Hain", 16, ["flext", "weicht", "faengt", "flext"]],
+	24: ["KRISTALL-KLARA", "RsKrone", "Die Königin vom Kristallhain", 16, ["flext", "weicht", "faengt", "flext"]],
 }
 const GROSS := 1.45
 const VORN := {24: 1.3}       # das Gesicht sitzt vor den Kristallen am Fuß

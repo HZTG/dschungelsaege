@@ -231,7 +231,7 @@ func _hilfe() -> void:
 	var t := "TASTEN  (F3 aus)\n"
 	for a in acts:
 		t += "%s: %s\n" % [str(main._bind_text(a[0])).split(" / ")[0], a[1]]
-	t += "Mausrad: Kamera-Zoom" if not main.build_mode else "Mausrad: Bauteil wählen"
+	t += "Mausrad: Kamerazoom" if not main.build_mode else "Mausrad: Bauteil wählen"
 	hilfe_lbl.text = t
 
 
@@ -343,13 +343,13 @@ func settings_tab(k: Node) -> void:
 	main._settings_check(k, "Kurze Filme beim Bauen", "filme")
 	main._settings_check(k, "Verrückte Tage (Mondtag, Riesenköpfe, Stummfilm, Musical)", "tage")
 	if main.mobile:
-		main._settings_check(k, "Kurze Runden mit Baum-Ziel", "runden")
+		main._settings_check(k, "Kurze Runden mit Baumziel", "runden")
 	main._settings_check(k, "Meldungen vorlesen", "tts")
 	main._settings_check(k, "Für Streamer: Codes und Namen verdecken", "streamer")
 	if not main.mobile:
-		main._settings_check(k, "Tasten-Hilfe zeigen (F3)", "hilfe")
+		main._settings_check(k, "Tastenhilfe zeigen (F3)", "hilfe")
 	if main.in_game:
-		var was := ["Ruckel-Messung starten", "Ruckel-Messung beenden"] if main.mobile else ["Ruckel-Messung starten (F9)", "Ruckel-Messung beenden (F9)"]
+		var was := ["Ruckelmessung starten", "Ruckelmessung beenden"] if main.mobile else ["Ruckelmessung starten (F9)", "Ruckelmessung beenden (F9)"]
 		main._btn(k, was[1] if ruckel.an else was[0], true, func():
 			ruckel.schalten(not ruckel.an)
 			main.open_overlay(""))

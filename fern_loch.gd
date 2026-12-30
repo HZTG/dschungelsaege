@@ -7,7 +7,7 @@ extends "res://fern216.gd"
 const PLATZ := AABB(Vector3(-1.9, 0, -1.2), Vector3(3.8, 2.4, 2.4))
 const ARTEN := ["socken", "disko", "kaese"]
 const ZONEN := [8, 10, 13]
-const NAMEN := ["Socken-Höhle", "Maulwurf-Disko", "Käse-Höhle"]
+const NAMEN := ["Sockenhöhle", "Maulwurf-Disko", "Käsehöhle"]
 const UNTER := ["Hier wohnen alle Socken, die je verschwunden sind", "Tief unter der Erde wird getanzt", "Es riecht nach Käse. Und jemand piepst"]
 const TIEF := -2700.0
 const START := Vector3(0, 0.1, -6.6)
@@ -69,7 +69,7 @@ func weiter() -> Node:
 
 func aufbau() -> void:
 	fern("Hoehlenloch")
-	fk.schild(drin, ["SOCKEN-HÖHLE", "DISKO UNTEN", "HIER KEIN KÄSE"][i_], Vector3(0, 2.5, -0.75), 52, Color(1.0, 0.95, 0.8))
+	fk.schild(drin, ["SOCKENHÖHLE", "DISKO UNTEN", "HIER KEIN KÄSE"][i_], Vector3(0, 2.5, -0.75), 52, Color(1.0, 0.95, 0.8))
 	for s in [-1.0, 1.0]:
 		saeule(0.5, 2.0, Vector3(s * 1.2, 0, 0.2))
 	if i_ == 0:

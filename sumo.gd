@@ -29,7 +29,7 @@ func _init() -> void:
 	z = -18
 	ab = 21
 	plaetze = 4
-	titel = "Kapi-Sumo"
+	titel = "Kapisumo"
 	icon = "ww_sumo"
 
 
@@ -192,7 +192,7 @@ func passiert(was: String, d: Array) -> void:
 				q.restart()
 				q.emitting = true
 			if not headless and fk.nah(node, 16.0):
-				main.notify_local(["Moppel gewinnt das Kapi-Sumo!", "Knödel gewinnt das Kapi-Sumo!"][gewinner])
+				main.notify_local(["Moppel gewinnt das Kapisumo!", "Knödel gewinnt das Kapisumo!"][gewinner])
 
 
 func stand() -> Array:

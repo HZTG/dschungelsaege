@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 			war_da = not war_da
 			if war_da and not main.prog.has("schild172"):
 				main.prog["schild172"] = 1
-				main._send_team(0, "Neben dem Dschungel-Dorf legt eine Insel an. Sie hat Augen! Heute Abend schwimmt sie weiter.")
+				main._send_team(0, "Neben dem Dschungeldorf legt eine Insel an. Sie hat Augen! Heute Abend schwimmt sie weiter.")
 		var soll: bool = k > 0.0 and not headless and main.local_player.global_position.z < -1140.0
 		if soll and node == null:
 			errichten()

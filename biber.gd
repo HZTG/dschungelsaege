@@ -451,7 +451,7 @@ func hat_fisch() -> bool:
 
 
 func fuellen() -> void:
-	kopf("BIBERSEE", "sf_regen", "Bringt den Bibern ihre Wunsch-Fische. Dann bauen sie weiter.")
+	kopf("BIBERSEE", "sf_regen", "Bringt den Bibern ihre Wunschfische. Dann bauen sie weiter.")
 	fk.seefische.wuensche()
 
 

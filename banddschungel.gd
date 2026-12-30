@@ -394,7 +394,7 @@ func karte(a: Control, x: float, y: float) -> void:
 	a.draw_style_box(main.guistil.brett(), r)
 	a.draw_texture_rect(main.icon_tex("bd_%d" % k[0]), Rect2(r.position + Vector2(14, 10), Vector2(72, 72)), false)
 	a._text(tr(TIERE[k[0]][0]), r.position + Vector2(96, 42), 22, a.CREME)
-	a._text(tr("Neu im Band-Buch!") if k[1] else tr("tanzt mit!"), r.position + Vector2(96, 68), 15, a.GOLD)
+	a._text(tr("Neu im Bandbuch!") if k[1] else tr("tanzt mit!"), r.position + Vector2(96, 68), 15, a.GOLD)
 
 
 # ---------------------------------------------------------------- Seite im Band-Buch
@@ -402,7 +402,7 @@ func karte(a: Control, x: float, y: float) -> void:
 func kachel(o: Control) -> void:
 	var g: Node = main.guistil
 	var n := stuecke(fk.ich()).size()
-	var k: PanelContainer = g.kachel(o, "bd_augen" if n == 0 else "bd_%d" % stuecke(fk.ich())[-1], g.GOLD, "Das Dschungel-Publikum", "Spielst du mit, leuchten im Dunkeln Augen. Zwölf scheue Tiere hören zu, und jedes hat etwas, bei dem es hervorkommt und tanzt.", [["Wer ist da?", true, func():
+	var k: PanelContainer = g.kachel(o, "bd_augen" if n == 0 else "bd_%d" % stuecke(fk.ich())[-1], g.GOLD, "Das Dschungelpublikum", "Spielst du mit, leuchten im Dunkeln Augen. Zwölf scheue Tiere hören zu, und jedes hat etwas, bei dem es hervorkommt und tanzt.", [["Wer ist da?", true, func():
 		fk.bandbuch.seite = BUCH
 		main._fill_overlay()]], "card_max" if n == TIERE.size() else "card")
 	g.balken(g.spalte(k), n, TIERE.size(), "%d / %d" % [n, TIERE.size()])
@@ -413,7 +413,7 @@ func seite() -> void:
 	var o: Control = main.overlay_body
 	var meine := stuecke(fk.ich())
 	var alle_da: bool = meine.size() == TIERE.size()
-	g.kachel(o, "bd_augen", g.GOLD, "Das Dschungel-Publikum", "Du kennst alle zwölf! Zünde das Harz an, dann kommen sie alle auf einmal." if alle_da else "So lockst du sie hervor. Spielt ihr zusammen, lernt ihr die Tiere auch zusammen kennen. Wer alle zwölf kennt, holt sie mit dem Harz alle auf einmal.",
+	g.kachel(o, "bd_augen", g.GOLD, "Das Dschungelpublikum", "Du kennst alle zwölf! Zünde das Harz an, dann kommen sie alle auf einmal." if alle_da else "So lockst du sie hervor. Spielt ihr zusammen, lernt ihr die Tiere auch zusammen kennen. Wer alle zwölf kennt, holt sie mit dem Harz alle auf einmal.",
 		[["Alle Seiten", true, func():
 			fk.bandbuch.seite = -1
 			main._fill_overlay()]], "card_max" if alle_da else "card")

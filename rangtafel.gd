@@ -329,7 +329,7 @@ func _karte() -> void:
 	if st == null:
 		return
 	var done: Array = main.prog.get("erf", [])
-	var s := "[b]Pokal-Regal[/b]  %d von %d Pokalen\nJeder Erfolg stellt einen Pokal hierher." % [done.size(), main.ERFOLGE.size()]
+	var s := "[b]Pokalregal[/b]  %d von %d Pokalen\nJeder Erfolg stellt einen Pokal hierher." % [done.size(), main.ERFOLGE.size()]
 	var n := 0
 	for e in main.ERFOLGE:
 		if not e[0] in done and n < 2:

@@ -13,7 +13,7 @@ const D := "dorf199"
 const SP := "spaetzonen"
 ## [Zone, Art, Rätsel, klarer Satz, Aufforderung, was am Ende gesagt wird, [Sprüche danach], Anzahl]
 const GESCHICHTEN := [
-	[3, "tanz", "An einem Ort, an dem es klappert, übt jemand heimlich Tanzschritte.", "Die Affen-Tanzschule steht bei Klapper-Klaus in Zone 3. Ihnen fehlt noch jemand mit Rhythmus!",
+	[3, "tanz", "An einem Ort, an dem es klappert, übt jemand heimlich Tanzschritte.", "Die Affentanzschule steht bei Klapper-Klaus in Zone 3. Ihnen fehlt noch jemand mit Rhythmus!",
 		"[E] Jetzt mittanzen!", "Du hast es im Blut! Ab heute üben wir jeden Tag.", ["Eins, zwei, drei, Hüpfer!", "Klaus tanzt auch. Nur sehr, sehr langsam.", "Mein linker Fuß ist schneller als der rechte."], 4],
 	[5, "folgen", "Drei Ferkel haben etwas Gelbes gerochen. Etwas sehr, sehr Großes und Gelbes.", "Die drei Ferkel wollen zum Bananenschiff in Zone 5. Allein finden sie nie hin.",
 		"[E] Komm mit, kleines Ferkel", "Grunz! So eine große Banane! Wir ziehen hier ein.", ["Grunz! Morgen fangen wir an zu essen.", "Schmatz. Nur mal kosten.", "Wir passen auf die Banane auf. Ganz bestimmt."], 3],
@@ -25,7 +25,7 @@ const GESCHICHTEN := [
 		"[E] Das Ei streicheln", "Piep? Bist du mein Berg?", ["Piep! Ich bin schon so groß wie ein Pilz.", "Wenn ich groß bin, trage ich auch Leute.", "Ich übe schnarchen. Hör mal: Chrrr."], 4],
 	[12, "suchen", "Ein großer Vogel im Wald hat ein kleines Geschwisterchen. Es liegt nur leider in Teilen herum.", "Bei der Großen Kuckucksuhr in Zone 12 steht eine kleine Uhr. Ihr fehlen drei Zahnräder.",
 		"[E] Zahnrad aufheben", "Kuckuck! Hihi. Ich gehe drei Minuten vor!", ["Kuckuck! Es ist genau jetzt.", "Kuckuck! Mein großer Bruder schläft beim Ticken ein.", "Kuckuck! Tick kommt vor Tack. Das habe ich gelernt."], 3],
-	[17, "pflegen", "Wo ein alter Baum flüstert, flüstert neuerdings noch jemand. Viel leiser.", "Beim Flüster-Baum in Zone 17 wächst ein ganz kleiner Baum. Er hat großen Durst.",
+	[17, "pflegen", "Wo ein alter Baum flüstert, flüstert neuerdings noch jemand. Viel leiser.", "Beim Flüsterbaum in Zone 17 wächst ein ganz kleiner Baum. Er hat großen Durst.",
 		"[E] Den kleinen Baum gießen", "Danke. Ich bin jetzt größer als ein Eichhörnchen.", ["Pssst. Ich lerne gerade flüstern.", "Der große Baum schnarcht nachts. Sag es keinem.", "Heute hat ein Käfer auf mir gesessen. Ein echter Käfer!"], 4]]
 const TAKT := 2.2              # alle so viele Sekunden springen die Affen
 const TREFFER := 0.45

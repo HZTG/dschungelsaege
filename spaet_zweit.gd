@@ -93,7 +93,7 @@ func _halten(log_id: int) -> void:
 func _host() -> void:
 	main.unlocked_zone = 15
 	main.day_time = 0.4
-	await _bis("Duell-Platz steht", func(): return fk.duell.node.global_position.y > -5.0, 60.0)
+	await _bis("Duellplatz steht", func(): return fk.duell.node.global_position.y > -5.0, 60.0)
 	main.wood_store = 100
 	main.money = 1.0e6
 	main.cfg.rune_ord = RUNEN

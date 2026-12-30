@@ -4,7 +4,7 @@ extends RefCounted
 const HOEHE := 170.0
 const DICK := 16.0
 const ETAGE := [0.0, 26.0, 52.0, 84.0, 118.0]
-const NAMEN := ["Wurzelhöhle", "Harzkammer", "Stadt der Tiere", "Ast-Wald", "Krone"]
+const NAMEN := ["Wurzelhöhle", "Harzkammer", "Stadt der Tiere", "Astwald", "Krone"]
 const PROFIL := [Vector2(0, 16.5), Vector2(4, 14.8), Vector2(10, 13.7), Vector2(20, 13.0), Vector2(30, 12.9), Vector2(42, 13.3), Vector2(52, 14.9), Vector2(62, 15.5), Vector2(72, 14.2), Vector2(82, 12.3),
 	Vector2(96, 11.0), Vector2(110, 10.0), Vector2(120, 9.2), Vector2(130, 7.6), Vector2(145, 5.0), Vector2(158, 2.6), Vector2(166, 0.7)]
 const INNEN := [Vector2(0, 12.3), Vector2(10, 11.4), Vector2(26, 10.6), Vector2(46, 10.9), Vector2(54, 12.4), Vector2(62, 12.7), Vector2(71, 11.4), Vector2(76, 8.0), Vector2(79.5, 0.4)]

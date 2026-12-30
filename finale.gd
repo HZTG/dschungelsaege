@@ -537,9 +537,9 @@ func _build_credits() -> void:
 		[26, Color(1, 0.85, 0.3), "Was ihr geschafft habt"],
 		[20, Color(1, 1, 1), "%s Geld verdient" % main.fmt(main.season_earned)],
 		[20, Color(1, 1, 1), "%d Bosse besiegt  ·  %d Einträge im Sammelbuch" % [main.trophies.size(), main.prog.get("book", {}).size()]],
-		[20, Color(1, 1, 1), "%d von %d Sammler-Äxten  ·  %.1f Stunden in dieser Runde" % [main.aexte.owned().size(), main.aexte.SAMMEL.size(), float(e.get("h", 0.0))]],
+		[20, Color(1, 1, 1), "%d von %d Sammleräxten  ·  %.1f Stunden in dieser Runde" % [main.aexte.owned().size(), main.aexte.SAMMEL.size(), float(e.get("h", 0.0))]],
 		[26, Color(1, 0.85, 0.3), "Mit dabei"],
-		[20, Color(1, 1, 1), "Fritz und seine Band  ·  die Affen und ihr König  ·  Gnom Gustav\nLumi die Fee  ·  alle Helfer  ·  die Katzen  ·  10 Gummi-Enten"],
+		[20, Color(1, 1, 1), "Fritz und seine Band  ·  die Affen und ihr König  ·  Gnom Gustav\nLumi die Fee  ·  alle Helfer  ·  die Katzen  ·  10 Gummienten"],
 		[26, Color(1, 0.85, 0.3), "Sterne"],
 		[18, Color(0.9, 0.9, 0.9), "★ Mega-Baum geschafft   ★ alle haben mitgehauen   ★ schneller als %d Stunden" % stern_stunden(main.season)],
 		[34, Color(1, 0.85, 0.3), "Danke fürs Spielen!"],
@@ -616,7 +616,7 @@ func fill() -> void:
 func progress_text() -> String:
 	var z: int = main.unlocked_zone
 	if main.won:
-		return "Mega-Baum geschafft! Neue Runde am Ur-Altar."
+		return "Mega-Baum geschafft! Neue Runde am Steinaltar."
 	if z < main.MAX_ZONE:
 		return "Noch %d Zonen bis zum Mega-Baum  (%d %%)" % [main.MAX_ZONE - z, int(100.0 * z / main.MAX_ZONE)]
 	return "Der Mega-Baum wartet! Ihr habt %d %% geschafft." % int(100.0 - 100.0 * main.draussen.spaet.dinge[25]._rest())

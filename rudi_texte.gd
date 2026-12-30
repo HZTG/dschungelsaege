@@ -5,7 +5,7 @@ extends RefCounted
 static var KAPITEL := [
 	{},
 	{"titel": "Nur drei Nüsse", "neu": "Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach!", "tratsch": "Es heißt Pumpel und hat nur drei Nüsse geliehen. Nur drei!", "wartet": "Pumpel sitzt auf der Nordstraße und braucht drei Nüsse.",
-		"ende": "Pumpel hat euch einen Schuldschein gegeben: drei Nüsse, zurück bis morgen. Großes Eichhörnchen-Ehrenwort!"},
+		"ende": "Pumpel hat euch einen Schuldschein gegeben: drei Nüsse, zurück bis morgen. Großes Eichhörnchenehrenwort!"},
 	{"titel": "Das Gipsbein", "neu": "Heute wollte Pumpel die Nüsse zurückgeben. Er liegt auf der Weststraße und stöhnt.", "tratsch": "Er hat sich das Bein gebrochen. Das linke. Oder das rechte?", "wartet": "Pumpel liegt auf der Weststraße. Hol die drei Nüsse zurück!",
 		"ende": "Der Gips war aus Zahnpasta. Pumpel ist erstaunlich gesund weggerannt."},
 	{"titel": "Tante Gerda", "neu": "Eine feine Dame mit sehr buschigem Kleid steht gegenüber vom Flohmarkt und fragt, ob Pumpel verreist ist.", "tratsch": "Seine Tante ist zu Besuch. Sie hat denselben Schwanz!", "wartet": "Tante Gerda steht gegenüber vom Flohmarkt. Frag sie nach Pumpel.",
@@ -49,12 +49,12 @@ static var K5 := [["Hrrrm! Ich bin Onkel Horst. Der Junge ist unschuldig. Ich ha
 	["Hff ... hff ... Tante Gerda. Oder Hans. Welcher Tag ist heute?", "Alle drei auf einmal? Kein Problem. Moment. Moment! Dreht euch kurz um!"],
 	["Ich bin Horst! Ich bin Hans! Ich bin Gerda! Ich bin müde.", "Familie ist wirklich anstrengend."]]
 static var K5_WER := ["Onkel Horst", "Cousin Hans", "Tante Gerda"]
-static var K6 := ["An das Huhn: 40 Körner. Grund: Hunger.", "An Frosti: 60 Nüsse für ein Nuss-Eis, in dem keine Nüsse waren.", "An Affe Fips: 99 Nüsse und eine Entschuldigung.", "An den Wind: 7 Nüsse. Er weiß, warum.", "An mich selbst: 100 Nüsse. Ich zahle aber nie zurück, der Kerl!", "An Richter Stachel: 85 Nüsse, dazu ein Kamm.", "An das Schnabeltier: 21 Nüsse und einen Löffel.", "An euch: 3 Nüsse. Rückgabe: morgen. Siehe gestern."]
+static var K6 := ["An das Huhn: 40 Körner. Grund: Hunger.", "An Frosti: 60 Nüsse für ein Nusseis, in dem keine Nüsse waren.", "An Affe Fips: 99 Nüsse und eine Entschuldigung.", "An den Wind: 7 Nüsse. Er weiß, warum.", "An mich selbst: 100 Nüsse. Ich zahle aber nie zurück, der Kerl!", "An Richter Stachel: 85 Nüsse, dazu ein Kamm.", "An das Schnabeltier: 21 Nüsse und einen Löffel.", "An euch: 3 Nüsse. Rückgabe: morgen. Siehe gestern."]
 static var K6_ENDE := ["Meine Sammlung! Ihr habt sie sortiert! Äh, ich meine: Was ist das denn?", "412 Nüsse? So viele Nüsse gibt es doch gar nicht. Nicht mehr."]
 ## Gläubiger: [Name, Forderung, was er sagt, wenn man ihn vertröstet]
 static var GLAEUBIGER := [["Frau Gack", "Gack! Vierzig Körner! Ich habe extra darauf gesessen!", "Zwei Tage? Gut. Aber ich brüte darüber!"],
 	["Richter Stachel", "Fünfundachtzig Nüsse und mein Kamm! Sehen Sie sich meine Stacheln an!", "Zwei Tage. Danach werde ich spitz."],
-	["Frosti", "Sechzig Nüsse für ein Nuss-Eis! Er sagte, die Nüsse bringt er später!", "Na gut. Ich habe Zeit. Mein Eis leider nicht."],
+	["Frosti", "Sechzig Nüsse für ein Nusseis! Er sagte, die Nüsse bringt er später!", "Na gut. Ich habe Zeit. Mein Eis leider nicht."],
 	["Affe Fips", "Neunundneunzig Nüsse! Und er hat mich Kokosnuss genannt!", "Zwei Tage. Und er sagt es noch einmal, aber freundlich."],
 	["Herr Schnabel", "Einundzwanzig Nüsse. Und meinen Löffel. Vor allem den Löffel!", "Ich esse so lange mit der Gabel. Suppe. Mit der Gabel!"]]
 static var K7_ENDE := ["Sind sie weg? Ich habe alles mitgeschrieben. Du lügst wunderbar!", "Moment, das war gar nicht gelogen? In zwei Tagen? Oh nein."]
@@ -74,7 +74,7 @@ static var K12_ENDE := ["Schulden: null! Ich fühle mich so leicht! Kann mir jem
 
 ## Danach: Alltag am Eichelhaus und Besuche in Verkleidung
 static var ALLTAG := ["Ich habe heute nichts geliehen! Es ist aber auch erst Vormittag.", "Willst du meine Schulden sehen? Es sind keine da! Schau, hier: keine!", "Ich habe mir aufgeschrieben, wo ich die Nüsse vergraben habe. Den Zettel habe ich auch vergraben.", "Das Haus ist eine Eichel. Im Winter esse ich den Balkon.", "Der Busch hat mir geschrieben. Wir sind jetzt Freunde.", "Richter Stachel kommt zum Tee. Wir haben ein Kissen besorgt. Ein dickes."]
-static var AUSREDE := ["Ich sammle für arme Eichhörnchen. Also für eines.", "Mein Zwilling hat seine Geldbörse in einem Baum vergessen. In welchem, hat er auch vergessen.", "Ich brauche das für die Wissenschaft. Die Wissenschaft hat Hunger.", "Ein Wal hat meinen Einkauf gegessen. Ja, hier. Ja, ein Wal.", "Ich bin vom Amt und muss das kurz nachmessen. Zu Hause. Mit den Zähnen.", "Ich gründe eine Bank. Man legt etwas hinein, und dann ist sie voll. Ich auch.", "Heute ist Leih-Tag! Steht im Kalender. Ich habe es selbst hineingeschrieben.", "Mein Arzt sagt, ich muss mehr leihen. Der Arzt bin ich."]
+static var AUSREDE := ["Ich sammle für arme Eichhörnchen. Also für eines.", "Mein Zwilling hat seine Geldbörse in einem Baum vergessen. In welchem, hat er auch vergessen.", "Ich brauche das für die Wissenschaft. Die Wissenschaft hat Hunger.", "Ein Wal hat meinen Einkauf gegessen. Ja, hier. Ja, ein Wal.", "Ich bin vom Amt und muss das kurz nachmessen. Zu Hause. Mit den Zähnen.", "Ich gründe eine Bank. Man legt etwas hinein, und dann ist sie voll. Ich auch.", "Heute ist Leihtag! Steht im Kalender. Ich habe es selbst hineingeschrieben.", "Mein Arzt sagt, ich muss mehr leihen. Der Arzt bin ich."]
 static var VERKLEIDET := [["Onkel Horst", ["bart"]], ["Tante Gerda", ["tuch", "kleid"]], ["ein Busch", ["busch"]], ["Professor Nussbaum", ["nase"]], ["ein sehr kranker Fremder", ["gips_l", "gips_r", "kruecke"]], ["Gräfin Bart von Gips", ["bart", "tuch", "gips_l"]], ["der Nikolaus, etwas zu früh", ["bart", "sack"]]]
 static var ERKANNT := ["Woran hast du mich erkannt? Am Schwanz? Es ist immer der Schwanz!", "Mist! Dabei hatte ich diesmal sogar einen Namen auswendig gelernt!", "Du bist zu klug für mich. Hier, das ist auch eine Nuss. Eine sehr große."]
 static var ZINSEN := ["Ich habe an dich gedacht! Hier ist alles zurück, und noch etwas dazu.", "Zurück mit Zinsen! Ich bin ja kein Dieb. Ich bin eine Bank mit Schwanz."]

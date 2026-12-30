@@ -28,8 +28,8 @@ const ARTEN := {
 	"affe": {"name": "Äffchen", "info": "Macht dir alles nach. Lernt hacken und legt Holz ins Lager", "futter": "banane"},  # Update 170: tierlehre.gd
 }
 const STUFE_F := [0, 3, 8, 15, 25]   # Futter-Zahl fuer Stufe 1..5
-const TIERFREUND := {"katze": "Camp-Katze streicheln", "pfau": "Pfau Rad schlagen lassen", "frosch": "Frosch kitzeln",
-	"eule": "Eule grüßen", "ameisen": "Ameisen-Straße anschauen", "begleiter": "Eigenen Begleiter streicheln"}
+const TIERFREUND := {"katze": "Campkatze streicheln", "pfau": "Pfau Rad schlagen lassen", "frosch": "Frosch kitzeln",
+	"eule": "Eule grüßen", "ameisen": "Ameisenstraße anschauen", "begleiter": "Eigenen Begleiter streicheln"}
 const PET_CD := 30000
 const LAUNE_GUT := 60.0     # Update 114: ab hier gute Laune (+2 % Geld), unter 25 trottet er traurig hinterher
 const LAUNE_BONUS := 0.02
@@ -337,7 +337,7 @@ func pfau_fx() -> void:
 	main.play_sfx("funkeln", pfau.global_position, -4.0, 0.9)
 	main.chips(pfau.global_position + Vector3(0, 1.5, 0), Color(0.3, 0.7, 1.0), 16)
 	if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(pfau.global_position)) < 4.0:
-		main.notify_local("Der Pfau schlägt ein Rad! Pfauen-Glück: +5 % Schaden für 2 Minuten.")
+		main.notify_local("Der Pfau schlägt ein Rad! Pfauenglück: +5 % Schaden für 2 Minuten.")
 
 
 # ---------------------------------------------------------------- Welt-Tiere bauen
@@ -756,7 +756,7 @@ func prompt(t: Array) -> String:
 		"frosch":
 			return "[E] Frosch kitzeln"
 		"ameisen":
-			return "[E] Ameisen-Straße anschauen"
+			return "[E] Ameisenstraße anschauen"
 		"glas":
 			return "[E] Glühwürmchen ins Glas locken (%d/%d)" % [int(main.prog.get("glaeser", 0)), GLAS_MAX]
 	return ""

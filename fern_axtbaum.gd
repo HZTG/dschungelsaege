@@ -16,7 +16,7 @@ const HALLO := ["Halt! Stehen bleiben! Ich bin ein gefährlicher Baum. Glaube ic
 const TRICKS := [
 	["Achtung! Ich hole aus! Und ... HAU RUCK!", "Daneben! Der Wind war schuld. Und die Sonne. Und die Axt."],
 	["Diesmal ziele ich. Zunge raus, Augen zu!", "Aua! Das war meine eigene Wurzel. Sag das bitte keinem weiter."],
-	["Pass auf, jetzt kommt der Wirbel-Hieb!", "Hast du gesehen, wohin sie geflogen ist? Ich kann ja schlecht hinterherlaufen."],
+	["Pass auf, jetzt kommt der Wirbelhieb!", "Hast du gesehen, wohin sie geflogen ist? Ich kann ja schlecht hinterherlaufen."],
 	["Ich nehme mal den Stiel. Der ist sicherer.", "Du lachst ja! Ein Baum lacht nie, wenn er gefällt wird. Merk dir das."],
 	["Jetzt mache ich es ohne Axt. Tieeef Luft holen!", "MENSCH FÄLLT! Mein erster! Mama, ich habe einen gefällt!"]]
 const NOCHMAL := ["MENSCH FÄLLT! Schon wieder! Ich bin ein Naturtalent!", "MENSCH FÄLLT! Und wie weich! Das nennt man Handwerk.", "MENSCH FÄLLT! Keine Sorge, ihr wachst ja nach. Oder?"]

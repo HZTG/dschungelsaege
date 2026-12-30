@@ -16,7 +16,7 @@ func teile_zahl() -> int:
 
 
 func aufgabe() -> String:
-	return "Dornen-Ranken drücken eine Riesenwurzel auf den Boden. Hack alle sechs unten durch."
+	return "Dornenranken drücken eine Riesenwurzel auf den Boden. Hack alle sechs unten durch."
 
 
 func bauen() -> void:
@@ -62,7 +62,7 @@ func nah(delta: float) -> void:
 func ziel_axt(i: int) -> Dictionary:
 	if i < 0 or i >= FUSS.size() or teil_ist(i) >= 1.0:
 		return {}
-	return {"name": "Dornen-Ranke", "pos": welt(FUSS[i]), "r": 0.5, "teil": teil_ist(i)}
+	return {"name": "Dornenranke", "pos": welt(FUSS[i]), "r": 0.5, "teil": teil_ist(i)}
 
 
 func hieb(_p: int, i: int, sek: float) -> void:

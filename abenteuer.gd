@@ -7,12 +7,12 @@ extends "res://zielmodul.gd"
 ## Weg im Spielstand: "a/b" Eintrag, "*" der größte unter allen, "a=x" wenn dort genau x steht. Listen zählen ihre Länge.
 const LISTE := [
 	["ab_netz", "Hüpfspinne", "Springe zehn Mal hintereinander auf Selmas Netz.", "fern/netz/k", 10],
-	["ab_domino", "Klack, klack, klack", "Bringt die Baum-Dominos zu Fall.", "fern/domino/t", 1],
+	["ab_domino", "Klack, klack, klack", "Bringt die Baumdominos zu Fall.", "fern/domino/t", 1],
 	["ab_schafe", "Gute Nacht, Schafe", "Bringt alle Wolkenschafe in den Stall.", "fern/schafe/t", 1],
 	["ab_kroko", "Zahnarzt", "Putzt Krokodil Knirsch die Zähne und zieht ihm den Splitter.", "fern/kroko/g", 1],
 	["ab_schal", "Schal für eine Schlange", "Kuschelt mit Kordula, bis ihr Schal fertig ist.", "fern/schlange/k", 12],
 	["ab_beutel", "Staubwolke", "Klopft Herrn Schnorchel den vollen Beutel aus.", "fern/ameisenbaer/b", 1],
-	["ab_maschine", "Läuft wieder", "Bringt die Bananen-Maschine der Affen zum Laufen.", "fern/maschine/l", 1],
+	["ab_maschine", "Läuft wieder", "Bringt die Bananenmaschine der Affen zum Laufen.", "fern/maschine/l", 1],
 	["ab_kranich", "Papierflieger", "Faltet sieben Kraniche für die Leine.", "fern/kranich/n", 7],
 	["ab_mammut", "Eis am Stiel", "Hackt Mammut Momo aus dem Eis.", "fern/momo/n", 18],
 	["ab_pilz", "Gesundheit!", "Kitzelt Riesenpilz Hatschi, bis alle seine Lampen leuchten.", "fern/hatschi/n", 7],
@@ -20,11 +20,11 @@ const LISTE := [
 	["ab_versteck", "Ich sehe dich", "Findet fünf Verstecke im Wald.", "versteck", 5],
 	["ab_sternaffe", "Post vom Himmel", "Schleudert zehn Affen bis in den Weltraum.", "sternaffe/n", 10],
 	["ab_urlaub", "Fünf Sterne", "Verwöhnt die Affen im Urlaub, bis sie eine Karte schreiben.", "affenurlaub/k", 1],
-	["ab_pokal", "Trainer des Jahres", "Gewinnt mit dem Affen-Team einen Pokal.", "affenteam/p", 1],
+	["ab_pokal", "Trainer des Jahres", "Gewinnt mit dem Affenteam einen Pokal.", "affenteam/p", 1],
 	["ab_wummbo", "Bauchkrauler", "Krault Wummbo zehn Mal.", "wummbo/n", 10],
 	["ab_emma", "Stammkunde", "Sammle auf Emmas Karte alle Stempel.", "emma/*", 9],
 	["ab_rudi", "Rudis Geschichte", "Erlebt Rudis ganze Geschichte bis zum Schluss.", "rudi/v", 1],
-	["ab_erfinder", "Puff, Peng, Pling", "Entdeckt fünf Wirkungen an der Erfinder-Maschine.", "erfinder/p", 5],
+	["ab_erfinder", "Puff, Peng, Pling", "Entdeckt fünf Wirkungen an der Erfindermaschine.", "erfinder/p", 5],
 	["ab_pizza", "Pizzabäcker", "Backt zusammen zehn Pizzen.", "pizza/n", 10],
 	["ab_eis", "Hirnfrost", "Probiere fünf Eissorten.", "eis/*", 5],
 	["ab_chamaeleon", "Adlerauge", "Finde das Chamäleon drei Mal.", "chamaeleon/n/*", 3],
@@ -32,12 +32,12 @@ const LISTE := [
 	["ab_hochzeit", "Ja!", "Feiert eine Hochzeit im Camp.", "hochzeit/paare", 1],
 	["ab_dackel", "Meisterdetektiv", "Löst mit dem Dackel drei Fälle.", "dackel/n", 3],
 	["ab_socken", "Wo Socken wohnen", "Finde so viele Socken, bis König Schorsch dir seinen Thron schenkt.", "stube/*/sk", 6],
-	["ab_hoehle", "Kopfüber", "Hol dir den Baum aus der Kopfüber-Höhle.", "hoehle/wer/*", 1],
+	["ab_hoehle", "Kopfüber", "Hol dir den Baum aus der Kopfüberhöhle.", "hoehle/wer/*", 1],
 	["ab_konzert", "Inselrocker", "Spielt ein Konzert auf den Inseln.", "inselkonzert/n", 1],
 	["ab_platten", "Goldene Ohren", "Sammle drei goldene Schallplatten.", "goldplatten/*", 3],
-	["ab_kopf", "Dickschädel", "Erlebe den Riesenkopf-Tag.", "sondertag/art=kopf", 1],
-	["ab_stumm", "Bitte leise", "Erlebe den Stummfilm-Tag.", "sondertag/art=stumm", 1],
-	["ab_musical", "Alle singen mit", "Erlebe den Musical-Tag.", "sondertag/art=musical", 1],
+	["ab_kopf", "Dickschädel", "Erlebe den Riesenkopftag.", "sondertag/art=kopf", 1],
+	["ab_stumm", "Bitte leise", "Erlebe den Stummfilmtag.", "sondertag/art=stumm", 1],
+	["ab_musical", "Alle singen mit", "Erlebe den Musicaltag.", "sondertag/art=musical", 1],
 	["ab_knorbert", "Baum gegen Mensch", "Lass dich von Knorbert fällen, bis er seine Prüfung schafft.", "fern/axtbaum/m", 1],
 	["ab_zeit", "Ich war das nicht", "Benutze die falsche Zeitmaschine.", "fern/zeit/n", 1],
 	["ab_karla", "Warme Füße", "Bringt Karla so viel Wolle, bis beide Riesensocken fertig sind.", "fern/karla/n", 16],
@@ -102,7 +102,7 @@ func geben(e: Array) -> void:
 	main.prog["abenteuer"] = main.prog.get("abenteuer", []) + [e[0]]
 	var g: float = main.zone_value(main.unlocked_zone) * LOHN * main.lohn_mult()
 	main.money += g
-	main._send_team(0, "ABENTEUER-MEDAILLE: %s!  +%s Geld" % [e[1], main.fmt(g)])
+	main._send_team(0, "ABENTEUERMEDAILLE: %s!  +%s Geld" % [e[1], main.fmt(g)])
 	fk.momente.merken(str(e[1]), 0.3)
 
 
@@ -110,7 +110,7 @@ func geben(e: Array) -> void:
 func inhalt(ob: Control) -> void:
 	var g: Node = main.guistil
 	var da: Array = main.prog.get("abenteuer", [])
-	g.leiste(ob, tr("Abenteuer-Medaillen  %d / %d") % [da.size(), LISTE.size()])
+	g.leiste(ob, tr("Abenteuermedaillen  %d / %d") % [da.size(), LISTE.size()])
 	var r: GridContainer = g.raster(ob, 3)
 	for nur in [true, false]:
 		for e in LISTE:
@@ -143,7 +143,7 @@ func selbsttest() -> Array:
 	var kasten := VBoxContainer.new()
 	inhalt(kasten)
 	if kasten.get_child_count() < 2:
-		f.append("abenteuer: Tagebuch-Seite leer")
+		f.append("abenteuer: Tagebuchseite leer")
 	kasten.free()
 	main.prog = alt
 	main.money = geld

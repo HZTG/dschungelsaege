@@ -389,7 +389,7 @@ func req_pflege() -> void:
 			w[2] = 1.0
 			main._tell(s, "Holzgas aus 1 Holzkohle: die Säge ist vollgetankt!")
 		else:
-			main._tell(s, "Kein Sprit: du brauchst 1 Harz (Harz-Sprit) oder 1 Holzkohle (Holzgas). Kette und Öl sind wieder gut.")
+			main._tell(s, "Kein Sprit: du brauchst 1 Harz (Harzsprit) oder 1 Holzkohle (Holzgas). Kette und Öl sind wieder gut.")
 		main._send_inv(s)
 	all[nm] = w
 	main.prog["ks"] = all

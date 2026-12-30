@@ -10,7 +10,7 @@ const PLAN := {2: ["wurzel"], 3: ["panzer"], 4: ["trommel"], 5: ["eicheln"], 6: 
 	11: ["starr"], 12: ["sterne"], 13: ["versteck"], 14: ["eicheln"], 15: ["panzer"], 16: ["hitzkopf"], 17: ["trommel"], 18: ["lichter"], 19: ["versteck"],
 	20: ["wolke", "trommel"], 21: ["versteck", "starr"], 22: ["eicheln", "panzer"], 23: ["sterne", "wolke"], 24: ["lichter", "hitzkopf"]}
 const ARTEN := {  # Name, wie er zwischendurch neckt, Meldung am Anfang, deutlicher Tipp, falls es hakt
-	"wurzel": {"name": "WURZELKÖNIG", "neck": ["welle", "nuss"], "an": "", "tipp": "Schlag zuerst die leuchtenden Wurzel-Knoten kaputt, dann den Stamm."},
+	"wurzel": {"name": "WURZELKÖNIG", "neck": ["welle", "nuss"], "an": "", "tipp": "Schlag zuerst die leuchtenden Wurzelknoten kaputt, dann den Stamm."},
 	"panzer": {"name": "PANZERTRÄGER", "neck": ["welle"], "an": "Der PANZERTRÄGER hält seinen Schild vor sich und dreht sich langsam mit!", "tipp": "Lauf hinter den Panzerträger. Von hinten trifft jeder Hieb."},
 	"trommel": {"name": "SCHNARCHER", "neck": ["nuss"], "an": "Der SCHNARCHER ist eingeschlafen! Um ihn herum wackeln Trommeln.", "tipp": "Spring auf jede Trommel, dann wacht der Schnarcher auf."},
 	"eicheln": {"name": "HAMSTERBACKE", "neck": ["eichel"], "an": "HAMSTERBACKE lässt seine Eicheln laufen und hält den Stamm zu!", "tipp": "Fang die laufenden Eicheln. Renn einfach in sie hinein."},

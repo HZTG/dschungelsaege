@@ -208,9 +208,9 @@ func req(was: String) -> void:
 		d[wer] = true
 		main.prog["mammut"] = d
 		main._give(s, "eiskristall", 1)
-		main._tell(s, "Die Mammut-Dame blinzelt dir zu. Du findest 1 Eiskristall im Schnee.")
+		main._tell(s, "Die Mammutdame blinzelt dir zu. Du findest 1 Eiskristall im Schnee.")
 	else:
-		main._tell(s, "Die Mammut-Dame blinzelt dir zu und schläft weiter.")
+		main._tell(s, "Die Mammutdame blinzelt dir zu und schläft weiter.")
 
 
 @rpc("authority", "call_local", "reliable")

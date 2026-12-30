@@ -47,7 +47,7 @@ const SELTEN := {
 	"kroete": {"n": "Königin Unke", "s": ["Quak! Knie nieder! Oder hock dich hin, das zählt auch.", "Ich bin die Königin. Ja, wirklich. Nein, bitte NICHT küssen.", "Der Letzte, der mich geküsst hat, ist jetzt ein Frosch.", "Hiermit bist du Ritter vom feuchten Stein. Quak."]},
 	"baer": {"n": "Bärta, die Tanzbärin", "s": ["Eins, zwei, drei, und Drehung!", "Ich tanze Ballett. Die anderen Bären angeln. Langweilig.", "Tanz mit! Hüpf einfach, das sieht schon richtig aus.", "Bravo! Verbeugung! Und Abgang!"]},
 	"gerold": {"n": "Gerold, das ängstliche Gespenst", "s": ["AAAH! Ein Mensch! Tu mir nichts!", "Ich soll eigentlich spuken. Aber im Dunkeln fürchte ich mich.", "Kannst du mal buh sagen? Ganz leise? Zum Üben?", "HUCH! Das war gut. Zu gut. Ich gehe jetzt nach Hause."]},
-	"taxi": {"n": "Das Schnecken-Taxi", "s": ["Taxi! Wohin darf es gehen? Bitte nicht so weit.", "Zum Camp? Das sind ... Moment ... elf Tage.", "Mit Stau zwölf. Ich bin nämlich der Stau.", "Endstation! Wir sind einen halben Meter gefahren. Trinkgeld bekommst DU."]}}
+	"taxi": {"n": "Das Schneckentaxi", "s": ["Taxi! Wohin darf es gehen? Bitte nicht so weit.", "Zum Camp? Das sind ... Moment ... elf Tage.", "Mit Stau zwölf. Ich bin nämlich der Stau.", "Endstation! Wir sind einen halben Meter gefahren. Trinkgeld bekommst DU."]}}
 
 var g := {}                    # wer gerade da ist: {art, selten, k: Weg, q: Abstand, ri, steht, n, f, kap, zeile, bis}
 var host_t := 0.0

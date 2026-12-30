@@ -421,9 +421,9 @@ func req_ente(i: int) -> void:
 	if have.size() >= ENTEN_N:
 		main.money += bonus * 5.0
 		main.play_fanfare.rpc()
-		main._send_team(0, "QUAAAK! %s hat die letzte Gummi-Ente gefunden! Alle 10! Die goldene Ente sitzt jetzt auf dem Sockel am Lagerfeuer. +%s" % [main._pname(s), main.fmt(bonus * 6.0)])
+		main._send_team(0, "QUAAAK! %s hat die letzte Gummiente gefunden! Alle 10! Die goldene Ente sitzt jetzt auf dem Sockel am Lagerfeuer. +%s" % [main._pname(s), main.fmt(bonus * 6.0)])
 	else:
-		main._send_team(0, "Quak! %s hat eine Gummi-Ente gefunden (%d / %d). Sie sitzt jetzt am Lagerfeuer. +%s" % [main._pname(s), have.size(), ENTEN_N, main.fmt(bonus)])
+		main._send_team(0, "Quak! %s hat eine Gummiente gefunden (%d / %d). Sie sitzt jetzt am Lagerfeuer. +%s" % [main._pname(s), have.size(), ENTEN_N, main.fmt(bonus)])
 
 
 # ---------------------------------------------------------------- Gnom Gustav
@@ -697,7 +697,7 @@ func party(secs: float, who: String, txt := "") -> void:
 	party_left = secs
 	if headless:
 		return
-	main.notify_local(txt if txt != "" else "%s hat den geheimen Code eingegeben: PARTY-MODUS!" % who)
+	main.notify_local(txt if txt != "" else "%s hat den geheimen Code eingegeben: PARTYMODUS!" % who)
 	main.play_fanfare()
 	main.play_sfx("rakete", null, 0.0, 1.0)
 	if not party_lights.is_empty():

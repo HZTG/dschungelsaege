@@ -481,7 +481,7 @@ func _leihen(id: int) -> void:
 	d["von"] = main._pname(id)
 	d["ok"] = 1
 	d["tag"] = tag()
-	reden.rpc(["Danke! Du bekommst es zurück. Großes Eichhörnchen-Ehrenwort. Diesmal wirklich!"], "schein", 1)
+	reden.rpc(["Danke! Du bekommst es zurück. Großes Eichhörnchenehrenwort. Diesmal wirklich!"], "schein", 1)
 	main._tell(id, "Pumpel gibt dir einen Schuldschein. Beim nächsten Besuch bringt er alles mit Zinsen zurück.")
 	main.sync_prog.rpc(main.prog)
 

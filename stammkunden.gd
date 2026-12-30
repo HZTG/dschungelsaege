@@ -26,14 +26,14 @@ const KUNDEN := {
 		["Summ, summ. Ich bin Moritz. Meine Bienen wollen ein Haus aus %s.", "Die Bienen sind eingezogen. Sie mögen dich. Glaub ich."],
 		["Die Königin will einen Balkon. Aus %s. Sie ist anspruchsvoll.", "Balkon fertig. Die Königin hat gewinkt. Mit allen sechs Beinen."],
 		["Zweites Haus! Die Bienen haben Freunde mitgebracht. %s?", "Jetzt summt es doppelt so laut. Das ist Musik!"],
-		["Ich bau einen Honig-Stand. Aus %s, bitte.", "Der erste Honig ist verkauft. Ans Faultier. Es schläft jetzt."],
-		["Für das große Bienen-Fest: %s für die Bühne!", "Die Bienen tanzen für dich. Du bist jetzt Ehren-Biene!"]]},
+		["Ich bau einen Honigstand. Aus %s, bitte.", "Der erste Honig ist verkauft. Ans Faultier. Es schläft jetzt."],
+		["Für das große Bienenfest: %s für die Bühne!", "Die Bienen tanzen für dich. Du bist jetzt Ehrenbiene!"]]},
 	"lotte": {"name": "Schnitzerin Lotte", "c": Color(0.4, 0.65, 0.4), "kap": [
 		["Guten Tag, ich bin Lotte. Ich schnitze Figuren. Hast du %s?", "Oh, das riecht gut! Daraus wird ein Affe. Ein frecher."],
 		["Mein Affe braucht einen Freund. Aus %s, wenn's geht.", "Jetzt sind es zwei Affen. Sie streiten schon. Wie echte!"],
-		["Ich will das ganze Camp schnitzen. Klein! Dafür %s.", "Das Sägewerk ist fertig. Daumen-groß. Mit Rad!"],
+		["Ich will das ganze Camp schnitzen. Klein! Dafür %s.", "Das Sägewerk ist fertig. So groß wie ein Daumen. Mit Rad!"],
 		["Jetzt kommt ihr dran, das Team! Dafür brauch ich %s.", "Du bist geschnitzt! Die Nase ist etwas groß. Kunst."],
-		["Mein Meisterstück: ein Baum aus %s, der nie fällt.", "Fertig! Er steht in meiner Stube. Danke, mein Lieblings-Holzfäller!"]]},
+		["Mein Meisterstück: ein Baum aus %s, der nie fällt.", "Fertig! Er steht in meiner Stube. Danke, mein Lieblingsholzfäller!"]]},
 }
 
 var figs := {}     # id -> {n, mesh, arm, bub, bub_t, lb, weg, zustand, gruss}
@@ -115,7 +115,7 @@ func _host_tick() -> void:
 		var st := stufe(wahl)
 		d.merge({"da": wahl, "zone": z, "n": MENGE[mini(st, 4)], "got": 0, "bis": jetzt + BLEIBT, "satz": mini(st, 4)}, true)
 		main.sync_prog.rpc(main.prog)
-		main._send_team(0, "%s wartet am Holzhof-Tor und will %s." % [KUNDEN[wahl].name, _holz(z)])
+		main._send_team(0, "%s wartet am Holzhoftor und will %s." % [KUNDEN[wahl].name, _holz(z)])
 	elif int(d.get("zone", 1)) > main.unlocked_zone:  # neue Runde: dieses Holz bekäme jetzt niemand
 		_weg(d)
 	elif jetzt > float(d.get("bis", 0.0)):

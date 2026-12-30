@@ -159,7 +159,7 @@ func _gast1() -> void:
 	m = await _an("fern_loch", Vector3(0, 0, -2.0))
 	m.will(0)
 	await _warte(3.0)
-	_pruef(m.drinnen(main.local_player.global_position) and m.raum != null, "in der Socken-Höhle")
+	_pruef(m.drinnen(main.local_player.global_position) and m.raum != null, "in der Sockenhöhle")
 	for k in 5:
 		m.req_innen.rpc_id(1, k)
 		await _warte(0.4)

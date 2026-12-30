@@ -2029,7 +2029,7 @@ func toggle_ride() -> void:
 		return
 	var da := meine_reittiere()
 	if da.is_empty():
-		main.notify_local("Noch kein Reittier. Kapi gibt es im Kapi-Stall im Camp (ab Zone 2).")
+		main.notify_local("Noch kein Reittier. Kapi gibt es im Kapistall im Camp (ab Zone 2).")
 		return
 	aufsitzen(reittier if reittier in da else da[0])
 

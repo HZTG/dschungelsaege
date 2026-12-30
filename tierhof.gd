@@ -14,7 +14,7 @@ const TIER := {
 	"troedel": ["Schildkröte Trödel", "Eine Schildkröte! Sie heißt Trödel und hat alle Zeit der Welt.", 1.0, ["Guten ... Morgen. Oder ... Abend?", "Ich bin schon ... fast ... da.", "Eile ist etwas für Affen."]],
 	"pingu": ["Pinguin Frostel", "Ein Pinguin! Er heißt Frostel. Niemand weiß, wie er in den Dschungel kam.", 1.15, ["Ganz schön warm hier. Hat jemand Eis?", "Ich watschle nicht. Ich schreite.", "Der Schal ist Mode. Nicht wegen der Kälte."]],
 	"schnabi": ["Schnabeltier Knut", "Ein Schnabeltier! Oder eine Ente mit Fell? Es heißt Knut.", 1.1, ["Bin ich eine Ente? Bin ich ein Biber? Ja.", "Mein Schnabel ist echt. Zieh nicht dran.", "Ich lege auch Eier. Aber nur, wenn keiner guckt."]],
-	"kueken": ["Riesen-Küken Krümeline", "Ein Küken! Es heißt Krümeline und ist jetzt schon größer als ein Huhn.", 1.0, ["PIEP! Oh, das war laut.", "Ich bin noch klein!", "Hast du Krümel? Ich esse auch Säcke voll."]],
+	"kueken": ["Riesenküken Krümeline", "Ein Küken! Es heißt Krümeline und ist jetzt schon größer als ein Huhn.", 1.0, ["PIEP! Oh, das war laut.", "Ich bin noch klein!", "Hast du Krümel? Ich esse auch Säcke voll."]],
 }
 const REIT := ["strauss", "troedel"]
 const BRUT_S := 420.0          # so lange trägt man das Ei

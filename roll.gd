@@ -13,7 +13,7 @@ const STEPS := {
 const TITLE := {"zigarette": "ZIGARETTE DREHEN", "joint": "JOINT BAUEN", "zigarre": "ZIGARRE ROLLEN"}
 const HELP := {
 	"grind": ["Zerbröseln", "Maus gedrückt halten und in der Drehschale im Kreis drehen."],
-	"paper": ["Papes nehmen", "Klick auf das Papes-Heftchen."],
+	"paper": ["Papes nehmen", "Klick auf das Papesheftchen."],
 	"filter": ["Filter einlegen", "Den Filter mit der Maus ans linke Ende vom Paper ziehen."],
 	"tip": ["Filter drehen", "Maus gedrückt halten und um die Pappe kreisen, bis sie aufgerollt ist."],
 	"fill": ["Füllen", "Maus gedrückt halten und gleichmäßig über das Paper streichen."],

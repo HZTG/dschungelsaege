@@ -127,11 +127,11 @@ func starten() -> void:
 	add_child(ebene)
 	_zaehlen(true)
 	var alle := _schritte()
-	schild.text = tr("Handy-Test %d von %d. Bitte kurz stehen bleiben.") % [1, alle.size()]
+	schild.text = tr("Handytest %d von %d. Bitte kurz stehen bleiben.") % [1, alle.size()]
 	await get_tree().create_timer(WARM_S).timeout
 	for i in alle.size():
 		var s: Array = alle[i]
-		schild.text = tr("Handy-Test %d von %d. Bitte kurz stehen bleiben.") % [i + 1, alle.size()]
+		schild.text = tr("Handytest %d von %d. Bitte kurz stehen bleiben.") % [i + 1, alle.size()]
 		var alt = s[1].call()
 		var ms := await _messen()
 		s[2].call(alt)
@@ -165,7 +165,7 @@ func _messen() -> Array:
 
 func text() -> String:
 	var z := PackedStringArray([
-		tr("Tree's a Crowd, Version %d, Handy-Test") % main.VERSION,
+		tr("Tree's a Crowd, Version %d, Handytest") % main.VERSION,
 		"%s, %s, %d x %d" % [OS.get_model_name(), RenderingServer.get_video_adapter_name(), get_window().size.x, get_window().size.y],
 		main.komfort.ruckel.einstellung(),
 		"%s, %s" % [main.komfort.ruckel._ort(), tr("Physik %.1f ms") % (Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)]])
@@ -183,7 +183,7 @@ func zeile(e: Array) -> String:
 
 func karte(k: Node) -> void:
 	var g: Node = main.guistil
-	main.overlay_title.text = "HANDY-TEST"
+	main.overlay_title.text = "HANDYTEST"
 	main.overlay_help.text = "Das Ergebnis ist schon kopiert. Füg es einfach in eine Nachricht ein."
 	for e in ergebnis:
 		g.absatz(k, zeile(e), 18)

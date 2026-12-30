@@ -14,9 +14,9 @@ const GLB := "res://models/totems.glb"   # art/c7.py
 const PLAETZE := [[2, 0.55, 0.5, "abwehr"], [2, 2.6, 0.55, "glueck"], [3, 4.3, 0.5, "wachstum"],
 	[4, 1.5, 0.45, "abwehr"], [4, 5.4, 0.5, "glueck"], [5, 3.4, 0.5, "wachstum"]]
 const ART := {
-	"wachstum": {"name": "Wachstums-Totem", "kopf": "KopfWachstum", "farbe": Color(0.45, 1.0, 0.35), "info": "Gefällte Bäume im Umkreis wachsen nach."},
-	"glueck": {"name": "Glücks-Totem", "kopf": "KopfGlueck", "farbe": Color(1.0, 0.85, 0.25), "info": "Mehr Glücks-Bündel im Umkreis (Stamm 10x wert)."},
-	"abwehr": {"name": "Affen-Abwehr-Totem", "kopf": "KopfAbwehr", "farbe": Color(1.0, 0.4, 0.3), "info": "Affen, Ferkel, Tukane und die Bande bleiben draußen."},
+	"wachstum": {"name": "Wachstumstotem", "kopf": "KopfWachstum", "farbe": Color(0.45, 1.0, 0.35), "info": "Gefällte Bäume im Umkreis wachsen nach."},
+	"glueck": {"name": "Glückstotem", "kopf": "KopfGlueck", "farbe": Color(1.0, 0.85, 0.25), "info": "Mehr Glücksbündel im Umkreis (Stamm 10x wert)."},
+	"abwehr": {"name": "Totem gegen Affen", "kopf": "KopfAbwehr", "farbe": Color(1.0, 0.4, 0.3), "info": "Affen, Ferkel, Tukane und die Bande bleiben draußen."},
 }
 const STAEMME := [6, 10, 16]             # Stämme für Stufe 1, 2, 3
 const GELD_F := [0.0, 150.0, 400.0]      # x Holzwert der Zone

@@ -568,7 +568,7 @@ func heben(s: int) -> void:
 		var g: float = fk.preis(15.0)
 		main.money += g
 		main._stat(s, "rettungen", 1)
-		main._send_team(0, "%s hat das Tapir-Baby Tupfi befreit! Es wohnt jetzt bei Opas Garten." % main._pname(s))
+		main._send_team(0, "%s hat das Tapirbaby Tupfi befreit! Es wohnt jetzt bei Opas Garten." % main._pname(s))
 	else:
 		main._tell(s, "Hau ruck! Der Stamm hebt sich. Noch %d mal!" % (HEBEN - n))
 

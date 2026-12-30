@@ -288,7 +288,7 @@ func use(t: Array) -> void:
 
 func selbsttest() -> Array:
 	var f := []
-	var a := ["TAVERNE", "BADEHAUS", "MUSEUM", "TUKAN-POST", "ZEITUNG"]
+	var a := ["TAVERNE", "BADEHAUS", "MUSEUM", "TUKANPOST", "ZEITUNG"]
 	var b := tausch(a)
 	var s1 := a.duplicate()
 	var s2 := b.duplicate()

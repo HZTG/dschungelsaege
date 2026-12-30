@@ -11,11 +11,11 @@ const TRICHTER: Vector3 = preload("res://campmusik.gd").TRICHTER  # der große L
 ## [Aufschrift nach innen, Aufschrift nach außen, Richtung in Grad, Abstand, Farbe, (Quergasse: Versatz nach Süden)]
 const TORE := [
 	["Handwerk & Spaß", "Lagerfeuer", 0.0, PLATZ_R + 2.0, Color(0.95, 0.6, 0.25)],
-	["Helfer-Hof", "Lagerfeuer", 90.0, PLATZ_R + 2.0, Color(0.45, 0.85, 0.42)],
+	["Helferhof", "Lagerfeuer", 90.0, PLATZ_R + 2.0, Color(0.45, 0.85, 0.42)],
 	["Handel & Wohnen", "Lagerfeuer", 180.0, PLATZ_R + 2.0, Color(0.35, 0.62, 0.95)],
 	["Abenteuer", "Lagerfeuer", -90.0, PLATZ_R + 2.0, Color(0.3, 0.8, 0.7)],
 	["Zur Fabrik", "Camp", 0.0, LP.TOR_R, Color(0.95, 0.6, 0.25)],
-	["Holzfäller-Viertel", "Camp", 90.0, LP.TOR_R, Color(0.45, 0.85, 0.42)],
+	["Holzfällerviertel", "Camp", 90.0, LP.TOR_R, Color(0.45, 0.85, 0.42)],
 	["Ewiger Hain", "Camp", 180.0, LP.TOR_R, Color(0.35, 0.62, 0.95)],
 	["Handwerk", "Lagerfeuer", 0.0, 5.5, Color(0.95, 0.6, 0.25), LP.GASSE_Z],  # Update 147: Eingänge der Quergassen
 	["Handel", "Lagerfeuer", 180.0, 5.5, Color(0.35, 0.62, 0.95), LP.GASSE_Z],

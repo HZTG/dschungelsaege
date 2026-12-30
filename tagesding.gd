@@ -17,7 +17,7 @@ const ARTEN := {
 	"affe": ["[E] Den Schläfer wecken", "Er hat von dir geträumt. Du warst eine Banane.", "banane", 2],
 	"pilz": ["[E] Auf den Pilz steigen", "Boing! Der ist über Nacht gewachsen.", "pilz", 1],
 	"paket": ["[E] Das hüpfende Paket öffnen", "Ein Frosch! Er wollte nur mal verreisen.", "melone", 1],
-	"ente": ["[E] Vor der Riesen-Ente salutieren", "Quaaak! Du bist jetzt Oberförster der Enten.", "melone", 1],
+	"ente": ["[E] Vor der Riesenente salutieren", "Quaaak! Du bist jetzt Oberförster der Enten.", "melone", 1],
 	"turm": ["[E] Ganz leicht antippen", "Du hast ihn nur angeschaut. Das kann jeder bezeugen.", "banane", 2],
 	"boss": ["[E] Dem gefährlichen Baum gegenübertreten", "Er ist aus Pappe! Dahinter kichert ein Affe.", "kokos", 2],
 	"stiefel": ["[E] An der Stiefelblume riechen", "Sie riecht nach Fuß. Aber nach einem netten Fuß.", "stiefel", 1],

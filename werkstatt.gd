@@ -228,7 +228,7 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match int(t[1]):
 		AXTWAND:
-			return "[E] Axt-Sammlung (%d/%d)" % [main.aexte.owned().size(), main.aexte.SAMMEL.size()]
+			return "[E] Axtsammlung (%d/%d)" % [main.aexte.owned().size(), main.aexte.SAMMEL.size()]
 		MATTE:
 			return "[E] In die Hängematte legen (+10 % Schaden, 3 min)"
 		ZELT:
@@ -239,7 +239,7 @@ func prompt(t: Array) -> String:
 				return "[E] Nickerchen im eigenen Zelt (+15 % Schaden, 6 min)"
 			return "Zelt von %s" % who
 		-1:
-			return "Puzzle-Truhe (schon geöffnet)" if int(t[2]) in main.prog.get("puzzle", []) else "[E] Puzzle-Truhe: Runen-Rätsel lösen"
+			return "Puzzletruhe (schon geöffnet)" if int(t[2]) in main.prog.get("puzzle", []) else "[E] Puzzletruhe: Runenrätsel lösen"
 	return ""
 
 
@@ -359,7 +359,7 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var z := puz_open
 	var st: Array = puz_state.get(z, [0, 0, 0])
-	main.overlay_title.text = "PUZZLE-TRUHE"
+	main.overlay_title.text = "PUZZLETRUHE"
 	var body: VBoxContainer = main.overlay_body
 	var row: GridContainer = g.raster(body, 3)
 	for k in 3:
@@ -415,7 +415,7 @@ func geknackt(z: int, s: int) -> void:
 	main._give_alle({"juwel": 1, "harz": 3})
 	puzzle_fx.rpc(z)
 	main.aexte.on_puzzle(done.size(), s)
-	main._send_team(0, "%s hat eine Puzzle-Truhe geknackt: +%s! Jeder bekommt 1 Juwel, 3 Harz und eine Axt. (%d/%d Truhen)" % [main._pname(s), main.fmt(geld), done.size(), PUZ_ZONES.size()])
+	main._send_team(0, "%s hat eine Puzzletruhe geknackt: +%s! Jeder bekommt 1 Juwel, 3 Harz und eine Axt. (%d/%d Truhen)" % [main._pname(s), main.fmt(geld), done.size(), PUZ_ZONES.size()])
 
 
 @rpc("authority", "call_local", "reliable")

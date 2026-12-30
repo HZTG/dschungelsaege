@@ -19,7 +19,7 @@ const TOR := Vector3(0, 1.75, -24)
 ## [Ort der Füße, schaut nach (z-Richtung im Raum), Modell, Name, Sätze wenn du falsch herum stehst, Sätze wenn du richtig herum stehst]
 const LEUTE := [
 	[Vector3(1.6, 3.4, 22), Vector3(-0.3, 0, 1), 0, "Bommel",
-		["Hallo! Du hängst ja falsch herum!", "Halt dich gut fest! Sonst fällst du noch in den Himmel.", "Dir läuft bestimmt gleich das Blut in die Füße.", "Da vorn liegt ein Kipp-Ring. Der stellt dich endlich gerade hin.",
+		["Hallo! Du hängst ja falsch herum!", "Halt dich gut fest! Sonst fällst du noch in den Himmel.", "Dir läuft bestimmt gleich das Blut in die Füße.", "Da vorn liegt ein Kippring. Der stellt dich endlich gerade hin.",
 			"Die Blumen machen die Augen nur auf, wenn du genauso herum stehst wie sie.", "Du willst Holz? Hack ruhig. Bei uns fällt alles brav nach unten. Also von dir aus nach oben."],
 		["Oh! Du stehst ja richtig herum. Hübsche Schuhe!"]],
 	[Vector3(3.6, H, 6.4), Vector3(-0.6, 0, 1), 3, "Kippo",
@@ -27,7 +27,7 @@ const LEUTE := [
 			["Na also! Jetzt stehst du endlich gerade.", "Das Rad bringt unser Holz zu den Verkehrten. Da drüben wohnt sonst ja keiner.", "Ein Wasserfall, der ordentlich nach unten fällt. Schön, oder?"]],
 	[Vector3(2.4, H, -2.2), Vector3(0.4, 0, 1), 2, "Frau Stülp",
 		["Kind, komm hoch! Mir wird schwindelig, wenn ich dich ansehe."],
-			["Setz dich doch! Hier läuft der Tee wenigstens in die Tasse.", "Früher standen alle richtig herum. Dann hat jemand das Unten erfunden.", "Der See hängt bei uns am Himmel. Wenn er tropft, regnet es Tee-Wasser."]],
+			["Setz dich doch! Hier läuft der Tee wenigstens in die Tasse.", "Früher standen alle richtig herum. Dann hat jemand das Unten erfunden.", "Der See hängt bei uns am Himmel. Wenn er tropft, regnet es Teewasser."]],
 	[Vector3(4.0, H, -9.9), Vector3(1, 0, 0.3), 1, "Opa Drunter",
 		["Chrrr ... nicht loslassen ... chrrr ..."],
 			["Chrrr ... oh, Besuch! Und sogar richtig herum.", "Ich habe mal einen Baum gesehen, der von unten nach oben wuchs. Das glaubt mir keiner.", "Hinter dem mürrischen Tor steht unser bester Baum. Ihm fehlt nur ein Zuhause."]],
@@ -506,7 +506,7 @@ func prompt(t: Array) -> String:
 		"blume":
 			return "[E] Die Blume wachkitzeln"
 		"schatz":
-			return "[E] Den Kopfüber-Baum mitnehmen"
+			return "[E] Den Kopfüberbaum mitnehmen"
 		"tor":
 			return "Das Tor ist mürrisch. Wach sind %d von 3 Blumen." % sp.blumen.count(1)
 		"reden":

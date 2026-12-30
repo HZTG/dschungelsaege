@@ -67,7 +67,7 @@ func aufbau() -> void:
 		b.global_transform = im_tal(lage(m + 1.4) * Transform3D(Basis(), Vector3(0.9, 0, 0)))
 		b.scale = Vector3(1.25, 1.05, 1.0)
 		for ry in [0.0, PI]:
-			fk.schild(b, tr("LANGSAM-START") if m == 0.0 else tr("ZIEL (IRGENDWANN)"), Vector3(0, 3.0, 0.08 * (1.0 if ry == 0.0 else -1.0)), 56, Color(0.75, 0.2, 0.15), ry)
+			fk.schild(b, tr("LANGSAMSTART") if m == 0.0 else tr("ZIEL (IRGENDWANN)"), Vector3(0, 3.0, 0.08 * (1.0 if ry == 0.0 else -1.0)), 56, Color(0.75, 0.2, 0.15), ry)
 	if headless:
 		return
 	schlitten = gelenk()

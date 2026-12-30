@@ -8,7 +8,7 @@ extends Node
 var main: Node
 var cl: Node
 var headless := DisplayServer.get_name() == "headless"
-const ARTEN := [["Mondfalter", Color(0.75, 0.95, 0.8)], ["Rosen-Eule", Color(0.95, 0.6, 0.7)], ["Rindenspanner", Color(0.6, 0.48, 0.35)],
+const ARTEN := [["Mondfalter", Color(0.75, 0.95, 0.8)], ["Roseneule", Color(0.95, 0.6, 0.7)], ["Rindenspanner", Color(0.6, 0.48, 0.35)],
 	["Goldauge", Color(1.0, 0.85, 0.35)], ["Nachtblau", Color(0.45, 0.55, 0.95)], ["Aschgrauer Wicht", Color(0.7, 0.7, 0.72)]]
 const PILZ_N := 8
 const PILZ_R := 31.0
@@ -48,7 +48,7 @@ func bauen() -> void:
 	cs.position = Vector3(0, 1.05, 0)
 	body.add_child(cs)
 	kasten.add_child(body)
-	var sch: Label3D = main._label("NACHT-SAMMLUNG", Vector3(0, 2.0, -0.42), kasten, 26)
+	var sch: Label3D = main._label("NACHTSAMMLUNG", Vector3(0, 2.0, -0.42), kasten, 26)
 	sch.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	sch.rotation.y = PI
 	sch.modulate = Color(0.35, 0.2, 0.08)
@@ -166,14 +166,14 @@ func req_falter(k: int) -> void:
 		if not i in d.arten:
 			offen.append(i)
 	if offen.is_empty():
-		main._tell(s, "Alle 6 Falter-Arten sind schon im Falter-Kasten. Du lässt ihn wieder fliegen.")
+		main._tell(s, "Alle 6 Falterarten sind schon im Falterkasten. Du lässt ihn wieder fliegen.")
 		fang_fx.rpc(k, -1)
 		return
 	var art: int = offen.pick_random()
 	d.arten.append(art)
 	main.sync_prog.rpc(main.prog)
 	fang_fx.rpc(k, art)
-	main._send_team(0, "%s hat einen %s gefangen! Falter %d von 6 im Falter-Kasten (nachts +1 %% Geld je Art)." % [main._pname(s), ARTEN[art][0], d.arten.size()])
+	main._send_team(0, "%s hat einen %s gefangen! Falter %d von 6 im Falterkasten (nachts +1 %% Geld je Art)." % [main._pname(s), ARTEN[art][0], d.arten.size()])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -190,9 +190,9 @@ func req_pilz(k: int) -> void:
 	d.pilze = int(d.pilze) + 1
 	main.sync_prog.rpc(main.prog)
 	if int(d.pilze) <= PILZ_MAX:
-		main._send_team(0, "%s hat Leuchtpilze gepflückt! %d von %d leuchten im Falter-Kasten (nachts +0,5 %% Geld je Pilz)." % [main._pname(s), int(d.pilze), PILZ_MAX])
+		main._send_team(0, "%s hat Leuchtpilze gepflückt! %d von %d leuchten im Falterkasten (nachts +0,5 %% Geld je Pilz)." % [main._pname(s), int(d.pilze), PILZ_MAX])
 	else:
-		main._tell(s, "Der Falter-Kasten ist voll. Die Pilze leuchten jetzt in deiner Tasche. Hübsch!")
+		main._tell(s, "Der Falterkasten ist voll. Die Pilze leuchten jetzt in deiner Tasche. Hübsch!")
 
 
 func _host_tick() -> void:
@@ -266,10 +266,10 @@ func _karte_text(d: Dictionary) -> String:
 	var namen := []
 	for i in d.get("arten", []):
 		namen.append(ARTEN[i][0])
-	var s := "[b]Nacht-Sammlung[/b]  ·  nachts ist was los\n"
-	s += "Nachtfalter: [b]%d / 6[/b] %s\n" % [namen.size(), ("(" + ", ".join(namen) + ")") if not namen.is_empty() else "– flattern nachts um Lagerfeuer, Falter-Kasten, Tierhaus"]
+	var s := "[b]Nachtsammlung[/b]  ·  nachts ist was los\n"
+	s += "Nachtfalter: [b]%d / 6[/b] %s\n" % [namen.size(), ("(" + ", ".join(namen) + ")") if not namen.is_empty() else "– flattern nachts um Lagerfeuer, Falterkasten, Tierhaus"]
 	s += "Leuchtpilze: [b]%d / %d[/b] – wachsen nachts im Wald ums Camp nach\n" % [mini(PILZ_MAX, int(d.get("pilze", 0))), PILZ_MAX]
-	s += "Nachts: [b]+%d %%[/b] Geld\n" % int(round((geld_mult(0) - 1.0) * 100.0)) if main.is_night() else "Bonus nur nachts: +1 % je Falter-Art, +0,5 % je Pilz\n"
+	s += "Nachts: [b]+%d %%[/b] Geld\n" % int(round((geld_mult(0) - 1.0) * 100.0)) if main.is_night() else "Bonus nur nachts: +1 % je Falterart, +0,5 % je Pilz\n"
 	s += "[color=#6b4a1e]Auch nachts: Glühwürmchen ins Glas, Sternbilder in der Sternwarte[/color]"
 	return s
 

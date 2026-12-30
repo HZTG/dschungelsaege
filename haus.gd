@@ -29,8 +29,8 @@ const BODEN := [0.0, 0.04, 0.12, 0.15]
 const INNEN := [0.0, 1.4, 1.85, 2.02]
 ## Möbel: Name, Kosten, ab Stufe, Mesh
 const MOEBEL := {"bett": ["Bett", 10, 1, "MoebelBett"], "ofen": ["Ofen", 16, 2, "MoebelOfen"],
-	"axtwand": ["Axt-Wand", 12, 2, "MoebelAxtwand"], "trophaeen": ["Trophäen-Brett", 24, 3, "MoebelTrophaeen"],
-	"andenken": ["Andenken-Regal", 14, 2, "MoebelAndenken"], "zaehl": ["Baum-Zähler", 8, 2, "MoebelZaehl"], "tisch": ["Kleiner Tisch", 8, 2, "MoebelTisch"], "teppich": ["Teppich", 6, 2, "MoebelTeppich"]}
+	"axtwand": ["Axtwand", 12, 2, "MoebelAxtwand"], "trophaeen": ["Trophäenbrett", 24, 3, "MoebelTrophaeen"],
+	"andenken": ["Andenkenregal", 14, 2, "MoebelAndenken"], "zaehl": ["Baumzähler", 8, 2, "MoebelZaehl"], "tisch": ["Kleiner Tisch", 8, 2, "MoebelTisch"], "teppich": ["Teppich", 6, 2, "MoebelTeppich"]}
 const NEU := ["andenken", "zaehl", "tisch", "teppich"]  # Modelle in funde.glb (art/funde.py)
 const AN_WAND := ["axtwand", "trophaeen", "andenken", "zaehl"]
 const STUBE := "res://models/stube198.glb"  # Punkt 174: art/stube198.py

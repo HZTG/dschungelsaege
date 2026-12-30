@@ -9,7 +9,7 @@ const DREH := Vector3(-4.2, 0.36, 0)    # hier liegt der Stamm auf
 const TIEF := 0.24                      # darunter passt niemand mehr durch
 const AFFEN := ["Bobo", "Fips", "Mango"]
 const PLATT := ["Ich bin eine Briefmarke.", "Hat jemand den Boden angehoben?", "Aua. Ich meine: Olé!", "Jetzt passe ich unter jede Tür."]
-const TOLL := ["Olé!", "Mein Bauch hat gebremst!", "Tiefer als Opas Lieblings-Sessel!", "So geht das, Leute!"]
+const TOLL := ["Olé!", "Mein Bauch hat gebremst!", "Tiefer als Opas Lieblingssessel!", "So geht das, Leute!"]
 
 var stamm: Node3D
 var affen: Array = []
@@ -119,12 +119,12 @@ func _ende() -> void:
 			if l[i][0] == main._pname(s):
 				platz_ = i
 		if platz_ >= 0:
-			lohn(s, "limbo", 3.0 if platz_ == 0 else 1.5, "Limbo-König! Tiefer war niemand." if platz_ == 0 else "Gut durchgekommen beim Limbo.")
+			lohn(s, "limbo", 3.0 if platz_ == 0 else 1.5, "Limbokönig! Tiefer war niemand." if platz_ == 0 else "Gut durchgekommen beim Limbo.")
 	var r: Array = weiss("limbo", [])
 	for e in l:
 		if not e[0] in AFFEN and (r.size() != 2 or int(e[1]) < int(r[0])):
 			merken("limbo", [int(e[1]), e[0]])
-			main._send_team(0, "Neuer Limbo-Rekord: %s kam bei %d cm unter dem Baum durch!" % [e[0], int(e[1])])
+			main._send_team(0, "Neuer Limborekord: %s kam bei %d cm unter dem Baum durch!" % [e[0], int(e[1])])
 			break
 	setze("ende", spieler, [2, 0, l])
 

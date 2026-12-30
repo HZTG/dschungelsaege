@@ -313,8 +313,8 @@ var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
 
-const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt",
-	"sauber": "Blitzsauber", "zeitung": "Gut informiert", "griff": "Kleber-Griff", "bonbon": "Harz-Bonbon", "fackel": "Harz-Fackel", "ruhm": "Berühmt", "ohrwurm": "Ohrwurm", "zusammen": "Zusammen stark", "handschlag": "Handschlag", "ehe": "Verheiratet", "torte215": "Hochzeitstorte", "hopser": "Hüpf-Brause", "leucht": "Glüh-Limo"}
+const BUFF_NAME := {"punsch": "Kokospunsch", "limo": "Bananenlimo", "spezial": "Spezial vom Wirt", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt",
+	"sauber": "Blitzsauber", "zeitung": "Gut informiert", "griff": "Klebergriff", "bonbon": "Harzbonbon", "fackel": "Harzfackel", "ruhm": "Berühmt", "ohrwurm": "Ohrwurm", "zusammen": "Zusammen stark", "handschlag": "Handschlag", "ehe": "Verheiratet", "torte215": "Hochzeitstorte", "hopser": "Hüpfbrause", "leucht": "Glühlimo"}
 const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi",
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen", "ehe": "ein_hochzeitsbild", "torte215": "item_banane", "hopser": "item_stiefel", "leucht": "fund_laterne"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
@@ -592,19 +592,19 @@ func target(pos: Vector3) -> Array:
 const SPASS_TIPPS := [
 	["mieter", "Tipp: An deinem Baum im Camp wohnt jetzt ein Affe. Klopf jeden Tag an, dann zahlt er Miete und richtet sich ein."],
 	["zumfreund", "Tipp: Dein Freund ist weit weg? Öffne die Karte und tippe ihn an. Maulwurf Berta zieht dich durch ihren Tunnel genau zu ihm."],
-	["schlafplatz", "Tipp: Im Schlafbaum hinter dem Rucksack-Laden hängen vier Hängematten. Schlafen nachts alle, wird es sofort Morgen."],
+	["schlafplatz", "Tipp: Im Schlafbaum hinter dem Rucksackladen hängen vier Hängematten. Schlafen nachts alle, wird es sofort Morgen."],
 	["faulpelz", "Tipp: Steh nicht zu lange herum! Sonst schläfst du ein, und dann bauen Vögel ein Nest auf deinem Kopf."],
-	["wochenende", "Tipp: Am Samstag und am Sonntag ist auf der Fest-Wiese in Zone 1 richtig was los. Allein macht es Spaß, zusammen noch mehr."],
-	["tagwahl", "Tipp: Am Abreißkalender hinter dem Rucksack-Laden suchst du dir einen verrückten Tag aus, für heute oder für morgen. Ausschalten geht dort auch."],
+	["wochenende", "Tipp: Am Samstag und am Sonntag ist auf der Festwiese in Zone 1 richtig was los. Allein macht es Spaß, zusammen noch mehr."],
+	["tagwahl", "Tipp: Am Abreißkalender hinter dem Rucksackladen suchst du dir einen verrückten Tag aus, für heute oder für morgen. Ausschalten geht dort auch."],
 	["wintertal", "Tipp: Hinter dem großen Kühlschrank in Zone 2 ist immer Winter. Frosti in der Eisdiele hat auch eine Hintertür dorthin."],
 	["bobfahrt", "Tipp: Im Bob lehnen sich alle gegen die Kurve. Klettert der Stamm zu hoch an die Wand, fahrt ihr kopfüber weiter."],
 	["dackelschlitten", "Tipp: Turbo schnappt nur zu, wenn die Wurst genau vor seiner Nase hängt. Dann überholt er sogar eine Schnecke."],
 	["eishockey", "Tipp: Sitzt ein Pinguin auf dem Puck, dann rempel ihn an. Das ist erlaubt. Glauben wir."],
 	["schneemann", "Tipp: Herr Flocke im Wintertal ist nur mittags nett. Dann verschenkt er etwas, einmal am Tag."],
 	["kullertal", "Tipp: Im Kullertal baut ihr Seifenkisten und rast den Berg hinunter. Allein fährst du gegen Affen oder gegen den Geist von Opa Ewald."],
-	["seifenkiste", "Tipp: Beim Seifenkisten-Rennen füllt jede Seife den Schub. Links am Rand geht es nach der dritten langen Kurve zur Abkürzung."],
+	["seifenkiste", "Tipp: Beim Seifenkistenrennen füllt jede Seife den Schub. Links am Rand geht es nach der dritten langen Kurve zur Abkürzung."],
 	["limbo", "Tipp: Beim Limbo gewinnt, wer am längsten wartet. Aber nicht zu lange!"],
-	["kostuem", "Tipp: Im Kuh-Kostüm hilft Zählen: links, rechts, links, rechts. Beide zur gleichen Zeit!"],
+	["kostuem", "Tipp: Im Kuhkostüm hilft Zählen: links, rechts, links, rechts. Beide zur gleichen Zeit!"],
 	["yeti", "Tipp: Hat der Yeti einen kalten Fuß, dann folge dem roten Wollfaden. An seinem Ende liegt die Socke."],
 	["ufo", "Tipp: Manchmal holt ein Ufo alle Affen ab. Fünf Minuten lang klaut dann niemand euer Holz."],
 	["witzbaum", "Tipp: Es gibt zwölf verrückte Äxte. Jede bekommst du für etwas anderes, zum Beispiel für einen Baum in deinem Bett. In der Schmiede steht, was noch fehlt."],
@@ -617,28 +617,28 @@ const SPASS_TIPPS := [
 	["kuerbisball", "Tipp: Beim Fußball mit dem Kürbis rollt er vor dir her, wenn du läufst. Schieß erst kurz vor dem Tor."],
 	["fotowett", "Tipp: Beim Fotowettbewerb mag Bobo nur Gelb. Knut mag helle und dunkle Stellen auf einem Bild."],
 	["schwein", "Tipp: Schnüffelt im Wald ein Schweinchen, dann lauf ihm nach. Beim letzten Halt gräbst du dreimal."],
-	["witzbaum", "Tipp: Der Witze-Baum lacht am lautesten über sich selbst. Nach jedem zehnten Witz fällt etwas herunter."],
-	["ruhebank", "Tipp: An der Ruhe-Bank am Angelteich kannst du schnitzen, Boote falten und Steine flitschen."],
+	["witzbaum", "Tipp: Der Witzebaum lacht am lautesten über sich selbst. Nach jedem zehnten Witz fällt etwas herunter."],
+	["ruhebank", "Tipp: An der Ruhebank am Angelteich kannst du schnitzen, Boote falten und Steine flitschen."],
 	["flasche", "Tipp: Auf eine Flaschenpost kommt nach zwei Tagen eine Antwort. Sie schwimmt dann im Bach."],
-	["spiegelteich", "Tipp: Wink dem alten Holzfäller im Spiegel-Teich ruhig zurück. Er kennt dich gut."],
+	["spiegelteich", "Tipp: Wink dem alten Holzfäller im Spiegelteich ruhig zurück. Er kennt dich gut."],
 	["notizbuch", "Tipp: Opas Notizbuch geht mit [J] auf. Die Lesezeichen unten bringen dich gleich zur richtigen Seite."],
-	["entdeckerwand", "Tipp: Auf der Entdecker-Wand im Westen vom Camp hängt als dunkler Umriss, was ihr als Nächstes finden könnt."],
+	["entdeckerwand", "Tipp: Auf der Entdeckerwand im Westen vom Camp hängt als dunkler Umriss, was ihr als Nächstes finden könnt."],
 	["drachen", "Tipp: Beim Drachen gibst du Schnur, wenn eine Böe kommt. Danach ziehst du ihn wieder steil nach oben."],
 	["bandheld", "Tipp: Auf dem leuchtenden Platz vor der Bühne spielst du mit der Band. Triffst du viele Scheiben am Stück, zählt jede bis zu vierfach."],
-	["konzert", "Tipp: Beim großen Konzert zählt die Stimmung. Wer auf dem Mitspiel-Platz gut trifft, holt den fünften Stern."],
+	["konzert", "Tipp: Beim großen Konzert zählt die Stimmung. Wer auf dem Mitspielplatz gut trifft, holt den fünften Stern."],
 	["bandsuche", "Tipp: Dachs Dudo, Igel Ivo und Häsin Hanni üben im Wald. Geh der Musik nach, dann findest du sie."],
 	["klangholz", "Tipp: In der Klangwerkstatt klingt jedes Holz anders. Klopf erst an, bevor du baust."],
 	["klangholz", "Tipp: Deine Instrumente aus der Klangwerkstatt darfst du auch vor der Bühne nehmen. Dann spielst du damit in der Band."],
-	["bandsuche", "Tipp: Der Zettel von Fritz am Konzert-Bogen und die Fenster vor der Bühne zeigen immer, was die Band als Nächstes braucht."],
-	["bandsuche", "Tipp: Auch weiter draußen wohnen Musiker. Schau ab Zone 13 wieder auf den Zettel am Konzert-Bogen."],
+	["bandsuche", "Tipp: Der Zettel von Fritz am Konzertbogen und die Fenster vor der Bühne zeigen immer, was die Band als Nächstes braucht."],
+	["bandsuche", "Tipp: Auch weiter draußen wohnen Musiker. Schau ab Zone 13 wieder auf den Zettel am Konzertbogen."],
 	["bandsuche", "Tipp: Dudo, Ivo und Hanni leihen dir vor der Bühne ihre Pauke, ihre Flöte und ihr Mikrofon."],
 	["bandtour", "Tipp: Auf dem Bandwagen ist hinten eine Bank. Zwei Leute können zum Rastlager mitfahren."],
 	["konzert", "Tipp: Für das große Konzert dürft ihr euch zwei Lieder aussuchen. Kennt ihr ein Lied aus dem Kapitel, kommt sein Musiker als Vorgruppe."],
 	["trudeband", "Tipp: Wenn die Band auf Tour geht, trägt Trude die Trommeln. Auf ihrem Rücken ist Platz für zwei."],
 	["waldlieder", "Tipp: Lern im Wald bei den Musikern neue Lieder und bring die Noten zur Bühne. Danach spielt die Band sie, und du kannst sie mitspielen."],
-	["bandheld", "Tipp: Neben der Tafel vor der Bühne liegt das Band-Buch. Dort siehst du alle Lieder. Fünf Sterne auf einer ganzen Seite geben Schmuck für dein Instrument."],
-	["bandheld", "Tipp: Siehst du beim Mitspielen Augen im Dunkeln leuchten? Im Band-Buch steht, wie du jedes Tier hervorlockst."],
-	["buehne", "Tipp: Mit jedem neuen Teil der Bühne holt Fritz vier Lieder aus seiner Noten-Kiste. Danach könnt ihr sie mitspielen."],
+	["bandheld", "Tipp: Neben der Tafel vor der Bühne liegt das Bandbuch. Dort siehst du alle Lieder. Fünf Sterne auf einer ganzen Seite geben Schmuck für dein Instrument."],
+	["bandheld", "Tipp: Siehst du beim Mitspielen Augen im Dunkeln leuchten? Im Bandbuch steht, wie du jedes Tier hervorlockst."],
+	["buehne", "Tipp: Mit jedem neuen Teil der Bühne holt Fritz vier Lieder aus seiner Notenkiste. Danach könnt ihr sie mitspielen."],
 	["buehne", "Tipp: Jeder Stern an der Notenbahn und beim Konzert zählt für die Bühne. Fritz hängt bald etwas Neues an den Bogen."],
 	["bandheld", "Tipp: Spielst du mit der Band, werfen die Leute Münzen in den Hut vor der Bühne. Wer gut trifft, bekommt mehr, und verschiedene Lieder lohnen sich."],
 	["klangholz", "Tipp: Jedes Instrument spielt sich vor der Bühne anders. Die Harfe läuft über alle Saiten, das Horn hält lange Töne. Probier sie alle aus."],
@@ -651,9 +651,9 @@ const SPASS_TIPPS := [
 	["letzter", "Tipp: Dicke Bäume verabschieden sich in jeder Zone anders. Bambus klingt wie ein Xylophon, und aus dem Nebelholz steigt ein Waldgeist."],
 	["hackwunder", "Tipp: Hackst du eine Weile, wacht im Baum manchmal jemand auf. Schau ruhig genau hin, wer da herauskommt."],
 	["zerhau", "Tipp: Deine Axt kann mehr als Bäume. Kisten, Fässer, alte Zäune, Felsen, Melonen und Kürbisse am Weg zerspringen nach ein paar Hieben."],
-	["zerhau", "Tipp: Was du zerhackst, steht am nächsten Camp-Tag wieder da."],
+	["zerhau", "Tipp: Was du zerhackst, steht am nächsten Camptag wieder da."],
 	["verstecke", "Tipp: Ruckelt da ein Fass? Im Wald gibt es viele Verstecke. Die schweren liegen weit weg vom Weg, dort klopft es leise."],
-	["verstecke", "Tipp: Ein leeres Versteck bleibt nicht leer. Nach fünf Camp-Tagen steckt wieder etwas darin."],
+	["verstecke", "Tipp: Ein leeres Versteck bleibt nicht leer. Nach fünf Camptagen steckt wieder etwas darin."],
 	["fern_streit", "Tipp: In Zone 3 streiten sich zwei Bäume, Berta und Bruno. Geh zum Richterpult und sag ihnen, wer recht hat."],
 	["fern_netz", "Tipp: In Zone 5 hängt ein riesiges Spinnennetz zwischen zwei Stämmen. Hüpf über den Pilz hinauf, Selma zählt deine Sprünge."],
 	["fern_netz", "Tipp: Auf Selmas Netz springst du jedes Mal höher. Bleib in der Mitte, dann fliegst du nicht hinaus."],
@@ -665,26 +665,26 @@ const SPASS_TIPPS := [
 	["riesenei", "Tipp: In Zone 9 liegt ein Ei im Nest, größer als jedes Huhn. Heizt gemeinsam die fünf Öfen an. Nach jeder Nacht im Camp ist es gewachsen."],
 	["riesentraum", "Tipp: Der Riese in Zone 13 schläft wieder. Lehn dich an sein Ohr, dann träumst du mit."],
 	["fern_schlange", "Tipp: In Zone 2 wohnt Kordula, eine riesige Schlange. Sie will nur kuscheln. Stellt euch zusammen vor sie, dann wickelt sie alle ein."],
-	["fern_schlange", "Tipp: An jedem Camp-Tag, an dem ihr mit Kordula kuschelt, wird ihr Schal einen Ring länger."],
+	["fern_schlange", "Tipp: An jedem Camptag, an dem ihr mit Kordula kuschelt, wird ihr Schal einen Ring länger."],
 	["fern_ameisenbaer", "Tipp: Herr Schnorchel in Zone 4 saugt mit der Nase Laub. Ist sein Beutel voll, klopf ihn aus. Da ist immer etwas drin."],
 	["fern_kroko", "Tipp: Krokodil Knirsch in Zone 10 hat Zahnweh. Putz ihm die Zähne und zieh den Splitter, dann hast du einen Fan fürs Leben."],
 	["fern_maschine", "Tipp: In Zone 8 bauen vier Affen eine riesige Maschine, die Bananen schält. Hämmert mit und drückt dort, wo die Lampe blinkt."],
-	["affenteam", "Tipp: Der FC Bananenflanke trainiert am Kürbis-Fußballplatz. Schlagt ihn sechsmal, dann gehört euch der Dschungelpokal."],
+	["affenteam", "Tipp: Der FC Bananenflanke trainiert am Kürbisfußballplatz. Schlagt ihn sechsmal, dann gehört euch der Dschungelpokal."],
 	["affenurlaub", "Tipp: Die Affen machen Urlaub in eurem Camp. Erfüllt ihnen fünf Wünsche, dann schreiben sie eine Postkarte."],
 	["emma", "Tipp: Tante Emma trägt ihren Laden auf dem Panzer durch den Wald. Einkaufen kannst du nur, wenn du neben ihr herläufst."],
-	["emma", "Tipp: Tante Emma hat jeden Camp-Tag andere Ware. Jeder zehnte Einkauf ist geschenkt."],
+	["emma", "Tipp: Tante Emma hat jeden Camptag andere Ware. Jeder zehnte Einkauf ist geschenkt."],
 	["wummbo", "Tipp: Ab Zone 7 zieht der Wummbo durch den Wald. Er ist so groß wie ein Haus. Klettert hinauf und reist mit!"],
 	["wummbo", "Tipp: Legt sich der Wummbo hin, krault ihn alle zusammen hinterm Ohr. Dann purzelt Obst von seinem Rücken."],
 	["tierstimme", "Tipp: Geh nah an ein Tier. Du kannst ihm einen Namen geben und etwas vorsprechen. Es sagt es dir später mit seiner Stimme nach."],
 	["fern_domino", "Tipp: In Zone 6 steht das große Domino: eine lange Reihe toter Stämme. Schubs den ersten, dann rumpelt es durch die halbe Zone."],
-	["fern_domino", "Tipp: Das große Domino fällt nur einmal am Camp-Tag. Über Nacht stellen die Affen alles wieder auf."],
+	["fern_domino", "Tipp: Das große Domino fällt nur einmal am Camptag. Über Nacht stellen die Affen alles wieder auf."],
 	["fern_tilda", "Tipp: In Zone 1 wartet Tilda Tausendfuß. Jeder Stiefel, den ihr findet, sitzt sofort wieder an ihrem Fuß."],
 	["stiefel", "Tipp: In jeder Zone hüpft irgendwo ein einzelner Stiefel. Zusammen erzählen sie eine Geschichte."],
 	["stiefel", "Tipp: Hörst du es neben dem Weg klopfen? Vielleicht ist es einer von Tildas Stiefeln."],
 	["riesenspecht", "Tipp: Rumpelt es und die Bäume zittern? Dann klopft der Riesenspecht an den Mega-Baum, und neben dir fallen Früchte herunter."],
 	["bandheld", "Tipp: Mitten im Lied kommen ein paar Takte lang keine Scheiben. Dann spielst du, was du willst, und alles klingt gut."],
 	["konzert", "Tipp: Nach einem großen Konzert wollen die Leute Autogramme. Stell dich an den Tisch und stemple ihnen die Pfote."],
-	["inselkonzert", "Tipp: Die große Insel-Tafel im Camp zeigt sieben Laternen. Brennen alle, kommt die ganze Insel zu eurem Konzert."],
+	["inselkonzert", "Tipp: Die große Inseltafel im Camp zeigt sieben Laternen. Brennen alle, kommt die ganze Insel zu eurem Konzert."],
 	["vogelband", "Tipp: In Zone 7 steht die Bühne der Goldschnäbel. Sie halten sich für die beste Band der Welt. Spiel gegen sie, dann werdet ihr Freunde!"],
 	["strassenmusik", "Tipp: Nimm deine Gitarre im Wald in die Hand und klapp den Koffer auf. Spielst du im Takt, bleibt stehen, wer vorbeikommt."],
 	["bandkampf", "Tipp: Steht ihr zu zweit vor der Bühne, könnt ihr zusammen oder gegeneinander spielen. Am Ende hebt das Publikum die Kellen und entscheidet."],
@@ -716,7 +716,7 @@ const SPASS_TIPPS := [
 	["stempelheft", "Tipp: In jeder Zone steht ein Pult mit einem Stempel für dein Heft. Eine volle Reihe bringt ein Geschenk."],
 	["schatzkarte", "Tipp: Mach eine Schatzkarte im Rucksack auf. Bleib kurz stehen, dann siehst du den Plan. Am roten Kreuz wird gegraben."],
 	["aufhieb", "Tipp: Schatzkisten, Truhen und Geschenke kannst du mit der Axt aufschlagen. Vier Hiebe, dann fliegt der Deckel."],
-	["riesen217", "Tipp: Irgendwo am Waldweg steht ein Wander-Riese. Hackt ihn zusammen um, danach könnt ihr bis zum nächsten Tag auf ihm herumlaufen."],
+	["riesen217", "Tipp: Irgendwo am Waldweg steht ein Wanderriese. Hackt ihn zusammen um, danach könnt ihr bis zum nächsten Tag auf ihm herumlaufen."],
 	["riesen217", "Tipp: Auf einem gefallenen Riesen ziehen winzige Leute ein. Sie streiten sich um die besten Plätze. Schlichte, dann werden ihre Häuser schön."],
 	["lichtung216", "Tipp: Die wandernde Lichtung steht jeden Tag woanders. In der Mitte liegt immer etwas Neues. Halt im Wald die Augen offen!"],
 	["nachtglut", "Tipp: Nachts leuchten im Wald Pflanzen. Lauf mitten durch: Zwölf verschiedene spielen dir ein Lied."],
@@ -736,29 +736,29 @@ const NEUORT_TIPPS := [
 	["bienen", "Tipp: Je mehr Blumen auf der Bienenwiese wachsen, desto mehr Honig machen die Bienen."],
 	["riesenkunst", "Tipp: An den großen Sockeln sägt ihr zusammen einen Bären, einen Affen und einen Opa aus dem Stamm."],
 	["laden", "Tipp: Im kleinen Laden kannst du handeln. Ein guter Witz macht Kunden großzügig, zu viel Gier vertreibt sie."],
-	["festwiese", "Tipp: Auf der Festwiese wechseln sich Zirkus und Holzfäller-Wettkampf ab. Die Tafel dort sagt dir, was als Nächstes kommt."],
+	["festwiese", "Tipp: Auf der Festwiese wechseln sich Zirkus und Holzfällerwettkampf ab. Die Tafel dort sagt dir, was als Nächstes kommt."],
 	["rivale", "Tipp: Kasimir von Span gibt gern an. Wer seine Aufgaben schafft, merkt irgendwann, dass er eigentlich nett ist."],
-	["kasduell", "Tipp: Alle paar Camp-Tage fordert Kasimir euch heraus. Wer verliert, trägt bis zum nächsten Mal ein Huhn auf dem Kopf."],
+	["kasduell", "Tipp: Alle paar Camptage fordert Kasimir euch heraus. Wer verliert, trägt bis zum nächsten Mal ein Huhn auf dem Kopf."],
 	["biber", "Tipp: Legt den Bibern Holz hin. Jeden Tag bauen sie ein Stück weiter, bis ein richtiger See mit Fischen da ist."],
 	["seefische", "Tipp: Im Bibersee schwimmen zehn eigene Fische. Bei Regen, bei Nacht und in jeder Jahreszeit kommen andere. Der Schatten verrät, wer da ist."],
-	["rathaus", "Tipp: In jedem Kapitel wählt das Camp einen neuen Bürgermeister im Rathaus-Baum. Auch ein Huhn darf antreten."],
-	["affenwurf", "Tipp: Beim Affen-Weitwurf zählt erst der Schwung, dann der Winkel. In der Mitte fliegt Fips am weitesten."],
+	["rathaus", "Tipp: In jedem Kapitel wählt das Camp einen neuen Bürgermeister im Rathausbaum. Auch ein Huhn darf antreten."],
+	["affenwurf", "Tipp: Beim Affenweitwurf zählt erst der Schwung, dann der Winkel. In der Mitte fliegt Fips am weitesten."],
 	["wackelturm", "Tipp: Hängt der Wackelturm nach links, leg den nächsten Stamm etwas nach rechts. Wer ihn umwirft, trägt den Blödelhut."],
 	["tukanpost", "Tipp: Tukan Paule bringt deine Nachricht zu jedem Freund. Ein Wort bringt er aber immer durcheinander."],
 	["schnecken", "Tipp: Feuere deine Schnecke im Takt an. Rufst du zu oft, erschrickt sie und versteckt sich im Haus."],
-	["otterbach", "Tipp: Die Otter-Rutsche im Wald darf jeder benutzen. Zu mehreren hintereinander spritzt es am meisten."],
+	["otterbach", "Tipp: Die Otterrutsche im Wald darf jeder benutzen. Zu mehreren hintereinander spritzt es am meisten."],
 	["zweisaege", "Tipp: Mit der Säge für zwei fällt ein Riesenbaum auf einen Schlag. Zieht immer abwechselnd im gleichen Takt."],
 	["fotoraetsel", "Tipp: Mach aus deinem besten Foto ein Rätsel. Wer steht zuerst dort, wo du es gemacht hast?"],
-	["kapimehr", "Tipp: Neben dem Kapi-Stall steht ein Karren. Damit trägt dein Kapi noch mehr Holz. Und schwimmen kann es auch!"],
-	["wippe", "Tipp: Auf der Kapi-Wippe fliegt ihr höher, wenn ein Freund vom Turm mitspringt."],
-	["karussell", "Tipp: Schiebt das Tier-Karussell zusammen an, dann dreht es sich viel schneller."],
+	["kapimehr", "Tipp: Neben dem Kapistall steht ein Karren. Damit trägt dein Kapi noch mehr Holz. Und schwimmen kann es auch!"],
+	["wippe", "Tipp: Auf der Kapiwippe fliegt ihr höher, wenn ein Freund vom Turm mitspringt."],
+	["karussell", "Tipp: Schiebt das Tierkarussell zusammen an, dann dreht es sich viel schneller."],
 	["klausi", "Tipp: Klopft alle zugleich auf Klausis Rippen, dann hüpft ihm vor Freude der Kopf davon."],
-	["elefant", "Tipp: Vorne auf dem Riesen-Elefanten lenkst du den Rüssel mit deinem Blick."],
+	["elefant", "Tipp: Vorne auf dem Riesenelefanten lenkst du den Rüssel mit deinem Blick."],
 	["krabbe", "Tipp: Klappert alle zugleich mit Ottilies Scheren, dann tanzt sie. Allein geht es auch, drücke dreimal schnell."],
 	["blechdrache", "Tipp: Je mehr Freunde auf Funki mit den Flügeln schlagen, desto schneller steigt er. Wer unten bleibt, tritt den Blasebalg."],
-	["schaukelstuhl", "Tipp: Gib dem Riesen-Schaukelstuhl Schwung, wenn er gerade unten durchschwingt. Dann schaukelt er am weitesten."],
-	["kettenflieger", "Tipp: Schiebt den Pilz-Kettenflieger zusammen an, dann fliegen die Sitze weit nach außen."],
-	["sumo", "Tipp: Beim Kapi-Sumo könnt ihr zu zweit auf einem Kapi sitzen oder gegeneinander drücken."],
+	["schaukelstuhl", "Tipp: Gib dem Riesenschaukelstuhl Schwung, wenn er gerade unten durchschwingt. Dann schaukelt er am weitesten."],
+	["kettenflieger", "Tipp: Schiebt den Pilzkettenflieger zusammen an, dann fliegen die Sitze weit nach außen."],
+	["sumo", "Tipp: Beim Kapisumo könnt ihr zu zweit auf einem Kapi sitzen oder gegeneinander drücken."],
 	["riesenrad", "Tipp: Ganz oben im Goldenen Riesenrad seht ihr über alle Baumkronen. Bei Nacht ist es am schönsten."],
 	["sternrakete", "Tipp: Fliegt mit der Rakete Sternschnuppe bei Nacht. Dann leuchtet das Feuerwerk am hellsten."],
 	["holzriese", "Tipp: Drückt alle zugleich auf Holzriese Hugo, dann tanzt er mit euch."],
@@ -766,8 +766,8 @@ const NEUORT_TIPPS := [
 	["bretter", "Tipp: Nimm am Sägebock Bretter auf die Schulter und stell dich bei einem Bauschild in den Kreis. Jedes Bauwerk macht Ausbauten billiger."],
 	["huhnchef", "Tipp: Das Huhn mit dem Helm hält sich für den Vorarbeiter. Mach ihm Meldung, dann gibt es eine Note für deine Bäume von heute."],
 	["vogelscheuche", "Tipp: Frag die Vogelscheuche, wie du heute aussiehst. Sie ist sehr ehrlich, und jeden Tag gefällt ihr etwas anderes."],
-	["vogelscheuche", "Tipp: Setz der Vogelscheuche am Helfer-Hof deinen Hut auf. Dann sieht sie dir jeden Tag ein bisschen ähnlicher."],
-	["konzertplakat", "Tipp: Hängen im Camp Plakate mit euren Gesichtern? Dann wartet am Konzert-Bogen ein großer Auftritt auf euch."],
+	["vogelscheuche", "Tipp: Setz der Vogelscheuche am Helferhof deinen Hut auf. Dann sieht sie dir jeden Tag ein bisschen ähnlicher."],
+	["konzertplakat", "Tipp: Hängen im Camp Plakate mit euren Gesichtern? Dann wartet am Konzertbogen ein großer Auftritt auf euch."],
 	["nachtwaechter", "Tipp: Nachtwächter Alwin steht morgens am Lagerfeuer. Er weiß genau, was in der Nacht passiert ist."],
 	["sondertag", "Tipp: Ab und zu ist Mondtag. Dann springst du dreimal so hoch, und die Stämme schweben. Verloren geht keiner."],
 	["schmuckplatz", "Tipp: Auf den acht runden Steinen mit Blumen stellt ihr eigene Sachen auf. Geht nah heran, dann machen sie ihren Trick."],
@@ -782,7 +782,7 @@ const NEUORT_TIPPS := [
 	["stubenwerk", "Tipp: Gieß Zacharias in deinem Haus einmal am Tag. Am fünften Tag trägt er eine goldene Nuss."],
 	["stubenwerk", "Tipp: Murkel schnitzt jede Nacht an deiner Werkbank. Steht es am Schild vor deinem Haus, ist er fertig."],
 	["sockenland", "Tipp: Hinter dem Schrank wartet König Schorsch. Er sucht jeden Tag eine andere Socke, und sie kichert, wenn du nah dran bist."],
-	["stubenwerk", "Tipp: Käsetisch, Donut-Sessel oder singender Fisch? In deiner Möbelkiste und am Affen-Flohmarkt gibt es lustige Möbel in vielen Farben."],
+	["stubenwerk", "Tipp: Käsetisch, Donutsessel oder singender Fisch? In deiner Möbelkiste und am Affenflohmarkt gibt es lustige Möbel in vielen Farben."],
 	["bettbaum", "Tipp: Wer in seiner Hütte ein Bett hat, wacht manchmal mit einem Baum darin auf. Drei Hiebe, und das Holz liegt auf dem Stapel."],
 	["statue", "Tipp: Ist ein Freund kurz weg, wird er zur Statue. Schmück ihn mit Blumen und Hüten, bis er wiederkommt."],
 	["fundbuero", "Tipp: Vergessenes Holz und verlorene Sachen landen im Fundbüro an der Südstraße. Dort holst du sie dir umsonst zurück."],
@@ -790,17 +790,17 @@ const NEUORT_TIPPS := [
 	["schattentheater", "Tipp: Direktor Pino hat ein Programmheft. Darin stehen acht Stücke, und du kannst dein eigenes schreiben."],
 	["schattentheater", "Tipp: Im Schattentheater wird dein Schatten größer, wenn du näher an die Lampe gehst. Zu zweit könnt ihr ganze Stücke spielen."],
 	["kopfhoehle", "Tipp: In Zone 4 steht am Waldweg ein Baum auf dem Kopf. Klettere hinein, darunter wachsen die Bäume von der Decke."],
-	["kopfhoehle", "Tipp: In der Kopfüber-Höhle fallen Bäume nach oben. Folge dem Stamm mit den Augen, dann weißt du, wo dein Holz ankommt."],
+	["kopfhoehle", "Tipp: In der Kopfüberhöhle fallen Bäume nach oben. Folge dem Stamm mit den Augen, dann weißt du, wo dein Holz ankommt."],
 	["flohzirkus", "Tipp: Direktor Zick zieht mit seinem Flohzirkus durchs Camp. Bleib bei ihm stehen, wenn er anhält. Zu sehen gibt es nichts, aber das ist großartig."],
 	["chamaeleon", "Tipp: Irgendwo im Camp steht jeden Tag Karl, das Chamäleon. Er tut so, als wäre er ein Ding. Achte auf Dinge mit Augen."],
 	["waschhaus", "Tipp: Ronny der Waschbär wohnt am Westtor. Dort kannst du ihn anziehen, vom Hut bis zu den Schuhen."],
 	["waschhaus", "Tipp: Ronny wäscht alles, was herumliegt. Schau mal an seine Leine: Vielleicht hängt da dein Geld. Oder Opa."],
-	["waschhaus", "Tipp: An der Tafel neben Ronnys Bude plant ihr jeden Camp-Tag einen Keks-Raub. Jedes Mal klappt etwas anderes nicht."],
+	["waschhaus", "Tipp: An der Tafel neben Ronnys Bude plant ihr jeden Camptag einen Keksraub. Jedes Mal klappt etwas anderes nicht."],
 	["eisdiele", "Tipp: In der Eisdiele im Camp gibt es Eis mit Harz, Moos und Affe. Jede Sorte wirkt ein bisschen anders."],
-	["axtmalplatz", "Tipp: Am Axt-Malplatz bei der Werkstatt malst du dir deine eigene Axt an. Klinge, Stiel, Griff und Muster, und deine Freunde sehen es."],
+	["axtmalplatz", "Tipp: Am Axtmalplatz bei der Werkstatt malst du dir deine eigene Axt an. Klinge, Stiel, Griff und Muster, und deine Freunde sehen es."],
 	["pizza", "Tipp: In der Köhlerei steht ein Tisch für Pizza. Du darfst wirklich alles darauflegen, sogar einen alten Stiefel."],
-	["erfinder215", "Tipp: Auf der Erfinder-Bühne lernst du den Beruf Erfinder. Bau eine Maschine und schau, was sie wirklich tut."],
-	["rudi", "Tipp: Pumpel, das Eichhörnchen, hat Schulden. Fast jeden Camp-Tag geht seine Geschichte weiter. Schau unter Was wartet auf dich."],
+	["erfinder215", "Tipp: Auf der Erfinderbühne lernst du den Beruf Erfinder. Bau eine Maschine und schau, was sie wirklich tut."],
+	["rudi", "Tipp: Pumpel, das Eichhörnchen, hat Schulden. Fast jeden Camptag geht seine Geschichte weiter. Schau unter Was wartet auf dich."],
 	["campstreit", "Tipp: Am Vormittag zanken nördlich vom Feuer oft zwei Leute um ein Ding. Kitzle sie, dann vertragen sie sich."],
 	["marotten", "Tipp: Jeder Helfer hat eine Marotte. Schau dir die Bewerber auf der Bank an, bevor du einen einstellst."],
 	["campkatze", "Tipp: Fräulein Quer liegt immer dort, wo du gerade hinwillst. Sieh sie genau an, dann kannst du sie streicheln."],
@@ -821,7 +821,7 @@ func spass_tipps() -> Array:
 	if not tierlehre.eintrag(ich()).is_empty():
 		t.append("Tipp: Auch dein Begleiter lernt dazu. Die Katze übt am Teich, das Kapi und die Eule im Wald, das Äffchen beim Hacken.")
 	if inseldorf.offen():
-		t.append("Tipp: Im Dschungel-Dorf kocht Palma aus zwei Zutaten zehn verschiedene Suppen. Am Abend tanzen alle am Feuer.")
+		t.append("Tipp: Im Dschungeldorf kocht Palma aus zwei Zutaten zehn verschiedene Suppen. Am Abend tanzen alle am Feuer.")
 	if int(main.unlocked_zone) >= 11:  # Runde 196
 		t.append("Tipp: Bei Kullers Turm in Zone 11 darfst du die Hebel auch umlegen, während er schon rollt.")
 	if tagesding._da():  # Update 168
@@ -835,17 +835,17 @@ func spass_tipps() -> Array:
 	if pakete.offen():
 		t.append("Tipp: Am Packtisch packst du ein Geschenk ein und stellst es einem Freund vor die Hütte.")
 	if int(main.unlocked_zone) >= 4:
-		t.append("Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
+		t.append("Tipp: Am Totempfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
 	t.append("Tipp: Spielst du richtig gut mit der Band, tanzen die Bäume rund ums Camp mit.")  # Update 170
 	t.append("Tipp: Verlaufen? Bleib kurz stehen, dann zeigen dir Pfeile am Boden den Weg.")  # Update 169
 	if rodeln and rodeln.offen():  # Update 170
 		t.append("Tipp: Beim Rodeln auf der Winterinsel sammelst du Glocken. [E] gibt Schwung, und Schneemännern weichst du besser aus.")
-	for x in [[24, "Tipp: Die Kristall-Orgel in Zone 24 kannst du selbst spielen. Nimm ein Lied auf, dann spielt es zu Hause auch die Band."], [22, "Tipp: Gib dem Goldkäfer Obst. Dann trägt er bis zu vier Leute durch den Wald."],
-			[21, "Tipp: Die große Knospe niest bei jedem Wetter anders. Schau auch nachts und bei Regen vorbei."], [123, "Tipp: In der Sternen-Schmiede rufst du einen Stern und machst daraus ein Zierteil für dich."]]:  # Update 180
+	for x in [[24, "Tipp: Die Kristallorgel in Zone 24 kannst du selbst spielen. Nimm ein Lied auf, dann spielt es zu Hause auch die Band."], [22, "Tipp: Gib dem Goldkäfer Obst. Dann trägt er bis zu vier Leute durch den Wald."],
+			[21, "Tipp: Die große Knospe niest bei jedem Wetter anders. Schau auch nachts und bei Regen vorbei."], [123, "Tipp: In der Sternenschmiede rufst du einen Stern und machst daraus ein Zierteil für dich."]]:  # Update 180
 		if main.draussen.spaet.dinge[x[0]].fertig():
 			t.append(x[1])
 	if main.draussen.insel.ort.tag.offen():
-		t.append("Tipp: Hauke Frost hat auf der Winterinsel jeden Camp-Tag eine neue Aufgabe. Die Pinguine bauen dafür eine Schneeburg.")
+		t.append("Tipp: Hauke Frost hat auf der Winterinsel jeden Camptag eine neue Aufgabe. Die Pinguine bauen dafür eine Schneeburg.")
 	if schneeball and schneeball.offen():
 		t.append("Tipp: Bei der Schneeballschlacht baust du zuerst die Mauer hoch. Dahinter duckst du dich dann.")
 	t.append("Tipp: Im ruhigen Modus klaut dir kein Affe etwas. Du findest ihn in den Einstellungen.")
@@ -1362,14 +1362,14 @@ func _ziel_test() -> Array:
 	var mult: float = main.book_mult()
 	main._give(1, "thron", 1)
 	if not main.prog.book.has("item_thron") or absf(main.book_mult() - mult) > 0.0001:
-		f.append("Gebautes fehlt im Sammelbuch oder gibt Geld-Bonus")
+		f.append("Gebautes fehlt im Sammelbuch oder gibt Geldbonus")
 	main.prog["buch"] = [0]
 	if not museum.hat(1, "seite"):
-		f.append("Museum nimmt keine Tagebuch-Seite")
+		f.append("Museum nimmt keine Tagebuchseite")
 	if main.book_entries().filter(func(e): return str(e[0]).begins_with("helfer")).size() != main.hmarkt.ARTEN:
 		f.append("Sammelbuch will Helfer, die es nicht gibt")
 	if main.ERFOLG_REICH > 7.0e6:  # so viel verdient der Prüf-Spieler bis zum Mega-Baum
-		f.append("Erfolg Holz-Baron ist zu weit weg")
+		f.append("Erfolg Holzbaron ist zu weit weg")
 	main.prog["book"] = war[0]
 	main.inv[1] = war[1]
 	main.prog["buch"] = war[2]

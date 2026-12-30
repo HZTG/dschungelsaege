@@ -20,8 +20,8 @@ func _init() -> void:
 	z = -33
 	ab = 18
 	plaetze = 0
-	titel = "Seifen-Wanne"
-	neu_text = "Schlüpf in eine Riesen-Seifenblase und hüpf los!"
+	titel = "Seifenwanne"
+	neu_text = "Schlüpf in eine Riesenseifenblase und hüpf los!"
 	icon = "sb_seife"
 	PLATZ = AABB(Vector3(-3.6, 0.1, -3.6), Vector3(7.2, 6, 7.2))
 
@@ -156,7 +156,7 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(_p: Array) -> String:
-	return "[E] In eine Riesen-Seifenblase schlüpfen"
+	return "[E] In eine Riesenseifenblase schlüpfen"
 
 
 func selbsttest() -> Array:

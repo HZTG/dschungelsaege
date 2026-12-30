@@ -14,8 +14,8 @@ const LIEGT := 12.0           # so lange liegt eine leere Schatzkiste noch da
 const ARTEN := {
 	"k": ["Schatzkiste", "Schatz", 1.16, 0.54, 0.34, 0.8, Color(0.66, 0.42, 0.24)],
 	"s": ["Schatzkiste", "Schatz", 1.16, 0.54, 0.34, 0.8, Color(0.66, 0.42, 0.24)],
-	"p": ["Puzzle-Truhe", "Puzzle", 1.2, 0.64, 0.24, 0.8, Color(0.76, 0.54, 0.32)],
-	"n": ["Nebel-Truhe", "Nebel", 1.4, 0.72, 0.36, 0.92, Color(0.4, 0.33, 0.5)],
+	"p": ["Puzzletruhe", "Puzzle", 1.2, 0.64, 0.24, 0.8, Color(0.76, 0.54, 0.32)],
+	"n": ["Nebeltruhe", "Nebel", 1.4, 0.72, 0.36, 0.92, Color(0.4, 0.33, 0.5)],
 	"g": ["Päckchen", "", 0.62, 0.42, 0.12, 0.62, Color(1, 0.4, 0.5)],
 	"b": ["Geschenk", "", 0.62, 0.42, 0.12, 0.62, Color(1, 0.4, 0.5)]}
 
@@ -57,9 +57,9 @@ func grund(key: String, wer: String) -> String:
 	var i := key.substr(1).to_int()
 	match key[0]:
 		"p":
-			return "Puzzle-Truhe (schon geöffnet)" if i in main.prog.get("puzzle", []) else ""
+			return "Puzzletruhe (schon geöffnet)" if i in main.prog.get("puzzle", []) else ""
 		"n":
-			return "" if main.waechter.truhe_auf and not main.waechter.truhe_los else "Erst den Nebel-Riesen fällen"
+			return "" if main.waechter.truhe_auf and not main.waechter.truhe_los else "Erst den Nebelriesen fällen"
 		"g":
 			for p in fk.pakete.st():
 				if int(p.id) == i:
@@ -505,9 +505,9 @@ func selbsttest() -> Array:
 	main.prog["geschenke"] = []
 	_schlage("b0", main.freunde.BAUM_POS)
 	if main.freunde.hat_was(main._pname(1)) or grund("b0", main._pname(1)) == "":
-		f.append("aufhieb: Geschenke-Baum")
+		f.append("aufhieb: Geschenkebaum")
 	if grund("n0", "") == "":
-		f.append("aufhieb: Nebel-Truhe ohne Riesen offen")
+		f.append("aufhieb: Nebeltruhe ohne Riesen offen")
 	for a in ARTEN.values():
 		for t in ["U", "D", "S"] if a[1] != "" else []:
 			if main.glb_mesh(G22, a[1] + t) == null:

@@ -26,7 +26,7 @@ const KURIOS := [["bernstein", 0.5], ["fossil", 0.3], ["relikt", 0.2]]
 const ERLEBT := ["hat einen Frosch mit Hut gesehen", "ist über eine Liane gestolpert und hat gelacht", "hat mit einem Tukan Kekse geteilt",
 	"hat sich kurz verlaufen und den Rückweg gepfiffen", "hat einen Wasserfall gefunden (sehr nass)", "wurde von einem Faultier freundlich ignoriert",
 	"hat unter einem Riesenfarn ein Nickerchen gemacht", "hat Blätter im Haar und grinst", "hat einen Baum gefunden, der wie Fritz aussieht",
-	"hat einem Papagei das Wort Holz beigebracht", "ist auf einem Moos-Teppich ausgerutscht", "hat Glühwürmchen gezählt (bis 41)"]
+	"hat einem Papagei das Wort Holz beigebracht", "ist auf einem Moosteppich ausgerutscht", "hat Glühwürmchen gezählt (bis 41)"]
 
 var node: Node3D
 var ausguck: Node3D
@@ -376,12 +376,12 @@ func req_karte() -> void:
 	main.prog.regal = r
 	main._give(s, "karte", 1)
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "%s hat am Logbuch %d Karten-Schnipsel zu einer Schatzkarte zusammengesetzt!" % [main._pname(s), SCHNIPSEL_KARTE])
+	main._send_team(0, "%s hat am Logbuch %d Kartenschnipsel zu einer Schatzkarte zusammengesetzt!" % [main._pname(s), SCHNIPSEL_KARTE])
 	abladen_fx.rpc(node.global_transform * (LOG_POS + Vector3(0, 1.0, -0.8)))
 
 
 func logbuch_text() -> String:
-	var s := "[b]Erkundungs-Logbuch[/b]  (%d Erkundungen)" % int(main.prog.get("ex_n", 0))
+	var s := "[b]Erkundungslogbuch[/b]  (%d Erkundungen)" % int(main.prog.get("ex_n", 0))
 	var jetzt: float = main.zeit()
 	for h in main.prog.get("hw", []):
 		if h.has("exp"):
@@ -393,7 +393,7 @@ func logbuch_text() -> String:
 	for e in lg.slice(0, 5):
 		s += "\n%s [b]%s[/b]: %s. %s %s." % [str(e.get("t", "")), e.n, e.text, e.n, e.z]
 	var sn: int = main.regal.menge("schnipsel") if main.regal else 0
-	s += "\nKarten-Schnipsel im Regal: [b]%d / %d[/b]%s" % [sn, SCHNIPSEL_KARTE, "  [color=#6b4a1e][E] Schatzkarte zusammensetzen[/color]" if sn >= SCHNIPSEL_KARTE else ""]
+	s += "\nKartenschnipsel im Regal: [b]%d / %d[/b]%s" % [sn, SCHNIPSEL_KARTE, "  [color=#6b4a1e][E] Schatzkarte zusammensetzen[/color]" if sn >= SCHNIPSEL_KARTE else ""]
 	return s
 
 
@@ -404,7 +404,7 @@ func karte() -> void:
 	if _schaut(LOG_POS + Vector3(0, 1.5, 0), 5.5, 0.9):
 		st.fremd = [node.global_transform * (LOG_POS + Vector3(1.2, 2.0, -0.5)), main.icon_tex("item_karte"), logbuch_text()]
 	elif _schaut(Vector3(0, 2.0, 0), 8.5, 0.88):
-		var s := "[b]Erkundungs-Tor[/b]  (unterwegs: %d / %d)\nTrag einen Helfer her und drück [E]: er läuft in den Dschungel und kommt nach etwa %d Minuten zurück.\nBringt mit: Samen, Edelholz, Karten-Schnipsel, manchmal Kuriositäten. Alles landet im Regal Rohstoffe.\nNichts Gefährliches: er kommt immer zurück." % [unterwegs(), GLEICHZEITIG, roundi(dauer() / 60.0)]
+		var s := "[b]Erkundungstor[/b]  (unterwegs: %d / %d)\nTrag einen Helfer her und drück [E]: er läuft in den Dschungel und kommt nach etwa %d Minuten zurück.\nBringt mit: Samen, Edelholz, Kartenschnipsel, manchmal Kuriositäten. Alles landet im Regal Rohstoffe.\nNichts Gefährliches: er kommt immer zurück." % [unterwegs(), GLEICHZEITIG, roundi(dauer() / 60.0)]
 		if bf.spaeher_oben():
 			s += "\n[color=#2d6a1e]Ein Späher sitzt auf dem Ausguck: schneller und mehr Funde![/color]"
 		st.fremd = [node.global_position + Vector3(0, 3.6, 0), main.icon_tex("st_huette"), s]
@@ -488,7 +488,7 @@ func selbsttest() -> Array:
 
 func posen(shot_posen: Array, setze: Callable) -> void:
 	shot_posen.append(["expeditionstor", func():
-		main.prog.exlog = [{"n": "Bodo", "text": "2 Dschungel-Samen, 1 Edelholz, 1 Karten-Schnipsel", "z": ERLEBT[0], "t": "14:05"}, {"n": "Kiki", "text": "1 Dschungel-Samen, 1 Bernstein", "z": ERLEBT[2], "t": "13:40"}]
+		main.prog.exlog = [{"n": "Bodo", "text": "2 Dschungelsamen, 1 Edelholz, 1 Kartenschnipsel", "z": ERLEBT[0], "t": "14:05"}, {"n": "Kiki", "text": "1 Dschungelsamen, 1 Bernstein", "z": ERLEBT[2], "t": "13:40"}]
 		setze.call(5, "spaeher", 39, main._flat(ausguck.global_position), node.rotation.y + PI)
 		await main.get_tree().create_timer(2.0).timeout
 		main._pose(node.global_transform * Vector3(1.0, 0.5, -9.0), node.global_transform * Vector3(0, 1.8, 2.0), -0.06)])

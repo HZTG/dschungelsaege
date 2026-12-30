@@ -6,9 +6,9 @@ extends "res://freunde217.gd"
 const PLATZ := AABB(Vector3(-1.3, 0.1, -0.8), Vector3(2.6, 3.2, 1.5))
 const RINGE := []
 const TAGE := {
-	"kopf": ["Riesenkopf-Tag", "ks_kopf", "Alle haben viel zu große Köpfe. Türen werden schwierig."],
-	"stumm": ["Stummfilm-Tag", "ht_foto", "Alles ist schwarz-weiß, und ein Klavier spielt dazu."],
-	"musical": ["Musical-Tag", "mu_akkordeon", "Alle singen, statt zu reden. Auch die, die es nicht können."],
+	"kopf": ["Riesenkopftag", "ks_kopf", "Alle haben viel zu große Köpfe. Türen werden schwierig."],
+	"stumm": ["Stummfilmtag", "ht_foto", "Alles ist schwarz-weiß, und ein Klavier spielt dazu."],
+	"musical": ["Musicaltag", "mu_akkordeon", "Alle singen, statt zu reden. Auch die, die es nicht können."],
 	"mond": ["Mondtag", "sm_mond", "Du springst dreimal so hoch, und die Stämme schweben."],
 	"rueck": ["Rückwärtstag", "kn_zurueck", "Alle laufen rückwärts und sagen zur Begrüßung Tschüss."],
 	"kerbe": ["Kerbentag", "item_keil", "Triff die weiche Stelle unten und dann oben, dann fliegt ein Keil heraus."],

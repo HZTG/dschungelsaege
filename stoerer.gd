@@ -14,7 +14,7 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/stoerer.glb"   # art/c7.py
 const ARTEN := ["ferkel", "tukan", "bande"]
 const AB_ZONE := {"ferkel": 2, "tukan": 3, "bande": 4}
-const NAME := {"ferkel": "Ferkel", "tukan": "Tukan", "bande": "Affen-Bande"}
+const NAME := {"ferkel": "Ferkel", "tukan": "Tukan", "bande": "Affenbande"}
 const CAMP_RUHE := 74.0          # so weit ums Camp ist Ruhe
 const SPAN_ANTEIL := 0.08        # ein Pick nimmt 8 % vom obersten Stamm
 enum { HIN, AKTION, FLUCHT, MAMPF, NASS }
@@ -224,7 +224,7 @@ func _hin(e: Dictionary, p, dt: float) -> void:
 			if d < 0.6:
 				e.st = AKTION
 				e.t = 0.0
-				_tell(e.opfer, "Ein Tukan sitzt auf deinem Rucksack und pickt Späne vom Holz! Lärm-Topf oder Spritze!")
+				_tell(e.opfer, "Ein Tukan sitzt auf deinem Rucksack und pickt Späne vom Holz! Krachmacher oder Spritze!")
 				fx.rpc(e.id, "krah")
 		"ferkel":
 			if int(e.drop) >= 0 and main.drops.has(int(e.drop)):
@@ -241,7 +241,7 @@ func _hin(e: Dictionary, p, dt: float) -> void:
 					_flucht(e, pp, "")
 				elif _gehe(e, pp, 5.0, dt) < 1.3:
 					e.log = _klau(int(e.opfer))
-					_tell(e.opfer, "Ein Ferkel hat dich angerempelt! Es rollt deinen Stamm davon. Hinterher oder Lärm-Topf!")
+					_tell(e.opfer, "Ein Ferkel hat dich angerempelt! Es rollt deinen Stamm davon. Hinterher oder Krachmacher!")
 					_rollen(e, pp)
 			else:
 				_folge_chef(e, dt, 4.5)
@@ -253,7 +253,7 @@ func _hin(e: Dictionary, p, dt: float) -> void:
 							alle[id].st = AKTION
 							alle[id].t = 0.0
 							alle[id].dauer = 18.0 + main.unlocked_zone
-					_tell(e.opfer, "Die Bande vom Affen-König tanzt um dich herum und jongliert mit deinem Holz! Lärm-Topf oder Köder hilft.")
+					_tell(e.opfer, "Die Bande vom Affenkönig tanzt um dich herum und jongliert mit deinem Holz! Krachmacher oder Köder hilft.")
 					fx.rpc(e.id, "kicher")
 			else:
 				_folge_chef(e, dt, 4.6)

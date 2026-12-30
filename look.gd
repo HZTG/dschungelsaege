@@ -16,7 +16,7 @@ var mitbring_t := 4.0             # danach biete ich dem Host mein letztes Ausse
 
 const GLB := "res://models/look.glb"  # art/look.py
 const EINFALL := "res://models/einfall168.glb"
-const KAPITEL := ["Rotes Halstuch", "Affen-Orden", "Moos-Schultern", "Goldenes Blatt", "Rinden-Umhang"]  # Update 168: nach Kapitel 1 bis 5
+const KAPITEL := ["Rotes Halstuch", "Affenorden", "Moosschultern", "Goldenes Blatt", "Rindenumhang"]  # Update 168: nach Kapitel 1 bis 5
 const KOPF := 1.28  # wie KOPF in art/figur_kit.py: Hüte und Bärte wachsen mit dem Kopf
 const KOPF_TIEF := 0.21  # Hals unter dem Kopf-Gelenk (H - KOPF_AN)
 const HUETE := ["Zylinder", "Cowboyhut", "Piratenhut", "Kochmütze", "Bananenhut", "Pilzhut", "Wikingerhelm", "Strohhut", "Propellermütze", "Partyhut", "Blumenkranz"]
