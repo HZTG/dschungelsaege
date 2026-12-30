@@ -435,12 +435,11 @@ func _nahe_zonen() -> void:
 		letzte_zone = hier
 		if hier >= 1 and hier <= main.unlocked_zone and hier < LEUTE.size() and not zu_ende(hier) and not gezeigt.has([hier, main.season]) and main._dist_c(pp) > main.ZR[0] and main.tutor and main.tutor.fertig():
 			gezeigt[[hier, main.season]] = true
-			fk.wegvogel.zeig(ort(hier).p)
 			if freund(hier):
 				main.play_sfx("klingel", null, -4.0, 1.1)
-				main.notify_local(tr(FREUNDE[hier].ruf) + " " + tr("Folge den Pfeilen am Boden!"))
+				main.notify_local(tr(FREUNDE[hier].ruf))
 			else:
-				main.notify_local("%s wartet hier auf dich. Folge den Pfeilen am Boden!" % LEUTE[hier].n)
+				main.notify_local("%s wartet irgendwo hier in der Zone auf dich." % LEUTE[hier].n)
 
 
 func _figur(z: int) -> void:

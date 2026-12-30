@@ -538,7 +538,7 @@ func _geheimnisse() -> void:
 		if zoom >= 4.0:
 			_schild(k[1], q + Vector2(0, -g * 0.6 - 3), 13, TINTE)
 	for w in main.funktionen.module:  # Update 168: Witze-Baum, Spiegel-Teich, Flaschen-Bach
-		if w.get("wild") and w.titel != "" and w.node and w.node.visible:
+		if w.get("wild") and w.titel != "" and w.node and w.node.visible and (w == main.funktionen.riesen217 or main.draussen.ecken.war_dort(w)):
 			var q := _s(w.node.position)
 			blatt.draw_circle(q, 9.0, TINTE)
 			blatt.draw_circle(q, 7.0, Color(1, 0.78, 0.3))
@@ -664,11 +664,7 @@ func _malen() -> void:
 				blatt.draw_line(q - v, q + v, f[0], f[1])
 		if zoom >= 1.5:
 			_schild(k[1], q + Vector2(0, -16), 14, Color(0.6, 0.1, 0.05))
-	var nz: Array = m.funktionen.nachtregie.zeichen()  # Runde 217: Abenteuer der Nacht
-	if not nz.is_empty():
-		_zeichen("stern", _s(nz[0]), nz[2], 1.6)
-		_schild(nz[1], _s(nz[0]) + Vector2(0, -16), 14, TINTE)
-	for k in m.draussen.spaet.karte():  # Update 149: Entdeckungen, bis dahin nur ein Fragezeichen
+	for k in m.draussen.spaet.karte():  # Update 149: Entdeckungen, bis dahin steht dort nichts
 		var q := _s(k[0])
 		if k[3]:
 			var g: float = 30.0 if zoom < 3.0 else 44.0
@@ -677,10 +673,6 @@ func _malen() -> void:
 			blatt.draw_texture_rect(m.icon_tex("sz_%d" % k[2]), Rect2(q - Vector2(g, g) * 0.5, Vector2(g, g)), false)
 			if zoom >= 2.0:
 				_schild(k[1], q + Vector2(0, -g * 0.5 - 4), 14, TINTE)
-		else:
-			blatt.draw_circle(q, 9.0, TINTE)
-			blatt.draw_circle(q, 7.5, Color(1, 0.86, 0.4))
-			_text("?", q + Vector2(0, 5), 14, TINTE)
 	for k in m.funktionen.wuensche.karte():  # vv-kauf: die großen Spaß-Wünsche im Wald, blass heißt noch nicht gekauft
 		var q := _s(k[0])
 		var g: float = 28.0 if zoom < 3.0 else 42.0

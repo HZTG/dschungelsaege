@@ -48,7 +48,6 @@ var gast_satz := 0
 var gast_t := 0.0
 var opa_blase: Label3D
 var opa_text: Array = []
-var opa_ort := Vector3.INF
 var opa_t := 0.0
 var opa_nacht := -1
 var opa_i := -1
@@ -176,7 +175,7 @@ func _opa(delta: float, lp: Vector3) -> void:
 		if abend() and opa_nacht != nacht() and lp.distance_to(opa.global_position) < 9.0 and main.overlay_kind == "" and not fk.bandheld.spiele:
 			opa_nacht = nacht()
 			opa_text = opa_stueck(nacht())
-			opa_ort = opa_text.pop_back()
+			opa_text.pop_back()  # nur der Satz, hinführen tut niemand
 			opa_t = 0.0
 			opa_i = -1
 		return
@@ -196,8 +195,6 @@ func _opa(delta: float, lp: Vector3) -> void:
 		main.play_sfx("ausruf", opa.global_position, -5.0, 0.8)
 		if i == 1 and lp.distance_to(opa.global_position) > 9.0:  # nah dran steht es schon in der Blase
 			main.notify_local(tr("Opa Ewald: ") + opa_text[1])
-		if i == 2 and opa_ort != Vector3.INF:
-			fk.wegvogel.danach(opa_ort)
 	opa.rotation.z = sin(opa_t * 5.0) * 0.03 * maxf(0.0, 1.0 - fposmod(opa_t, OPA_SATZ) / 3.0)  # wackelt beim Reden
 
 

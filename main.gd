@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 219  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 220  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -19555,22 +19555,14 @@ func _draw_compass() -> void:
 		marks.append([rangtafel.node.global_position, "Rangliste", Color(1.0, 0.85, 0.4)])  # Update 106
 	if me.x < CAVE_X - 200.0 and laster and laster.node and laster.fahrer != multiplayer.get_unique_id() and _flat(me).distance_to(_flat(laster.node.global_position)) > 12.0:
 		marks.append([laster.node.global_position, "Laster", Color(0.95, 0.55, 0.2)])  # Update 106: wo steht der Laster?
-	if draussen and draussen.bahn.stelle and me.x < CAVE_X - 200.0 and _flat(me).distance_to(draussen.bahn.stelle.global_position) < 170.0:
-		marks.append([draussen.bahn.stelle.global_position, "Schienen", Color(0.9, 0.35, 0.25)])  # Update 172
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < CAVE_X - 200.0:
 		marks.append([FLOSS_POS if me.z > -330.0 + INSEL_DZ else INSELN[0].pos, "Inseln", Color(0.4, 0.85, 1.0)])
-	if feste and feste.haendler_pos() != Vector3.INF and me.x < CAVE_X - 200.0:
-		marks.append([feste.haendler_pos(), "Mo", Color(0.75, 0.4, 1.0)])  # Update 68
 	if waechter and me.x < CAVE_X - 200.0 and me.x > waechter.EXP_POS.x + 500.0:
 		var wid: int = waechter._waechter_id()
 		if wid >= 0:
 			marks.append([specials[wid].pos, "Wächter", Color(0.4, 1.0, 0.8)])  # Update 72
-	if funktionen and funktionen.riesen217 and me.x < CAVE_X - 200.0:  # Runde 217
-		var ri: Array = funktionen.riesen217.kompass()
-		if not ri.is_empty():
-			marks.append(ri)
 	var peers := players_node.get_children().map(func(p): return p.peer_id)
 	for p in players_node.get_children():
 		if p != local_player:
@@ -19578,9 +19570,6 @@ func _draw_compass() -> void:
 			marks.append([p.global_position, "%s  %d m" % [p.player_name, fern] if fern < 3000 else str(p.player_name), SCHILD.farbe(peers, p.peer_id).lightened(0.25), false])  # wie das Schild über dem Kopf, Runde 217: immer mit Namen
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
 		marks.append([hud2.ziel, "▼ " + tr(hud2.ziel_name), Color(0.5, 1.0, 0.4), true])
-	var nz: Array = funktionen.nachtregie.zeichen() if funktionen else []
-	if not nz.is_empty() and me.x < CAVE_X - 200.0:
-		marks.append([nz[0], "▼ " + tr(nz[1]), nz[2], true])  # Runde 217: was heute Nacht los ist
 	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
 	for m in marks:
 		var d: Vector3 = m[0] - me

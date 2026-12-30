@@ -473,8 +473,7 @@ func _hinweis() -> void:
 	if zone_t < 7.0 or not DINGE.has(z) or gesagt.has(z) or entdeckt(z) or zn(z) > int(main.unlocked_zone):
 		return
 	gesagt[z] = true
-	main.funktionen.wegvogel.zeig(ort(z).p)
-	main.notify_local(tr(DINGE[z][4]) + " " + tr("Folge den Pfeilen am Boden!"))
+	main.notify_local(tr(DINGE[z][4]))
 	main.play_sfx("funkeln", null, -4.0)
 
 
