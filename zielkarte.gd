@@ -4,6 +4,7 @@ extends Control
 ## naechstes() und sparen() rechnen nur, _zeigen() füllt die einmal gebaute Karte. hud2.gd ruft tick() 2,5-mal pro Sekunde.
 
 const BREITE := 360.0
+const SCHILDER := preload("res://hud_schilder.gd")
 const GOLD := Color(1, 0.84, 0.35)
 const WICHTIG_AB := 1.0    # Käufe unter diesem Wert sind Kleinkram, der steht nur auf der Holztafel
 const DA := 7.0            # so nah gilt man als angekommen
@@ -24,6 +25,7 @@ var bild: TextureRect
 var kopf: Label
 var text: Label
 var ort: Label
+var haupt := []            # nur am PC: [Balken, Schrift] fürs Hauptziel
 var pfeil: Control         # Runde 214: zeigt auf der Karte, in welche Richtung es geht (von dort aus, wo man gerade hinschaut)
 var kauf: Label            # leisten(): kleine Zeile unter dem Ziel
 var spar_box: VBoxContainer
@@ -154,18 +156,24 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 		was = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
 	elif lf > 0:
 		was = _baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr(m.runden_satz(nz))
+	var auftrag := []
 	var spart: bool = lf <= 0 and not m.probe.zu() and m.zone_kosten(nz) > m.money
 	if m.geschichten:
 		var q: Dictionary = m.geschichten.quest()
 		if not m.geschichten.quest_zu_zone(q):  # Bäume in dieser Zone fällen steht schon in der Überschrift
-			was = tr("Opas Auftrag:") + " " + ("" if m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else m.geschichten.quest_satz(q) + " ") + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
+			auftrag = [int(q.n), m.geschichten.quest_need(q), tr("Opas Auftrag:") + " " + tr("%d von %d" % [int(q.n), m.geschichten.quest_need(q)])]
+			was = ("" if not m.mobile and m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else tr("Opas Auftrag:") + " ") + ("" if m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else m.geschichten.quest_satz(q) + " ") + (tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) if m.mobile else "") + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
 		hin = m._at_q(atan2(d.z, d.x) if d.length() > 30.0 else -PI / 2, (float(m.ZR[z - 1]) + float(m.ZR[z])) * 0.5)
 	if spart:
-		return _z("sparen", "t_zone", tr("Spar für die Hecke: Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]) if nz == 2 else "Spar für Zone %d" % nz, tr("Verkauf dein Holz und heb das Geld für die Hecke auf.") if m.geschichten.quest_zu_zone(m.geschichten.quest()) else was, hin, "Zone %d" % z)
-	return _z("faellen", "tool%d" % m.tool_m(m.tool_tier()), "Fäll Bäume in Zone %d" % z, was, hin, "Zone %d" % z)
+		var s := _z("sparen", "t_zone", tr("Spar für die Hecke: Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]) if nz == 2 else "Spar für Zone %d" % nz, tr("Verkauf dein Holz und heb das Geld für die Hecke auf.") if m.geschichten.quest_zu_zone(m.geschichten.quest()) else was, hin, "Zone %d" % z)
+		s["balken"] = [m.money, m.zone_kosten(nz), tr("%s von %s Geld" % [m.fmt(m.money), m.fmt(m.zone_kosten(nz))])]
+		return s
+	var e := _z("faellen", "tool%d" % m.tool_m(m.tool_tier()), "Fäll Bäume in Zone %d" % z, was.strip_edges(), hin, "Zone %d" % z)
+	e["balken"] = auftrag
+	return e
 
 
 ## Update 196: in Runde 1 stand hier nur das nötige Level, nie wie viele Bäume noch fehlen
@@ -236,12 +244,16 @@ func bauen() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	kasten = PanelContainer.new()
-	var sb: StyleBoxFlat = main.hud_sb(12)
-	sb.bg_color.a = 0.94  # große Schilder dahinter scheinen sonst durch
-	sb.border_color = GOLD  # goldener Strich: diese Karte ist die wichtige
-	sb.set_border_width_all(0)
-	sb.border_width_left = 5
-	kasten.add_theme_stylebox_override("panel", sb)
+	if main.mobile:
+		var sb: StyleBoxFlat = main.hud_sb(12)
+		sb.bg_color.a = 0.94  # große Schilder dahinter scheinen sonst durch
+		sb.border_color = GOLD  # goldener Strich: diese Karte ist die wichtige
+		sb.set_border_width_all(0)
+		sb.border_width_left = 5
+		kasten.add_theme_stylebox_override("panel", sb)
+	else:  # Update 222: ein angehefteter Zettel
+		kasten.add_theme_stylebox_override("panel", SCHILDER.zettel())
+		kasten.draw.connect(func(): SCHILDER.nagel(kasten, Vector2(kasten.size.x * 0.5, 7)))
 	kasten.custom_minimum_size.x = breite()
 	add_child(kasten)
 	var v := VBoxContainer.new()
@@ -260,11 +272,11 @@ func bauen() -> void:
 	vt.add_theme_constant_override("separation", 1)
 	vt.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(vt)
+	kopf = _lbl(vt, 21 if main.mobile else 24, GOLD if main.mobile else Color(0.5, 0.18, 0.03), true)  # am Handy endet die Karte über dem Waffen-Knopf
+	text = _lbl(vt, 20 if main.mobile else 18, Color(1, 0.97, 0.9) if main.mobile else SCHILDER.TINTE)
 	if not main.mobile:
-		var klein := _lbl(vt, 15, Color(1, 0.92, 0.75, 0.75))
-		klein.text = tr("Dein nächstes Ziel")
-	kopf = _lbl(vt, 21 if main.mobile else 23, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
-	text = _lbl(vt, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
+		haupt = _balken(v)
+		haupt[0].get_theme_stylebox("fill").bg_color = Color(0.36, 0.56, 0.16)
 	var zeile := HBoxContainer.new()
 	zeile.add_theme_constant_override("separation", 8 if main.mobile else 12)
 	v.add_child(zeile)
@@ -275,10 +287,10 @@ func bauen() -> void:
 	pfeil.size_flags_vertical = SIZE_SHRINK_CENTER
 	pfeil.draw.connect(func(): pfeil.draw_colored_polygon(PackedVector2Array([Vector2(pb * 0.5, 0), Vector2(pb * 0.5 + 11, 24), Vector2(pb * 0.5, 18), Vector2(pb * 0.5 - 11, 24)]), ort.get_theme_color("font_color")))
 	zeile.add_child(pfeil)
-	ort = _lbl(zeile, 20 if main.mobile else 18, Color(0.65, 1.0, 0.5), true)
+	ort = _lbl(zeile, 20 if main.mobile else 18, Color(0.65, 1.0, 0.5) if main.mobile else Color(0.1, 0.32, 0.04), true)
 	ort.size_flags_horizontal = SIZE_EXPAND_FILL
 	strich = ColorRect.new()
-	strich.color = Color(1, 0.9, 0.6, 0.25)
+	strich.color = Color(1, 0.9, 0.6, 0.25) if main.mobile else Color(SCHILDER.TINTE, 0.3)
 	strich.custom_minimum_size.y = 2
 	v.add_child(strich)
 	if main.mobile:
@@ -286,27 +298,13 @@ func bauen() -> void:
 	spar_box = VBoxContainer.new()
 	spar_box.add_theme_constant_override("separation", 3)
 	v.add_child(spar_box)
-	spar_lbl = _lbl(spar_box, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
-	balken = ProgressBar.new()
-	balken.show_percentage = false
-	balken.max_value = 1.0
-	balken.step = 0.0
-	balken.custom_minimum_size.y = 26 if main.mobile else 22
-	for e in [["fill", Color(0.8, 0.55, 0.1)], ["background", Color(0.27, 0.18, 0.1)]]:  # auch leer als Balken zu erkennen
-		var b := StyleBoxFlat.new()
-		b.bg_color = e[1]
-		b.set_corner_radius_all(5)
-		balken.add_theme_stylebox_override(e[0], b)
-	spar_box.add_child(balken)
-	spar_geld = main._lbl(balken, 18 if main.mobile else 16, Color.WHITE)
-	spar_geld.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	spar_geld.add_theme_font_override("font", main.font_bold)
-	spar_geld.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	spar_geld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	spar_geld.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	spar_lbl = _lbl(spar_box, 20 if main.mobile else 17, Color(1, 0.97, 0.9) if main.mobile else SCHILDER.TINTE)
+	var sb_ := _balken(spar_box)
+	balken = sb_[0]
+	spar_geld = sb_[1]
 	if not main.mobile:  # am PC eine kleine Zeile unter dem Sparziel
-		kauf = _lbl(v, 16, Color(0.65, 1.0, 0.5))
-	heute = _lbl(v, 19 if main.mobile else 16, Color(1, 0.9, 0.65))
+		kauf = _lbl(v, 16, Color(0.1, 0.32, 0.04))
+	heute = _lbl(v, 19 if main.mobile else 16, Color(1, 0.9, 0.65) if main.mobile else SCHILDER.TINTE)
 	for c in find_children("*", "Control", true, false):
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 	if main.mobile:
@@ -314,6 +312,28 @@ func bauen() -> void:
 		kasten.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and modulate.a > 0.5:
 				tippen())
+
+
+## [Balken, Schrift darauf]
+func _balken(v: Node) -> Array:
+	var b_ := ProgressBar.new()
+	b_.show_percentage = false
+	b_.max_value = 1.0
+	b_.step = 0.0
+	b_.custom_minimum_size.y = 26 if main.mobile else 22
+	for e in [["fill", Color(0.8, 0.55, 0.1)], ["background", Color(0.27, 0.18, 0.1)]]:  # auch leer als Balken zu erkennen
+		var b := StyleBoxFlat.new()
+		b.bg_color = e[1]
+		b.set_corner_radius_all(5)
+		b_.add_theme_stylebox_override(e[0], b)
+	v.add_child(b_)
+	var l: Label = main._lbl(b_, 18 if main.mobile else 16, Color.WHITE)
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.add_theme_font_override("font", main.font_bold)
+	l.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return [b_, l]
 
 
 func tippen() -> void:
@@ -332,7 +352,7 @@ func _lbl(v: Node, gr: int, farbe: Color, fett := false) -> Label:
 	l.custom_minimum_size.x = 200.0 if v is VBoxContainer else 150.0
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _zeigen() übersetzt schon
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", 4)
+	l.add_theme_constant_override("outline_size", 4 if main.mobile else 0)  # dunkle Tinte auf dem Zettel braucht keinen Rand
 	if fett and main.font_bold:
 		l.add_theme_font_override("font", main.font_bold)
 	return l
@@ -390,6 +410,12 @@ func _zeigen() -> void:
 	var m = main
 	kopf.text = tr(ziel.titel)
 	text.text = tr(ziel.text)
+	if not haupt.is_empty():
+		var hb: Array = ziel.get("balken", [])
+		haupt[0].visible = not hb.is_empty()
+		if not hb.is_empty():
+			haupt[0].value = clampf(float(hb[0]) / maxf(1.0, float(hb[1])), 0.0, 1.0)
+			haupt[1].text = hb[2]
 	var wo := ""
 	if ziel.pos != Vector3.INF:
 		var weit: int = roundi(m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos))) if m.local_player else 0
@@ -407,7 +433,7 @@ func _zeigen() -> void:
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
 	var schritt_: bool = lernt and str(ziel.id).begins_with("lumi") and ziel.id != "lumi_bau"  # Runde 217: Lumis Tafel sagt schon alles, hier reichen Wort und Richtung
-	text.visible = not ruhig and not klein and not schritt_
+	text.visible = text.text != "" and not ruhig and not klein and not schritt_
 	kasten.visible = not (schritt_ and ziel.icon == "fee")
 	heute.visible = heute.text != "" and not ruhig and not lernt
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "" or m.tutor.arm())
@@ -433,6 +459,13 @@ func _zeigen() -> void:
 		spar_geld.text = tr("%d von %d Holz") % [m.wood_store, spar.holz] if holz else tr("%s von %s Geld" % [m.fmt(m.money), m.fmt(spar.preis)])
 		_gleich_geschafft(holz)
 		balken.value = clampf(m.wood_store / float(spar.holz) if holz else m.money / maxf(1.0, spar.preis), 0.0, 1.0)
+	if not m.mobile and not lernt and gleich_n > GLEICH:  # Update 222: am PC steht nur EIN Ziel da. Der Rest kommt kurz, wenn sich etwas ändert, und mit [Alt]
+		var neulich: bool = m.hud2._neulich("ziel_rest", [spar.get("name", ""), kann.get("name", ""), m.funktionen.rueckkehr.kurz(true)], 0.4)
+		if not neulich and not m.hud2.maus_frei:
+			spar_box.visible = false
+			kauf.visible = false
+			heute.visible = false
+	strich.visible = spar_box.visible or kauf.visible or not m.mobile and heute.visible
 	if ziel.id != kennung:  # neues Ziel: die Karte hüpft einmal kurz
 		kennung = ziel.id
 		bild.texture = m.icon_tex(ziel.icon)

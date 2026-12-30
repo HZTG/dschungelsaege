@@ -1,1 +1,1 @@
-[{"name":"leer","bild":true,"minuten":20,"args":"--shot --host --port=7000 --deutsch --nohud --pchud --pcgr=1920x1080 --pcwas=wald"}]
+[{"name":"a","bild":true,"minuten":20,"args":"--shot --host --port=7000 --deutsch --pchud --pcgr=1920x1080,1280x720"}]

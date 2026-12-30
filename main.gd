@@ -19527,7 +19527,12 @@ func _draw_compass() -> void:
 	var w := compass.size.x
 	var h := compass.size.y
 	var k := h / 24.0  # alles wächst mit der Leiste
-	compass.draw_style_box(hud_sb(), Rect2(0, 0, w, h))  # Update 84: schlicht
+	if hud2 and hud2.brett:
+		for sx in [w * 0.1, w * 0.9]:
+			hud2.SCHILDER.seil(compass, sx, -compass.offset_top, 6.0)
+		compass.draw_style_box(hud2.brett, Rect2(0, 0, w, h))
+	else:
+		compass.draw_style_box(hud_sb(), Rect2(0, 0, w, h))  # Update 84: schlicht
 	var yaw: float = local_player.yaw
 	for i in 16:
 		var x := _compass_x(-i * PI / 8.0, yaw, w)
