@@ -325,6 +325,12 @@ func _tasten() -> void:
 		r = await _druck(func(): return tf.napf[art].n.global_position + Vector3(0, 0.25, 0), 1.2, 1.2, '"napf", "%s"' % art, -th.node.global_basis.z)
 		await _warte(0.5)
 		_meld("[E] Tierhof %s füttern" % art, tf.satt(art), str(r))
+		if not tf.satt(art):
+			_regel_an(false)
+			r = await _druck(func(): return tf.napf[art].n.global_position + Vector3(0, 0.25, 0), 1.2, 1.2, '"napf", "%s"' % art, -th.node.global_basis.z)
+			await _warte(0.5)
+			_meld("[E] Tierhof %s füttern (Vergleich ohne Schieben)" % art, tf.satt(art), str(r))
+			_regel_an(true)
 
 
 # 4) Affe und Helfer laufen in den Spieler, der im Weg steht
@@ -494,7 +500,7 @@ func _umwege() -> void:
 	var st: Vector3 = main.campschmuck.stall        # Hennen laufen nur, wenn man in der Nähe ihres Stalls ist
 	var huhn: Array = main.station_pos.keys().filter(func(k): return not k in ["schreinerei", "schmiede"])
 	huhn.sort_custom(func(x, y): return main.station_pos[x].distance_to(st) < main.station_pos[y].distance_to(st))
-	for h in ["schreinerei", "schmiede"] + huhn.slice(0, 3):
+	for h in ["schreinerei", "schmiede"] + huhn.slice(0, 2):
 		var c: Vector3 = main.station_pos.get(h, main.LP.station(h))
 		main.local_player.global_position = _boden(c + Vector3(0, 0, 12))
 		await _warte(2.0)

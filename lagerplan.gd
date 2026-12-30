@@ -656,7 +656,7 @@ func schritt(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float)
 			d["um"] = 0.0
 		return von + dir * minf(weit, l)
 	d["um_t"] = float(d.get("um_t", 0.0)) + dt
-	if float(d["um_t"]) > UM_MAX:
+	if float(d["um_t"]) > UM_MAX * float(d.get("geduld", 1.0)):
 		d["fest"] = true
 		d["um_t"] = 0.0
 		d["um"] = 0.0
@@ -693,9 +693,17 @@ func geh(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float, mus
 	d["fest"] = false
 	if not d.nah or muss and (float(d.durch_t) > 0.0 or von.distance_to(ziel) < 2.0 and _steckt(ziel)):
 		return von + (ziel - von).limit_length(weit)
+	var seite: float = d.get("um", 0.0)
 	var p := schritt(d, von, ziel, weit, dt)
 	if muss and d.fest:
-		d["durch_t"] = 2.5
+		if float(d.get("geduld", 1.0)) > 1.0 or seite == 0.0:
+			d["durch_t"] = 2.5
+			d["geduld"] = 1.0
+		else:                    # erst noch andersherum, mit mehr Geduld
+			d["um"] = -seite
+			d["geduld"] = 3.0
+	elif muss and float(d.get("um_t", 0.0)) <= 0.0:
+		d["geduld"] = 1.0        # herumgekommen
 	return p
 
 
