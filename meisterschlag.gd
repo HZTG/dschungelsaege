@@ -490,24 +490,50 @@ func posen(args: PackedStringArray) -> void:
 			for z in a.substr(10).split(","):
 				for t in [0.25, 0.55, 1.2, 1.95, 2.55, 2.85, 3.02, 3.3, 3.9, 4.6, 5.2, 5.75, 7.0]:
 					main.shot_posen.append(["meister%s_%03d" % [z, int(t * 100)], _pose.bind(int(z), t)])
+				main.shot_posen.append(["meister%s_probe" % z, _probe.bind(int(z))])
+
+
+## Überspringen, Baum schon weg, Filme aus: danach müssen Kamera, Figur und Uhr wieder stimmen
+func _probe(z: int) -> void:
+	for art in ["ganz", "weiter", "baum_weg", "ohne_film"]:
+		main.cfg.filme = art != "ohne_film"
+		var i := await _hinstellen(z)
+		var lief: bool = main.film.an
+		await get_tree().create_timer(1.2).timeout
+		if art == "weiter":
+			main.film.beenden()
+		elif art == "baum_weg":
+			main._damage_tree(1, i, main.t_hp[i], main.local_player.global_position)
+		await get_tree().create_timer(8.0 if art in ["ganz", "baum_weg"] else 1.0).timeout
+		var lp = main.local_player
+		var gut: bool = lief == (art != "ohne_film") and main.t_state[i] != 0 and not main.film.an and lp.cam.current and lp.model.visible != lp.first_person and laeufe.is_empty() \
+				and host.is_empty() and busch.is_empty() and Engine.time_scale == 1.0 and lp._playing() and (lp.sammel.visible or lp.tools.any(func(w): return w.visible))
+		print("MEISTERPROBE z%d %s %s" % [z, art, "OK" if gut else "FEHLER %s" % [[lief, main.t_state[i], main.film.an, lp.cam.current, lp.model.visible, laeufe.size(), host.size(), busch.size(), Engine.time_scale, lp._playing()]]])
+	main.cfg.filme = true
+
+
+## Vor den nächsten freien dicken Baum stellen und den Meisterschlag auslösen
+func _hinstellen(z: int) -> int:
+	main.unlocked_zone = maxi(main.unlocked_zone, z)
+	main.day_time = 0.42
+	main.prog["tag_limit"] = {}
+	var i := 0
+	while main.t_zone[i] != z or main.t_size[i] != 2 or main.t_state[i] != 0 or main.is_giant(i) or main._edge_kind(i) > 0:
+		i += 1
+	var o: Vector3 = main.tree_pos(i)
+	for k in 16:
+		var q: Vector3 = o + Vector3(sin(k * TAU / 16.0), 0, cos(k * TAU / 16.0)) * (main.tree_r(i) + 2.2)
+		if not main._tree_near(q, 0.6):
+			main._pose(q + Vector3(0, 0.3, 0), o, 0.0)
+			break
+	await get_tree().create_timer(3.0).timeout
+	main.hs.schlag(1, i, 1.0, true, true, 0)
+	return i
 
 
 func _pose(z: int, bis: float) -> void:
 	if bis < 0.3:
-		main.unlocked_zone = maxi(main.unlocked_zone, z)
-		main.day_time = 0.42
-		main.prog["tag_limit"] = {}
-		var i := 0
-		while main.t_zone[i] != z or main.t_size[i] != 2 or main.t_state[i] != 0 or main.is_giant(i) or main._edge_kind(i) > 0:
-			i += 1
-		var o: Vector3 = main.tree_pos(i)
-		for k in 16:
-			var q: Vector3 = o + Vector3(sin(k * TAU / 16.0), 0, cos(k * TAU / 16.0)) * (main.tree_r(i) + 2.2)
-			if not main._tree_near(q, 0.6):
-				main._pose(q + Vector3(0, 0.3, 0), o, 0.0)
-				break
-		await get_tree().create_timer(3.0).timeout
-		main.hs.schlag(1, i, 1.0, true, true, 0)
+		var i := await _hinstellen(z)
 		print("MEISTER z%d Baum %d Radius %.2f belegt %s Seite %s k %s" % [z, i, main.tree_r(i), laeufe.get(1, {}).get("belegt"), laeufe.get(1, {}).get("s"), laeufe.get(1, {}).get("k")])
 	# in kleinen Schritten hin, dann steht das Bild
 	var ms := Time.get_ticks_msec()
@@ -518,6 +544,8 @@ func _pose(z: int, bis: float) -> void:
 			n._process(1.0 / 30.0)
 		main.local_player._update_visuals(1.0 / 30.0)
 		await get_tree().process_frame
+	for e in main.hg.faelle:
+		print("RISS %.2f an %s baum %d %s" % [bis, e.an, e.baum, e.mats.values().map(func(m): return [m.shader.resource_path, m.get_shader_parameter("riss"), m.get_shader_parameter("faellt")])])
 	if bis > DAUER:
 		for n in [self, main.film, main.hg]:
 			n.set_process(true)

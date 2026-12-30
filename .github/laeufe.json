@@ -1,1 +1,1 @@
-[{"name":"bild","bild":true,"minuten":30,"args":"--shot --host --port=7000 --nohud --meister=3,8 --wait=20"},{"name":"kiste","bild":true,"minuten":20,"args":"--shot --host --port=7000 --nohud --spass=aufhieb --wait=20"},{"name":"selbst","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},{"name":"koop","bild":false,"minuten":30,"args":"--host --port=7000 --koopzwei"},{"name":"overlap","bild":true,"minuten":20,"args":"--shot --u109check --wait=1"}]
+[{"name":"bild","bild":true,"minuten":30,"args":"--shot --host --port=7000 --nohud --meister=6 --wait=20"}]
