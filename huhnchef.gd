@@ -71,6 +71,7 @@ func _bauen() -> void:
 	for t in w.k.get_children():
 		t.visibility_range_end = 60.0
 	w.n.scale = Vector3.ONE * 1.25
+	main.laufregel.dazu(w.n, 1.4)
 
 
 func _process(delta: float) -> void:

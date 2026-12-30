@@ -264,6 +264,7 @@ func _kunde(delta: float) -> void:
 			return
 		kn = Node3D.new()
 		node.add_child(kn)
+		main.laufregel.dazu(kn, 1.4)
 		km = fk.teil(kn, "kunden", "Kunde%d" % int(k.t), Vector3.ZERO)
 		km_beine = FIGUREN.mit_beinen(km, "Kunde%d" % int(k.t))
 		kb = fk.blase(kn, 2.75)

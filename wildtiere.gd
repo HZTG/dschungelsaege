@@ -97,7 +97,7 @@ func _zug(art: String, von: float, bis: float, was: String, ri: Vector3, rast: A
 		if q == Vector3.INF:
 			continue
 		z = q
-		if was == "flug" or range(1, 7).all(func(i): return main._trees_near((w.pos as Vector3).lerp(q, i / 6.0), 0.9).is_empty()):
+		if was == "flug" or range(1, 7).all(func(i): return main._trees_near((w.pos as Vector3).lerp(q, i / 6.0), 0.9).is_empty()) and main.lplan.frei_bis(w.pos, q):
 			break
 		z = w.pos
 	var d := maxf(0.4, (w.pos as Vector3).distance_to(z) / float(TEMPO.get("kugel" if was == "kugel" else art)))
@@ -152,6 +152,7 @@ func da_fx(art: String, o: Vector3) -> void:
 		e["stamm"] = neu("OtterStamm", Vector3(0, 0.24, 0), n)
 	e["f"] = figur(art, n, Vector3(0, 0.47 if art == "otter" else 0.0, 0), 0.0, 1.0 if art == "guertel" else 1.15)
 	b[art] = e
+	main.laufregel.dazu(n, 1.6 if art == "otter" else 1.3, {"huepft": art == "guertel", "fest": true})
 	main.chips(o + Vector3(0, 0.3, 0), Color(0.35, 0.6, 0.25), 8)
 	if art == "tukan":
 		sagt(e.f, 1.25, "Krah! Krah!", 2.5)
@@ -214,6 +215,7 @@ func _bild(art: String, e: Dictionary, delta: float) -> void:
 	var p: Vector3 = (e.von as Vector3).lerp(e.nach, u if art != "tukan" else smoothstep(0.0, 1.0, u))
 	if e.was == "flug":
 		p.y = sin(u * PI) * 3.2
+		p = main.laufregel.gesicht(p)
 	e.n.global_position = p
 	var tempo: float = main._flat(p - alt).length() / maxf(delta, 0.001)
 	var lauft := u < 1.0

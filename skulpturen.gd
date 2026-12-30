@@ -331,6 +331,7 @@ func bauen() -> void:
 		node.add_child(n)
 		var km := _mi("Besucher", Vector3.ZERO, n)
 		var bl: Label3D = preload("res://sprechblasen.gd").neu(n, 2.4)
+		main.laufregel.dazu(n, 1.4, {"fest": true})
 		besucher.append({"n": n, "k": km, "blase": bl, "i": k * 3, "halt": 0.0, "t": float(k), "pos": SCHILD + Vector3(0, 0, -1.5 - k * 2.0)})
 
 

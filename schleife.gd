@@ -89,6 +89,7 @@ func _kommt(peer: int, von: Vector3) -> void:
 	last.add_child(b)
 	f.arm_l.rotation.x = 1.35
 	f.arm_r.rotation.x = 1.35
+	main.laufregel.dazu(f.n, 1.3)
 	affe = {"f": f, "last": last, "zu": peer, "t": 0.0, "weg": -1.0, "wort": -1}
 	blase_ = main.funktionen.blase(f.n, 2.1)
 	ton("kicher", von, 0.0, 1.2)
@@ -126,7 +127,8 @@ func _laufen(delta: float) -> void:
 		geht = zu.length() > NAH_
 	if geht:
 		var schritt: float = minf(8.5 if zu.length() > 7.0 else 5.0, zu.length() * 4.0) * delta
-		n.global_position = main._flat(n.global_position) + zu.normalized() * schritt
+		var hier: Vector3 = main._flat(n.global_position)
+		n.global_position = main.lplan.geh(affe, hier, hier + zu.normalized() * 8.0 if affe.weg > 2.2 else hier + zu, schritt, delta, true)
 		n.global_position.y = main._ground_y(n.global_position, 0.0)
 	n.rotation.y = lerp_angle(n.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 9.0))
 	(affe.f.k as Node3D).position.y = absf(sin(affe.t * 9.0)) * (0.16 if geht else 0.03)

@@ -100,7 +100,7 @@ func geh(ziel: Vector3, v: float, delta: float, um_wand := false) -> bool:
 	if weg.length() < 0.12:
 		tempo = 0.0
 		return true
-	var np: Vector3 = main.lplan.schritt(wand, hier, ziel, v * delta, delta) if um_wand else hier + weg.limit_length(v * delta)
+	var np: Vector3 = main.lplan.geh(wand, hier, ziel, v * delta, delta, true) if um_wand else hier + weg.limit_length(v * delta)
 	np.y = 0.0
 	tempo = v
 	if np.distance_to(hier) > 0.001:
