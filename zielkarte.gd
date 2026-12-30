@@ -163,6 +163,8 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 		if not m.geschichten.quest_zu_zone(q):  # Bäume in dieser Zone fällen steht schon in der Überschrift
 			auftrag = [int(q.n), m.geschichten.quest_need(q), tr("Opas Auftrag:") + " " + tr("%d von %d" % [int(q.n), m.geschichten.quest_need(q)])]
 			was = ("" if not m.mobile and m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else tr("Opas Auftrag:") + " ") + ("" if m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else m.geschichten.quest_satz(q) + " ") + (tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) if m.mobile else "") + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
+	if was.strip_edges() == "":  # am PC steht der Auftrag schon im Balken
+		was = "Verkauf das Holz, dann hast du bald genug Geld."
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
