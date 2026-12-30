@@ -303,3 +303,6 @@ func posen() -> void:
 		fk.gespenst.probe_los(2)
 		main._pose(fk.gespenst.o_() + (main.CENTER - fk.gespenst.o_()).normalized() * -42.0, fk.gespenst.o_(), 0.12)
 		await get_tree().create_timer(5.0).timeout])
+	main.shot_posen.append(["nacht_karte", func():  # Update 221: auf der Karte steht nichts davon
+		main.open_overlay("weltkarte")
+		await get_tree().create_timer(2.0).timeout])

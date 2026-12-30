@@ -573,10 +573,15 @@ func selbsttest() -> Array:
 		m.local_player.global_position = m.CENTER
 		if str(naechstes().id).begins_with("wunder"):  # Update 221: aus der Ferne verrät die Karte nichts
 			f.append("zielkarte: verrät Wunder %d schon im Camp" % wz)
-		var lm: Node3D = m.funktionen.wunder._naechste(wz)
-		m.local_player.global_position = lm.global_position if lm else steht
+		var lm := Node3D.new()  # die echten stehen im Selbsttest noch nicht
+		lm.set_meta("zone", wz)
+		lm.add_to_group("landmarke")
+		add_child(lm)
+		lm.global_position = m._at_q(0.5, (float(m.ZR[wz - 1]) + float(m.ZR[wz])) * 0.5)
+		m.local_player.global_position = m.funktionen.wunder._naechste(wz).global_position
 		var g := naechstes()
 		m.local_player.global_position = steht
+		lm.free()
 		if m.funktionen.wunder.bereit() != wz or m.icon_tex("wu_%d" % wz) == null:
 			f.append("zielkarte: Wunder %d" % wz)
 		arten[str(g.id).get_slice("_", 0)] = true
