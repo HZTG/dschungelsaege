@@ -1019,7 +1019,7 @@ func _bild(delta: float) -> void:
 	if flucht_t > 0.0:      # weg ist er
 		flucht_t -= delta
 		var weg_: Vector3 = (main._flat(hier) - lp).normalized() if lp.distance_to(main._flat(hier)) > 0.2 else Vector3.RIGHT
-		w.n.position += weg_ * delta * 7.0
+		w.n.position = main.lplan.schritt(w, w.n.position, w.n.position + weg_ * 4.0, delta * 7.0, delta)
 		w.n.rotation.y = atan2(-weg_.x, -weg_.z)
 		renn = 9.0
 		schritt_t += delta * 24.0

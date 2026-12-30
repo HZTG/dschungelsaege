@@ -561,6 +561,7 @@ func _huehner_bauen() -> void:
 		n.add_child(kopf)
 		for m in [n, kopf]:
 			m.visibility_range_end = 60.0
+		main.laufregel.dazu(n, 1.2, {"huepft": true})
 		huehner.append({"n": n, "kopf": kopf, "ziel": n.global_position, "t": randf() * 4.0})
 
 
@@ -587,7 +588,12 @@ func _huehner(delta: float, ich: Vector3) -> void:
 			h.ziel = weg if frei(weg) and not main.lplan.deko_nah(weg, 0.35) else _huhn_ziel()
 		if d.length() > 0.08:
 			var v := 2.6 if flucht else 0.8
-			n.global_position += d.normalized() * minf(d.length(), v * delta)
+			var vor := n.global_position
+			n.global_position = main.lplan.geh(h, vor, vor + d, v * delta, delta)
+			if h.fest:
+				h.ziel = _huhn_ziel()
+			if n.global_position != vor:
+				d = n.global_position - vor
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 8.0))
 			n.position.y = absf(sin(float(h.t) * 14.0)) * 0.035
 			kopf.rotation.x = 0.0

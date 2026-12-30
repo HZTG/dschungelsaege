@@ -486,6 +486,8 @@ func _bauen(art: String, chef: bool) -> Dictionary:
 		log.position = Vector3(0, 0.28, -0.75) if art == "ferkel" else Vector3(0, 2.15, 0)
 	log.add_child(lm)
 	log.visible = false
+	if art != "tukan":
+		main.laufregel.dazu(n, 1.25, {"huepft": art == "ferkel"})
 	return {"node": n, "body": body, "art": art, "p": p, "st": HIN, "ziel": Vector3.ZERO, "log": log, "t": randf() * 5.0, "rk": "", "rk_t": 0.0}
 
 

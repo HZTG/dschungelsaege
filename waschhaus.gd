@@ -95,6 +95,7 @@ func _ort() -> void:
 	axt_n.visible = false
 	node.add_child(axt_n)
 	er = FIGUR.neu(main, node, look(), DAHEIM, 0.0)
+	main.laufregel.dazu(er, 1.1, {"aus": func(): return wer_hat != "tour" or fk.waschtour.ev.get("art", "") == "laster"})
 
 
 # ---------------------------------------------------------------- Wo ist er?

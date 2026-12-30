@@ -640,7 +640,7 @@ const UM_MAX := 5.0       # so lange (s) sucht einer den Weg außen herum, dann 
 
 ## Ein Schritt Richtung ziel. Steht dort etwas Festes (Haus, Zaun, Stamm), geht es an der Wand entlang.
 ## d merkt sich die Seite ("um": 1/-1/0), wie lange schon ("um_t") und ob es keinen Weg gibt ("fest").
-## Kosten: ein Strahl je Schritt, solange der Weg frei ist, kein Suchen über alle Gebäude.
+## Kosten: drei Strahlen je Schritt, solange der Weg frei ist, kein Suchen über alle Gebäude.
 func schritt(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float) -> Vector3:
 	var to := Vector3(ziel.x - von.x, 0, ziel.z - von.z)
 	var l := to.length()
@@ -680,18 +680,27 @@ func schritt(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float)
 	return von
 
 
-## Affe auf dem Weg zu seinem Ziel. Weit weg von allen Spielern läuft er einfach geradeaus (dort sieht ihn keiner,
-## und Kollisionen von Bäumen gibt es nur in Spielernähe).
+## Gemeinsame Regel für alles, was im Camp und im Wald umherläuft (Update 222). Weit weg von allen Spielern geht es einfach geradeaus
+## (dort sieht es keiner, und Kollisionen von Bäumen gibt es nur in Spielernähe).
+## muss: das Ziel liegt an oder in etwas Festem (Baum, Trichter, Haus) und er muss wirklich ankommen. Findet er keinen Weg, geht er kurz hindurch.
+## Sonst: d.fest = true, bitte umdrehen und ein anderes Ziel nehmen.
+func geh(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float, muss := false) -> Vector3:
+	d["nah_t"] = float(d.get("nah_t", 0.0)) - dt
+	if float(d.nah_t) <= 0.0:
+		d["nah_t"] = 1.0
+		d["nah"] = main.players_node.get_children().any(func(pl): return main._flat(pl.global_position).distance_to(main._flat(von)) < 100.0)
+	d["durch_t"] = maxf(0.0, float(d.get("durch_t", 0.0)) - dt)
+	d["fest"] = false
+	if not d.nah or muss and (float(d.durch_t) > 0.0 or von.distance_to(ziel) < 2.0 and _steckt(ziel)):
+		return von + (ziel - von).limit_length(weit)
+	var p := schritt(d, von, ziel, weit, dt)
+	if muss and d.fest:
+		d["durch_t"] = 2.5
+	return p
+
+
 func affe(m: Dictionary, weit: float, dt: float) -> Vector3:
-	m.nah_t = float(m.get("nah_t", 0.0)) - dt
-	if float(m.nah_t) <= 0.0:
-		m.nah_t = 1.0
-		m.nah = false
-		for pl in main.players_node.get_children():
-			m.nah = m.nah or main._flat(pl.global_position).distance_to(m.pos) < 100.0
-	if not m.nah:
-		return m.pos + (m.target - m.pos).limit_length(weit)
-	var p := schritt(m, m.pos, m.target, weit, dt)
+	var p := geh(m, m.pos, m.target, weit, dt)
 	if m.fest:  # kommt nicht hin: anderes Ziel, Verfolgung aufgeben
 		m.timer = 0.0
 		if m.state == "chase":
@@ -700,10 +709,34 @@ func affe(m: Dictionary, weit: float, dt: float) -> Vector3:
 	return p
 
 
+## Steht zwischen zwei Orten nichts Festes? (für Tiere, die ein gerades Stück am Stück laufen)
+func frei_bis(a: Vector3, b: Vector3) -> bool:
+	var d: Vector3 = main._flat(b) - main._flat(a)
+	return not _wand(a, d.normalized(), d.length())
+
+
+## Liegt der Ort selbst an oder in etwas Festem? Dann geht es auf den letzten Metern gerade hinein
+func _steckt(ort: Vector3) -> bool:
+	var o := ort + Vector3(0, 0.6, 0)
+	for v in [Vector3(0.6, 0, 0), Vector3(-0.6, 0, 0), Vector3(0, 0, 0.6), Vector3(0, 0, -0.6)]:
+		var q := PhysicsRayQueryParameters3D.create(o, o + v, 1)
+		q.hit_from_inside = true
+		var h: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+		if not h.is_empty() and h.collider is StaticBody3D:
+			return true
+	return false
+
+
+## Drei Strahlen über eine Tierbreite: sonst streift die Schulter durch den Stamm, oder ein Pfosten steht zwischen den Strahlen
 func _wand(von: Vector3, dir: Vector3, weit: float) -> bool:
-	var q := PhysicsRayQueryParameters3D.create(von + Vector3(0, 0.6, 0), von + Vector3(0, 0.6, 0) + dir * weit, 1)
-	var h: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
-	return not h.is_empty() and h.collider is StaticBody3D
+	var raum: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var quer := dir.cross(Vector3.UP) * 0.28
+	var mitte := von + Vector3(0, 0.6, 0)
+	for o in [mitte, mitte + quer, mitte - quer]:
+		var h := raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + dir * weit, 1))
+		if not h.is_empty() and h.collider is StaticBody3D:
+			return true
+	return false
 
 
 # ---------------------------------------------------------------- Alte Spielstände

@@ -190,6 +190,7 @@ func _process(delta: float) -> void:
 		var u := clampf(uhr / dauer, 0.0, 1.0)
 		var alt := n.global_position
 		n.global_position = start.lerp(_ziel() if phase == "hin" else wo(STANGE), smoothstep(0.0, 1.0, u)) + Vector3(0, sin(u * PI) * minf(16.0, 2.0 + dauer * 2.0), 0)
+		n.global_position = main.laufregel.gesicht(n.global_position)
 		dreht(paule, n.global_position - alt, delta)
 		bewegen(paule, delta, 0.0, "flug")
 		return

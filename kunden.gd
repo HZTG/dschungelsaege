@@ -130,6 +130,7 @@ func _neu(key: String, o: Dictionary, ziel: Vector3) -> void:
 		f.weg = []
 		f.zustand = "wartet"
 	figs[key] = f
+	main.laufregel.dazu(n, 1.4)
 	_label_text(f)
 
 
@@ -196,7 +197,7 @@ func _tick(key: String, f: Dictionary, delta: float) -> void:
 	match f.zustand:
 		"kommt", "wartet":
 			var z: Vector3 = f.weg[0] if not f.weg.is_empty() else f.ziel
-			if _laufe(n, z, delta):
+			if _laufe(f, z, delta):
 				lauf = true
 			elif not f.weg.is_empty():
 				f.weg.pop_front()
@@ -216,7 +217,7 @@ func _tick(key: String, f: Dictionary, delta: float) -> void:
 				figs.erase(key)
 				gegruesst.erase(key)
 				return
-			if not _laufe(n, f.weg[0], delta):
+			if not _laufe(f, f.weg[0], delta):
 				f.weg.pop_front()
 			lauf = true
 	var nah: bool = pp != Vector3.INF and main._flat(pp).distance_to(main._flat(n.global_position)) < 6.0
@@ -266,13 +267,12 @@ func _tick(key: String, f: Dictionary, delta: float) -> void:
 		_label_text(f)
 
 
-func _laufe(n: Node3D, ziel: Vector3, delta: float) -> bool:
+func _laufe(f: Dictionary, ziel: Vector3, delta: float) -> bool:
+	var n: Node3D = f.n
 	var d: Vector3 = main._flat(ziel - n.position)
 	if d.length() < 0.15:
 		return false
-	var step: float = minf(d.length(), SPEED * delta)
-	n.position += d.normalized() * step
-	n.position.y = 0.0
+	n.position = main.lplan.geh(f, main._flat(n.position), main._flat(ziel), SPEED * delta, delta, true)
 	n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z) + main.wende, minf(1.0, delta * 8.0))
 	return true
 

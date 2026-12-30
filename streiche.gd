@@ -83,6 +83,7 @@ func streich_fx(peer: int, art: String, dauer: float, n: int) -> void:
 			for i in ENTEN:
 				var e: MeshInstance3D = fk.teil(main, "spaetbauten", "UeKueken", p.global_position + Vector3(0, 0, 0.6 + i * 0.3), 0.0, 0.42 if i > 0 else 0.5)
 				d.teile.append(e)
+				main.laufregel.dazu(e, 0.7, {"huepft": true})
 			main.play_sfx("quak", p.global_position, -4.0, 1.8)
 		"ballon":
 			main.play_sfx("boing", p.global_position, -4.0, 0.7)

@@ -77,6 +77,7 @@ func lage(dz: float) -> Dictionary:
 
 func _bauen() -> void:
 	mensch("Nachtwaechter", 2.95)
+	main.laufregel.dazu(w.n, 1.4)
 	w["laterne"] = fk.teil(w.arm_r, GLB, "NwLaterne", Vector3(0.01, -0.52, 0.0))
 	licht = OmniLight3D.new()
 	licht.light_color = Color(1.0, 0.76, 0.42)

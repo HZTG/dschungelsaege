@@ -556,6 +556,7 @@ var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärt
 var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
+var laufregel: Node = preload("res://laufregel.gd").new()  # Update 222: Tiere und Leute halten Abstand vom Spieler
 var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
@@ -803,6 +804,8 @@ func _ready() -> void:
 		if not OS.has_feature("mobile"):
 			Input.emulate_touch_from_mouse = true  # Handy-Ansicht am PC ausprobieren
 	_setup_input()
+	laufregel.main = self
+	add_child(laufregel)
 	get_tree().node_added.connect(_on_node_added)
 	for k in BUILDINGS:
 		station_pos[k] = LP.station(k)
@@ -4993,6 +4996,8 @@ func _build_monkeys() -> void:
 			"state": "wander", "timer": 0.0, "hold": false, "zone": z, "cd": 5.0, "victim": 0,
 			"flee_from": Vector3.ZERO, "hp": 3, "hop": rng.randf() * TAU, "stolen": 10.0, "parts": parts,
 			"gold": gold, "hat": false, "hat_node": hat, "zzz": zzz, "giggle": rng.randf_range(4.0, 12.0)})
+		var m: Dictionary = monkeys[-1]
+		laufregel.dazu(body, 1.3, {"fest": true, "aus": func(): return m.state in ["ko", "sleep", "griff"] or body.collision_layer == 0})
 
 
 # ---------------------------------------------------------------- UI
@@ -12183,6 +12188,7 @@ func _selftest() -> void:
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
+		fails.append_array(laufregel.selbsttest())
 		fails.append_array(hallen.selbsttest())
 		var f153: Array = await netze.selbsttest()
 		if not f153.is_empty():
@@ -13567,6 +13573,13 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if ("--regel222" in args or "--regelprobe" in args) and local_player:  # Update 222: Weichen die Tiere aus? Bilder, Abstände, Kosten und Proben
+		var rp: Node = load("res://laufregel_pruef.gd").new(self)
+		add_child(rp)
+		if "--regelprobe" in args:
+			shot_posen.push_front(["regelprobe", rp.probe])
+		else:
+			rp.posen()
 	if "--pcbild" in args and local_player:
 		load("res://pc_bild.gd").posen(self, args)
 	if "--pchud" in args and local_player:
@@ -17607,8 +17620,10 @@ func _worker_walk(w: Dictionary, goal: Vector3, delta: float, speed := WORKER_SP
 	var to: Vector3 = _flat(goal) - _flat(w.pos)
 	if to.length() < 0.4:
 		return true
+	var alt := _flat(w.pos)
+	w.pos = lplan.geh(w, alt, _flat(goal), speed * delta, delta, true)
+	to = w.pos - alt if w.pos != alt else to
 	w.yaw = atan2(-to.x, -to.z)
-	w.pos = _flat(w.pos) + to.normalized() * minf(to.length(), speed * delta)
 	return false
 
 
@@ -17664,6 +17679,7 @@ func sync_workers(ps: PackedVector3Array, ys: PackedFloat32Array, st: PackedByte
 			lb.visibility_range_end = 30.0
 			n.add_child(lb)
 			var v := {"node": n, "arm": n.get_node_or_null("arm"), "log": lg, "karre": hk, "pos": ps[i], "yaw": ys[i], "state": st[i], "kind": ks[i], "t": randf() * TAU, "lb": lb}
+			laufregel.dazu(n, 1.3, {"aus": func(): return not int(v.state) in [1, 3, 5, 6, 7] or hmarkt and hmarkt.traeger.has(i)})
 			if i < worker_vis.size():
 				worker_vis[i] = v
 			else:
@@ -20010,7 +20026,7 @@ func vogel_weg(top: Vector3) -> void:
 		var ph := randf() * TAU
 		var tw := b.create_tween()
 		tw.tween_method(func(t: float):
-			b.position = from.lerp(to, t) + Vector3(0, sin(t * 9.0) * 0.6, 0)
+			b.position = laufregel.gesicht(from.lerp(to, t) + Vector3(0, sin(t * 9.0) * 0.6, 0))
 			var f := sin(t * 70.0 + ph) * 0.9
 			wl.rotation.z = f
 			wr.rotation.z = -f, 0.0, 1.0, randf_range(3.0, 4.0))
@@ -20103,7 +20119,10 @@ func _squirrels_tick(delta: float) -> void:
 					_free_squirrel(sq)  # verschwindet in der Krone
 			"weg":
 				sq.y = maxf(0.0, sq.y - delta * 9.0)
-				n.position += sq.dir * delta * 7.0
+				var vor := n.position
+				n.position = lplan.schritt(sq, vor, vor + sq.dir * 4.0, delta * 7.0, delta)
+				if sq.fest:
+					sq.dir = -sq.dir
 				n.position.y = sq.y + absf(sin(sq.t * 18.0)) * 0.15
 				n.rotation = Vector3(-0.9, atan2(-sq.dir.x, -sq.dir.z), 0)
 				if sq.t > 3.0:
@@ -20507,6 +20526,7 @@ func _spawn_cat(korb: Node3D) -> void:
 	c.set_meta("beine", FIGUREN.mit_beinen(c, "Katze"))
 	add_child.call_deferred(c)
 	var home := korb
+	laufregel.dazu(c, 1.3, {"huepft": true, "aus": func(): return c.position.y > 0.2})  # im Korb bleibt sie liegen
 	cats.append({"node": c, "home": home, "state": "schlafen", "t": randf_range(5, 20), "target": Vector3.ZERO, "name": CAT_NAMES[cats.size() % CAT_NAMES.size()], "pet": 0.0})
 
 
@@ -20542,9 +20562,14 @@ func _cats_tick(delta: float) -> void:
 					if c.state == "laufen" and randf() < 0.35:
 						c.state = "heim"
 				else:
-					n.global_position += to.normalized() * delta * 1.6
+					var vor := n.global_position
+					n.global_position = lplan.geh(c, vor, vor + to, delta * 1.6, delta)
+					if c.fest:
+						c.t = 0.0  # kommt nicht hin: dreht um
+					to = n.global_position - vor
 					n.global_position.y = absf(sin(Time.get_ticks_msec() * 0.012)) * 0.04
-					n.rotation.y = atan2(-to.x, -to.z) + wende  # Katze schaut nach +Y in Blender = -Z in Godot
+					if to.length() > 0.001:
+						n.rotation.y = atan2(-to.x, -to.z) + wende  # Katze schaut nach +Y in Blender = -Z in Godot
 			"heim":
 				var to2: Vector3 = home - n.global_position
 				to2.y = 0
@@ -20552,8 +20577,11 @@ func _cats_tick(delta: float) -> void:
 					c.state = "schlafen"
 					c.t = randf_range(20, 50)
 				else:
-					n.global_position += to2.normalized() * delta * 1.6
-					n.rotation.y = atan2(-to2.x, -to2.z)
+					var vor2 := n.global_position
+					n.global_position = lplan.geh(c, vor2, vor2 + to2, delta * 1.6, delta, true)
+					to2 = n.global_position - vor2
+					if to2.length() > 0.001:
+						n.rotation.y = atan2(-to2.x, -to2.z)
 			"sitzen":
 				n.scale = Vector3(1, 0.95, 1)
 				n.rotation.y += sin(Time.get_ticks_msec() * 0.001) * delta * 0.3

@@ -257,6 +257,7 @@ func _bauen() -> void:
 	main.add_child(n)
 	g.n = n
 	n.global_position = g.ort
+	main.laufregel.dazu(n, 1.6, {"fest": true})
 	plopp(n, 1.0, 0.4)
 	var f := {}
 	match str(g.art):

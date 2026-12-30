@@ -204,6 +204,7 @@ func _ort() -> void:
 		node.add_child(n)
 		var k := Node3D.new()
 		n.add_child(k)
+		main.laufregel.dazu(n, 1.3, {"huepft": true})
 		var b := {"n": n, "k": k, "i": i, "u": i * 0.33, "freut": 0.0, "beine": [], "blase": fk.blase(n, 1.25)}
 		fk.teil(k, BG, "BiberK", Vector3.ZERO)
 		b["kopf"] = fk.teil(k, BG, "BiberKopf", Vector3(0, 0.42, -0.24))

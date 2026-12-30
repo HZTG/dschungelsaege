@@ -113,6 +113,7 @@ func _gans_bauen() -> void:
 	gans["fr"] = fk.teil(k, GLB, "GansFluegelR", Vector3(0.27, 0.72, 0))
 	gans["bl"] = fk.teil(k, GLB, "GansBeinL", Vector3(-0.13, 0.4, 0))
 	gans["br"] = fk.teil(k, GLB, "GansBeinR", Vector3(0.13, 0.4, 0))
+	main.laufregel.dazu(n, 1.4, {"fest": true})
 
 
 ## Streife vor dem Lager: hin, kurz stehen und schauen, zurück
@@ -349,6 +350,7 @@ func _moosi(delta: float, lp: Vector3) -> void:
 			if li:
 				b.scale.x = -1.0
 			moosi.beine.append(b)
+		main.laufregel.dazu(n, 2.2, {"koerper": 0.95})
 		moosi_stufe = -1
 	var n: Node3D = moosi.n
 	n.visible = true
@@ -474,15 +476,15 @@ func _tapir(delta: float, lp: Vector3) -> void:
 			stamm = fk.teil(main, GLB, "GastStamm", heim + Vector3(0, 0.34, 0.12), 0.35, 1.5)
 			stamm_hub = 0.0
 	var n: Node3D = tapir.n
+	if tapir_da and not tapir.has("regel"):
+		tapir["regel"] = true
+		main.laufregel.dazu(n, 1.3, {"huepft": true})
 	if frei and not tapir_da:  # gerade befreit: Freudensprünge, dann ab ins Camp
 		tapir_da = true
 		var tw := n.create_tween()
 		for h in 3:
 			tw.tween_property(n, "position:y", 0.7, 0.18).set_ease(Tween.EASE_OUT)
 			tw.tween_property(n, "position:y", 0.0, 0.18).set_ease(Tween.EASE_IN)
-		var weg: Vector3 = n.position + (main.CENTER - n.position).normalized() * 24.0
-		tw.tween_property(n, "position", main._flat(weg), 5.0)
-		n.rotation.y = atan2(-(weg - n.position).x, -(weg - n.position).z)
 		if stamm:
 			stamm.create_tween().tween_property(stamm, "position", stamm.position + Vector3(0, 0, 2.4), 0.8)
 		main.play_sfx("tapir", n.position, -7.0, 1.0)
@@ -498,6 +500,11 @@ func _tapir(delta: float, lp: Vector3) -> void:
 				stamm = null
 		else:
 			_beine(12.0, 0.7)
+			if tapir.reise < 5.0:
+				var alt := n.position
+				n.position = main.lplan.geh(tapir, alt, main._flat(main.CENTER), delta * 4.8, delta, true)
+				if n.position != alt:
+					n.rotation.y = lerp_angle(n.rotation.y, atan2(alt.x - n.position.x, alt.z - n.position.z), minf(1.0, delta * 9.0))
 		return
 	n.visible = not weit
 	if weit:
@@ -571,7 +578,7 @@ func heben(s: int) -> void:
 func target(_p: Vector3) -> Array:
 	if headless:
 		return []
-	if not gans.is_empty() and gans.n.visible and fk.schaut(gans_p + Vector3(0, 0.9, 0), 4.0, 0.9):
+	if not gans.is_empty() and gans.n.visible and fk.schaut(gans.n.global_position + Vector3(0, 0.9, 0), 4.0, 0.9):
 		return ["gans"]
 	if fund_liegt() and str(main.prog.gansfund.nm) == main._pname(main._my_id()) and fk.schaut(fund_ort(str(main.prog.gansfund.nm)) + Vector3(0, 0.2, 0), 3.2, 0.85):
 		return ["fund"]
