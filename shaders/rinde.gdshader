@@ -18,6 +18,7 @@ const float KACHEL = 4.0;      // Meter je Kachel (64 Pixel)
 uniform bool faellt = false;
 uniform mat4 ruhe;
 uniform float schnitt = 0.0;
+uniform vec3 riss = vec3(0.0);  // Update 222, Meisterschlag: x = so hoch reicht der Riss (m), y = Glut, z = Winkel ab der Kerbe
 #include "res://shaders/holzwelt.gdshaderinc"
 #include "res://shaders/tanz.gdshaderinc"
 #include "res://shaders/sturm.gdshaderinc"
@@ -39,6 +40,7 @@ varying JE_BAUM float tseed; // jeder Stamm leicht anders getönt
 varying float gh;    // Höhe über dem Stammfuß in Metern
 varying JE_BAUM float rad;   // Stammradius in Metern
 
+float zickzack(float y) { return (abs(fract(y * 0.62) - 0.5) - 0.25) * 0.62 + (abs(fract(y * 1.9 + 0.3) - 0.5) - 0.25) * 0.24; }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p);
@@ -208,6 +210,21 @@ void fragment() {
 			col *= mix(0.5, 1.0, clamp((tr.x - xe) / tief * 1.4, 0.0, 1.0));  // hinten im Keil dunkler
 			col = mix(col, holz * 1.15, step(rand, 0.035));  // helle Faserkante
 			emit = art == 7 ? holz * 0.2 : (art == 6 ? vec3(1.0, 0.3, 0.04) * (1.0 - clamp((tr.x - xe) / tief * 2.5, 0.0, 1.0)) : vec3(0.0));
+		}
+	}
+	if (faellt && riss.x > 0.0 && !kerbe) {  // Hauptriss und alle 0,8 m ein Ast, abwechselnd links und rechts
+		float w = atan(kp.z, kp.x) - riss.z;
+		float quer = floor((w - TAU * round(w / TAU)) * rad * 24.0) / 24.0;
+		float y = floor(kp.y * 24.0) / 24.0;
+		float oben = clamp((riss.x - y) / 2.5, 0.0, 1.0);
+		float weit = abs(quer - zickzack(y)) / (0.03 + 0.09 * oben * min(rad, 1.2));
+		float nr = floor(y / 0.8);
+		float ya = y - nr * 0.8;
+		float ast = abs(quer - zickzack(nr * 0.8) - (mod(nr, 2.0) * 2.0 - 1.0) * ya * 0.9) / (0.055 * (1.0 - ya / 0.65) * oben + 0.001);
+		weit = min(weit, ya < 0.65 ? ast : 9.0);
+		if (weit < 1.0 && y < riss.x) {
+			col = vec3(0.05, 0.02, 0.01);
+			emit = vec3(1.0, 0.45, 0.08) * 2.2 * riss.y * step(weit, 0.55);
 		}
 	}
 	if (faellt && kp.y < schnitt + 0.02 && lnrm.y < -0.5) {

@@ -153,10 +153,11 @@ func kerbe(i: int) -> float:
 	return kerben.get(i, 0.0)
 
 
-func kerbe_setzen(i: int) -> void:
+func kerbe_setzen(i: int, wer: Node3D = null) -> void:
 	if headless or kerben.has(i):
 		return
-	var wer: Node3D = main.local_player if i == eigen_baum else _hacker(i)
+	if wer == null:
+		wer = main.local_player if i == eigen_baum else _hacker(i)
 	if wer == null:
 		return
 	if kerben.size() > 600:
@@ -601,6 +602,7 @@ func _fall_mat(e: Dictionary, quelle: Material, x: Transform3D, sh: float) -> Ma
 		m.set_shader_parameter("faellt", true)
 		m.set_shader_parameter("ruhe", x)
 		m.set_shader_parameter("schnitt", sh)
+		m.set_shader_parameter("riss", Vector3.ZERO)  # vom Meisterschlag davor
 		for name in ["tint", "tag"]:  # Jahreszeit, Tageslicht
 			var wert = quelle.get_shader_parameter(name)
 			if wert != null:
@@ -707,7 +709,7 @@ var z_i := 0
 
 
 func zahl(pos: Vector3, text: String, c: Color, size: int) -> void:
-	if headless:
+	if headless or main.hs.ms.laeufe.has(main._my_id()):  # keine Zahlen mitten im Meisterschlag
 		return
 	if z_l.size() < Z_N:
 		var l := Label3D.new()

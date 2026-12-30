@@ -49,7 +49,7 @@ func gefaellt(s: int, i: int) -> void:
 func abschied_fx(i: int, peer: int, dir: Vector3, gross: bool, zufall: int) -> void:
 	if headless or i < 0 or i >= main.t_pos.size() or main.local_player == null or main.local_player.global_position.distance_to(main.tree_pos(i)) > (60.0 if gross else 30.0):
 		return
-	if gross and peer == main._my_id() and main.pause.allein() and not fk.im_lied():
+	if gross and peer == main._my_id() and main.pause.allein() and not fk.im_lied() and not main.film.an:
 		if zufall % 3 == 0:
 			_zeit_still()
 		elif zufall % 3 == 1:

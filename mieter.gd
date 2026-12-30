@@ -61,7 +61,7 @@ func bauen() -> void:
 
 ## Aus funktionen.on_fell. Der erste Baum, dann der erste dicke danach
 func gefaellt(s: int, idx: int) -> void:
-	if main.t_zone[idx] < 1:
+	if main.t_zone[idx] < 1 or main.hs.ms.faellt_langsam(idx):  # im Meisterschlag steht er sonst vor der Kamera, er kommt beim nächsten
 		return
 	var pn: String = main._pname(s)
 	var st := stand(pn)
