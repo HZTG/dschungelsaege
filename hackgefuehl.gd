@@ -153,10 +153,11 @@ func kerbe(i: int) -> float:
 	return kerben.get(i, 0.0)
 
 
-func kerbe_setzen(i: int) -> void:
+func kerbe_setzen(i: int, wer: Node3D = null) -> void:
 	if headless or kerben.has(i):
 		return
-	var wer: Node3D = main.local_player if i == eigen_baum else _hacker(i)
+	if wer == null:
+		wer = main.local_player if i == eigen_baum else _hacker(i)
 	if wer == null:
 		return
 	if kerben.size() > 600:

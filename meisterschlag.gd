@@ -29,7 +29,6 @@ var headless := DisplayServer.get_name() == "headless"
 var host := {}               # Host: Spieler -> [Baum, Sekunden]
 var laeufe := {}             # alle: Spieler -> Szene
 var lang := {}               # Baum -> Zeit des Schlags: der kippt langsamer (main.fall_time)
-var busch: Array = []        # weggestellte Büsche [MultiMesh, Nummer, Lage]
 
 
 func _ready() -> void:
@@ -86,6 +85,8 @@ func los(peer: int, idx: int) -> void:
 ## Der Host hat zugeschlagen, oder der Baum ist schon vorher umgefallen
 func treffer(peer: int, idx: int) -> void:
 	lang[idx] = Time.get_ticks_msec()
+	main.hg.kerben.erase(idx)  # die Kerbe sitzt da, wo jetzt die Axt steckt
+	main.hg.kerbe_setzen(idx, main._player(peer))
 	if laeufe.has(peer):
 		_einschlag(laeufe[peer])
 
@@ -189,7 +190,10 @@ func _film(l: Dictionary) -> void:
 	lp.yaw = atan2(-l.d.x, -l.d.z)
 	lp.pitch = 0.0
 	main.leaf_shader.set_shader_parameter("mob_fade", 3)
-	_busch_weg(l.ziel, 3.4 * l.g + 0.6)
+	var gras: ShaderMaterial = main.unterholz.stoff  # Gras und Büsche machen Platz (unterholz.gdshader)
+	l.frei = gras.get_shader_parameter("frei")
+	var mitte: Vector3 = l.ziel - l.d * 0.8 * l.g
+	gras.set_shader_parameter("frei", Vector4(mitte.x, mitte.z, 4.0 * l.g + 0.4, 0.0))
 	main.film.szene(DAUER, _kamera.bind(l), tr("MEISTERSCHLAG"), tr("%s fällt mit einem Hieb") % tr(main.tree_name(l.idx)), 4.1, _takt.bind(l), _ende.bind(l))
 
 
@@ -213,10 +217,7 @@ func _takt(t: float, l: Dictionary) -> void:
 
 func _ende(l: Dictionary) -> void:
 	main.film.kam.fov = 52.0
-	for b in busch:
-		if is_instance_valid(b[0]) and b[1] < b[0].instance_count:
-			b[0].set_instance_transform(b[1], b[2])
-	busch.clear()
+	main.unterholz.stoff.set_shader_parameter("frei", l.frei if l.frei != null else Vector4.ZERO)
 	var lp = l.p
 	if not is_instance_valid(lp):
 		return
@@ -299,18 +300,6 @@ func _seite(l: Dictionary) -> void:
 	l.k = wahl[1]
 	l.belegt = best
 	l.p.global_position = steht
-
-
-## Büsche rund um die Szene kurz wegstellen, danach stehen sie wieder da
-func _busch_weg(p: Vector3, r: float) -> void:
-	for mi in main.plants_root.get_children():
-		if not mi is MultiMeshInstance3D or mi.multimesh == null or mi.multimesh.instance_count == 0 or not (mi.global_transform * mi.get_aabb()).grow(r).has_point(Vector3(p.x, 0.5, p.z)):
-			continue
-		for i in mi.multimesh.instance_count:
-			var t: Transform3D = mi.multimesh.get_instance_transform(i)
-			if main._flat(mi.global_transform * t.origin).distance_to(main._flat(p)) < r:
-				busch.append([mi.multimesh, i, t])
-				mi.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), t.origin))
 
 
 # ================================================================ Axt, Glut, Späne, Riss, Welle
@@ -495,6 +484,7 @@ func posen(args: PackedStringArray) -> void:
 
 ## Überspringen, Baum schon weg, Filme aus: danach müssen Kamera, Figur und Uhr wieder stimmen
 func _probe(z: int) -> void:
+	var konnte: bool = main.local_player._playing()  # im Bilder-Lauf ist die Maus frei
 	for art in ["ganz", "weiter", "baum_weg", "ohne_film"]:
 		main.cfg.filme = art != "ohne_film"
 		var i := await _hinstellen(z)
@@ -507,8 +497,8 @@ func _probe(z: int) -> void:
 		await get_tree().create_timer(8.0 if art in ["ganz", "baum_weg"] else 1.0).timeout
 		var lp = main.local_player
 		var gut: bool = lief == (art != "ohne_film") and main.t_state[i] != 0 and not main.film.an and lp.cam.current and lp.model.visible != lp.first_person and laeufe.is_empty() \
-				and host.is_empty() and busch.is_empty() and Engine.time_scale == 1.0 and lp._playing() and (lp.sammel.visible or lp.tools.any(func(w): return w.visible))
-		print("MEISTERPROBE z%d %s %s" % [z, art, "OK" if gut else "FEHLER %s" % [[lief, main.t_state[i], main.film.an, lp.cam.current, lp.model.visible, laeufe.size(), host.size(), busch.size(), Engine.time_scale, lp._playing()]]])
+				and host.is_empty() and Engine.time_scale == 1.0 and lp._playing() == konnte and (lp.sammel.visible or lp.tools.any(func(w): return w.visible))
+		print("MEISTERPROBE z%d %s %s" % [z, art, "OK" if gut else "FEHLER %s" % [[lief, main.t_state[i], main.film.an, lp.cam.current, lp.model.visible, laeufe.size(), host.size(), Engine.time_scale, lp._playing()]]])
 	main.cfg.filme = true
 
 
@@ -544,8 +534,6 @@ func _pose(z: int, bis: float) -> void:
 			n._process(1.0 / 30.0)
 		main.local_player._update_visuals(1.0 / 30.0)
 		await get_tree().process_frame
-	for e in main.hg.faelle:
-		print("RISS %.2f an %s baum %d %s" % [bis, e.an, e.baum, e.mats.values().map(func(m): return [m.shader.resource_path, m.get_shader_parameter("riss"), m.get_shader_parameter("faellt")])])
 	if bis > DAUER:
 		for n in [self, main.film, main.hg]:
 			n.set_process(true)
