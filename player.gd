@@ -604,6 +604,8 @@ func zoom_k() -> float:
 
 
 func squash() -> void:
+	if main.hs.ms.laeufe.has(peer_id):
+		return  # mitten im Meisterschlag trifft ihn nichts
 	squash_t = 0.6 if main.zw_lvl("ruestung") > 0 else 2.5  # Update 44: Zwergen-Ruestung
 
 
@@ -1179,6 +1181,7 @@ func _update_visuals(delta: float) -> void:
 		ruck_t = maxf(0.0, ruck_t - delta * 5.0)
 		for l in back_logs:
 			l.scale.y = (1.0 + 0.16 * sin(ruck_t * PI))
+	main.hs.ms.haltung(self)  # Update 222: Meisterschlag
 	bew.merken()
 	var nick := model.rotation
 	if has_meta("foto_pose") and main.funktionen:

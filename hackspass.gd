@@ -24,6 +24,14 @@ var fund_block := {}         # Block -> [Baum, ...]
 var fund_weg := {}           # Baum -> true: schon rausgefallen. shortcut: vergisst es beim Neustart, stört erst wenn ein Totem denselben Baum oft nachwachsen lässt
 var fund_node: Array = []    # Vorrat [MeshInstance3D, Baum]
 var acc := 0.0
+var ms: Node                 # Update 222: meisterschlag.gd, die Szene dazu
+
+
+func _ready() -> void:
+	ms = preload("res://meisterschlag.gd").new()
+	ms.main = main
+	ms.name = "Meister"
+	add_child(ms)
 
 
 func _process(delta: float) -> void:
@@ -39,14 +47,14 @@ func _process(delta: float) -> void:
 func schlag(sender: int, idx: int, dmg: float, crit: bool, perfect: bool, combo: int) -> float:
 	if not crit or main.t_size[idx] != 2:
 		return dmg
+	if ms.host.has(sender):
+		return 0.0  # der große Hieb kommt gerade
 	var von: Vector3 = main._player(sender).global_position
 	if (perfect or combo >= 15) and main.t_hp[idx] > main.tree_max_hp(idx) * 0.35 and idx != main.stur.baum and main.funktionen and main.funktionen.heute_frei(sender, "meister", 1):
 		main.funktionen.heute_plus(sender, "meister")
 		main.stur.frei_baum = idx
-		main.prog["meister"] = {"tag": main.funktionen.heute(), "von": main._pname(sender), "holz": main.tree_name(idx)}
-		meister_fx.rpc(sender, idx)
-		main._send_team(0, "MEISTERSCHLAG! %s hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!" % main._pname(sender))
-		return maxf(dmg, main.t_hp[idx])
+		ms.beginnt(sender, idx)
+		return 0.0
 	weich[idx] = int(weich.get(idx, 0)) + 1
 	if weich.size() > 200:
 		weich.clear()
@@ -54,6 +62,16 @@ func schlag(sender: int, idx: int, dmg: float, crit: bool, perfect: bool, combo:
 		return dmg
 	weich_fx.rpc(idx, von)
 	return dmg * WEICH_MULT
+
+
+## Host, aus meisterschlag.gd: jetzt sitzt die Axt im Holz. Er kippt schräg nach hinten, dann sieht man ihn hinter der Figur fallen
+func meister(peer: int, idx: int) -> void:
+	main.prog["meister"] = {"tag": main.funktionen.heute(), "von": main._pname(peer), "holz": main.tree_name(idx)}
+	meister_fx.rpc(peer, idx)
+	main._send_team(0, "MEISTERSCHLAG! %s hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!" % main._pname(peer))
+	var tp: Vector3 = main.tree_pos(idx)
+	main.stur.frei_baum = idx
+	main._damage_tree(peer, idx, main.t_hp[idx], tp + (main._flat(main._player(peer).global_position) - tp).rotated(Vector3.UP, 0.6))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -66,7 +84,10 @@ func weich_fx(idx: int, von: Vector3) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func meister_fx(peer: int, idx: int) -> void:
-	if headless or idx < 0 or idx >= main.t_pos.size():
+	if idx < 0 or idx >= main.t_pos.size():
+		return
+	ms.treffer(peer, idx)
+	if headless:
 		return
 	var tp: Vector3 = main.tree_pos(idx)
 	if not _nah(tp, 70.0):
@@ -89,7 +110,9 @@ func meister_fx(peer: int, idx: int) -> void:
 			main.hg.federn(j)
 			if n < 5:
 				main.hg.laub(main.tree_pos(j) + Vector3(0, main.tree_h(j), 0), main._tree_colors(j)[1], main.tree_r(j) * 2.5)
-	if p:
+	if not main.film.an:
+		main.float_text(tp + Vector3(0, minf(main.tree_h(idx) * 0.5, 4.0), 0), "MEISTERSCHLAG!", main.hg.KOMBO_FARBE[0], 90)
+	if p and not ms.laeufe.has(peer):
 		p.cheer()
 
 
@@ -254,6 +277,7 @@ func _fund_ort(i: int, dir: Vector3) -> Vector3:
 
 ## aus main.fell_tree (alle): es fliegt im Bogen aus dem Stamm, der Host legt es dort hin
 func baum_faellt(i: int, dir: Vector3) -> void:
+	ms.baum_weg(i)
 	var f := fund(i)
 	if f < 0 or fund_weg.has(i):
 		return
@@ -312,8 +336,14 @@ func selbsttest() -> Array:
 	main.prog["tag_limit"] = {}
 	var a := schlag(1, dick, 1.0, true, true, 0)
 	var b := schlag(1, dick, 1.0, true, true, 0)
-	if a < main.t_hp[dick] or b > 2.0 or gerede("helfer").is_empty():
+	if a != 0.0 or b != 0.0 or not ms.host.has(1):
 		f.append("meister %.0f %.0f" % [a, b])
+	ms.host.clear()
+	b = schlag(1, dick, 1.0, true, true, 0)
+	main.prog["meister"] = {"tag": main.funktionen.heute(), "von": "Rolf", "holz": ""}
+	if b > 2.0 or ms.host.has(1) or gerede("helfer").is_empty():
+		f.append("meister zweimal %.0f" % b)
+	f += ms.selbsttest()
 	main.prog["tag_limit"] = tl
 	main.prog.erase("meister")
 	main.t_hp[dick] = hp0
