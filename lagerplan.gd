@@ -640,7 +640,7 @@ const UM_MAX := 5.0       # so lange (s) sucht einer den Weg außen herum, dann 
 
 ## Ein Schritt Richtung ziel. Steht dort etwas Festes (Haus, Zaun, Stamm), geht es an der Wand entlang.
 ## d merkt sich die Seite ("um": 1/-1/0), wie lange schon ("um_t") und ob es keinen Weg gibt ("fest").
-## Kosten: zwei Strahlen je Schritt, solange der Weg frei ist, kein Suchen über alle Gebäude.
+## Kosten: drei Strahlen je Schritt, solange der Weg frei ist, kein Suchen über alle Gebäude.
 func schritt(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float) -> Vector3:
 	var to := Vector3(ziel.x - von.x, 0, ziel.z - von.z)
 	var l := to.length()
@@ -691,7 +691,7 @@ func geh(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float, mus
 		d["nah"] = main.players_node.get_children().any(func(pl): return main._flat(pl.global_position).distance_to(main._flat(von)) < 100.0)
 	d["durch_t"] = maxf(0.0, float(d.get("durch_t", 0.0)) - dt)
 	d["fest"] = false
-	if not d.nah or muss and (float(d.durch_t) > 0.0 or von.distance_to(ziel) < 2.0):
+	if not d.nah or muss and (float(d.durch_t) > 0.0 or von.distance_to(ziel) < 2.0 and _steckt(ziel)):
 		return von + (ziel - von).limit_length(weit)
 	var p := schritt(d, von, ziel, weit, dt)
 	if muss and d.fest:
@@ -715,11 +715,24 @@ func frei_bis(a: Vector3, b: Vector3) -> bool:
 	return not _wand(a, d.normalized(), d.length())
 
 
-## Zwei Strahlen, eine Tierbreite auseinander: sonst streift die Schulter durch den Stamm
+## Liegt der Ort selbst an oder in etwas Festem? Dann geht es auf den letzten Metern gerade hinein
+func _steckt(ort: Vector3) -> bool:
+	var o := ort + Vector3(0, 0.6, 0)
+	for v in [Vector3(0.6, 0, 0), Vector3(-0.6, 0, 0), Vector3(0, 0, 0.6), Vector3(0, 0, -0.6)]:
+		var q := PhysicsRayQueryParameters3D.create(o, o + v, 1)
+		q.hit_from_inside = true
+		var h: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+		if not h.is_empty() and h.collider is StaticBody3D:
+			return true
+	return false
+
+
+## Drei Strahlen über eine Tierbreite: sonst streift die Schulter durch den Stamm, oder ein Pfosten steht zwischen den Strahlen
 func _wand(von: Vector3, dir: Vector3, weit: float) -> bool:
 	var raum: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var quer := dir.cross(Vector3.UP) * 0.28
-	for o in [von + Vector3(0, 0.6, 0) + quer, von + Vector3(0, 0.6, 0) - quer]:
+	var mitte := von + Vector3(0, 0.6, 0)
+	for o in [mitte, mitte + quer, mitte - quer]:
 		var h := raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + dir * weit, 1))
 		if not h.is_empty() and h.collider is StaticBody3D:
 			return true

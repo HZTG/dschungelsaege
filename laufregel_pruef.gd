@@ -149,7 +149,7 @@ func _druck(ort: Callable, ab := 2.0, warte := 1.2, was := "", seite := Vector3.
 			lp.yaw = atan2(-v.x, -v.z)
 			lp.pitch = atan2(v.y, Vector2(v.x, v.z).length())
 		main.interact.hinweis()
-		if was in str(main.interact.ziel):
+		if was == "" or was in str(main.interact.ziel):
 			break
 	var her := [main.interact.ziel.duplicate(), str(main.interact.text), main._flat(z - lp.global_position).length()]
 	var ev := InputEventAction.new()
@@ -194,8 +194,7 @@ func _klemmen() -> void:
 	var vor: Vector3 = la[1]
 	for fall in ["Moosi läuft in die Sackgasse", "Tier kann selbst nicht weg und füllt den ganzen Gang"]:
 		var echt: bool = fall.begins_with("Moosi")
-		if echt:
-			main.day_time = 0.4
+		main.day_time = 0.4 if echt else 0.5      # beim zweiten Mal ist Moosi woanders
 		var o: Vector3 = main._flat(la[0]) + vor * 7.0
 		var quer := vor.cross(Vector3.UP)
 		var mauern := []
@@ -284,7 +283,7 @@ func _tasten() -> void:
 		_meld("[E] Tupfi", false, "nicht da")
 	else:
 		r = await _druck(func(): return ct.tapir.n.global_position + Vector3(0, 0.5, 0), 1.8, 1.2, "tapir")
-		_meld("[E] Tupfi streicheln", ct.tapir.blase.visible, str(r))
+		_meld("[E] Tupfi streicheln", ct.tapir.blase.text in ["Quiek!", "Schnüff, schnüff.", "Mampf. Das war kein Baum von Opa. Ehrlich!"], str(r))
 	var kq: Node = fk.campkatze
 	main.local_player.global_position = _boden(kq.pos + Vector3(2, 0, 0))
 	await _warte(6.0)
@@ -314,12 +313,16 @@ func _tasten() -> void:
 		for art in th.TIER:
 			var f: Dictionary = th.figuren[art]
 			f.freude = 0.0
+			for a2 in th.figuren:      # die anderen stehen gerade in der Ecke, sonst liegt der große Strauß vorn im Blick
+				if a2 != art:
+					th.figuren[a2].n.position = Vector3(-th.FELD.x if f.n.position.x > 0.0 else th.FELD.x, 0, -th.FELD.y)
+					th.figuren[a2].ziel = th.figuren[a2].n.position
 			r = await _druck(func(): return f.n.global_position + Vector3(0, 0.6 * f.n.scale.y, 0), 1.9, 1.2, '"tier", "%s"' % art)
 			_meld("[E] Tierhof %s streicheln%s" % [art, "" if an else " (Vergleich ohne Schieben)"], float(f.freude) > 0.5, str(r))
 	_regel_an(true)
 	var tf: Node = fk.tierfutter
 	for art in tf.FUTTER:
-		r = await _druck(func(): return tf.napf[art].n.global_position + Vector3(0, 0.25, 0), 1.7, 1.2, '"napf", "%s"' % art, -th.node.global_basis.z)
+		r = await _druck(func(): return tf.napf[art].n.global_position + Vector3(0, 0.25, 0), 1.2, 1.2, '"napf", "%s"' % art, -th.node.global_basis.z)
 		await _warte(0.5)
 		_meld("[E] Tierhof %s füttern" % art, tf.satt(art), str(r))
 
@@ -488,7 +491,10 @@ func _umwege() -> void:
 		await _warte(0.1)
 		await _umweg("Affe um einen Baum", m.node, ab, 25.0, func(): return m.pos.distance_to(ab[1]) < 1.1 or m.state != "wander")
 	# Kunde, Stammgast-Regel und Henne um Häuser
-	for h in ["schreinerei", "schmiede", "muehle"]:
+	var st: Vector3 = main.campschmuck.stall        # Hennen laufen nur, wenn man in der Nähe ihres Stalls ist
+	var huhn: Array = main.station_pos.keys().filter(func(k): return not k in ["schreinerei", "schmiede"])
+	huhn.sort_custom(func(x, y): return main.station_pos[x].distance_to(st) < main.station_pos[y].distance_to(st))
+	for h in ["schreinerei", "schmiede"] + huhn.slice(0, 3):
 		var c: Vector3 = main.station_pos.get(h, main.LP.station(h))
 		main.local_player.global_position = _boden(c + Vector3(0, 0, 12))
 		await _warte(2.0)
@@ -640,7 +646,8 @@ func _kunden() -> void:
 			continue
 		main._give(1, f.i, int(f.n_soll))
 		var vor := Time.get_ticks_msec()
+		var zahl := int(main.prog.get("kunden", {}).get(str(f.k), 0))
 		var r := await _druck(func(): return f.n.global_position + Vector3(0, 1.2, 0), 1.8)
 		await _warte(1.0)
-		_meld("Kunde %s bekommt die Ware" % k, f.zustand in ["jubel", "geht"], "%s, %.1f s nach dem Hingehen" % [r, (Time.get_ticks_msec() - vor) / 1000.0])
+		_meld("Kunde %s bekommt die Ware" % k, int(main.prog.get("kunden", {}).get(str(f.k), 0)) == zahl + 1, "%s, %.1f s nach dem Hingehen" % [r, (Time.get_ticks_msec() - vor) / 1000.0])
 		break

@@ -197,8 +197,11 @@ func _klemmt(e: Dictionary, lp: Node3D, p: Vector3, delta: float) -> void:
 	e.k.global_position = p
 	var ab := _platt(lp.global_position - p).length() - float(e.form.radius) - ICH_R
 	var will: bool = Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.3
-	var steht: bool = _platt(lp.velocity).length() < 0.6
-	e.eng = float(e.eng) + delta if ab < 0.15 and will and steht else 0.0
+	if ab >= 0.15 or not will or _platt(lp.global_position - e.get("eng_ort", Vector3.INF)).length() > 0.6:   # kommt voran (Tempo zählt nicht: am Tier zittert er nur)
+		e.eng = 0.0
+		e["eng_ort"] = lp.global_position
+	else:
+		e.eng = float(e.eng) + delta
 	if ab < -0.12 or e.eng > KLEMMT_S:
 		e.durch = true
 	elif ab > 0.2:
