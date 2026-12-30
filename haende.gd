@@ -137,7 +137,7 @@ func _arm() -> ArrayMesh:
 				st.append_from(aermel, i, Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.75)))
 				st.set_material(stoffe[["Plaid", "PlaidDark"][i]])
 				st.commit(am)
-		_rohr(am, 0.0, TAU, 12, ARM[0][0], ARM[-1][0], 0.0, stoffe.Arm)
+		_rohr(am, 0.0, TAU, 12, ARM[0][0], ARM[-1][0] if arm_frei == 2 else 1.3, 0.0, stoffe.Arm)   # unter dem Ärmel ist Schluss
 		if not arm_tat.is_empty():
 			var m := StandardMaterial3D.new()
 			m.albedo_texture = BAU.tattoo_bild(arm_tat[0], arm_tat[1])
@@ -146,7 +146,7 @@ func _arm() -> ArrayMesh:
 			m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 			var halb := lerpf(0.17, 0.27, arm_tat[2] / 100.0)
 			for w in TAT_WINKEL:
-				_rohr(am, w - halb / 0.255, w + halb / 0.255, 8, TAT_ORT - halb, TAT_ORT + halb, 0.004, m)
+				_rohr(am, w - halb / 0.255, w + halb / 0.255, 8, TAT_ORT - halb, TAT_ORT + halb, 0.009, m)
 		arme[arm_frei] = am
 	return arme[arm_frei]
 
