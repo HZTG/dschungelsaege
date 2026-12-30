@@ -2,7 +2,7 @@ extends Node
 ## Schleichen und Affen ärgern (Adrian: "will sneaken können und was mit dem Affen: beklauen und am Schwanz rumziehen und werfen").
 ## - [Strg] halten: geduckt, langsam, leise, Kamera tiefer. Ein kleines Auge am Bildrand zeigt, wie sehr ein Affe aufpasst.
 ## - Affen merken Rennen weit, Gehen nah, Schleichen nur von vorn. Bemerkt = Schreck, dann weg. Mit Holz auf dem Rücken klauen sie weiter wie immer.
-## - [E] am Affen: Beute zurück oder ein kleiner Fund (je Affe alle 3 Minuten). [E] halten: Schwanz packen, er schleift hinterher.
+## - [E] am Affen: Beute zurück oder ein kleiner Fund (je Affe alle 3 Minuten). [E] halten: Schwanz packen, er schleift hinterher, so weit man will (Update 220).
 ##   Linksklick halten schleudert ihn herum, loslassen wirft. Er landet im Busch oder auf dem Hintern, schimpft und rennt weg. Tut keinem weh.
 ## - Trifft er einen anderen Affen, purzeln beide, und geklautes Holz fällt runter.
 ## Host prüft und entscheidet (req_*), alle spielen denselben Ablauf (griffe) ab. Andere Affen-Sachen: affen.gd.
@@ -11,7 +11,6 @@ const GLB := "res://models/affe.glb"
 const TEMPO := 0.42          # Schleichen: Anteil vom Gehen
 const NAH := 2.9             # so nah muss man zum Zugreifen sein
 const HALTEN_S := 0.28       # [E] so lange halten = Schwanz packen
-const ZIEH_MAX := 14.0       # danach windet er sich raus
 const SCHWUNG_MAX := 13.0     # danach fliegt er von selbst los
 const SCHWUNG_VOLL := 1.6    # bis hier flacher Wurf (4,5 bis 14 m), genau auf Diebe
 const SCHWUNG_WEIT := 6.5    # so lange laden = 100 Meter, im hohen Bogen über die Bäume
@@ -94,7 +93,7 @@ func will(p: Node) -> bool:
 
 
 func speed_mult(p: Node) -> float:
-	return (TEMPO if p.schleicht else 1.0) * (0.75 if haelt(p.peer_id) else 1.0)
+	return (TEMPO if p.schleicht else 1.0) * (0.75 if _schwingt(p.peer_id) else 1.0)
 
 
 ## Geduckte Figur auf Zehenspitzen (alle), nach der Laufanimation
@@ -125,6 +124,12 @@ func affe_von(peer: int) -> int:
 
 func haelt(peer: int) -> bool:
 	return not griffe.is_empty() and affe_von(peer) >= 0
+
+
+## Beim Schleudern ist man langsam, beim Herumtragen so schnell wie immer
+func _schwingt(peer: int) -> bool:
+	var i := affe_von(peer) if not griffe.is_empty() else -1
+	return i >= 0 and griffe[i].ph == "schwung"
 
 
 ## Darf dieser Affe den Spieler als Klau-Opfer sehen? (main._monkey_step)
@@ -253,6 +258,7 @@ func req_griff(i: int) -> void:
 	if m.hold:  # vor Schreck fällt die Beute
 		_beute_weg(m)
 	_start(i, "zieh", s)
+	main._tell(s, "Nimm ihn mit, wohin du willst!")
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -389,12 +395,10 @@ func _host(dt: float) -> void:
 		var p = main._player(g.peer)
 		match str(g.ph):
 			"zieh", "schwung":
-				var bb: Vector2 = main._zone_band(m.zone)
-				var q: float = main._dist_c(m.pos)
-				if p == null or p.squash_t > 0.0 or p.riding or q < bb.x - 1.5 or q > bb.y + 1.5 or (g.ph == "zieh" and g.t > ZIEH_MAX):
+				if p == null or p.squash_t > 0.0 or p.riding:
 					if p != null and g.t > 1.0:
-						main._tell(g.peer, "Entwischt! Weiter weg von zu Hause will er nicht." if g.t <= ZIEH_MAX else "Entwischt! Er hat sich rausgewunden.")
-					m.pos = _im_revier(m, main._flat(m.pos)) + Vector3(0, g.boden, 0)
+						main._tell(g.peer, "Entwischt!")
+					m.pos = main._flat(m.pos) + Vector3(0, g.boden, 0)
 					_start(i, "schimpf", g.peer)
 					return
 				if g.ph == "schwung" and g.t > SCHWUNG_MAX:
@@ -439,7 +443,7 @@ func _host(dt: float) -> void:
 					start_fx.rpc(i, "schimpf", g.peer, m.pos)
 					return
 				m.state = "flee"
-				m.heim = HEIM_S  # weit geworfen: main._monkey_step lässt ihn nach Hause laufen
+				m.heim = maxf(HEIM_S, main._flat(m.pos).distance_to(_im_revier(m, main._flat(m.pos))) / 8.0)  # weit geworfen: main._monkey_step lässt ihn nach Hause laufen
 				m.timer = 3.5
 				m.cd = 14.0 if g.ph != "schreck" else maxf(m.cd, 3.0)
 				m.flee_from = main._flat(p.global_position) if p != null else m.pos + Vector3(randf() - 0.5, 0, randf() - 0.5)
@@ -612,6 +616,7 @@ func _bewegen(i: int, g: Dictionary, delta: float) -> void:
 				ort = main._flat(h) + ab.normalized() * LEINE
 			elif ab.length() < 0.8:  # nie in die Beine
 				ort = main._flat(h) + ab.normalized() * 0.8
+			ort = _vor_wand(p, ort)
 			ort.y = maxf(g.boden, p.global_position.y - 0.05) if p.is_on_floor() or p != main.local_player else g.boden
 			var v: float = main._flat(ort - g.letzt).length() / maxf(delta, 0.001)
 			g.letzt = ort
@@ -662,6 +667,16 @@ func _bewegen(i: int, g: Dictionary, delta: float) -> void:
 	m.target = m.pos
 	m.node.global_position = m.pos
 	m.node.rotation.y = g.yaw
+
+
+## Er rutscht nicht durch Wände und Zäune: dahinter bleibt er näher bei dir
+func _vor_wand(p: Node3D, ort: Vector3) -> Vector3:
+	var von: Vector3 = p.global_position + Vector3(0, 0.6, 0)
+	var weg: Vector3 = main._flat(ort - von)
+	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(von, von + weg + weg.normalized() * 0.5, 1, [p.get_rid()]))
+	if hit.is_empty():
+		return ort
+	return main._flat(von) + weg.normalized() * maxf(0.35, main._flat(hit.position - von).length() - 0.5)
 
 
 ## 0 bis 1: wie weit zwischen 100 Metern und den Sternen
@@ -1115,7 +1130,7 @@ func prompt(t: Array) -> String:
 			var i := affe_von(main.local_player.peer_id)
 			if i >= 0 and griffe[i].ph == "schwung":
 				return "[Werfen] nochmal drücken: werfen!" if main.von_oben() else "Loslassen: werfen!"
-			return "[Werfen] schleudert ihn: bis 100 m weit" if main.von_oben() else "[Schleudern] lange halten: bis 100 m weit   [E] Laufen lassen" if main.mobile else "Linksklick lange halten: bis 100 m weit   [E] Laufen lassen"
+			return "[Werfen] schleudert ihn: bis 100 m weit" if main.von_oben() else "[Schleudern] halten: werfen   [E] Laufen lassen" if main.mobile else "Linksklick halten: werfen   [E] Laufen lassen"
 		"job":
 			return "[E] Am Schwanz ziehen?"
 	if main.monkeys[t[2]].hold:
@@ -1307,6 +1322,15 @@ func posen() -> void:
 			var x: Array = await los.call(e, 4.2)
 			var g: Dictionary = ph.call(0, "schwung", x[0].peer_id, x[0].position + Vector3(0, 0, 1), 1.4)
 			g.winkel = 1.5 if e else 0.25])
+	ma.shot_posen.append(["a_camp", func():  # Update 220: mit ihm mitten durchs Camp
+		await los.call(true, 0.0)
+		lp.position = ma.SPAWN + Vector3(0, 0, 4)
+		lp.pitch = -0.12
+		if lp.first_person:
+			lp.toggle_view()
+		var g: Dictionary = ph.call(0, "zieh", 1, lp.position + Vector3(0.4, 0, -1.4), 0.75)
+		g.boden = 0.0
+		g.lieg = 1.0])
 	ma.shot_posen.append(["a_schwung_voll", func():
 		var x: Array = await los.call(true, 4.2)
 		ph.call(0, "schwung", 1, x[0].position + Vector3(0, 0, 1), 5.2).winkel = 1.5])
@@ -1426,6 +1450,15 @@ func selbsttest() -> Array:
 	_bewegen(i, griffe[i], 0.4)
 	if m.pos.distance_to(lp.global_position) > LEINE + 0.9:
 		f.append("affe schleift nicht %.1f" % m.pos.distance_to(lp.global_position))
+	griffe[i].t = 300.0  # Update 220: er kommt mit, so lange und so weit man will
+	lp.global_position = main.SPAWN
+	_bewegen(i, griffe[i], 0.05)
+	_host(0.05)
+	if not haelt(1) or main._flat(m.pos).distance_to(main._flat(main.SPAWN)) > LEINE + 0.9 or speed_mult(lp) < 1.0:
+		f.append("affe kommt nicht mit ins Camp %s" % m.pos)
+		return f
+	lp.global_position = pos + Vector3(0, 0.1, 0)
+	_bewegen(i, griffe[i], 0.05)
 	req_schwung()
 	_bewegen(i, griffe[i], SCHWUNG_VOLL)
 	o.state = "flee"  # Dieb mit Beute genau in Wurfrichtung

@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 218  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 219  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -12417,6 +12417,14 @@ func _selftest() -> void:
 		if absf(c1 - 1.0) > 0.001 or absf(c2 - 1.1) > 0.001 or absf(combo_mult(24) - 1.1) > 0.001 or absf(combo_mult(25) - 1.2) > 0.001 or absf(combo_mult(50) - 1.35) > 0.001 or absf(combo_mult(500) - 1.35 - 0.005 * (combo_max() - 50)) > 0.001 or absf(_combo_hit(1, t0 + 19000) - 1.0) > 0.001:
 			fails.append("combo")
 		fails.append_array(itemkarte.pruefen())
+		if local_player and local_player.sammel:  # Update 219: verrückte Axt mit einer hohen Werkzeug-Stufe
+			var ss: int = local_player.shown_sammel
+			local_player.shown_sammel = 38
+			local_player.stufen_zier(5)
+			if local_player.sammel.get_node("Zier").visible:
+				fails.append("Zier an der verrückten Axt")
+			local_player.shown_sammel = ss
+			local_player.stufen_zier(tool_tier())
 		# Version 11: Welt-Ereignis + Domino
 		var m_ev := glueck()
 		set_event("rausch", 60.0)
