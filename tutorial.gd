@@ -83,7 +83,7 @@ const BUCH := [
 	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
 	 ["Fähigkeiten", "In späteren Zonen lernst du sie in der Schmiede und verbesserst sie dort bis Stufe 5. Unten siehst du, welche Taste welche auslöst."],
 	 ["Rauchen", "Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke."],
-	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter! Und wer danach noch weiter dreht, schießt ihn bis zu den Sternen."],
+	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Nimm ihn mit, wohin du willst. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter! Und wer danach noch weiter dreht, schießt ihn bis zu den Sternen."],
 	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
 	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
 	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst machst du die Axt besser, dann schmiedest du eine neue. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller. Der Übungsstamm daneben zeigt dir vorher, was es bringt."],
@@ -562,7 +562,7 @@ func _tafel_bauen() -> void:
 	tafel_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for gr in ["normal_font_size", "bold_font_size"]:
 		tafel_text.add_theme_font_size_override(gr, 22 if main.mobile else 25)
-	tafel_text.add_theme_color_override("default_color", main.INK)
+	tafel_text.add_theme_color_override("default_color", main.guistil.INK_KNOPF)
 	if main.font_bold:
 		tafel_text.add_theme_font_override("normal_font", main.font_bold)
 		tafel_text.add_theme_font_override("bold_font", main.font_bold)
@@ -1479,11 +1479,11 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		for k in kap_seite:
 			var h := HBoxContainer.new()
 			vb.add_child(h)
-			var a := _lbl(h, "%d.  %s" % [k + 1, kapitel[mini(k, kapitel.size() - 1)]], 28, main.INK, true)
+			var a := _lbl(h, "%d.  %s" % [k + 1, kapitel[mini(k, kapitel.size() - 1)]], 28, main.guistil.INK_KNOPF, true)
 			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.38, 0.26, 0.13)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
 		_lbl(vb, "", 10, Color.BLACK)
-		_lbl(vb, "Blättern: A / D, Mausrad\noder die Knöpfe unten.", 22, Color(0.3, 0.45, 0.25), false, true)
+		_lbl(vb, "Blättern: A / D, Mausrad\noder die Knöpfe unten.", 22, Color(0.26, 0.4, 0.22), false, true)
 		return
 	var k: int = s.kap
 	if s.erste:
@@ -1495,7 +1495,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		var kopf: String = tr(str(tp[0]))  # erst übersetzen, dann die Klammern weg
 		if main.mobile:
 			kopf = kopf.get_slice(" [", 0)  # der Knopf steht im Text darunter
-		var kl := _lbl(vb, "", 38 if main.mobile else 30, Color(0.2, 0.42, 0.18), true)
+		var kl := _lbl(vb, "", 38 if main.mobile else 30, Color(0.17, 0.37, 0.15), true)
 		kl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		kl.text = kopf.replace("[", "").replace("]", "")
 		var r := RichTextLabel.new()
@@ -1506,7 +1506,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		for gr in ["normal_font_size", "bold_font_size"]:
 			r.add_theme_font_size_override(gr, 30 if main.mobile else 25)
-		r.add_theme_color_override("default_color", main.INK)
+		r.add_theme_color_override("default_color", main.guistil.INK_KNOPF)
 		if main.font_bold:
 			r.add_theme_font_override("bold_font", _fett())
 		r.text = main._tut_bbcode(str(tp[1]))

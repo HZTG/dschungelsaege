@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 217  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 221  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -5352,6 +5352,9 @@ func _build_ui() -> void:
 	msg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	msg_panel.visible = false
 	meld.name = "Meldungen"
+	itemkarte.main = self
+	itemkarte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_root.add_child(itemkarte)
 	meld.main = self
 	add_child(meld)
 	aim_label = _lbl(ui_root, 19, Color(1, 0.96, 0.85))
@@ -5599,6 +5602,7 @@ func notify_local(text: String) -> void:
 	meld.klein(text)
 
 
+var itemkarte: Control = preload("res://itemkarte.gd").new()  # Update 219: neue Sachen am Rand
 var meld: Node = preload("res://meldungen.gd").new()  # Update 158: eine Bühne für alle Meldungen
 
 
@@ -5828,7 +5832,7 @@ func _fill_overlay() -> void:
 	_fit_overlay.call_deferred()
 
 
-## v17: Schrift auf Pergament-Karten ohne dunklen Rand (der machte dunkle Schrift unlesbar)
+## v17: Schrift auf Karten ohne dunklen Rand (der machte dunkle Schrift unlesbar)
 func _parch_text(n: Node, on_card: bool) -> void:
 	for c in n.get_children():
 		var card: bool = on_card or c.has_meta("parch")
@@ -7806,7 +7810,6 @@ func _server_take(sender: int, id: int) -> void:
 	else:
 		book_add("item_" + type)
 		_give(sender, type, 1)
-		_tell(sender, "%s eingesammelt! [Tab] Rucksack" % ITEMS[type].name)
 	drop_val.erase(id)
 	drop_zone.erase(id)
 	guete.drop_q.erase(id)
@@ -7855,34 +7858,34 @@ func _give_alle(dinge: Dictionary) -> void:
 
 
 ## Alles, was jemand je in der Tasche hatte, steht im Sammelbuch: auch Gebautes, Getauschtes und Geschenktes
-func _book_tasche(peer: int) -> void:
-	if not prog.has("book"):
-		return
+func _book_tasche(peer: int) -> Array:
 	var neu := []
+	if not prog.has("book"):
+		return neu
 	for k in inv.get(peer, {}):
 		if int(inv[peer][k]) > 0 and ITEMS.has(k) and not prog.book.has("item_" + k):
 			prog.book["item_" + k] = 0
-			neu.append(tr(ITEMS[k].name))
-	if neu.is_empty():
-		return
-	_send_team(0, "Neu im Sammelbuch: %s" % ", ".join(neu.slice(0, 3)))
-	sync_prog.rpc(prog)
+			neu.append(k)
+	if not neu.is_empty():
+		sync_prog.rpc(prog)
+	return neu  # Update 219: die Karte am Rand sagt es (itemkarte.gd)
 
 
 func _send_inv(peer: int) -> void:
-	_book_tasche(peer)
+	var neu := _book_tasche(peer)
 	var rem := {}
 	var now := Time.get_ticks_msec() / 1000.0
 	for b in buffs.get(peer, {}):
 		rem[b] = maxf(0.0, float(buffs[peer][b]) - now)
 	if peer == 1:
-		set_inv(inv.get(peer, {}), rem)
+		set_inv(inv.get(peer, {}), rem, neu)
 	else:
-		set_inv.rpc_id(peer, inv.get(peer, {}), rem)
+		set_inv.rpc_id(peer, inv.get(peer, {}), rem, neu)
 
 
 @rpc("authority", "reliable")
-func set_inv(items: Dictionary, buff_left: Dictionary) -> void:
+func set_inv(items: Dictionary, buff_left: Dictionary, neu := []) -> void:
+	itemkarte.inventar(my_inv, items, neu)
 	if hotbar:
 		hotbar.inventar(items, my_inv)
 	my_inv = items.duplicate()
@@ -11084,7 +11087,7 @@ func _look_wahl(parent: Node) -> void:
 			guistil.setze_look(i)
 			_fill_overlay())
 		v.add_child(b)
-		var t := _lbl(v, 16, INK if offen else Color(0.45, 0.35, 0.25))
+		var t := _lbl(v, 16, INK if offen else Color(0.8, 0.73, 0.62))
 		t.text = (l.name if offen else "ab Zone %d" % int(l.ab)) if int(cfg.look) != i else "✓ " + tr(l.name)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -12403,14 +12406,25 @@ func _selftest() -> void:
 		var mc := [my_combo, my_combo_t]
 		my_combo = 49
 		my_combo_t = 1.0
-		if local_player and local_player.zahl_mult("t1") < 1.249:
+		if local_player and local_player.zahl_mult("t1") < 1.349:
 			fails.append("Schadenszahl zeigt die Kombo nicht")
 		my_combo = mc[0]
 		my_combo_t = mc[1]
 		var c1 := _combo_hit(1, t0)
 		var c2 := _combo_hit(1, t0 + 500)
-		if absf(c1 - 1.005) > 0.001 or absf(c2 - 1.01) > 0.001 or absf(_combo_hit(1, t0 + 9000) - 1.005) > 0.001:
+		for i in 8:
+			c2 = _combo_hit(1, t0 + 1000 + i * 500)
+		if absf(c1 - 1.0) > 0.001 or absf(c2 - 1.1) > 0.001 or absf(combo_mult(24) - 1.1) > 0.001 or absf(combo_mult(25) - 1.2) > 0.001 or absf(combo_mult(50) - 1.35) > 0.001 or absf(combo_mult(500) - 1.35 - 0.005 * (combo_max() - 50)) > 0.001 or absf(_combo_hit(1, t0 + 19000) - 1.0) > 0.001:
 			fails.append("combo")
+		fails.append_array(itemkarte.pruefen())
+		if local_player and local_player.sammel:  # Update 219: verrückte Axt mit einer hohen Werkzeug-Stufe
+			var ss: int = local_player.shown_sammel
+			local_player.shown_sammel = 38
+			local_player.stufen_zier(5)
+			if local_player.sammel.get_node("Zier").visible:
+				fails.append("Zier an der verrückten Axt")
+			local_player.shown_sammel = ss
+			local_player.stufen_zier(tool_tier())
 		# Version 11: Welt-Ereignis + Domino
 		var m_ev := glueck()
 		set_event("rausch", 60.0)
@@ -14079,6 +14093,11 @@ func _shot() -> void:
 	if "--figurbild" in args and local_player:  # Runde 218: zwölf verschiedene Figuren (lookbilder.gd)
 		look.set_meta("bilder", preload("res://lookbilder.gd").new())
 		look.get_meta("bilder").posen(self)
+	if "--lookbild" in args and local_player:
+		preload("res://lookbogen.gd").posen(self)
+	if "--lookbogen" in args:  # Runde 222: alle Hüte mit allen Frisuren, Brillen und Bärten
+		await preload("res://lookbogen.gd").new().los(self)
+		get_tree().quit()
 	if "--hochbild" in args and local_player:  # Kontrollbilder Zielen (interact.gd)
 		preload("res://interact.gd").posen(self)
 	if "--zielbild" in args and local_player:
@@ -15438,6 +15457,9 @@ func _shot() -> void:
 		var im := get_viewport().get_texture().get_image()
 		if im:
 			im.save_png("user://snap_%s.png" % po[0])
+			if guistil:
+				var blass: PackedStringArray = guistil.schlecht_lesbar(get_tree().root)
+				print("KONTRAST ", po[0], " ok" if blass.is_empty() else " " + " | ".join(blass))
 			print("SNAP ", po[0])
 	var img := get_viewport().get_texture().get_image()
 	if img:  # ohne Bildschirm (Pruef-Durchlauf headless) gibt es kein Bild
@@ -15656,8 +15678,8 @@ func prog_event(kind: String, amount: float) -> void:
 		sync_prog.rpc(prog)
 
 
-## Combo: wer schnell hintereinander trifft, haut staerker (bis +50 %)
-const COMBO_STEP := 0.005
+## Combo: wer schnell hintereinander trifft, haut stärker. [Treffer, so viel mehr Schaden]
+const COMBO_STUFEN := [[10, 0.1], [25, 0.2], [50, 0.35]]
 
 
 ## bis hierhin wächst der Combo-Schaden
@@ -15685,25 +15707,36 @@ func _combo_hit(peer: int, now: int) -> float:
 	return combo_mult(int(c[0]))
 
 
-## v33: halb so stark, max +25 %
+## Update 219: Stufen statt Tröpfeln, damit man sie merkt. Ab 50 mit Upgrades alle zehn Treffer noch 5 % dazu
 func combo_mult(n: int) -> float:
-	return 1.0 + minf(n, combo_max()) * COMBO_STEP
+	var s := combo_stufe(n)
+	return 1.0 if s == 0 else 1.0 + COMBO_STUFEN[mini(s, 3) - 1][1] + 0.05 * maxi(0, s - 3)
+
+
+func combo_stufe(n: int) -> int:
+	var s := 0
+	for st in COMBO_STUFEN:
+		s += int(n >= st[0])
+	return s + maxi(0, mini(n, combo_max()) - 50) / 10
 
 
 @rpc("authority", "unreliable")
 func show_combo(n: int) -> void:
 	if n > my_combo and my_combo_t > 0.0 and my_combo_t < 0.4 * u("atem"):
 		faehig.atem_fx()
+	var st := combo_stufe(n)
+	var hoch := st > combo_stufe(my_combo if my_combo_t > 0.0 else 0)
 	my_combo = n
 	my_combo_t = combo_ms() / 1000.0
+	hg.combo_stufe(st, hoch)
 	if combo_label:
-		combo_label.text = "COMBO x%d\n+%d%% Schaden" % [n, int(minf(n, combo_max()) * COMBO_STEP * 100.0)]
+		combo_label.text = "COMBO x%d\n+%d%% Schaden" % [n, roundi((combo_mult(n) - 1.0) * 100.0)] if st > 0 else "COMBO x%d" % n
 		combo_label.visible = true
 		combo_label.pivot_offset = Vector2(0.0, combo_label.size.y * 0.5)
-		combo_label.modulate = hg.KOMBO_FARBE[clampi(n / 15, 0, 3)]
+		combo_label.modulate = hg.KOMBO_FARBE[clampi(st, 0, 3)]
 		combo_gross = 0.8 + 0.4 * minf(1.0, n / 50.0)  # wächst mit der Serie
-		combo_puls = maxf(combo_puls, 0.45 if n % 10 == 0 else 0.12)
-		if n % 10 == 0:
+		combo_puls = maxf(combo_puls, 0.9 if hoch else (0.35 if n % 10 == 0 else 0.12))
+		if n % 10 == 0 and not hoch:
 			play_sfx("ping", null, -8.0, COIN_SCALE[clampi(n / 10 - 1, 0, 7)] * 0.75)
 
 
@@ -15719,6 +15752,8 @@ func _combo_tick(delta: float) -> void:
 			combo_label.scale = Vector2.ONE * (combo_gross + combo_puls)
 			combo_label.rotation = -0.04 - combo_puls * 0.12
 			combo_label.modulate.a = clampf(my_combo_t / 0.5, 0.0, 1.0)  # läuft sichtbar aus
+		if my_combo_t <= 0.0:
+			hg.combo_stufe(0, false)
 		if my_combo_t <= 0.0 and combo_label:
 			combo_label.visible = false
 
@@ -16709,7 +16744,7 @@ func _interest_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- Version 14: Pixel-Art-UI-Set (art/ui.py -> res://ui/)
 
-const INK := Color(0.28, 0.16, 0.06)   # dunkle Tinte auf Pergament
+const INK := Color(1.0, 0.94, 0.8)   # Schrift auf den dunklen Kacheln, wie guistil.INK
 const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"schmiede": "Bessere Axt = mehr Schaden bei jedem Schlag.",
 	"rucksack": "Größerer Rucksack = mehr Holz auf einmal.",
@@ -16753,7 +16788,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"opa": "Opa erzählt, und er hat Arbeit für euch.",
 	"bild": "Ein altes Bild. Es verrät, wo ein Schatz liegt.",
 	"sterne": "Klick die Sterne der Reihe nach an: 1, 2, 3 ...",
-	"look": "Zieh an der Figur, dann dreht sie sich.",
+	"look": "Zieh an der Figur, dann dreht sie sich. + holt sie näher heran.",
 	"haendler": "Nur kurz da! Danach zieht er weiter.",
 	"schnitzen": "Jeder Stern bringt dem Team +0,4 % Geld.",
 	"bruni": "Sie kauft Erze zum besseren Preis.",
@@ -16881,7 +16916,7 @@ func _ui_kit_theme(th: Theme) -> void:
 	th.set_color("font_hover_color", "GhostButton", Color(0.22, 0.1, 0.0))
 
 
-## Pergament-Karte (mit Nagel oben); kippt beim Drueberfahren leicht wie ein angepinnter Zettel
+## Karte aus dunklem Holz, leuchtet beim Drüberfahren auf
 func _card(parent: Node, style := "card") -> PanelContainer:
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", guistil.kachel_sb(style) if guistil else ui_sb(style, Vector4(30, 30, 30, 30), Vector4(18, 18, 18, 12)))  # Update 107
@@ -18564,14 +18599,14 @@ func _build_bar_tick() -> void:
 			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			v.add_child(tr)
-		var l := _lbl(v, 17 if off == 0 else 14, Color(0.3, 0.18, 0.08))
+		var l := _lbl(v, 17 if off == 0 else 16, INK)
 		l.text = ("%s\n%s Geld" % [PIECES[t].name, fmt(piece_geld(t))]) if PIECES[t].has("geld") else ("%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)])
 		if build_ding != "":
 			l.text = tr(PIECES[t].name) + "\n" + tr("Noch %d") % int(my_inv.get(build_ding, 0))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_constant_override("outline_size", 0)
 		if off == 0 and PIECES[t].has("info"):
-			var il := _lbl(v, 13, Color(0.45, 0.25, 0.1))
+			var il := _lbl(v, 16, INK)
 			il.text = PIECES[t].info
 			il.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			il.add_theme_constant_override("outline_size", 0)
@@ -19497,7 +19532,10 @@ func _draw_compass() -> void:
 	var w := compass.size.x
 	var h := compass.size.y
 	var k := h / 24.0  # alles wächst mit der Leiste
-	compass.draw_style_box(hud_sb(), Rect2(0, 0, w, h))  # Update 84: schlicht
+	if hud2 and hud2.brett:
+		compass.draw_style_box(hud2.brett, Rect2(-14, -8, w + 28, h + 16))
+	else:
+		compass.draw_style_box(hud_sb(), Rect2(0, 0, w, h))  # Update 84: schlicht
 	var yaw: float = local_player.yaw
 	for i in 16:
 		var x := _compass_x(-i * PI / 8.0, yaw, w)
@@ -19525,22 +19563,14 @@ func _draw_compass() -> void:
 		marks.append([rangtafel.node.global_position, "Rangliste", Color(1.0, 0.85, 0.4)])  # Update 106
 	if me.x < CAVE_X - 200.0 and laster and laster.node and laster.fahrer != multiplayer.get_unique_id() and _flat(me).distance_to(_flat(laster.node.global_position)) > 12.0:
 		marks.append([laster.node.global_position, "Laster", Color(0.95, 0.55, 0.2)])  # Update 106: wo steht der Laster?
-	if draussen and draussen.bahn.stelle and me.x < CAVE_X - 200.0 and _flat(me).distance_to(draussen.bahn.stelle.global_position) < 170.0:
-		marks.append([draussen.bahn.stelle.global_position, "Schienen", Color(0.9, 0.35, 0.25)])  # Update 172
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < CAVE_X - 200.0:
 		marks.append([FLOSS_POS if me.z > -330.0 + INSEL_DZ else INSELN[0].pos, "Inseln", Color(0.4, 0.85, 1.0)])
-	if feste and feste.haendler_pos() != Vector3.INF and me.x < CAVE_X - 200.0:
-		marks.append([feste.haendler_pos(), "Mo", Color(0.75, 0.4, 1.0)])  # Update 68
 	if waechter and me.x < CAVE_X - 200.0 and me.x > waechter.EXP_POS.x + 500.0:
 		var wid: int = waechter._waechter_id()
 		if wid >= 0:
 			marks.append([specials[wid].pos, "Wächter", Color(0.4, 1.0, 0.8)])  # Update 72
-	if funktionen and funktionen.riesen217 and me.x < CAVE_X - 200.0:  # Runde 217
-		var ri: Array = funktionen.riesen217.kompass()
-		if not ri.is_empty():
-			marks.append(ri)
 	var peers := players_node.get_children().map(func(p): return p.peer_id)
 	for p in players_node.get_children():
 		if p != local_player:
@@ -19548,9 +19578,6 @@ func _draw_compass() -> void:
 			marks.append([p.global_position, "%s  %d m" % [p.player_name, fern] if fern < 3000 else str(p.player_name), SCHILD.farbe(peers, p.peer_id).lightened(0.25), false])  # wie das Schild über dem Kopf, Runde 217: immer mit Namen
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
 		marks.append([hud2.ziel, "▼ " + tr(hud2.ziel_name), Color(0.5, 1.0, 0.4), true])
-	var nz: Array = funktionen.nachtregie.zeichen() if funktionen else []
-	if not nz.is_empty() and me.x < CAVE_X - 200.0:
-		marks.append([nz[0], "▼ " + tr(nz[1]), nz[2], true])  # Runde 217: was heute Nacht los ist
 	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
 	for m in marks:
 		var d: Vector3 = m[0] - me

@@ -12,6 +12,8 @@ const TEILE := {          # wo es im Bild liegt, und so viel ist links, oben, re
 	"scheibe": [Rect2(0, 760, 204, 204), Vector4(102, 102, 102, 102)],
 }
 
+const TON := {"knopf": 0.84, "tief": 0.84, "papier": 0.96, "scheibe": 0.8}  # mittlere Helligkeit, für die Frage: helle oder dunkle Schrift?
+
 @export var teil := "knopf"
 @export var farbe := Color.WHITE
 @export var rahmen := Color(0, 0, 0, 0)   # farbige Linie innen am Rand (gewählt, seltene Axt)

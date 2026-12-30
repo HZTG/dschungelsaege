@@ -4,7 +4,7 @@ extends Node
 ## Update 198: ab Zone 11 steht in jeder Zone zusätzlich eine von 15 neuen Arten (NEU, ecken_neu1 bis 3), in jeder Welt anders verteilt.
 ## 18 alte Arten: ecken_baum.gd (Tür, Gesicht, hohler Riese, Gold, Papagei), ecken_fels.gd (Wasserfall, Echo, Brücke, Hügel, Kegelhang),
 ## ecken_wesen.gd (Ameisen, Tiere, Wanderer, Seerosen), ecken_spur.gd (Schatz, Lager, Unbekannter, Regenbogen).
-## Entdecker-Karte (karte.gd): Fragezeichen, sobald jemand in der Nähe war oder ihn durchs Fernrohr gesehen hat, gefunden = kleine Zeichnung.
+## Entdecker-Karte (karte.gd): Fragezeichen, sobald ihn jemand durchs Fernrohr gesehen hat, gefunden = kleine Zeichnung.
 ## Dazu Harz aus frischen Stümpfen und eigene Zeichen auf der Karte.
 ## Host entscheidet. Stand: prog.eck {"s": Mischung, "f": {Platz: 1 gesehen, 2 gefunden}, "x": {Platz: Zustand}, "m": [[x, z, Bild, Name]], "tag"}
 
@@ -12,7 +12,7 @@ const JE_ZONE := 2
 const R := 7.6                # Radius eines Platzes
 const ABSTAND := 4.3          # Rand bis zur Mitte vom Waldweg
 const SICHT := 140.0
-const NAH := 42.0             # ab hier steht das Fragezeichen auf der Karte
+const WILD_NAH := 10.0        # so nah am Rand war man da, dann steht der Ort auf der Karte
 const FERN := 750.0           # so weit reicht ein Fernrohr
 const LOHN := 8.0             # x Holzwert der Zone, einmal je Ort
 const SCHAELEN := 0.5         # x Holzwert je Rindenbahn, 6 am Tag
@@ -32,7 +32,7 @@ const NEU := ["huhnhaus", "falter", "glas", "maulwurf", "katapult", "ballonigel"
 const NEU_AB := 11            # Zone
 const SELTEN := ["gold", "regenbogen", "unbekannt"]
 const TIPPS := [
-	"Tipp: In jeder Zone liegen zwei geheime Orte am Waldweg. Auf der Weltkarte [M] steht dort ein Fragezeichen, sobald du in der Nähe warst.",
+	"Tipp: In jeder Zone liegen zwei geheime Orte am Waldweg. Kein Pfeil führt dich hin, also halt die Augen offen!",
 	"Tipp: Schau durch ein Fernrohr über den Wald. Geheime Orte, die du siehst, kommen als Fragezeichen auf die Karte.",
 	"Tipp: Auf der Weltkarte [M] kannst du rechts ein Zeichen aussuchen und selbst auf die Karte setzen. Dein Team sieht es auch.",
 	"Tipp: Aus manchem frischen Stumpf tropft Harz. Mit [E] zapfst du es ab.",
@@ -305,7 +305,7 @@ func daten() -> Dictionary:
 	if typeof(main.prog.get("eck")) != TYPE_DICTIONARY:
 		main.prog["eck"] = {}
 	var e: Dictionary = main.prog.eck
-	for k in [["f", {}], ["x", {}], ["m", []]]:
+	for k in [["f", {}], ["x", {}], ["w", {}], ["m", []]]:
 		if not e.has(k[0]):
 			e[k[0]] = k[1]
 	return e
@@ -406,19 +406,29 @@ func _physics_process(delta: float) -> void:
 			n.physik(delta)
 
 
+## Host: wer an einem Ort im Wald war, findet ihn auf der Karte wieder. Geheime Orte (dinge) kommen erst mit dem Fund dorthin,
+## vorher höchstens durchs Fernrohr oder von Maus Mila
 func _nah_sehen() -> void:
 	var neu := false
-	for p in main.players_node.get_children():
-		var pp: Vector3 = p.global_position
-		if main.cave_of(pp) >= 0:
+	for w in main.funktionen.module:
+		if not w.get("wild") or not w.node or not w.node.visible or war_dort(w):
 			continue
-		var z: int = main.zone_at(pp)
-		for i in range(maxi(0, (z - 2) * JE_ZONE), mini(dinge.size(), (z + 1) * JE_ZONE)):
-			if int(ort(i).z) <= int(main.unlocked_zone) and main._flat(pp).distance_to(ort(i).p) < NAH:
-				neu = gesehen(i) or neu
+		for p in main.players_node.get_children():
+			if main.cave_of(p.global_position) < 0 and main._flat(p.global_position).distance_to(main._flat(w.node.position)) < float(w.get("radius") if w.get("radius") else 3.0) + WILD_NAH:
+				daten().w[str(w.node.name)] = _wo(w)
+				neu = true
+				break
 	if neu:
 		main.sync_prog.rpc(main.prog)
-		neu_fx.rpc()
+
+
+## mit Stelle, weil manche Orte wandern
+func _wo(w: Node) -> String:
+	return "%d,%d" % [int(w.node.position.x), int(w.node.position.z)]
+
+
+func war_dort(w: Node) -> bool:
+	return main.prog.get("eck", {}).get("w", {}).get(str(w.node.name), "") == _wo(w)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -755,6 +765,17 @@ func selbsttest() -> Array:
 	fertig(3, 1)
 	if g1 <= g0 or main.money != g1 or zahl_gefunden() != 1 or not karte()[0][3]:
 		f.append("ecken lohn")
+	var wald_: Array = main.funktionen.module.filter(func(m): return m.get("wild") and m.node)
+	if not wald_.is_empty():  # Update 221: erst wer da war, sieht den Ort auf der Karte, und wandert er weiter, steht dort nichts mehr
+		var w0: Node = wald_[0]
+		var vor: Vector3 = w0.node.position
+		var neu_hier := not war_dort(w0)
+		daten().w[str(w0.node.name)] = _wo(w0)
+		var war := war_dort(w0)
+		w0.node.position += Vector3(5, 0, 0)
+		if not neu_hier or not war or war_dort(w0):
+			f.append("ecken war_dort")
+		w0.node.position = vor
 	req_marke(main.CENTER.x + 10.0, main.CENTER.z, "herz")
 	req_marke(1e9, 0.0, "herz")
 	req_marke(0.0, 0.0, "boese")

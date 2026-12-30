@@ -320,7 +320,8 @@ func fx(was: String, d: Array) -> void:
 		"bereit":
 			if main.local_player:  # auch ohne Bild, damit der Selbsttest hier durchkommt
 				main.show_banner(tr(sp.DINGE[z][1]).to_upper(), tr(kapitel()[int(d[0])][2]))
-				main.funktionen.wegvogel.zeig(mitte())
+				if z == 25:  # nur der Mega-Baum gehört zum Hauptziel, der Rest steht auf der Weltkarte
+					main.funktionen.wegvogel.zeig(mitte())
 				main.play_sfx("klingel", null, 0.0, 0.8)
 		"griff":
 			n_tun = int(d[0])
@@ -340,7 +341,6 @@ func fx(was: String, d: Array) -> void:
 		"n_da":
 			if main.local_player:
 				main.show_banner(tr(sp.DINGE[z][1]).to_upper(), tr(wende()[0]))
-				main.funktionen.wegvogel.zeig(welt(wd_punkt()))
 				main.play_sfx("klingel", null, 0.0, 0.8)
 		"n_fertig":
 			if not headless:
@@ -433,8 +433,8 @@ func selbsttest() -> Array:
 		baum()
 		if not bereit() or fehlt() != 0 or ziel().is_empty():
 			f.append("ereignis %d bereit %d" % [z, k])
-		if main.funktionen.wegvogel.ziel != mitte():
-			f.append("ereignis %d: niemand zeigt den Weg" % z)
+		if (main.funktionen.wegvogel.ziel == mitte()) != (z == 25):
+			f.append("ereignis %d: Pfeile nur zum Mega-Baum" % z)
 		main.funktionen.wegvogel.aus()
 		var alt: Vector3 = main.local_player.global_position
 		main.local_player.global_position = welt(punkt())

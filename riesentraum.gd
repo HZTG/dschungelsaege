@@ -168,7 +168,7 @@ func _bauen_innen() -> void:
 	gross = FIGUREN.bauen(main, innen_, "holz", ZEHEN, 0.0, lp.skin, "", kleider)
 	(gross.n as Node3D).set_meta("darf_rein", true)
 	gross.n.scale = Vector3.ONE * GROSS
-	var haut: Color = LOOKS.HAUT[LOOKS.wert(kleider, "hf")][1]
+	var haut: Color = LOOKS.farbe(LOOKS.HAUT, LOOKS.wert(kleider, "hf"))
 	for bein in [gross.bein_l, gross.bein_r]:   # im Traum hat man die Schuhe aus
 		var kasten: AABB = (bein as MeshInstance3D).mesh.get_aabb()
 		_stk("tr_fuss_" + haut.to_html(false), Vector3(kasten.get_center().x, kasten.position.y - 0.05, -0.02), maxf(1.1, kasten.size.x / 0.27), 0.0, bein)

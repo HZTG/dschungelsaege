@@ -4,9 +4,11 @@ extends Control
 ## naechstes() und sparen() rechnen nur, _zeigen() füllt die einmal gebaute Karte. hud2.gd ruft tick() 2,5-mal pro Sekunde.
 
 const BREITE := 360.0
+const SCHILDER := preload("res://hud_schilder.gd")
 const GOLD := Color(1, 0.84, 0.35)
 const WICHTIG_AB := 1.0    # Käufe unter diesem Wert sind Kleinkram, der steht nur auf der Holztafel
 const DA := 7.0            # so nah gilt man als angekommen
+const NAH := 45.0          # Entdeckungen erst, wenn man fast davor steht
 ## Lumis Schritte in kurz (Bedingung aus tutorial.SCHRITTE). Ihr Satz steht nur oben auf ihrer Tafel, nie noch einmal hier.
 const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", "Sammle die Stämme ein"], "sold": ["st_muehle", "Verkauf das Holz"],
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
@@ -23,6 +25,7 @@ var bild: TextureRect
 var kopf: Label
 var text: Label
 var ort: Label
+var haupt := []            # nur am PC: [Balken, Schrift] fürs Hauptziel
 var pfeil: Control         # Runde 214: zeigt auf der Karte, in welche Richtung es geht (von dort aus, wo man gerade hinschaut)
 var kauf: Label            # leisten(): kleine Zeile unter dem Ziel
 var spar_box: VBoxContainer
@@ -65,7 +68,7 @@ func naechstes() -> Dictionary:
 	if not wu.is_empty() and not m.raten.spass(wu.id):  # vv-mitte: Spaß-Wünsche zeigen nur Pfeile, hier bleibt das Hauptziel stehen
 		return _z("wunsch_" + wu.id, wu.icon, wu.name, m.raten.holz_satz(wu) if int(wu.get("fehlt", 0)) > 0 else ("Folge den gelben Pfeilen." if m.money >= wu.preis else "Folge den gelben Pfeilen. Dein Geld reicht noch nicht."), wu.pos, wu.ort, true)
 	var mo: Dictionary = m.grossmomente.ziel() if m.grossmomente else {}  # Update 165: ein großer Moment geht vor
-	if not mo.is_empty():
+	if _nah(pp, mo):
 		return _z("moment", "t_zone", mo.titel, mo.text, mo.pos, "Großer Moment", true)
 	if m.draussen:  # Update 166: Werft, Überfahrt und Winterinsel
 		var iz: Dictionary = m.draussen.insel.zielkarte()
@@ -98,20 +101,20 @@ func naechstes() -> Dictionary:
 		var nt: Dictionary = m.sbau.naechstes()
 		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Kettensägen-Bank", true)
 	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
-	if not er.is_empty():
+	if not er.is_empty() and (er.k == 25 or _nah(pp, er)):
 		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
 	var hk: Dictionary = m.draussen.himmel.ziel() if m.draussen else {}  # Update 171: Sternstein, Finsternis-Blumen
-	if not hk.is_empty():
+	if _nah(pp, hk) or hk.get("titel", "").begins_with("Bring"):
 		return _z("himmel_" + hk.titel, "hi_blume4" if hk.titel.begins_with("Pflück") else "hi_stein", hk.titel, hk.text, hk.pos, "Schmiede" if hk.titel.begins_with("Bring") else "Wald", true)
 	var vk: Dictionary = m.draussen.verborgen.ziel() if m.draussen else {}  # Update 171: die Schatzkarte ist fertig
-	if not vk.is_empty():
+	if _nah(pp, vk):
 		return _z("schatzkarte", "vb_karte", vk.titel, vk.text, vk.pos, "Rotes Kreuz", true)
 	if m.funktionen.opaaxt.bereit(m._pname(m._my_id())):  # Update 163
 		return _z("opaaxt", "sa_%d" % m.funktionen.opaaxt.naechste_m(m._pname(m._my_id())), "Bring Opa seine Axt", "Er sitzt am Lagerfeuer und macht sie besser.", m.geschichten.opa_pos(), "Opa Ewald", true)
 	var wz: int = m.funktionen.wunder.bereit()
-	if wz > 0:
-		var wo: Node3D = m.funktionen.wunder._naechste(wz)
-		return _z("wunder_%d" % wz, "wu_%d" % wz, "Weck das Wunder in Zone %d" % wz, "Geh zum besonderen Ort mit den Glühwürmchen und drück [E].", wo.global_position if wo else Vector3.INF, "Zone %d" % wz, true)
+	var wo: Node3D = m.funktionen.wunder._naechste(wz) if wz > 0 else null
+	if wo and _nah(pp, {"pos": wo.global_position}):
+		return _z("wunder_%d" % wz, "wu_%d" % wz, "Weck das Wunder in Zone %d" % wz, "Geh zum besonderen Ort mit den Glühwürmchen und drück [E].", wo.global_position, "Zone %d" % wz, true)
 	if m.funktionen.kapitel.offen() >= 0:
 		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Kapitel-Pfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Kapitel-Pfahl", true)
 	if ende:
@@ -122,6 +125,12 @@ func naechstes() -> Dictionary:
 	if waechter and lf <= 0:
 		return _z("waechter", "t_zone", "Fäll den Wächter vor Zone %d" % nz, m.waechter.trick.tipp(nz - 1), m.waechter.waechter_pos(nz), "Wächter", true)
 	return _faellen(pp, nz, lf)
+
+
+## Update 221 (Adrian: "nicht zu jedem Secret, sonst findet man jedes Secret ja sofort"): Entdeckungen stehen erst hier, wenn man fast davor steht
+func _nah(pp: Vector3, z: Dictionary) -> bool:
+	var o: Vector3 = z.get("pos", Vector3.INF)
+	return o != Vector3.INF and main._flat(pp).distance_to(main._flat(o)) < NAH
 
 
 ## Was man sich gerade leisten kann, oder leer. Update 179 (Adrian: "jedesmal wenn ich genug Geld hab wird meine Hauptmission nicht mehr angezeigt"):
@@ -147,18 +156,24 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 		was = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
 	elif lf > 0:
 		was = _baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr(m.runden_satz(nz))
+	var auftrag := []
 	var spart: bool = lf <= 0 and not m.probe.zu() and m.zone_kosten(nz) > m.money
 	if m.geschichten:
 		var q: Dictionary = m.geschichten.quest()
 		if not m.geschichten.quest_zu_zone(q):  # Bäume in dieser Zone fällen steht schon in der Überschrift
-			was = tr("Opas Auftrag:") + " " + ("" if m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else m.geschichten.quest_satz(q) + " ") + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
+			auftrag = [int(q.n), m.geschichten.quest_need(q), tr("Opas Auftrag:") + " " + tr("%d von %d" % [int(q.n), m.geschichten.quest_need(q)])]
+			was = ("" if not m.mobile and m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else tr("Opas Auftrag:") + " ") + ("" if m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else m.geschichten.quest_satz(q) + " ") + (tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) if m.mobile else "") + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
 		hin = m._at_q(atan2(d.z, d.x) if d.length() > 30.0 else -PI / 2, (float(m.ZR[z - 1]) + float(m.ZR[z])) * 0.5)
 	if spart:
-		return _z("sparen", "t_zone", tr("Spar für die Hecke: Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]) if nz == 2 else "Spar für Zone %d" % nz, tr("Verkauf dein Holz und heb das Geld für die Hecke auf.") if m.geschichten.quest_zu_zone(m.geschichten.quest()) else was, hin, "Zone %d" % z)
-	return _z("faellen", "tool%d" % m.tool_m(m.tool_tier()), "Fäll Bäume in Zone %d" % z, was, hin, "Zone %d" % z)
+		var s := _z("sparen", "t_zone", tr("Spar für die Hecke: Stück %d von %d" % [m.hecke_teil() + 1, m.HECKE_TEILE]) if nz == 2 else "Spar für Zone %d" % nz, tr("Verkauf dein Holz und heb das Geld für die Hecke auf.") if m.geschichten.quest_zu_zone(m.geschichten.quest()) else was, hin, "Zone %d" % z)
+		s["balken"] = [m.money, m.zone_kosten(nz), tr("%s von %s Geld" % [m.fmt(m.money), m.fmt(m.zone_kosten(nz))])]
+		return s
+	var e := _z("faellen", "tool%d" % m.tool_m(m.tool_tier()), "Fäll Bäume in Zone %d" % z, was.strip_edges(), hin, "Zone %d" % z)
+	e["balken"] = auftrag
+	return e
 
 
 ## Update 196: in Runde 1 stand hier nur das nötige Level, nie wie viele Bäume noch fehlen
@@ -229,12 +244,15 @@ func bauen() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	kasten = PanelContainer.new()
-	var sb: StyleBoxFlat = main.hud_sb(12)
-	sb.bg_color.a = 0.94  # große Schilder dahinter scheinen sonst durch
-	sb.border_color = GOLD  # goldener Strich: diese Karte ist die wichtige
-	sb.set_border_width_all(0)
-	sb.border_width_left = 5
-	kasten.add_theme_stylebox_override("panel", sb)
+	if main.mobile:
+		var sb: StyleBoxFlat = main.hud_sb(12)
+		sb.bg_color.a = 0.94  # große Schilder dahinter scheinen sonst durch
+		sb.border_color = GOLD  # goldener Strich: diese Karte ist die wichtige
+		sb.set_border_width_all(0)
+		sb.border_width_left = 5
+		kasten.add_theme_stylebox_override("panel", sb)
+	else:  # Update 222: Tafel mit Seilrand
+		kasten.add_theme_stylebox_override("panel", SCHILDER.rahmen())
 	kasten.custom_minimum_size.x = breite()
 	add_child(kasten)
 	var v := VBoxContainer.new()
@@ -253,11 +271,11 @@ func bauen() -> void:
 	vt.add_theme_constant_override("separation", 1)
 	vt.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(vt)
-	if not main.mobile:
-		var klein := _lbl(vt, 15, Color(1, 0.92, 0.75, 0.75))
-		klein.text = tr("Dein nächstes Ziel")
-	kopf = _lbl(vt, 21 if main.mobile else 23, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
+	kopf = _lbl(vt, 21 if main.mobile else 24, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
 	text = _lbl(vt, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
+	if not main.mobile:
+		haupt = _balken(v)
+		haupt[0].get_theme_stylebox("fill").bg_color = Color(0.93, 0.68, 0.16)
 	var zeile := HBoxContainer.new()
 	zeile.add_theme_constant_override("separation", 8 if main.mobile else 12)
 	v.add_child(zeile)
@@ -279,24 +297,10 @@ func bauen() -> void:
 	spar_box = VBoxContainer.new()
 	spar_box.add_theme_constant_override("separation", 3)
 	v.add_child(spar_box)
-	spar_lbl = _lbl(spar_box, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
-	balken = ProgressBar.new()
-	balken.show_percentage = false
-	balken.max_value = 1.0
-	balken.step = 0.0
-	balken.custom_minimum_size.y = 26 if main.mobile else 22
-	for e in [["fill", Color(0.8, 0.55, 0.1)], ["background", Color(0.27, 0.18, 0.1)]]:  # auch leer als Balken zu erkennen
-		var b := StyleBoxFlat.new()
-		b.bg_color = e[1]
-		b.set_corner_radius_all(5)
-		balken.add_theme_stylebox_override(e[0], b)
-	spar_box.add_child(balken)
-	spar_geld = main._lbl(balken, 18 if main.mobile else 16, Color.WHITE)
-	spar_geld.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	spar_geld.add_theme_font_override("font", main.font_bold)
-	spar_geld.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	spar_geld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	spar_geld.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	spar_lbl = _lbl(spar_box, 20 if main.mobile else 17, Color(1, 0.97, 0.9))
+	var sb_ := _balken(spar_box)
+	balken = sb_[0]
+	spar_geld = sb_[1]
 	if not main.mobile:  # am PC eine kleine Zeile unter dem Sparziel
 		kauf = _lbl(v, 16, Color(0.65, 1.0, 0.5))
 	heute = _lbl(v, 19 if main.mobile else 16, Color(1, 0.9, 0.65))
@@ -307,6 +311,32 @@ func bauen() -> void:
 		kasten.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and modulate.a > 0.5:
 				tippen())
+
+
+## [Balken, Schrift darauf]
+func _balken(v: Node) -> Array:
+	var b_ := ProgressBar.new()
+	b_.show_percentage = false
+	b_.max_value = 1.0
+	b_.step = 0.0
+	b_.custom_minimum_size.y = 26 if main.mobile else 22
+	for e in [["fill", Color(0.8, 0.55, 0.1)], ["background", Color(0.27, 0.18, 0.1)]]:  # auch leer als Balken zu erkennen
+		var b := StyleBoxFlat.new()
+		b.bg_color = e[1]
+		b.set_corner_radius_all(5)
+		if not main.mobile and e[0] == "background":  # auf dem Holz: dunkle Rinne mit hellem Rand
+			b.bg_color = Color(0.1, 0.055, 0.025)
+			b.border_color = Color(0.6, 0.41, 0.18)
+			b.set_border_width_all(2)
+		b_.add_theme_stylebox_override(e[0], b)
+	v.add_child(b_)
+	var l: Label = main._lbl(b_, 18 if main.mobile else 16, Color.WHITE)
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.add_theme_font_override("font", main.font_bold)
+	l.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return [b_, l]
 
 
 func tippen() -> void:
@@ -383,6 +413,12 @@ func _zeigen() -> void:
 	var m = main
 	kopf.text = tr(ziel.titel)
 	text.text = tr(ziel.text)
+	if not haupt.is_empty():
+		var hb: Array = ziel.get("balken", [])
+		haupt[0].visible = not hb.is_empty()
+		if not hb.is_empty():
+			haupt[0].value = clampf(float(hb[0]) / maxf(1.0, float(hb[1])), 0.0, 1.0)
+			haupt[1].text = hb[2]
 	var wo := ""
 	if ziel.pos != Vector3.INF:
 		var weit: int = roundi(m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos))) if m.local_player else 0
@@ -400,7 +436,7 @@ func _zeigen() -> void:
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
 	var schritt_: bool = lernt and str(ziel.id).begins_with("lumi") and ziel.id != "lumi_bau"  # Runde 217: Lumis Tafel sagt schon alles, hier reichen Wort und Richtung
-	text.visible = not ruhig and not klein and not schritt_
+	text.visible = text.text != "" and not ruhig and not klein and not schritt_
 	kasten.visible = not (schritt_ and ziel.icon == "fee")
 	heute.visible = heute.text != "" and not ruhig and not lernt
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "" or m.tutor.arm())
@@ -426,6 +462,13 @@ func _zeigen() -> void:
 		spar_geld.text = tr("%d von %d Holz") % [m.wood_store, spar.holz] if holz else tr("%s von %s Geld" % [m.fmt(m.money), m.fmt(spar.preis)])
 		_gleich_geschafft(holz)
 		balken.value = clampf(m.wood_store / float(spar.holz) if holz else m.money / maxf(1.0, spar.preis), 0.0, 1.0)
+	if not m.mobile and not lernt and gleich_n > GLEICH:  # Update 222: am PC steht nur EIN Ziel da. Der Rest kommt kurz, wenn sich etwas ändert, und mit [Alt]
+		var neulich: bool = m.hud2._neulich("ziel_rest", [spar.get("name", ""), kann.get("name", ""), m.funktionen.rueckkehr.kurz(true)], 0.4)
+		if not neulich and not m.hud2.maus_frei:
+			spar_box.visible = false
+			kauf.visible = false
+			heute.visible = false
+	strich.visible = spar_box.visible or kauf.visible or not m.mobile and heute.visible
 	if ziel.id != kennung:  # neues Ziel: die Karte hüpft einmal kurz
 		kennung = ziel.id
 		bild.texture = m.icon_tex(ziel.icon)
@@ -562,7 +605,19 @@ func selbsttest() -> Array:
 	for wz in m.funktionen.wunder.WUNDER:
 		m.unlocked_zone = wz
 		m.prog["wunder"] = {"n": {str(wz): m.funktionen.wunder.noetig(wz)}}
+		var steht: Vector3 = m.local_player.global_position
+		m.local_player.global_position = m.CENTER
+		if str(naechstes().id).begins_with("wunder"):  # Update 221: aus der Ferne verrät die Karte nichts
+			f.append("zielkarte: verrät Wunder %d schon im Camp" % wz)
+		var lm := Node3D.new()  # die echten stehen im Selbsttest noch nicht
+		lm.set_meta("zone", wz)
+		lm.add_to_group("landmarke")
+		add_child(lm)
+		lm.global_position = m._at_q(0.5, (float(m.ZR[wz - 1]) + float(m.ZR[wz])) * 0.5)
+		m.local_player.global_position = m.funktionen.wunder._naechste(wz).global_position
 		var g := naechstes()
+		m.local_player.global_position = steht
+		lm.free()
 		if m.funktionen.wunder.bereit() != wz or m.icon_tex("wu_%d" % wz) == null:
 			f.append("zielkarte: Wunder %d" % wz)
 		arten[str(g.id).get_slice("_", 0)] = true

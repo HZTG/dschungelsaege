@@ -19,7 +19,7 @@ static var SAETZE := [
 	{"hut": -1, "mf": 1, "ha": 1, "bl": 2, "ob": 4, "ob_a": 18, "ob_b": 1, "ob_m": 0, "ja": 0, "ho": 3, "ho_a": 17, "ho_b": 18, "ho_m": 0, "hl": 5, "hl_a": 18, "um": 0, "sc": 1, "sc_a": 15, "sc_b": 1, "tr": 2},
 	{"hut": -2, "ha": 6, "bf": 2, "bl": 6, "ob": 5, "ob_a": 18, "ob_b": 3, "ob_m": 0, "ja": 4, "ja_a": 3, "ja_b": 18, "ho": 0, "ho_a": 18, "ho_b": 3, "ho_m": 0, "hl": 3, "hl_a": 18, "hl_b": 3, "um": 5, "um_a": 18, "um_b": 3, "sc": 0, "sc_a": 3, "sc_b": 18, "tr": 1}]
 ## Wo der Kopfschmuck sitzt: [Mitte, Größe] vom Kopf-Knoten aus, Reihenfolge wie bandsatz.WER
-const KOPF := {SATZ.FRITZ: [Vector3(0, 0.25, -0.05), Vector3(0.31, 0.31, 0.31)], SATZ.BONGO: [Vector3(0, 0.23, -0.05), Vector3(0.33, 0.32, 0.33)], SATZ.RONNY: [Vector3(0, 1.655, 0), Vector3(0.36, 0.36, 0.36)],
+const KOPF := {SATZ.FRITZ: [Vector3(0, 0.25, -0.05), Vector3(0.31, 0.31, 0.31)], SATZ.BONGO: [Vector3(0, 0.23, -0.05), Vector3(0.33, 0.32, 0.33)], SATZ.RONNY: [Vector3(0, 1.36, 0), Vector3(0.38, 0.35, 0.38)],
 	SATZ.TIKI: [Vector3(0, 0.88, 0), Vector3(0.21, 0.21, 0.21)], SATZ.QUAKI: [Vector3(0, 1.06, 0), Vector3(0.5, 0.42, 0.29)], SATZ.ROSI: [Vector3(0, 0.4, 0), Vector3(0.12, 0.13, 0.13)],
 	SATZ.FINE: [Vector3(0, 0.25, -0.05), Vector3(0.31, 0.31, 0.31)]}
 

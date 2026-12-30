@@ -384,12 +384,6 @@ func _malen() -> void:
 		karte.draw_circle(q, 7.5, DUNKEL)
 		karte.draw_circle(q, 6.0, Color(1.0, 0.8, 0.2))
 		karte.draw_circle(q, 2.5, DUNKEL)
-	var nz: Array = m.funktionen.nachtregie.zeichen()
-	if not nz.is_empty() and ort in ["", "camp"]:  # Runde 217: Abenteuer der Nacht, weit weg am Rand
-		var q: Vector2 = c + ((auf.call(nz[0]) as Vector2) - c).limit_length(rin - 8.0)
-		karte.draw_circle(q, 8.5, DUNKEL)
-		karte.draw_circle(q, 7.0, nz[2])
-		karte.draw_circle(q, 2.6, Color.WHITE)
 	# Mitspieler: Punkte in der Farbe ihres Schilds, weit weg am Rand
 	var peers: Array = m.players_node.get_children().map(func(p): return p.peer_id)
 	for p in m.players_node.get_children():

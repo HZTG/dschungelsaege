@@ -4,6 +4,7 @@ extends RefCounted
 
 const BAU := preload("res://figurbau.gd")
 const L := preload("res://lookliste.gd")
+const KREIS := preload("res://farbkreis.gd")
 const REITER := ["Gesicht", "Körper", "Kleidung", "Hut und Haare", "Extras"]
 const PLAETZE := 3
 const SLOTS := ["ob", "ho", "sc", "ja", "um", "hl"]
@@ -29,6 +30,10 @@ var dreher: Node3D
 var kam: Camera3D
 var figur := {}
 var winkel := PI - 0.45
+var nah := 1.0                  # Mausrad: so weit ist die Figur herangeholt (1 bis 4)
+var rauf := 0.0                 # hoch und runter schieben, wenn sie nah ist
+var kreis := ""                 # bei dieser Farbe ist der Farbkreis offen
+var baut := false               # die Figur wird am Ende dieses Bilds neu gebaut, auch wenn der Regler öfter meldet
 var merkt := false              # "Merken" gedrückt: der nächste Platz wird überschrieben
 var knapp := 0.0                # so viel höher als das Fenster war mein Inhalt, dann gäbe es zwei Rollbalken
 var rollt := {}                 # Reiter -> so weit war die Liste gerollt
@@ -47,6 +52,9 @@ func fill() -> void:
 	g.reiter(main.overlay_kopf if g.breitbild() else main.overlay_body, REITER, tab, func(i: int):
 		tab = i
 		probe = {}
+		kreis = ""
+		nah = 1.0
+		rauf = 0.0
 		main._fill_overlay())
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
@@ -138,6 +146,14 @@ func _links(v: BoxContainer) -> void:
 		rahmen.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		rahmen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		rahmen.add_child(bild)
+		if bild.get_child_count() < 2:
+			var lupe := HBoxContainer.new()
+			for z in [["−", 0.8], ["+", 1.25]]:
+				var b := _klein(lupe, z[0], true, func(): _holen(z[1]))
+				b.custom_minimum_size = Vector2(50, 46)
+				b.clip_text = false
+				b.tooltip_text = "Näher heran oder weiter weg."
+			bild.add_child(lupe)
 		_figur_neu()
 		_blick()
 	var quer := v is HBoxContainer
@@ -213,11 +229,11 @@ func zufall() -> Dictionary:
 		if L.STUECKE.has(k):
 			var da := range(gr + 1).filter(func(i): return look.stueck_frei(look.ich(), k, i))
 			a[k] = da.pick_random() if k in ["ob", "ho", "sc"] or randf() < 0.4 else 0
-		elif k in ["kg", "kb", "ks", "kl"]:
-			a[k] = clampi(int(round(randfn(50.0, 26.0) / 5.0)) * 5, 0, 100)
+		elif k in ["kg", "kb", "ks", "kl", "hs", "hw", "hv", "bv", "tg"]:
+			a[k] = clampi(int(randfn(50.0, 26.0)), 0, 100)
 		elif k.ends_with("_a") or k.ends_with("_b") or k.ends_with("_m") or k == "mf":
 			a[k] = randi_range(1, gr) if randf() < 0.45 else 0
-		elif k in ["so", "nr", "bl", "tr"]:
+		elif k in ["so", "nr", "bl", "tr", "ae"]:
 			a[k] = randi_range(1, gr) if randf() < 0.3 else 0
 		elif k == "hf":
 			a[k] = randi_range(0, 7) if randf() < 0.92 else randi_range(8, 9)
@@ -226,7 +242,9 @@ func zufall() -> Dictionary:
 	var huete := [-2, -1] + range(look.HUETE.size()).filter(func(i): return look.hut_frei(i))
 	a["hut"] = huete.pick_random()
 	a["hand"] = ([-1, -1, -1] + range(look.HAND.size()).filter(func(i): return look.hand_frei(i))).pick_random()
-	a["tat"] = (["", "", ""] + look.TATTOOS.keys()).pick_random()
+	a["tat"] = (["", "", ""] + look.TATTOOS).pick_random()
+	if a.tat != "":
+		a["ae"] = maxi(int(a.ae), aermel_fuer(a.tp, a))
 	a["gurt"] = randi_range(0, look.GURT.size() - 1)
 	return a
 
@@ -271,10 +289,31 @@ func _ziehen(e: InputEvent) -> void:
 		dx = e.relative.x
 	elif e is InputEventScreenDrag:
 		dx = e.relative.x
-	if dx != 0.0:
+	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_holen(1.12 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.12)
+		bild.accept_event()
+	if dx != 0.0 or (e is InputEventMouseMotion or e is InputEventScreenDrag) and e.relative.y != 0.0 and nah > 1.0 and (e is InputEventScreenDrag or e.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		rauf = clampf(rauf + e.relative.y * 0.004 / nah, -1.3, 0.7)
+		_blick()
 		winkel += dx * 0.012
 		dreher.rotation.y = winkel
 		bild.accept_event()
+
+
+func _holen(f: float) -> void:
+	nah = clampf(nah * f, 1.0, 4.0)
+	if nah == 1.0:
+		rauf = 0.0
+	_blick()
+
+
+## Beim Ziehen an Reglern: höchstens einmal je Bild
+func _figur_gleich() -> void:
+	if not baut:
+		baut = true
+		(func():
+			baut = false
+			_figur_neu()).call_deferred()
 
 
 func _figur_neu() -> void:
@@ -296,7 +335,8 @@ func _blick() -> void:
 	if tab == 1:
 		gr = 1.0   # beim Körper bleibt die Kamera stehen, sonst sieht man die Größe nicht
 	kam.keep_aspect = Camera3D.KEEP_WIDTH if tab == 0 and main.guistil.breitbild() else Camera3D.KEEP_HEIGHT  # Handy: das Bild ist schmal, sonst fehlen die Ohren
-	kam.look_at_from_position(Vector3(0, b[1] * gr, b[0] * gr), Vector3(0, b[2] * gr, 0))
+	var ziel := Vector3(0, b[2] * gr + (rauf if nah > 1.0 else 0.0), 0)
+	kam.look_at_from_position(ziel + Vector3(0, (b[1] - b[2]) * gr, b[0] * gr) / nah, ziel)
 
 
 # ---------------------------------------------------------------- Bausteine
@@ -352,7 +392,7 @@ func _blaettern(v: Node, titel: String, namen: Array, jetzt: int, cb: Callable) 
 	m.alignment = BoxContainer.ALIGNMENT_CENTER
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r.add_child(m)
-	for z in [[titel, 14, Color(0.45, 0.3, 0.16)], [namen[clampi(jetzt, 0, n - 1)], 18 if tr(namen[clampi(jetzt, 0, n - 1)]).length() < 15 else 15, main.INK]]:
+	for z in [[titel, 16, Color(1.0, 0.84, 0.55)], [namen[clampi(jetzt, 0, n - 1)], 18 if tr(namen[clampi(jetzt, 0, n - 1)]).length() < 15 else 16, main.INK]]:
 		var l: Label = main._lbl(m, z[1], z[2])
 		l.text = z[0]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -388,6 +428,40 @@ func _farben(v: Node, titel: String, farben: Array, k: String, erste := Color.TR
 		var hell := c.get_luminance() > 0.45
 		for z in ["font_color", "font_hover_color", "font_pressed_color"]:
 			b.add_theme_color_override(z, Color(0.15, 0.08, 0.03) if hell else Color.WHITE)
+	# Runde 222: jede andere Farbe vom Kreis
+	var frei := jetzt >= L.FREI
+	var auf := _klein(f, "✓ Farbkreis" if frei else "Farbkreis", true, func():
+		kreis = "" if kreis == k else k
+		main._fill_overlay())
+	auf.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	auf.custom_minimum_size = Vector2(170, 38)
+	auf.theme_type_variation = "AnKnopf" if kreis == k else ""
+	if kreis != k:
+		return
+	var r := _zeile(v)
+	var kr: Control = KREIS.neu(L.farbe(farben, jetzt) if jetzt > 0 or erste.a == 0.0 else erste)
+	r.add_child(kr)
+	var rechts := _spalte(r, 220.0)
+	rechts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var s := _schieber(rechts, ["Helligkeit", "", "dunkel", "hell"], int(kr.hell * 100.0))
+	s.min_value = 5
+	var zeig := func(fertig: bool):
+		var w: int = L.FREI + (kr.farbe().to_rgba32() >> 8)
+		if fertig:
+			setze({k: w})
+		else:
+			probe = {"werte": {k: w}}
+			_figur_gleich()
+	kr.gewaehlt.connect(zeig)
+	var zieht := [false]
+	s.drag_started.connect(func(): zieht[0] = true)
+	s.value_changed.connect(func(x: float):
+		kr.hell = x / 100.0
+		kr.queue_redraw()
+		zeig.call(not zieht[0]))
+	s.drag_ended.connect(func(_neu: bool):
+		zieht[0] = false
+		zeig.call(true))
 
 
 func _wahl(v: Node, text: String, an: bool, frei: bool, cb: Callable, bild_ := "") -> Button:
@@ -432,41 +506,52 @@ func _koerper(v: Node) -> void:
 		var an: bool = wert("kg") == k[1] and wert("kb") == k[2] and wert("ks") == k[3] and wert("kl") == k[4]
 		_wahl(ra, k[0], an, true, func(): setze({"kg": k[1], "kb": k[2], "ks": k[3], "kl": k[4]})).custom_minimum_size.x = 120
 	g.leiste(v, "Oder selbst einstellen")
+	_reglerkarte(v, [["Größe", "kg", "klein", "groß"], ["Bauch", "kb", "flach", "rund"], ["Schultern", "ks", "schmal", "breit"], ["Beine", "kl", "kurz", "ganz lang"]])
+	g.hinweis(v, "Das ändert nur dein Aussehen. Tempo, Kraft und Reichweite sind für alle gleich.")
+
+
+## Mehrere Regler auf einer Karte: [Name, Schlüssel, links, rechts]
+func _reglerkarte(v: Node, zeilen: Array) -> void:
 	var card: PanelContainer = main._card(v)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var box := VBoxContainer.new()
 	card.add_child(box)
-	for z in [["Größe", "kg", "klein", "groß"], ["Bauch", "kb", "flach", "rund"], ["Schultern", "ks", "schmal", "breit"], ["Beine", "kl", "kurz", "ganz lang"]]:
+	for z in zeilen:
 		_regler(box, z)
-	g.hinweis(v, "Das ändert nur dein Aussehen. Tempo, Kraft und Reichweite sind für alle gleich.")
 
 
-func _regler(v: Node, z: Array) -> void:
+## Beschrifteter Schieber von 0 bis 100, ohne Stufen
+func _schieber(v: Node, z: Array, wert_: int) -> HSlider:
 	var r := _zeile(v)
-	for t in [[z[0], 110, 18], [z[2], 64, 15]]:
+	for t in [[z[0], 110, 18], [z[2], 64, 16]]:
 		var l: Label = main._lbl(r, t[2], main.INK)
 		l.text = t[0]
 		l.custom_minimum_size.x = t[1]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if t[2] == 18 else HORIZONTAL_ALIGNMENT_RIGHT
 	var s := HSlider.new()
 	s.max_value = 100
-	s.step = 5
-	s.value = wert(z[1])
+	s.step = 1
+	s.value = wert_
 	s.custom_minimum_size = Vector2(160, 30)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.set_meta("finger", main.FINGER_ENG)
 	r.add_child(s)
-	var l2: Label = main._lbl(r, 15, main.INK)
+	var l2: Label = main._lbl(r, 16, main.INK)
 	l2.text = z[3]
 	l2.custom_minimum_size.x = 72
+	return s
+
+
+func _regler(v: Node, z: Array) -> void:
+	var s := _schieber(v, z, wert(z[1]))
 	# Beim Ziehen ändert sich nur mein Bild, erst beim Loslassen sagt es der Host allen
 	var zieht := [false]
 	s.drag_started.connect(func(): zieht[0] = true)
 	s.value_changed.connect(func(x: float):
 		if zieht[0]:
 			probe = {"werte": {z[1]: int(x)}}
-			_figur_neu()
+			_figur_gleich()
 		else:
 			setze({z[1]: int(x)}))
 	s.drag_ended.connect(func(_neu: bool):
@@ -486,6 +571,8 @@ func _kleidung(v: Node) -> void:
 		b.button_pressed = k == slot
 		b.set_meta("finger", main.FINGER_ENG)
 		b.add_theme_font_size_override("font_size", 16)
+	if slot in ["ob", "ja"]:
+		_aermel(v)
 	var st: Array = L.STUECKE[slot]
 	var ra := _raster(v, 3)
 	var an: int = wert(slot)
@@ -512,6 +599,10 @@ func _kleidung(v: Node) -> void:
 	if L.WERTE.has(slot + "_m"):
 		_blaettern(v, "Muster", L.MUSTER, wert(slot + "_m"), func(i: int): setze({slot + "_m": i}))
 	_farben(v, "Zweite Farbe", L.FARBEN, slot + "_b", eigen[3])
+
+
+func _aermel(v: Node) -> void:
+	_blaettern(v, "Ärmel", L.AERMEL_WAHL, wert("ae"), func(i: int): setze({"ae": i}))
 
 
 ## Wie man an ein Stück kommt, das man nicht kaufen kann
@@ -569,9 +660,12 @@ func _haare(v: Node) -> void:
 		b.custom_minimum_size.x = 120
 	if n < look.HUETE.size():
 		g.hinweis(v, "%d von %d Hüten. Alle 2 Zonen gibt es einen neuen." % [n, look.HUETE.size()])
+	if hut > -2:
+		_reglerkarte(v, [["Hut sitzt", "hs", "tief", "im Nacken"], ["Hutgröße", "hw", "klein", "riesig"]])
 	var p := _paare(v)
 	_blaettern(p, "Frisur", L.GESICHT.ha, wert("ha"), func(i: int): setze({"ha": i}))
 	_blaettern(p, "Bart", L.GESICHT.bs, wert("bs"), func(i: int): setze({"bs": i}))
+	_reglerkarte(v, [["Haare", "hv", "kurz", "schön lang"], ["Bart", "bv", "kurz", "schön lang"]])
 	_farben(v, "Haare und Bart", L.HAARFARBE, "bf", main.SKINS[clampi(main.local_player.skin, 0, main.SKINS.size() - 1)].get("beard", L.HAARFARBE[0][1]) if main.local_player else Color.TRANSPARENT)
 	if hut == -1:
 		_farben(v, "Wollmütze", L.FARBEN, "mf", main.SKINS[clampi(main.local_player.skin, 0, main.SKINS.size() - 1)].hat if main.local_player else Color.TRANSPARENT)
@@ -580,16 +674,49 @@ func _haare(v: Node) -> void:
 	g.kachel(v, "opa", g.GOLD, "Bart: Stufe %d von 3" % s, "Voll ausgewachsen!" if s >= look.BART_MIN.size() else "Der Vollbart wächst beim Spielen. Nächste Stufe in %d Minuten." % (look.BART_MIN[s] - m), [["Rasieren", m > 0, func(): look.req_look.rpc_id(1, "rasur", 0)]], "card", -1, true)
 
 
+## Runde 222: Motiv, Platz, Größe, Farbe. Wer eins wählt, krempelt gleich so weit hoch, dass man es sieht
+func _tattoo(v: Node) -> void:
+	main.guistil.leiste(v, "Tattoo")
+	var tats: Array = [""] + look.TATTOOS
+	var tat := str(d().get("tat", ""))
+	var p := _paare(v)
+	_blaettern(p, "Motiv", ["Kein Tattoo"] + look.TATTOOS, maxi(0, tats.find(tat)), func(i: int): _zeigen({"tat": tats[i]}, wert("tp")))
+	if tat == "":
+		return
+	_blaettern(p, "Wo?", L.TAT_PLATZ, wert("tp"), func(i: int): _zeigen({"tp": i}, i))
+	_aermel(v)
+	var kap: Array = look.kapitel_teile(look.ich())
+	if wert("tp") > 1 and (wert("ja") > 0 or wert("tp") == 3 and (wert("um") > 0 or 3 in kap or 4 in kap)):
+		main.guistil.hinweis(v, "Da liegt etwas darüber: Jacke, Umhang oder ein Stück aus den Kapiteln. Zieh es aus, dann sieht man das Tattoo.")
+	_reglerkarte(v, [["Wie groß?", "tg", "klein", "riesig"]])
+	_farben(v, "Farbe vom Tattoo", L.FARBEN, "tc", look.TAT_FARBE[tat])
+
+
+## Tattoo ändern, Ärmel passend dazu, und die Figur dreht sich so, dass man es sieht
+func _zeigen(neu_: Dictionary, platz: int) -> void:
+	var noetig := aermel_fuer(platz, d())
+	if neu_.get("tat", "x") != "" and noetig > 0:
+		neu_["ae"] = noetig
+	winkel = [PI - 1.0, PI - 1.0, PI - 0.3, 0.3][platz]
+	setze(neu_)
+
+
+## So müssen die Ärmel sein, damit man ein Tattoo an diesem Platz sieht. 0 = man sieht es schon
+func aermel_fuer(platz: int, a: Dictionary) -> int:
+	if platz > 1:
+		return 3 if L.wert(a, "ae") < 3 else 0
+	return 0 if L.arm_frei(a) > platz and (platz > 0 or L.wert(a, "ae") > 0 or L.wert(a, "ob") != 0) else platz + 1
+
+
 func _extras(v: Node) -> void:
 	var g: Node = main.guistil
 	var p := _paare(v)
 	_blaettern(p, "Gangart", look.GANG, wert("gang"), func(i: int): setze({"gang": i}))
 	var hand := range(look.HAND.size()).filter(func(i): return look.hand_frei(i))
 	_blaettern(p, "Handschuhe", ["Keine"] + hand.map(func(i): return look.HAND[i][0]), hand.find(wert("hand")) + 1, func(i: int): setze({"hand": hand[i - 1] if i > 0 else -1}))
-	var tats: Array = [""] + look.TATTOOS.keys()
-	_blaettern(p, "Tattoo", ["Kein Tattoo"] + look.TATTOOS.keys(), maxi(0, tats.find(str(d().get("tat", "")))), func(i: int): setze({"tat": tats[i]}))
 	_blaettern(p, "Hosenträger", L.TRAEGER, wert("tr"), func(i: int): setze({"tr": i}))
 	_blaettern(p, "Farbe vom Gürtel", look.GURT.map(func(x): return x[0]), wert("gurt"), func(i: int): setze({"gurt": i}))
+	_tattoo(v)
 	g.leiste(v, "Aus den Kapiteln")
 	var fertig: int = main.funktionen.kapitel.fertig()
 	var aus := int(d().get("kap", 0))
