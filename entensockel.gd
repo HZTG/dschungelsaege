@@ -27,7 +27,7 @@ func bauen() -> void:
 	var papier := BoxMesh.new()
 	papier.size = Vector3(1.02, 0.6, 0.02)
 	main._part(self, papier, preload("res://schrift.gd").papier(), Vector3(0, 0.54, -0.595))
-	_text("ENTEN-SUCHE", 0.74, 0.135)
+	_text("ENTENSUCHE", 0.74, 0.135)
 	zahl = _text("", 0.555, 0.22)
 	hinweis = _text("", 0.345, 0.1)
 	var ente: Mesh = main.glb_mesh("res://models/auftraege.glb", "Ente")

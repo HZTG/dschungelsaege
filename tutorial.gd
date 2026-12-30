@@ -40,17 +40,17 @@ const SCHRITTE := [
 	[1, "Du hast was Neues gefunden! Schau mit [Tab] in den Rucksack.", "", "inv", "folgen", "fund"],
 	[1, "Der Holzhof steht! Hier kommt jetzt alles Holz an.", "holzhof", "nah", "zeigen", "holzhof"],
 	[1, "Der Hebel hier: Verkaufen oder Einlagern. Such dir was aus.", "hebel", "hebel", "zeigen", "holzhof"],
-	[1, "Liefer auf vielen Wegen, dann gibt es den Vielfalt-Bonus!", "holzhof", "zeit", "zeigen", "holzhof"],
+	[1, "Liefer auf vielen Wegen, dann gibt es einen Bonus!", "holzhof", "zeit", "zeigen", "holzhof"],
 	[2, "Das ist dein eigener Baum. Nicht fällen! Drück [E] für Upgrades.", "meinbaum", "upgbaum", "zeigen", "geld"],
 	[2, "Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?", "meinbaum", "zeit", "zeigen", "geld"],
 	[2, "Du hast einen freien Punkt! Drück [O] und verteil ihn.", "", "werte", "folgen", "werte"],
-	[2, "In der Baumeister-Hütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
+	[2, "In der Baumeisterhütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
 	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln", "werkstatt"],
 	[2, "Ein Juwel! In der Schmiede machst du damit Runen für die Axt.", "schmiede", "nah", "zeigen", "juwel"],
 	[3, "An der Bank warten Bewerber. [E] stellt einen ein.", "bank", "nah", "zeigen", "huette"],
 	[3, "Setz den Helfer irgendwo ab. Genau da arbeitet er dann.", "werkplatz", "nah", "tragen", "helfer"],
 	[4, "Mit [B] baust du Fließbänder. Dann läuft das Holz selbst!", "", "bauen", "folgen", "zone2"],
-	[4, "Der Talent-Baum! Für jedes goldene Sägeblatt lernst du hier etwas.", "talent", "nah", "zeigen", "altar"],
+	[4, "Der Talentbaum! Für jedes goldene Sägeblatt lernst du hier etwas.", "talent", "nah", "zeigen", "altar"],
 	[4, "Ganz hinten im Wald steht der Mega-Baum. Opa träumt nachts von ihm.", "mega", "zeit", "folgen", "zone3"],
 	[4, "Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.", "buch", "nah", "zeigen", "spaeter"],
 ]
@@ -70,8 +70,8 @@ const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Die weiche Stelle in der Rinde macht dreifachen Schaden."],
 	 ["Im Takt hacken", "Hau genau dann zu, wenn der Rand der weichen Stelle hell aufblitzt. Das macht mehr Schaden. Einfach gedrückt halten geht genauso gut wie früher."],
 	 ["Rinde sprengen", "Triff bei dicken Bäumen dreimal die weiche Stelle, dann platzt die Rinde auf."],
-	 ["Meisterschlag", "Hau bei einem dicken Baum im Takt auf die weiche Stelle. Einmal am Tag fällt er dann mit einem einzigen Hieb."],
-	 ["Der sture Baum", "Manchmal wacht ein dicker Baum auf und ärgert dich. Hack einfach weiter. In seiner Nase steckt ein Kraft-Trank."],
+	 ["Meisterschlag", "Hau bei einem dicken Baum im Takt auf die weiche Stelle. Einmal am Tag fällt er dann mit einem einzigen Hieb, und du siehst es wie im Film. Mit der Leertaste überspringst du das."],
+	 ["Der sture Baum", "Manchmal wacht ein dicker Baum auf und ärgert dich. Hack einfach weiter. In seiner Nase steckt ein Krafttrank."],
 	 ["Funde im Stamm", "Schau dir die Stämme an. Manchmal steckt eine alte Axt, ein Stiefel oder Bernstein drin. Fäll den Baum, dann fällt es heraus."],
 	 ["Dicke reißen junge mit", "Ein dicker Baum reißt manchmal einen jungen mit um."],
 	 ["Holz tragen", "Lauf über die Stämme, dann landen sie in deinem Rucksack."],
@@ -87,50 +87,50 @@ const BUCH := [
 	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
 	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
 	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst machst du die Axt besser, dann schmiedest du eine neue. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller. Der Übungsstamm daneben zeigt dir vorher, was es bringt."],
-	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Ein wenig gibt es jeden Tag auch für Lieder, Fische, Hilfe und Entdeckungen. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone. Die erste Hecke schlagt ihr in drei Stücken auf."],
+	 ["Holzfällerlevel", "Jeder Baum gibt Erfahrung. Ein wenig gibt es jeden Tag auch für Lieder, Fische, Hilfe und Entdeckungen. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone. Die erste Hecke schlagt ihr in drei Stücken auf."],
 	 ["Opas Axt", "Fäll deinen ersten dicken Baum. Dann kommt Opa und gibt dir seine alte Axt. Sie ist stark gegen dicke Bäume."],
-	 ["Die erste Kettensäge", "Bau sie an der Kettensägen-Bank Teil für Teil zusammen und zieh dann am Seil. Pflegst du sie mit [E], sägt sie bis zu 10 % schneller. Stumpf wird sie nie."],
+	 ["Die erste Kettensäge", "Bau sie an der Kettensägenbank Teil für Teil zusammen und zieh dann am Seil. Pflegst du sie mit [E], sägt sie bis zu 10 % schneller. Stumpf wird sie nie."],
 	 ["Falsch gekauft?", "Manche Käufe kannst du ein paar Sekunden lang zurückgeben. Dafür erscheint links ein Knopf."],
 	 ["Äxte als Beute", "Gewöhnlich, Gut, Selten, Episch, Legendär. Aus Bäumen, Bossen, Wächtern, Truhen und alle 5 Level."],
-	 ["Axt-Ständer", "[E]: Axt in die Hand, im Takt verbessern, umschmieden oder zu Splittern zerlegen."],
-	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebel-Riese und die Truhe. Wer nicht mitwill, bleibt im Camp."],
+	 ["Axtständer", "[E]: Axt in die Hand, im Takt verbessern, umschmieden oder zu Splittern zerlegen."],
+	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebelriese und die Truhe. Wer nicht mitwill, bleibt im Camp."],
 	 ["Wächter und ihre Tricks", "Der Wächter öffnet die Zone, kein Geld nötig. Es gibt zehn Arten, und jede macht mitten im Kampf ihren Stamm mit einem anderen Trick zu. Schau hin, was sich bewegt oder leuchtet. Dann weißt du, was hilft."],
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
-	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf der Tafel Wettbewerb. Die Tafel könnt ihr ab Zone 12 bauen. Jedes Ziel gibt allen eine Axt-Truhe."],
+	 ["Teamziele", "Jede Woche 3 Ziele für alle zusammen, unten auf der Tafel Wettbewerb. Die Tafel könnt ihr ab Zone 12 bauen. Jedes Ziel gibt allen eine Axttruhe."],
 	 ["Essen", "Früchte liegen unten in der Leiste auf [3] bis [9]. Zahl drücken nimmt eine in die Hand, [Linksklick] isst sie. Brot von Bäckerin Berta gibt mehr Schaden."],
 	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] überspringt."]],
 	[["Rucksack [Tab]", "Neues hat einen roten Punkt. Oben kannst du suchen: Woher kommt Kohle? Das Ziel oben rechts bringt dich hin."],
 	 ["Alles erklärt", "Halt [Alt] und zeig mit der Maus auf etwas. Dann steht da, was es ist."],
 	 ["Opas Notizbuch [J]", "Ab Zone 3. Ziele für heute, Kapitel, Karte, Rucksack und Freunde in einem Buch."],
-	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
+	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affenkurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Ohne Holz auf dem Rücken baust du es mit [E] aus und sagst den Helfern, wie viel sie herbringen. Daneben räumt [E] Harz, Erze und Juwelen fürs Team ein."],
 	 ["Schubkarre", "Sie steht bei den Schubkarren. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Größer baust du sie im Fenster vom Holzlager."],
 	 ["Holzhof", "Hier kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
 	 ["Holzlaster", "Er parkt am Holzhof. Hinten lädst du mit [E] Holz auf. Ohne Holz auf dem Rücken baust du ihn dort aus. Trägst du einen Helfer hin, fährt er für euch."],
 	 ["Der Hebel", "Steht am Tor. VERKAUFEN macht Geld, EINLAGERN füllt das Holzlager."],
-	 ["Vielfalt-Bonus", "Jeder weitere Lieferweg in 5 Minuten gibt +5 %, bis +30 %. Rucksack, Karre, Band, Turm, Helfer ..."],
-	 ["Wackel-Turm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
+	 ["Bonus für viele Wege", "Jeder weitere Lieferweg in 5 Minuten gibt +5 %, bis +30 %. Rucksack, Karre, Band, Turm, Helfer ..."],
+	 ["Holzturm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
-	 ["Baumeister-Hütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
+	 ["Baumeisterhütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Runen", "[K] hebt deine Axt vor die Augen. Zieh die Runen in andere Fassungen."],
-	 ["Domino-Kraft", "Gibt es an deinem eigenen Baum im Camp. Jede Stufe reißt mehr Bäume mit um."]],
-	[["Bewerber-Bank", "Am Lagerfeuer sitzen bis zu 3 Bewerber. Flink, stark, fleißig oder Träumer. [E] stellt einen ein, er sitzt dann auf deiner Schulter."],
+	 ["Dominokraft", "Gibt es an deinem eigenen Baum im Camp. Jede Stufe reißt mehr Bäume mit um."]],
+	[["Bewerberbank", "Am Lagerfeuer sitzen bis zu 3 Bewerber. Flink, stark, fleißig oder Träumer. [E] stellt einen ein, er sitzt dann auf deiner Schulter."],
 	 ["Absetzen = Arbeit", "Wo du einen Helfer absetzt, arbeitet er: im Wald fällt er Bäume, am Sägebock sägt er, an der Baumschule pflanzt er."],
 	 ["Sitze", "Jeder Arbeitsort hat Holzpflöcke. Ein Fähnchen heißt: besetzt. Ist kein Pflock frei, geht dort keiner mehr hin."],
-	 ["Helfer-Level", "Helfer lernen bei der Arbeit, bis Level 10. Das Halstuch zeigt es: weiß, grün, blau, gold."],
-	 ["Crew", "2 Plätze am Anfang. Jeder Ausbau des Helfer-Markts gibt einen mehr, bis 6. Entlassen: zur Bank tragen und [E]."],
+	 ["Helferlevel", "Helfer lernen bei der Arbeit, bis Level 10. Das Halstuch zeigt es: weiß, grün, blau, gold."],
+	 ["Crew", "2 Plätze am Anfang. Jeder Ausbau des Helfermarkts gibt einen mehr, bis 6. Entlassen: zur Bank tragen und [E]."],
 	 ["Pfeifen [U]", "Kurz drücken: Du pfeifst, und deine Freunde sehen, wo du bist. Lange halten: Du rufst deine Helfer. Jedes Mal wechselt der Ruf zwischen mitkommen, warten und heimgehen."],
 	 ["Nur ein Bonus", "Helfer bringen etwas extra: Holz vom Boden, und Harz oder Erze, die du liegen lässt, räumen sie ins Regal. Das meiste machst du selbst."]],
 	[["Bauen [B]", "Du hast den Hammer. Zeig auf eine Plattform oder Wand und bau weiter. Bau dir ein Zelt!"],
 	 ["Fließbänder", "Im Bau-Modus: Anfang klicken, Ende klicken. Ein Trichter vorne schluckt Rucksack und Schubkarre."],
-	 ["Talente", "Es gibt einen Talent-Baum. Hinschauen zeigt die Karte, [E] lernt."],
-	 ["Es ruckelt?", "Stell in den Einstellungen die Grafik eine Stufe runter. Am Handy nimmst du Automatisch. Der Handy-Test darunter findet in 50 Sekunden, was bremst."],
+	 ["Talente", "Es gibt einen Talentbaum. Hinschauen zeigt die Karte, [E] lernt."],
+	 ["Es ruckelt?", "Stell in den Einstellungen die Grafik eine Stufe runter. Am Handy nimmst du Automatisch. Der Handytest darunter findet in 50 Sekunden, was bremst."],
 	 ["Karte [M]", "25 Zonen. Die braunen Trampelpfade führen vom Camp nach außen. Reinzoomen zeigt jedes Gebäude."],
 	 ["Mega-Baum", "Er steht hinter Zone 25 am Ende vom Waldweg (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
-	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
+	 ["Gummienten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vor der Bühne ein Platz. Dort suchst du dir ein Instrument aus und spielst mit."],
 	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Gesicht, Körper, Kleidung, Haare und Hut. Drei Aussehen kannst du dir merken."],
 	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
@@ -139,28 +139,28 @@ const BUCH := [
 	 ["Tiere im Camp", "Gans Gerda bewacht das Holzlager. Schildkröte Moosi trägt einen Garten auf dem Panzer: Gieß ihn jeden Tag, dann wächst er. Und im Wald von Zone 2 braucht jemand Hilfe."],
 	 ["Lieblingsplatz", "Steh oft an derselben Stelle im Camp. Dann bekommst du dort deinen eigenen Stuhl."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
-	 ["Tafeln am Feuer", "Es gibt vier Gruppen: Team-Wand, Aufgaben-Wand, Erinnerungs-Ecke und Post-Ecke. Über jeder Gruppe hängt ein Schild."],
+	 ["Tafeln am Feuer", "Es gibt vier Gruppen: Teamwand, Aufgabenwand, Erinnerungsecke und Postecke. Über jeder Gruppe hängt ein Schild."],
 	 ["Möbel aufstellen", "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber."],
-	 ["Glücks-Halle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
+	 ["Glückshalle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink. An der Tafel am Badehaus baust du es aus. Die Wetterstation zeigt Regen und Ereignisse vorher."],
-	 ["Taverne", "Ab Zone 3. Bruno verkauft Getränke, die lange helfen. Schau ihn an und drück [E], dann baust du die Taverne aus: mehr Gäste, mehr Getränke, eine Glocke und eine Kuckucks-Uhr."],
+	 ["Taverne", "Ab Zone 3. Bruno verkauft Getränke, die lange helfen. Schau ihn an und drück [E], dann baust du die Taverne aus: mehr Gäste, mehr Getränke, eine Glocke und eine Kuckucksuhr."],
 	 ["Papier und Zeitung", "Ab Zone 5 und 15. Holz wird Papier, Papier wird Karten mit roten Kreuzen und eure eigene Zeitung."],
 	 ["Harz und Leuchtturm", "Ab Zone 7 und 9. Harz wird Fackel, Seife, Leim. Nachts zeigt der Leuchtturm den Heimweg."],
 	 ["Ruhmeshalle", "Ab Zone 11. Eure Rekorde als Figuren. Wer einen bricht, wird berühmt."],
 	 ["Namen ritzen", "[E] an einem Baum ritzt deinen Namen in die Rinde."],
-	 ["Stamm messen", "Ab Zone 2. Stamm mit roten Bändern: [E] an einem Ende, rüberlaufen, [E] am anderen. Rekorde an der Mess-Tafel."],
+	 ["Stamm messen", "Ab Zone 2. Stamm mit roten Bändern: [E] an einem Ende, rüberlaufen, [E] am anderen. Rekorde an der Messtafel."],
 	 ["Musikanten", "In jeder Zone einer, neben einem Trampelpfad. Kurz zuhören füllt das Liederbuch."],
-	 ["Wetter-Wette", "Ab Zone 3. Tipp mit einer Frucht aufs Wetter von morgen. Richtig: 3 Früchte zurück."],
-	 ["Holzfäller-Duell", "Ab Zone 3. Sägen oder hacken im Takt der Trommel, gegen Hannes oder einen Freund. Kostet nichts."],
-	 ["Affen-Flohmarkt", "Ab Zone 6. Jeden Tag neue Sachen. Eine Banane macht es halb so teuer. 12 Stücke fürs Kram-Regal."],
+	 ["Wetterwette", "Ab Zone 3. Tipp mit einer Frucht aufs Wetter von morgen. Richtig: 3 Früchte zurück."],
+	 ["Holzfällerduell", "Ab Zone 3. Sägen oder hacken im Takt der Trommel, gegen Hannes oder einen Freund. Kostet nichts."],
+	 ["Affenflohmarkt", "Ab Zone 6. Jeden Tag neue Sachen. Eine Banane macht es halb so teuer. 12 Stücke fürs Trödelregal."],
 	 ["Wunschbrunnen", "Ab Zone 8. Münze rein, die Walzen drehen. Der erste Wurf am Tag ist frei, höchstens 5."],
-	 ["Kugelbahn und Seifenblasen", "Ab Zone 12 kommen noch sieben Bauplätze nur zum Spielen: Kugelbahn, Wolken-Maschine, Nussknacker, Seifen-Wanne, Spiegel-Haus, ein kleines Camp und eine Spieluhr."]],
-	[["Bonsai", "Auf der Bonsai-Bank im Camp steht eine Schale für dich. Hat der Baum Durst, dann gieß ihn, so wächst er. Biegen und Schneiden geht immer."],
-	 ["Blätter-Album", "Beim Fällen segelt manchmal ein Blatt herunter. Das grüne Buch an der Bonsai-Bank sammelt sie."],
-	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Edelholz."],
+	 ["Kugelbahn und Seifenblasen", "Ab Zone 12 kommen noch sieben Bauplätze nur zum Spielen: Kugelbahn, Wolkenmaschine, Nussknacker, Seifenwanne, Spiegelhaus, ein kleines Camp und eine Spieluhr."]],
+	[["Bonsai", "Auf der Bonsaibank im Camp steht eine Schale für dich. Hat der Baum Durst, dann gieß ihn, so wächst er. Biegen und Schneiden geht immer."],
+	 ["Blätteralbum", "Beim Fällen segelt manchmal ein Blatt herunter. Das grüne Buch an der Bonsaibank sammelt sie."],
+	 ["Morgenrotbäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Edelholz."],
 	 ["Fotomodus [P]", "[1] wechselt zu freier Kamera und Selfie, [Q] und [E] ändern die Pose, [R] den Look. Alle Bilder kleben im roten Buch."],
 	 ["Leute in den Zonen", "In jeder Zone wartet jemand am Trampelpfad mit einer kleinen Geschichte."]],
-	[["Camp-Leben", "Gepflasterte Straßen führen zum Lagerfeuer. Die großen Tafeln an den Straßen zeigen die 10 nächsten Orte."],
+	[["Campleben", "Gepflasterte Straßen führen zum Lagerfeuer. Die großen Tafeln an den Straßen zeigen die 10 nächsten Orte."],
 	 ["Dein Camp hat einen Namen", "Er steht groß auf den Toren. Im Menü kannst du ihn jederzeit ändern."],
 	 ["Ich stecke fest", "Steckst du fest? Im Pausenmenü bringt dich ein Knopf zurück auf den Weg."],
 	 ["Pause", "Spielst du allein, hält das Menü die Welt an. Mit Freunden läuft sie weiter."],
@@ -172,7 +172,7 @@ const BUCH := [
 	 ["Neue Freunde", "Wer neu dazukommt, bekommt von Opa ein kleines Geschenk."],
 	 ["Fehlerbericht", "Geht das Spiel einmal einfach aus, kannst du beim nächsten Start einen Bericht kopieren. Verschickt wird nichts."],
 	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
-	 ["Fenster-Looks", "Einstellungen, Reiter Anzeige: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
+	 ["Fensterlooks", "Einstellungen, Reiter Anzeige: Bambus ab Zone 3, später Stein, Dschungeltempel und Gold."],
 	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
 	 ["Wunder wecken", "Ab Zone 14 schläft in jeder Zone ein Wunder. Fäll dort Bäume, dann weck es mit [E]. Jedes hilft euch für immer."],
 	 ["Wann fällt der Baum?", "Die Kerbe wächst da, wo du stehst. Knackt der Baum und neigt sich, fällt er gleich."],
@@ -188,7 +188,7 @@ const HANDY_SCHRITTE := [
 	[0, "Jetzt fäll den Baum: Geh nah hin und tipp auf die Axt.", "baum", "felled", "hacken"],
 ]
 const HANDY_RENNEN := [0, "Zieh ganz weit über den Kreis hinaus, dann rennst du.", "muehle", "rennen", "folgen"]
-const HANDY_SICHT := [0, "Oben rechts wechselst du die Ansicht. Tipp mal auf [Ich-Sicht]!", "", "sicht", "folgen", "geld"]
+const HANDY_SICHT := [0, "Oben rechts wechselst du die Ansicht. Tipp mal auf [Ego-Sicht]!", "", "sicht", "folgen", "geld"]
 ## Runde 217: Wer neu in die Welt eines Freundes kommt, auch wenn dort schon viel steht. %s = der Gastgeber
 const GAST_SCHRITTE := [
 	[0, "Willkommen bei %s! Folge den Pfeilen und sag Hallo!", "freund", "freund", "folgen"],
@@ -201,19 +201,19 @@ const LUMI_H := 1.4          # Schulterhöhe
 const FREUND_NAH := 9.0
 const FREUND_WEIT := 160.0   # weiter schickt Lumi keinen zu Fuß
 const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läufst du. Zieh weit über den Kreis hinaus, dann rennst du."],
-	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm. Langsam wischen zielt genau, schnell wischen dreht weit. Wisch-Tempo und Knopf-Größe stellst du in den Einstellungen ein."],
-	["Axt-Knopf", "Der große Knopf rechts. Tipp ihn einmal an, dann hackst du von allein weiter, auch am nächsten Baum. Aufhören: weggehen, oder den Knopf lange halten und loslassen."],
-	["Benutzen-Knopf", "Er wird groß und hell, wenn vor dir etwas ist. Dann steht drauf, was er tut: Reden, Kaufen, Aufheben."],
+	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm. Langsam wischen zielt genau, schnell wischen dreht weit. Wischtempo und Knopfgröße stellst du in den Einstellungen ein."],
+	["Axtknopf", "Der große Knopf rechts. Tipp ihn einmal an, dann hackst du von allein weiter, auch am nächsten Baum. Aufhören: weggehen, oder den Knopf lange halten und loslassen."],
+	["Knopf zum Benutzen", "Er wird groß und hell, wenn vor dir etwas ist. Dann steht drauf, was er tut: Reden, Kaufen, Aufheben."],
 	["Drei Ansichten", "Der Knopf oben rechts wechselt: von hinten, durch deine Augen, von oben. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst. Deine Wahl bleibt gemerkt."],
 	["Leiste unten", "Tipp eine Sache an, dann hast du sie in der Hand. Noch mal antippen benutzt sie. Die Bilder darüber sind deine Fähigkeiten."],
-	["Tafel", "[Tafel] zeigt Preise, Helfer, Affen-Kurier und den Heimweg."],
+	["Tafel", "[Tafel] zeigt Preise, Helfer, Affenkurier und den Heimweg."],
 	["Rucksack", "Der Knopf unten links neben der Leiste. Ein roter Punkt heißt: Da ist etwas Neues drin."],
 	["Mehr", "Unter [Mehr] liegen Bauen, Kamera, Runen, Team und alles andere. [Zurück] schließt jedes Fenster."],
 	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
 ## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei
-const WO := {"Axt-Ständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Wackel-Turm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister-Hütte": "erfinder", "Werkbank": "werkbank",
-	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Taverne": "Taverne", "Glücks-Halle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetter-Wette": "WetterWette", "Holzfäller-Duell": "DuellPlatz", "Affen-Flohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
+const WO := {"Axtständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Holzturm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeisterhütte": "erfinder", "Werkbank": "werkbank",
+	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Taverne": "Taverne", "Glückshalle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetterwette": "WetterWette", "Holzfällerduell": "DuellPlatz", "Affenflohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
 
 # ---- Zustand
 var schritte: Array = SCHRITTE
@@ -1293,7 +1293,7 @@ func _pult_tick(delta: float) -> void:
 	deckel.rotation.z = lerp_angle(deckel.rotation.z, PI * 0.93 if nah else 0.0, minf(1.0, delta * 4.0))
 	if _schaut(3.5) and main.stationen:
 		main.stationen.fremd = [pult.global_transform * Vector3(-0.9, 1.5, 0), main.icon_tex("st_truhe"),
-			"[b]Tipps-Buch[/b]\nAlles zum Nachlesen, nach Kapiteln.\n[color=#2f7a1f][E] lesen[/color]"]
+			"[b]Buch mit Tipps[/b]\nAlles zum Nachlesen, nach Kapiteln.\n[color=#2f7a1f][E] lesen[/color]"]
 
 
 func _schaut(reich: float) -> bool:
@@ -1311,7 +1311,7 @@ func target(_pos: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Tipps-Buch lesen"
+	return "[E] Buch mit Tipps lesen"
 
 
 func use(_t: Array) -> void:
@@ -1473,7 +1473,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		return
 	var s: Dictionary = seiten[i]
 	if s.has("inhalt"):
-		_lbl(vb, "Tipps-Buch", 52, Color(0.45, 0.16, 0.1), true, true)
+		_lbl(vb, "Buch mit Tipps", 52, Color(0.45, 0.16, 0.1), true, true)
 		_lbl(vb, "aufgeschrieben von Lumi", 22, Color(0.38, 0.26, 0.13), false, true)
 		_linie(vb)
 		for k in kap_seite:
@@ -1558,7 +1558,7 @@ func _handy_seite() -> void:
 		for c in vb.find_children("*", "Control", true, false):
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return
-	_lbl(vb, "Tipps-Buch", 50, Color(0.45, 0.16, 0.1), true, true)
+	_lbl(vb, "Buch mit Tipps", 50, Color(0.45, 0.16, 0.1), true, true)
 	_lbl(vb, "Tipp ein Kapitel an.", 28, Color(0.4, 0.28, 0.14), false, true)
 	_linie(vb)
 	var g := GridContainer.new()
@@ -1768,7 +1768,7 @@ func selbsttest() -> Array:
 	if basis < 7 or basis >= n():
 		f.append("basis %d" % basis)
 	var text := str(buch)
-	for w in ["Holzhof", "Hebel", "Vielfalt", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerber-Bank", "Fließbänder", "Schubkarre", "Baumeister", "Runen"]:
+	for w in ["Holzhof", "Hebel", "viele Wege", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerberbank", "Fließbänder", "Schubkarre", "Baumeister", "Runen"]:
 		if not w in text:
 			f.append("buch ohne " + w)
 	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:

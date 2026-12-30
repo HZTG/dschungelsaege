@@ -14,18 +14,18 @@ const START := {"SchmuckFeuerNord": "zwerg"}
 const DINGE := {
 	"zwerg": ["Gartenzwerg Günther", "DingZwerg", "DingZwergAxt", Vector3(0, 0.5, -0.22), ["zone", 1], "", ["Seit drei Jahren hacke ich an dem Stumpf. Bald ist er durch.", "Pscht. Ich bin in Wirklichkeit ein Meter neunzig."]],
 	"flamingo": ["Flamingo Flora", "", "DingFlamingo", Vector3.ZERO, ["zone", 3], "Öffnet Zone 3.", ["Das zweite Bein? Das habe ich nur geliehen.", "Ich trage einen Schwimmring. Wasser ist mir zu nass."]],
-	"klo": ["Blumen-Klo Klodette", "DingKlo", "DingKloDeckel", Vector3(0, 0.52, 0.16), ["zone", 5], "Öffnet Zone 5.", ["Bitte nur gießen. Bitte!", "Ich rieche besser als alle meine Schwestern."]],
-	"pilz": ["Pilz-Lampe Pilzbirne", "", "DingPilz", Vector3.ZERO, ["ecken", 5], "Findet 5 geheime Orte im Wald.", ["Mir ist gerade ein Licht aufgegangen.", "Nicht essen. Ich habe Strom."]],
+	"klo": ["Blumenklo Klodette", "DingKlo", "DingKloDeckel", Vector3(0, 0.52, 0.16), ["zone", 5], "Öffnet Zone 5.", ["Bitte nur gießen. Bitte!", "Ich rieche besser als alle meine Schwestern."]],
+	"pilz": ["Pilzlampe Pilzbirne", "", "DingPilz", Vector3.ZERO, ["ecken", 5], "Findet 5 geheime Orte im Wald.", ["Mir ist gerade ein Licht aufgegangen.", "Nicht essen. Ich habe Strom."]],
 	"stumpf": ["Denkmal des unbekannten Stumpfs", "", "DingStumpf", Vector3.ZERO, ["baeume", 500], "Fällt zusammen 500 Bäume.", ["Ich war einmal ein Baum. Jetzt bin ich berühmt.", "Bitte eine Minute Stille. Danke, das reicht."]],
 	"kaktus": ["Kaktus Carlos", "DingKaktusTopf", "DingKaktus", Vector3(0, 0.42, 0), ["zone", 8], "Öffnet Zone 8.", ["Umarmen? Lieber nicht. Tanzen? Immer!", "Die Rasseln sind echt. Der Bart ist angeklebt."]],
 	"huhn": ["Wetterhuhn Wirbel", "DingHuhn", "DingHuhnRad", Vector3(0.24, 1.66, 0), ["zone", 11], "Öffnet Zone 11.", ["Heute wird es windig. Oder das bin ich.", "Ich fliege! Auf der Stelle, aber ich fliege!"]],
-	"igel": ["Rock-Igel Ingo", "DingIgel", "DingIgelKopf", Vector3(0, 0.74, 0), ["sterne", 10], "Sammelt mit der Band 10 Sterne.", ["Meine Frisur ist ohne Gel. Schwöre.", "Noch lauter, und der Stumpf wackelt!"]],
-	"affe": ["Affen-Brunnen Spucki", "DingAffe", "DingAffeWasser", Vector3(0, 1.09, -0.3), ["zone", 14], "Öffnet Zone 14.", ["Pffft! Das ist Kunst.", "Ich habe drei Eimer getrunken. Der Rest ist Geschichte."]],
-	"opa": ["Wackel-Opa", "DingOpa", "DingOpaKopf", Vector3(0, 1.42, 0), ["fotos", 3], "Macht 3 von Opas alten Fotos nach.", ["Ja. Ja. Ja. Ja. Ja. Ja.", "So einen großen Kopf hatte ich nie. Aber der Bart stimmt."]],
-	"kugel": ["Schneekugel mit Mini-Camp", "", "DingKugel", Vector3.ZERO, ["fest", 0], "Trefft im Winter im Camp mit Schneebällen.", ["Schüttel mich nicht. Da drin wohnt jemand."]],
-	"hai": ["Melonen-Hai Hainz", "", "DingHai", Vector3.ZERO, ["fest", 0], "Macht beim Sommerfest mit.", ["Happs! Keine Angst, ich bin Vegetarier.", "Ich bin zu neunzig Prozent Wasser. Der Rest ist Biss."]],
-	"kuerbis": ["Kürbis-König Karlheinz", "", "DingKuerbis", Vector3.ZERO, ["fest", 0], "Klopft an Halloween an die Türen im Camp.", ["Verbeugt euch! Oder bringt Suppe. Halt, keine Suppe!", "Buh! Na gut, das üben wir noch."]],
-	"mond": ["Mond-Laterne Luna", "DingMondMast", "DingMond", Vector3(0.1, 1.76, 0), ["fest", 0], "Macht beim Laternenfest den Umzug mit.", ["Gähn. Ist es schon dunkel?", "Ich leuchte im Schlaf. Das ist mein Beruf."]],
+	"igel": ["Rockigel Ingo", "DingIgel", "DingIgelKopf", Vector3(0, 0.74, 0), ["sterne", 10], "Sammelt mit der Band 10 Sterne.", ["Meine Frisur ist ohne Gel. Schwöre.", "Noch lauter, und der Stumpf wackelt!"]],
+	"affe": ["Affenbrunnen Spucki", "DingAffe", "DingAffeWasser", Vector3(0, 1.09, -0.3), ["zone", 14], "Öffnet Zone 14.", ["Pffft! Das ist Kunst.", "Ich habe drei Eimer getrunken. Der Rest ist Geschichte."]],
+	"opa": ["Wackelopa", "DingOpa", "DingOpaKopf", Vector3(0, 1.42, 0), ["fotos", 3], "Macht 3 von Opas alten Fotos nach.", ["Ja. Ja. Ja. Ja. Ja. Ja.", "So einen großen Kopf hatte ich nie. Aber der Bart stimmt."]],
+	"kugel": ["Schneekugel mit Minicamp", "", "DingKugel", Vector3.ZERO, ["fest", 0], "Trefft im Winter im Camp mit Schneebällen.", ["Schüttel mich nicht. Da drin wohnt jemand."]],
+	"hai": ["Melonenhai Hainz", "", "DingHai", Vector3.ZERO, ["fest", 0], "Macht beim Sommerfest mit.", ["Happs! Keine Angst, ich bin Vegetarier.", "Ich bin zu neunzig Prozent Wasser. Der Rest ist Biss."]],
+	"kuerbis": ["Kürbiskönig Karlheinz", "", "DingKuerbis", Vector3.ZERO, ["fest", 0], "Klopft an Halloween an die Türen im Camp.", ["Verbeugt euch! Oder bringt Suppe. Halt, keine Suppe!", "Buh! Na gut, das üben wir noch."]],
+	"mond": ["Mondlaterne Luna", "DingMondMast", "DingMond", Vector3(0.1, 1.76, 0), ["fest", 0], "Macht beim Laternenfest den Umzug mit.", ["Gähn. Ist es schon dunkel?", "Ich leuchte im Schlaf. Das ist mein Beruf."]],
 }
 const FEST_DINGE := ["kugel", "hai", "kuerbis", "mond"]
 

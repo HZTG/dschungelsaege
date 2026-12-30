@@ -255,7 +255,7 @@ func _klau(f: Node3D, p: Node3D, delta: float) -> void:
 	match int(ev.ph):
 		0:   # schleicht sich an
 			ev.pose = "schleicht"
-			f.geh(pp, 3.4 if zu < 8.0 else 6.5, delta)
+			f.geh(pp, 3.4 if zu < 8.0 else 6.5, delta, true)
 			if zu < 1.3 or ev.pt > 8.0:
 				_phase(1)
 				ev.pose = "traegt"
@@ -268,13 +268,13 @@ func _klau(f: Node3D, p: Node3D, delta: float) -> void:
 		1:   # rennt Haken
 			var w: float = float(ev.nr) + ev.pt * 0.85
 			var r := 5.0 + 2.2 * sin(ev.pt * 1.3)
-			f.geh(pp + Vector3(cos(w), 0, sin(w)) * r, 6.2 if zu < 5.5 else 7.5, delta)
+			f.geh(pp + Vector3(cos(w), 0, sin(w)) * r, 6.2 if zu < 5.5 else 7.5, delta, true)
 			if ev.pt > 16.0:
 				_phase(2)
 		2:   # langweilig, bringt es zurück
 			ev.pose = "traegt"
 			if zu > 1.7:
-				f.geh(pp, 6.0, delta)
+				f.geh(pp, 6.0, delta, true)
 			elif not ev.has("satz"):
 				ev["satz"] = true
 				_zurueck(f, str(b[4]))
@@ -297,7 +297,7 @@ func _zurueck(f: Node3D, satz: String) -> void:
 
 func _bass(f: Node3D, delta: float) -> void:
 	if int(ev.ph) == 0:
-		if f.geh(ev.o, 6.0, delta) or ev.pt > 9.0:
+		if f.geh(ev.o, 6.0, delta, true) or ev.pt > 9.0:
 			_phase(1)
 			f.global_position = ev.o
 			if bass == null:
@@ -336,7 +336,7 @@ func _aerger(f: Node3D, delta: float) -> void:
 	match int(ev.ph):
 		0:
 			ev.pose = "schleicht"
-			if f.geh(ziel, 7.0 if f.global_position.distance_to(ziel) > 6.0 else 3.6, delta) or ev.pt > 9.0:
+			if f.geh(ziel, 7.0 if f.global_position.distance_to(ziel) > 6.0 else 3.6, delta, true) or ev.pt > 9.0:
 				f.global_position = ziel
 				_phase(1)
 				ev.pose = ""
@@ -355,7 +355,7 @@ func _aerger(f: Node3D, delta: float) -> void:
 		2:
 			if ev.pt > 1.6:
 				ev.pose = ""
-				f.geh(main._flat(o.global_position) + Basis(Vector3.UP, y) * Vector3(6.0, 0, 26.0), 7.5, delta)
+				f.geh(main._flat(o.global_position) + Basis(Vector3.UP, y) * Vector3(6.0, 0, 26.0), 7.5, delta, true)
 				if not ev.has("satz"):
 					ev["satz"] = true
 					f.sagen(tr("Ich war's nicht! Das Schild war's!"), 4.0)
@@ -367,7 +367,7 @@ func _hilfe(f: Node3D, delta: float) -> void:
 	var ziel: Vector3 = ev.o + zum.rotated(Vector3.UP, 1.1).normalized() * (main.tree_r(int(ev.nr)) + 0.55)
 	match int(ev.ph):
 		0:
-			if f.geh(ziel, 7.0, delta) or ev.pt > 8.0:
+			if f.geh(ziel, 7.0, delta, true) or ev.pt > 8.0:
 				f.global_position = ziel
 				_phase(1)
 				ev.pose = "nagt"

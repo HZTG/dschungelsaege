@@ -49,7 +49,7 @@ func bauen() -> void:
 		pins.append(p)
 	# Update 159 ("Unser Team", heute Team-Brett, war nicht lesbar): Brett ein Drittel größer, dunkle Schrift, die den ganzen Zettel füllt
 	w.modell("TeamBrett", dinge.brett, Vector3.ZERO, AABB(Vector3(-1.4, 0, -0.2), Vector3(2.8, 2.5, 0.4)), w.PLATZ_GLB).scale = Vector3.ONE * BRETT
-	w.schild("TEAM-BRETT", Vector3(0, 2.27, -0.12) * BRETT, dinge.brett, 80, Color(0.16, 0.08, 0.02))
+	w.schild("TEAMBRETT", Vector3(0, 2.27, -0.12) * BRETT, dinge.brett, 80, Color(0.16, 0.08, 0.02))
 	for i in 4:
 		var o := Vector3(0.93 - i * 0.62, 1.6, -0.1) * BRETT
 		var nm = w.schild("", o + Vector3(0, 0.16, 0), dinge.brett, 38)  # Update 196: eigene Zeile, damit nur ein langer Name kleiner wird
@@ -150,7 +150,7 @@ func target(pos: Vector3) -> Array:
 
 
 func prompt(t: Array) -> String:
-	return {"pult": "[E] Im Tagebuch blättern (Legende, Erfolge)", "karte": "[E] Weltkarte groß ansehen", "brett": "[E] Team-Brett: winken, Geschenke"}.get(str(t[2]), "")
+	return {"pult": "[E] Im Tagebuch blättern (Legende, Erfolge)", "karte": "[E] Weltkarte groß ansehen", "brett": "[E] Teambrett: winken, Geschenke"}.get(str(t[2]), "")
 
 
 func use(t: Array) -> void:
@@ -177,5 +177,5 @@ func blick() -> Array:
 		return [dinge.karte.global_position + Vector3(0, 1.8, 0) + dinge.karte.global_transform.basis.x * 1.6, main.icon_tex("item_karte"), s2]
 	if w.schaut(dinge.brett.global_position + Vector3(0, 1.6, 0), 8.0, 0.88):
 		return [dinge.brett.global_position + Vector3(0, 2.0, 0) + dinge.brett.global_transform.basis.x * 1.8, main.icon_tex("helfer0"),
-			"[b]Team-Brett[/b]  ·  %d im Spiel\nAuf jedem Zettel: wo jemand ist und was er trägt.\n[E]: winken und Geschenke aus dem Rucksack." % main.players_node.get_child_count()]
+			"[b]Teambrett[/b]  ·  %d im Spiel\nAuf jedem Zettel: wo jemand ist und was er trägt.\n[E]: winken und Geschenke aus dem Rucksack." % main.players_node.get_child_count()]
 	return []

@@ -26,7 +26,7 @@ func _init() -> void:
 	z = -17
 	ab = 19
 	plaetze = 8
-	titel = "Pilz-Kettenflieger"
+	titel = "Pilzkettenflieger"
 	icon = "ww_flieger"
 
 

@@ -17,8 +17,8 @@ const SPAET := ["leuchtturm", "uboot", "drache", "klavier"]
 const SPAET_ZONEN := [18, 22]
 const NAMEN := {
 	"leuchtturm": "Leuchtturm im Wald", "uboot": "U-Boot im Teich", "drache": "Drache Zündel", "klavier": "Das Riesenklavier",
-	"altlager": "Euer altes Lager", "museum": "Das Affen-Museum", "kenner": "Der Baum, der euch kennt",
-	"kaugummi": "Kaugummi-Gustav", "rad": "Riesenrad", "rakete": "Baum-Rakete", "theater": "Puppentheater", "klang": "Klangtreppe", "nuss": "Der Nussknacker",
+	"altlager": "Euer altes Lager", "museum": "Das Affenmuseum", "kenner": "Der Baum, der euch kennt",
+	"kaugummi": "Kaugummi-Gustav", "rad": "Riesenrad", "rakete": "Baumrakete", "theater": "Puppentheater", "klang": "Klangtreppe", "nuss": "Der Nussknacker",
 	"zapf1": "Zapfs altes Haus", "zapf2": "Der Umzugswagen", "zapf3": "Herr Zapf steckt fest", "zapf4": "Zapfs Traumhaus",
 	"suppe1": "Der riesige Löffel", "suppe2": "Die Zwiebel, die weint", "suppe3": "Die sture Rübe", "suppe4": "Bodos Suppe",
 	"loch1": "Das Loch im Zaun", "loch2": "Das kichernde Loch", "loch3": "Das Loch unterm Tisch", "loch4": "Das Loch im Rahmen"}
@@ -27,13 +27,13 @@ const KETTEN_NAMEN := {"zapf": "Herr Zapf zieht um", "suppe": "Die Suppe vom Bä
 const ANDENKEN := {"kaugummi": "GummiHaus", "rad": "RadRad", "rakete": "RaketeKoerper", "theater": "TheaterBuehne", "klang": "KlangStamm", "nuss": "NussMann",
 	"zapf4": "Zapf", "suppe4": "Baer", "loch4": "Loch"}
 const TIPPS := [
-	"Tipp: Ab Runde 2 könnt ihr die großen Spaß-Sachen neu bemalen lassen, Stück für Stück von unten nach oben. Jede Runde hat eine eigene Farbe.",
+	"Tipp: Ab Runde 2 könnt ihr die großen Spielgeräte neu bemalen lassen, Stück für Stück von unten nach oben. Jede Runde hat eine eigene Farbe.",
 	"Tipp: In jeder neuen Runde nach dem Mega-Baum stehen andere große Dinge im Wald. Und eine neue kleine Geschichte zieht durch vier Zonen.",
 	"Tipp: Auch ganz hinten im Wald steht in jeder neuen Runde etwas anderes. Schau in Zone 18 und in Zone 22 nach.",
-	"Tipp: Knospe, Goldkäfer, Sternen-Schmiede und Kristall-Orgel haben in jeder neuen Runde noch einmal etwas für euch zu tun, und zwar etwas ganz anderes als beim ersten Mal.",
-	"Tipp: Ab Runde 2 melden sich alte Freunde aus Zone 13 bis 25 und brauchen euch noch einmal. Wer es ist und in welcher Zone, steht beim Runden-Chor am Platz.",
-	"Tipp: Der Runden-Chor am Platz bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
-	"Tipp: Ab Runde 2 öffnet euer Runden-Level die Hecken. Es fängt in jeder Runde bei 1 an und wächst mit jedem gefällten Baum. Was noch fehlt, steht auf der Zielkarte.",
+	"Tipp: Knospe, Goldkäfer, Sternenschmiede und Kristallorgel haben in jeder neuen Runde noch einmal etwas für euch zu tun, und zwar etwas ganz anderes als beim ersten Mal.",
+	"Tipp: Ab Runde 2 melden sich alte Freunde aus Zone 13 bis 25 und brauchen euch noch einmal. Wer es ist und in welcher Zone, steht beim Chor am Platz.",
+	"Tipp: Der Chor am Platz bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
+	"Tipp: Ab Runde 2 öffnet euer Rundenlevel die Hecken. Es fängt in jeder Runde bei 1 an und wächst mit jedem gefällten Baum. Was noch fehlt, steht auf der Zielkarte.",
 	"Tipp: In jeder neuen Runde kosten Axt, Rucksack, Sägemühle und Upgrades mehr. Mit euren goldenen Sägeblättern verdient ihr dafür viel mehr Geld.",
 ]
 

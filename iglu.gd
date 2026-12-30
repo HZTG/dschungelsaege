@@ -131,7 +131,7 @@ func req_setz() -> void:
 	if neu_ >= BLOECKE:
 		main._send_team(0, "Das Iglu im Wintertal steht! Geht rein, es ist innen viel größer.")
 		for p in leute_im_tal():
-			lohn(p.peer_id, "iglu", 8.0, "Fürs fertige Iglu gibt es Richtfest-Geld.", 1)
+			lohn(p.peer_id, "iglu", 8.0, "Fürs fertige Iglu gibt es Richtfestgeld.", 1)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -233,7 +233,7 @@ func _halle() -> void:
 	modell("w_rutsche", Vector3(9.4, 0, -4.6), halle, 1.0, 0.9)
 	modell("w_tunnel", Vector3(0, 0, -14.6), halle, 1.5, PI)
 	fk.schild(halle, tr("HINAUS"), Vector3(0, 3.1, -13.6), 90, Color(0.9, 0.97, 1.0), 0.0)
-	fk.schild(halle, tr("KAKAO-BAR"), Vector3(-9.2, 3.4, 8.6), 190, Color(0.08, 0.2, 0.42), PI - 0.8)
+	fk.schild(halle, tr("KAKAOBAR"), Vector3(-9.2, 3.4, 8.6), 190, Color(0.08, 0.2, 0.42), PI - 0.8)
 	wand = fk.schild(halle, "", Vector3(0, 5.6, 13.0), 170, Color(0.08, 0.2, 0.42))
 	for k in 4:
 		modell("w_tasse", Vector3(-8.2 + 0.4 * k, 1.21, 6.6 + 0.35 * k), halle)

@@ -125,7 +125,7 @@ static func fortschritt(s: float, ab: bool) -> float:
 
 # ---------------------------------------------------------------- Was auf der Straße steht
 
-const TAGE := ["Hühner-Tag", "Seifen-Tag", "Fässer-Tag", "Pilz-Tag"]
+const TAGE := ["Hühnertag", "Seifentag", "Fässertag", "Pilztag"]
 const TAG_ART := ["HiHuhn", "HiSchaum", "KuFass", "HiPilz"]
 const SCHANZEN := [150.0, 402.0, 560.0]
 ## Art: [halbe Breite, halbe Länge, Höhe]

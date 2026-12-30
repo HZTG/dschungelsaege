@@ -8,7 +8,7 @@ extends Node
 var main: Node
 var w: Node
 var headless := DisplayServer.get_name() == "headless"
-const HOLZBAU := ["Bank", "Zaun", "Ausguck", "Bruecke", "Treppe", "Steg", "Plattform", "Leiter", "Tisch", "Stuhl", "Baumhaus-Etage", "Haengematte"]
+const HOLZBAU := ["Bank", "Zaun", "Ausguck", "Bruecke", "Treppe", "Steg", "Plattform", "Leiter", "Tisch", "Stuhl", "Baumhausetage", "Haengematte"]
 const PRO_E := 2             # so viele Stämme pro [E]
 
 var stellen := {}           # id -> {node, geist, echt, schild, typ, drin, need}
@@ -251,7 +251,7 @@ func blick() -> Array:
 		var wp: Vector3 = (st.node as Node3D).global_position + Vector3(0, 1.2, 0)
 		if w.schaut(wp, 10.0, 0.9):
 			var s := "[b]Baustelle: %s[/b]\n[b]%d / %d[/b] Stämme eingebaut" % [main.PIECES[int(st.typ)].name, int(st.drin), int(st.need)]
-			s += "\nStämme im Rucksack herbringen, [E]: Brett für Brett wächst es hoch.\nOhne Rucksack-Holz nimmt [E] Holz aus dem Holzlager."
+			s += "\nStämme im Rucksack herbringen, [E]: Brett für Brett wächst es hoch.\nOhne Rucksackholz nimmt [E] Holz aus dem Holzlager."
 			s += "\n[color=#6b4a1e]Abbauen: im Bau-Modus [B] mit Rechtsklick (Holz geht ins Lager)[/color]"
 			return [wp + Vector3(0, 0.6, 0), main.icon_tex("st_werkbank"), s]
 	return []

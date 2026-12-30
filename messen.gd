@@ -376,7 +376,7 @@ func bauen() -> void:
 	marke = fk.teil(node, GLB, "MessMarke", Vector3(-0.93, 0.2, 0))
 	var y := [1.968, 1.706, 1.444, 1.182, 0.92]
 	for i in 5:
-		zeilen.append(fk.schild(node, "STAMM-REKORDE" if i == 0 else "", Vector3(0.24, y[i], -0.04), 30 if i in [0] else (24 if i in [1, 3] else 28), Color(0.98, 0.9, 0.72) if i % 2 == 0 else Color(0.28, 0.15, 0.06)))
+		zeilen.append(fk.schild(node, "STAMMREKORDE" if i == 0 else "", Vector3(0.24, y[i], -0.04), 30 if i in [0] else (24 if i in [1, 3] else 28), Color(0.98, 0.9, 0.72) if i % 2 == 0 else Color(0.28, 0.15, 0.06)))
 	for i in 5:  # 10, 20 ... 40 Meter an der Latte
 		if i > 0:
 			fk.schild(node, str(i * 10), Vector3(-0.6, 0.15 + i * 0.75 - 0.09, -0.045), 26, Color(0.12, 0.08, 0.04))
@@ -387,7 +387,7 @@ func bauen() -> void:
 func _tafel() -> void:
 	var a := bester(0)
 	var b := bester(2)
-	var t := ["STAMM-REKORDE", "Längster Stamm:", "%s  %s" % [meter(a[0]), a[1]] if a[0] > 0 else "noch keiner", "Dickster Stamm:", "%s  %s" % [meter(b[0]), b[1]] if b[0] > 0 else "noch keiner"]
+	var t := ["STAMMREKORDE", "Längster Stamm:", "%s  %s" % [meter(a[0]), a[1]] if a[0] > 0 else "noch keiner", "Dickster Stamm:", "%s  %s" % [meter(b[0]), b[1]] if b[0] > 0 else "noch keiner"]
 	for i in 5:
 		var l: Label3D = zeilen[i]
 		if l.text != t[i]:
@@ -484,7 +484,7 @@ func prompt(t: Array) -> String:
 			return "Lauf zum anderen Ende!   [E] Band loslassen"
 		"weiter":
 			return "Weiter bis zum anderen Ende!"
-	return "[E] Stamm-Rekorde" if main.unlocked_zone >= AB_ZONE else "Stamm-Rekorde: ab Zone %d" % AB_ZONE
+	return "[E] Stammrekorde" if main.unlocked_zone >= AB_ZONE else "Stammrekorde: ab Zone %d" % AB_ZONE
 
 
 func use(t: Array) -> void:
@@ -503,7 +503,7 @@ func use(t: Array) -> void:
 func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
-	main.overlay_title.text = "STAMM-REKORDE"
+	main.overlay_title.text = "STAMMREKORDE"
 	g.kachel(body, "f_messen", main.guistil.GOLD, "So geht's", "1. Such einen Stamm mit roten Bändern.\n2. Drück [E] an einem Ende.\n3. Lauf hinüber und drück [E] am anderen Ende.\nHeute gibt es noch [b]%d-mal[/b] Geld." % maxi(0, PREIS_MAX - fk.heute_n(main._my_id(), "messen")), [], "card_max")
 	var ra: GridContainer = g.raster(body)
 	for z in range(1, mini(main.unlocked_zone, main.MAX_ZONE) + 1):

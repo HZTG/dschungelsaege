@@ -9,8 +9,8 @@ const ART := {
 	"zettel": ["Zettel ankleben", "Hinten am Hut klebt ein lustiger Zettel. Alle können ihn lesen, nur einer nicht.", "f_brief", 60.0, "%s hat hinter dir gekichert. Klebt da etwas?"],
 	"enten": ["Entenkinder rufen", "Fünf kleine Entchen halten deinen Freund für ihre Mama.", "item_ente", 50.0, "%s hat Entenkinder gerufen. Sie halten dich für ihre Mama!"],
 	"ballon": ["Kopf aufpumpen", "Der Kopf wird groß wie ein Ballon. Am Ende macht es Pffft.", "u_kopf", 25.0, "%s hat deinen Kopf aufgepumpt!"],
-	"blumen": ["Blümchen-Füße", "Überall, wo dein Freund hintritt, wachsen Blumen.", "hi_blume0", 40.0, "%s hat dir Blumensamen in die Schuhe gestreut."],
-	"quietsch": ["Quietsche-Schuhe", "Jeder Schritt quietscht wie eine Badeente.", "item_stiefel", 35.0, "%s hat dir Quietsche-Enten in die Schuhe gesteckt!"],
+	"blumen": ["Blümchenfüße", "Überall, wo dein Freund hintritt, wachsen Blumen.", "hi_blume0", 40.0, "%s hat dir Blumensamen in die Schuhe gestreut."],
+	"quietsch": ["Quietscheschuhe", "Jeder Schritt quietscht wie eine Badeente.", "item_stiefel", 35.0, "%s hat dir Quietscheenten in die Schuhe gesteckt!"],
 	"wolke": ["Regenwolke schicken", "Eine kleine Wolke klebt unter den Füßen. Es spritzt bei jedem Schritt.", "wetter_regen", 35.0, "%s hat dir eine kleine Regenwolke geschickt."],
 }
 const REICH := 5.0
@@ -83,6 +83,7 @@ func streich_fx(peer: int, art: String, dauer: float, n: int) -> void:
 			for i in ENTEN:
 				var e: MeshInstance3D = fk.teil(main, "spaetbauten", "UeKueken", p.global_position + Vector3(0, 0, 0.6 + i * 0.3), 0.0, 0.42 if i > 0 else 0.5)
 				d.teile.append(e)
+				main.laufregel.dazu(e, 0.7, {"huepft": true})
 			main.play_sfx("quak", p.global_position, -4.0, 1.8)
 		"ballon":
 			main.play_sfx("boing", p.global_position, -4.0, 0.7)

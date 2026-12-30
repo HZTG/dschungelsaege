@@ -14,7 +14,7 @@ const TIER := {
 	"troedel": ["Schildkröte Trödel", "Eine Schildkröte! Sie heißt Trödel und hat alle Zeit der Welt.", 1.0, ["Guten ... Morgen. Oder ... Abend?", "Ich bin schon ... fast ... da.", "Eile ist etwas für Affen."]],
 	"pingu": ["Pinguin Frostel", "Ein Pinguin! Er heißt Frostel. Niemand weiß, wie er in den Dschungel kam.", 1.15, ["Ganz schön warm hier. Hat jemand Eis?", "Ich watschle nicht. Ich schreite.", "Der Schal ist Mode. Nicht wegen der Kälte."]],
 	"schnabi": ["Schnabeltier Knut", "Ein Schnabeltier! Oder eine Ente mit Fell? Es heißt Knut.", 1.1, ["Bin ich eine Ente? Bin ich ein Biber? Ja.", "Mein Schnabel ist echt. Zieh nicht dran.", "Ich lege auch Eier. Aber nur, wenn keiner guckt."]],
-	"kueken": ["Riesen-Küken Krümeline", "Ein Küken! Es heißt Krümeline und ist jetzt schon größer als ein Huhn.", 1.0, ["PIEP! Oh, das war laut.", "Ich bin noch klein!", "Hast du Krümel? Ich esse auch Säcke voll."]],
+	"kueken": ["Riesenküken Krümeline", "Ein Küken! Es heißt Krümeline und ist jetzt schon größer als ein Huhn.", 1.0, ["PIEP! Oh, das war laut.", "Ich bin noch klein!", "Hast du Krümel? Ich esse auch Säcke voll."]],
 }
 const REIT := ["strauss", "troedel"]
 const BRUT_S := 420.0          # so lange trägt man das Ei
@@ -287,6 +287,7 @@ func schlupf_fx(peer: int, art: String) -> void:
 	f.scale = Vector3.ONE * 0.05
 	f.create_tween().tween_property(f, "scale", Vector3.ONE * BABY, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	gast = {"n": f, "t": 0.0}
+	main.laufregel.dazu(f, 1.2, {"huepft": true, "aus": func(): return gast.is_empty() or float(gast.t) < 6.0})
 
 
 ## Erst Freudensprünge, dann läuft das Kleine schon mal ins Camp vor
@@ -299,10 +300,13 @@ func _gast(delta: float) -> void:
 		n.bewegen(delta, 0.0, "freude" if gast.t < 3.5 else "")
 		return
 	var w: Vector3 = main._flat(main.CENTER) - main._flat(n.position)
-	n.position += w.normalized() * delta * 4.0
+	var vor := n.position
+	n.position = main.lplan.geh(gast, vor, vor + w, delta * 4.0, delta, true)
+	if n.position != vor:
+		w = n.position - vor
 	n.rotation.y = lerp_angle(n.rotation.y, atan2(-w.x, -w.z), minf(1.0, delta * 5.0))
 	n.bewegen(delta, 4.0)
-	if gast.t > 11.0 or w.length() < 14.0:
+	if gast.t > 11.0 or main._flat(main.CENTER).distance_to(main._flat(n.position)) < 14.0:
 		main.chips(n.position + Vector3(0, 0.4, 0), Color(0.8, 0.7, 0.5), 10)
 		n.queue_free()
 		gast = {}
@@ -328,6 +332,8 @@ func _takt(_delta: float) -> void:
 			n.position = Vector3(randf_range(-3.0, 3.0), 0, randf_range(-FELD.y, 0.6))
 			figuren[art] = {"n": n, "blase": fk.blase(n, 1.0), "ziel": n.position, "warte": randf_range(1.0, 5.0), "freude": 0.0, "ruf": 0.0, "was": ""}
 			figuren[art].blase.top_level = true
+			var gross_: bool = n.art in PLATZ_TIER
+			main.laufregel.dazu(n, 1.7 if gross_ else 1.2, {"koerper": 0.5 if gross_ else 0.0, "huepft": not gross_})
 
 
 ## So viel Platz brauchen zwei Tiere (Mitte zu Mitte), kleine weniger

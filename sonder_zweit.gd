@@ -182,7 +182,7 @@ func _haeuser() -> void:
 	var feiert = await _sieht(ada, "fk.taverne.feier_t > 0.0")
 	_pruef(feiert == true, "Ben zieht am Seil, auch bei Ada wird gefeiert")
 	await _tu([ada], str(main.get_path_to(tav)), "req_trinken", [4], platz)
-	_pruef(main.buffs.get(ada, {}).has("leucht"), "Ada trinkt Glüh-Limo")
+	_pruef(main.buffs.get(ada, {}).has("leucht"), "Ada trinkt Glühlimo")
 	main.money = 500.0
 
 

@@ -204,12 +204,23 @@ func req_auspacken() -> void:
 	var l := vor_haus(nm)
 	if l.is_empty() or not _bei_haus(s, nm):
 		return
-	var p: Dictionary = l[-1]
+	auspacken(int(l[-1].id), s)
+
+
+## Host: Päckchen id, mit [E] oder mit der Axt (aufhieb.gd). Nur wer es bekommt
+func auspacken(id: int, s: int) -> void:
+	var nm: String = main._pname(s)
+	var l := vor_haus(nm)
+	var k: int = l.find_custom(func(q): return int(q.id) == id)
+	if k < 0:
+		return
+	var p: Dictionary = l[k]
+	fk.aufhieb.auf("g%d" % id, [[str(p.item), 1]], s)
 	st().erase(p)
 	if main.ITEMS.has(str(p.item)):
 		main._give(s, str(p.item), 1)
 	main.sync_prog.rpc(main.prog)
-	fx.rpc(main.haus._welt(main.haus.index_von(nm), VOR_HAUS) + Vector3(0, (l.size() - 1) * 0.62 + 0.4, 0), str(p.item), str(p.text))
+	fx.rpc(main.haus._welt(main.haus.index_von(nm), VOR_HAUS) + Vector3(0, k * 0.62 + 0.4, 0), str(p.item), str(p.text))
 	main._tell(s, "Das war von %s!" % str(p.von))
 
 
@@ -219,7 +230,7 @@ func _bei_haus(peer: int, nm: String) -> bool:
 	return p != null and i >= 0 and main._flat(p.global_position).distance_to(main._flat(main.haus._welt(i, VOR_HAUS))) < 6.0
 
 
-## Paket gepackt oder abgestellt (item leer), oder ausgepackt: Deckel fliegt weg, die Karte schwebt hoch
+## Paket gepackt oder abgestellt (item leer), oder ausgepackt: die Karte schwebt hoch (Deckel und Inhalt: aufhieb.gd)
 @rpc("authority", "call_local", "reliable")
 func fx(o: Vector3, item: String, karte: String) -> void:
 	if headless:
@@ -232,13 +243,6 @@ func fx(o: Vector3, item: String, karte: String) -> void:
 	main.float_text(o + Vector3(0, 1.2, 0), main.ITEMS[item].name, Color(1, 0.9, 0.4), 64)
 	if karte != "":
 		main.float_text(o + Vector3(0, 1.9, 0), karte, Color(1, 0.97, 0.88), 48)
-	var d: Node3D = fk.teil(main, "freunde", "PaketDeckel", o)
-	var tw := create_tween()
-	tw.tween_property(d, "position", o + Vector3(0.7, 1.4, 0.2), 0.35).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(d, "rotation", Vector3(1.2, 2.0, 2.4), 0.8)
-	tw.tween_property(d, "position", o + Vector3(1.0, -0.4, 0.3), 0.35).set_ease(Tween.EASE_IN)
-	tw.tween_property(d, "scale", Vector3.ONE * 0.01, 0.4)
-	tw.tween_callback(d.queue_free)
 
 
 # ---------------------------------------------------------------- [E] und Fenster

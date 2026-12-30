@@ -62,7 +62,7 @@ const STIMMUNG := {
 	17: ["Graue Asche, stille Luft", "wind", [92.5, 138.5, 185.0, 220.0]],
 	18: ["Glitzernde Grotten", "kling", [146.75, 220.0, 293.75, 370.0]],
 	19: ["Nachts leuchten die Pilze", "summ", [116.5, 174.5, 233.0, 277.25]],
-	20: ["Nebelwald: folg den Glühwürmchen zum Moos-Riesen", "tropf", [123.5, 185.0, 247.0, 293.75]],
+	20: ["Nebelwald: folg den Glühwürmchen zum Moosriesen", "tropf", [123.5, 185.0, 247.0, 293.75]],
 	21: ["Blütenblätter im Wind", "vogel", [174.5, 261.5, 349.25, 440.0]],
 	22: ["Goldenes Licht", "vogel", [164.75, 247.0, 329.5, 415.25]],
 	23: ["Sterne zwischen den Kronen", "grille", [103.75, 155.5, 207.75, 246.75]],
@@ -1037,7 +1037,7 @@ func selbsttest() -> Array:
 	zone_jetzt = alt[0]
 	titel_z = alt[1]
 	titel_cd = alt[2]
-	if str(main.ZONES[13].name) != "Bambus-Schlucht" or str(main.ZONES[24].name) != "Kristall-Hain":
+	if str(main.ZONES[13].name) != "Bambusschlucht" or str(main.ZONES[24].name) != "Kristallhain":
 		f.append("zonen namen")
 	# ein Baum steht nie in einem Ort
 	var i0 := -1

@@ -95,6 +95,8 @@ func _process(delta: float) -> void:
 		var e: Array = LEUTE[k]
 		da[k] = FIGUR.neu(main, haus().node, FIGUR.RONNY.merged({"sc_a": 0, "ja_a": 0}, true).merged(e[1], true), e[2], e[3], e[4])
 		da[k].schild.kopfueber = k == "dieter"
+		if k in ["klau", "kruemel", "gisela"]:   # die drei laufen vor dem Haus umher
+			main.laufregel.dazu(da[k], 1.0, {"aus": func(): return act.has(k) or k == "kruemel" and ritt.has("t")})
 		return
 	spruch_t -= delta
 	if spruch_t < 0.0:

@@ -13,11 +13,11 @@ const RUEHR_SEK := 1.5
 const SEIFE_MAX := 6
 ## k -> [Name, Zutaten, Text, Modell, Bild]
 const REZEPTE := {
-	"fackel": ["Harz-Fackel", {"harz": 3}, "10 Minuten Licht für dich. Alle sehen, wo du bist.", "HarzFackel", "pc_laterne"],
-	"griff": ["Kleber-Griff", {"harz": 4, "kohle": 1}, "6 Minuten +8 % Schaden: die Axt rutscht nicht mehr.", "HarzGriff", "t_krit"],
-	"bonbon": ["Harz-Bonbon", {"harz": 2, "banane": 1}, "5 Minuten +10 % Lauf-Tempo.", "HarzBonbon", "item_banane"],
-	"leim": ["Harz-Leim", {"harz": 4}, "10 Minuten macht die Papiermühle doppelt Papier.", "HarzLeim", "item_harz"],
-	"seife": ["Harz-Seife", {"harz": 3, "kokos": 1}, "2 Stück fürs Badehaus: sauber bleibt man doppelt so lang.", "HarzSeife", "item_kokos"],
+	"fackel": ["Harzfackel", {"harz": 3}, "10 Minuten Licht für dich. Alle sehen, wo du bist.", "HarzFackel", "pc_laterne"],
+	"griff": ["Klebergriff", {"harz": 4, "kohle": 1}, "6 Minuten +8 % Schaden: die Axt rutscht nicht mehr.", "HarzGriff", "t_krit"],
+	"bonbon": ["Harzbonbon", {"harz": 2, "banane": 1}, "5 Minuten +10 % Tempo.", "HarzBonbon", "item_banane"],
+	"leim": ["Harzleim", {"harz": 4}, "10 Minuten macht die Papiermühle doppelt Papier.", "HarzLeim", "item_harz"],
+	"seife": ["Harzseife", {"harz": 3, "kokos": 1}, "2 Stück fürs Badehaus: sauber bleibt man doppelt so lang.", "HarzSeife", "item_kokos"],
 }
 const DAUER := {"fackel": 600.0, "griff": 360.0, "bonbon": 300.0, "leim": 600.0}
 
@@ -34,7 +34,7 @@ var fackeln := {}            # peer -> [Knoten, Ende in Spielzeit]
 
 func _init() -> void:
 	ab = 7
-	titel = "Harz-Küche"
+	titel = "Harzküche"
 	neu_text = "Aus Harz werden Fackeln, Seife, Leim und Bonbons."
 	icon = "item_harz"
 	PLATZ = AABB(Vector3(-2.7, 0.1, -2.1), Vector3(5.4, 3.7, 4.2))
@@ -50,7 +50,7 @@ func rest() -> float:
 
 func _ort() -> void:
 	teil("HarzKueche").mesh = main.glb_mesh("res://models/werkviertel.glb", "HarzKueche")  # Update 149
-	schild("HARZ-KÜCHE", Vector3(0, 2.5, -1.665), 38)
+	schild("HARZKÜCHE", Vector3(0, 2.5, -1.665), 38)
 	sud = teil("HarzSud", KESSEL + Vector3(0, 0.06, 0))
 	loeffel = teil("KochLoeffel", KESSEL)
 	for i in 5:
@@ -137,14 +137,14 @@ func geben(s: int, k: String) -> void:
 		"seife":
 			var h := daten("harzkueche")
 			h["seife"] = mini(SEIFE_MAX, int(h.get("seife", 0)) + 2)
-			main._tell(s, "2 Harz-Seifen liegen jetzt im Badehaus bereit.")
+			main._tell(s, "2 Harzseifen liegen jetzt im Badehaus bereit.")
 		"leim":
 			fk.papier.daten("papier")["leim"] = jetzt() + DAUER.leim
-			main._tell(s, "Harz-Leim ist in der Papiermühle: 10 Minuten doppelt Papier!")
+			main._tell(s, "Harzleim ist in der Papiermühle: 10 Minuten doppelt Papier!")
 		"fackel":
 			fk.buff(s, "fackel", DAUER.fackel)
 			fackel_fx.rpc(s, DAUER.fackel)
-			main._tell(s, "Die Harz-Fackel brennt 10 Minuten an deinem Rücken.")
+			main._tell(s, "Die Harzfackel brennt 10 Minuten an deinem Rücken.")
 		_:
 			fk.buff(s, k, DAUER[k])
 			main._tell(s, "%s: %s" % [REZEPTE[k][0], REZEPTE[k][2]])
@@ -245,7 +245,7 @@ func _nah(delta: float) -> void:
 	feuer.light_energy = (1.6 if kocht else 0.7) + sin(zt * 11.0) * 0.15
 	(figur.k as Node3D).rotation.x = -0.12 + sin(zt * 2.0) * 0.03
 	if _ziel():
-		var s := "[b]Harz-Küche[/b]\n"
+		var s := "[b]Harzküche[/b]\n"
 		if kocht:
 			s += "%s kocht: noch [b]%d[/b] Sekunden\nUmrühren macht es schneller." % [REZEPTE[str(topf().k)][0], int(ceil(rest()))]
 		elif voll:
@@ -279,7 +279,7 @@ func use(_t: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("HARZ-KÜCHE", "item_harz", "Rosa kocht aus Harz nützliche Sachen.")
+	kopf("HARZKÜCHE", "item_harz", "Rosa kocht aus Harz nützliche Sachen.")
 	var harz := int(main.my_inv.get("harz", 0)) + int(main.prog.get("regal", {}).get("harz", 0))
 	main.guistil.kachel(main.overlay_body, "item_harz", Color(1.0, 0.7, 0.3), "Ihr habt %d Harz" % harz if topf().is_empty() else "Der Topf ist gerade voll", "Harz tropft beim Fällen aus den Bäumen. Auch das Regal zählt mit.", [], "card_max")
 	var ra: GridContainer = main.guistil.raster(main.overlay_body)

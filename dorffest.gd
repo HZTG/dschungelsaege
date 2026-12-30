@@ -29,7 +29,7 @@ const TUEREN := [
 	["rucksack", "Ein Bonbon mit drei Seitentaschen. Bitte sehr!", "Huch, mein Rucksack hat euch angebellt."],
 	["huette", "Die Helfer haben zusammengelegt: ein Bonbon.", "Die Helfer sagen, sie haben Feierabend. Buh."],
 	["Tierhaus", "Ein Bonbon! Es wurde nur einmal kurz angeleckt.", "Hier wohnt der Schreck der Nacht. Er heißt Flauschi."],
-	["erfinder", "Meine Bonbon-Maschine funktioniert! Schnell, bevor sie es merkt.", "Meine Grusel-Maschine funktioniert leider auch."],
+	["erfinder", "Meine Bonbonmaschine funktioniert! Schnell, bevor sie es merkt.", "Meine Gruselmaschine funktioniert leider auch."],
 ]
 const LAMPION := [Color(1.0, 0.32, 0.22), Color(1.0, 0.72, 0.16), Color(0.3, 0.75, 0.4), Color(0.35, 0.6, 1.0), Color(0.95, 0.45, 0.75)]
 const MELODIE := [0, 4, 7, 7, 9, 7, 4, 0, 2, 4, 5, 5, 4, 2, 0, 4, 7, 12, 9, 7]

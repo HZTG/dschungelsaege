@@ -33,7 +33,7 @@ var tafel_t := 0.0
 func _init() -> void:
 	_init_ort(6)
 	titel = "Festwiese"
-	neu_text = "Hier wechseln sich der Zirkus und der Holzfäller-Wettkampf ab."
+	neu_text = "Hier wechseln sich der Zirkus und der Holzfällerwettkampf ab."
 	icon = "zk_hut"
 	PLATZ = AABB(Vector3(-7.0, 0.1, -8.0), Vector3(14.0, 8.0, 16.0))
 
@@ -125,7 +125,7 @@ func _tafel_text() -> String:
 		return z + tr("Heute: Zirkus Banani!") + "\n" + tr("Wer mag, tritt selbst auf.") + "\n\n" + zirkus.beste()
 	for i in range(1, RUNDE.size()):
 		if heute(i) != "":
-			return z + tr("Heute ist hier Ruhe.") + "\n\n" + tr("Zirkus" if heute(i) == "zirkus" else "Holzfäller-Wettkampf") + "\n" + tr("kommt morgen!" if i == 1 else "kommt in %d Tagen.") % ([] if i == 1 else [i])
+			return z + tr("Heute ist hier Ruhe.") + "\n\n" + tr("Zirkus" if heute(i) == "zirkus" else "Holzfällerwettkampf") + "\n" + tr("kommt morgen!" if i == 1 else "kommt in %d Tagen.") % ([] if i == 1 else [i])
 	return z
 
 

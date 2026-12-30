@@ -7,7 +7,7 @@ const PLATZ := AABB(Vector3(-3.4, 0, -3.4), Vector3(6.8, 1.0, 6.8))
 const R := 2.55
 const TIEF := 0.95
 const DAUER := 5.2
-const SCHILD := "KITZEL-SAND\nBetreten macht Spaß"
+const SCHILD := "KITZELSAND\nBetreten macht Spaß"
 const LACHT := ["Hihi!", "Hihihi! Aufhören!", "HAHAHA! Nicht unter dem Fuß!", "HAHAHAHA! Mein Bauch!", "HAAAHAHAHA! PLOPP!"]
 
 var sand: Node3D

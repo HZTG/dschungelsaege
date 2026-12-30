@@ -14,13 +14,13 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/ausbau.glb"
 ## Je Station die Teile für Stufe 2, 3, 4, 5: [Modell, Name im Fenster]
 const TEILE := {
-	"schmiede": [["Schmiede2", "Kohle-Kiste"], ["Schmiede3", "Zangen-Ständer"], ["Schmiede4", "Großer Blasebalg"], ["Schmiede5", "Goldener Amboss"]],
-	"rucksack": [["Rucksack2", "Stoffballen-Regal"], ["Rucksack3", "Leder-Rahmen"], ["Rucksack4", "Nähmaschine"], ["Rucksack5", "Riesen-Rucksack"]],
-	"muehle": [["Muehle2", "Späne-Karre"], ["Muehle3", "Bretter-Stapel"], ["Muehle4", "Stamm-Kran"], ["Muehle5", "Goldenes Sägeblatt"]],
-	"garage": [["Garage2", "Reifen-Stapel"], ["Garage3", "Werkzeug-Wagen"], ["Garage4", "Zapfsäule"], ["Garage5", "Goldener Motor"]],
-	"werkbank": [["Werkbank2", "Leim-Fass"], ["Werkbank3", "Sägebock"], ["Werkbank4", "Drechselbank"], ["Werkbank5", "Goldener Hammer"]],
-	"huette": [["Huette2", "Stiefel-Regal"], ["Huette3", "Wasserpumpe"], ["Huette4", "Suppen-Kessel"], ["Huette5", "Goldene Glocke"]],
-	"trophaeen": [["Trophaeen2", "Sieger-Banner"], ["Trophaeen3", "Siegerpodest"], ["Trophaeen4", "Pokal-Vitrine"], ["Trophaeen5", "Riesen-Pokal"]],
+	"schmiede": [["Schmiede2", "Kohlenkiste"], ["Schmiede3", "Zangenständer"], ["Schmiede4", "Großer Blasebalg"], ["Schmiede5", "Goldener Amboss"]],
+	"rucksack": [["Rucksack2", "Stoffballenregal"], ["Rucksack3", "Lederrahmen"], ["Rucksack4", "Nähmaschine"], ["Rucksack5", "Riesenrucksack"]],
+	"muehle": [["Muehle2", "Spänekarre"], ["Muehle3", "Bretterstapel"], ["Muehle4", "Stammkran"], ["Muehle5", "Goldenes Sägeblatt"]],
+	"garage": [["Garage2", "Reifenstapel"], ["Garage3", "Werkzeugwagen"], ["Garage4", "Zapfsäule"], ["Garage5", "Goldener Motor"]],
+	"werkbank": [["Werkbank2", "Leimfass"], ["Werkbank3", "Sägebock"], ["Werkbank4", "Drechselbank"], ["Werkbank5", "Goldener Hammer"]],
+	"huette": [["Huette2", "Stiefelregal"], ["Huette3", "Wasserpumpe"], ["Huette4", "Suppenkessel"], ["Huette5", "Goldene Glocke"]],
+	"trophaeen": [["Trophaeen2", "Siegerbanner"], ["Trophaeen3", "Siegerpodest"], ["Trophaeen4", "Pokalvitrine"], ["Trophaeen5", "Riesenpokal"]],
 }
 const PLATZ_X := [1.6, 0.45, -0.95, -2.55]  # Stufe 2-5 am Ausbau-Platz (stationen.DEKO_PLATZ)
 const WAND_Z := 1.0

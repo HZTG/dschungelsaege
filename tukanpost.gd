@@ -43,7 +43,7 @@ var antwort_an := 0                # Antwort direkt bei Paule: geht an diesen Fr
 
 func _init() -> void:
 	_init_216("tukanpost")
-	titel = "Tukan-Post"
+	titel = "Tukanpost"
 
 
 func bauen() -> void:
@@ -53,7 +53,7 @@ func bauen() -> void:
 	fk.verstecken(self)
 	neu("TukanPost")
 	fk.kollision(node, [[Vector3(0.75, 1.0, 0.9), Vector3(0, 0.5, 0.15)]])
-	fk.schild(node, "TUKAN-POST", Vector3(0, 0.92, -0.145), 30, Color(1, 0.83, 0.35))
+	fk.schild(node, "TUKANPOST", Vector3(0, 0.92, -0.145), 30, Color(1, 0.83, 0.35))
 	if headless:
 		return
 	paule = figur("tukan", node, STANGE)
@@ -190,6 +190,7 @@ func _process(delta: float) -> void:
 		var u := clampf(uhr / dauer, 0.0, 1.0)
 		var alt := n.global_position
 		n.global_position = start.lerp(_ziel() if phase == "hin" else wo(STANGE), smoothstep(0.0, 1.0, u)) + Vector3(0, sin(u * PI) * minf(16.0, 2.0 + dauer * 2.0), 0)
+		n.global_position = main.laufregel.gesicht(n.global_position)
 		dreht(paule, n.global_position - alt, delta)
 		bewegen(paule, delta, 0.0, "flug")
 		return
@@ -228,7 +229,7 @@ func use(t: Array) -> void:
 func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
-	fk.pakete.kopf("TUKAN-POST", "Paule merkt sich jede Nachricht. Fast jedes Wort jedenfalls.")
+	fk.pakete.kopf("TUKANPOST", "Paule merkt sich jede Nachricht. Fast jedes Wort jedenfalls.")
 	var l := empfaenger()
 	if antwort_an != 0 and main._player(antwort_an):
 		l = [[antwort_an, main._pname(antwort_an)]]

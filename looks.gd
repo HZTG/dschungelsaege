@@ -6,7 +6,7 @@ const LOOKS := [
 	{"name": "Holz", "ab": 1, "niete": Color(0.95, 0.76, 0.32), "rand": Color(1.0, 0.8, 0.35), "brett": Color(0.31, 0.18, 0.1), "plakette": Color(0.26, 0.14, 0.06), "knopf": Color(0.98, 0.72, 0.24), "ruhig": Color(0.7, 0.45, 0.26)},
 	{"name": "Bambus", "ab": 3, "niete": Color(0.86, 0.72, 0.42), "rand": Color(0.78, 0.86, 0.42), "brett": Color(0.19, 0.27, 0.11), "plakette": Color(0.13, 0.24, 0.09), "knopf": Color(0.96, 0.84, 0.36), "ruhig": Color(0.6, 0.5, 0.26)},
 	{"name": "Stein", "ab": 6, "niete": Color(0.7, 0.75, 0.78), "rand": Color(0.72, 0.8, 0.86), "brett": Color(0.22, 0.26, 0.27), "plakette": Color(0.16, 0.19, 0.23), "knopf": Color(0.98, 0.62, 0.28), "ruhig": Color(0.52, 0.56, 0.62)},
-	{"name": "Dschungel-Tempel", "ab": 10, "niete": Color(0.3, 0.9, 0.75), "rand": Color(0.35, 0.88, 0.74), "brett": Color(0.07, 0.2, 0.18), "plakette": Color(0.05, 0.2, 0.19), "knopf": Color(0.95, 0.78, 0.42), "ruhig": Color(0.3, 0.55, 0.52)},
+	{"name": "Dschungeltempel", "ab": 10, "niete": Color(0.3, 0.9, 0.75), "rand": Color(0.35, 0.88, 0.74), "brett": Color(0.07, 0.2, 0.18), "plakette": Color(0.05, 0.2, 0.19), "knopf": Color(0.95, 0.78, 0.42), "ruhig": Color(0.3, 0.55, 0.52)},
 	{"name": "Gold", "ab": 15, "niete": Color(1.0, 0.97, 0.8), "rand": Color(1.0, 0.86, 0.38), "brett": Color(0.37, 0.08, 0.1), "plakette": Color(0.33, 0.05, 0.09), "knopf": Color(1.0, 0.8, 0.28), "ruhig": Color(0.68, 0.24, 0.27)},
 ]
 const ZIER := preload("res://ui/fenster_zier.png")

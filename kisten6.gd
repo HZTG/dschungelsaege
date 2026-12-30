@@ -218,7 +218,7 @@ func beute_text(b: Array) -> String:
 func schluessel_geben(s: int, n: int, wo: Vector3) -> void:
 	w.d()["schluessel"] = schluessel() + n
 	w.senden()
-	main._tell(s, "Ein Schlüssel! Er hängt jetzt am Team-Schlüsselbund (%d). Passt in jede verschlossene Kiste." % schluessel())
+	main._tell(s, "Ein Schlüssel! Er hängt jetzt am Teamschlüsselbund (%d). Passt in jede verschlossene Kiste." % schluessel())
 	schluessel_fx.rpc(wo)
 
 
@@ -383,7 +383,7 @@ func prompt(t: Array) -> String:
 	var nm: String = NAMEN[int(e.rar)]
 	if bool(e.schloss):
 		if schluessel() <= 0:
-			return "%s ist verschlossen. Kein Schlüssel im Team-Schlüsselbund!" % nm
+			return "%s ist verschlossen. Kein Schlüssel im Teamschlüsselbund!" % nm
 		return "[E] %s aufschließen (Schlüsselbund: %d)" % [nm, schluessel()]
 	return "[E] %s mit dem Brecheisen aufhebeln" % nm
 
@@ -414,7 +414,7 @@ func blick() -> Array:
 	var s := "[b][color=%s]%s[/color][/b]  ·  %s" % [HTML[r], NAMEN[r], ["gewöhnlich", "selten", "sehr selten", "legendär"][r]]
 	s += "\nDrin: " + ["Geld und Obst, oft ein Schlüssel", "mehr Geld, Obst, Pilze, manchmal ein Schlüssel", "viel Geld, Goldpilz, Harz, manchmal ein Juwel", "ein Vermögen, Juwel, Bernstein, Goldene Frucht"][r]
 	if bool(e.schloss):
-		s += "\n[b]Verschlossen[/b]  ·  Team-Schlüsselbund: [b][color=%s]%d[/color][/b]" % ["#2f7a1f" if schluessel() > 0 else "#9a3b1e", schluessel()]
+		s += "\n[b]Verschlossen[/b]  ·  Teamschlüsselbund: [b][color=%s]%d[/color][/b]" % ["#2f7a1f" if schluessel() > 0 else "#9a3b1e", schluessel()]
 	var st: Array = w.d().get("kisten", [0, 0, 0, 0])
 	s += "\n[color=#6b4a1e]Schon geöffnet: %d Holz · %d Eisen · %d Gold · %d Juwel[/color]" % [int(st[0]), int(st[1]), int(st[2]), int(st[3])]
 	return [wp + Vector3(0.6, 0.3, 0), main.icon_tex("item_kiste"), s]

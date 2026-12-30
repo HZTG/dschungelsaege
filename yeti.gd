@@ -113,7 +113,7 @@ func req_socke() -> void:
 	zug_fx.rpc(gezogen)
 	if gezogen >= ZUG:
 		melde_stand(s, gezogen)
-		main._send_team(0, "%s trägt die Riesen-Socke zum Yeti!" % main._pname(s))
+		main._send_team(0, "%s trägt die Riesensocke zum Yeti!" % main._pname(s))
 
 
 func tat(s: int, i: int) -> void:
@@ -348,7 +348,7 @@ func prompt(t: Array) -> String:
 		"an":
 			return "[E] Dem Yeti die Socke anziehen"
 		"zieh":
-			return "[E] An der Riesen-Socke ziehen! (%d von %d)" % [gezogen, ZUG]
+			return "[E] An der Riesensocke ziehen! (%d von %d)" % [gezogen, ZUG]
 		"wurf":
 			return "[E] Den Yeti drücken (gut festhalten!)"
 	return "[E] Den Yeti fragen, was los ist"

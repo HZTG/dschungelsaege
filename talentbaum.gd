@@ -130,7 +130,7 @@ func _platz() -> void:
 func auffrischen() -> void:
 	var ges := punkte_gesamt()
 	baum.scale = Vector3.ONE * (1.0 + 0.2 * minf(1.0, float(ges) / 30.0))
-	schild.text = "TALENT-BAUM\n%d Punkte frei" % maxi(0, main.talent_points())
+	schild.text = "TALENTBAUM\n%d Punkte frei" % maxi(0, main.talent_points())
 	for k in knoten:
 		var kn: Dictionary = knoten[k]
 		var lv: int = main.tal(k)
@@ -288,7 +288,7 @@ func _karte() -> void:
 		var frei: int = maxi(0, main.talent_points())
 		s += "\n[b][color=%s]%d goldene Punkte[/color][/b]  (%d frei)" % ["#2f7a1f" if frei >= c else "#9a3b1e", c, frei]
 		if main.blades == 0:
-			s += "\n[color=#6b4a1e]Goldene Punkte gibt es am Ur-Altar mit einer neuen Runde.[/color]"
+			s += "\n[color=#6b4a1e]Goldene Punkte gibt es am Steinaltar mit einer neuen Runde.[/color]"
 	var wp: Vector3 = (knoten[k].anker as Node3D).global_transform * Vector3(0.6, 0, 0)
 	st.fremd = [wp, main.icon_tex(main.TALENT_ICON[k]), s]
 

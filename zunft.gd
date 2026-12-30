@@ -124,7 +124,7 @@ func aufstieg_fx(peer: int, k: String, st: int) -> void:
 func aufgabe_fx(peer: int, k: String, txt: String, geld: float) -> void:
 	if headless or peer != main._my_id():
 		return
-	main.gh.banner("ZUNFT-AUFGABE", txt, "%s: +%s und Extra-Rollen-XP" % [rolle_name(k), main.fmt(geld)], Color(0.95, 0.75, 0.3), "tool2", "coin")
+	main.gh.banner("ZUNFTAUFGABE", txt, "%s: +%s und Extra-Rollen-XP" % [rolle_name(k), main.fmt(geld)], Color(0.95, 0.75, 0.3), "tool2", "coin")
 
 
 # ---------------------------------------------------------------- Zunft-Tafel

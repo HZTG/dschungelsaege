@@ -21,9 +21,9 @@ const EXP_N := 4                # Nebelholz-Baeume auf Stufe 1 (dann je Stufe ei
 const STUFEN := 5               # Stufe 5 = Nebel-Riese
 const KARTE_POS := [Vector3(-5.5, 0, 7.0), Vector3(0, 0, 8.5), Vector3(5.5, 0, 7.0)]  # relativ zu EXP_POS
 const KARTEN := {
-	"klinge": {"n": "Nebel-Klinge", "t": "+35 % Schaden\nim Nebeltal", "c": Color(0.55, 0.8, 1.0)},
+	"klinge": {"n": "Nebelklinge", "t": "+35 % Schaden\nim Nebeltal", "c": Color(0.55, 0.8, 1.0)},
 	"flink": {"n": "Flinke Hände", "t": "Schläge\n20 % schneller", "c": Color(0.5, 1.0, 0.6)},
-	"leucht": {"n": "Leuchtauge", "t": "Krit-Treffer\n+60 % stärker", "c": Color(1.0, 0.85, 0.4)},
+	"leucht": {"n": "Leuchtauge", "t": "Kritischer Treffer\n+60 % stärker", "c": Color(1.0, 0.85, 0.4)},
 	"uhr": {"n": "Nebeluhr", "t": "+2 Minuten\nZeit", "c": Color(0.8, 0.7, 1.0)},
 	"glueck": {"n": "Glückspilz", "t": "Truhe am Ende:\neine Seltenheit besser", "c": Color(1.0, 0.55, 0.8)},
 	"regen": {"n": "Holzregen", "t": "Nebelholz wirft\ndoppelt so viel Holz", "c": Color(0.8, 0.6, 0.4)},
@@ -37,6 +37,7 @@ var atk_n := 0
 var spawn_acc := 0.0
 var exp_ende := 0.0             # Host + Clients: wann die Expedition endet (0 = keine)
 var truhe_auf := false
+var truhe_los := false      # Update 222: sie ist gerade aufgegangen, gleich geht es heim
 var wartet_gesagt := false      # Host
 var dabei: Array = []           # Host: Namen, die in diesem Lauf schon drin waren
 var mit_geld := true            # Host: einer der ersten drei Läufe heute
@@ -48,7 +49,6 @@ var karte_sig := ""
 var tor_nebel: MeshInstance3D
 var steine: Array = []
 var stein_rune: BaseMaterial3D
-var truhe: Node3D
 var hud: Label
 var trick: Node                 # waechter_trick.gd: die zehn Wächter-Arten
 
@@ -252,7 +252,7 @@ func angriff(id: int, kind: String, spots: Array) -> void:
 	main.play_sfx("creak", s.pos + Vector3(0, 4, 0), 3.0, 0.5)
 	if kind == "welle":
 		if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(s.pos)) < 40.0:
-			main.notify_local("Der Wächter wehrt sich: WURZELWELLE! Spring drüber!" if s.type == "waechter" else "Der Nebel-Riese wehrt sich: WURZELWELLE! Spring drüber!")
+			main.notify_local("Der Wächter wehrt sich: WURZELWELLE! Spring drüber!" if s.type == "waechter" else "Der Nebelriese wehrt sich: WURZELWELLE! Spring drüber!")
 		main.finale._start_welle(s)
 	elif kind == "puste":
 		trick.puste(s)
@@ -283,9 +283,9 @@ func on_fell(s: Dictionary, who: String) -> void:
 		main.bauwerk.wett.team_add("waechter", 1.0)
 	var txt := "Der WÄCHTER von Zone %d ist gefallen! Letzter Schlag: %s. +%s Geld!" % [nz, who, main.fmt(g)]
 	if anzahl() == EXP_NOETIG:
-		txt += "  Das NEBEL-TOR im Camp leuchtet!"
+		txt += "  Das NEBELTOR im Camp leuchtet!"
 	if main.lvl_fehlt(nz) > 0:
-		txt += ("  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." if main.season < 2 else "  Die Hecke geht auf, sobald ihr Runden-Level %d habt.") % main.lvl_fuer_zone(nz)
+		txt += ("  Die Hecke geht auf, sobald ihr Holzfällerlevel %d habt." if main.season < 2 else "  Die Hecke geht auf, sobald ihr Rundenlevel %d habt.") % main.lvl_fuer_zone(nz)
 	else:
 		txt += "  Die Hecke zu Zone %d ist offen, hin und [E]!" % nz
 	main.funktionen.kapitel.riese_faellt(s.pos, nz)  # Update 162
@@ -307,7 +307,7 @@ func on_nebel(s: Dictionary, who: String) -> void:
 	pool.shuffle()
 	wahl = pool.slice(0, 3)
 	_lauf_sync()
-	main._send_team(0, "Stufe %d geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle." % stufe)
+	main._send_team(0, "Stufe %d geschafft! In der Mitte leuchten 3 NEBELKARTEN. Einer nimmt eine für alle." % stufe)
 
 
 ## Aus main.req_chop_special: der Nebel-Riese auf Stufe 5
@@ -319,7 +319,7 @@ func on_riese(s: Dictionary, who: String) -> void:
 		for k in 2:
 			main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "juwel", 0)
 	main.book_add("nebelriese")
-	main._send_team(0, "Der NEBEL-RIESE fällt! Letzter Schlag: %s. Die Truhe in der Mitte ist offen!" % who)
+	main._send_team(0, "Der NEBELRIESE fällt! Letzter Schlag: %s. Die Truhe in der Mitte ist offen!" % who)
 	exp_stand.rpc(exp_ende, true)
 
 
@@ -345,14 +345,14 @@ func prompt(t: Array) -> String:
 	match str(t[1]):
 		"tor":
 			if anzahl() < EXP_NOETIG:
-				return "Nebel-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
+				return "Nebeltor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
 			if exp_ende > 0.0:
 				return "[E] Ins Nebeltal springen"
 			if wartet():
 				return tr("[E] Zurück ins Nebeltal (weiter auf Stufe %d)") % int(main.prog.nebel_lauf.st)
 			return "[E] Expedition ins Nebeltal starten" if main.players_node.get_child_count() < 2 else "[E] Expedition ins Nebeltal starten (deine Freunde werden gefragt)"
 		"truhe":
-			return "[E] Nebel-Truhe öffnen" if truhe_auf else "Nebel-Truhe: erst den Nebel-Riesen auf Stufe %d fällen" % STUFEN
+			return "[E] Nebeltruhe öffnen" if truhe_auf else "Nebeltruhe: erst den Nebelriesen auf Stufe %d fällen" % STUFEN
 		"karte":
 			var kd: Dictionary = KARTEN.get(str(wahl[int(t[2])]) if int(t[2]) < wahl.size() else "", {})
 			return "[E] Karte nehmen: %s (%s)" % [kd.n, str(kd.t).replace("\n", " ")] if not kd.is_empty() else ""
@@ -408,7 +408,7 @@ func req_start() -> void:
 	main.sync_prog.rpc(main.prog)
 	exp_stand.rpc(exp_ende, truhe_auf)
 	_lauf_sync()
-	main._send_team(0, "%s geht zurück ins Nebeltal! Der Lauf geht auf Stufe %d weiter." % [main._pname(s), stufe] if weiter else "%s startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebel-Riese." % main._pname(s))
+	main._send_team(0, "%s geht zurück ins Nebeltal! Der Lauf geht auf Stufe %d weiter." % [main._pname(s), stufe] if weiter else "%s startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebelriese." % main._pname(s))
 	if not mit_geld and not weiter:
 		main._send_team(0, "Geld und Holz aus dem Nebeltal habt ihr heute schon dreimal geholt. Die Truhe ist trotzdem für jeden voll, der mitkommt.")
 	rein.rpc_id(s)
@@ -423,7 +423,7 @@ func wartet() -> bool:
 
 
 func _wartet_text() -> String:
-	return "Eure Expedition wartet auf euch: Am Nebel-Tor geht es auf Stufe %d weiter." % int(main.prog.nebel_lauf.st)
+	return "Eure Expedition wartet auf euch: Am Nebeltor geht es auf Stufe %d weiter." % int(main.prog.nebel_lauf.st)
 
 
 ## Host, für den Spielstand (prog.nebel_lauf): der laufende Lauf. Die Zeit steht, bis jemand wieder durchs Tor geht
@@ -508,7 +508,7 @@ func _stufe_spawn() -> void:
 		var rid: int = main.next_special
 		main.next_special += 1
 		main.spawn_special.rpc(rid, "nebelriese", 0, EXP_POS + Vector3(0, 0, -26), mx, mx)
-		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht! Gemeinsam geht es schneller." % stufe)
+		main._send_team(0, "Stufe %d: der NEBELRIESE erwacht! Gemeinsam geht es schneller." % stufe)
 		return
 	var belegt: Array = []
 	for k in baeume_fuer(stufe):
@@ -588,6 +588,7 @@ func lauf_stand(st: int, w: Array, k: Array) -> void:
 func exp_stand(ende: float, auf: bool) -> void:
 	exp_ende = ende
 	truhe_auf = auf
+	truhe_los = truhe_los and auf
 	if ende <= 0.0:
 		main.frage.weg("nebel")
 	if ende <= 0.0 and main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(EXP_POS)) < EXP_R + 30.0:
@@ -598,7 +599,23 @@ func exp_stand(ende: float, auf: bool) -> void:
 func req_truhe() -> void:
 	if not multiplayer.is_server() or not await main.netzwelt.war_bei(main._sender(), EXP_POS, 3.0) or not truhe_auf or exp_ende <= 0.0:
 		return
-	_exp_schluss(true)
+	truhe_oeffnen(main._sender())
+
+
+## Host: mit [E] oder mit der Axt (aufhieb.gd). Erst hüpft die Beute heraus, dann geht es zurück ins Camp
+func truhe_oeffnen(s: int) -> void:
+	if truhe_los or not truhe_auf or exp_ende <= 0.0:
+		return
+	los_stand.rpc(true)
+	main.funktionen.aufhieb.auf("n0", [["taler", 9], ["juwel", 2], ["gold", 1 + n_karte("gold")]], s)
+	get_tree().create_timer(3.4).timeout.connect(func():
+		if truhe_los and exp_ende > 0.0 and main.in_game:
+			_exp_schluss(true))
+
+
+@rpc("authority", "call_local", "reliable")
+func los_stand(an: bool) -> void:
+	truhe_los = an
 
 
 func _exp_schluss(geschafft: bool) -> void:
@@ -621,8 +638,8 @@ func _exp_schluss(geschafft: bool) -> void:
 		if main.bauwerk and main.bauwerk.wett:
 			main.bauwerk.wett.team_add("nebeltal", 1.0)  # Update 117: Wochen-Ziel
 		var fund := [1 + n_karte("gold"), str(main.beute.SELTEN[s_min].n).to_lower() + "e"]
-		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden, der dabei war!" % ([main.fmt(g)] + fund) if mit_geld
-			else "EXPEDITION GESCHAFFT! Die Nebel-Truhe: 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden, der dabei war!" % fund)
+		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebeltruhe: %s Geld, 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden, der dabei war!" % ([main.fmt(g)] + fund) if mit_geld
+			else "EXPEDITION GESCHAFFT! Die Nebeltruhe: 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden, der dabei war!" % fund)
 	elif stufe >= 3:
 		for p in drin:
 			main.beute.truhe(p.peer_id, p.global_position, 1)
@@ -687,11 +704,6 @@ func _nebeltal() -> void:
 		var a := TAU * k / 5.0
 		l.position = EXP_POS + Vector3(cos(a) * 30.0, 6, sin(a) * 30.0)
 		main.add_child(l)
-	truhe = MeshInstance3D.new()
-	truhe.mesh = main.glb_mesh(GLB, "NebelTruhe")
-	truhe.position = EXP_POS
-	truhe.scale = Vector3.ONE * 1.4
-	main.add_child(truhe)
 	var heim := MeshInstance3D.new()
 	heim.mesh = main.glb_mesh(GLB, "ExpTor")
 	heim.position = EXP_POS + Vector3(0, 0, EXP_R - 4.0)
@@ -824,10 +836,8 @@ func _vis() -> void:
 			elif not wahl.is_empty():
 				was = "Karte in der Mitte wählen!"
 			elif stufe >= STUFEN:
-				was = "Fällt den NEBEL-RIESEN!"
+				was = "Fällt den NEBELRIESEN!"
 			hud.text = "NEBELTAL  Stufe %d/%d   %d:%02d   %s" % [stufe, STUFEN, int(rest) / 60, int(rest) % 60, was]
-	if truhe:
-		truhe.rotation.y = 0.1 * sin(Time.get_ticks_msec() * 0.004) if truhe_auf else 0.0
 
 
 ## Update 116: Selbsttest für den Nebeltal-Lauf (Host). "" = alles gut.
@@ -899,6 +909,9 @@ func selbsttest_lauf() -> String:
 	if lade != "":
 		return lade
 	req_truhe()
+	if not truhe_los:
+		return "truhe geht nicht auf"
+	_exp_schluss(true)  # sonst erst, wenn die Beute draußen ist
 	if stufe != 0 or exp_ende > 0.0 or main.money <= m0 or not karten.is_empty():
 		return "ende stufe=%d" % stufe
 	if int(main.beute.daten(main._pname(1)).n) <= a0:
@@ -977,7 +990,7 @@ func schild_hoch(id: int) -> void:
 	if orte.is_empty():
 		return
 	schild_fx.rpc(true)
-	main._send_team(0, "Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die %d Knoten, Fäller bleiben am Stamm." % orte.size())
+	main._send_team(0, "Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die %d Knoten, Fäller bleiben am Stamm." % orte.size())
 
 
 ## Kein Knoten in einem Baumstamm, Felsen-frei prüft lager nicht: nur Bäume und andere Knoten
@@ -1001,11 +1014,11 @@ func on_knoten(s: Dictionary, who: String, sender: int, kid := -1) -> void:
 	var rest := knoten_ids().size()
 	main._server_spawn_drop(main._around(s.pos, 2.0), "harz", 0)
 	if rest > 0:
-		main._send_team(0, "%s zerschlägt einen Wurzel-Knoten! Noch %d." % [who, rest])
+		main._send_team(0, "%s zerschlägt einen Wurzelknoten! Noch %d." % [who, rest])
 		return
 	schild_acc = 0.0
 	schild_fx.rpc(false)
-	main._send_team(0, "Der Wurzel-Schild ist weg! Jetzt alle an den Stamm!")
+	main._send_team(0, "Der Wurzelschild ist weg! Jetzt alle an den Stamm!")
 
 
 ## Host: wer dazukommt, sieht den Wurzel-Schild und den Lauf im Nebeltal und darf noch mit

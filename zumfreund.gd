@@ -18,7 +18,7 @@ var satz := 0
 
 
 func _init() -> void:
-	titel = "Maulwurf-Tunnel"
+	titel = "Maulwurftunnel"
 
 
 func offen() -> bool:

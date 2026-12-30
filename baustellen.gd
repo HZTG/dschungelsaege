@@ -17,17 +17,17 @@ const GLB := "res://models/baustelle.glb"
 const BAU := {
 	"schmiede": ["Schmiede", 1, 0.08, ["schmiede"], "Macht deine Axt stärker"],
 	"lager": ["Holzlager", 1, 0.15, ["Lagerhalle"], "Holz lagern, Schubkarre holen"],
-	"rucksack": ["Rucksack-Laden", 1, 0.25, ["rucksack"], "Mehr Holz auf einmal tragen"],
+	"rucksack": ["Rucksackladen", 1, 0.25, ["rucksack"], "Mehr Holz auf einmal tragen"],
 	"muehle": ["Sägemühle", 1, 0.35, ["muehle", "HolzTurm", "Windrad", "MessTafel"], "Dein Holz wird mehr wert"],
-	"erfinder": ["Baumeister-Hütte", 1, 0.45, ["erfinder"], "Hier baust du Stationen aus"],
+	"erfinder": ["Baumeisterhütte", 1, 0.45, ["erfinder"], "Hier baust du Stationen aus"],
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
-	"huette": ["Helfer-Markt", 2, 0.45, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
-	"platz": ["Tafeln am Lagerfeuer", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Tagebuch und mehr"],
+	"huette": ["Helfermarkt", 2, 0.45, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
+	"platz": ["Tafeln am Lagerfeuer", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Teamziele, Tagebuch und mehr"],
 	"badehaus": ["Badehaus", 2, 0.7, ["Badehaus"], "Sauber und flink"],
 	"schrank": ["Kleiderschrank", 2, 0.5, ["Kleiderschrank"], "Gesicht, Körper und Kleidung"],
-	"fotowand": ["Foto-Wand", 2, 0.6, ["FotoWand"], "Deine Bilder für alle"],
-	"freunde": ["Freunde-Hütten", 2, 0.4, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
+	"fotowand": ["Fotowand", 2, 0.6, ["FotoWand"], "Deine Bilder für alle"],
+	"freunde": ["Hütten für Freunde", 2, 0.4, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
 	"teich": ["Angelteich", 3, 0.2, ["teich"], "Fische angeln"],
 	"garage": ["Garage", 3, 0.6, ["garage"], "Magnet und Papagei"],
 	"tierhaus": ["Tierhaus", 3, 0.35, ["Tierhaus"], "Ein Zuhause für Tiere"],
@@ -35,45 +35,45 @@ const BAU := {
 	"wetter": ["Wetterstation", 3, 0.35, ["Wetterstation"], "Sagt Regen und Ereignisse voraus"],
 	"markthalle": ["Markthalle", 3, 0.6, ["Markthalle"], "Auktion, Preise und Brot"],
 	"gaertnerei": ["Gärtnerei", 3, 0.45, ["Gaertnerei"], "Pflanzen und Früchte"],
-	"wette": ["Wetter-Wette", 3, 0.35, ["WetterWette"], "Tipp aufs Wetter von morgen"],
-	"duell": ["Holzfäller-Duell", 3, 0.19, ["DuellPlatz"], "Um die Wette sägen"],  # Update 197: aus Zone 4 hierher, dort war es zu viel auf einmal
-	"natur": ["Natur-Ecke", 3, 0.32, ["NaturEcke"], "Bonsai und Blätter-Album"],
+	"wette": ["Wetterwette", 3, 0.35, ["WetterWette"], "Tipp aufs Wetter von morgen"],
+	"duell": ["Holzfällerduell", 3, 0.19, ["DuellPlatz"], "Um die Wette sägen"],  # Update 197: aus Zone 4 hierher, dort war es zu viel auf einmal
+	"natur": ["Naturecke", 3, 0.32, ["NaturEcke"], "Bonsai und Blätteralbum"],
 	"rad": ["Glücksrad", 4, 0.2, ["rad"], "Drehen und gewinnen"],
-	"halle": ["Glücks-Halle", 4, 0.45, ["Halle"], "Automaten und Hüte"],
+	"halle": ["Glückshalle", 4, 0.45, ["Halle"], "Automaten und Hüte"],
 	"schreinerei": ["Schreinerei", 4, 0.55, ["schreinerei"], "Möbel für Kunden bauen"],
 	"trophaeen": ["Trophäen", 4, 0.5, ["trophaeen", "Rangtafel"], "Pokale und Rangliste"],
 	"waschbach": ["Waschbach", 4, 0.3, ["Waschbach"], "Goldstaub waschen"],
-	"schule": ["Helfer-Schule", 4, 0.6, ["Baumschule", "BerufsTafel", "ZunftTafel"], "Berufe und Zünfte"],
-	"hafen": ["Luftschiff-Hafen", 5, 0.25, ["hafen"], "Große Aufträge aus der Luft"],
+	"schule": ["Helferschule", 4, 0.6, ["Baumschule", "BerufsTafel", "ZunftTafel"], "Berufe und Zünfte"],
+	"hafen": ["Luftschiffhafen", 5, 0.25, ["hafen"], "Große Aufträge aus der Luft"],
 	"koehler": ["Köhlerei", 5, 0.2, ["Koehlerplatz", "Kohlenmeiler"], "Aus Holz wird Kohle"],
 	"portal": ["Teleporter", 5, 0.25, ["portal"], "Schnell in jede Zone"],
 	"sternwarte": ["Sternwarte", 13, 0.18, ["Sternwarte"], "Sterne und Bilder am Himmel"],
-	"karawane": ["Karawanen-Markt", 5, 0.12, ["Karawane"], "Händler mit seltenen Sachen"],
+	"karawane": ["Karawanenmarkt", 5, 0.12, ["Karawane"], "Händler mit seltenen Sachen"],
 	"papier": ["Papiermühle", 5, 0.15, ["Papiermuehle"], "Aus Holz wird Papier"],
 	"museum": ["Museum", 6, 0.25, ["Museum"], "Deine Funde zum Anschauen"],
 	"wettbewerb": ["Wettbewerb", 12, 0.12, ["WochenWettbewerb"], "Jede Woche ein Wettkampf"],
 	"zeitung": ["Zeitung", 15, 0.12, ["Zeitung"], "Neues aus dem Camp"],
-	"flohmarkt": ["Affen-Flohmarkt", 6, 0.08, ["Flohmarkt"], "Jeden Tag neuer Kram"],
-	"expedition": ["Erkundungs-Tor", 6, 0.25, ["ExpeditionsTor"], "Helfer auf Reise schicken"],
-	"skulptur": ["Skulpturen-Park", 10, 0.2, ["SkulpturenPark"], "Figuren aus Holz schnitzen"],
-	"harz": ["Harz-Küche", 7, 0.15, ["Harzkueche"], "Fackeln, Seife und Leim"],
+	"flohmarkt": ["Affenflohmarkt", 6, 0.08, ["Flohmarkt"], "Jeden Tag neuer Kram"],
+	"expedition": ["Erkundungstor", 6, 0.25, ["ExpeditionsTor"], "Helfer auf Reise schicken"],
+	"skulptur": ["Skulpturenpark", 10, 0.2, ["SkulpturenPark"], "Figuren aus Holz schnitzen"],
+	"harz": ["Harzküche", 7, 0.15, ["Harzkueche"], "Fackeln, Seife und Leim"],
 	"brunnen": ["Wunschbrunnen", 8, 0.1, ["Wunschbrunnen"], "Eine Münze, ein Wunsch"],
 	"leuchtturm": ["Leuchtturm", 9, 0.2, ["Leuchtturm"], "Zeigt nachts den Heimweg"],
 	"ruhm": ["Ruhmeshalle", 11, 0.2, ["Ruhmeshalle"], "Eure Rekorde als Figuren"],
-	"wippe": ["Kapi-Wippe", 7, 2.5, ["KapiWippe"], "Ein dickes Kapi schießt euch in die Luft"],
-	"karussell": ["Tier-Karussell", 8, 2.2, ["Karussell"], "Aufsitzen, anschieben, im Kreis drehen"],
+	"wippe": ["Kapiwippe", 7, 2.5, ["KapiWippe"], "Ein dickes Kapi schießt euch in die Luft"],
+	"karussell": ["Tierkarussell", 8, 2.2, ["Karussell"], "Aufsitzen, anschieben, im Kreis drehen"],
 	"klausi": ["Klausi", 9, 1.8, ["Klausi"], "Ein kleines Gerippe klappert mit der Band"],
-	"elefant": ["Riesen-Elefant", 10, 1.4, ["RiesenElefant"], "Hinaufklettern und Freunde nass spritzen"],
-	"altar": ["Ur-Altar", 16, 0.2, ["altar", "Abschiedstafel"], "Neue Runde und Talente"],  # Update 178: Punkte gibt es erst nach dem Mega-Baum, in Zone 2 konnte man hier nichts tun
-	"wunder": ["Wunder-Garten", 14, 0.2, ["WunderGarten"], "Hier leuchten die Wunder"],
+	"elefant": ["Riesenelefant", 10, 1.4, ["RiesenElefant"], "Hinaufklettern und Freunde nass spritzen"],
+	"altar": ["Steinaltar", 16, 0.2, ["altar", "Abschiedstafel"], "Neue Runde und Talente"],  # Update 178: Punkte gibt es erst nach dem Mega-Baum, in Zone 2 konnte man hier nichts tun
+	"wunder": ["Wundergarten", 14, 0.2, ["WunderGarten"], "Hier leuchten die Wunder"],
 	# Update 199: auch spät wächst das Camp noch (spaetbau.gd)
 	"kugelbahn": ["Kugelbahn", 12, 0.3, ["Kugelbahn"], "Vier Kugeln spielen zusammen ein Lied"],
-	"wolken": ["Wolken-Maschine", 15, 0.3, ["WolkenMaschine"], "Pumpt lustige Wolken übers Camp"],
+	"wolken": ["Wolkenmaschine", 15, 0.3, ["WolkenMaschine"], "Pumpt lustige Wolken übers Camp"],
 	"nussknacker": ["Nussknacker", 17, 0.3, ["Nussknacker"], "Er knackt Riesennüsse, in jeder steckt etwas anderes"],
-	"seifenblasen": ["Seifen-Wanne", 18, 0.3, ["SeifenWanne"], "In einer Riesen-Seifenblase durchs Camp hüpfen"],
-	"spiegelhaus": ["Spiegel-Haus", 20, 0.3, ["SpiegelHaus"], "Lang, dick, winzig oder platt"],
+	"seifenblasen": ["Seifenwanne", 18, 0.3, ["SeifenWanne"], "In einer Riesenseifenblase durchs Camp hüpfen"],
+	"spiegelhaus": ["Spiegelhaus", 20, 0.3, ["SpiegelHaus"], "Lang, dick, winzig oder platt"],
 	"minicamp": ["Camp im Kleinen", 22, 0.3, ["MiniCamp"], "Euer Camp auf einem Tisch, mit euch darin"],
-	"spieluhr": ["Riesen-Spieluhr", 24, 0.3, ["Spieluhr"], "Sie tanzt mit allen, die hier Holz gehackt haben"],
+	"spieluhr": ["Riesenspieluhr", 24, 0.3, ["Spieluhr"], "Sie tanzt mit allen, die hier Holz gehackt haben"],
 }
 ## vv-mitte: nur zum Spaß, für viel Geld. raten.gd und die Ziel-Karte stellen sie hinter alles Nützliche
 const SPASS := ["wippe", "karussell", "klausi", "elefant"]
@@ -1326,7 +1326,7 @@ func _test_178() -> Array:
 		f.append("178 Karawane ohne Markt")
 	main.draussen.karawane.zeit_force = schiff[2]
 	if main.upg_lock("angel") == "":
-		f.append("178 Angel-Ruhe ohne Teich")
+		f.append("178 Angelruhe ohne Teich")
 	return f
 
 

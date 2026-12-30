@@ -21,7 +21,7 @@ const ACHTEL_MS := 230
 const LIED_AUS := 100000000   # ms weit hinter jedem Lied-Ende: war es beim Speichern gerade vorbei, bleibt es vorbei
 ## Die Vorband: Zahl = Taste auf dem Banjo (campmusik.NOTEN), x = daneben, - = Pause
 const VOR := "0 2 4 2 5 4 2 - 0 2 4 2 x - - - 1 3 5 3 6 5 3 - 7 5 4 2 0 - x - 0 2 4 2 5 4 2 - 4 5 4 2 1 1 x x 0 - - - x - - - 7 6 5 4 3 2 1 0 - - - - - - x -"
-const TEXT := {"einlass": "Die Leute kommen!", "vorband": "Die Vorband: %s", "haupt": "Fritz' Dschungel-Band", "zugabe": "Zugabe!", "aus": "Das war schön!"}
+const TEXT := {"einlass": "Die Leute kommen!", "vorband": "Die Vorband: %s", "haupt": "Fritz' Dschungelband", "zugabe": "Zugabe!", "aus": "Das war schön!"}
 
 var phase := ""
 var seit := 0.0               # Sekunden in dieser Phase
@@ -303,13 +303,13 @@ func _plakat_hinweis(delta: float) -> void:
 	var d: Dictionary = main.prog.get_or_add("konzert", {"r": int(main.season)})
 	if schon(k) and d.has("zug") and int(d.get("zh", 0)) == 0 and hindernis() == "":
 		d["zh"] = 1
-		main._send_team(0, "Die Leute rufen nach einer Zugabe! Am Konzert-Bogen könnt ihr wieder ein großes Konzert geben.")
+		main._send_team(0, "Die Leute rufen nach einer Zugabe! Am Konzertbogen könnt ihr wieder ein großes Konzert geben.")
 	if int(d.get("hin", -1)) == k:
 		return
 	var erst := not d.has("hin")
 	d["hin"] = k
 	if not erst and not schon(k):
-		main._send_team(0, "Am Konzert-Bogen hängt ein neues Plakat. Die Leute freuen sich auf euch!")
+		main._send_team(0, "Am Konzertbogen hängt ein neues Plakat. Die Leute freuen sich auf euch!")
 
 
 # ---------------------------------------------------------------- Alle Rechner
@@ -347,7 +347,7 @@ func stand(ph: String, s: float, k: int, st: float, n: int) -> void:
 		"haupt":
 			klatschen()
 			leute_hin = bogen_xf()
-			_sag("Jetzt spielt ihr! Stell dich auf den Mitspiel-Platz, nimm ein Instrument oder hör einfach zu.")
+			_sag("Jetzt spielt ihr! Stell dich auf den Mitspielplatz, nimm ein Instrument oder hör einfach zu.")
 		"aus":
 			klatschen()
 		"":
@@ -655,7 +655,7 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Das Konzert-Plakat"
+	return "[E] Das Konzertplakat"
 
 
 func use(_t: Array) -> void:
@@ -667,7 +667,7 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "DAS GROSSE KONZERT"
-	g.hinweis(body, "Heute ist Zugabe-Abend: ein Fest von früher noch einmal. Schafft ihr mehr Sterne, zählen die neuen." if zugabe_abend() else "In jedem Kapitel gibt es ein neues Fest vor vollem Platz. Danach ruft euch das Publikum alle paar Nächte zur Zugabe.")
+	g.hinweis(body, "Heute ist Zugabeabend: ein Fest von früher noch einmal. Schafft ihr mehr Sterne, zählen die neuen." if zugabe_abend() else "In jedem Kapitel gibt es ein neues Fest vor vollem Platz. Danach ruft euch das Publikum alle paar Nächte zur Zugabe.")
 	var k: int = thema()
 	if liste >= 0:
 		var nr_ := liste
@@ -732,7 +732,7 @@ func selbsttest() -> Array:
 		f.append("konzert zweimal am selben Abend")
 	main.prog.konzert["zug"] = "c%d" % (main.draussen.klima.tage() - fk.FRISCH)
 	if thema() != fk.kapitel.jetzt() or fk.naechte(str(daten().zug)) > 0:
-		f.append("konzert Zugabe-Abend kommt nicht")
+		f.append("konzert Zugabeabend kommt nicht")
 	var runde: int = main.season  # Update 196: neue Runde, neue Plakate
 	main.prog["konzert"] = {"s": {"0": [4, "A"], "3": [5, "A"]}, "hin": 3}
 	main.season = 1

@@ -15,13 +15,13 @@ const REICH := 6.5
 const LISTE := {
 	"ziel1": ["Blütenkissen", 7, 1.8, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
 	"ziel2": ["Planschfass", 8, 1.5, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
-	"ziel3": ["Riesen-Trommel", 8, 1.5, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
+	"ziel3": ["Riesentrommel", 8, 1.5, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
 	"tanzboden": ["Bunter Tanzboden", 7, 0.5, "tanzboden", "Er leuchtet im Takt vor der Bühne", "mu_banjo"],
 	"glitzerkugel": ["Glitzerkugel", 8, 0.45, "tanzboden", "Sie dreht sich über dem Tanzboden", "mu_banjo"],
-	"tier_tukan": ["Holz-Tukan", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
-	"tier_krokodil": ["Holz-Krokodil", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
-	"tier_affe": ["Holz-Affe", 10, 1.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
-	"tier_schildkroete": ["Holz-Schildkröte", 11, 0.8, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
+	"tier_tukan": ["Holztukan", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
+	"tier_krokodil": ["Holzkrokodil", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
+	"tier_affe": ["Holzaffe", 10, 1.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
+	"tier_schildkroete": ["Holzschildkröte", 11, 0.8, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
 	"seifenblasen": ["Seifenblasen", 11, 0.8, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
 	"regenbogen": ["Regenbogen", 14, 0.25, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
 	"klopsine": ["Klopsine", 13, 0.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
@@ -29,23 +29,23 @@ const LISTE := {
 	"krabben_kinder": ["Ottilies Kinder", 15, 0.13, "krabbe", "Drei kleine Krabben laufen hinterher", "ww_krabbe"],
 	"krabben_hut": ["Feiner Zylinder", 16, 0.12, "krabbe", "Damit sieht Ottilie richtig vornehm aus", "ww_krabbe"],
 	"blechdrache": ["Blechdrache Funki", 16, 0.14, "blechdrache", "Schlagt mit den Flügeln, dann hebt er ab", "ww_drache"],
-	"drachen_baby": ["Drachen-Kind", 17, 0.11, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
-	"drachen_feuer": ["Regenbogen-Feuer", 19, 0.075, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
-	"schaukelstuhl": ["Riesen-Schaukelstuhl", 17, 0.12, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
-	"riesen_katze": ["Riesen-Katze", 18, 0.1, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
-	"riesen_lampe": ["Riesen-Stehlampe", 18, 0.1, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
-	"kettenflieger": ["Pilz-Kettenflieger", 19, 0.1, "kettenflieger", "Acht Sitze fliegen um einen Riesen-Pilz", "ww_flieger"],
-	"gluehglas": ["Glühwürmchen-Gläser", 19, 0.09, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
-	"pilz_kapelle": ["Pilz-Kapelle", 20, 0.075, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
-	"sumo": ["Kapi-Sumo", 21, 0.07, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
-	"sumo_huhn": ["Schiedsrichter-Huhn", 21, 0.06, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
-	"blueten_kanone": ["Blüten-Kanonen", 22, 0.05, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
+	"drachen_baby": ["Drachenkind", 17, 0.11, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
+	"drachen_feuer": ["Regenbogenfeuer", 19, 0.075, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
+	"schaukelstuhl": ["Riesenschaukelstuhl", 17, 0.12, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
+	"riesen_katze": ["Riesenkatze", 18, 0.1, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
+	"riesen_lampe": ["Riesenstehlampe", 18, 0.1, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
+	"kettenflieger": ["Pilzkettenflieger", 19, 0.1, "kettenflieger", "Acht Sitze fliegen um einen Riesenpilz", "ww_flieger"],
+	"gluehglas": ["Glühwürmchengläser", 19, 0.09, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
+	"pilz_kapelle": ["Pilzkapelle", 20, 0.075, "kettenflieger", "Drei kleine Pilze trommeln im Takt", "ww_flieger"],
+	"sumo": ["Kapisumo", 21, 0.07, "sumo", "Zwei riesige Kapis schieben sich aus dem Ring", "ww_sumo"],
+	"sumo_huhn": ["Schiedsrichterhuhn", 21, 0.06, "sumo", "Es zählt an und zeigt, wer gewonnen hat", "ww_sumo"],
+	"blueten_kanone": ["Blütenkanonen", 22, 0.05, "sumo", "Beim Sieg regnet es Blüten", "ww_sumo"],
 	"riesenrad": ["Goldenes Riesenrad", 22, 0.07, "riesenrad", "Von oben seht ihr über den ganzen Wald", "ww_rad"],
 	"rad_lichter": ["Bunte Lampen", 22, 0.05, "riesenrad", "Nachts läuft das Licht im Kreis", "ww_rad"],
 	"rad_musik": ["Leierkasten mit Affe", 23, 0.045, "riesenrad", "Kurbelt mit, dann dreht sich das Rad schneller", "ww_rad"],
 	"sternrakete": ["Rakete Sternschnuppe", 23, 0.065, "sternrakete", "Hoch zum Feuerwerk und am Fallschirm zurück", "ww_rakete"],
-	"feuer_stern": ["Stern-Feuerwerk", 23, 0.05, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
-	"feuer_kapi": ["Kapi-Feuerwerk", 24, 0.05, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
+	"feuer_stern": ["Sternfeuerwerk", 23, 0.05, "sternrakete", "Ein großer Stern steht am Himmel", "ww_rakete"],
+	"feuer_kapi": ["Kapifeuerwerk", 24, 0.05, "sternrakete", "Ein Kapi aus lauter Funken", "ww_rakete"],
 	"holzriese": ["Holzriese Hugo", 25, 0.065, "holzriese", "Er trägt euch auf Händen und tanzt mit euch", "ww_riese"],
 	"riese_hut": ["Hugos Zylinder", 25, 0.04, "holzriese", "Beim Tanzen lüftet er den Hut", "ww_riese"],
 	"riese_herz": ["Hugos Herz", 25, 0.04, "holzriese", "Es leuchtet und klopft", "ww_riese"],
@@ -55,7 +55,7 @@ const LISTE := {
 	"burg_turm": ["Zwei Wachtürme", 8, 400.0, "burg", "Mit Dach und Fahne, links und rechts vom Tor", "ww_burg"],
 	"burg_gang": ["Wehrgang", 10, 300.0, "burg", "Eine Treppe führt hinauf auf die Mauer", "ww_burg"],
 	"burg_saal": ["Rittersaal", 13, 100.0, "burg", "Mit zwei Thronen für euch", "ww_burg"],
-	"burg_schleuder": ["Riesen-Schleudern", 17, 12.0, "burg", "Vier Stück, sie schießen Zapfen", "ww_burg"],
+	"burg_schleuder": ["Riesenschleudern", 17, 12.0, "burg", "Vier Stück, sie schießen Zapfen", "ww_burg"],
 	"burg_drache": ["Holzdrache Fauchi", 20, 8.6, "burg", "Er hilft euch bei der Zapfenschlacht", "ww_burg"],
 }
 const BURG_AB := 2           # Runde, ab der es die Holzburg gibt
@@ -67,9 +67,9 @@ const GLANZ := {
 	"elefant": ["Glanz für den Elefanten", 14, 0.25, "elefant", "Jede Runde bekommt er eine neue Farbe", "wd_elefant"],
 	"krabbe": ["Glanz für Ottilie", 15, 0.16, "krabbe", "Jede Runde bekommt sie eine neue Farbe", "ww_krabbe"],
 	"blechdrache": ["Glanz für Funki", 16, 0.14, "blechdrache", "Jede Runde bekommt er eine neue Farbe", "ww_drache"],
-	"schaukelstuhl": ["Glanz für den Riesen-Stuhl", 18, 0.1, "schaukelstuhl", "Jede Runde bekommt er eine neue Farbe", "ww_stuhl"],
+	"schaukelstuhl": ["Glanz für den Riesenstuhl", 18, 0.1, "schaukelstuhl", "Jede Runde bekommt er eine neue Farbe", "ww_stuhl"],
 	"kettenflieger": ["Glanz für den Kettenflieger", 19, 0.1, "kettenflieger", "Jede Runde bekommt er eine neue Farbe", "ww_flieger"],
-	"sumo": ["Glanz für die Sumo-Kapis", 21, 0.07, "sumo", "Jede Runde bekommen sie eine neue Farbe", "ww_sumo"],
+	"sumo": ["Glanz für die Sumokapis", 21, 0.07, "sumo", "Jede Runde bekommen sie eine neue Farbe", "ww_sumo"],
 	"riesenrad": ["Glanz fürs Riesenrad", 22, 0.07, "riesenrad", "Jede Runde bekommt es eine neue Farbe", "ww_rad"],
 	"sternrakete": ["Glanz für die Rakete", 23, 0.065, "sternrakete", "Jede Runde bekommt sie eine neue Farbe", "ww_rakete"],
 	"holzriese": ["Glanz für Hugo", 25, 0.065, "holzriese", "Jede Runde bekommt er eine neue Farbe", "ww_riese"],
@@ -80,7 +80,7 @@ const GLANZ_FARBEN := [Color(1.0, 0.62, 0.05), Color(0.2, 0.7, 0.95), Color(1.0,
 const BAUZEIT := 720.0
 const SCHLAG := 2.0          # Sekunden, die ein Hammerschlag spart: allein ist ein Teil nach gut einer Minute fertig, zu zweit in der Hälfte
 const SCHLAG_MS := 200
-const ORT := {"schiff": "Schiff im Baum", "karussell": "Tier-Karussell", "elefant": "Riesen-Elefant", "wippe": "Kapi-Wippe", "tanzboden": "Tanzplatz vor der Bühne"}
+const ORT := {"schiff": "Schiff im Baum", "karussell": "Tierkarussell", "elefant": "Riesenelefant", "wippe": "Kapiwippe", "tanzboden": "Tanzplatz vor der Bühne"}
 const WALD := preload("res://waldwunsch.gd").PLAETZE  # vv-kauf: diese Dinge stehen draußen neben einem Waldweg, vor dem Kauf liegt eine Plane darüber
 
 ## Wo das Brett im Camp steht: [Platz neben dem Ding (lokal), Drehung]
@@ -251,7 +251,7 @@ func _bauen(delta: float) -> void:
 		main.sync_prog.rpc(main.prog)
 		for id in fertig:
 			if id != "" and teile(id) > 0:
-				main._send_team(0, "Die Bau-Kapis sind bereit: %s, Teil %d von %d." % [eintrag(id)[0], teile(id) + 1, alle_teile(id)])
+				main._send_team(0, "Die Baukapis sind bereit: %s, Teil %d von %d." % [eintrag(id)[0], teile(id) + 1, alle_teile(id)])
 	hieb += delta
 	for wo in bretter:
 		if rest(wo) <= 0.0 or not bretter[wo].has("kapi") or not is_instance_valid(bretter[wo].kapi) or headless:
@@ -357,7 +357,7 @@ func req_kaufen(id: String) -> void:
 		return
 	var warten := bau_min(eintrag(id)[3])
 	if warten > 0:
-		main._tell(s, "Die Bau-Kapis arbeiten noch %d Minuten." % warten)
+		main._tell(s, "Die Baukapis arbeiten noch %d Minuten." % warten)
 		return
 	if main.money < preis(id):
 		main._tell(s, main.geld_fehlt(preis(id)))
@@ -375,7 +375,7 @@ func kaufen(id: String, wer: String) -> void:
 	w.get_or_add("teil", {})[id] = n
 	if n < alle_teile(id):
 		main.sync_prog.rpc(main.prog)
-		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Bau-Kapis legen los!" % [wer, n, alle_teile(id), eintrag(id)[0]])
+		main._send_team(0, "%s hat Teil %d von %d bezahlt: %s. Die Baukapis legen los!" % [wer, n, alle_teile(id), eintrag(id)[0]])
 		los.rpc(id)
 		return
 	w.teil.erase(id)
@@ -471,7 +471,7 @@ func prompt(t: Array) -> String:
 	if hilfe(t[0]):
 		return "[E] Mithämmern   (%s: noch %d Min)" % [tr(eintrag(t[0])[0]), warten]
 	if warten > 0:
-		return "Die Bau-Kapis arbeiten noch %d Minuten." % warten
+		return "Die Baukapis arbeiten noch %d Minuten." % warten
 	return "[E] %s, Teil %d von %d bezahlen: %s Geld" % [tr(eintrag(t[0])[0]), teile(t[0]) + 1, alle_teile(t[0]), main.fmt(preis(t[0]))]
 
 

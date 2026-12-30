@@ -15,7 +15,7 @@ const HZ := 12.0           # halbe Tiefe (lokal z, +z zeigt vom Camp weg)
 const TOR_B := 3.0         # halbe Torbreite
 const LICHT_N := 6         # so viele echte Lichter wandern nachts zu den nächsten Laternen
 const LAT_ABST := 9.0      # Laternen an den Wegen ungefähr alle 9 m
-const NAME := "Holzfäller-Viertel"
+const NAME := "Holzfällerviertel"
 
 var node: Node3D
 var mitte := Vector3.ZERO
@@ -296,7 +296,7 @@ func _tor() -> void:
 		_kollision(k, Vector3(0.5, 3.6, 0.5), Vector3(sx, 0, -HZ))
 	for seite in [1.0, -1.0]:
 		var l := Label3D.new()
-		l.text = "HOLZFÄLLER-VIERTEL"
+		l.text = "HOLZFÄLLERVIERTEL"
 		l.font = main.font_bold
 		l.font_size = 64
 		l.pixel_size = 0.0045

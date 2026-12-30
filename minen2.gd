@@ -175,7 +175,7 @@ func _bau_bahn(k: int) -> void:
 		main.add_child(mi)
 	var st := lore_station(k)
 	main._mine_part("Lore", st + Vector3(1.6, 0, 0), 0.0)
-	main._label("LORE-FAHRT  [E]", st + Vector3(0, 2.6, 0), main, 60)
+	main._label("LORENFAHRT  [E]", st + Vector3(0, 2.6, 0), main, 60)
 	var gems: Array = []
 	if not headless:
 		for i in GEMS:
@@ -289,7 +289,7 @@ func req_lore(k: int, got: int) -> void:
 	var e: Dictionary = main.ETAGEN[k]
 	if got > 0:
 		main._give(s, str(e.ores[0]), got)
-	var txt := "Lore-Fahrt: %d von %d Steinen!" % [got, GEMS]
+	var txt := "Lorenfahrt: %d von %d Steinen!" % [got, GEMS]
 	if got == GEMS:
 		main._give(s, str(e.rare), 1)
 		txt += "  ALLE! Bonus: 1 %s" % main.ITEMS[str(e.rare)].name
@@ -396,7 +396,7 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"lore":
-			return "[E] Lore-Fahrt!" if lore_cd <= 0.0 else "Lore rollt zurück... %d s" % ceili(lore_cd)
+			return "[E] Lorenfahrt!" if lore_cd <= 0.0 else "Lore rollt zurück... %d s" % ceili(lore_cd)
 		"bruni":
 			return "[E] Mit Zwerg Bruni reden"
 		"fiete":
@@ -520,7 +520,7 @@ func fill(npc: String) -> void:
 	var w := _wunsch(npc)
 	var done := int(main.prog.get("auftrag_tag", {}).get("%s/%s" % [main._pname(multiplayer.get_unique_id()), npc], -1)) == _day()
 	g.leiste(body, "Wunsch des Tages")
-	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.sache(str(w[0]), int(w[1]))], "Erledigt! Um Mitternacht (echte Uhr) gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
+	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.sache(str(w[0]), int(w[1]))], "Erledigt! Um Mitternacht (echte Uhr) gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und extra Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
 		[] if done else [["Abgeben", int(main.my_inv.get(str(w[0]), 0)) >= int(w[1]), func(): req_wunsch.rpc_id(1, npc)]], "card_off" if done else "card", -1, true)
 
 

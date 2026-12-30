@@ -16,14 +16,14 @@ const NR := 9                     # Zeile in spassort.BAND
 const ORTE := [Vector3(1.82, 0.98, -0.165), Vector3(1.3, 1.55, -0.165), Vector3(0.62, 0.98, -0.165), Vector3(0.05, 1.62, -0.165), Vector3(-0.62, 1.08, -0.165), Vector3(-1.2, 1.72, -0.165), Vector3(-1.85, 1.2, -0.165)]
 ## [Name, Bild, so viel ist nötig, wie weit ("%d von %d ..."), was man tun muss]
 const STATION := [
-	["Eine große Band", "mu_trommel", 4, "%d von %d Musikern gefunden", "Neue Musiker wohnen im Wald. Am Konzert-Bogen hängt ein Zettel, wo sie sind."],
-	["Volle Plätze", "f_stern", 8, "%d von %d Konzert-Sternen", "Gebt große Konzerte. Das Plakat hängt am Konzert-Bogen."],
+	["Eine große Band", "mu_trommel", 4, "%d von %d Musikern gefunden", "Neue Musiker wohnen im Wald. Am Konzertbogen hängt ein Zettel, wo sie sind."],
+	["Volle Plätze", "f_stern", 8, "%d von %d Konzertsternen", "Gebt große Konzerte. Das Plakat hängt am Konzertbogen."],
 	["Goldene Schallplatten", "ein_goldwand", 5, "%d von %d Goldenen Platten im Team", "Spielt Lieder an der Notenbahn fast ohne Fehler."],
 	["Der Wald kennt euch", "item_gitarre", 6, "%d von %d Zonen sind eure Fans", "Macht Straßenmusik: Nehmt im Wald die Gitarre in die Hand und klappt den Koffer auf."],
 	["Die Goldschnäbel", "vogel_pavo", 4, "%d von %d Runden mit der Vogelband", "In Zone 7 steht die Bühne einer eingebildeten Vogelband. Gewinnt gegen sie, dann spielt ein Lied zusammen."],
 	["Auf Tour", "st_laster", 3, "%d von %d Touren gefahren", "Fahrt mit dem Bandwagen in den Wald und spielt dort."],
-	["Eine schöne Bühne", "band", 3, "%d von %d Teilen an der Bühne", "Für eure Band-Sterne baut Fritz die Bühne aus."]]
-const TEXT := {"einlass": "Die ganze Insel ist unterwegs!", "vorband": "Die Vorband: %s", "haupt": "Das Insel-Konzert", "zugabe": "Zugabe für die ganze Insel!", "aus": "So einen Abend gab es noch nie!"}
+	["Eine schöne Bühne", "band", 3, "%d von %d Teilen an der Bühne", "Für eure Bandsterne baut Fritz die Bühne aus."]]
+const TEXT := {"einlass": "Die ganze Insel ist unterwegs!", "vorband": "Die Vorband: %s", "haupt": "Das Inselkonzert", "zugabe": "Zugabe für die ganze Insel!", "aus": "So einen Abend gab es noch nie!"}
 const LIEDER := 3
 const VOR_S := 30.0
 const GAESTE := 60
@@ -133,7 +133,7 @@ func _merken(d: Dictionary) -> void:
 ## Warum geht es gerade nicht? "" = es geht
 func _hindernis() -> String:
 	if fk.naechte(str(daten_().get("zug", ""))) > 0:
-		return tr("Die Gäste ruhen sich vom letzten Insel-Konzert aus.") + " " + tr(fk.naechte_text(str(daten_().zug)))
+		return tr("Die Gäste ruhen sich vom letzten Inselkonzert aus.") + " " + tr(fk.naechte_text(str(daten_().zug)))
 	return fk.konzert.hindernis(false)
 
 
@@ -189,7 +189,7 @@ func _fertig(sterne_: int) -> void:
 func leuchtet(i: int, n: int) -> void:
 	if headless:
 		return
-	main.show_banner(tr("STATION GESCHAFFT: %s") % tr(STATION[i][0]).to_upper(), tr("%d von %d Laternen brennen auf dem Weg zum Insel-Konzert.") % [n, STATION.size()] if n < STATION.size() else tr("Alle Laternen brennen! An der Tafel könnt ihr jetzt die ganze Insel einladen."))
+	main.show_banner(tr("STATION GESCHAFFT: %s") % tr(STATION[i][0]).to_upper(), tr("%d von %d Laternen brennen auf dem Weg zum Inselkonzert.") % [n, STATION.size()] if n < STATION.size() else tr("Alle Laternen brennen! An der Tafel könnt ihr jetzt die ganze Insel einladen."))
 	main.play_fanfare()
 	if node and node.visible:
 		main.chips(node.global_transform * (ORTE[i] + Vector3(0, 0.2, -0.3)), Color(1.0, 0.82, 0.35), 24)
@@ -218,7 +218,7 @@ func stand(ph: String, sterne_: int) -> void:
 		return
 	match ph:
 		"einlass":
-			main.show_banner("DAS INSEL-KONZERT", "Schaut nach Westen: Die ganze Insel kommt zu euch!")
+			main.show_banner("DAS INSELKONZERT", "Schaut nach Westen: Die ganze Insel kommt zu euch!")
 		"zugabe":
 			_himmel_bauen()
 			bild_n = 0
@@ -485,7 +485,7 @@ func _tafel_bild() -> void:
 	if soll == schau_:
 		return
 	schau_ = soll
-	titel.text = tr("Heute Abend kommt die ganze Insel!") if soll.ein else tr("Der Weg zum Insel-Konzert")
+	titel.text = tr("Heute Abend kommt die ganze Insel!") if soll.ein else tr("Der Weg zum Inselkonzert")
 	var st := SurfaceTool.new()
 	for i in ORTE.size():
 		var da: bool = i in soll.l
@@ -503,7 +503,7 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Der Weg zum Insel-Konzert"
+	return "[E] Der Weg zum Inselkonzert"
 
 
 func use(_t: Array) -> void:
@@ -513,11 +513,11 @@ func use(_t: Array) -> void:
 func fill() -> void:
 	var g: Node = main.guistil
 	var o: Control = main.overlay_body
-	main.overlay_title.text = "DAS INSEL-KONZERT"
+	main.overlay_title.text = "DAS INSELKONZERT"
 	var l := geschafft()
 	var fertig: bool = l.size() >= STATION.size()
 	g.hinweis(o, "Ein Konzert, zu dem die ganze Insel kommt! Dafür müssen alle sieben Laternen auf dem Weg brennen." if not fertig else "Alle Laternen brennen. Sucht drei Lieder aus und ladet alle ein. Am Abend geht es los.")
-	var ka: PanelContainer = g.kachel(o, "f_pokal", g.GOLD, "Euer Weg", "" if int(daten_().get("n", 0)) == 0 else tr("Insel-Konzerte: %d. Das beste hatte %d von 5 Sternen.") % [int(daten_().n), int(daten_().get("b", 0))], [], "card_max" if fertig else "card", -1, true)
+	var ka: PanelContainer = g.kachel(o, "f_pokal", g.GOLD, "Euer Weg", "" if int(daten_().get("n", 0)) == 0 else tr("Inselkonzerte: %d. Das beste hatte %d von 5 Sternen.") % [int(daten_().n), int(daten_().get("b", 0))], [], "card_max" if fertig else "card", -1, true)
 	g.balken(g.spalte(ka), l.size(), STATION.size(), tr("%d von %d Laternen brennen") % [l.size(), STATION.size()])
 	if fertig:
 		_fill_einladen(g, o)

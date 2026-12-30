@@ -59,7 +59,7 @@ func band_t() -> int:
 
 
 func trichter_t() -> int:
-	return typ("Einwurf-Trichter")
+	return typ("Trichter")
 
 
 func lager_t() -> int:

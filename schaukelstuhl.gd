@@ -26,7 +26,7 @@ func _init() -> void:
 	z = -16
 	ab = 17
 	plaetze = 5
-	titel = "Riesen-Schaukelstuhl"
+	titel = "Riesenschaukelstuhl"
 	icon = "ww_stuhl"
 
 

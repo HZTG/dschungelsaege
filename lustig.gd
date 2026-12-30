@@ -13,7 +13,7 @@ const LISTE := [
 	["gitarre", "Luftnummer", "Spiele Luftgitarre auf einem Dach oder Felsen."],
 	["bauch", "Bauchlandung", "Falle mehr als 12 Meter tief."],
 	["platt", "Platt wie ein Blatt", "Lass dich von einem Baum plattmachen."],
-	["marke", "Briefmarken-Sammlung", "Lass dich zehn Mal plattmachen."],
+	["marke", "Briefmarkensammlung", "Lass dich zehn Mal plattmachen."],
 	["leise", "Schleichkatze", "Schleiche eine Minute lang."],
 	["ritt", "Sattelfest", "Reite fünf Minuten auf Kapi."],
 	["segel", "Flugschein", "Bleib 15 Sekunden lang in der Luft."],
@@ -29,10 +29,10 @@ const LISTE := [
 	["nachteule", "Geh ins Bett!", "Spiele zwischen Mitternacht und vier Uhr."],
 	["frueh", "Früher Vogel", "Spiele zwischen fünf und sieben Uhr morgens."],
 	["stiefel", "Schuhladen", "Trage drei alte Stiefel im Rucksack."],
-	["enten", "Entenfamilie", "Trage drei Gummi-Enten im Rucksack."],
-	["bananen", "Bananen-Republik", "Trage 30 Bananen im Rucksack."],
+	["enten", "Entenfamilie", "Trage drei Gummienten im Rucksack."],
+	["bananen", "Bananenrepublik", "Trage 30 Bananen im Rucksack."],
 	["obst", "Obstsalat", "Hab Kokosnuss, Melone und Banane dabei."],
-	["knall", "Bitte nicht rauchen", "Trage fünf Riesen-Raketen im Rucksack."],
+	["knall", "Bitte nicht rauchen", "Trage fünf Riesenraketen im Rucksack."],
 	["rausch", "Volles Programm", "Hab vier Effekte auf einmal."],
 	["hut1", "Oben ohne", "Ein Affe klaut dir die Mütze."],
 	["hut10", "Hutspender", "Affen klauen euch zehn Mützen."],
@@ -44,7 +44,7 @@ const LISTE := [
 	["schenker", "Weihnachtsmann", "Macht fünf Geschenke."],
 	["sorge", "Alles muss raus", "Verkaufe 20 Sachen auf einmal."],
 	["antwort", "Die Antwort auf alles", "Erreicht Level 42."],
-	["wankel", "Wankelmut", "Baut eine Camp-Entscheidung wieder um."]]
+	["wankel", "Wankelmut", "Baut eine Campentscheidung wieder um."]]
 const TAKT := 0.5
 
 var acc := 0.0
@@ -74,7 +74,7 @@ func geben(id: String, wer: String) -> void:
 			main.prog["lustig"] = l
 			var g: float = main.zone_value(main.unlocked_zone) * 6.0 * main.lohn_mult()
 			main.money += g
-			main._send_team(0, "QUATSCH-MEDAILLE: %s! (%s)  +%s Geld" % [e[1], wer, main.fmt(g)])
+			main._send_team(0, "QUATSCHMEDAILLE: %s! (%s)  +%s Geld" % [e[1], wer, main.fmt(g)])
 			fk.momente.merken(str(e[1]), 0.3)
 			return
 
@@ -221,7 +221,7 @@ func pruefen() -> Array:
 func inhalt(ob: Control) -> void:
 	var g: Node = main.guistil
 	var da: Array = main.prog.get("lustig", [])
-	g.leiste(ob, tr("Quatsch-Medaillen  %d / %d" % [da.size(), LISTE.size()]))
+	g.leiste(ob, tr("Quatschmedaillen  %d / %d" % [da.size(), LISTE.size()]))
 	var r: GridContainer = g.raster(ob, 3)
 	for nur in [true, false]:
 		for e in LISTE:

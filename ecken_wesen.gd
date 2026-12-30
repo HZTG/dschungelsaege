@@ -143,6 +143,7 @@ class Tiere extends "res://ecke.gd":
 			for x in beine:
 				x.visibility_range_end = 40.0
 			kitze.append([n, a, b, beine])
+			main.laufregel.dazu(n, 1.15, {"huepft": true})   # die Mutigen kommen bis auf 1,25 m heran
 
 	func nah(delta: float) -> void:
 		var l := ich()

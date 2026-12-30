@@ -24,7 +24,7 @@ var letzt := {}
 
 func _init() -> void:
 	_init_ort(3)
-	titel = "Riesen-Skulpturen"
+	titel = "Riesenskulpturen"
 	neu_text = "Stellt einen Riesenstamm auf und sägt eine Figur heraus."
 	icon = "st_werkbank"
 	PLATZ = AABB(Vector3(-5.4, 0.1, -2.6), Vector3(10.8, 5.0, 5.2))

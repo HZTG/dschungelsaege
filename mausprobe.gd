@@ -15,8 +15,8 @@ const HOECHSTENS := 40000      # ms
 const JE_ZIEL := 6000
 const FEST_MS := 40            # so lange langsam = der erste Schwung ist vorbei
 const SPIELE := ["Minecraft (Prozent)", "Counter-Strike", "Valorant"]
-const TIPPS := ["Tipp: Dreht sich dein Blick zu schnell oder zu langsam? Drück [Esc] und dann Maus. Dort findet die Maus-Probe dein Tempo."]
-const FRAGE := "Maus zu schnell oder zu langsam? Unter Maus gibt es die Maus-Probe, die findet dein Tempo."
+const TIPPS := ["Tipp: Dreht sich dein Blick zu schnell oder zu langsam? Drück [Esc] und dann Maus. Dort findet die Mausprobe dein Tempo."]
+const FRAGE := "Maus zu schnell oder zu langsam? Unter Maus gibt es die Mausprobe, die findet dein Tempo."
 const DREH := "Dreh dich mit EINEM bequemen Wisch zur Scheibe hinter dir und klick sie an."
 const ZIELEN := "Schau schnell zur nächsten Scheibe und klick sie an."
 const SPRUCH := {
@@ -120,7 +120,7 @@ static func umrechnen(spiel: int, wert: float) -> float:
 # ---------------------------------------------------------------- Einstellungen, Reiter Maus
 
 static func einstellungen(m: Node, g: Node, regler: Range) -> void:
-	m._btn(g, "Maus-Tempo anpassen" if m.in_game else "Maus-Tempo anpassen (geht erst im Spiel)", m.in_game, func(): m.funktionen.mausprobe.start())
+	m._btn(g, "Maustempo anpassen" if m.in_game else "Maustempo anpassen (geht erst im Spiel)", m.in_game, func(): m.funktionen.mausprobe.start())
 	var r: HBoxContainer = m._settings_zeile(g, "Aus anderem Spiel übernehmen")
 	var o := OptionButton.new()
 	o.set_meta("nur_wahl", true)   # speichert selbst nichts (pause.gd selbsttest)
@@ -164,7 +164,7 @@ func start() -> void:
 	var lp = main.local_player
 	if lp == null or not pruef and (not lp._playing() or not lp.is_on_floor() or lp.riding or lp.ride_t >= 0.0 or lp.kopf or lp.squash_t > 0.0 or main.build_mode or main.fish_state != ""
 			or fk.spiel() != null or fk.feld.frei != null or main.laster.platz_von(lp.peer_id) >= 0 or main.draussen.bahn.platz_von(lp.peer_id) >= 0):
-		main.notify_local("Die Maus-Probe geht nur, wenn du frei auf dem Boden stehst.")
+		main.notify_local("Die Mausprobe geht nur, wenn du frei auf dem Boden stehst.")
 		return
 	plaetze = _frei_suchen()
 	if plaetze.size() < 14:
@@ -289,7 +289,7 @@ func schritt(ms: int) -> void:
 		ende()
 		return
 	if not pruef and (main.overlay_kind != "" or main.film.an or not main.steuert() or fk.feld.wer != self or lp.squash_t > 0.0 or lp.global_position.distance_to(ort) > 1.5):
-		ende("Die Maus-Probe ist beendet. Dein Tempo bleibt, wie es war.")
+		ende("Die Mausprobe ist beendet. Dein Tempo bleibt, wie es war.")
 		return
 	if ab == 0:
 		ab = ms
@@ -347,7 +347,7 @@ func _geschafft(ms: int, m: Dictionary) -> void:
 
 func _fertig() -> void:
 	if dreh or wuensche.size() < GENUG:
-		ende("Das waren zu wenige Treffer für die Maus-Probe. Dein Tempo bleibt, wie es war.")
+		ende("Das waren zu wenige Treffer für die Mausprobe. Dein Tempo bleibt, wie es war.")
 		return
 	ergebnis = snappedf(clampf(median(wuensche), KLEIN, GROSS), 0.01)
 	ende()
@@ -380,7 +380,7 @@ func ende(text := "") -> void:
 func _notification(was: int) -> void:
 	if an and was in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE]:
 		if was == NOTIFICATION_APPLICATION_FOCUS_OUT and not pruef:
-			ende("Die Maus-Probe ist beendet. Dein Tempo bleibt, wie es war.")
+			ende("Die Mausprobe ist beendet. Dein Tempo bleibt, wie es war.")
 		else:
 			main.cfg.sens = alt
 
@@ -404,7 +404,7 @@ func knopf(_code: int, _an: bool) -> bool:
 
 
 func raus() -> void:
-	ende("Die Maus-Probe ist beendet. Dein Tempo bleibt, wie es war.")
+	ende("Die Mausprobe ist beendet. Dein Tempo bleibt, wie es war.")
 
 
 func finger(_t: Control) -> Array:
@@ -440,7 +440,7 @@ func _sagen() -> void:
 
 
 func fill() -> void:
-	kopf("DEIN MAUS-TEMPO")
+	kopf("DEIN MAUSTEMPO")
 	var v: VBoxContainer = main.guistil.blatt(main.overlay_body)
 	var l: Label = main.guistil._label(v, "Dein Tempo: %s. Vorher %s." % [zahl(main, ergebnis), zahl(main, alt)], 28, main.guistil.INK, true)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -450,7 +450,7 @@ func fill() -> void:
 	main._btn(r, "Übernehmen", true, func():
 		main._set_cfg("sens", ergebnis)
 		main.open_overlay("")
-		main.notify_local("Dein neues Maus-Tempo ist gespeichert."))
+		main.notify_local("Dein neues Maustempo ist gespeichert."))
 	main._btn(r, "Nochmal", true, start)
 	main._btn(r, "Lassen, wie es war", true, func(): main.open_overlay(""))
 

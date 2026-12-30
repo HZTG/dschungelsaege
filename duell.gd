@@ -107,7 +107,7 @@ func req_start(a: String, gegner: int) -> void:
 	warte = WARTE_S
 	peers = [s, 0]
 	if gegner < 0:
-		main._send_team(0, "%s sucht einen Gegner fürs Holzfäller-Duell (%s)! Komm an den zweiten Sägebock." % [main._pname(s), ARTEN[a].name])
+		main._send_team(0, "%s sucht einen Gegner fürs Holzfällerduell (%s)! Komm an den zweiten Sägebock." % [main._pname(s), ARTEN[a].name])
 		stand_fx.rpc("warte", a, s, 0, main._pname(s), "wer traut sich?")
 	else:
 		_los(a, s, 0)
@@ -179,7 +179,7 @@ func _ende(sieger: int, aufgegeben: bool) -> void:
 		if id == 0 or main._player(id) == null or (aufgegeben and i != sieger):
 			continue
 		if not fk.heute_frei(id, "duell", PREIS_MAX):
-			main._tell(id, "Heute gibt es beim Holzfäller-Duell nur noch Ruhm und Ehre.")
+			main._tell(id, "Heute gibt es beim Holzfällerduell nur noch Ruhm und Ehre.")
 			continue
 		if aufgegeben:  # gegen jemanden, der wegläuft, gibt es keinen Preis
 			continue
@@ -191,7 +191,7 @@ func _ende(sieger: int, aufgegeben: bool) -> void:
 			main._tell(id, "Gewonnen! 2 Melonen und %s." % main.fmt(g))
 		else:
 			main._give(id, "banane", 1)
-			main._tell(id, "Verloren, aber lustig war's. Hier, eine Trost-Banane.")
+			main._tell(id, "Verloren, aber lustig war's. Hier, eine Trostbanane.")
 	d["siege"] = siege
 	d["rek"] = rek
 	main.prog["duell"] = d
@@ -454,7 +454,7 @@ func _bild(delta: float) -> void:
 		(affe.arm_l as Node3D).rotation.x = 0.7 + sin(t * 1.3) * 0.1
 		(affe.arm_r as Node3D).rotation.x = 0.7 - sin(t * 1.3) * 0.1
 		(affe.kopf as Node3D).rotation.y = sin(t * 0.7) * 0.4
-		schild.text = "HOLZFÄLLER-DUELL"
+		schild.text = "HOLZFÄLLERDUELL"
 	for i in 2:
 		_schnitt_zeigen(i)
 		_werkzeug(i, delta)
@@ -557,10 +557,10 @@ func prompt(t: Array) -> String:
 	if t[0] == "takt":
 		return "[E] genau auf den Trommelschlag! (%s)" % ARTEN[art].name
 	if not offen():
-		return "Holzfäller-Duell: ab Zone %d" % AB_ZONE
+		return "Holzfällerduell: ab Zone %d" % AB_ZONE
 	if phase == "warte":
 		return "Warte auf einen Gegner ... [E] doch nicht" if meine_seite() >= 0 else "[E] Gegen %s antreten!" % namen[0]
-	return "[E] Holzfäller-Duell" if phase == "" else "Duell läuft: %s gegen %s" % [namen[0], namen[1]]
+	return "[E] Holzfällerduell" if phase == "" else "Duell läuft: %s gegen %s" % [namen[0], namen[1]]
 
 
 func use(t: Array) -> void:
@@ -580,7 +580,7 @@ func use(t: Array) -> void:
 func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
-	main.overlay_title.text = "HOLZFÄLLER-DUELL"
+	main.overlay_title.text = "HOLZFÄLLERDUELL"
 	var arten := ARTEN.keys()
 	g.reiter(body, arten.map(func(a): return ARTEN[a].name), arten.find(wahl_art), func(i: int):
 		wahl_art = arten[i]

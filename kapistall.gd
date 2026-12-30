@@ -55,7 +55,7 @@ func req_ausbau() -> void:
 		return
 	var s: int = main._sender()
 	if stufe() >= STUFEN:
-		main._tell(s, "Der Kapi-Stall ist fertig ausgebaut. Die Kapis lieben ihren Badeteich!")
+		main._tell(s, "Der Kapistall ist fertig ausgebaut. Die Kapis lieben ihren Badeteich!")
 		return
 	var k := ausbau_kosten()
 	if main.wood_store < int(k[0]) or main.money < float(k[1]):
@@ -68,7 +68,7 @@ func req_ausbau() -> void:
 	ks["stufe"] = stufe() + 1
 	main.prog["kapistall"] = ks
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "%s hat den Kapi-Stall auf Stufe %d ausgebaut! Satte Kapis laufen jetzt +%d %% schneller." % [main._pname(s), stufe(), int(round((satt_mult() - 1.0) * 100.0))])
+	main._send_team(0, "%s hat den Kapistall auf Stufe %d ausgebaut! Satte Kapis laufen jetzt +%d %% schneller." % [main._pname(s), stufe(), int(round((satt_mult() - 1.0) * 100.0))])
 	ausbau_fx.rpc()
 
 
@@ -77,7 +77,7 @@ func ausbau_fx() -> void:
 	if headless or node == null:
 		return
 	_auffrischen()
-	main.ausbau.herein(stufen_teile[stufe() - 1], "kapistall", "Kapi-Stall Stufe %d" % stufe(), -node.global_basis.z)
+	main.ausbau.herein(stufen_teile[stufe() - 1], "kapistall", "Kapistall Stufe %d" % stufe(), -node.global_basis.z)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -118,7 +118,7 @@ func bauen() -> void:
 	var s1: Array = stufen_teile[0]
 	s1.append(fk.teil(node, GLB, "KsGehege", Vector3.ZERO))
 	s1.append(fk.teil(node, GLB, "KsTrog", TROG))
-	fk.schild(node, "KAPI-STALL", Vector3(0, 2.42, -3.21), 66, Color(0.3, 0.18, 0.08))
+	fk.schild(node, "KAPISTALL", Vector3(0, 2.42, -3.21), 66, Color(0.3, 0.18, 0.08))
 	fk.teil(node, GLB, "KsSchild", SCHILD)
 	fk.schild(node, "AUSBAU", SCHILD + Vector3(0, 1.24, -0.095), 60, Color(0.2, 0.4, 0.15))
 	fk.kollision(node, [[Vector3(8.0, 0.95, 0.2), Vector3(0, 0.47, 2.95)], [Vector3(0.2, 0.95, 5.7), Vector3(-3.92, 0.47, 0)], [Vector3(0.2, 0.95, 5.7), Vector3(3.92, 0.47, 0)],
@@ -138,6 +138,7 @@ func bauen() -> void:
 		node.add_child(n)
 		var mi = TIERFIGUR.neu(main, "kapi", n)  # Update 170: rundes Kapi mit beweglichen Beinen
 		mi.scale = Vector3.ONE * 0.8
+		main.laufregel.dazu(n, 1.7, {"koerper": 0.55})
 		kapis.append({"n": n, "k": mi, "ziel": KAPI_PLAETZE[i], "warte": randf_range(2.0, 6.0), "mampf": 0.0})
 	_auffrischen()
 	_platz()
@@ -285,7 +286,7 @@ func _karte(z: Array) -> void:
 			s = "[b]Futtertrog[/b]\nEine Banane: dein Kapi ist %d Minuten satt und läuft beim Reiten [b]+%d %%[/b] schneller." % [int(satt_sek() / 60.0), int(round((satt_mult() - 1.0) * 100.0))]
 			wp = node.global_transform * (TROG + Vector3(0, 1.6, 0))
 		"ausbau":
-			s = "[b]Kapi-Stall Stufe %d / %d[/b]\n" % [stufe(), STUFEN]
+			s = "[b]Kapistall Stufe %d / %d[/b]\n" % [stufe(), STUFEN]
 			if stufe() < STUFEN:
 				var k := ausbau_kosten()
 				s += "Nächste Stufe: %s\nKosten: %d Holz aus dem Holzlager (da: %d) + %s\n" % [["", "Dach", "Heuboden und zweiter Trog", "Badeteich"][stufe()], int(k[0]), main.wood_store, main.fmt(float(k[1]))]

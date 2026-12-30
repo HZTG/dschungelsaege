@@ -20,7 +20,7 @@ const TEILE := [
 	{"k": "motor", "n": "Motor", "cost": {"eisen": 8, "kupfer": 4}},
 	{"k": "schwert", "n": "Schwert", "cost": {"eisen": 10}},
 	{"k": "kette", "n": "Kette", "cost": {"kupfer": 14, "bernstein": 1}},
-	{"k": "sprit", "n": "Harz-Sprit", "cost": {"harz": 25, "bernstein": 1}},
+	{"k": "sprit", "n": "Harzsprit", "cost": {"harz": 25, "bernstein": 1}},
 ]
 
 var root: Node3D
@@ -119,7 +119,7 @@ func bauen() -> void:
 	spaene.position = Vector3(0.85, 1.2, 0)
 	spaene.emitting = false
 	root.add_child(spaene)
-	main._label("KETTENSÄGEN-BANK", Vector3(0, 3.3, 0.55), root, 44)
+	main._label("KETTENSÄGENBANK", Vector3(0, 3.3, 0.55), root, 44)
 	zeigen()
 
 
@@ -165,13 +165,13 @@ func target(pos: Vector3) -> Array:
 
 func prompt(_t: Array) -> String:
 	if fertig():
-		return "Kettensägen-Bank: deine Kettensäge läuft!"
+		return "Kettensägenbank: deine Kettensäge läuft!"
 	if int(main.tool_level) < AB:
-		return "Kettensägen-Bank: Teile gibt es ab der Mond-Sichelaxt"
+		return "Kettensägenbank: Teile gibt es ab der Mondsichelaxt"
 	var d := naechstes()
 	if d.is_empty():
 		if main.tool_ziel(int(main.tool_level)) < STUFE:  # erst Schleifen und Veredeln der Mond-Sichelaxt
-			return "Alle Teile drin! Anwerfen geht, wenn die Mond-Sichelaxt veredelt ist"
+			return "Alle Teile drin! Anwerfen geht, wenn die Mondsichelaxt veredelt ist"
 		return "[E] Am Seil ziehen und anwerfen! (%d / %d)" % [int(stand().get("zug", 0)), ZUEGE]
 	return "[E] %s einbauen: %s, %s Geld" % [d.n, kosten_text(d.cost), main.fmt(preis())]
 
@@ -199,7 +199,7 @@ func req_teil() -> void:
 	if d.is_empty() or not _nah(s):
 		return
 	if int(main.tool_level) < AB:
-		main._tell(s, "Erst die Mond-Sichelaxt in der Schmiede holen.")
+		main._tell(s, "Erst die Mondsichelaxt in der Schmiede holen.")
 		return
 	var inv: Dictionary = main.inv.get(s, {})
 	for k in d.cost:
@@ -246,7 +246,7 @@ func req_zug() -> void:
 	if not _nah(s):
 		return
 	if main.tool_ziel(int(main.tool_level)) < STUFE:
-		main._tell(s, "Anwerfen geht erst, wenn die Mond-Sichelaxt am Amboss veredelt ist.")
+		main._tell(s, "Anwerfen geht erst, wenn die Mondsichelaxt am Amboss veredelt ist.")
 		return
 	if STUFE > main.up_cap():
 		main._tell(s, "Das Werkzeug ist für diese Zone voll. In der nächsten Zone springt die Säge an!")

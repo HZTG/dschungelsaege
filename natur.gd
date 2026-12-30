@@ -62,7 +62,7 @@ func bauen() -> void:
 	node.name = "NaturEcke"
 	main.add_child(node)
 	fk.teil(node, "wohnen", "NaturLaube", Vector3.ZERO)  # Update 149: Mondtor-Laube (art/wohnen.py)
-	fk.schild(node, "BONSAI-BANK", Vector3(0, 0.635, -0.47), 30, Color(0.95, 0.88, 0.7))
+	fk.schild(node, "BONSAIBANK", Vector3(0, 0.635, -0.47), 30, Color(0.95, 0.88, 0.7))
 	for k in PULT:
 		fk.teil(node, "wohnen", "NaturPult", PULT[k])
 		teil(node, "AlbumBuch", PULT[k] + Vector3(0, 1.075, -0.02), "EinbandTint", EINBAND[k]).rotation.x = -0.35
@@ -94,9 +94,9 @@ func _process(delta: float) -> void:
 func _karte(t: Array) -> void:
 	match str(t[0]):
 		"blatt":
-			fk.karte(node.global_transform * (PULT.blatt + Vector3(0, 1.75, 0)), "pc_beet", "[b]Blätter-Album[/b]\n%d von %d Blättern gepresst.\nBeim Fällen segelt manchmal ein neues Blatt herunter." % [blaetter.zahl(main.local_player.player_name), blaetter.alle()])
+			fk.karte(node.global_transform * (PULT.blatt + Vector3(0, 1.75, 0)), "pc_beet", "[b]Blätteralbum[/b]\n%d von %d Blättern gepresst.\nBeim Fällen segelt manchmal ein neues Blatt herunter." % [blaetter.zahl(main.local_player.player_name), blaetter.alle()])
 		"foto":
-			fk.karte(node.global_transform * (PULT.foto + Vector3(0, 1.75, 0)), "st_trophaeen", "[b]Foto-Album[/b]\n%d Fotos eingeklebt.\n[P] Kamera, [1] wechselt zu Frei und Selfie." % fk.fotos.album().size())
+			fk.karte(node.global_transform * (PULT.foto + Vector3(0, 1.75, 0)), "st_trophaeen", "[b]Fotoalbum[/b]\n%d Fotos eingeklebt.\n[P] Kamera, [1] wechselt zu Frei und Selfie." % fk.fotos.album().size())
 		"bonsai":
 			bonsai.karte(int(t[1]))
 
@@ -114,9 +114,9 @@ func target(_pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[0]):
 		"blatt":
-			return "[E] Blätter-Album aufschlagen"
+			return "[E] Blätteralbum aufschlagen"
 		"foto":
-			return "[E] Foto-Album aufschlagen"
+			return "[E] Fotoalbum aufschlagen"
 	return bonsai.prompt(int(t[1]))
 
 

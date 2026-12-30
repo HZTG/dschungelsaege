@@ -16,7 +16,7 @@ const T_ENDE := 15.0
 const KLAPPT := 0.07          # so selten macht sie, was sie soll
 ## Schlüssel: [Name, Bild, was sie tun soll, Wirkung, die das wäre, ab Stufe]
 const ZWECK := {
-	"schaeler": ["Bananen-Schäler", "item_banane", "Schält hundert Bananen in einer Minute.", "banane", 0],
+	"schaeler": ["Bananenschäler", "item_banane", "Schält hundert Bananen in einer Minute.", "banane", 0],
 	"wecker": ["Wecker", "u_zeit", "Weckt sogar Faultiere. Ganz sanft.", "musik", 0],
 	"foen": ["Haartrockner", "wetter_wind", "Trocknet Bärte in drei Sekunden.", "wind", 0],
 	"eier": ["Eierkocher", "rh_huhn", "Kocht Frühstückseier genau richtig.", "huhn", 0],
@@ -24,26 +24,26 @@ const ZWECK := {
 	"tanz": ["Tanzlehrer", "f_stern", "Zeigt dir die Schritte zur Polka.", "tanz", 2],
 	"heber": ["Fahrstuhl", "kn_springen", "Bringt dich nach oben. Auch ohne Haus.", "sprung", 3],
 	"presse": ["Münzpresse", "t_gold", "Macht aus Blättern richtiges Geld.", "geld", 4],
-	"dieb": ["Affen-Verscheucher", "affe", "Affen sehen ihn und gehen nach Hause.", "affe", 5],
-	"feuer": ["Kerzen-Helfer", "item_feuerwerk", "Zündet eine einzige kleine Kerze an.", "rakete", 6],
+	"dieb": ["Affenverscheucher", "affe", "Affen sehen ihn und gehen nach Hause.", "affe", 5],
+	"feuer": ["Kerzenhelfer", "item_feuerwerk", "Zündet eine einzige kleine Kerze an.", "rakete", 6],
 }
 ## Schlüssel: [Name, Bild, Text, Klang, ab Stufe]
 const ANTRIEB := {
 	"dampf": ["Dampf", "wetter_nebel", "Pfeift, zischt und beschlägt die Brille.", "zisch", 0],
 	"feder": ["Sprungfeder", "zk_seil", "Einmal aufziehen, dann in Deckung gehen.", "boing", 0],
-	"limo": ["Bananen-Limo", "torte", "Blubbert. Klebt. Läuft erstaunlich gut.", "blubber", 1],
+	"limo": ["Bananenlimo", "torte", "Blubbert. Klebt. Läuft erstaunlich gut.", "blubber", 1],
 	"affe": ["Affe im Laufrad", "affenkoenig", "Er macht Pause, wann er will.", "kicher", 3],
 }
 ## Wirkung: [Patent-Name, was der Professor dazu sagt]
 const WIRKUNG := {
-	"banane": ["Bananen-Regen", "Es regnet Bananen! Genau das hatte ich nicht geplant!"],
-	"musik": ["Dosen-Orchester", "Sie singt! Warum singt sie? Egal, weitersingen!"],
+	"banane": ["Bananenregen", "Es regnet Bananen! Genau das hatte ich nicht geplant!"],
+	"musik": ["Dosenorchester", "Sie singt! Warum singt sie? Egal, weitersingen!"],
 	"wind": ["Professor-Hebebühne", "Ich fliege! Ich wollte nie fliegen! Hiiilfe, ist das schön!"],
-	"huhn": ["Hühner-Trichter", "Hühner! Wo kommen die Hühner her? Wo wollen sie hin?"],
+	"huhn": ["Hühnertrichter", "Hühner! Wo kommen die Hühner her? Wo wollen sie hin?"],
 	"schnee": ["Schnee von gestern", "Schnee! Mitten im Dschungel! Zieht euch warm an!"],
-	"tanz": ["Zappel-Strahl", "Meine Beine! Eure Beine! Alle Beine tanzen!"],
-	"sprung": ["Hüpf-Bühne", "Alles, was nicht festgeschraubt ist, hüpft! Also wir!"],
-	"geld": ["Kleingeld-Husten", "Sie hustet Münzen! Schnell, haltet ihr ein Taschentuch hin!"],
+	"tanz": ["Zappelstrahl", "Meine Beine! Eure Beine! Alle Beine tanzen!"],
+	"sprung": ["Hüpfbühne", "Alles, was nicht festgeschraubt ist, hüpft! Also wir!"],
+	"geld": ["Kleingeldhusten", "Sie hustet Münzen! Schnell, haltet ihr ein Taschentuch hin!"],
 	"affe": ["Echo mit Meinung", "Sie redet! Und sie ist nicht einmal höflich!"],
 	"rakete": ["Kerze, sehr groß", "Das war die kleine Stufe! Es gibt noch eine große!"],
 }
@@ -67,7 +67,7 @@ var gezeigt := ""
 
 func _init() -> void:
 	ab = 3
-	titel = "Erfinder-Bühne"
+	titel = "Erfinderbühne"
 	neu_text = "Professor Murks sucht Nachwuchs. Bau deine erste Maschine!"
 	icon = "f_zahnrad"
 	PLATZ = AABB(Vector3(-2.5, 0.1, -1.65), Vector3(5.0, 3.0, 3.3))
@@ -323,7 +323,7 @@ func fuellen() -> void:
 	var g: Node = main.guistil
 	var id: int = main._my_id()
 	var s := stufe(id)
-	kopf("ERFINDER-BÜHNE", icon, "Sag, was deine Maschine können soll und womit sie läuft. Dann leg den Hebel um.")
+	kopf("ERFINDERBÜHNE", icon, "Sag, was deine Maschine können soll und womit sie läuft. Dann leg den Hebel um.")
 	var fertig := w_zweck != "" and w_antrieb != ""
 	var beruf: String = tr("Großer Erfinder, Stufe %d") % s if meister() else tr("Erfinder, Stufe %d") % s
 	var text: String = tr("Patente an der Tafel: %d von %d") % [patent().size(), WIRKUNG.size()]

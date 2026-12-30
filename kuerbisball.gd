@@ -445,7 +445,7 @@ func _tafel() -> void:
 	var a := tore_n.duplicate()
 	if irrtum > 0.0:
 		a.reverse()
-	tafel.text = tr("Blau %d : %d Rot" % a) if phase != "" else tr("Kürbis-Fußball")
+	tafel.text = tr("Blau %d : %d Rot" % a) if phase != "" else tr("Kürbisfußball")
 
 
 func taste() -> String:
@@ -467,7 +467,7 @@ func bauen() -> void:
 	fk.teil(node, GLB5, "KuerbisTor", Vector3(-LANG - 0.02, 0, 0), -PI / 2.0)
 	fk.teil(node, GLB5, "KuerbisTor", Vector3(LANG + 0.02, 0, 0), PI / 2.0)
 	fk.teil(node, GLB5, "KuerbisTafel", Vector3(0, 0, 4.4))
-	tafel = fk.schild(node, "Kürbis-Fußball", Vector3(0, 1.55, 4.34), 30, Color(1, 0.95, 0.8))
+	tafel = fk.schild(node, "Kürbisfußball", Vector3(0, 1.55, 4.34), 30, Color(1, 0.95, 0.8))
 	ball_n = fk.teil(node, GLB5, "KuerbisBall", Vector3(0, R, 0))
 	ball_n.visible = false
 	var deko: Node3D = fk.teil(node, GLB5, "KuerbisBall", Vector3(1.6, R - 0.04, 4.35), 0.4)  # Ersatz-Kürbis neben der Tafel

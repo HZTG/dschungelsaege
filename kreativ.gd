@@ -30,7 +30,7 @@ func einschalten() -> void:
 		return
 	main.save_game()
 	an = true
-	main.notify_local("Kreativ-Modus an. Ab jetzt wird nichts mehr gespeichert.")
+	main.notify_local("Kreativmodus an. Ab jetzt wird nichts mehr gespeichert.")
 	main._fill_overlay()
 
 
@@ -38,7 +38,7 @@ func einschalten() -> void:
 
 func fuellen(ob: Node) -> void:
 	var g: Node = main.guistil
-	main.overlay_title.text = "KREATIV-MODUS"
+	main.overlay_title.text = "KREATIVMODUS"
 	if not an:
 		g.kachel(ob, "f_zahnrad", g.GOLD, "Alles ausprobieren", "Dein Spielstand wird jetzt einmal gespeichert und danach in Ruhe gelassen. Was du hier änderst, ist beim nächsten Laden wieder weg.",
 			[["Einschalten", true, einschalten]])
@@ -47,7 +47,7 @@ func fuellen(ob: Node) -> void:
 	var r: GridContainer = g.raster(ob, 4)
 	_k(r, "Fliegen: %s" % _ja(flug), func(): flug = not flug)
 	_k(r, "Ein Schlag fällt: %s" % _ja(ein_schlag), func(): ein_schlag = not ein_schlag)
-	g.absatz(g.blatt(ob), "Fliegen: Leertaste hoch, Strg runter, Rennen-Taste für schnell. Du kommst dabei durch Wände.")
+	g.absatz(g.blatt(ob), "Fliegen: Leertaste hoch, Strg runter, Renntaste für schnell. Du kommst dabei durch Wände.")
 	g.leiste(ob, "Geld: %s   ·   Holz im Lager: %s" % [main.fmt(main.money), main.fmt(main.wood_store)])
 	r = g.raster(ob, 5)
 	for b in [["+1.000", 1e3], ["+100.000", 1e5], ["+10 Mio", 1e7]]:
@@ -66,7 +66,7 @@ func fuellen(ob: Node) -> void:
 	_k(r, "Nächste Axt", func(): main.tool_level = main.tool_ziel(main.tool_level))
 	_k(r, "Beste Säge", func(): main.tool_level = (main.TOOL_TIERS.size() - 1) * 5)
 	_k(r, "Nächste Waffe", func(): main.weapon_level = mini(main.weapon_level + 1, main.WEAPONS.size()))
-	_k(r, "Alle Affen-Sachen", func():
+	_k(r, "Alles gegen Affen", func():
 		var a: Dictionary = main.prog.get("affen", {})
 		for t in main.affen.REIHE:
 			a[t] = true
@@ -78,7 +78,7 @@ func fuellen(ob: Node) -> void:
 			main.prog[a] = mini(main.faehig.MAX_STUFE, int(main.prog.get(a, 0)) + 1))
 	_k(r, "Alles gebaut", func(): main.baustellen.alles_bauen())
 	_k(r, "Stationen ganz voll", func(): main.ausbau.voll())
-	_k(r, "Nächste Camp-Stufe", func():
+	_k(r, "Nächste Campstufe", func():
 		if main.base_level < main.BASE_LEVELS.size():
 			main.base_level += 1
 			main._clear_camp.call_deferred(true))
@@ -121,7 +121,7 @@ func zone(z: int) -> void:
 
 ## [Name, Punkt daneben]: Camp-Gebäude, besondere Orte, alle Zonen
 func orte() -> Array:
-	var out := [["Camp-Platz", main._flat(main.SPAWN)]]
+	var out := [["Campplatz", main._flat(main.SPAWN)]]
 	for st in main.station_pos:
 		if main.BUILDINGS.has(st) and main.station_nodes.has(st) and is_instance_valid(main.station_nodes[st]):
 			out.append([main.BUILDINGS[st].name, main.station_nodes[st].global_transform * Vector3(0, 0, -7.0)])

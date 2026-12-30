@@ -108,7 +108,7 @@ func info(i: int) -> Dictionary:
 	var hp: float = s_hp[i] if main.multiplayer.is_server() and i < s_hp.size() else float(steine[i].get("hp", s_max(i)))
 	return {"name": "Steinbaum", "pos": stein_pos(i), "r": STEIN_R, "h": STEIN_H, "hp": hp, "max": s_max(i), "alive": not s_tot[i],
 		"locked": locked, "msg": "Diese Zone ist noch gesperrt." if locked else "",
-		"hard": "" if hat("spitz") else "Zu hart für die Axt! Spitzhacke gibt es an der Werkzeug-Wand bei der Schmiede.",
+		"hard": "" if hat("spitz") else "Zu hart für die Axt! Spitzhacke gibt es an der Werkzeugwand bei der Schmiede.",
 		"color": Color(0.6, 0.62, 0.66)}
 
 
@@ -157,7 +157,7 @@ func _bau() -> void:
 		var lb: Label3D = main._label("", Vector3(-0.85 if k == "spitz" else 0.75, 2.75 if k == "spitz" else 2.05, 0.3), wand, 30)
 		lb.visibility_range_end = 16.0
 		wand_lbl.append(lb)
-	main._label("WERKZEUG-WAND", Vector3(0, 2.6, 0.25), wand, 40).visibility_range_end = 30.0
+	main._label("WERKZEUGWAND", Vector3(0, 2.6, 0.25), wand, 40).visibility_range_end = 30.0
 	_wand_platz()
 	if headless:
 		return
@@ -499,7 +499,7 @@ func _zug() -> void:
 			return
 		var seit := Time.get_ticks_msec() - int(sg.get("ms", 0))
 		kombo = kombo + 1 if seit >= ZMS_GUT[0] and seit <= ZMS_GUT[1] else 0
-		bar_txt = ["Ratsch!", "Ritsch!", "Schön im Takt!", "Hin und her!"][kombo % 4] if kombo < 10 else "Säge-Duo! x%d" % kombo
+		bar_txt = ["Ratsch!", "Ritsch!", "Schön im Takt!", "Hin und her!"][kombo % 4] if kombo < 10 else "Sägeduo! x%d" % kombo
 		bar_flash = 0.3
 		req_zug.rpc_id(1, saegt, kombo)
 		return

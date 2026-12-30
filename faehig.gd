@@ -15,15 +15,15 @@ const MEHR_TEMPO := 0.06   # je Stufe 6 % kürzere Ladezeit
 const LISTE := {
 	"ab_stampf": {"name": "Erdstampfer", "zone": 12, "cd": 22.0, "art": "schaden", "kraft": 2.5, "reich": 9.0, "reich_plus": 1.0,
 		"desc": "Hochspringen und aufstampfen: eine Welle aus Erde rollt nach vorne und trifft alle Bäume und Wächter."},
-	"ab_sog": {"name": "Holz-Sog", "zone": 15, "cd": 40.0, "art": "sog", "kraft": 0.0, "reich": 30.0, "reich_plus": 5.0,
+	"ab_sog": {"name": "Holzsog", "zone": 15, "cd": 40.0, "art": "sog", "kraft": 0.0, "reich": 30.0, "reich_plus": 5.0,
 		"desc": "Saugt alles Holz und alle Sachen um dich herum in deinen Rucksack."},
-	"ab_wut": {"name": "Holzfäller-Wut", "zone": 16, "cd": 60.0, "art": "dauer", "kraft": 8.0, "reich": 0.0, "reich_plus": 0.0,
+	"ab_wut": {"name": "Holzfällerwut", "zone": 16, "cd": 60.0, "art": "dauer", "kraft": 8.0, "reich": 0.0, "reich_plus": 0.0,
 		"desc": "Dampf aus den Ohren und eine glühende Axt: du hackst doppelt so schnell."},
 	"ab_wirbel": {"name": "Wirbelwind", "zone": 18, "cd": 25.0, "art": "schaden", "kraft": 3.0, "reich": 5.0, "reich_plus": 0.5,
 		"desc": "Einmal rundherum: alle Bäume und Wächter um dich herum bekommen Schaden."},
-	"ab_abprall": {"name": "Abprall-Axt", "zone": 20, "cd": 18.0, "art": "schaden", "kraft": 2.0, "reich": 14.0, "reich_plus": 1.0,
+	"ab_abprall": {"name": "Abprallaxt", "zone": 20, "cd": 18.0, "art": "schaden", "kraft": 2.0, "reich": 14.0, "reich_plus": 1.0,
 		"desc": "Die Axt springt von Baum zu Baum, mit jeder Stufe einen Baum weiter."},
-	"ab_riese": {"name": "Riesen-Axt", "zone": 22, "cd": 50.0, "art": "schaden", "kraft": 12.0, "reich": 30.0, "reich_plus": 0.0,
+	"ab_riese": {"name": "Riesenaxt", "zone": 22, "cd": 50.0, "art": "schaden", "kraft": 12.0, "reich": 30.0, "reich_plus": 0.0,
 		"desc": "Eine riesige Axt fällt vom Himmel auf den Baum oder Wächter, auf den du zeigst."},
 }
 const ABPRALL_N := 6
@@ -126,7 +126,7 @@ func eintrag(k: String) -> Dictionary:
 	var a: Dictionary = LISTE[k]
 	var lv := stufe(k)
 	var p := preis(k)
-	var lock := "MAX" if lv >= MAX_STUFE else ("" if lv < grenze(k) else ("Ab Zone %d" % int(a.zone) if lv == 0 else "Ab Holzfäller-Level %d" % lvl_fuer(k, lv + 1)))
+	var lock := "MAX" if lv >= MAX_STUFE else ("" if lv < grenze(k) else ("Ab Zone %d" % int(a.zone) if lv == 0 else "Ab Holzfällerlevel %d" % lvl_fuer(k, lv + 1)))
 	return {"id": k, "icon": k, "farbe": Color(0.35, 0.62, 0.85), "name": a.name, "stufe": lv, "max": MAX_STUFE, "cap": maxi(lv, grenze(k)),
 		"effekt": "%s\nTaste [%s]" % [main.tr(a.desc), main._bind_text(k)], "vorher": werte(k, lv), "nachher": werte(k, mini(lv + 1, MAX_STUFE)),
 		"kosten": [main.upgf._geld(p)], "knopf": "LERNEN" if lv == 0 else "VERBESSERN", "lock": lock, "kann": main.money >= p, "preis": main.fmt(p), "fehlt": main.upgf._fehlt(p),

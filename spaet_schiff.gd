@@ -22,7 +22,7 @@ const ZIELE := [
 	["Laubhaufen", "Laubhaufen", "", 0.7, "raschel", [Color(0.9, 0.55, 0.15), Color(0.95, 0.75, 0.25), Color(0.7, 0.72, 0.25)]],
 	["Blütenkissen", "Bluetenkissen", "ziel1", 1.0, "raschel", [Color(0.97, 0.55, 0.72), Color(1.0, 0.8, 0.88), Color(1.0, 0.84, 0.3)]],
 	["Planschfass", "Planschfass", "ziel2", 1.0, "platsch", [Color(0.35, 0.72, 0.85), Color(0.7, 0.92, 1.0), Color(0.95, 0.98, 1.0)]],
-	["Riesen-Trommel", "Riesentrommel", "ziel3", 1.5, "bumm", [Color(0.96, 0.92, 0.82), Color(0.86, 0.35, 0.25), Color(0.95, 0.74, 0.25)]],
+	["Riesentrommel", "Riesentrommel", "ziel3", 1.5, "bumm", [Color(0.96, 0.92, 0.82), Color(0.86, 0.35, 0.25), Color(0.95, 0.74, 0.25)]],
 ]
 const TROMMEL := 3
 const ZIEL_R := 4.2

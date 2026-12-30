@@ -25,7 +25,7 @@ const DIRS := [Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(-1
 const SCHATZ_M := 18.0
 const KAPITEL := [
 	[1, "Kapitel 1: Die erste Axt", "Vor langer Zeit kam ein Holzfäller in den Dschungel. Er hatte nur eine stumpfe Axt und einen riesigen Bart. Die Affen lachten ihn aus. Aber er fällte Baum um Baum, baute ein Feuer und dann ein Lager. So fing alles an: genau hier, wo wir jetzt sitzen."],
-	[5, "Kapitel 2: Der Affen-König", "Je tiefer er kam, desto frecher wurden die Affen. Sie hatten einen König, der auf einem Berg aus Bananen saß. Der Holzfäller brachte ihm Geschenke, und der König lachte so laut, dass Kokosnüsse von den Palmen fielen. Seitdem sind sie Freunde. Meistens."],
+	[5, "Kapitel 2: Der Affenkönig", "Je tiefer er kam, desto frecher wurden die Affen. Sie hatten einen König, der auf einem Berg aus Bananen saß. Der Holzfäller brachte ihm Geschenke, und der König lachte so laut, dass Kokosnüsse von den Palmen fielen. Seitdem sind sie Freunde. Meistens."],
 	[10, "Kapitel 3: Der wandernde Baum", "Eines Nachts hörte er Schritte. Ein Baum lief durch den Wald! Der alte Ent bewacht die Mitte des Dschungels. Er ist nicht böse, nur sehr, sehr müde. Wer ihn fällt, bekommt seinen Segen, sagt man."],
 	[15, "Kapitel 4: Das goldene Blatt", "Hinter dem Vulkan fand er Ruinen und einen Altar aus Stein. Darüber schwebte ein goldenes Blatt. Wer den Dschungel einmal ganz fällt, darf es berühren, und alles fängt von vorne an. Nur stärker. Das nennen wir eine neue Runde."],
 	[20, "Kapitel 5: Der Mega-Baum", "Ganz am Ende vom Waldweg steht der Mega-Baum. Seine Krone kratzt am Himmel. Er wehrt sich mit Wurzeln und Nüssen, aber er ist nicht gemein: Er will nur sehen, ob ihr zusammenhaltet. Ich hab ihn nie geschafft. Vielleicht schafft ihr es. Dann steht euer Name auf dem Denkmal."],
@@ -33,8 +33,8 @@ const KAPITEL := [
 const TALES := [
 	"Einmal hat Bongo so laut getrommelt, dass alle Kokosnüsse im Camp gleichzeitig runterfielen. Fritz hat drei Tage lang nur Kokos gegessen.",
 	"Weißt du, warum Gnom Gustav kichert? Er hat mal einem Affen die Banane geklaut. Seitdem jagen sie sich. Seit 40 Jahren.",
-	"Die Gummi-Enten sind nicht von hier. Die kamen mit einem Sturm. Wer alle findet, hört sie nachts singen. Behauptet Fritz.",
-	"Mein erster Baum hat drei Tage gebraucht. Mit einer Löffel-Axt! Heute macht ihr das mit einem Schlag. Pah.",
+	"Die Gummienten sind nicht von hier. Die kamen mit einem Sturm. Wer alle findet, hört sie nachts singen. Behauptet Fritz.",
+	"Mein erster Baum hat drei Tage gebraucht. Mit einer Löffelaxt! Heute macht ihr das mit einem Schlag. Pah.",
 	"Die Glühwürmchen erzählen sich Geschichten durch Blinken. Wenn du lange genug hinschaust, verstehst du eine.",
 	"Im Vulkan wohnen keine Drachen. Glaub ich. Aber warum ist der Stein dann immer so warm?",
 	"Der Pfau war früher grau. Dann hat er einmal ganz lange in den Sonnenuntergang geschaut.",
@@ -75,10 +75,10 @@ const BUNT := [
 	["tanz", 4, 0, "Tanzt %d Mal neben einem frischen Stumpf.", "Erst fällt der Baum, dann tanzt ihr gleich daneben.", 1],
 ]
 const MAL := 3               # Runde 209: ab Zone 2 dreifache Menge und dreifacher Lohn, sonst kam alle fünf Minuten ein neuer Auftrag. In Zone 1 soll der erste Lohn schnell kommen
-const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichten-Hörer", "Alle 5 Kapitel gehört"],
+const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichtenhörer", "Alle 5 Kapitel gehört"],
 	["bilder", "Höhlenforscher", "Alle 8 Höhlenmalereien gefunden"], ["schatz", "Schatzjäger", "Alle 8 Schätze ausgegraben"],
-	["sterne", "Sternkundler", "Alle 6 Sternbilder nachgezeichnet"], ["quest", "Auftrags-Held", "10 Aufträge von Opa geschafft"],
-	["puzzle", "Rätsel-Meister", "Alle 8 Puzzle-Truhen geöffnet"], ["aexte", "Axt-Sammler", "10 Sammler-Äxte"],
+	["sterne", "Sternkundler", "Alle 6 Sternbilder nachgezeichnet"], ["quest", "Auftragsheld", "10 Aufträge von Opa geschafft"],
+	["puzzle", "Rätselmeister", "Alle 8 Puzzletruhen geöffnet"], ["aexte", "Axtsammler", "10 Sammleräxte"],
 	["tier", "Tierfreund", "Alle Tiere begrüßt"], ["mega", "Mega-Fäller", "Den Mega-Baum gefällt"]]
 
 var opa: Node3D
@@ -425,7 +425,7 @@ func req_bild(k: int) -> void:
 	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 20.0 * main.lohn_mult()
 	main.money += m
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "%s hat eine Höhlenmalerei entdeckt (%d/%d)! +%s Geld. Sie verrät ein Schatz-Versteck..." % [main._pname(s), l.size(), BILD_ZONES.size(), main.fmt(m)])
+	main._send_team(0, "%s hat eine Höhlenmalerei entdeckt (%d/%d)! +%s Geld. Sie verrät ein Schatzversteck..." % [main._pname(s), l.size(), BILD_ZONES.size(), main.fmt(m)])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -441,13 +441,31 @@ func req_schatz(k: int) -> void:
 	var l: Array = main.prog.get("schaetze", [])
 	if k in l:
 		return
+	if not kiste_da(k):  # Update 222: erst graben, dann steht die Kiste da und will aufgeschlagen werden (aufhieb.gd)
+		var zu: Vector3 = main._player(s).global_position - schatz_pos(k)
+		main.funktionen.aufhieb.merke("graben", "s%d" % k, 1 + posmod(int(rad_to_deg(atan2(-zu.x, -zu.z))), 360))
+		schatz_fx.rpc(k)
+		return
+	schatz_heben(k, s)
+
+
+## Steht die ausgegrabene Kiste noch da?
+func kiste_da(k: int) -> bool:
+	return main.funktionen != null and main.funktionen.aufhieb.stand("graben").has("s%d" % k) and not k in main.prog.get("schaetze", [])
+
+
+## Host: Spieler s macht die Kiste auf, mit [E] oder mit der Axt (aufhieb.gd)
+func schatz_heben(k: int, s: int) -> void:
+	if not kiste_da(k):
+		return
+	main.funktionen.aufhieb.auf("s%d" % k, [["taler", 9], ["juwel", 2], ["gold", 1]], s)
+	var l: Array = main.prog.get("schaetze", [])
 	l.append(k)
 	main.prog["schaetze"] = l
 	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 100.0 * main.lohn_mult()
 	main.money += m
 	main._give_alle({"juwel": 2, "gold": 1})
 	main.sync_prog.rpc(main.prog)
-	schatz_fx.rpc(k)
 	main._send_team(0, "SCHATZ! %s hat ihn ausgegraben: %s Geld, und jeder bekommt 2 Juwelen und 1 Goldene Frucht (%d/%d)." % [main._pname(s), main.fmt(m), l.size(), BILD_ZONES.size()])
 
 
@@ -457,9 +475,8 @@ func schatz_fx(k: int) -> void:
 		return
 	var p := schatz_pos(k)
 	main.chips(p + Vector3(0, 0.5, 0), Color(0.45, 0.3, 0.18), 30)
-	main.chips(p + Vector3(0, 1.0, 0), Color(1, 0.85, 0.3), 30)
-	main.play_sfx("klingel", p, 0.0)
-	main.leben.coin_rain(p, 40.0)
+	main.play_sfx("erde", p, 2.0)
+	main.funktionen.aufhieb.springt("s%d" % k)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -523,13 +540,13 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"opa":
-			return "[E] Opa Ewald zuhören" + ("  (Lagerfeuer-Geschichte!)" if main.is_night() else "")
+			return "[E] Opa Ewald zuhören" + ("  (Lagerfeuergeschichte!)" if main.is_night() else "")
 		"warte":
 			return "[E] Durchs Fernrohr schauen" if main.is_night() else "Sternwarte: nachts kommen die Sterne raus"
 		"bild":
 			return "[E] Höhlenmalerei anschauen"
 		"schatz":
-			return "[E] Hier graben!" if int(t[2]) in main.prog.get("bilder", []) else "Ein X im Boden... (Höhlenmalerei in der Nähe zuerst finden)"
+			return "[E] Schatzkiste aufmachen" if kiste_da(int(t[2])) else "[E] Hier graben!" if int(t[2]) in main.prog.get("bilder", []) else "Ein X im Boden... (Höhlenmalerei in der Nähe zuerst finden)"
 	return ""
 
 

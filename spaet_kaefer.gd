@@ -53,7 +53,7 @@ func kapitel() -> Array:
 
 
 func werkzeug() -> Array:
-	return ["Käfer-Sturm", "Nach jedem zwölften Baum rennt der Goldkäfer mit und wirft eine ganze Reihe um."]
+	return ["Käfersturm", "Nach jedem zwölften Baum rennt der Goldkäfer mit und wirft eine ganze Reihe um."]
 
 
 func warten() -> String:

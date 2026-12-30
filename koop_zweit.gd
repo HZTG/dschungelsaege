@@ -241,7 +241,7 @@ func _band() -> void:
 	await _warte(6.0)
 	var s = await _sieht(cleo, "[fk.bandheld.wer, fk.banddschungel.da, fk.bandheld.zauber.n, main.juke.title, main.juke.playing, main.juke.jetzt()]")
 	var soll := [b.wer, bd.da, b.zauber.n, lied, true]
-	_pruef(s is Array and s.slice(0, 5) == soll and absi(s[5] - main.juke.jetzt()) < 400, "Cleo sieht Plätze, Tiere, Band-Zauber und hört dieselbe Stelle: %s, Host %s bei %d" % [s, soll, main.juke.jetzt()])
+	_pruef(s is Array and s.slice(0, 5) == soll and absi(s[5] - main.juke.jetzt()) < 400, "Cleo sieht Plätze, Tiere, Bandzauber und hört dieselbe Stelle: %s, Host %s bei %d" % [s, soll, main.juke.jetzt()])
 	# Lied vorbei: jeder meldet doppelt, gezählt wird einmal
 	var geld: float = main.money
 	var melde := [30, 30, 30, 5000, true]

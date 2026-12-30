@@ -25,20 +25,20 @@ const VIERTEL := {
 	"handel": ["HANDEL", Color(0.35, 0.62, 0.95), 135.0],
 	"wohnen": ["WOHNEN", Color(0.92, 0.42, 0.35), -135.0],
 	"spass": ["SPASS & FEIERABEND", Color(0.7, 0.48, 0.92), -45.0],
-	"helfer": ["HELFER-HOF", Color(0.45, 0.85, 0.42), 90.0],
+	"helfer": ["HELFERHOF", Color(0.45, 0.85, 0.42), 90.0],
 	"abenteuer": ["ABENTEUER", Color(0.3, 0.8, 0.7), -90.0],
-	"mitte": ["LAGERFEUER-PLATZ", Color(0.95, 0.85, 0.55), 0.0],
+	"mitte": ["LAGERFEUERPLATZ", Color(0.95, 0.85, 0.55), 0.0],
 }
 
 ## Name: [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
 const PLAN := {
 	# Lagerfeuer-Platz
-	"RitzTafel": [9.81, 278.61, 48.7, 4.0, 1.2, "Ritz-Tafel", "mitte"],
-	"Schaukasten": [5.17, 281.98, 23.4, 1.9, 1.0, "Falter-Kasten", "mitte"],
+	"RitzTafel": [9.81, 278.61, 48.7, 4.0, 1.2, "Ritztafel", "mitte"],
+	"Schaukasten": [5.17, 281.98, 23.4, 1.9, 1.0, "Falterkasten", "mitte"],
 	"TippsPult": [-3.76, 258.45, -162.0, 1.5, 2.4, "Tipps", "mitte"],
 	"Aufgaben": [-6.74, 259.47, -147.4, 3.0, 2.4, "Aufgaben", "mitte"],
-	"RundenChor": [-7.6, 285.0, -90.0, 4.9, 1.8, "Runden-Chor", "mitte"],
-	"TeamBrett": [-6.64, 280.88, -31.4, 3.9, 1.0, "Team-Brett", "mitte"],
+	"RundenChor": [-7.6, 285.0, -90.0, 4.9, 1.8, "Chor", "mitte"],
+	"TeamBrett": [-6.64, 280.88, -31.4, 3.9, 1.0, "Teambrett", "mitte"],
 	"Kartentisch": [-8.86, 262.67, -129.6, 2.9, 2.9, "Karte", "mitte"],
 	"Lesepult": [3.36, 282.30, 16.0, 1.0, 1.0, "Tagebuch", "mitte"],
 	"Post": [5.60, 258.82, 153.4, 2.0, 1.5, "Post", "mitte"],
@@ -53,18 +53,18 @@ const PLAN := {
 	"Klangwerkstatt": [5.3, 245.35, 90.0, 3.2, 2.2, "Klangwerkstatt", "spass"],  # Update 170: aus Holz wird Musik
 	"Bandwagen": [4.0, 291.9, 90.0, 6.6, 1.9, "Bandwagen", "handel"],
 	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
-	"KuerbisPlatz": [21.0, 212.0, 180.0, 14.0, 9.6, "Kürbis-Fußball", "spass"],
-	"BlattLaube": [-17.0, 220.0, -90.0, 5.2, 5.2, "Blatt-Laube", "abenteuer"],  # megawelt186: Riesenblätter vom Mega-Baum
+	"KuerbisPlatz": [21.0, 212.0, 180.0, 14.0, 9.6, "Kürbisfußball", "spass"],
+	"BlattLaube": [-17.0, 220.0, -90.0, 5.2, 5.2, "Blattlaube", "abenteuer"],  # megawelt186: Riesenblätter vom Mega-Baum
 	"FotoTor": [11.0, 205.4, 180.0, 4.8, 1.3, "Bild der Woche", "mitte"],  # Update 168
 	# Handwerk
 	"schmiede": [19.9, 278.8, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],
-	"WerkzeugWand": [34.8, 293.7, 180.0, 3.0, 1.0, "Werkzeug-Wand", "handwerk"],
+	"WerkzeugWand": [34.8, 293.7, 180.0, 3.0, 1.0, "Werkzeugwand", "handwerk"],
 	"werkbank": [53.2, 293.0, 180.0, 7.0, 2.4, "Werkbank", "handwerk"],
-	"SaegeBank": [43.1, 293.0, 180.0, 3.2, 2.4, "Kettensägen-Bank", "handwerk"],
+	"SaegeBank": [43.1, 293.0, 180.0, 3.2, 2.4, "Kettensägenbank", "handwerk"],
 	"truhe": [42.4, 277.7, 0.0, 4.4, 2.4, "Holzlager", "handwerk"],
 	"RohstoffRegal": [36.5, 277.3, 0.0, 4.7, 1.5, "Rohstoffe", "handwerk"],
-	"ErzBank": [38.9, 293.2, 180.0, 2.8, 2.0, "Erz-Bank", "handwerk"],
-	"AxtStaender": [47.2, 293.6, 180.0, 2.6, 1.2, "Axt-Ständer", "handwerk"],
+	"ErzBank": [38.9, 293.2, 180.0, 2.8, 2.0, "Erzbank", "handwerk"],
+	"AxtStaender": [47.2, 293.6, 180.0, 2.6, 1.2, "Axtständer", "handwerk"],
 	"schreinerei": [50.1, 277.8, 0.0, 6.8, 5.2, "Schreinerei", "handwerk"],
 	"muehle": [18.1, 289.3, 180.0, 26.2, 12.4, "Sägemühle", "handwerk"],
 	"Windrad": [62.6, 277.0, 0.0, 1.8, 1.8, "Windrad", "handwerk"],
@@ -72,12 +72,12 @@ const PLAN := {
 	"erfinder": [27.6, 308.1, 0.0, 8.4, 7.2, "Baumeister", "handwerk"],
 	"Koehlerplatz": [37.5, 307.7, 0.0, 9.2, 6.4, "Köhlerei", "handwerk"],
 	"Kohlenmeiler": [46.0, 306.5, 0.0, 5.6, 4.0, "Kohlenmeiler", "handwerk"],
-	"HolzTurm": [55.9, 276.5, 0.0, 2.6, 2.6, "Wackel-Turm", "handwerk"],
+	"HolzTurm": [55.9, 276.5, 0.0, 2.6, 2.6, "Holzturm", "handwerk"],
 	"Uebungsstamm": [12.2, 280.0, 0.0, 3.5, 1.4, "Übungsstamm", "handwerk"],
 	"KarrenStand": [30.4, 277.7, 0.0, 5.2, 2.4, "Schubkarren", "handwerk"],
 	# Helfer-Hof
-	"huette": [5.8, 307.1, 90.0, 6.2, 2.0, "Helfer-Markt", "helfer"],
-	"HelferWerkplatz": [6.3, 314.1, 90.0, 4.9, 3.0, "Helfer-Werkplatz", "helfer"],
+	"huette": [5.8, 307.1, 90.0, 6.2, 2.0, "Helfermarkt", "helfer"],
+	"HelferWerkplatz": [6.3, 314.1, 90.0, 4.9, 3.0, "Helferwerkplatz", "helfer"],
 	"Baumschule": [-6.5, 317.6, -90.0, 5.2, 3.4, "Baumschule", "helfer"],
 	"BerufsTafel": [-5.8, 306.7, -90.0, 5.4, 2.0, "Berufe", "helfer"],
 	"ZunftTafel": [-5.8, 312.2, -90.0, 3.2, 1.9, "Zünfte", "helfer"],
@@ -86,13 +86,13 @@ const PLAN := {
 	"Fundbuero": [-8.2, 331.2, -90.0, 7.0, 6.4, "Fundbüro", "helfer"],
 	# Handel
 	"Holzhof": [-18.4, 278.7, 0.0, 8.8, 7.0, "Holzhof", "handel"],
-	"rucksack": [-29.0, 278.1, 0.0, 10.2, 5.8, "Rucksack-Laden", "handel"],
-	"auktion": [-45.1, 278.0, 0.0, 5.0, 3.0, "Holz-Auktion", "handel"],
-	"Karawane": [-17.8, 289.8, 180.0, 14.0, 11.5, "Karawanen-Markt", "handel"],
+	"rucksack": [-29.0, 278.1, 0.0, 10.2, 5.8, "Rucksackladen", "handel"],
+	"auktion": [-45.1, 278.0, 0.0, 5.0, 3.0, "Holzauktion", "handel"],
+	"Karawane": [-17.8, 289.8, 180.0, 14.0, 11.5, "Karawanenmarkt", "handel"],
 	"Brot": [-55.5, 277.5, 0.0, 3.0, 2.0, "Bertas Brot", "handel"],
 	"HolzKurs": [-38.8, 277.5, 0.0, 5.2, 2.0, "Tagesangebot", "handel"],
-	"AffenStand": [-50.8, 278.3, 0.0, 4.0, 3.6, "Affen-Stand", "handel"],
-	"Laster": [-27.6, 291.1, 180.0, 3.4, 8.8, "Holz-Laster", "handel"],
+	"AffenStand": [-50.8, 278.3, 0.0, 4.0, 3.6, "Affenstand", "handel"],
+	"Laster": [-27.6, 291.1, 180.0, 3.4, 8.8, "Holzlaster", "handel"],
 	"hafen": [-23.1, 308.0, 0.0, 7.0, 7.0, "Luftschiff", "handel"],
 	"Waschbach": [-48.8, 293.9, 180.0, 9.6, 3.3, "Waschbach", "handel"],
 	# Wohnen
@@ -105,38 +105,38 @@ const PLAN := {
 	"Grundstueck3": [-36.2, 230.8, 180.0, 12.0, 9.4, "Haus 4", "wohnen"],
 	"MeinBaum3": [-46.7, 232.4, 180.0, 6.8, 6.2, "Mein Baum 4", "wohnen"],
 	"Gaertnerei": [-30.5, 260.2, 180.0, 13.2, 9.2, "Gärtnerei", "wohnen"],
-	"KapiStall": [-18.4, 260.6, 180.0, 8.8, 8.4, "Kapi-Stall", "wohnen"],
+	"KapiStall": [-18.4, 260.6, 180.0, 8.8, 8.4, "Kapistall", "wohnen"],
 	"Kleiderschrank": [-45.8, 264.2, 180.0, 2.3, 1.2, "Kleiderschrank", "wohnen"],
 	"Tierhaus": [-40.7, 262.3, 180.0, 5.0, 5.0, "Tierhaus", "wohnen"],
-	"GeschenkeBaum": [-7.0, 252.9, -90.0, 4.4, 4.4, "Geschenke-Baum", "wohnen"],
+	"GeschenkeBaum": [-7.0, 252.9, -90.0, 4.4, 4.4, "Geschenkebaum", "wohnen"],
 	# Spaß & Feierabend
 	"rad": [56.4, 245.5, 0.0, 3.0, 2.0, "Glücksrad", "spass"],
 	"Rangtafel": [18.9, 263.6, 180.0, 9.9, 2.3, "Rangliste", "spass"],
 	"trophaeen": [29.5, 263.5, 180.0, 9.0, 2.6, "Trophäen", "spass"],
-	"SkulpturenPark": [22.4, 231.5, 180.0, 13.8, 8.0, "Skulpturen-Park", "spass"],
+	"SkulpturenPark": [22.4, 231.5, 180.0, 13.8, 8.0, "Skulpturenpark", "spass"],
 	"WochenWettbewerb": [40.7, 263.0, 180.0, 11.2, 3.6, "Wettbewerb", "spass"],
 	"teich": [35.1, 230.8, 180.0, 9.4, 9.4, "Angelteich", "spass"],
-	"Halle": [31.3, 251.5, 0.0, 17.6, 14.0, "Glücks-Halle", "spass"],
+	"Halle": [31.3, 251.5, 0.0, 17.6, 14.0, "Glückshalle", "spass"],
 	"Taverne": [16.2, 253.0, 0.0, 10.4, 17.0, "Taverne", "spass"],
-	"FotoWand": [11.8, 233.8, 180.0, 5.2, 3.4, "Foto-Wand", "spass"],
+	"FotoWand": [11.8, 233.8, 180.0, 5.2, 3.4, "Fotowand", "spass"],
 	"Museum": [47.5, 250.6, 0.0, 12.6, 12.2, "Museum", "spass"],
 	# Abenteuer
 	"portal": [6.0, 232.7, 90.0, 5.2, 2.4, "Teleporter", "abenteuer"],
-	"altar": [9.5, 224.4, 90.0, 9.0, 9.4, "Ur-Altar", "abenteuer"],
+	"altar": [9.5, 224.4, 90.0, 9.0, 9.4, "Steinaltar", "abenteuer"],
 	"Abschiedstafel": [5.3, 216.9, 90.0, 3.6, 1.0, "Abschiedstafel", "abenteuer"],
-	"ExpeditionsTor": [0.0, 201.4, -180.0, 9.4, 11.8, "Erkundungs-Tor", "abenteuer"],
-	"Waechter": [-32.0, 184.0, -180.0, 12.0, 9.0, "Nebel-Tor", "abenteuer"],
+	"ExpeditionsTor": [0.0, 201.4, -180.0, 9.4, 11.8, "Erkundungstor", "abenteuer"],
+	"Waechter": [-32.0, 184.0, -180.0, 12.0, 9.0, "Nebeltor", "abenteuer"],
 	"Sternwarte": [-17.5, 184.0, -90.0, 4.0, 4.0, "Sternwarte", "abenteuer"],
 	"Denkmal": [-9.0, 190.0, -90.0, 4.0, 4.0, "Denkmal", "abenteuer"],
 	"AussichtsTurm": [23.0, 182.0, 90.0, 17.6, 13.2, "Aussichtsturm", "abenteuer"],
 	# Update 134: Natur und Spaß
-	"NaturEcke": [-53.6, 263.0, 180.0, 10.2, 3.6, "Natur-Ecke", "wohnen"],
-	"DuellPlatz": [7.4, 250.6, 90.0, 7.2, 5.2, "Holzfäller-Duell", "spass"],
-	"Flohmarkt": [-7.1, 291.6, -90.0, 6.3, 4.6, "Affen-Flohmarkt", "handel"],
-	"RuheBank": [41.6, 228.2, 90.0, 3.6, 1.8, "Ruhe-Bank", "spass"],  # Update 168
-	"WetterWette": [43.6, 233.8, 180.0, 5.4, 3.4, "Wetter-Wette", "spass"],
+	"NaturEcke": [-53.6, 263.0, 180.0, 10.2, 3.6, "Naturecke", "wohnen"],
+	"DuellPlatz": [7.4, 250.6, 90.0, 7.2, 5.2, "Holzfällerduell", "spass"],
+	"Flohmarkt": [-7.1, 291.6, -90.0, 6.3, 4.6, "Affenflohmarkt", "handel"],
+	"RuheBank": [41.6, 228.2, 90.0, 3.6, 1.8, "Ruhebank", "spass"],  # Update 168
+	"WetterWette": [43.6, 233.8, 180.0, 5.4, 3.4, "Wetterwette", "spass"],
 	"Wunschbrunnen": [-6.9, 247.6, -90.0, 3.4, 4.2, "Wunschbrunnen", "spass"],
-	"MessTafel": [59.6, 276.2, 0.0, 2.6, 2.1, "Mess-Tafel", "handwerk"],
+	"MessTafel": [59.6, 276.2, 0.0, 2.6, 2.1, "Messtafel", "handwerk"],
 	# neue Orte (ort7.gd), stehen erst ab ihrer Zone
 	"Ruhmeshalle": [52.0, 261.9, 180.0, 9.2, 5.9, "Ruhmeshalle", "spass"],
 	"Papiermuehle": [7.3, 322.9, 90.0, 8.7, 5.0, "Papiermühle", "handwerk"],
@@ -145,70 +145,70 @@ const PLAN := {
 	"SchlafBaum": [-38.6, 286.0, -90.0, 5.7, 5.7, "Schlafbaum", "handel"],  # Runde 217: Hängematten für vier (schlafplatz.gd)
 	"Zeitung": [-33.2, 293.4, 180.0, 5.6, 4.3, "Zeitung", "handel"],
 	"Badehaus": [-40.0, 293.1, 180.0, 5.8, 4.8, "Badehaus", "handel"],
-	"Harzkueche": [-6.9, 324.5, -90.0, 5.4, 4.2, "Harz-Küche", "handwerk"],
-	"WunderGarten": [-14.5, 308.0, 0.0, 8.0, 7.0, "Wunder-Garten", "handel"],
+	"Harzkueche": [-6.9, 324.5, -90.0, 5.4, 4.2, "Harzküche", "handwerk"],
+	"WunderGarten": [-14.5, 308.0, 0.0, 8.0, 7.0, "Wundergarten", "handel"],
 	"Leuchtturm": [-30.0, 307.2, 0.0, 4.6, 5.5, "Leuchtturm", "handel"],
 	# Update 159: neue Orte
-	"FreundeHuetten": [-41.4, 307.5, 0.0, 16.0, 6.0, "Freunde-Hütten", "wohnen"],
+	"FreundeHuetten": [-41.4, 307.5, 0.0, 16.0, 6.0, "Hütten für Freunde", "wohnen"],
 	"OpasGarten": [-8.0, 220.7, -90.0, 8.0, 6.0, "Opas Garten", "abenteuer"],
-	"GastHuette": [7.3, 331.2, 90.0, 5.0, 6.0, "Gäste-Hütte", "wohnen"],
-	"ZettelBrett": [-9.38, 278.64, -47.3, 2.6, 1.2, "Zettel-Brett", "mitte"],
+	"GastHuette": [7.3, 331.2, 90.0, 5.0, 6.0, "Gästehütte", "wohnen"],
+	"ZettelBrett": [-9.38, 278.64, -47.3, 2.6, 1.2, "Schwarzes Brett", "mitte"],
 	"BilderWand": [-11.61, 275.40, -65.0, 4.7, 1.1, "Unsere Gesichter", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
 	"VorherHeute": [7.28, 280.89, 33.8, 2.4, 1.0, "Vorher und heute", "mitte"],
 	"SuchPfahl": [3.67, 258.26, 162.7, 1.2, 1.2, "Wo ist was?", "mitte"],
-	"Farbtoepfe": [7.88, 260.29, 140.9, 2.6, 1.2, "Camp-Farben", "mitte"],
+	"Farbtoepfe": [7.88, 260.29, 140.9, 2.6, 1.2, "Campfarben", "mitte"],
 	# Update 170
 	"Tierweide": [-62.7, 256.0, 180.0, 10.4, 9.0, "Tierweide", "wohnen"],
 	"TierKarre": [-67.4, 263.0, 90.0, 1.4, 3.6, "Struppis Karre", "wohnen"],  # Update 181
 	"Bienenwiese": [-64.2, 281.0, -90.0, 9.0, 6.4, "Bienenwiese", "handel"],
-	"Riesenkunst": [52.4, 233.2, 180.0, 11.0, 6.4, "Riesen-Skulpturen", "spass"],
+	"Riesenkunst": [52.4, 233.2, 180.0, 11.0, 6.4, "Riesenskulpturen", "spass"],
 	"KleinerLaden": [-57.7, 292.9, 180.0, 6.0, 5.0, "Kleiner Laden", "handel"],
 	"Festwiese": [-20.5, 321.8, -90.0, 14.0, 16.0, "Festwiese", "spass"],
 	"KasiTafel": [-8.55, 244.1, 0.0, 4.4, 2.6, "Kasimirs Tafel", "spass"],  # Update 179
 	"Rivale": [10.4, 214.6, 90.0, 3.0, 3.0, "Kasimir von Span", "spass"],
 	"Biber": [31.0, 322.5, 90.0, 13.0, 16.0, "Bibersee", "spass"],
-	"FischRegal": [18.0, 318.5, 180.0, 5.4, 1.8, "Fisch-Regal", "spass"],
+	"FischRegal": [18.0, 318.5, 180.0, 5.4, 1.8, "Fischregal", "spass"],
 	"RathausBaum": [-20.0, 208.0, -90.0, 9.0, 9.0, "Rathaus", "spass"],
 	"Zuchtgarten": [-54.6, 306.8, 0.0, 7.8, 6.4, "Zuchtgarten", "handel"],
 	# vv-mitte: große Wünsche nur zum Spaß
 	# Update 216
-	"AffenWurf": [-47.0, 316.0, 0.0, 7.0, 4.2, "Affen-Weitwurf", "spass"],
+	"AffenWurf": [-47.0, 316.0, 0.0, 7.0, 4.2, "Affenweitwurf", "spass"],
 	"WackelTurm": [50.0, 224.5, 0.0, 4.6, 4.6, "Wackelturm", "spass"],
 	"SchneckenRennen": [48.0, 312.0, 180.0, 8.4, 5.0, "Schneckenrennen", "spass"],
-	"TukanPost": [-4.0, 244.0, -90.0, 2.0, 1.2, "Tukan-Post", "spass"],
-	"FotoRaetsel": [9.0, 244.0, 0.0, 2.0, 1.2, "Foto-Rätsel", "spass"],
-	"ErfinderBuehne": [-56.0, 247.1, 0.0, 6.0, 5.0, "Erfinder-Bühne", "wohnen"],  # Runde 215
+	"TukanPost": [-4.0, 244.0, -90.0, 2.0, 1.2, "Tukanpost", "spass"],
+	"FotoRaetsel": [9.0, 244.0, 0.0, 2.0, 1.2, "Fotorätsel", "spass"],
+	"ErfinderBuehne": [-56.0, 247.1, 0.0, 6.0, 5.0, "Erfinderbühne", "wohnen"],  # Runde 215
 	"EichelHaus": [-12.5, 262.0, -90.0, 2.0, 2.0, "Pumpels Eichel", "wohnen"],  # Runde 215: erst nach dem Nussfest
 	"Eisdiele": [61.0, 244.0, 0.0, 2.8, 2.0, "Eisdiele", "spass"],  # Runde 215
 	"Traubogen": [-49.0, 225.0, 90.0, 6.0, 4.8, "Traubogen", "wohnen"],  # Runde 215
 	"Detektei": [-30.0, 210.0, 0.0, 6.0, 4.8, "Detektei", "wohnen"],  # Runde 215
 	"RonnysBude": [-62.0, 264.0, 180.0, 6.4, 4.2, "Ronnys Bude", "wohnen"],  # Runde 217
-	"KapiKarren": [-12.0, 258.0, 180.0, 1.8, 3.8, "Kapi-Karren", "wohnen"],
-	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapi-Wippe", "spass"],
-	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tier-Karussell", "spass"],
+	"KapiKarren": [-12.0, 258.0, 180.0, 1.8, 3.8, "Kapikarren", "wohnen"],
+	"KapiWippe": [17.0, 328.5, 90.0, 13.0, 10.0, "Kapiwippe", "spass"],
+	"Karussell": [-26.0, 219.0, -90.0, 11.0, 11.0, "Tierkarussell", "spass"],
 	"ErinnerungsEcke": [5.6, 211.0, 90.0, 5.6, 1.9, "Globus und Opas Fotos", "abenteuer"],  # Update 196: am Weg zur Expedition
-	"EntdeckerWand": [-61.5, 274.5, 0.0, 6.4, 1.5, "Entdecker-Wand", "handel"],  # Runde 196
+	"EntdeckerWand": [-61.5, 274.5, 0.0, 6.4, 1.5, "Entdeckerwand", "handel"],  # Runde 196
 	"Klausi": [-2.9, 274.9, -31.0, 3.8, 1.6, "Klausi", "mitte"],
-	"RiesenElefant": [63.0, 286.0, 0.0, 7.4, 8.0, "Riesen-Elefant", "spass"],
+	"RiesenElefant": [63.0, 286.0, 0.0, 7.4, 8.0, "Riesenelefant", "spass"],
 	# Update 199: Gebäude für die späten Zonen (spaetbau.gd)
 	"Kugelbahn": [32.5, 212.8, 0.0, 7.2, 7.6, "Kugelbahn", "spass"],
-	"WolkenMaschine": [61.5, 294.0, 180.0, 6.2, 5.6, "Wolken-Maschine", "handwerk"],
+	"WolkenMaschine": [61.5, 294.0, 180.0, 6.2, 5.6, "Wolkenmaschine", "handwerk"],
 	"Nussknacker": [-63.5, 246.0, 0.0, 5.6, 5.4, "Nussknacker", "wohnen"],
-	"SeifenWanne": [-55.0, 233.0, 180.0, 7.4, 7.4, "Seifen-Wanne", "wohnen"],
-	"SpiegelHaus": [-21.5, 334.0, 180.0, 10.4, 4.6, "Spiegel-Haus", "handel"],
+	"SeifenWanne": [-55.0, 233.0, 180.0, 7.4, 7.4, "Seifenwanne", "wohnen"],
+	"SpiegelHaus": [-21.5, 334.0, 180.0, 10.4, 4.6, "Spiegelhaus", "handel"],
 	"MiniCamp": [-36.0, 325.2, 180.0, 7.6, 7.6, "Camp im Kleinen", "handel"],
-	"Spieluhr": [43.0, 220.0, 0.0, 7.4, 8.0, "Riesen-Spieluhr", "spass"],
+	"Spieluhr": [43.0, 220.0, 0.0, 7.4, 8.0, "Riesenspieluhr", "spass"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Update 194: die Tafeln am Lagerfeuer stehen in vier Gruppen, jede mit Namensschild und Wimpeln (campmitte.gd, art/tafeln.py).
 ## Modell: [Name, Winkel, Höhe und Abstand vom Schild, was dort steht]. Winkel und Abstand wie in art/tafeln.py,
 ## zuletzt die Pfosten an den Enden der Wimpel [Abstand, Winkel]
 const GRUPPEN := {
-	"TafelTeam": ["Team-Wand", 129.6, 4.45, 13.62, ["BilderWand", "ZettelBrett", "TeamBrett", "Kreidetafel"], [[13.1, 102.9], [12.75, 167.4]]],
-	"TafelAufgaben": ["Aufgaben-Wand", -132.3, 4.15, 13.3, ["Aufgaben", "TippsPult", "Kartentisch"], [[12.9, -103.2], [12.6, -154.0]]],
-	"TafelErinnerung": ["Erinnerungs-Ecke", 61.7, 3.95, 13.72, ["RitzTafel", "VorherHeute", "Schaukasten", "Lesepult", "Erinnerungstruhe"], [[13.4, 77.9], [13.3, 31.0]]],
-	"TafelPost": ["Post-Ecke", -58.4, 3.5, 12.95, ["Post", "SuchPfahl", "Farbtoepfe"], [[12.95, -68.2], [12.7, -43.2]]],
+	"TafelTeam": ["Teamwand", 129.6, 4.45, 13.62, ["BilderWand", "ZettelBrett", "TeamBrett", "Kreidetafel"], [[13.1, 102.9], [12.75, 167.4]]],
+	"TafelAufgaben": ["Aufgabenwand", -132.3, 4.15, 13.3, ["Aufgaben", "TippsPult", "Kartentisch"], [[12.9, -103.2], [12.6, -154.0]]],
+	"TafelErinnerung": ["Erinnerungsecke", 61.7, 3.95, 13.72, ["RitzTafel", "VorherHeute", "Schaukasten", "Lesepult", "Erinnerungstruhe"], [[13.4, 77.9], [13.3, 31.0]]],
+	"TafelPost": ["Postecke", -58.4, 3.5, 12.95, ["Post", "SuchPfahl", "Farbtoepfe"], [[12.95, -68.2], [12.7, -43.2]]],
 }
 
 
@@ -237,7 +237,7 @@ const BAU := {
 	"BauSuedOst": [5.7, 337.0, 90.0, 3.2, 1.9],
 	"BauSuedWest": [-5.7, 337.0, -90.0, 3.2, 1.9],
 	"BauOst": [66.0, 276.6, 0.0, 3.2, 1.9],
-	"AxtMalplatz": [60.8, 304.6, 0.0, 2.6, 2.4, "Axt-Malplatz", "handwerk"],  # Runde 217
+	"AxtMalplatz": [60.8, 304.6, 0.0, 2.6, 2.4, "Axtmalplatz", "handwerk"],  # Runde 217
 	"BauGasse": [53.5, 304.6, 0.0, 3.2, 1.9],
 }
 ## Runde 215: acht runde Steinplätze für eigene Sachen (schmuckplatz.gd), gut zu sehen vom Weg aus: [x, z, Drehung, Breite, Tiefe]
@@ -640,7 +640,7 @@ const UM_MAX := 5.0       # so lange (s) sucht einer den Weg außen herum, dann 
 
 ## Ein Schritt Richtung ziel. Steht dort etwas Festes (Haus, Zaun, Stamm), geht es an der Wand entlang.
 ## d merkt sich die Seite ("um": 1/-1/0), wie lange schon ("um_t") und ob es keinen Weg gibt ("fest").
-## Kosten: ein Strahl je Schritt, solange der Weg frei ist, kein Suchen über alle Gebäude.
+## Kosten: drei Strahlen je Schritt, solange der Weg frei ist, kein Suchen über alle Gebäude.
 func schritt(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float) -> Vector3:
 	var to := Vector3(ziel.x - von.x, 0, ziel.z - von.z)
 	var l := to.length()
@@ -680,18 +680,27 @@ func schritt(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float)
 	return von
 
 
-## Affe auf dem Weg zu seinem Ziel. Weit weg von allen Spielern läuft er einfach geradeaus (dort sieht ihn keiner,
-## und Kollisionen von Bäumen gibt es nur in Spielernähe).
+## Gemeinsame Regel für alles, was im Camp und im Wald umherläuft (Update 222). Weit weg von allen Spielern geht es einfach geradeaus
+## (dort sieht es keiner, und Kollisionen von Bäumen gibt es nur in Spielernähe).
+## muss: das Ziel liegt an oder in etwas Festem (Baum, Trichter, Haus) und er muss wirklich ankommen. Findet er keinen Weg, geht er kurz hindurch.
+## Sonst: d.fest = true, bitte umdrehen und ein anderes Ziel nehmen.
+func geh(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float, muss := false) -> Vector3:
+	d["nah_t"] = float(d.get("nah_t", 0.0)) - dt
+	if float(d.nah_t) <= 0.0:
+		d["nah_t"] = 1.0
+		d["nah"] = main.players_node.get_children().any(func(pl): return main._flat(pl.global_position).distance_to(main._flat(von)) < 100.0)
+	d["durch_t"] = maxf(0.0, float(d.get("durch_t", 0.0)) - dt)
+	d["fest"] = false
+	if not d.nah or muss and (float(d.durch_t) > 0.0 or von.distance_to(ziel) < 2.0 and _steckt(ziel)):
+		return von + (ziel - von).limit_length(weit)
+	var p := schritt(d, von, ziel, weit, dt)
+	if muss and d.fest:
+		d["durch_t"] = 2.5
+	return p
+
+
 func affe(m: Dictionary, weit: float, dt: float) -> Vector3:
-	m.nah_t = float(m.get("nah_t", 0.0)) - dt
-	if float(m.nah_t) <= 0.0:
-		m.nah_t = 1.0
-		m.nah = false
-		for pl in main.players_node.get_children():
-			m.nah = m.nah or main._flat(pl.global_position).distance_to(m.pos) < 100.0
-	if not m.nah:
-		return m.pos + (m.target - m.pos).limit_length(weit)
-	var p := schritt(m, m.pos, m.target, weit, dt)
+	var p := geh(m, m.pos, m.target, weit, dt)
 	if m.fest:  # kommt nicht hin: anderes Ziel, Verfolgung aufgeben
 		m.timer = 0.0
 		if m.state == "chase":
@@ -700,10 +709,34 @@ func affe(m: Dictionary, weit: float, dt: float) -> Vector3:
 	return p
 
 
+## Steht zwischen zwei Orten nichts Festes? (für Tiere, die ein gerades Stück am Stück laufen)
+func frei_bis(a: Vector3, b: Vector3) -> bool:
+	var d: Vector3 = main._flat(b) - main._flat(a)
+	return not _wand(a, d.normalized(), d.length())
+
+
+## Liegt der Ort selbst an oder in etwas Festem? Dann geht es auf den letzten Metern gerade hinein
+func _steckt(ort: Vector3) -> bool:
+	var o := ort + Vector3(0, 0.6, 0)
+	for v in [Vector3(0.6, 0, 0), Vector3(-0.6, 0, 0), Vector3(0, 0, 0.6), Vector3(0, 0, -0.6)]:
+		var q := PhysicsRayQueryParameters3D.create(o, o + v, 1)
+		q.hit_from_inside = true
+		var h: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+		if not h.is_empty() and h.collider is StaticBody3D:
+			return true
+	return false
+
+
+## Drei Strahlen über eine Tierbreite: sonst streift die Schulter durch den Stamm, oder ein Pfosten steht zwischen den Strahlen
 func _wand(von: Vector3, dir: Vector3, weit: float) -> bool:
-	var q := PhysicsRayQueryParameters3D.create(von + Vector3(0, 0.6, 0), von + Vector3(0, 0.6, 0) + dir * weit, 1)
-	var h: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
-	return not h.is_empty() and h.collider is StaticBody3D
+	var raum: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var quer := dir.cross(Vector3.UP) * 0.28
+	var mitte := von + Vector3(0, 0.6, 0)
+	for o in [mitte, mitte + quer, mitte - quer]:
+		var h := raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + dir * weit, 1))
+		if not h.is_empty() and h.collider is StaticBody3D:
+			return true
+	return false
 
 
 # ---------------------------------------------------------------- Alte Spielstände

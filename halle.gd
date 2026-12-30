@@ -206,8 +206,8 @@ func _label(text: String, size: int, c: Color, pos: Vector3, parent: Node3D = nu
 
 func _build() -> void:
 	_mi("Halle", Vector3.ZERO)
-	_label("GLÜCKS-HALLE", 150, Color(1.0, 0.85, 0.4) if harm else Color(1.0, 0.45, 0.9), Vector3(0, 7.15, -6.8))
-	_label("Holz-Bandit  ·  Affen-Hütchen  ·  Hoch oder Tief", 46, Color(0.5, 0.9, 1.0), Vector3(0, 6.15, -6.8))
+	_label("GLÜCKSHALLE", 150, Color(1.0, 0.85, 0.4) if harm else Color(1.0, 0.45, 0.9), Vector3(0, 7.15, -6.8))
+	_label("Einarmiger Bandit  ·  Hütchenspiel  ·  Hoch oder Tief", 46, Color(0.5, 0.9, 1.0), Vector3(0, 6.15, -6.8))
 	for i in 2:
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -249,7 +249,7 @@ func _build() -> void:
 		for b in 3:
 			kn.append(_mi("Knopf%d" % b, Vector3(x, 0, SLOT_Z) + KNOPF_POS - Vector3(b * 0.3, 0, 0)))
 		knoepfe.append(kn)
-		schild_lbl.append(_anzeige("HOLZ-BANDIT", 0.6, 0.2, Color(1, 0.95, 0.6), Vector3(x, 2.18, SLOT_Z - 0.44)))
+		schild_lbl.append(_anzeige("EINARMIGER BANDIT", 0.6, 0.2, Color(1, 0.95, 0.6), Vector3(x, 2.18, SLOT_Z - 0.44)))
 		einsatz_lbl.append(_anzeige("", 0.8, 0.2, Color(1, 0.85, 0.3), Vector3(x, 0.76, SLOT_Z - 0.545)))
 	_gewinn_tafel()
 	# Affen-Huetchenspiel: Tisch, drei Kokosschalen, goldene Nuss, Affe als Croupier mit Fliege
@@ -278,7 +278,7 @@ func _build() -> void:
 			dealer_arme.append(teil)
 	if not harm:
 		_mi("Fliege", Vector3(0, 1.08, -0.3), dealer)
-	_haengeschild("Affen-Hütchen", Color(1, 0.8, 0.4), HUT_POS + Vector3(0, 2.6, 0.9))
+	_haengeschild("Hütchenspiel", Color(1, 0.8, 0.4), HUT_POS + Vector3(0, 2.6, 0.9))
 	# Hoch oder Tief: Tisch, grosse Spielkarte, Papagei als Kartengeber
 	_mi("Spieltisch", HL_POS)
 	card = _mi("Spielkarte", HL_POS + Vector3(0, 1.55, 0.2))
@@ -424,7 +424,7 @@ func _gewinn_tafel() -> void:
 	var gt := _mi("GewinnTafel", Vector3(0.75, 2.0, 5.66))
 	if harm:
 		_anzeige("SO GEHT ES", 0.95, 0.26, Color(1, 0.85, 0.3), Vector3(0, 0.95, -0.09), gt)
-		_anzeige("Alles hier ist umsonst.\n\nKokos-Klopfer:\nHau zu, wenn die\nNuss ganz oben ist.\n\nAffen-Nuss:\nSchau genau hin,\nwo sie steckt.\n\nPapageien-Zahlen:\nIst die nächste\nhöher oder tiefer?", 1.05, 1.75, Color(1, 0.95, 0.8), Vector3(0, -0.18, -0.09), gt)
+		_anzeige("Alles hier ist umsonst.\n\nKokos-Klopfer:\nHau zu, wenn die\nNuss ganz oben ist.\n\nAffennuss:\nSchau genau hin,\nwo sie steckt.\n\nPapageienzahlen:\nIst die nächste\nhöher oder tiefer?", 1.05, 1.75, Color(1, 0.95, 0.8), Vector3(0, -0.18, -0.09), gt)
 		return
 	_anzeige("GEWINNE", 0.75, 0.24, Color(1, 0.85, 0.3), Vector3(0, 1.08, -0.09), gt)
 	for k in 6:
@@ -495,7 +495,7 @@ func _texte() -> void:
 		var l: Label3D = schild_lbl[k]
 		if schild_bis[k] > 0.0 and anim_t > schild_bis[k]:
 			schild_bis[k] = 0.0
-			_schreibe(l, "KOKOS-KLOPFER" if harm else "HOLZ-BANDIT")
+			_schreibe(l, "KOKOS-KLOPFER" if harm else "EINARMIGER BANDIT")
 			l.modulate = Color(1, 0.95, 0.6)
 		elif schild_bis[k] > 0.0 and schild_gut[k]:
 			l.modulate = Color(1, 0.95, 0.5) if main.cfg.sanft or int(anim_t * 6.0) % 2 == 0 else Color(0.5, 1.0, 0.5)
@@ -861,7 +861,7 @@ func _near(peer: int, local: Vector3, r: float) -> bool:
 func _pay(peer: int, amount: float, pay: bool) -> bool:
 	if pay:
 		if main.money < amount:
-			main._tell(peer, "Nicht genug Team-Geld für diesen Einsatz.")
+			main._tell(peer, "Nicht genug Teamgeld für diesen Einsatz.")
 			return false
 		main.money -= amount
 	else:
@@ -933,7 +933,7 @@ func req_slot(k: int, lvl: int) -> void:
 		main.prog["jackpot"] = 0.0
 		main.play_fanfare.rpc()
 		main.leben.coin_rain.rpc(wpos(Vector3(SLOT_X[k], 2.5, SLOT_Z - 1.0)), 0.0)
-		main._send_team(0, "JACKPOT!!! %s knackt am Holz-Bandit %s!" % [main._pname(s), main.fmt(ev[0])])
+		main._send_team(0, "JACKPOT!!! %s knackt am Einarmigen Banditen %s!" % [main._pname(s), main.fmt(ev[0])])
 	if float(ev[0]) > 0.0:
 		_pay(s, float(ev[0]), false)
 	elif lvl >= 0:

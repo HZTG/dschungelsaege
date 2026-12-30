@@ -185,7 +185,7 @@ func fill() -> void:
 	var texte: Array = {
 		"runde": ["ur_blatt", "Neue Runde?", "%s möchte die neue Runde starten. Camp, Truhe, Trophäen, Talente und goldene Blätter bleiben. Geld, Werkzeug, Zonen, Helfer und Maschinen fangen neu an. Es geht erst los, wenn alle Ja sagen." % wer, "Ja, neue Runde", "Nein, noch bleiben"],
 		"wirt": ["ur_blatt", "Neue Runde trotzdem starten?", "Es fehlt noch die Antwort von: %s. Du bist der Gastgeber und darfst entscheiden." % wer, "Trotzdem starten", "Lieber warten"],
-		"nebel": ["x_waechter", "Kommst du mit ins Nebeltal?", "%s ist im Nebeltal. Du kannst mitkommen oder in Ruhe weiterspielen. Durch das Nebel-Tor im Camp kommst du auch später noch dazu." % wer, "Ja, ich komme mit", "Nein, ich bleibe hier"],
+		"nebel": ["x_waechter", "Kommst du mit ins Nebeltal?", "%s ist im Nebeltal. Du kannst mitkommen oder in Ruhe weiterspielen. Durch das Nebeltor im Camp kommst du auch später noch dazu." % wer, "Ja, ich komme mit", "Nein, ich bleibe hier"],
 		"konzert": ["mu_banjo", "Kommst du mit zum Konzert?", "%s hat alle zum großen Konzert eingeladen. In einer Minute spielt ihr. Sagst du Ja, stehst du gleich am Lagerfeuer." % wer, "Ja, ich komme mit", "Nein, ich bleibe hier"],
 		"geraet": ["helfer0", "Kennst du diesen Freund?", "%s ist mit einem neuen Gerät da. Ist das %s von früher? Dann bekommt er seine Sachen zurück. Sag nur Ja, wenn du sicher bist." % [wer, g.roh(f[2])], "Ja, das ist er", "Nein, jemand anderes"],
 		"hochzeit": ["f_brief", "Ein Heiratsantrag!", "%s kniet vor dir im Moos und fragt: Willst du mich heiraten? Die Ringe sind aus Holz, die Torte ist aus Bananen. Sagst du Nein, bleibt ihr gute Freunde." % wer, "Ja, sehr gern!", "Nein, lieber Freunde"]}[f[0]]

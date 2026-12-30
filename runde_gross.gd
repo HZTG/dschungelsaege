@@ -361,7 +361,7 @@ class Rakete extends "res://runde_basis.gd":
 	const DA := 25.0
 	const HOCH := 170.0
 	const MITBRINGSEL := [["kokos", 3, "Die Rakete hat dir 3 Kokosnüsse vom Mond mitgebracht. Sie sehen aus wie Kokosnüsse von hier."], ["melone", 1, "Die Rakete hat dir 1 Melone mitgebracht. Der Mond ist also gar nicht aus Käse."],
-		["banane", 3, "Die Rakete hat dir 3 Bananen mitgebracht. Oben war Affen-Tag."], ["kohle", 2, "Die Rakete hat dir 2 Kohle mitgebracht. Das war vorhin noch ihr Heck."]]
+		["banane", 3, "Die Rakete hat dir 3 Bananen mitgebracht. Oben war Affentag."], ["kohle", 2, "Die Rakete hat dir 2 Kohle mitgebracht. Das war vorhin noch ihr Heck."]]
 	var holz := 0
 	var t := -1.0
 	var wer := 0

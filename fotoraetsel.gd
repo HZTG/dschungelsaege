@@ -26,7 +26,7 @@ var acc := 0.0
 
 func _init() -> void:
 	_init_216("fotoraetsel")
-	titel = "Foto-Rätsel"
+	titel = "Fotorätsel"
 
 
 func bauen() -> void:
@@ -100,7 +100,7 @@ func foto(s: int, e: Dictionary) -> void:
 		fk.heute_plus(s, "fotoraetsel")
 		g = fk.preis(PREIS)
 		main.money += g
-	main._send_team(0, ("%s hat den Ort vom Foto-Rätsel gefunden! +%s Geld" % [main._pname(s), main.fmt(g)]) if g > 0.0 else "%s hat den Ort vom Foto-Rätsel gefunden!" % main._pname(s))
+	main._send_team(0, ("%s hat den Ort vom Fotorätsel gefunden! +%s Geld" % [main._pname(s), main.fmt(g)]) if g > 0.0 else "%s hat den Ort vom Fotorätsel gefunden!" % main._pname(s))
 	jubel_fx.rpc(s)
 
 
@@ -116,7 +116,7 @@ func req_raetsel(id: int) -> void:
 	for e in fk.fotos.album():
 		if int(e.id) == id and str(e.von) == main._pname(s) and e.has("p"):
 			_haengen({"id": id, "von": str(e.von), "p": (e.p as Array).duplicate(), "tag": fk.camp_tag(), "gef": ""})
-			main._send_team(0, "Neues Foto-Rätsel von %s! Schaut euch das Bild an der Tafel an und findet den Ort." % str(e.von))
+			main._send_team(0, "Neues Fotorätsel von %s! Schaut euch das Bild an der Tafel an und findet den Ort." % str(e.von))
 			return
 
 
@@ -272,7 +272,7 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Foto-Rätsel ansehen"
+	return "[E] Fotorätsel ansehen"
 
 
 func use(_t: Array) -> void:
@@ -292,7 +292,7 @@ func _foto(o: Node, t: Texture2D, gr: Vector2) -> void:
 func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
-	fk.pakete.kopf("FOTO-RÄTSEL", "Findet den Ort auf dem Bild und macht dort selbst ein Foto.")
+	fk.pakete.kopf("FOTORÄTSEL", "Findet den Ort auf dem Bild und macht dort selbst ein Foto.")
 	var ich: String = fk.ich()
 	if not daten().is_empty():
 		var v: VBoxContainer = g.blatt(body)

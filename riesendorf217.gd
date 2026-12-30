@@ -12,12 +12,12 @@ const STREIT_S := 50.0         # so lange streiten sie, dann hilft nur noch der 
 const NACH_S := 16.0
 ## Platz: [Name, der eine, der andere]
 const STREIT := [
-	["Wurzel-Eck", "Ich war zuerst da!", "Ich war gestern schon da! In Gedanken!"],
+	["Wurzeleck", "Ich war zuerst da!", "Ich war gestern schon da! In Gedanken!"],
 	["Astloch mit Aussicht", "Das ist MEIN Astloch!", "Du passt doch gar nicht durch!"],
-	["Nasen-Blick", "Ich will neben der Nase wohnen!", "Und wenn er niest? Dann bist du weg!"],
-	["Sonnen-Platz", "Mein Handtuch lag hier!", "Das war mein Handtuch!"],
-	["Moos-Allee", "Hier kommt meine Badewanne hin!", "Du badest doch nie!"],
-	["Kronen-Blick", "Penthouse! Meins!", "Du hast Höhenangst, Egon!"],
+	["Nasenblick", "Ich will neben der Nase wohnen!", "Und wenn er niest? Dann bist du weg!"],
+	["Sonnenplatz", "Mein Handtuch lag hier!", "Das war mein Handtuch!"],
+	["Moosallee", "Hier kommt meine Badewanne hin!", "Du badest doch nie!"],
+	["Kronenblick", "Penthouse! Meins!", "Du hast Höhenangst, Egon!"],
 ]
 const FRIEDEN := ["Du nimmst das Haus, du die Aussicht. Fertig.", "Einer wohnt oben, einer unten. Wer schnarcht, zieht aus.", "Ihr heiratet einfach. Was? Doch, doch.", "Wer zuerst aufhört zu schreien, kriegt den Balkon.", "Ihr tauscht jeden Dienstag. Heute ist nicht Dienstag.", "Der Platz gehört jetzt mir. Ihr dürft drin wohnen."]
 const DANKE := ["Na gut. Aber ich darf klingeln, wann ich will!", "Einverstanden. Ich mochte ihn eh schon immer.", "Gerecht! Schrecklich gerecht!"]
@@ -95,7 +95,7 @@ func req_dorf(i: int) -> void:
 	if int(d().get("f", 0)) == 1:
 		if r.darf(w, r.w(ort(6.0, 0.0)), 10.0, 1500):
 			dorf_fx.rpc(d(), "tanz", w, randi())
-			r.lohn(w, "dorf217", 1, 10.0, "honig", 2, "Die winzigen Leute ernennen dich zum Ehren-Riesen.")
+			r.lohn(w, "dorf217", 1, 10.0, "honig", 2, "Die winzigen Leute ernennen dich zum Ehrenriesen.")
 		return
 	if i != s() or i < 0 or not r.darf(w, r.w(ort(PLAETZE[i][0], 0.0)), 6.0, 500):
 		return

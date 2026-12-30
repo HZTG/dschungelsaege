@@ -167,7 +167,7 @@ func _punkte(l: RefCounted, g: Vector2, x: float) -> void:
 		return
 	if l.harz_voll(t):
 		var puls := 0.75 + 0.25 * sin(seit * 9.0)
-		_text(tr("Das Harz-Glas ist voll! Tipp aufs Glas.") if b.main.mobile else tr("Das Harz-Glas ist voll! Drück die Leertaste."), Vector2(g.x * 0.5, g.y * 0.28), 26, Color(1.0, 0.72, 0.2, puls), true)
+		_text(tr("Das Harzglas ist voll! Tipp aufs Glas.") if b.main.mobile else tr("Das Harzglas ist voll! Drück die Leertaste."), Vector2(g.x * 0.5, g.y * 0.28), 26, Color(1.0, 0.72, 0.2, puls), true)
 	elif l.harz(t):
 		_text(tr("Alles zählt doppelt!"), Vector2(g.x * 0.5, g.y * 0.28), 26, GOLD, true)
 

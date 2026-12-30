@@ -227,6 +227,7 @@ func _nah(delta: float) -> void:
 		var z: Vector3 = b.zu + Vector3(sin(b.s) * 0.35, 0.62, cos(b.s) * 0.35)
 		var w := smoothstep(0.0, 0.4, b.u) - smoothstep(0.6, 1.0, b.u)
 		var p := a.lerp(z, w) + Vector3(sin(u * 5.0 + b.s) * 0.12, 0.45 * sin(w * PI) + sin(u * 7.0 + b.s) * 0.07, cos(u * 4.3 + b.s) * 0.12)
+		p = node.to_local(main.laufregel.gesicht(node.to_global(p)))
 		var v: Vector3 = p - b.n.position
 		if Vector2(v.x, v.z).length() > 0.002:
 			b.n.rotation.y = lerp_angle(b.n.rotation.y, atan2(-v.x, -v.z), minf(1.0, delta * 7.0))

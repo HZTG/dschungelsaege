@@ -248,7 +248,7 @@ func fuellen() -> void:
 			if main.unlocked_zone >= 2:
 				mehr_text = "Holzmarkt"
 		"garage":
-			eintraege.append(_stufe("magnet", "au_magnet", "Holz-Magnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
+			eintraege.append(_stufe("magnet", "au_magnet", "Holzmagnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
 			var pl: int = main.papagei_lvl()
 			eintraege.append(_stufe("papagei", "papagei", "Papagei Paco", pl, main.PARROT_MAX, "Paco bringt dir Holz. So oft fliegt er los:", ("alle %.1f s" % main.parrot_interval(pl)) if pl > 0 else "noch gar nicht", "alle %.1f s" % main.parrot_interval(pl + 1), main.papagei_price()))
 			eintraege.append(_ausbau("garage"))
@@ -307,15 +307,15 @@ func _kopf() -> HBoxContainer:
 	var icon := ""
 	match art:
 		"upgbaum":
-			titel = "Mein Upgrade-Baum" if not unterwegs else "Beim Affen-Lehrer"
+			titel = "Mein Upgrade-Baum" if not unterwegs else "Beim Affenlehrer"
 			unter = "Mit jedem Kauf wächst dein Ast" if not unterwegs else "Axt und Rucksack verbesserst du nur im Camp."
 			icon = "st_erfinder"
 		"altar":
-			titel = "Ur-Altar  ·  Talente"
+			titel = "Steinaltar  ·  Talente"
 			unter = "%d goldene Sägeblätter  ·  %d Punkte frei" % [main.blades, main.talent_points()]
 			icon = "ur_blatt"
 		"weg":
-			titel = "Zonen-Weg"
+			titel = "Zonenweg"
 			unter = "Zone %d von %d" % [main.unlocked_zone, main.MAX_ZONE]
 			icon = "tool0"
 		"hain":
@@ -323,8 +323,8 @@ func _kopf() -> HBoxContainer:
 			icon = "st_huette"
 		"hacke":
 			var hk = main.welt6.hacke if main.welt6 else null
-			titel = "Erz-Bank  ·  Spitzhacke"
-			unter = ("Hacken-Stufe %d  ·  %d / %d Erfahrung" % [hk.stufe(), int(hk.xp()), int(hk.xp_fuer(hk.stufe() + 1))]) if hk else ""
+			titel = "Erzbank  ·  Spitzhacke"
+			unter = ("Bergbaustufe %d  ·  %d / %d Erfahrung" % [hk.stufe(), int(hk.xp()), int(hk.xp_fuer(hk.stufe() + 1))]) if hk else ""
 			icon = "wz_spitzhacke"
 		"posten":
 			var pz: int = main.draussen.posten.aktiv_z
@@ -751,7 +751,7 @@ func _ausbau(st: String) -> Dictionary:
 	var p: float = S.ausbau_preis(st)
 	var kann: bool = main.wood_store >= h and main.money >= p
 	return {"id": "st_" + st, "icon": main.ausbau.icon(st, lv + 1), "name": "%s ausbauen" % main.BUILDINGS[st].name, "stufe": lv, "max": S.MAX_STUFE,
-		"effekt": ("Neu an der Station: %s. Dazu mehr Stufen für die Upgrades%s." % [main.ausbau.teil_name(st, lv + 1), " und +1 Platz in der Helfer-Crew" if st == "huette" else ""]) if lv < S.MAX_STUFE else "Schöner geht es nicht.",
+		"effekt": ("Neu an der Station: %s. Dazu mehr Stufen für die Upgrades%s." % [main.ausbau.teil_name(st, lv + 1), " und +1 Platz in der Helfercrew" if st == "huette" else ""]) if lv < S.MAX_STUFE else "Schöner geht es nicht.",
 		"kosten": [[main.icon_tex("st_holzlager"), "%d Holz" % h, main.wood_store >= h], _geld(p)], "knopf": "AUSBAUEN", "vorher": "★".repeat(lv), "nachher": "★".repeat(mini(lv + 1, S.MAX_STUFE)),
 		"farbe": Color(1.0, 0.8, 0.35), "lock": lock, "kann": kann, "preis": "%d Holz + %s" % [h, main.fmt(p)],
 		"fehlt": "" if kann else ("Es fehlen %d Holz im Lager" % (h - main.wood_store) if main.wood_store < h else _fehlt(p)), "kaufen": func(): S.req_ausbau.rpc_id(1, st)}
@@ -793,7 +793,7 @@ func _werkzeug() -> Dictionary:
 	elif e.lock == "" and main.axt_zu() != "":  # der ganze Sprung muss in die Zone passen
 		e.lock = "%s gibt es in der nächsten Zone" % main.tool_kauf_name()
 	if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
-		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Kettensägen-Bank im Viertel Handwerk!"
+		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Kettensägenbank im Viertel Handwerk!"
 	if main.schmiede2:  # Update 106: an der Schmiede schmiedet man selbst (Esse, Amboss, Wasser, Schleifstein)
 		e.kaufen = func(): main.schmiede2.starten("tool")
 	return e
@@ -805,7 +805,7 @@ func _zone() -> Dictionary:
 		return {"id": "zone", "icon": "tool0", "name": "Alle Zonen offen", "stufe": z, "max": main.MAX_ZONE, "effekt": "", "lock": "MAX"}
 	var nz := z + 1
 	var p: float = main.zone_kosten(nz)
-	var lk: String = (("Ab Holzfäller-Level %d" if main.season < 2 else "Ab Runden-Level %d") % main.lvl_fuer_zone(nz)) if main.lvl_fehlt(nz) > 0 else ""
+	var lk: String = (("Ab Holzfällerlevel %d" if main.season < 2 else "Ab Rundenlevel %d") % main.lvl_fuer_zone(nz)) if main.lvl_fehlt(nz) > 0 else ""
 	if lk == "" and main.waechter.blockiert(nz):
 		lk = "Erst den Wächter fällen"
 	return {"id": "zone", "icon": "tool0", "name": tr("Hecke, Stück %d von %d" % [main.hecke_teil() + 1, main.HECKE_TEILE]) if nz == 2 else "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,

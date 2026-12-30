@@ -26,7 +26,7 @@ const TAGES := {
 	"pfeffer": ["Pfeffer und Pusteblume", "wetter_wind", Color(0.98, 0.98, 0.94), "Bitte beim Niesen festhalten. Man hebt ab."],
 	"geheim": ["Geheim", "st_geheim", Color(0.72, 0.4, 0.85), "Frosti verrät nicht, was darin ist. Er weiß es selbst nicht."],
 }
-const SPRUECHE := ["Endlich Arbeit, bei der ich nicht schmelze.", "Mir ist warm. Mir ist immer warm. Warum bin ich hier?", "Bitte nicht atmen! Das Eis merkt das.", "Früher hatte ich eine Scholle. Jetzt habe ich eine Theke.", "Die Affen-Sorte ist ohne Affen. Fips hat nur umgerührt."]
+const SPRUECHE := ["Endlich Arbeit, bei der ich nicht schmelze.", "Mir ist warm. Mir ist immer warm. Warum bin ich hier?", "Bitte nicht atmen! Das Eis merkt das.", "Früher hatte ich eine Scholle. Jetzt habe ich eine Theke.", "Die Affensorte ist ohne Affen. Fips hat nur umgerührt."]
 const GEHEIM := ["Es war Fisch. Es ist immer Fisch.", "Es war Spinat! Du hast freiwillig Spinat gegessen!", "Es war Luft. Sehr gute Luft."]
 
 var kugeln: Array = []       # meine Auswahl im Fenster
@@ -144,7 +144,7 @@ func fuellen() -> void:
 			fk.wintertal.rein()]])
 	var preis: float = 0.0 if frei_ else fk.preis(PREIS) * kugeln.size()
 	var oben: Array = [["Alles weg", not kugeln.is_empty(), _leeren], ["Nehmen!", not kugeln.is_empty(), _bestellen] + ([] if frei_ else [preis])]
-	g.kachel(main.overlay_body, icon, Color(1.0, 0.62, 0.77), tr("%d von 3 Kugeln") % kugeln.size(), tr("Für Eis-Kenner kostet es nichts mehr.") if frei_ else tr("Probiert: %d von %d Sorten") % [probiert(fk.ich()).size(), SORTEN.size() + TAGES.size()], oben)
+	g.kachel(main.overlay_body, icon, Color(1.0, 0.62, 0.77), tr("%d von 3 Kugeln") % kugeln.size(), tr("Für Eiskenner kostet es nichts mehr.") if frei_ else tr("Probiert: %d von %d Sorten") % [probiert(fk.ich()).size(), SORTEN.size() + TAGES.size()], oben)
 	var ra: GridContainer = g.raster(main.overlay_body)
 	var ta: String = tages()
 	g.kachel(ra, TAGES[ta][1], g.GOLD, tr("Heute: %s") % tr(TAGES[ta][0]), TAGES[ta][3], [["Eine Kugel", kugeln.size() < 3 and not ta in kugeln, _dazu.bind(ta)]])
@@ -198,7 +198,7 @@ func req_eis(liste: Array) -> void:
 	main.sync_prog.rpc(main.prog)
 	eis_fx.rpc(id, liste)
 	if kenner(wer) and not war:
-		main._send_team(0, tr("%s hat jede Eissorte probiert und ist jetzt Eis-Kenner! Frosti verlangt nie wieder Geld.") % wer)
+		main._send_team(0, tr("%s hat jede Eissorte probiert und ist jetzt Eiskenner! Frosti verlangt nie wieder Geld.") % wer)
 
 
 func host() -> bool:

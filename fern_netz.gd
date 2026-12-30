@@ -33,7 +33,7 @@ var zuletzt := 0
 
 func _init() -> void:
 	glb = "res://models/waldorte214.glb"
-	_fern("netz", 5, 5.6, "Selmas Trampolin-Netz", "Lumi: Da vorne zählt jemand laut bis zehn. Und es glitzert zwischen den Stämmen.")
+	_fern("netz", 5, 5.6, "Selmas Trampolinnetz", "Lumi: Da vorne zählt jemand laut bis zehn. Und es glitzert zwischen den Stämmen.")
 
 
 func aufbau() -> void:

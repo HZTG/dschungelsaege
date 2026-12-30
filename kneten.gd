@@ -5,7 +5,7 @@ extends Control
 signal done(recipe: String, quality: float)
 signal cancelled
 
-const TITEL := {"zigarette": "MINZ-KAUGUMMI", "joint": "REGENBOGEN-KAUGUMMI", "zigarre": "RIESEN-KAUGUMMI"}
+const TITEL := {"zigarette": "MINZKAUGUMMI", "joint": "REGENBOGENKAUGUMMI", "zigarre": "RIESENKAUGUMMI"}
 const HILFE := [["Rühren", "Maus gedrückt halten und in der Schüssel im Kreis rühren."], ["Ziehen", "Maus gedrückt halten und den Teig nach links und rechts ziehen."],
 	["Einwickeln", "Klick, wenn der Zeiger im grünen Bereich ist."]]
 const FARBEN := {"zigarette": [Color(0.42, 0.9, 0.8), Color(0.95, 1.0, 0.96)], "joint": [Color(1, 0.5, 0.68), Color(1, 0.85, 0.35), Color(0.4, 0.88, 0.8), Color(0.45, 0.65, 1.0)], "zigarre": [Color(1.0, 0.5, 0.7), Color(0.95, 0.32, 0.55)]}

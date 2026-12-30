@@ -57,7 +57,7 @@ func _init() -> void:
 	ort_ry = 0.0
 	weit = 14.0
 	platz = 6
-	titel = "Seifenkisten-Rennen"
+	titel = "Seifenkistenrennen"
 	process_priority = 6
 
 
@@ -332,7 +332,7 @@ func req_ziel(zeit: float, fahrt: PackedByteArray) -> void:
 	var war: float = z.keys().filter(func(n): return n != nm).map(func(n): return float(z[n])).reduce(func(a, b): return minf(a, b), 999.0)
 	merken("zeit", z)
 	if zeit < war:
-		main._send_team(0, tr("Neuer Strecken-Rekord: %s mit %.1f Sekunden!") % [nm, zeit])
+		main._send_team(0, tr("Neuer Streckenrekord: %s mit %.1f Sekunden!") % [nm, zeit])
 	else:
 		main._tell(s, tr("Neue eigene Bestzeit: %.1f Sekunden!") % zeit)
 	if fahrt.size() >= 200 and fahrt.size() <= 4000 and fahrt.size() % 4 == 0:

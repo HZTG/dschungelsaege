@@ -269,7 +269,7 @@ func passiert(was: String, d: Array) -> void:
 			glocke_t = 0.0
 			ton("glocke", GLOCKE + Vector3(0, 1.5, 0), 2.0)
 			if not headless and fk.nah(node, 45.0):
-				main.show_banner("ZAPFENSCHLACHT", "Setzt euch an die Schleudern und trefft die Gemüse-Ritter!")
+				main.show_banner("ZAPFENSCHLACHT", "Setzt euch an die Schleudern und trefft die Gemüseritter!")
 		"schuss":
 			schuesse.append({"i": int(d[0]), "v": d[1], "t": 0.0, "wen": int(d[2]), "wann": float(d[3])})
 			ton("wusch", sitz(int(d[0])), -4.0, 1.2)
@@ -421,7 +421,7 @@ func fahrt_target() -> Array:
 func prompt(p: Array) -> String:
 	match p[0]:
 		"rein":
-			return "[E] An der Riesen-Schleuder hinsetzen" if int(p[1]) < 4 else "[E] Auf dem Thron hinsetzen"
+			return "[E] An der Riesenschleuder hinsetzen" if int(p[1]) < 4 else "[E] Auf dem Thron hinsetzen"
 		"laeuten":
 			return "[E] Zur Zapfenschlacht läuten"
 		"schuss":

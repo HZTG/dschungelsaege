@@ -263,5 +263,5 @@ func selbsttest() -> Array:
 	if netz:
 		f.append("Einladen: Internet ist ohne Schalter an")
 	if oeffentlich("100.70.1.1") or oeffentlich("192.168.0.2") or not oeffentlich("93.184.216.34"):
-		f.append("Einladen: Internet-Adresse falsch erkannt")
+		f.append("Einladen: Internetadresse falsch erkannt")
 	return f

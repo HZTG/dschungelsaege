@@ -31,7 +31,7 @@ func _init() -> void:
 	ab = 9
 	plaetze = 0
 	titel = "Klausi"
-	neu_text = "Der kleine Knochen-Neffe klappert jetzt mit der Band."
+	neu_text = "Der kleine Knochenneffe klappert jetzt mit der Band."
 	icon = "sz_3"
 	PLATZ = AABB(Vector3(-1.9, 0.1, -0.8), Vector3(3.8, 2.4, 1.6))
 
