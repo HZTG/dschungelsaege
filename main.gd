@@ -13573,8 +13573,13 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
-	if "--regel222" in args and local_player:  # Update 222: Weichen die Tiere aus? Bilder, Abstände, Kosten
-		laufregel.posen()
+	if ("--regel222" in args or "--regelprobe" in args) and local_player:  # Update 222: Weichen die Tiere aus? Bilder, Abstände, Kosten und Proben
+		var rp: Node = load("res://laufregel_pruef.gd").new(self)
+		add_child(rp)
+		if "--regelprobe" in args:
+			shot_posen.push_front(["regelprobe", rp.probe])
+		else:
+			rp.posen()
 	if "--pcbild" in args and local_player:
 		load("res://pc_bild.gd").posen(self, args)
 	if "--pchud" in args and local_player:
