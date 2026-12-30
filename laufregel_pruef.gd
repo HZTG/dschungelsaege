@@ -553,6 +553,21 @@ func _umwege() -> void:
 func _alle_haeuser() -> void:
 	main.local_player.global_position = _boden(main.CENTER + Vector3(0, 0, 6))
 	await _warte(2.0)
+	var fragen := 0
+	var us := 0
+	var laengste := 0
+	for i in 200:
+		var w1 := Vector3.FORWARD.rotated(Vector3.UP, i * 0.7) * (20.0 + i % 45)
+		var t0 := Time.get_ticks_usec()
+		main.wegnetz.weg(main.CENTER + w1, main.CENTER - w1)
+		var dt := Time.get_ticks_usec() - t0
+		fragen += 1
+		us += dt
+		laengste = maxi(laengste, dt)
+	var t1 := Time.get_ticks_usec()
+	for i in 100:
+		main.wegnetz._process(0.01)
+	print("PROBE Wegenetz: fertig %s, beim Füllen höchstens %.2f ms je Bild, danach %.3f ms je Bild, eine Frage quer durchs Lager im Mittel %.2f ms, längste %.2f ms" % [main.wegnetz.fertig, main.wegnetz.maximal_us / 1000.0, (Time.get_ticks_usec() - t1) / 100000.0, us / fragen / 1000.0, laengste / 1000.0])
 	for muss in [true, false]:
 		var wege := 0
 		var da := 0
@@ -581,6 +596,7 @@ func _alle_haeuser() -> void:
 				var t := 0.0
 				var durch := 0
 				while t < 60.0 and p.distance_to(b) > 0.2:
+					main.wegnetz.gefragt = [0, 0]      # hier laufen alle Schritte in einem Bild
 					var q: Vector3 = main.lplan.geh(d, p, b, 2.2 / 60.0, 1.0 / 60.0, muss)
 					durch += int(not _treffer(p, q).is_empty())
 					p = q
