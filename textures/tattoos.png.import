@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7580v3ik751s"
-path="res://.godot/imported/hud_brett.png-6465f49b398a78ce151b89771da25d65.ctex"
+uid="uid://yvda530vtbjv"
+path="res://.godot/imported/tattoos.png-ba9ad73e27289ee077a1b30da9dc0277.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/hud_brett.png"
-dest_files=["res://.godot/imported/hud_brett.png-6465f49b398a78ce151b89771da25d65.ctex"]
+source_file="res://textures/tattoos.png"
+dest_files=["res://.godot/imported/tattoos.png-ba9ad73e27289ee077a1b30da9dc0277.ctex"]
 
 [params]
 

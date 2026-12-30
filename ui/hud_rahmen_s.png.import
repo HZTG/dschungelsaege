@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8fi5qh5lix2p"
-path="res://.godot/imported/hud_seil.png-d8736fcceb0a22f8c8bf686a1b579d89.ctex"
+uid="uid://b8o5l1ilh7y4c"
+path="res://.godot/imported/hud_rahmen_s.png-ae87ba0b39dd9734162ea5800908589b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/hud_seil.png"
-dest_files=["res://.godot/imported/hud_seil.png-d8736fcceb0a22f8c8bf686a1b579d89.ctex"]
+source_file="res://ui/hud_rahmen_s.png"
+dest_files=["res://.godot/imported/hud_rahmen_s.png-ae87ba0b39dd9734162ea5800908589b.ctex"]
 
 [params]
 

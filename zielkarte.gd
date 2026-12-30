@@ -163,6 +163,8 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 		if not m.geschichten.quest_zu_zone(q):  # Bäume in dieser Zone fällen steht schon in der Überschrift
 			auftrag = [int(q.n), m.geschichten.quest_need(q), tr("Opas Auftrag:") + " " + tr("%d von %d" % [int(q.n), m.geschichten.quest_need(q)])]
 			was = ("" if not m.mobile and m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else tr("Opas Auftrag:") + " ") + ("" if m.geschichten.quest_art(q)[0] == "baum" and int(q.z) == z else m.geschichten.quest_satz(q) + " ") + (tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) if m.mobile else "") + (" " + (_baeume_satz(m.baeume_fehlen(nz), nz) if m.season < 2 else tr("Für Zone %d fehlen noch %d Erfahrung (Runden-Level %d)." % [nz, m.runden_fehlt(nz), m.lvl_fuer_zone(nz)])) if lf > 0 else "")
+	if was.strip_edges() == "":  # am PC steht der Auftrag schon im Balken
+		was = "Verkauf das Holz, dann hast du bald genug Geld."
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
@@ -251,9 +253,8 @@ func bauen() -> void:
 		sb.set_border_width_all(0)
 		sb.border_width_left = 5
 		kasten.add_theme_stylebox_override("panel", sb)
-	else:  # Update 222: ein angehefteter Zettel
-		kasten.add_theme_stylebox_override("panel", SCHILDER.zettel())
-		kasten.draw.connect(func(): SCHILDER.nagel(kasten, Vector2(kasten.size.x * 0.5, 7)))
+	else:  # Update 222: Tafel mit Seilrand
+		kasten.add_theme_stylebox_override("panel", SCHILDER.rahmen())
 	kasten.custom_minimum_size.x = breite()
 	add_child(kasten)
 	var v := VBoxContainer.new()
@@ -272,11 +273,11 @@ func bauen() -> void:
 	vt.add_theme_constant_override("separation", 1)
 	vt.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(vt)
-	kopf = _lbl(vt, 21 if main.mobile else 24, GOLD if main.mobile else Color(0.5, 0.18, 0.03), true)  # am Handy endet die Karte über dem Waffen-Knopf
-	text = _lbl(vt, 20 if main.mobile else 18, Color(1, 0.97, 0.9) if main.mobile else SCHILDER.TINTE)
+	kopf = _lbl(vt, 21 if main.mobile else 24, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
+	text = _lbl(vt, 20 if main.mobile else 18, Color(1, 0.97, 0.9))
 	if not main.mobile:
 		haupt = _balken(v)
-		haupt[0].get_theme_stylebox("fill").bg_color = Color(0.36, 0.56, 0.16)
+		haupt[0].get_theme_stylebox("fill").bg_color = Color(0.93, 0.68, 0.16)
 	var zeile := HBoxContainer.new()
 	zeile.add_theme_constant_override("separation", 8 if main.mobile else 12)
 	v.add_child(zeile)
@@ -287,10 +288,10 @@ func bauen() -> void:
 	pfeil.size_flags_vertical = SIZE_SHRINK_CENTER
 	pfeil.draw.connect(func(): pfeil.draw_colored_polygon(PackedVector2Array([Vector2(pb * 0.5, 0), Vector2(pb * 0.5 + 11, 24), Vector2(pb * 0.5, 18), Vector2(pb * 0.5 - 11, 24)]), ort.get_theme_color("font_color")))
 	zeile.add_child(pfeil)
-	ort = _lbl(zeile, 20 if main.mobile else 18, Color(0.65, 1.0, 0.5) if main.mobile else Color(0.1, 0.32, 0.04), true)
+	ort = _lbl(zeile, 20 if main.mobile else 18, Color(0.65, 1.0, 0.5), true)
 	ort.size_flags_horizontal = SIZE_EXPAND_FILL
 	strich = ColorRect.new()
-	strich.color = Color(1, 0.9, 0.6, 0.25) if main.mobile else Color(SCHILDER.TINTE, 0.3)
+	strich.color = Color(1, 0.9, 0.6, 0.25)
 	strich.custom_minimum_size.y = 2
 	v.add_child(strich)
 	if main.mobile:
@@ -298,13 +299,13 @@ func bauen() -> void:
 	spar_box = VBoxContainer.new()
 	spar_box.add_theme_constant_override("separation", 3)
 	v.add_child(spar_box)
-	spar_lbl = _lbl(spar_box, 20 if main.mobile else 17, Color(1, 0.97, 0.9) if main.mobile else SCHILDER.TINTE)
+	spar_lbl = _lbl(spar_box, 20 if main.mobile else 17, Color(1, 0.97, 0.9))
 	var sb_ := _balken(spar_box)
 	balken = sb_[0]
 	spar_geld = sb_[1]
 	if not main.mobile:  # am PC eine kleine Zeile unter dem Sparziel
-		kauf = _lbl(v, 16, Color(0.1, 0.32, 0.04))
-	heute = _lbl(v, 19 if main.mobile else 16, Color(1, 0.9, 0.65) if main.mobile else SCHILDER.TINTE)
+		kauf = _lbl(v, 16, Color(0.65, 1.0, 0.5))
+	heute = _lbl(v, 19 if main.mobile else 16, Color(1, 0.9, 0.65))
 	for c in find_children("*", "Control", true, false):
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 	if main.mobile:
@@ -325,6 +326,10 @@ func _balken(v: Node) -> Array:
 		var b := StyleBoxFlat.new()
 		b.bg_color = e[1]
 		b.set_corner_radius_all(5)
+		if not main.mobile and e[0] == "background":  # auf dem Holz: dunkle Rinne mit hellem Rand
+			b.bg_color = Color(0.1, 0.055, 0.025)
+			b.border_color = Color(0.6, 0.41, 0.18)
+			b.set_border_width_all(2)
 		b_.add_theme_stylebox_override(e[0], b)
 	v.add_child(b_)
 	var l: Label = main._lbl(b_, 18 if main.mobile else 16, Color.WHITE)
@@ -352,7 +357,7 @@ func _lbl(v: Node, gr: int, farbe: Color, fett := false) -> Label:
 	l.custom_minimum_size.x = 200.0 if v is VBoxContainer else 150.0
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _zeigen() übersetzt schon
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	l.add_theme_constant_override("outline_size", 4 if main.mobile else 0)  # dunkle Tinte auf dem Zettel braucht keinen Rand
+	l.add_theme_constant_override("outline_size", 4)
 	if fett and main.font_bold:
 		l.add_theme_font_override("font", main.font_bold)
 	return l

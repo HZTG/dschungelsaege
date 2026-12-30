@@ -32,7 +32,6 @@ var maus_frei := false      # [Alt] gehalten: Mauszeiger da, zum Drüberfahren
 var ziel := Vector3.INF     # Kompass-Ziel der Ziel-Karte
 var ziel_name := ""
 var brett: StyleBoxTexture  # nur am PC: Holz statt schwarzer Kasten (hud_schilder.gd)
-var schaukel := 0.0         # so schnell schwingt das Schild mit dem Geld gerade
 
 const SCHILDER := preload("res://hud_schilder.gd")
 
@@ -78,7 +77,6 @@ func _process(delta: float) -> void:
 	t0 += delta
 	_blick_namen(delta)
 	_geld_tick()
-	_schaukeln(delta)
 	acc += delta
 	if acc > 0.4:
 		acc = 0.0
@@ -105,6 +103,7 @@ func _process(delta: float) -> void:
 	if pill:
 		_pill_tick()
 	if not main.mobile:  # dort touch._anzeigen
+		_ort_tick()
 		_fenster_frei()
 
 
@@ -177,7 +176,7 @@ func _bau() -> void:
 	quests.bauen()
 	quests.offset_left = -14
 	quests.offset_right = -14
-	quests.offset_top = 64
+	quests.offset_top = 60 if m.mobile else 12
 	quests.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	# Uhr oben rechts, im selben Kästchen wie Ort und Zeit (info_label)
 	uhr = Control.new()
@@ -273,49 +272,27 @@ func _bau() -> void:
 	pill.visible = false
 
 
-## Geld, Rucksack und Level: je ein Brett an zwei Seilen. Dazu Uhr und Kompass aus demselben Holz
+## Geld, Rucksack und Level auf einer Tafel, Ort und Uhr ohne Kasten unter der Zieltafel
 func _schilder() -> void:
 	var m = main
-	brett = SCHILDER.brett()
-	var sp: Control = m.stats_panel
-	var leer := StyleBoxEmpty.new()
-	leer.content_margin_left = 26
-	leer.content_margin_right = 22
-	leer.content_margin_top = 12
-	leer.content_margin_bottom = 10
-	sp.add_theme_stylebox_override("panel", leer)
-	sp.pivot_offset = Vector2(185, -24)
-	var sv: Control = sp.get_child(0)
-	sv.add_theme_constant_override("separation", 20)
-	sv.sort_children.connect(sp.queue_redraw)
-	sp.draw.connect(func():
-		var y := 0.0
-		var reihen: Array = sv.get_children().filter(func(c): return c.visible and c.size.y > 4.0)
-		for c in reihen:
-			y = maxf(y, sv.position.y + c.position.y + c.size.y)
-		for x in [40.0, 262.0]:
-			SCHILDER.seil(sp, x, -24.0, y)
-		for i in reihen.size():
-			var r := Rect2(sv.position + reihen[i].position, Vector2(330.0 if i == 0 else 270.0, reihen[i].size.y)).grow_individual(22, 8, 10, 8)
-			sp.draw_style_box(brett, r))
-	var ub: StyleBoxTexture = SCHILDER.brett(Vector2(20, 6))
-	ub.content_margin_right = 50
-	m.info_label.add_theme_stylebox_override("normal", ub)
-	m.info_label.draw.connect(func():
-		for x in [28.0, m.info_label.size.x - 60.0]:
-			SCHILDER.seil(m.info_label, x, -16.0, 5.0))
+	brett = SCHILDER.rahmen(true)
+	m.stats_panel.add_theme_stylebox_override("panel", SCHILDER.rahmen())
+	var frei := StyleBoxEmpty.new()
+	frei.content_margin_right = 46
+	m.info_label.add_theme_stylebox_override("normal", frei)
+	m.info_label.add_theme_color_override("font_outline_color", Color(0.13, 0.07, 0.03, 0.95))
+	m.info_label.add_theme_constant_override("outline_size", 8)
 
 
-## Kommt Geld dazu, schwingt das Schild einmal leicht aus
-func _schaukeln(delta: float) -> void:
-	var sp: Control = main.stats_panel
-	if brett == null or schaukel == 0.0 and sp.rotation == 0.0:
-		return
-	schaukel -= (sp.rotation * 60.0 + schaukel * 3.0) * minf(delta, 0.05)
-	sp.rotation += schaukel * minf(delta, 0.05)
-	if absf(schaukel) < 0.004 and absf(sp.rotation) < 0.0008:
-		schaukel = 0.0
-		sp.rotation = 0.0
+## Ort und Uhr hängen unter der Zieltafel und rücken hoch, wenn sie zu ist
+func _ort_tick() -> void:
+	var k: Control = quests.kasten
+	var y: float = 10.0
+	if quests.visible and k.is_visible_in_tree():
+		y = k.global_position.y - root.global_position.y + k.size.y * quests.scale.y + 6.0
+	main.info_label.offset_top = y
+	uhr.offset_top = y - 1.0
+	uhr.offset_bottom = y + 33.0
 
 
 ## Der Gastgeber sieht unten links seinen Code zum Einladen, aber nur in den ersten Minuten und solange er allein ist.
@@ -369,8 +346,6 @@ func _geld_tick() -> void:
 		last_money = m.money
 	if m.money > last_money:
 		einnahmen.append([t0, m.money - last_money])
-		if m.money - last_money > m.money * 0.01:
-			schaukel = clampf(schaukel + 0.16, -0.16, 0.16)
 	last_money = m.money
 	while not einnahmen.is_empty() and t0 - float(einnahmen[0][0]) > 60.0:
 		einnahmen.pop_front()

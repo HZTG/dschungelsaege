@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sf5flxpptpr3"
-path="res://.godot/imported/hud_zettel.png-b70c655be819f565d10571a216feb699.ctex"
+uid="uid://divavf8u6n76e"
+path="res://.godot/imported/hud_rahmen.png-260d1e14c9cd8ba32561d98d4c81f39a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/hud_zettel.png"
-dest_files=["res://.godot/imported/hud_zettel.png-b70c655be819f565d10571a216feb699.ctex"]
+source_file="res://ui/hud_rahmen.png"
+dest_files=["res://.godot/imported/hud_rahmen.png-260d1e14c9cd8ba32561d98d4c81f39a.ctex"]
 
 [params]
 

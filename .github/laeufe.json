@@ -1,1 +1,1 @@
-[{"name":"a","bild":true,"minuten":20,"args":"--shot --host --port=7000 --deutsch --pchud --pcgr=1920x1080,1280x720"}]
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"}]
