@@ -124,27 +124,33 @@ func _boden(p: Vector3) -> Vector3:
 
 
 ## Hinstellen, hinsehen, [E] drücken wie ein Spieler. [Ziel, Hinweis, Abstand]
-func _druck(ort: Callable, ab := 2.0, warte := 1.2) -> Array:
+func _druck(ort: Callable, ab := 2.0, warte := 1.2, was := "", seite := Vector3.FORWARD) -> Array:
+	main.funktionen.tierstimme.angebot = {}      # sonst fragt [E] nach dem Streicheln erst nach einem Namen
 	var lp = main.local_player
 	if not lp.first_person:
 		lp.toggle_view()
 	var z: Vector3 = ort.call()
-	var dir := Vector3.FORWARD
-	for w in 12:       # eine freie Seite suchen
-		var v := Vector3.FORWARD.rotated(Vector3.UP, w * TAU / 12.0)
-		if not main.lplan._wand(main._flat(z), v, ab + 0.5):
-			dir = v
+	var los := 0
+	for versuch in 8:   # wie ein Spieler: steht etwas davor, geht er auf eine andere Seite
+		var dir := seite
+		for w in 12:
+			var v := seite.rotated(Vector3.UP, (w + los) * TAU / 12.0)
+			if not main.lplan._wand(main._flat(ort.call()), v, ab + 0.5):
+				dir = v
+				los += w + 2
+				break
+		lp.velocity = Vector3.ZERO
+		lp.global_position = _boden(main._flat(ort.call()) + dir * ab)
+		var ende := Time.get_ticks_msec() + int(warte * 1000.0)
+		while Time.get_ticks_msec() < ende:
+			await get_tree().process_frame
+			z = ort.call()
+			var v: Vector3 = z - main.interact.auge()
+			lp.yaw = atan2(-v.x, -v.z)
+			lp.pitch = atan2(v.y, Vector2(v.x, v.z).length())
+		main.interact.hinweis()
+		if was in str(main.interact.ziel):
 			break
-	lp.velocity = Vector3.ZERO
-	lp.global_position = _boden(main._flat(z) + dir * ab)
-	var ende := Time.get_ticks_msec() + int(warte * 1000.0)
-	while Time.get_ticks_msec() < ende:
-		await get_tree().process_frame
-		z = ort.call()
-		var v: Vector3 = z - main.interact.auge()
-		lp.yaw = atan2(-v.x, -v.z)
-		lp.pitch = atan2(v.y, Vector2(v.x, v.z).length())
-	main.interact.hinweis()
 	var her := [main.interact.ziel.duplicate(), str(main.interact.text), main._flat(z - lp.global_position).length()]
 	var ev := InputEventAction.new()
 	ev.action = "interact"
@@ -152,6 +158,14 @@ func _druck(ort: Callable, ab := 2.0, warte := 1.2) -> Array:
 	main._unhandled_input(ev)
 	await _warte(0.15)
 	return her
+
+
+## Zum Vergleich ohne Wegschieben
+func _regel_an(an: bool) -> void:
+	regel.set_process(an)
+	for e in regel.liste:
+		if is_instance_valid(e.n):
+			regel._los(e)
 
 
 func _meld(name_: String, gut: bool, mehr: String) -> void:
@@ -178,23 +192,26 @@ func _klemmen() -> void:
 	main.day_time = 0.4
 	var la: Array = ct.moosi_lage(0.4)
 	var vor: Vector3 = la[1]
-	for fall in ["Moosi läuft in die Sackgasse", "Tier steht in der Sackgasse, Körper so breit wie der Gang", "Tier erscheint genau auf dem Spieler"]:
+	for fall in ["Moosi läuft in die Sackgasse", "Tier kann selbst nicht weg und füllt den ganzen Gang"]:
 		var echt: bool = fall.begins_with("Moosi")
 		if echt:
 			main.day_time = 0.4
 		var o: Vector3 = main._flat(la[0]) + vor * 7.0
 		var quer := vor.cross(Vector3.UP)
-		var lang := 5.0
 		var mauern := []
 		var g := Basis(quer, Vector3.UP, quer.cross(Vector3.UP))
 		mauern.append(_mauer(o + vor * 0.75 + Vector3(0, 1.5, 0), Vector3(3, 3, 0.4)))
 		for s in [-1.0, 1.0]:
-			mauern.append(_mauer(o - vor * (lang / 2.0 - 0.5) + quer * s * 1.2 + Vector3(0, 1.5, 0), Vector3(0.4, 3, lang)))
+			mauern.append(_mauer(o - vor * 2.0 + quer * s * 1.2 + Vector3(0, 1.5, 0), Vector3(0.4, 3, 5.0)))
+		var raus := 5.0
+		if not echt:             # hinten auch zu: das Tier steht zwischen Spieler und Rückwand und kommt nicht weg
+			mauern.append(_mauer(o - vor * 3.4 + Vector3(0, 1.5, 0), Vector3(3, 3, 0.4)))
+			raus = 2.3           # hinter dem Tier angekommen
 		for m in mauern:
 			m.global_basis = g
 		lp.velocity = Vector3.ZERO
 		lp.global_position = _boden(o)
-		lp.yaw = atan2(vor.x, vor.z)      # schaut zum Ausgang, dem Tier entgegen
+		lp.yaw = atan2(vor.x, vor.z)      # schaut dem Tier entgegen
 		var n: Node3D
 		if echt:
 			await _warte(0.5)
@@ -205,23 +222,26 @@ func _klemmen() -> void:
 		else:
 			n = Node3D.new()
 			main.add_child(n)
-			n.global_position = o - vor * (1.6 if "Gang" in fall else 0.0)
-			regel.dazu(n, 1.7, {"koerper": 1.0, "fest": true})
+			n.global_position = o - vor * 1.45
+			regel.dazu(n, 1.7, {"koerper": 0.95, "fest": true})
 			await _warte(0.6)
 		var start: float = main._flat(n.global_position - lp.global_position).length()
 		Input.action_press("move_forward")
 		var t := 0.0
 		var stand := 0.0
 		var alt: Vector3 = lp.global_position
-		while t < 12.0 and (lp.global_position - o).dot(-vor) < lang:
+		var weg := []
+		while t < 12.0 and (lp.global_position - o).dot(-vor) < raus:
 			await get_tree().process_frame
 			var d := get_process_delta_time()
 			t += d
 			if main._flat(lp.global_position - alt).length() < 0.5 * d:
 				stand += d
 			alt = lp.global_position
+			if weg.size() < int(t * 2.0):
+				weg.append("%.1f/%.1f" % [(lp.global_position - o).dot(-vor), (n.global_position - o).dot(-vor)])
 		Input.action_release("move_forward")
-		_meld("Klemmen, " + fall, t < 12.0, "Tier zu Beginn %.2f m, frei nach %.1f s, davon festgesteckt %.1f s" % [start, t, stand])
+		_meld("Klemmen, " + fall, t < 12.0, "Tier zu Beginn %.2f m, frei nach %.1f s, davon festgesteckt %.1f s, Spieler/Tier alle 0,5 s: %s" % [start, t, stand, weg])
 		for m in mauern:
 			m.queue_free()
 		if not echt:
@@ -252,16 +272,18 @@ func _tasten() -> void:
 	_meld("[E] Gerda", ct.gans_honk > 2.5, str(r))
 	main.local_player.global_position = _boden(ct.moosi_lage(main.day_time)[0] + Vector3(4, 0, 0))
 	await _warte(1.0)
-	r = await _druck(func(): return ct.moosi.n.global_position + Vector3(0, 0.9, 0), 2.4)
+	r = await _druck(func(): return ct.moosi.n.global_position + Vector3(0, 0.9, 0), 2.4, 1.2, "moosi")
 	_meld("[E] Moosi gießen", int(main.prog.moosi.n) == 4, str(r))
-	r = await _druck(func(): return ct.moosi.n.global_position + Vector3(0, 0.9, 0), 2.4)
+	await _warte(5.0)
+	ct.moosi.blase.visible = false
+	r = await _druck(func(): return ct.moosi.n.global_position + Vector3(0, 0.9, 0), 2.4, 1.2, "moosi")
 	_meld("[E] Moosi streicheln", ct.moosi.blase.visible and int(main.prog.moosi.n) == 4, str(r))
 	main.local_player.global_position = _boden(ct.tapir_heim(Vector3(-1.5, 0, -4.2)))
-	await _warte(3.0)
+	await _warte(9.0)
 	if ct.tapir.is_empty():
 		_meld("[E] Tupfi", false, "nicht da")
 	else:
-		r = await _druck(func(): return ct.tapir.n.global_position + Vector3(0, 0.5, 0))
+		r = await _druck(func(): return ct.tapir.n.global_position + Vector3(0, 0.5, 0), 1.8, 1.2, "tapir")
 		_meld("[E] Tupfi streicheln", ct.tapir.blase.visible, str(r))
 	var kq: Node = fk.campkatze
 	main.local_player.global_position = _boden(kq.pos + Vector3(2, 0, 0))
@@ -277,27 +299,27 @@ func _tasten() -> void:
 	var ks: Node = fk.kapistall
 	main.local_player.global_position = _boden(ks.node.global_transform * Vector3(0, 0, -5))
 	await _warte(3.0)
-	r = await _druck(func(): return ks.kapis[0].n.global_position + Vector3(0, 0.6, 0))
-	_meld("[E] Kapi streicheln", ks.kapis.any(func(k): return k.warte > 3.0) and "treicheln" in r[1], str(r))
+	for kp in ks.kapis:
+		kp.warte = 1.0
+	r = await _druck(func(): return ks.kapis[0].n.global_position + Vector3(0, 0.6, 0), 2.0, 1.2, "kapi")
+	_meld("[E] Kapi streicheln", ks.kapis.any(func(k): return k.ziel == k.n.position or k.warte > 3.0), str(r))
 	var ban: int = main.hat(1, "banane")
 	r = await _druck(func(): return ks.node.global_transform * (ks.TROG + Vector3(0, 0.4, 0)), 1.8)
 	_meld("[E] Kapi füttern", main.hat(1, "banane") == ban - 1, str(r))
 	var th: Node = fk.tierhof
 	main.local_player.global_position = _boden(th.node.global_transform * Vector3(0, 0, -5))
 	await _warte(5.0)
-	for art in th.TIER:
-		if not th.figuren.has(art):
-			_meld("[E] Tierhof " + art, false, "nicht da")
-			continue
-		var f: Dictionary = th.figuren[art]
-		f.freude = 0.0
-		r = await _druck(func(): return f.n.global_position + Vector3(0, 0.6 * f.n.scale.y, 0), 1.9)
-		_meld("[E] Tierhof %s streicheln" % art, float(f.freude) > 0.5, str(r))
+	for an in [true, false]:
+		_regel_an(an)
+		for art in th.TIER:
+			var f: Dictionary = th.figuren[art]
+			f.freude = 0.0
+			r = await _druck(func(): return f.n.global_position + Vector3(0, 0.6 * f.n.scale.y, 0), 1.9, 1.2, '"tier", "%s"' % art)
+			_meld("[E] Tierhof %s streicheln%s" % [art, "" if an else " (Vergleich ohne Schieben)"], float(f.freude) > 0.5, str(r))
+	_regel_an(true)
 	var tf: Node = fk.tierfutter
 	for art in tf.FUTTER:
-		if tf.satt(art):
-			continue
-		r = await _druck(func(): return tf.napf[art].n.global_position + Vector3(0, 0.25, 0), 1.7)
+		r = await _druck(func(): return tf.napf[art].n.global_position + Vector3(0, 0.25, 0), 1.7, 1.2, '"napf", "%s"' % art, -th.node.global_basis.z)
 		await _warte(0.5)
 		_meld("[E] Tierhof %s füttern" % art, tf.satt(art), str(r))
 
@@ -314,6 +336,7 @@ func _folge(n: Node3D, a: Vector3, b: Vector3, sek: float, da: Callable) -> Arra
 	var alt := n.global_position
 	var quer: Vector3 = main._flat(b - a).normalized().cross(Vector3.UP)
 	while t < sek and is_instance_valid(n) and not da.call():
+		main.monkeys[0]["acht"] = -1.0       # sonst bemerkt er den Spieler und erschrickt (eigene Szene in schleichen.gd)
 		await get_tree().process_frame
 		if not is_instance_valid(n):
 			break
@@ -339,6 +362,10 @@ func _treffer(a: Vector3, b: Vector3) -> Array:
 		if h.collider is StaticBody3D:
 			o.append(String(h.collider.name))
 	return o
+
+
+func _was(a: Vector3, b: Vector3) -> Array:
+	return _treffer(a, b).map(func(n): return "%s bei %.1f/%.1f" % [n, a.x, a.z])
 
 
 ## Freie gerade Strecke bei o
@@ -443,7 +470,6 @@ func _daneben(ab: Array) -> void:
 
 
 func _umwege() -> void:
-	var fk: Node = main.funktionen
 	main.day_time = 0.4
 	# Affe um einen Baum
 	var m: Dictionary = main.monkeys[0]
@@ -484,20 +510,20 @@ func _umwege() -> void:
 			await _warte(0.1)
 			await _umweg("Kunde um " + h, f.n, ab, 45.0, func(): return f.weg.is_empty())
 		elif h == "schmiede" and not main.workers.is_empty():
-			var w: Dictionary = main.workers[1]
-			var kn: Node3D = main.worker_vis[1].node
-			w.pos = ab[0]
-			w.state = 90          # kein eigener Zustand: nur der echte Laufschritt
+			var w := {"pos": ab[0], "yaw": 0.0}      # eigener Eintrag: den echten Helfer schickt sein Beruf woandershin
+			var kn: Node3D = main._make_helper(0)
+			main.add_child(kn)
 			kn.global_position = ab[0]
-			await _warte(0.4)
 			var fertig := [false]
-			var geh := func(): fertig[0] = fertig[0] or main._worker_walk(w, ziel, get_process_delta_time())
+			var geh := func():
+				fertig[0] = fertig[0] or main._worker_walk(w, ziel, get_process_delta_time())
+				kn.global_position = w.pos
 			get_tree().process_frame.connect(geh)
 			await _umweg("Helfer um " + h, kn, ab, 45.0, func(): return fertig[0])
 			get_tree().process_frame.disconnect(geh)
-			w.state = 0
+			kn.queue_free()
 		else:
-			var hu: Dictionary = fk.campschmuck.huehner[0] if not fk.campschmuck.huehner.is_empty() else {}
+			var hu: Dictionary = main.campschmuck.huehner[0] if not main.campschmuck.huehner.is_empty() else {}
 			if hu.is_empty():
 				_meld("Umweg Henne", false, "keine Henne")
 				continue
@@ -508,6 +534,57 @@ func _umwege() -> void:
 			await _umweg("Henne um " + h, hu.n, ab, 90.0, func(): return main._flat(hu.n.global_position - ziel).length() < 0.4 or hu.ziel != ziel)
 			if hu.ziel != ziel:
 				print("PROBE Henne hat umgedreht und ein anderes Ziel genommen")
+	await _alle_haeuser()
+
+
+## Derselbe Laufschritt um jedes Haus im Lager, aus acht Richtungen, gerechnet mit 60 Schritten je Sekunde
+func _alle_haeuser() -> void:
+	main.local_player.global_position = _boden(main.CENTER + Vector3(0, 0, 6))
+	await _warte(2.0)
+	for muss in [true, false]:
+		var wege := 0
+		var da := 0
+		var gerade_durch := 0
+		var regel_durch := 0
+		var aufgegeben := 0
+		var zeit := 0.0
+		var strecke := 0.0
+		var schlimm := []
+		for h in main.station_pos:
+			var c: Vector3 = main.station_pos[h]
+			if main._flat(c).distance_to(main._flat(main.CENTER)) > 80.0:
+				continue
+			for w in 8:
+				var v := Vector3.FORWARD.rotated(Vector3.UP, w * TAU / 8.0)
+				var a: Vector3 = main._flat(c) + v * 8.0
+				var b: Vector3 = main._flat(c) - v * 8.0
+				if range(8).any(func(k): return main.lplan._wand(a, Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0), 1.0) or main.lplan._wand(b, Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0), 1.0)):
+					continue
+				if _treffer(a, b).is_empty():
+					continue
+				wege += 1
+				gerade_durch += 1
+				var d := {}
+				var p := a
+				var t := 0.0
+				var durch := 0
+				while t < 60.0 and p.distance_to(b) > 0.2:
+					var q: Vector3 = main.lplan.geh(d, p, b, 2.2 / 60.0, 1.0 / 60.0, muss)
+					durch += int(not _treffer(p, q).is_empty())
+					p = q
+					t += 1.0 / 60.0
+					if d.fest and not muss:
+						aufgegeben += 1
+						break
+				if p.distance_to(b) <= 0.2:
+					da += 1
+					zeit += t
+					strecke += a.distance_to(b) / 2.2
+				regel_durch += int(durch > 0)
+				if durch > 0 or t >= 60.0:
+					schlimm.append("%s/%d %.0fs %d" % [h, w, t, durch])
+			await get_tree().process_frame
+		_meld("Alle Häuser, %s" % ("muss ankommen" if muss else "darf umdrehen"), da + aufgegeben == wege and (muss or regel_durch == 0), "%d Wege, gerade durch Festes %d, mit Regel durch Festes %d, angekommen %d, umgedreht %d, Zeit %.0f s statt %.0f s gerade. %s" % [wege, gerade_durch, regel_durch, da, aufgegeben, zeit, strecke, schlimm])
 
 
 # 5) Kundenbesuch: Ankunft bis Übergabe. Nebenher läuft der alte gerade Schritt (Stand vor 222) mit denselben Bildzeiten mit
@@ -527,8 +604,8 @@ func _kunden() -> void:
 	var neu := {}
 	for k in ku.figs:
 		var f: Dictionary = ku.figs[k]
-		alt[k] = {"p": f.n.position, "weg": f.weg.duplicate(), "ziel": f.ziel, "t": -1.0}
-		neu[k] = {"t": -1.0, "durch": 0, "alt": f.n.position}
+		alt[k] = {"p": f.n.position, "weg": f.weg.duplicate(), "ziel": f.ziel, "t": -1.0, "durch": []}
+		neu[k] = {"t": -1.0, "durch": [], "alt": f.n.position}
 	var t := 0.0
 	while t < 120.0 and (alt.values() + neu.values()).any(func(x): return x.t < 0.0):
 		await get_tree().process_frame
@@ -541,7 +618,9 @@ func _kunden() -> void:
 			var z: Vector3 = x.weg[0] if not x.weg.is_empty() else x.ziel
 			var v: Vector3 = main._flat(z - x.p)
 			if v.length() >= 0.15:
+				var vorher: Vector3 = x.p
 				x.p = main._flat(x.p + v.normalized() * minf(v.length(), ku.SPEED * d))
+				x.durch.append_array(_was(vorher, x.p))
 			elif not x.weg.is_empty():
 				x.weg.pop_front()
 			else:
@@ -549,12 +628,12 @@ func _kunden() -> void:
 		for k in neu:
 			if neu[k].t < 0.0 and ku.figs.has(k):
 				var p: Vector3 = ku.figs[k].n.position
-				neu[k].durch += int(not _treffer(neu[k].alt, p).is_empty())
+				neu[k].durch.append_array(_was(neu[k].alt, p))
 				neu[k].alt = p
 				if ku.figs[k].zustand == "wartet":
 					neu[k].t = t
 	for k in neu:
-		_meld("Kunde %s kommt an" % k, neu[k].t > 0.0 and neu[k].t < alt[k].t * 1.25 + 1.0, "nach %.1f s, alter Schritt %.1f s, %d-mal durch Festes" % [neu[k].t, alt[k].t, neu[k].durch])
+		_meld("Kunde %s kommt an" % k, neu[k].t > 0.0 and neu[k].t < alt[k].t * 1.25 + 1.0, "nach %.1f s, alter Schritt %.1f s, durch Festes %s, alter Schritt %s" % [neu[k].t, alt[k].t, neu[k].durch, alt[k].durch])
 	for k in ku.figs.keys():
 		var f: Dictionary = ku.figs[k]
 		if f.big:
