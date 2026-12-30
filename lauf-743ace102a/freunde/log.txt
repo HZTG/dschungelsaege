@@ -1,0 +1,62 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 219
+Bäume: 223350  ms: 11228
+Welt gebaut in 21937 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 219
+Bäume: 223350  ms: 11473
+Welt gebaut in 22938 ms
+FREUNDEZWEI Gast ok   tagwahl steht beim Gast
+FREUNDEZWEI Gast ok   schlafplatz steht beim Gast
+FREUNDEZWEI Gast ok   macher steht beim Gast
+FREUNDEZWEI Gast ok   wochenende steht beim Gast
+FREUNDEZWEI Gast ok   Riesenkopf-Tag gewählt
+FREUNDEZWEI Gast ok   gilt auch beim Host
+FREUNDEZWEI Gast ok   wieder abgeschaltet
+FREUNDEZWEI Gast ok   Gast liegt
+FREUNDEZWEI Gast ok   solange der Host wach ist, bleibt es Nacht (0.907)
+FREUNDEZWEI Gast ok   alle schlafen, es wird hell (0.262)
+FREUNDEZWEI Gast ok   gleiche Uhr und genau ein Tag mehr
+FREUNDEZWEI Gast ok   der bestellte Musical-Tag ist da
+FREUNDEZWEI Gast ok   beide wachen als Affen auf
+FREUNDEZWEI Gast ok   Gast ist wieder Mensch, der Host noch Affe
+FREUNDEZWEI Gast ok   alle wieder Menschen: der Affentag ist vorbei
+FREUNDEZWEI Gast ok   Berta gräbt los (95 m)
+FREUNDEZWEI Gast ok   neben dem Host gelandet
+FREUNDEZWEI Gast ok   zu nah: kein Tunnel
+FREUNDEZWEI Gast ok   gerade erst gelandet: der Host sagt nein
+FREUNDEZWEI Gast ok   schläft ein und bekommt ein Nest
+FREUNDEZWEI Gast ok   beim Host genauso { 1735297180: 2 }
+FREUNDEZWEI Gast ok   beim Bewegen vorbei
+FREUNDEZWEI Gast ok   der Macher macht auf
+RIESEN217 steht in Zone 6
+FREUNDEZWEI Lage beim Host: ph '', Fest { "tag": 20817, "bis": 0, "art": "kapi", "wer": {  } }, Gast an (-1.0, 0.000486, 2.600006)
+FREUNDEZWEI Gast ok   kapi: Start, Ziel 10
+FREUNDEZWEI Gast ok   kapi geschafft, 10 von 10 in 95 s
+FREUNDEZWEI Gast ok   kapi: Lohn für beide { "Lumberjack69": 20817, "Lumberjack57": 20817 }
+FREUNDEZWEI Lage beim Host: ph '', Fest { "tag": 20817, "bis": 0, "art": "tafel", "wer": {  } }, Gast an (-1.000061, 0.000486, 2.599884)
+FREUNDEZWEI Gast ok   tafel: Start, Ziel 13
+FREUNDEZWEI Gast ok   tafel geschafft, 13 von 13 in 105 s
+FREUNDEZWEI Gast ok   tafel: Lohn für beide { "Lumberjack69": 20817, "Lumberjack57": 20817 }
+FREUNDEZWEI Lage beim Host: ph '', Fest { "tag": 20817, "bis": 0, "art": "huhn", "wer": {  } }, Gast an (-1.000015, 0.000486, 2.599854)
+FREUNDEZWEI Gast ok   huhn: Start, Ziel 9
+FREUNDEZWEI Gast ok   huhn geschafft, 9 von 9 in 110 s
+FREUNDEZWEI Gast ok   huhn: Lohn für beide { "Lumberjack69": 20817, "Lumberjack57": 20817 }
+FREUNDEZWEI Gast ok   gleicher Stand am Ende (Geld 475.0 und 474.7) { "tag": 20817, "bis": 0, "art": "huhn", "wer": { "Lumberjack69": 20817, "Lumberjack57": 20817 } } | { "tag": 20817, "bis": 0, "art": "huhn", "wer": { "Lumberjack69": 20817, "Lumberjack57": 20817 } }
+FREUNDEZWEI Host ok   Gast ist fertig geworden
+FREUNDEZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=223
