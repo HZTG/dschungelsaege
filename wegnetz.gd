@@ -6,7 +6,7 @@ extends Node
 
 const LP := preload("res://lagerplan.gd")
 const ZELLE := 0.5
-const HALB := 80.0           # halbe Seite des Netzes, Mitte = Lagerfeuer
+const HALB := 78.0           # halbe Seite des Netzes, Mitte = Lagerfeuer. Außerhalb dieses Kreises ist Wald: Bäume sind nur in Spielernähe fest
 const DICK := 0.31           # halbe Breite eines Läufers, etwas mehr als die Fühler in lagerplan._wand
 const FUELL_US := 1000       # so lange (Mikrosekunden) je Bild beim ersten Füllen
 const PFLEGE := 10           # Zellen je Bild danach
@@ -35,6 +35,7 @@ func _init() -> void:
 	netz.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	netz.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	netz.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	netz.jumping_enabled = true      # rechnet große freie Flächen in Sprüngen
 	netz.update()
 	var f := BoxShape3D.new()
 	f.size = Vector3(DICK * 2.0, 0.1, DICK * 2.0)
@@ -69,8 +70,11 @@ func _process(_delta: float) -> void:
 
 func _zelle(z: Vector2i) -> void:
 	var o := netz.get_point_position(z)
+	var zu := o.distance_squared_to(Vector2(LP.MITTE.x, LP.MITTE.z)) > HALB * HALB
+	if zu:
+		netz.set_point_solid(z, true)
+		return
 	frage.transform.origin = Vector3(o.x, 0.6, o.y)
-	var zu := false
 	for h in main.get_world_3d().direct_space_state.intersect_shape(frage, 6):
 		if h.collider is StaticBody3D:
 			zu = true
@@ -114,7 +118,7 @@ func zelle(p: Vector3) -> Vector2i:
 
 ## Gilt das Netz für beide Orte? Beim ersten Mal wird es bestellt
 func gilt(a: Vector3, b: Vector3) -> bool:
-	if not netz.is_in_boundsv(zelle(a)) or not netz.is_in_boundsv(zelle(b)):
+	if maxf(a.distance_squared_to(LP.MITTE), b.distance_squared_to(LP.MITTE)) > (HALB - 2.0) * (HALB - 2.0):
 		return false
 	if not laeuft:
 		laeuft = true
@@ -161,7 +165,7 @@ func _frei_bei(p: Vector3, in_raum := 0) -> Vector2i:
 
 
 ## Wegpunkte von a nach b, straff gezogen. Der letzte Punkt ist b, wenn man dort hinkommt, sonst der nächste erreichbare Ort. Leer: es gibt keinen Weg
-func weg(a: Vector3, b: Vector3) -> Array:
+func weg(a: Vector3, b: Vector3, nochmal := true) -> Array:
 	var von := _frei_bei(a)
 	var nach := _frei_bei(b)
 	if von.x < 0 or nach.x < 0:
@@ -191,6 +195,10 @@ func weg(a: Vector3, b: Vector3) -> Array:
 			while j + weit < p.size() and main.lplan.frei_bis(p[i], p[j + weit]):
 				j += weit
 			weit /= 2
+		if j == i + 1 and nochmal and not main.lplan.frei_bis(p[i], p[j]):   # Netz veraltet: hier nachsehen und einmal neu fragen
+			neu_bei(p[i])
+			neu_bei(p[j])
+			return weg(a, b, false)
 		gut.append(p[j])
 		i = j
 	return gut
