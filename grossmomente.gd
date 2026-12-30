@@ -904,10 +904,12 @@ func selbsttest() -> Array:
 			f.append("grossmomente %s kam %d mal" % [k, folge.count(k)])
 	m.erase("bett")
 	var naechte := 0
-	while naechte < 40 and not affenmorgen():
+	while naechte < 40 and int(m.get("bett", 0)) != 1:
+		affenmorgen()
 		naechte += 1
-	if naechte + 1 < BETT.x or naechte + 1 > BETT.y:
-		f.append("affentag nach %d Nächten" % (naechte + 1))
+	if naechte < BETT.x or naechte > BETT.y:
+		f.append("affentag nach %d Nächten" % naechte)
+	m.erase("bett")
 	main.unlocked_zone = 1
 	if passt() or waehlen() != "":
 		f.append("grossmomente zu früh")
