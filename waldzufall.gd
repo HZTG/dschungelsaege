@@ -79,6 +79,7 @@ func anzahl() -> int:
 
 
 func naechste() -> int:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " szene ", 0)
 	var nr_: int = range(anzahl()).filter(func(i): return not i in zuletzt).pick_random()
 	zuletzt = (zuletzt + [nr_]).slice(-MERKT)
 	return nr_

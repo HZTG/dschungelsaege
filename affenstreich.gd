@@ -100,6 +100,7 @@ func fuer_neue(id: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func bart_fx(id: int, dran: bool) -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " streich ", 2)
 	var p = main._player(id)
 	if not dran:
 		var alt = baerte.get(id)
@@ -163,6 +164,7 @@ static func tausch(texte: Array) -> Array:
 
 @rpc("authority", "call_local", "reliable")
 func schild_fx() -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " streich ", 0)
 	if headless or main.local_player == null:
 		return
 	_schild_weg()
@@ -192,6 +194,7 @@ func _schild_weg() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func sack_fx(id: int) -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " streich ", 1)
 	var p = main._player(id)
 	if p == null:
 		return

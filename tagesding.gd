@@ -120,6 +120,7 @@ func _host() -> void:
 
 ## Freie Wiese, die man von einer Straße aus sieht, nie auf dem Weg, und nicht direkt vor der Nase von jemandem
 func platz_suchen() -> Vector3:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " tagding ", 0)
 	var q := PhysicsShapeQueryParameters3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(R * 2.0 + 0.6, 1.8, R * 2.0 + 0.6)

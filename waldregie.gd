@@ -79,6 +79,7 @@ func _host(delta: float) -> void:
 
 
 func starte(a: String, p: Node) -> bool:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " regie ", a)
 	match a:
 		"szene":
 			fk.waldzufall.uhr = 0.0

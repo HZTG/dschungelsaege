@@ -111,6 +111,7 @@ func _tag() -> bool:
 
 
 func kommt(z: int) -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " besuch ", z)
 	var w := weg_zu(LEUTE[z][0], 1.4 if gaeste.is_empty() or gaeste[0].seite < 0.0 else -1.4)
 	gaeste.append({"z": z, "p": w[0], "ry": 0.0, "ph": 0, "weg": w, "i": 1, "t": 0.0, "m": {}, "seite": 1.4 if gaeste.is_empty() or gaeste[0].seite < 0.0 else -1.4})
 	zuletzt = (zuletzt + [z]).slice(-maxi(0, mini(8, bekannte().size() - 2)))

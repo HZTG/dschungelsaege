@@ -60,6 +60,7 @@ func _host(delta: float) -> void:
 
 
 func kommen(bei: Node) -> bool:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " schwein ", 0)
 	var o := stelle(bei.global_position, 8.0, 13.0, 0.6)
 	if o == Vector3.INF:
 		return false

@@ -173,6 +173,7 @@ func weiter_suchen() -> Dictionary:
 
 
 func kommen(z: int, welcher := -1, f := {}) -> bool:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " riese ", z)
 	if f.is_empty():
 		f = platz_suchen(z)
 	if f.is_empty():

@@ -141,6 +141,7 @@ func _opfer(k: String, id: int) -> Node3D:
 
 @rpc("authority", "call_local", "reliable")
 func los_fx(art: String, id: int, o: Vector3, nr: int) -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " wasch ", 0)
 	_weg()
 	ev = {"art": art, "id": id, "o": o, "nr": nr, "t": 0.0, "ph": 0, "pt": 0.0, "n": 0}
 	if er() == null or haus().node == null:

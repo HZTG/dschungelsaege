@@ -232,6 +232,7 @@ func _host_tick(delta: float) -> void:
 
 
 func _haendler_kommt() -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " mo ", 0)
 	var spots := [FEST + Vector3(-4, 0, 6)]
 	for k in 4:
 		spots.append(main._polar(1 + k % 3, k * 1.7 + randf(), 0.5))
@@ -371,6 +372,7 @@ func show(n: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func boersen_glocke(wood: String, f: float) -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " glocke ", 0)
 	main.notify_local("BÖRSEN-GLOCKE!  %s ist plötzlich x%.2f wert. Schnell verkaufen!" % [wood, f])
 	main.play_sfx("klingel", tafel_pos() if gebaut else null, 2.0, 0.8)
 

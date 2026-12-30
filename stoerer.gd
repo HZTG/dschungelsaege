@@ -112,6 +112,7 @@ func _bande_da() -> bool:
 
 ## Host: Störenfried(e) auf Spieler peer ansetzen. Gibt die Anzahl zurück (0 = passt gerade nicht).
 func spawn(art: String, peer: int) -> int:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " stoerer ", art)
 	var p = main._player(peer)
 	if p == null:
 		return 0

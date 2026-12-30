@@ -572,6 +572,7 @@ func an_neuen(id: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func start_rpc(a: Dictionary, zeit: float) -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " gross ", 0)
 	if not ARTEN.has(a.get("k", "")):
 		return
 	if laeuft():

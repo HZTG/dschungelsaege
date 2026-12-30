@@ -82,6 +82,7 @@ func helfer(idx: int, pos: Vector3) -> bool:
 
 
 func wecken(idx: int, sender: int) -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " stur ", 0)
 	naechst = uhr + PAUSE
 	rest = HIEBE
 	hiebe = HIEBE

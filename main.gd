@@ -4184,6 +4184,7 @@ func _besonderer_frei(pos: Vector3, luft: float, z: int) -> bool:
 
 
 func _spawn_random_special(type: String, near := Vector3.INF) -> int:
+	print("VORHER ", snappedf(float(self.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " baum ", type)
 	var r := _special_size(type).x
 	var luft := r + (7.0 if type == "boss" else 3.0)
 	var pos := near
@@ -15848,6 +15849,7 @@ func _event_tick(delta: float) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func set_event(k: String, secs: float) -> void:
+	print("VORHER ", snappedf(float(self.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " welt ", k)
 	world_event = k
 	event_left = secs
 	event_fx_acc = 0.0

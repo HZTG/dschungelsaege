@@ -92,6 +92,7 @@ func _host(delta: float) -> void:
 
 
 func start() -> bool:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " ufo ", 0)
 	var o := _platz()
 	if phase != "" or o == Vector3.INF:
 		return false

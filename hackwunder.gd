@@ -56,6 +56,7 @@ func naechste(s: int) -> int:
 
 
 func ansagen(s: int, i: int, n: int) -> void:
+	print("VORHER ", snappedf(float(main.prog.get("spielzeit", 0.0)) / 60.0, 0.1), " hackwunder ", n)
 	var p = main._player(s)
 	var aus: Vector3 = main._flat(p.global_position) - main.tree_pos(i) if p else Vector3.BACK
 	wunder_fx.rpc(i, n, s, aus.normalized() if aus.length() > 0.05 else Vector3.BACK, randi() % 100)
