@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},{"name":"probe","bild":false,"minuten":30,"args":"--host --port=7000 --probe --selftest"},{"name":"richtung","bild":true,"minuten":20,"args":"--shot --host --port=7000 --deutsch --spass=nachtregie"}]
+[{"name":"jetzt","bild":true,"minuten":20,"args":"--shot --host --port=7000 --deutsch --pchud --pcgr=1920x1080 --pcwas=wald,camp"},{"name":"leer","bild":true,"minuten":20,"args":"--shot --host --port=7000 --nohud --campschau=mitte"}]
