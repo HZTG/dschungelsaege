@@ -165,7 +165,9 @@ func schieben(e: Dictionary, q: Vector3, mitten: Array, delta: float) -> Vector3
 	e["eilt"] = false
 	var p: Vector3 = q + e.off
 	if e.off != Vector3.ZERO:
-		p = q + (e.off as Vector3).move_toward(Vector3.ZERO, maxf(1.3, gang.length() * 1.5) * delta)
+		var zurueck := maxf(1.3, gang.length() * 1.5)
+		p = q + (e.off as Vector3).move_toward(Vector3.ZERO, zurueck * delta)
+		tempo += zurueck         # sonst zieht der eigene Weg stärker, als der Spieler schiebt
 		e.eilt = true
 	for m in mitten:
 		var r: float = e.r + m[2]
@@ -281,6 +283,7 @@ func posen() -> void:
 		var la: Array = ct.moosi_lage(0.4)
 		main._pose(la[0] + la[1] * 6.0 + Vector3(0, 0.2, 0), la[0] + Vector3(0, 0.7, 0), -0.1)
 		await _zusehen("Moosi geht auf mich zu", 40.0, 2.35)])
+	main.shot_posen.append(["r_moosi_vorbei", func(): await _zusehen("Moosi geht an mir vorbei", 45.0)])
 	main.shot_posen.append(["r_gans", func():
 		main.day_time = 0.4
 		main._pose(ct.gans_ort(0.4 * ct.TAG_S + 4.0) + Vector3(0, 0.2, 0), ct.gans_ort(0.4 * ct.TAG_S), -0.2)
@@ -296,10 +299,22 @@ func posen() -> void:
 		main._pose(n.global_transform * Vector3(0, 0.4, -1.5), n.global_transform * Vector3(0, 0.8, 1.5), -0.2)
 		await _zusehen("Kapistall", 40.0)])
 	main.shot_posen.append(["r_hof", func():
-		var n: Node3D = main.funktionen.tierhof.node
-		main._pose(n.global_transform * Vector3(0, 0.4, -1.5), n.global_transform * Vector3(0, 0.5, 2.0), -0.2)
-		await _zusehen("Tierhof", 25.0)])
-	main.shot_posen.append(["r_laden", func():
-		var n: Node3D = main.funktionen.waschhaus.node
-		main._pose(n.global_transform * Vector3(0, 0.4, -7.0), n.global_position + Vector3(0, 0.8, 0), -0.1)
-		await _zusehen("Ronnys Bude", 25.0)])
+		var th: Node = main.funktionen.tierhof
+		main.funktionen.orte_alle = true
+		var d := {}
+		for a in th.TIER:
+			d[a] = th.jetzt() - 9999.0
+		main.prog["eier"] = {"da": d, "von": {}}
+		await get_tree().create_timer(4.0).timeout
+		main._pose(th.node.global_transform * Vector3(0, 0.4, -1.5), th.node.global_transform * Vector3(0, 0.5, 2.0), -0.2)
+		await _zusehen("Tierhof", 40.0)])
+	main.shot_posen.append(["r_affen", func():
+		var m: Dictionary = main.monkeys[0]
+		main._pose(m.pos + Vector3(3, 0.3, 0), m.pos, -0.2)
+		await _zusehen("Affen", 40.0)])
+	main.shot_posen.append(["r_helfer", func():
+		main._hw_ensure(4)
+		await get_tree().create_timer(6.0).timeout
+		var w: Dictionary = main.workers[0]
+		main._pose(w.pos + Vector3(2.5, 0.3, 0), w.pos, -0.2)
+		await _zusehen("Helfer", 40.0)])
