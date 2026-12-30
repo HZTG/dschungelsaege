@@ -77,7 +77,7 @@ func bauen() -> void:
 	_ding("Krater")
 	saeule = _ding("Saeule", Vector3(0, 0.5, 0))
 	schaum = [_ding("Schaum", Vector3(0, 0.7, 0)), _ding("Schaum")]
-	floss = _ding("Floß", Vector3(0, UNTEN, 0))
+	floss = _ding("Floss", Vector3(0, UNTEN, 0))
 	riegel = _ding("Riegel", Vector3(-1.36, 0.75, -2.36), 0.0, floss)
 	for m in [saeule, schaum[1], floss]:
 		m.visibility_range_end = 420.0

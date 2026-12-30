@@ -22675,7 +22675,7 @@ func _build_inseln() -> void:
 	add_child(insel_water)
 	_solid_box(Vector3(MEER_X * 2.0, 2, 1100), Transform3D(Basis(), Vector3(0, -9, -1540)))
 	# Floss-Rampe am Mega-Baum
-	var fr := _insel_part("Floß", FLOSS_POS + Vector3(0, 0.25, 0), 0.0)
+	var fr := _insel_part("Floss", FLOSS_POS + Vector3(0, 0.25, 0), 0.0)
 	for k in 3:
 		var roll := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
@@ -22713,7 +22713,7 @@ func _build_inseln() -> void:
 	var dorf: Vector3 = INSELN[0].pos
 	_insel_part("Steg", DOCK_END + Vector3(0, 0.12, 1.0), 0.0)
 	_solid_box(Vector3(2.6, 0.3, 12.0), Transform3D(Basis(), DOCK_END + Vector3(0, -0.05, -5.0)))
-	_insel_part("Floß", DOCK_END + Vector3(2.6, -0.25, 0.5), 0.15)
+	_insel_part("Floss", DOCK_END + Vector3(2.6, -0.25, 0.5), 0.15)
 	for h in [[Vector3(16, 0, -2), -1.0]]:  # die anderen drei Häuser sind begehbar, siehe inseldorf.gd
 		var hp: Vector3 = dorf + h[0]
 		_insel_part("Pfahlhaus", hp, h[1])
@@ -22899,7 +22899,7 @@ func _ride_start(kind: String, a: Vector3, b: Vector3, dur: float, sag: float) -
 	local_player.global_position = a
 	if kind == "floss":
 		if ride_vis == null:
-			ride_vis = _insel_part("Floß", a, 0.0)
+			ride_vis = _insel_part("Floss", a, 0.0)
 		ride_off = Vector3(0.3, -0.22, 0.4)
 		ride_vis.visible = true
 		play_sfx("kette", a, -2.0, 0.8)
