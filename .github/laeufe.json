@@ -1,1 +1,1 @@
-[{"name":"bogen","bild":true,"minuten":20,"args":"--shot --host --port=7000 --nohud --lookbogen"}]
+[{"name":"fenster","bild":true,"minuten":25,"args":"--shot --host --port=7000 --nohud --lookbild --fenster=1600x900"}]

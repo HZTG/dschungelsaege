@@ -51,12 +51,13 @@ func neue_hand(griff: bool, parent: Node) -> MeshInstance3D:
 	_faerbbar(mi)
 	# der Ärmel reicht bis aus dem Bild und zeigt zum Ellbogen (auf dem PC erst seit Update 214: dort endete er beim Schlag mitten in der Luft)
 	var arm := MeshInstance3D.new()
-	arm.mesh = _aermel(mi.mesh)
+	_aermel(mi.mesh)
 	mi.mesh = _ohne_aermel(mi.mesh)
 	arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.add_child(arm)
 	_faerbbar(mi)
-	_faerbbar(arm)
+	arm.mesh = _arm()
+	arm.add_to_group("ich_arm")
 	return mi
 
 
@@ -82,6 +83,18 @@ func faerben(p: Node) -> void:
 	for z in [["Plaid", f[0]], ["PlaidDark", f[1]], ["Skin", f[2]], ["Nail", f[2].lightened(0.2)], ["ArmHair", f[3]]]:
 		if stoffe.has(z[0]):
 			stoffe[z[0]].albedo_color = z[1]
+	# Runde 222: ist der Unterarm frei, sieht man ihn auch in der Ich-Sicht, mit Tattoo
+	var a: Dictionary = p.aussehen
+	arm_haut = f[4]
+	arm_frei = BAU.L.arm_frei(a)
+	var tat: Array = [a.tat, a.tat_f, BAU.L.wert(a, "tg")] if arm_frei > 0 and int(a.get("tat", -1)) >= 0 and BAU.L.wert(a, "tp") == 0 else []
+	if tat != arm_tat:
+		arm_tat = tat
+		arme.clear()
+	for arm in get_tree().get_nodes_in_group("ich_arm"):
+		arm.mesh = _arm()
+	if stoffe.has("Arm"):
+		stoffe.Arm.albedo_color = arm_haut
 
 
 var aermel: ArrayMesh
@@ -95,6 +108,73 @@ func _aermel(hand: Mesh) -> ArrayMesh:
 			st.set_material(hand.surface_get_material(i))
 			st.commit(aermel)
 	return aermel
+
+
+# ---------------------------------------------------------------- Runde 222: nackter Unterarm mit Tattoo
+
+const ARM := [[0.28, 0.226, 0.03], [0.75, 0.262, 0.035], [1.25, 0.285, 0.045], [3.2, 0.31, 0.05]]   # hinter der Hand: [wie weit, Dicke, Höhe der Mitte]
+const TAT_WINKEL := 2.3      # Mitte vom Tattoo: oben, etwas zum Daumen hin
+const TAT_ORT := 0.72
+var arm_haut := Color.WHITE
+var arm_frei := 0            # wie lookliste.arm_frei
+var arm_tat := []            # [Motiv, Farbe, Größe], leer = keins zu sehen
+var arme := {}               # arm_frei -> fertiges Netz
+
+
+func _arm() -> ArrayMesh:
+	if arm_frei == 0:
+		for i in 2:
+			aermel.surface_set_material(i, stoffe[["Plaid", "PlaidDark"][i]])
+		return aermel
+	if not arme.has(arm_frei):
+		if not stoffe.has("Arm"):
+			stoffe["Arm"] = stoffe.Skin.duplicate()
+			stoffe.Arm.albedo_color = arm_haut
+		var am := ArrayMesh.new()
+		if arm_frei == 1:   # der Ärmel beginnt weiter hinten
+			for i in 2:
+				var st := SurfaceTool.new()
+				st.append_from(aermel, i, Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.75)))
+				st.set_material(stoffe[["Plaid", "PlaidDark"][i]])
+				st.commit(am)
+		_rohr(am, 0.0, TAU, 12, ARM[0][0], ARM[-1][0], 0.0, stoffe.Arm)
+		if not arm_tat.is_empty():
+			var m := StandardMaterial3D.new()
+			m.albedo_texture = BAU.tattoo_bild(arm_tat[0], arm_tat[1])
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+			m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			var halb := lerpf(0.17, 0.27, arm_tat[2] / 100.0)
+			_rohr(am, TAT_WINKEL - halb / 0.255, TAT_WINKEL + halb / 0.255, 8, TAT_ORT - halb, TAT_ORT + halb, 0.004, m)
+		arme[arm_frei] = am
+	return arme[arm_frei]
+
+
+## Ein Stück Unterarm-Haut von Winkel w0 bis w1 (0 = +X, PI / 2 = oben), z0 bis z1
+func _rohr(am: ArrayMesh, w0: float, w1: float, n: int, z0: float, z1: float, plus: float, stoff: Material) -> void:
+	var zs := [z0] + ARM.map(func(r): return r[0]).filter(func(z): return z > z0 and z < z1) + [z1]
+	var punkt := func(i: int, z: float) -> Vector3:
+		var k := 1
+		while k < ARM.size() - 1 and z > ARM[k][0]:
+			k += 1
+		var t := clampf((z - ARM[k - 1][0]) / (ARM[k][0] - ARM[k - 1][0]), 0.0, 1.0)
+		var w := lerpf(w0, w1, float(i) / n)
+		# auf den Kanten vom 12-Eck bleiben, sonst taucht das Tattoo in die flachen Seiten
+		var eck := cos(PI / 12.0) / cos(fposmod(w, PI / 6.0) - PI / 12.0)
+		var r := lerpf(ARM[k - 1][1], ARM[k][1], t) * eck + plus
+		return Vector3(cos(w) * r, sin(w) * r + lerpf(ARM[k - 1][2], ARM[k][2], t), z)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1 if plus == 0.0 else 0)
+	for j in zs.size() - 1:
+		for i in n:
+			for e in [[0, 0], [1, 1], [1, 0], [0, 0], [0, 1], [1, 1]]:
+				var z: float = zs[j + e[1]]
+				st.set_uv(Vector2(1.0 - float(i + e[0]) / n, (z - z0) / (z1 - z0)))
+				st.add_vertex(punkt.call(i + e[0], z))
+	st.generate_normals()
+	st.set_material(stoff)
+	st.commit(am)
 
 
 var nackt := {}  # Hand -> dieselbe ohne Ärmel

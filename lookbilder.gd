@@ -314,6 +314,30 @@ static func selbsttest(main: Node) -> Array:
 	lo.req_aussehen({"kb": 80, "au": 0, "ho": 2})
 	if main.prog.look.get(who) != {"kb": 80, "ho": 2}:
 		f.append("look: gespeichert ist %s" % main.prog.look.get(who))
+	# Runde 222: freie Farbe vom Kreis, Regler, Ärmel und Tattoo, auch durch die gespeicherte Datei
+	var frei: int = L.FREI + 0x12ab34
+	s = lo.sauber(who, {"ob_a": float(frei), "ob": L.FREI, "tc": 2 * L.FREI, "hs": 101, "hw": 7, "tp": 3, "tg": 100, "ae": 4, "hf": L.FREI - 1})
+	if s != {"ob_a": frei, "hw": 7, "tp": 3, "tg": 100} or L.farbe(L.FARBEN, frei).to_html(false) != "12ab34" or L.wert({"ob_a": frei}, "ob_a") != frei or L.wert({"ob_a": 77}, "ob_a") != 18 or L.wert({"au": frei}, "au") != 10:
+		f.append("look: Farbkreis und Regler %s" % s)
+	for p in 4:
+		for ob in 12:
+			for ja in 9:
+				var d := {"ob": ob, "ja": ja}
+				var ae: int = lo.fenster.aermel_fuer(p, d)
+				if ae > 0 and L.arm_frei(d.merged({"ae": ae})) <= mini(p, 1) or BAU.tattoo(lo.aussehen(who, 0, null, {"tat": "Axt", "tp": p}), "ArmR" if p < 2 else "Torso") < 100.0:
+					f.append("tattoo: Platz %d bei %s nicht zu sehen" % [p, d])
+	# Unter dem Hut: nichts schaut oben durch, egal wie er sitzt
+	for i in 60:
+		var a: Dictionary = lo.aussehen(who, 0, null, {"hut": i % 10 - 1, "ha": i % 9, "bl": i % 8, "hs": (i * 37) % 101, "hw": (i * 53) % 101, "hv": (i * 71) % 101, "bs": 6})
+		if a.hut == 9:
+			continue
+		a.extra = []      # ohne den Hut selbst
+		a["hut"] = maxi(0, a.hut)
+		var hin := BAU.hut_ort(a).affine_inverse()
+		for p in (BAU.netze(main, a).Head as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if (hin * p).y > BAU.HUT_RAND + 0.05:   # Strähnen und Dutt stecken ein Stück im Rand
+				f.append("hut: etwas schaut durch bei %s" % [a.hut])
+				break
 	# Kaufen: kostet einmal, gehört nur mir, Fundstücke kann man nicht kaufen
 	main.money = 1.0e6
 	var preis: float = lo.stueck_preis("ja", 2)
@@ -369,7 +393,7 @@ static func zweit(main: Node) -> void:
 	await warte.call(6.0)
 	var gast: bool = not main.multiplayer.is_server()
 	if gast:
-		main.look.req_aussehen.rpc_id(1, {"kb": 100, "kg": 0, "ob": 1, "um": 3, "hut": 999, "au": 77, "ho": 2, "unfug": [1, 2]})
+		main.look.req_aussehen.rpc_id(1, {"kb": 100, "kg": 0, "ob": 1, "um": 3, "hut": 999, "au": 77, "ho": 2, "unfug": [1, 2], "hs": 90, "tat": "Herz", "tp": 1, "ae": 2, "tc": L.FREI + 0xff8800, "ho_a": 3 * L.FREI})
 	else:
 		main.look.req_aussehen({"kg": 100, "ja": 1, "hf": 4})
 	await warte.call(3.0)
@@ -378,7 +402,8 @@ static func zweit(main: Node) -> void:
 		print("LOOKZWEI %s sieht %s: %s Bau %s" % ["Gast" if gast else "Host", p.player_name, main.look.data(p.player_name), p.bau])
 	var alle: Array = main.players_node.get_children().map(func(p): return main.look.data(p.player_name))
 	var ok: bool = alle.size() == 2 and alle.any(func(d): return int(d.get("kg", 0)) == 100 and int(d.get("hf", 0)) == 4) \
-			and alle.any(func(d): return int(d.get("kb", 0)) == 100 and int(d.get("ob", 0)) == 1 and int(d.get("hut", -1)) != 999 and int(d.get("um", 0)) == 0)  # Umhang ist noch gesperrt
+			and alle.any(func(d): return int(d.get("kb", 0)) == 100 and int(d.get("ob", 0)) == 1 and int(d.get("hut", -1)) != 999 and int(d.get("um", 0)) == 0 \
+				and int(d.get("hs", 0)) == 90 and d.get("tat", "") == "Herz" and int(d.get("tp", 0)) == 1 and int(d.get("tc", 0)) == L.FREI + 0xff8800 and not d.has("ho_a"))  # Umhang ist noch gesperrt
 	print("LOOKZWEI ENDE %s%s" % ["OK" if ok else "FAIL", " (Gast)" if gast else ""])
 	await warte.call(1.0 if gast else 6.0)
 	main.get_tree().quit()

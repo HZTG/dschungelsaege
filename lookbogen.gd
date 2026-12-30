@@ -93,3 +93,34 @@ func bild(name: String, reihen: Array, b: float, y: float) -> void:
 	sv.get_texture().get_image().save_png("user://snap_%s.png" % name)
 	print("LOOKBOGEN ", name)
 	welt.free()
+
+
+## --lookbild: das Fenster "Mein Look" und der eigene Arm in der Ich-Sicht
+static func posen(m: Node) -> void:
+	var lo: Node = m.look
+	m.unlocked_zone = 25
+	var zieh := func(d: Dictionary): lo.req_aussehen({"tat": "", "ae": 0, "hs": 50, "hw": 50, "hf": 0, "ob_a": 0, "tc": 0, "hut": -1}.merged(d, true))
+	for e in [["gesicht", 0, {}, ""], ["koerper", 1, {"kb": 83, "kg": 37}, ""], ["kleidung", 2, {"ob_a": L.FREI + 0x1fd0c8}, "ob_a"], ["hut", 3, {"hut": 1, "ha": 2, "hs": 70, "hw": 60}, ""], ["extras", 4, {"tat": "Anker", "tp": 0, "tg": 70, "ae": 1}, ""],
+			["ruecken", 4, {"tat": "Axt", "tp": 3, "tg": 80, "ae": 3, "tc": L.FREI + 0xe030a0}, "tc"]]:
+		m.shot_posen.append(["look_" + e[0], func():
+			m._pose(m._flat(m.CENTER) + Vector3(0, 0, 14), m._flat(m.CENTER), 0.0)
+			zieh.call(e[2])
+			lo.fenster.tab = e[1]
+			lo.fenster.kreis = e[3]
+			m.open_overlay("look")
+			lo.fenster.winkel = 0.3 if e[0] == "ruecken" else PI - 0.7
+			lo.fenster.nah = 1.8 if e[1] == 4 else 1.0
+			m._fill_overlay()
+			await m.get_tree().create_timer(1.0).timeout
+			if e[1] == 4:
+				lo.fenster.liste.scroll_vertical = 0 if e[0] == "extras" else 260])
+	for e in [["hemd", {}, ""], ["tat", {"tat": "Herz", "ae": 1, "tg": 60}, ""], ["ohne", {"tat": "Blatt", "ae": 2, "tg": 100, "hf": 6}, ""], ["hand", {"tat": "Anker", "ae": 2, "tg": 60}, "kaufen"], ["tragen", {"tat": "Stern", "ae": 1, "tg": 60}, "tragen"]]:
+		m.shot_posen.append(["arm_" + e[0], func():
+			m.open_overlay("")
+			m._pose(m._flat(m.CENTER) + Vector3(0, 0, 14), m._flat(m.CENTER), 0.0)
+			zieh.call(e[1])
+			lo._apply(m.local_player)
+			m.haende.anim = e[2] if e[2] == "kaufen" else ""
+			m.haende.frei_t = 0.4 if e[2] == "kaufen" else -1.0
+			m.carry[m._my_id()] = 3 if e[2] == "tragen" else 0
+			await m.get_tree().create_timer(1.0).timeout])

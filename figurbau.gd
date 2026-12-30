@@ -328,6 +328,22 @@ static func tattoo(a: Dictionary, teil: String) -> float:
 	return 100.0 + m + 8 * (p + 2 if p > 1 else p * 2 + int(teil == "ArmL")) + 64 * L.wert(a, "tg")
 
 
+## Ein Tattoo als fertiges Bild mit durchsichtigem Rand (haende.gd, Unterarm in der Ich-Sicht)
+static func tattoo_bild(motiv: int, farbe: Color) -> ImageTexture:
+	var im: Image = (load(TATTOOS) as Texture2D).get_image()
+	if im.is_compressed():
+		im.decompress()
+	var s := im.get_height()
+	var aus := Image.create(s, s, true, Image.FORMAT_RGBA8)
+	for y in s:
+		for x in s:
+			var t := im.get_pixel(motiv * s + x, y)
+			var c := Color(0.1, 0.09, 0.15).lerp(farbe, t.r / maxf(0.01, t.r + t.g + t.b)).lerp(Color(1.0, 0.95, 0.86), t.b / maxf(0.01, t.r + t.g + t.b))
+			aus.set_pixel(x, y, Color(c.r, c.g, c.b, minf(1.0, t.r + t.g + t.b)))
+	aus.generate_mipmaps()
+	return ImageTexture.create_from_image(aus)
+
+
 # ================================================================ Bauen
 
 static func _lagen(datei: String) -> Texture2DArray:
