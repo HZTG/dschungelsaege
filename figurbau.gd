@@ -217,6 +217,8 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 			var ha: int = L.wert(a, "ha")
 			var art := hut_art(a)
 			var dutt: bool = ha == 4 and art in ["zu", "oben"]      # unter dem Hut sitzt er tief im Nacken
+			if ha == 7 and art in ["zu", "oben"]:
+				ha = 0      # der Irokese liegt platt, hinten schaut der Kranz heraus
 			dazu.call("Haar%d" % (1 if dutt else ha), [Color.WHITE, Color.WHITE, 0], "haar")
 			if dutt:
 				dazu.call("DuttTief", [Color.WHITE, Color.WHITE, 0], "aufhut")
@@ -260,7 +262,7 @@ static func hut_art(a: Dictionary) -> String:
 	if a.get("wb", false):
 		return ""
 	if a.get("narr", false):
-		return "zu"
+		return "oben"
 	return {-2: "", 9: "oben", 10: "ring"}.get(int(a.get("hut", -1)), "zu")
 
 
@@ -285,7 +287,7 @@ static func hut_teil(a: Dictionary) -> Dictionary:
 static func _unter_hut(p: Vector3, art: String, ort: Transform3D, zurueck: Transform3D, haar: bool) -> Vector3:
 	var q := zurueck * p
 	if art == "oben":
-		if q.y > 0.0 and Vector2(q.x, q.z).length() < 0.25:
+		if q.y > 0.0 and Vector2(q.x, q.z).length() < 0.28:
 			q.y = 0.0
 			return ort * q
 		return p
@@ -316,6 +318,8 @@ static func _laenge(p: Vector3, haar: bool, t: float, hinten: float) -> Vector3:
 	var ab := -0.2 if t > 0.0 else -0.27
 	if p.y < ab:
 		p.y = ab + (p.y - ab) * (1.0 + (0.9 if t > 0.0 else 0.6) * t)
+	if p.y < -0.85:     # auch der längste Zopfbart bleibt über dem Knie
+		p.y = -0.85 + (p.y + 0.85) * 0.2
 	return Vector3(p.x * (1.0 + 0.1 * maxf(0.0, t)), p.y, p.z)
 
 

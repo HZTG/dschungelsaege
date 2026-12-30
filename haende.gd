@@ -113,7 +113,7 @@ func _aermel(hand: Mesh) -> ArrayMesh:
 # ---------------------------------------------------------------- Runde 222: nackter Unterarm mit Tattoo
 
 const ARM := [[0.28, 0.226, 0.03], [0.75, 0.262, 0.035], [1.25, 0.285, 0.045], [3.2, 0.31, 0.05]]   # hinter der Hand: [wie weit, Dicke, Höhe der Mitte]
-const TAT_WINKEL := 2.3      # Mitte vom Tattoo: oben, etwas zum Daumen hin
+const TAT_WINKEL := [2.3, 4.9]   # Mitte vom Tattoo: oben, etwas zum Daumen hin. Und innen, sonst sieht man es mit offener Hand nie
 const TAT_ORT := 0.72
 var arm_haut := Color.WHITE
 var arm_frei := 0            # wie lookliste.arm_frei
@@ -145,7 +145,8 @@ func _arm() -> ArrayMesh:
 			m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
 			m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 			var halb := lerpf(0.17, 0.27, arm_tat[2] / 100.0)
-			_rohr(am, TAT_WINKEL - halb / 0.255, TAT_WINKEL + halb / 0.255, 8, TAT_ORT - halb, TAT_ORT + halb, 0.004, m)
+			for w in TAT_WINKEL:
+				_rohr(am, w - halb / 0.255, w + halb / 0.255, 8, TAT_ORT - halb, TAT_ORT + halb, 0.004, m)
 		arme[arm_frei] = am
 	return arme[arm_frei]
 

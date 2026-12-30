@@ -16,7 +16,7 @@ A_, SX = f.f["arm"], f.schulter(1)[0]
 A = lambda s, dx, y, z: Vector((s * (SX + dx), y, z))
 ziel = loft_z(rumpf_bei(f, 0.46, 1.32), HAUT, 10)
 bpy.context.view_layer.update()
-aus = [join([loft_z(rumpf_bei(f, 0.46, 1.32, 0.002), HAUT, 20), loft_z([(1.27, 0.15, 0.13, 0.12, 0), (1.34, 0.125, 0.115, 0.1, 0)], HAUT, 10),
+aus = [join([loft_z(rumpf_bei(f, 0.46, 1.32, 0.0), HAUT, 10), loft_z([(1.27, 0.15, 0.13, 0.12, 0), (1.34, 0.125, 0.115, 0.1, 0)], HAUT, 10),
              *[knolle((s * 0.12, 0.2, 1.05), 0.13, 0.062, 0.085, HAUT, 10, 5) for s in (-1, 1)],
              *[scheibe(ziel, s * 0.14, 1.03, 0.036, 0.034, TUPF, 0.02, -0.018) for s in (-1, 1)], scheibe(ziel, 0, 0.76, 0.03, 0.04, TUPF, 0.02, -0.001)], "Brust_Torso", f.pivot("Torso"))]
 

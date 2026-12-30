@@ -53,10 +53,12 @@ func los(m: Node) -> void:
 		laengen.append(range(9).map(func(i): return [{"hut": -2, "ha": i, "hv": t, "bv": t, "bs": i % 7, "bf": 4, "kb": 50 + 25 * (i % 3), "ja": [0, 0, 1][i % 3]}, 0.4]))
 		laengen.append(range(9).map(func(i): return [{"hut": [-2, -1, 7][i % 3], "ha": i, "hv": t, "bv": t, "bs": i % 7, "bf": 4, "ob": i, "um": [0, 0, 1][i % 3], "hs": i * 12}, 2.4]))
 	await bild("laenge", laengen, 1.75, 1.0)
-	var rest := [[], []]
+	var rest := [[], [], [], []]
 	for i in 9:
 		rest[0].append([{"wb": i - 1}, 0.4])
-		rest[1].append([{"hut": i - 1, "ha": i, "narr": i > 5}, 0.4 if i % 2 else 2.4])
+		rest[1].append([{"ha": i, "narr": true}, 0.4 if i % 2 else 2.4])
+		rest[2].append([{"affe": [0, 1, 7, 0, 7, 9, 0, 1, 2][i], "h": [0.45, 0.45, 0.45, 0.44, 0.42, 0.44, 0.45, 0.45, 0.45][i], "s": [1.35, 1.35, 1.35, 0.8, 0.8, 0.8, 1.35, 1.35, 1.35][i]}, 0.4 if i < 6 else 1.7])
+		rest[3].append([{"hut": [3, 5, 8][i % 3], "ha": 1 + i % 8, "hs": i * 12, "tat": T[i % 5], "ae": 3, "tp": 2, "tg": 70, "um": 0, "bs": [6, 1, 0][i % 3], "tr": 1}, 0.0])
 	await bild("ronny", rest, 1.75, 1.0)
 
 
@@ -71,6 +73,14 @@ func bild(name: String, reihen: Array, b: float, y: float) -> void:
 			if e[0].has("wb"):
 				var wf: Node3D = preload("res://waschfigur.gd").neu(main, welt, preload("res://waschfigur.gd").RONNY.merged({"hut": e[0].wb}, true), ort, e[1])
 				wf.schild.visible = false
+				continue
+			if e[0].has("affe"):
+				var f: Dictionary = preload("res://figuren.gd").bauen(main, welt, "affe", ort, e[1], 0, "")
+				var h := MeshInstance3D.new()
+				h.mesh = main.glb_mesh("res://models/look.glb", "Hut%d" % e[0].affe)
+				h.position.y = e[0].h
+				h.scale = Vector3.ONE * float(e[0].s)
+				f.kopf.add_child(h)
 				continue
 			var a: Dictionary = main.look.aussehen("", 0, null, e[0])
 			if e[0].get("narr", false):
@@ -99,7 +109,7 @@ func bild(name: String, reihen: Array, b: float, y: float) -> void:
 static func posen(m: Node) -> void:
 	var lo: Node = m.look
 	m.unlocked_zone = 25
-	var zieh := func(d: Dictionary): lo.req_aussehen({"tat": "", "ae": 0, "hs": 50, "hw": 50, "hf": 0, "ob_a": 0, "tc": 0, "hut": -1}.merged(d, true))
+	var zieh := func(d: Dictionary): lo.req_aussehen({"tat": "", "ae": 0, "hs": 50, "hw": 50, "hf": 0, "ob_a": 0, "tc": 0, "hut": -1, "kap": 31}.merged(d, true))
 	for e in [["gesicht", 0, {}, ""], ["koerper", 1, {"kb": 83, "kg": 37}, ""], ["kleidung", 2, {"ob_a": L.FREI + 0x1fd0c8}, "ob_a"], ["hut", 3, {"hut": 1, "ha": 2, "hs": 70, "hw": 60}, ""], ["extras", 4, {"tat": "Anker", "tp": 0, "tg": 70, "ae": 1}, ""],
 			["ruecken", 4, {"tat": "Axt", "tp": 3, "tg": 80, "ae": 3, "tc": L.FREI + 0xe030a0}, "tc"]]:
 		m.shot_posen.append(["look_" + e[0], func():
@@ -114,13 +124,20 @@ static func posen(m: Node) -> void:
 			await m.get_tree().create_timer(1.0).timeout
 			if e[1] == 4:
 				lo.fenster.liste.scroll_vertical = 0 if e[0] == "extras" else 260])
-	for e in [["hemd", {}, ""], ["tat", {"tat": "Herz", "ae": 1, "tg": 60}, ""], ["ohne", {"tat": "Blatt", "ae": 2, "tg": 100, "hf": 6}, ""], ["hand", {"tat": "Anker", "ae": 2, "tg": 60}, "kaufen"], ["tragen", {"tat": "Stern", "ae": 1, "tg": 60}, "tragen"]]:
+	for e in [["hemd", {}, ""], ["tat", {"tat": "Herz", "ae": 1, "tg": 60}, ""], ["ohne", {"tat": "Blatt", "ae": 2, "tg": 100, "hf": 6}, ""], ["hand", {"tat": "Anker", "ae": 2, "tg": 60}, "kaufen"], ["tragen", {"tat": "Stern", "ae": 1, "tg": 60}, "tragen"],
+			["hieb", {"tat": "Herz", "ae": 1, "tg": 60}, "hieb"], ["hieb_hemd", {}, "hieb"], ["knopf", {"tat": "Axt", "ae": 2, "tg": 80}, "knopf"]]:
 		m.shot_posen.append(["arm_" + e[0], func():
 			m.open_overlay("")
 			m._pose(m._flat(m.CENTER) + Vector3(0, 0, 14), m._flat(m.CENTER), 0.0)
 			zieh.call(e[1])
 			lo._apply(m.local_player)
-			m.haende.anim = e[2] if e[2] == "kaufen" else ""
-			m.haende.frei_t = 0.4 if e[2] == "kaufen" else -1.0
+			var p: Node3D = m.local_player
+			p.set_process(e[2] != "hieb")
+			p.set_physics_process(e[2] != "hieb")
+			if e[2] == "hieb":      # die Axt steckt im Holz, wie in player._viewmodel
+				p.view_pivot.rotation = p.vm_dreh + Vector3(-0.95, 0.35, 0.42)
+				p.view_pivot.position = p.vm_ort + Vector3(-0.16, 0.05, -0.1)
+			m.haende.anim = e[2] if e[2] in ["kaufen", "knopf"] else ""
+			m.haende.frei_t = {"kaufen": 0.4, "knopf": 0.15}.get(e[2], -1.0)
 			m.carry[m._my_id()] = 3 if e[2] == "tragen" else 0
 			await m.get_tree().create_timer(1.0).timeout])

@@ -32,13 +32,13 @@ vec3 tattoo(vec3 haut, vec3 farbe, float w, vec3 p, vec3 n) {
 	if (platz < 4) {
 		float se = platz % 2 == 0 ? 1.0 : -1.0;
 		bool unten = platz < 2;
-		q = vec2(-se * atan(p.z + (unten ? 0.02 : 0.0), se * p.x - 0.012) * 0.095, p.y + (unten ? 0.355 : 0.15)) / mix(unten ? 0.062 : 0.07, unten ? 0.1 : 0.13, gr);
+		q = vec2(-se * atan(p.z + (unten ? 0.02 : 0.0), se * p.x - 0.012) * 0.095, p.y + (unten ? 0.335 : 0.16)) / mix(unten ? 0.075 : 0.085, unten ? 0.12 : 0.15, gr);
 	} else {
 		float se = platz == 4 ? -1.0 : 1.0;
 		if (n.z * se < 0.05) {
 			return haut;
 		}
-		q = vec2(p.x * se, p.y - (platz == 4 ? 1.0 : 1.02)) / mix(0.1, 0.24, gr);
+		q = vec2(p.x * se, p.y - (platz == 4 ? 1.0 : 1.02)) / mix(0.12, 0.27, gr);
 	}
 	if (max(abs(q.x), abs(q.y)) > 1.0) {
 		return haut;

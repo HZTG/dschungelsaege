@@ -150,7 +150,8 @@ func _links(v: BoxContainer) -> void:
 			var lupe := HBoxContainer.new()
 			for z in [["−", 0.8], ["+", 1.25]]:
 				var b := _klein(lupe, z[0], true, func(): _holen(z[1]))
-				b.custom_minimum_size = Vector2(44, 40)
+				b.custom_minimum_size = Vector2(50, 46)
+				b.clip_text = false
 				b.tooltip_text = "Näher heran oder weiter weg. Das Mausrad geht auch."
 			bild.add_child(lupe)
 		_figur_neu()
@@ -433,7 +434,7 @@ func _farben(v: Node, titel: String, farben: Array, k: String, erste := Color.TR
 		kreis = "" if kreis == k else k
 		main._fill_overlay())
 	auf.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	auf.custom_minimum_size = Vector2(120, 38)
+	auf.custom_minimum_size = Vector2(170, 38)
 	auf.theme_type_variation = "AnKnopf" if kreis == k else ""
 	if kreis != k:
 		return
@@ -684,9 +685,10 @@ func _tattoo(v: Node) -> void:
 		return
 	_blaettern(p, "Wo?", L.TAT_PLATZ, wert("tp"), func(i: int): _zeigen({"tp": i}, i))
 	_aermel(v)
-	if wert("tp") > 1 and (wert("ja") > 0 or wert("um") > 0 and wert("tp") == 3):
-		main.guistil.hinweis(v, "Jacke oder Umhang liegt darüber. Zieh sie aus, dann sieht man das Tattoo.")
-	_reglerkarte(v, [["Größe", "tg", "klein", "riesig"]])
+	var kap: Array = look.kapitel_teile(look.ich())
+	if wert("tp") > 1 and (wert("ja") > 0 or wert("tp") == 3 and (wert("um") > 0 or 3 in kap or 4 in kap)):
+		main.guistil.hinweis(v, "Da liegt etwas darüber: Jacke, Umhang oder ein Stück aus den Kapiteln. Zieh es aus, dann sieht man das Tattoo.")
+	_reglerkarte(v, [["Wie groß?", "tg", "klein", "riesig"]])
 	_farben(v, "Farbe vom Tattoo", L.FARBEN, "tc", look.TAT_FARBE[tat])
 
 

@@ -162,8 +162,8 @@ hut(o, "Hut9")
 # 10 Blumenkranz: geflochtene Ranke, Blüten mit Mitte, Blätter
 o = []
 for q in (0.0, pi):   # zwei Ranken umeinander, offen in der Mitte
-    ps = [Vector((RX * cos(t) * (1 + 0.03 * sin(9 * t + q)), (RF if sin(t) > 0 else RB) * sin(t) * (1 + 0.03 * sin(9 * t + q)), -0.03 + 0.012 * cos(9 * t + q))) for t in [2 * pi * i / 36 for i in range(37)]]
-    o.append(loft_pfad([(v, 0.016, 0.016) for v in ps], LEAF if q else LEAF2, 5, Vector((0, 0, 1))))
+    ps = [Vector((RX * cos(t) * (1 + 0.03 * sin(6 * t + q)), (RF if sin(t) > 0 else RB) * sin(t) * (1 + 0.03 * sin(6 * t + q)), -0.03 + 0.012 * cos(6 * t + q))) for t in [2 * pi * i / 24 for i in range(25)]]
+    o.append(loft_pfad([(v, 0.016, 0.016) for v in ps], LEAF if q else LEAF2, 4, Vector((0, 0, 1))))
 for j in range(12):
     a = 2 * pi * j / 12 + 0.26
     x, y = RX * 1.06 * cos(a), (RF if sin(a) > 0 else RB) * 1.06 * sin(a)
