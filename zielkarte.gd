@@ -569,7 +569,14 @@ func selbsttest() -> Array:
 	for wz in m.funktionen.wunder.WUNDER:
 		m.unlocked_zone = wz
 		m.prog["wunder"] = {"n": {str(wz): m.funktionen.wunder.noetig(wz)}}
+		var steht: Vector3 = m.local_player.global_position
+		m.local_player.global_position = m.CENTER
+		if str(naechstes().id).begins_with("wunder"):  # Update 221: aus der Ferne verrät die Karte nichts
+			f.append("zielkarte: verrät Wunder %d schon im Camp" % wz)
+		var lm: Node3D = m.funktionen.wunder._naechste(wz)
+		m.local_player.global_position = lm.global_position if lm else steht
 		var g := naechstes()
+		m.local_player.global_position = steht
 		if m.funktionen.wunder.bereit() != wz or m.icon_tex("wu_%d" % wz) == null:
 			f.append("zielkarte: Wunder %d" % wz)
 		arten[str(g.id).get_slice("_", 0)] = true
