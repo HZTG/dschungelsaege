@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 736
+update_scripts_classes: begin: Registering global classes... steps: 737
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -745,6 +745,7 @@ update_scripts_classes: begin: Registering global classes... steps: 736
 	update_scripts_classes: step 733: 
 	update_scripts_classes: step 734: 
 	update_scripts_classes: step 735: 
+	update_scripts_classes: step 736: 
 update_scripts_classes: end
 _update_scan_actions: begin: Scanning actions... steps: 1747
 	_update_scan_actions: step 0: handy.png
@@ -2495,7 +2496,7 @@ _update_scan_actions: begin: Scanning actions... steps: 1747
 	_update_scan_actions: step 1745: titel.jpg
 	_update_scan_actions: step 1746: icon.png
 _update_scan_actions: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 736
+update_script_paths_documentation: begin: Updating scripts documentation steps: 737
 	update_script_paths_documentation: step 0: plugin.gd
 	update_script_paths_documentation: step 1: liste.gd
 	update_script_paths_documentation: step 2: noten.gd
@@ -3175,63 +3176,64 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 676: wegblick.gd
 	update_script_paths_documentation: step 677: wegdinge.gd
 	update_script_paths_documentation: step 678: wegfrei.gd
-	update_script_paths_documentation: step 679: wegvogel.gd
-	update_script_paths_documentation: step 680: wegweiser.gd
-	update_script_paths_documentation: step 681: welt2.gd
-	update_script_paths_documentation: step 682: welt3.gd
-	update_script_paths_documentation: step 683: welt6.gd
-	update_script_paths_documentation: step 684: welten.gd
-	update_script_paths_documentation: step 685: weltkopie.gd
-	update_script_paths_documentation: step 686: weltschau.gd
-	update_script_paths_documentation: step 687: weltwahl.gd
-	update_script_paths_documentation: step 688: werbung.gd
-	update_script_paths_documentation: step 689: werkbank2.gd
-	update_script_paths_documentation: step 690: werkstatt.gd
-	update_script_paths_documentation: step 691: werkzeuge2.gd
-	update_script_paths_documentation: step 692: wettbewerb.gd
-	update_script_paths_documentation: step 693: wetterhaus.gd
-	update_script_paths_documentation: step 694: wetterwette.gd
-	update_script_paths_documentation: step 695: wettkampf.gd
-	update_script_paths_documentation: step 696: wieder_pruef.gd
-	update_script_paths_documentation: step 697: wiesen.gd
-	update_script_paths_documentation: step 698: wildschau.gd
-	update_script_paths_documentation: step 699: wildtiere.gd
-	update_script_paths_documentation: step 700: wintermodelle.gd
-	update_script_paths_documentation: step 701: winterspiel.gd
-	update_script_paths_documentation: step 702: wintertal.gd
-	update_script_paths_documentation: step 703: winter_zweit.gd
-	update_script_paths_documentation: step 704: wippe.gd
-	update_script_paths_documentation: step 705: wirt.gd
-	update_script_paths_documentation: step 706: witzbaum.gd
-	update_script_paths_documentation: step 707: wochenende.gd
-	update_script_paths_documentation: step 708: wolkenmaschine.gd
-	update_script_paths_documentation: step 709: wrack.gd
-	update_script_paths_documentation: step 710: wuensche.gd
-	update_script_paths_documentation: step 711: wummbo.gd
-	update_script_paths_documentation: step 712: wunder.gd
-	update_script_paths_documentation: step 713: wunschabend.gd
-	update_script_paths_documentation: step 714: wunsch_zweit.gd
-	update_script_paths_documentation: step 715: wurf.gd
-	update_script_paths_documentation: step 716: yeti.gd
-	update_script_paths_documentation: step 717: zeigen.gd
-	update_script_paths_documentation: step 718: zeitkapsel.gd
-	update_script_paths_documentation: step 719: zeitung.gd
-	update_script_paths_documentation: step 720: zerhau.gd
-	update_script_paths_documentation: step 721: zettelbaum.gd
-	update_script_paths_documentation: step 722: zielkarte.gd
-	update_script_paths_documentation: step 723: zielmodul.gd
-	update_script_paths_documentation: step 724: zirkus.gd
-	update_script_paths_documentation: step 725: zonen.gd
-	update_script_paths_documentation: step 726: zonenleute.gd
-	update_script_paths_documentation: step 727: zonenplausch.gd
-	update_script_paths_documentation: step 728: zonentexte.gd
-	update_script_paths_documentation: step 729: zonentor.gd
-	update_script_paths_documentation: step 730: zucht.gd
-	update_script_paths_documentation: step 731: zumfreund.gd
-	update_script_paths_documentation: step 732: zunft.gd
-	update_script_paths_documentation: step 733: zweisaege.gd
-	update_script_paths_documentation: step 734: zwischen2.gd
-	update_script_paths_documentation: step 735: zwischen.gd
+	update_script_paths_documentation: step 679: wegnetz.gd
+	update_script_paths_documentation: step 680: wegvogel.gd
+	update_script_paths_documentation: step 681: wegweiser.gd
+	update_script_paths_documentation: step 682: welt2.gd
+	update_script_paths_documentation: step 683: welt3.gd
+	update_script_paths_documentation: step 684: welt6.gd
+	update_script_paths_documentation: step 685: welten.gd
+	update_script_paths_documentation: step 686: weltkopie.gd
+	update_script_paths_documentation: step 687: weltschau.gd
+	update_script_paths_documentation: step 688: weltwahl.gd
+	update_script_paths_documentation: step 689: werbung.gd
+	update_script_paths_documentation: step 690: werkbank2.gd
+	update_script_paths_documentation: step 691: werkstatt.gd
+	update_script_paths_documentation: step 692: werkzeuge2.gd
+	update_script_paths_documentation: step 693: wettbewerb.gd
+	update_script_paths_documentation: step 694: wetterhaus.gd
+	update_script_paths_documentation: step 695: wetterwette.gd
+	update_script_paths_documentation: step 696: wettkampf.gd
+	update_script_paths_documentation: step 697: wieder_pruef.gd
+	update_script_paths_documentation: step 698: wiesen.gd
+	update_script_paths_documentation: step 699: wildschau.gd
+	update_script_paths_documentation: step 700: wildtiere.gd
+	update_script_paths_documentation: step 701: wintermodelle.gd
+	update_script_paths_documentation: step 702: winterspiel.gd
+	update_script_paths_documentation: step 703: wintertal.gd
+	update_script_paths_documentation: step 704: winter_zweit.gd
+	update_script_paths_documentation: step 705: wippe.gd
+	update_script_paths_documentation: step 706: wirt.gd
+	update_script_paths_documentation: step 707: witzbaum.gd
+	update_script_paths_documentation: step 708: wochenende.gd
+	update_script_paths_documentation: step 709: wolkenmaschine.gd
+	update_script_paths_documentation: step 710: wrack.gd
+	update_script_paths_documentation: step 711: wuensche.gd
+	update_script_paths_documentation: step 712: wummbo.gd
+	update_script_paths_documentation: step 713: wunder.gd
+	update_script_paths_documentation: step 714: wunschabend.gd
+	update_script_paths_documentation: step 715: wunsch_zweit.gd
+	update_script_paths_documentation: step 716: wurf.gd
+	update_script_paths_documentation: step 717: yeti.gd
+	update_script_paths_documentation: step 718: zeigen.gd
+	update_script_paths_documentation: step 719: zeitkapsel.gd
+	update_script_paths_documentation: step 720: zeitung.gd
+	update_script_paths_documentation: step 721: zerhau.gd
+	update_script_paths_documentation: step 722: zettelbaum.gd
+	update_script_paths_documentation: step 723: zielkarte.gd
+	update_script_paths_documentation: step 724: zielmodul.gd
+	update_script_paths_documentation: step 725: zirkus.gd
+	update_script_paths_documentation: step 726: zonen.gd
+	update_script_paths_documentation: step 727: zonenleute.gd
+	update_script_paths_documentation: step 728: zonenplausch.gd
+	update_script_paths_documentation: step 729: zonentexte.gd
+	update_script_paths_documentation: step 730: zonentor.gd
+	update_script_paths_documentation: step 731: zucht.gd
+	update_script_paths_documentation: step 732: zumfreund.gd
+	update_script_paths_documentation: step 733: zunft.gd
+	update_script_paths_documentation: step 734: zweisaege.gd
+	update_script_paths_documentation: step 735: zwischen2.gd
+	update_script_paths_documentation: step 736: zwischen.gd
 update_script_paths_documentation: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
