@@ -29,14 +29,10 @@ WARNING: All audio drivers failed, falling back to the dummy driver.
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 Dschungelsäge Version 220
-SCRIPT ERROR: Invalid access to property or key 'Floß' on a base object of type 'Dictionary'.
-          at: glb_mesh (res://main.gd:3089)
-SCRIPT ERROR: Invalid access to property or key 'Floß' on a base object of type 'Dictionary'.
-          at: glb_mesh (res://main.gd:3089)
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 11169
-Welt gebaut in 23851 ms
+Bäume: 223350  ms: 17072
+Welt gebaut in 33666 ms
 WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
      at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
 WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
@@ -381,12 +377,10 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT mit 2 "Einarmiger Bandit  ·  Hütchenspiel  ·  Hoch oder Tief" bei=Halle/@Node3D@61/@Label3D@83 pos=31,6.2,245 zeile=28cm k=1.00 brett=- art=hell
 SCHRIFT 3 "JACKPOT" bei=Halle/@Node3D@61/@Label3D@110 pos=28,3.8,257 zeile=42cm k=1.00 brett=- art=hell
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -411,6 +405,8 @@ SCHRIFT 12 "x12" bei=Halle/@Node3D@61/@MeshInstance3D@163/@Label3D@180 pos=32,1.
 SCHRIFT 13 "x8" bei=Halle/@Node3D@61/@MeshInstance3D@163/@Label3D@184 pos=32,1.4,257 zeile=17cm k=1.00 brett=- art=eigen
 SCHRIFT 14 "x5" bei=Halle/@Node3D@61/@MeshInstance3D@163/@Label3D@188 pos=32,1.0,257 zeile=17cm k=1.00 brett=- art=eigen
 SCHRIFT 15 "Hütchenspiel" bei=Halle/@Node3D@61/@Label3D@203 pos=35,2.6,255 zeile=24cm k=1.00 brett=- art=hell
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 16 "?" bei=Halle/@Node3D@61/@MeshInstance3D@206/@Label3D@207 pos=36,1.5,250 zeile=58cm k=0.81 brett=0.64x0.89 art=brett 0.53
@@ -478,6 +474,10 @@ SCHRIFT versteckt "SÄGEMÜHLE" bei=@Node3D@2637/station_muehle/@Label3D@2696 po
 SCHRIFT 34 "SÄGEMÜHLE/★☆☆☆☆" bei=@Node3D@2637/station_muehle/StDeko/Wand/Schild pos=7,2.6,292 zeile=26cm k=1.21 brett=2.08x0.62 art=brett 0.47
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT versteckt "SCHMIEDE" bei=@Node3D@2637/station_schmiede/@Label3D@2721 pos=19,7.0,279 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT 35 "SCHMIEDE/★☆☆☆☆" bei=@Node3D@2637/station_schmiede/StDeko/Wand/Schild pos=24,2.6,276 zeile=26cm k=1.21 brett=2.08x0.62 art=brett 0.47
 SCHRIFT versteckt "RUCKSACKLADEN" bei=@Node3D@2637/station_rucksack/@Label3D@2726 pos=-31,6.5,278 zeile=30cm k=1.00 brett=- art=kamera
@@ -510,6 +510,8 @@ SCHRIFT 54 "WERKBANK/★☆☆☆☆" bei=@Node3D@2637/station_werkbank/StDeko/W
 SCHRIFT versteckt "TELEPORTER" bei=@Node3D@2637/station_portal/@Label3D@2789 pos=6,5.6,233 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "TROPHÄEN/0 Bossbäume: +0% Geld" bei=@Node3D@2637/station_trophaeen/lbl pos=31,4.2,264 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT 55 "TROPHÄEN/Für jeden Bossbaum kommt ein kleiner Baum hierher." bei=@Node3D@2637/station_trophaeen/@Label3D@2797 pos=31,0.5,265 zeile=18cm k=1.00 brett=- art=hell
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 56 "TROPHÄENREGAL/★☆☆☆☆" bei=@Node3D@2637/station_trophaeen/StDeko/Wand/Schild pos=27,2.6,264 zeile=21cm k=0.99 brett=2.08x0.62 art=brett 0.47
 SCHRIFT versteckt "LANDEPLATZ FÜRS LUFTSCHIFF" bei=@Node3D@2637/station_hafen/lbl pos=-23,3.0,308 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "Faultier Fritz" bei=@Node3D@2637/@Node3D@2816/@Label3D@2817 pos=3,2.7,268 zeile=16cm k=1.00 brett=- art=kamera
@@ -594,10 +596,6 @@ SCHRIFT versteckt "KLEIDERSCHRANK" bei=Kleiderschrank/@Label3D@4438 pos=-46,4.3,
 SCHRIFT versteckt "KETTENSÄGENBANK" bei=SaegeBank/@Label3D@4454 pos=43,3.3,292 zeile=22cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "TALENTBAUM/0 Punkte frei" bei=@Node3D@4728/@Label3D@4756 pos=15,1.1,240 zeile=15cm k=1.00 brett=- art=papier
 SCHRIFT 105 "MUSEUMSFUNDE" bei=RohstoffRegal/@Label3D@4897 pos=36,0.9,277 zeile=9cm k=1.00 brett=- art=hell
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 106 "HOLZHOF" bei=Holzhof/@Label3D@4926 pos=-18,2.8,275 zeile=35cm k=1.96 brett=2.70x0.54 art=brett 0.41
 SCHRIFT 107 "VERKAUFEN" bei=Holzhof/@Label3D@4927 pos=-20,1.2,276 zeile=11cm k=1.00 brett=- art=papier
 SCHRIFT 108 "EINLAGERN" bei=Holzhof/@Label3D@4928 pos=-19,1.2,276 zeile=11cm k=1.00 brett=- art=papier
@@ -686,8 +684,6 @@ SCHRIFT 170 "FUNDSTÜCKE" bei=Museum/@Label3D@5881 pos=53,2.8,252 zeile=35cm k=2
 SCHRIFT 171 "SELTENE HÖLZER" bei=Museum/@Label3D@5882 pos=47,3.5,256 zeile=39cm k=2.56 brett=3.94x0.60 art=papier
 SCHRIFT 172 "???" bei=Museum/@Label3D@5934 pos=45,0.9,256 zeile=14cm k=1.00 brett=- art=papier
 SCHRIFT 173 "???" bei=Museum/@Label3D@5938 pos=47,0.9,256 zeile=14cm k=1.00 brett=- art=papier
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 SCHRIFT 174 "???" bei=Museum/@Label3D@5942 pos=48,0.9,256 zeile=14cm k=1.00 brett=- art=papier
 SCHRIFT 175 "???" bei=Museum/@Label3D@5946 pos=50,0.9,256 zeile=14cm k=1.00 brett=- art=papier
 SCHRIFT 176 "???" bei=Museum/@Label3D@5950 pos=45,2.1,256 zeile=14cm k=1.00 brett=- art=papier
@@ -1024,7 +1020,7 @@ SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@10046/@Label3D@10206 pos=-10
 SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@10046/@Label3D@10207 pos=-55,7.0,187 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@10046/@Label3D@10208 pos=20,7.0,170 zeile=30cm k=1.00 brett=- art=kamera
 SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@10046/@Label3D@10209 pos=88,7.0,212 zeile=30cm k=1.00 brett=- art=kamera
-SCHRIFT versteckt "Level 1  Holzfäller11" bei=@Node3D@10415/@CharacterBody3D@10451/@Node3D@10500 pos=117,2.9,313 zeile=22cm k=1.00 brett=- art=eigen
+SCHRIFT versteckt "Holzfäller40" bei=@Node3D@10415/@CharacterBody3D@10451/@Node3D@10500 pos=117,2.9,313 zeile=22cm k=1.00 brett=- art=eigen
 SCHRIFT 255 "Garage" bei=@Label3D@10526 pos=21,1.2,304 zeile=27cm k=1.00 brett=- art=eigen
 SCHRIFT 256 "Garage" bei=@Label3D@10527 pos=21,1.2,304 zeile=27cm k=1.00 brett=- art=eigen
 SCHRIFT 257 "Denkmal" bei=@Label3D@10528 pos=-6,1.2,192 zeile=27cm k=1.00 brett=- art=eigen
@@ -1193,4 +1189,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=138
+FERTIG code=0 sekunden=169
