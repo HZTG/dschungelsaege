@@ -148,11 +148,7 @@ func _naechste(z: int) -> Node3D:
 func bereit_fx(z: int) -> void:
 	if headless:
 		return
-	var o := _naechste(z)
 	var wo := "Such den besonderen Ort in Zone %d" % z
-	if o:
-		fk.wegvogel.zeig(o.global_position)
-		wo = tr("Folge den Pfeilen am Boden")
 	main.show_banner("DAS WUNDER ERWACHT GLEICH!", "%s: %s. Weck es mit [E]!" % [WUNDER[z][0], wo])
 	main.play_sfx("klingel", null, 0.0, 0.8)
 

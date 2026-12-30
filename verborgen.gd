@@ -37,7 +37,6 @@ const GANG := 12
 const VERSTECK := 13
 const AB_MIN := 42.0            # Minuten Spielzeit nach der Einführung
 const SICHT := 150.0
-const NAH := 46.0
 const HINWEIS_PAUSE := 420.0   # Sekunden zwischen zwei Hinweisen: nie zwei neue Sachen auf einmal
 const TIPPS := [
 	"Tipp: In den Zonen 3 bis 6 liegt je ein Stück einer zerrissenen Schatzkarte neben dem Waldweg.",
@@ -251,7 +250,6 @@ func _process(delta: float) -> void:
 	if takt <= 0.0:
 		takt = 0.5
 		if host:
-			_sehen()
 			dinge[LABY].woche_pruefen()
 		_strom()
 	for n in dinge:
@@ -259,21 +257,6 @@ func _process(delta: float) -> void:
 			n.bild(delta)
 	if host:
 		_hinweis(delta)
-
-
-## Host: Fragezeichen auf der Karte, sobald jemand in der Nähe war
-func _sehen() -> void:
-	var neu := false
-	for p in main.players_node.get_children():
-		var pp: Vector3 = p.global_position
-		if main.cave_of(pp) >= 0:
-			continue
-		for i in GANG:
-			if i != STUMPF and stand_von(i) == 0 and offen(i) and main._flat(pp).distance_to(ort(i).p) < maxf(NAH, float(ORTE[i][3]) + 26.0):
-				daten().f[str(i)] = 1
-				neu = true
-	if neu:
-		main.sync_prog.rpc(main.prog)
 
 
 ## Host: ein leiser Satz, höchstens einmal je Ort und nie zwei kurz hintereinander
@@ -310,8 +293,7 @@ func _sag_hinweis(i: int, wem: int) -> void:
 func hinweis_fx(i: int, wem: int) -> void:
 	if headless or i < 0 or i >= GANG or main.local_player == null or (wem != 0 and wem != main._my_id()):
 		return
-	main.funktionen.wegvogel.zeig(ort(i).p)
-	main.notify_local(tr(ORTE[i][5]) + " " + tr("Folge den Pfeilen am Boden!"))
+	main.notify_local(tr(ORTE[i][5]))
 	main.play_sfx("funkeln", null, -6.0)
 
 

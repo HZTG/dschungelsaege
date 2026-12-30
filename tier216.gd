@@ -10,7 +10,7 @@ const REIHE216 := [
 	["wackelturm", 2, "Im Nordosten vom Camp steht ein dicker Stumpf für den Wackelturm. Wer ihn umwirft, trägt den Blödelhut!"],
 	["tukanpost", 2, "An der Nordstraße wohnt jetzt Tukan Paule. Er bringt euren Freunden Nachrichten. Fast richtig."],
 	["schnecken", 3, "Im Südosten vom Camp gibt es jetzt Schneckenrennen! Es wird sehr langsam und sehr spannend."],
-	["otterbach", 2, "Im Wald haben Otter eine Rutsche gebaut, und ihr dürft mitrutschen. Folgt den Pfeilen am Boden!"],
+	["otterbach", 2, "Im Wald haben Otter eine Rutsche gebaut, und ihr dürft mitrutschen."],
 	["zweisaege", 2, "Unter der Werkzeug-Wand lag eine lange Säge für zwei. Schaut einen Riesenbaum an und setzt sie an!"],
 	["fotoraetsel", 2, "Neben der Foto-Wand gibt es jetzt Foto-Rätsel. Wer findet den Ort auf dem Bild?"],
 	["kapimehr", 2, "Euer Kapi hat geübt: Es schwimmt mit euch, zieht einen Karren und hört abends der Band zu."],
@@ -49,8 +49,6 @@ func naechste(delta: float) -> void:
 			takt = 0.0
 			da.append(r[0])
 			main._send_team(0, r[2])
-			if fk.get(r[0]).get("node"):
-				fk.wegvogel.zu_ort.rpc(r[0])
 			main.sync_prog.rpc(main.prog)
 			return
 

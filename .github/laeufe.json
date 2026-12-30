@@ -1,1 +1,1 @@
-[{"name":"sim","minuten":110,"bild":false,"args":"--host --port=7000 --simbot=26"}]
+[{"name":"karte","bild":true,"minuten":20,"args":"--shot --host --port=7000 --weltkarte --wait=6"},{"name":"party","bild":true,"minuten":20,"args":"--shot --host --port=7000 --spass=nachtparty"}]

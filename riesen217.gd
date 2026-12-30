@@ -121,10 +121,6 @@ func w(p: Vector3) -> Vector3:
 
 
 ## Für den Kompass (main.gd): [Ort, Name, Farbe] oder leer
-func kompass() -> Array:
-	return [ort_(), NAMEN[art()], FARBE[art()]] if ph() > 0 and ich_ab(ort_()) < 170.0 else []
-
-
 # ---------------------------------------------------------------- Host: Platz und Ablauf
 
 ## Host: ein Versuch, eine Fläche neben einem Weg zu finden, auf der er auch liegen kann. {p, ry, n: Bäume} oder leer

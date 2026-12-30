@@ -442,10 +442,11 @@ func _kunde(f: Node3D, p: Node3D, delta: float) -> void:
 	f.k.position = Vector3(0.07 * wank, 1.2 + 0.03 * absf(wank), 0)
 	mantel.rotation = Vector3(0, 0, 0.07 * wank * (1.6 if lauf else 0.7))
 	f.k.rotation.z = mantel.rotation.z * 1.6
-	unten.global_transform = f.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.1))
+	unten.global_transform = f.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.2))
 	unten.bewegen(delta, "traegt")
 	unten.teile.ArmL.visible = false
 	unten.teile.ArmR.visible = false
+	unten.teile.Torso.visible = false      # sein runder Bauch passt nicht in den Mantel, nur das Gesicht schaut heraus
 	if ev.has("niest"):
 		ev.niest -= delta
 		unten.k.position.z = -0.12 * maxf(0.0, sin(ev.niest * 12.0))
@@ -461,6 +462,7 @@ func _umfallen(verkauft: bool) -> void:
 		f.teile[g].visible = true
 	unten.teile.ArmL.visible = true
 	unten.teile.ArmR.visible = true
+	unten.teile.Torso.visible = true
 	f.schild.hand = Vector3(-0.45, 1.62, -0.05) * FIGUR.GR
 	mantel.rotation = Vector3(-PI / 2, 0.4, 0)
 	mantel.reparent(haus().node)
@@ -791,7 +793,7 @@ func posen() -> void:
 			haus().nimm("tour")
 			er().anziehen([FIGUR.RONNY, FIGUR.RONNY.merged({"hut": 3, "ta": 1, "ja": 0}, true), FIGUR.RONNY.merged({"ob": 2, "ja": 3, "ta": 2, "ho": 4}, true)][i])
 			er().global_position = ma._flat(lp + Vector3(-2.6, 0, 0))
-			er().rotation.y = -PI / 2 + [0.25, -0.5, 2.6][i]
+			er().rotation.y = -PI / 2 + PI + [0.25, -0.5, 2.6][i]
 			await ma.get_tree().create_timer(0.8).timeout])
 	ma.shot_posen.append(["waschtour_klau", func():
 		await los_.call("klau", 1, 0, 0.1, lp, lp + Vector3(-6, 0, 0)).call()

@@ -258,10 +258,9 @@ func _process(delta: float) -> void:
 		acc = 1.0
 		if multiplayer.is_server():
 			_kalender()
-			if fest() and not gemeldet and fk.wegvogel and not main.anfangs_ruhe():
+			if fest() and not gemeldet and not main.anfangs_ruhe():
 				gemeldet = true
 				main._send_team(0, "Heute ist Fest auf der Fest-Wiese: %s! Auf der Karte seht ihr, wo." % NAMEN[st().art])
-				fk.wegvogel.zu_ort.rpc("wochenende")
 		_aufbau()
 		_tafel()
 	if ph == "los":

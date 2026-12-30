@@ -17,7 +17,7 @@ const ARTEN := {
 	"umzug": {"name": "Der Umzug der Tiere", "text": "Alle Tiere ziehen durch den Wald!", "dauer": 180.0, "r": 0.0, "breit": 2.6, "lang": 120.0, "ab": 4, "farbe": Color(1.0, 0.62, 0.3)},
 	"regen": {"name": "Der große Regen", "text": "Der Wald steht unter Wasser. Da kommt ein Floß!", "dauer": 230.0, "r": 0.0, "breit": 3.6, "lang": 110.0, "ab": 4, "farbe": Color(0.5, 0.8, 1.0)},
 	"baum": {"name": "Der Baum, der weggeht", "text": "Ein Baum hat genug vom Stehen. Er zieht um!", "dauer": 240.0, "r": 0.0, "breit": 3.0, "lang": 62.0, "ab": 2, "farbe": Color(0.6, 0.9, 0.4)},
-	"affe": {"name": "Ein Tag als Affe", "text": "Auf dem Affen-Altar schwebt eine Zauberbanane!", "dauer": 240.0, "r": 4.5, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.85, 0.25)},
+	"affe": {"name": "Ein Tag als Affe", "text": "Du wachst auf und hast einen Schwanz! Lauf gegen einen Baum, dann kletterst du.", "dauer": 290.0, "r": 0.0, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.85, 0.25)},
 	"winzig": {"name": "Winzig klein", "text": "Ein Wunderpilz ist gewachsen. Beiß hinein!", "dauer": 240.0, "r": 5.5, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(0.75, 0.55, 1.0)},
 	"holz": {"name": "Alles aus Holz", "text": "Der ganze Wald wird zu Holz! Nur sechs Blumen bleiben bunt.", "dauer": 210.0, "r": 0.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(0.85, 0.6, 0.35)},
 	"axt": {"name": "Die Riesen-Axt", "text": "Etwas Riesiges fällt vom Himmel!", "dauer": 200.0, "r": 7.0, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.8, 0.4)},
@@ -28,9 +28,10 @@ const AUGE := {"winzig": 0.2, "affe": 0.68}
 const TEMPO := {"winzig": 0.34, "affe": 1.35}
 const SPRUNG := {"winzig": 0.56, "affe": 1.45}
 const KLETTERN := 4.6
+const BETT := Vector2i(8, 11)              # Update 220: "affe" kommt nur beim Aufwachen, jedes so vielte Mal
+const BETT_WEIT := 125.0
 const TIPPS := [
 	"Tipp: Ganz selten passiert im Wald etwas Großes. Siehst du eine Säule aus leuchtenden Blättern? Lauf hin!",
-	"Tipp: Als Affe kletterst du, wenn du gegen einen Baum läufst. Mit Springen hüpfst du zum nächsten.",
 ]
 
 const Wald := preload("res://grossmoment_wald.gd")
@@ -86,7 +87,7 @@ func belegt() -> bool:
 func waehlen() -> String:
 	var m := daten()
 	var n: Dictionary = m.n
-	var moeglich: Array = ARTEN.keys().filter(func(k): return k != m.get("letzt", "") and int(ARTEN[k].ab) <= int(main.unlocked_zone))
+	var moeglich: Array = ARTEN.keys().filter(func(k): return k != "affe" and k != m.get("letzt", "") and int(ARTEN[k].ab) <= int(main.unlocked_zone))
 	if moeglich.is_empty():
 		return ""
 	var wenig: int = moeglich.map(func(k): return int(n.get(k, 0))).min()
@@ -121,7 +122,7 @@ func _plan(delta: float) -> void:
 	m["t"] = maxf(0.0, float(m.t) - delta)
 	if float(m.t) > 0.0 or bereit > 0.0:
 		return
-	if not ARTEN.has(m.get("kommt", "")) or m.kommt == m.get("letzt", "") or int(ARTEN[m.kommt].ab) > int(main.unlocked_zone):
+	if not ARTEN.has(m.get("kommt", "")) or m.kommt == "affe" or m.kommt == m.get("letzt", "") or int(ARTEN[m.kommt].ab) > int(main.unlocked_zone):
 		m["kommt"] = waehlen()
 	if m.kommt == "" or not tageszeit(m.kommt) or not passt():
 		bereit = 12.0  # Welt-Ereignisse dürfen solange laufen
@@ -134,10 +135,39 @@ func _plan(delta: float) -> void:
 			m["kommt"] = ""
 
 
+## Host, aus schlafplatz.gd: alle schlafen. Wachen sie diesmal als Affen auf?
+func affenmorgen() -> bool:
+	var m := daten()
+	if int(m.get("bett", 0)) <= 0:
+		m["bett"] = randi_range(BETT.x, BETT.y) + 1
+	m.bett = maxi(1, int(m.bett) - 1)
+	if int(m.bett) > 1 or laeuft() or not passt():
+		return false
+	m.bett = 0
+	return true
+
+
+## Host: am Schlafbaum, für alle, die geschlafen haben
+func affentag(wer: Array) -> bool:
+	if laeuft() or wer.is_empty():
+		return false
+	var bett: Node3D = main.funktionen.schlafplatz.node
+	var form_je := {}
+	for i in wer:
+		form_je[i] = "affe"
+		main.funktionen.team.quatsch._absetzen(i)
+	_los({"k": "affe", "saat": randi() % 100000000, "p": main._flat(bett.global_position), "ry": bett.rotation.y, "z": 1, "weg": [0, float(main.ZR[0]) + 10.0, float(main.ZR[0]) + 16.0], "dauer": 200.0, "st": [], "wer": form_je})
+	var m := daten()
+	m["t"] = maxf(float(m.t), PAUSE.x * 60.0)
+	return true
+
+
 ## Host: Platz in der Nähe eines Spielers suchen, der im Wald ist
 func starten(k: String) -> bool:
 	if laeuft() or not ARTEN.has(k):
 		return false
+	if k == "affe":  # nur für Prüfung und Bilder, sonst schlafplatz.gd
+		return affentag(main.players_node.get_children().map(func(p): return p.peer_id))
 	var draus: Array = main.players_node.get_children().map(func(p): return p.global_position).filter(func(p): return main.cave_of(p) < 0 and not main.im_meer(p) and main._dist_c(p) > float(main.ZR[0]) - 6.0 and main._dist_c(p) < float(main.ZR[main.unlocked_zone]) + 4.0 and p.y < 12.0)
 	if test_ort != Vector3.INF:
 		draus = [test_ort]
@@ -147,15 +177,7 @@ func starten(k: String) -> bool:
 	if o.is_empty():
 		return false
 	var neu := {"k": k, "saat": randi() % 100000000, "p": o.p, "ry": o.ry, "z": o.z, "weg": o.weg, "dauer": 200.0, "st": [], "wer": {}}
-	_bahn(neu)
-	akt = neu
-	_baeume_weg()
-	ding = _neu(k)
-	neu["dauer"] = ding.dauer()
-	neu["st"] = ding.anfang()
-	ding.free()
-	ding = null
-	akt = {}
+	_ausstatten(neu)
 	kein_platz = 0
 	var m := daten()
 	m["letzt"] = k
@@ -165,6 +187,24 @@ func starten(k: String) -> bool:
 	fertig_t = -1.0
 	start_rpc.rpc(neu, 0.0)
 	return true
+
+
+func _los(neu: Dictionary) -> void:
+	_ausstatten(neu)
+	fertig_t = -1.0
+	start_rpc.rpc(neu, 0.0)
+
+
+func _ausstatten(neu: Dictionary) -> void:
+	_bahn(neu)
+	akt = neu
+	_baeume_weg()
+	ding = _neu(neu.k)
+	neu["dauer"] = ding.dauer()
+	neu["st"] = ding.anfang()
+	ding.free()
+	ding = null
+	akt = {}
 
 
 ## Ein Stück Waldweg: weit genug weg, dass man hinläuft, nah genug, dass man es sieht. Nichts Gebautes, kein geheimer Ort, keine Grenze.
@@ -409,7 +449,7 @@ func _process(delta: float) -> void:
 		sende()
 	if fertig_t >= 0.0:
 		fertig_t += delta
-	if t >= float(akt.dauer) or fertig_t > float(ARTEN[akt.k].get("feier", 14.0)):
+	if t >= float(akt.dauer) or akt.k == "affe" and akt.wer.is_empty() or fertig_t > float(ARTEN[akt.k].get("feier", 14.0)):
 		beenden()
 
 
@@ -438,7 +478,7 @@ func _errichten() -> void:
 	ding.zeigen()
 	stoff_frei = Vector4(akt.p.x, akt.p.z, float(ARTEN[akt.k].r), 0)
 	main.unterholz.stoff.set_shader_parameter("frei", stoff_frei)
-	if not headless and t < 90.0 and akt.k != "stille":  # nachts leuchten die Sterne selbst
+	if not headless and t < 90.0 and not akt.k in ["stille", "affe"]:  # nachts leuchten die Sterne selbst
 		_saeule(ARTEN[akt.k].farbe)
 
 
@@ -543,8 +583,13 @@ func start_rpc(a: Dictionary, zeit: float) -> void:
 		_gast_test()
 	if headless or zeit > 60.0:
 		return
+	if a.k == "affe":
+		main.play_sfx("schnatter", null, -2.0)
+	if a.k == "affe" and form(main._my_id()) == "":
+		return
 	main.meld.gross(tr(ARTEN[a.k].name).to_upper(), ARTEN[a.k].text, "", ARTEN[a.k].farbe, "", "")
-	main.play_sfx("sz_stern" if a.k == "stille" else "sz_horn", null, -4.0)
+	if a.k != "affe":
+		main.play_sfx("sz_stern" if a.k == "stille" else "sz_horn", null, -4.0)
 
 
 func sende() -> void:
@@ -575,7 +620,7 @@ func req(_z: int, was: String, i: int) -> void:
 	if not multiplayer.is_server() or not laeuft() or ding == null or main._player(s) == null:
 		return
 	if was == "form":  # Verwandeln: 1 = hinein (nur am Ort), 0 = zurück (immer)
-		var f: String = akt.k if i == 1 and GROSS.has(akt.k) and main._flat(main._player(s).global_position).distance_to(akt.p) < 9.0 else ""
+		var f: String = akt.k if i == 1 and akt.k == "winzig" and main._flat(main._player(s).global_position).distance_to(akt.p) < 9.0 else ""
 		if f != form(s):
 			ding.form_weg(s)
 			if f == "":
@@ -656,7 +701,7 @@ func _formen(delta: float) -> void:
 			_affe_bewegen(p, delta)
 	var lp = main.local_player
 	if lp and laeuft() and form(lp.peer_id) != "":
-		if main._flat(lp.global_position).distance_to(akt.p) > REICH or main.cave_of(lp.global_position) >= 0 or lp.global_position.y < -3.0:
+		if main._flat(lp.global_position).distance_to(akt.p) > (BETT_WEIT if akt.k == "affe" else REICH) or main.cave_of(lp.global_position) >= 0 or lp.global_position.y < -3.0:
 			if test_ort == Vector3.INF and Engine.get_process_frames() % 20 == 0:
 				req.rpc_id(1, 0, "form", 0)
 
@@ -847,7 +892,7 @@ func selbsttest() -> Array:
 		f.append("grossmomente erstes %.0f" % m.t)
 	# Plan: nie zweimal hintereinander, erst alle einmal
 	var folge := []
-	for i in ARTEN.size() * 3:
+	for i in (ARTEN.size() - 1) * 3:
 		var k := waehlen()
 		if k == "" or (not folge.is_empty() and folge.back() == k):
 			f.append("grossmomente doppelt %d %s" % [i, k])
@@ -855,8 +900,16 @@ func selbsttest() -> Array:
 		m["letzt"] = k
 		m.n[k] = int(m.n.get(k, 0)) + 1
 	for k in ARTEN:
-		if folge.count(k) != 3:
+		if folge.count(k) != (0 if k == "affe" else 3):
 			f.append("grossmomente %s kam %d mal" % [k, folge.count(k)])
+	m.erase("bett")
+	var naechte := 0
+	while naechte < 40 and int(m.get("bett", 0)) != 1:
+		affenmorgen()
+		naechte += 1
+	if naechte < BETT.x or naechte > BETT.y:
+		f.append("affentag nach %d Nächten" % naechte)
+	m.erase("bett")
 	main.unlocked_zone = 1
 	if passt() or waehlen() != "":
 		f.append("grossmomente zu früh")
@@ -878,7 +931,7 @@ func selbsttest() -> Array:
 		var gefunden := 0
 		for q in [90.0, 150.0, 215.0, 290.0]:
 			gefunden += 0 if suche(k, punkt(1, q)).is_empty() else 1
-		if gefunden < 2:
+		if gefunden < 2 and k != "affe":
 			f.append("grossmomente %s findet nur %d Plätze" % [k, gefunden])
 		test_ort = punkt(2, 200.0)
 		var kinder: int = orte.call()
@@ -886,7 +939,7 @@ func selbsttest() -> Array:
 		if not starten(k):
 			f.append("grossmomente %s startet nicht" % k)
 			continue
-		if starten("axt") or float(m.t) < PAUSE.x * 60.0 or float(m.t) > PAUSE.y * 60.0 + 300.0 or m.letzt != k:
+		if starten("axt") or float(m.t) < PAUSE.x * 60.0 or float(m.t) > PAUSE.y * 60.0 + 300.0 or m.letzt != k and k != "affe":
 			f.append("grossmomente %s Pause %.0f" % [k, m.t])
 		if akt.dauer < 100.0 or akt.dauer > 300.0:
 			f.append("grossmomente %s dauert %.0f" % [k, akt.dauer])
@@ -963,7 +1016,7 @@ func posen(nur: PackedStringArray) -> void:
 			akt.st = [3, lang() - 3.0, -1, 0, 3, 3.0]
 			ding.s_bild = lang() - 3.0
 			return [auf(lang() - 12.0, 0.5), auf(lang() - 3.0) + Vector3(0, 3.0, 0)]],
-		["affe_a", 20.0, func(): return [o.call(Vector3(1.6, 0, -6.4)), o.call(Vector3(0, 1.5, 0))]],
+		["affe_a", 20.0, func(): return [o.call(Vector3(0.4, 0, -3.4)), o.call(Vector3(0, 1.0, -12.0))], "affe", true],
 		["affe_b", 40.0, func(): return _pose_baum(1.6, 3.0), "affe", true],
 		["affe_c", 50.0, func(): return _pose_baum(0.9, 3.5), "affe"],
 		["winzig_a", 20.0, func(): return [o.call(Vector3(2.2, 0, -6.6)), o.call(Vector3(0, 0.6, 0))]],

@@ -52,7 +52,6 @@ func _reihum(delta: float) -> void:
 	d.n = n + 1
 	d.t = 0.0
 	main._send_team(0, REIHE[n][2])
-	fk.wegvogel.zu_ort.rpc(REIHE[n][0])
 	main.sync_prog.rpc(main.prog)
 
 

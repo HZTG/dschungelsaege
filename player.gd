@@ -420,7 +420,7 @@ func stufen_zier(tier: int) -> void:
 			z = MeshInstance3D.new()
 			z.name = "Zier"
 			a.add_child(z)
-		z.visible = tier > 0 and shown_sammel >= 0 and shown_sammel < SPITZ_ID
+		z.visible = tier > 0 and shown_sammel >= 0 and shown_sammel < 20 + OPA_OBEN.size()  # verrückte Äxte (ab 25) sind schon fertig verziert
 		if z.visible:
 			z.mesh = main.glb_mesh("res://models/werkzeug.glb", "Stufe%d" % tier)
 			var opa := shown_sammel - 20

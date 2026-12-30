@@ -72,17 +72,6 @@ func gehoert() -> void:
 		return
 	main.prog.spur.a["h"] = int(akt().get("h", 0)) + 1
 	main.sync_prog.rpc(main.prog)
-	if int(akt().h) > 1:
-		vogel_fx.rpc()
-
-
-@rpc("authority", "call_local", "reliable")
-func vogel_fx() -> void:
-	if headless or akt().is_empty() or not fk.nah(fk.waldradio.node, 45.0):
-		return
-	await get_tree().create_timer(14.0).timeout  # erst soll Kasimir ausreden
-	if main.in_game and not akt().is_empty():
-		fk.wegvogel.zeig(_p(akt().o))
 
 
 # ---------------------------------------------------------------- Host
