@@ -1,0 +1,645 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 221
+Bäume: 223350  ms: 11558
+Welt gebaut in 24390 ms
+SIMBOT start geld=0 zone=1
+SIMBOT KAUF 0.01 Std Zone 1: Rucksack 1 für 70 (nach 1 min)
+SIMBOT KAUF 0.03 Std Zone 1: Axt 1 für 103 (nach 1 min)
+SIMBOT KAUF 0.07 Std Zone 1: Rucksack 2 für 109 (nach 2 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Extra-Taschen (nach 4 min)
+SIMBOT KAUF 0.07 Std Zone 1: taschen 1 für 120 (nach 0 min)
+SIMBOT KAUF 0.07 Std Zone 1: Mühle 1 für 140 (nach 0 min)
+SIMBOT NEU 0.07 Std Zone 1: Reihe zwischen (nach 0 min)
+SIMBOT NEU 0.08 Std Zone 1: Upgrade Scharfe Schneide (nach 1 min)
+SIMBOT KAUF 0.08 Std Zone 1: schaerfe 1 für 150 (nach 1 min)
+VORHER 5.0 wasch 0
+SIMBOT NEU 0.10 Std Zone 1: Upgrade Feiner Schliff (nach 1 min)
+SIMBOT KAUF 0.10 Std Zone 1: preis 1 für 150 (nach 1 min)
+SIMBOT KAUF 0.12 Std Zone 1:  für 150 (nach 1 min)
+SIMBOT KAUF 0.12 Std Zone 1: Rucksack 3 für 168 (nach 0 min)
+SIMBOT KAUF 0.12 Std Zone 1: taschen 2 für 192 (nach 0 min)
+SIMBOT KAUF 0.12 Std Zone 1: Mühle 2 für 224 (nach 0 min)
+VORHER 8.4 tagding 0
+SIMBOT KAUF 0.15 Std Zone 1: preis 2 für 225 (nach 2 min)
+SIMBOT GELD 0.17 Std Zone 1: 552 da, 14 Wünsche, der billigste 300, Level fehlt 1
+VORHER 10.1 regie wanderer
+VORHER 10.3 regie wanderer
+SIMBOT NEU 0.17 Std Zone 1: Zwischenhalt loch (nach 4 min)
+VORHER 10.5 regie wanderer
+VORHER 11.0 baum gold
+SIMBOT NEU 0.19 Std Zone 1: Holzlager 1 (nach 1 min)
+SIMBOT KAUF 0.19 Std Zone 1:  für 460 (nach 2 min)
+SIMBOT NEU 0.19 Std Zone 1: Upgrade Flinke Stiefel (nach 0 min)
+SIMBOT KAUF 0.19 Std Zone 1: laufen 1 für 300 (nach 0 min)
+VORHER 11.7 regie huepfkiste
+VORHER 12.0 regie entenparade
+VORHER 12.2 regie wanderer
+VORHER 12.3 regie laubmonster
+SIMBOT KAUF 0.21 Std Zone 1: taschen 3 für 307 (nach 1 min)
+SIMBOT KAUF 0.21 Std Zone 1: preis 3 für 338 (nach 0 min)
+SIMBOT KAUF 0.24 Std Zone 1: Mühle 3 für 358 (nach 2 min)
+VORHER 14.7 riese 1
+RIESEN217 steht in Zone 1
+SIMBOT KAUF 0.27 Std Zone 1: schaerfe 2 für 368 (nach 2 min)
+SIMBOT NEU 0.27 Std Zone 1: Upgrade Schneller Schwung (nach 5 min)
+SIMBOT KAUF 0.27 Std Zone 1: tempo 1 für 400 (nach 0 min)
+SIMBOT KAUF 0.27 Std Zone 1:  für 432 (nach 0 min)
+SIMBOT NEU 0.28 Std Zone 1: Zwischenhalt grill (nach 1 min)
+VORHER 17.1 baum gold
+SIMBOT KAUF 0.31 Std Zone 1: Axt 3 für 439 (nach 2 min)
+SIMBOT KAUF 0.31 Std Zone 1: taschen 4 für 492 (nach 0 min)
+SIMBOT KAUF 0.31 Std Zone 1: preis 4 für 506 (nach 0 min)
+VORHER 18.9 wasch 0
+SIMBOT GELD 0.33 Std Zone 1: 285 da, 13 Wünsche, der billigste 570, Level fehlt 1
+SIMBOT KAUF 0.35 Std Zone 1: laufen 2 für 570 (nach 2 min)
+VORHER 21.4 tagding 0
+SIMBOT NEU 0.40 Std Zone 1: Hecke (nach 7 min)
+SIMBOT KAUF 0.40 Std Zone 1:  für 1.53 K (nach 3 min)
+VORHER 24.7 regie wanderer
+VORHER 24.9 regie huepfkiste
+VORHER 25.1 hackwunder 6
+SIMBOT NEU 0.47 Std Zone 1: Hecke (nach 4 min)
+SIMBOT KAUF 0.47 Std Zone 1:  für 1.53 K (nach 4 min)
+SIMBOT GELD 0.50 Std Zone 1: 513 da, 1 Wünsche, der billigste 1.53 K, Level fehlt 0
+VORHER 32.4 tagding 0
+SIMBOT NEU 0.55 Std Zone 2: Hecke (nach 5 min)
+SIMBOT KAUF 0.55 Std Zone 2:  für 818 (nach 5 min)
+SIMBOT KAUF 0.55 Std Zone 2: Rucksack 4 für 261 (nach 0 min)
+SIMBOT KAUF 0.55 Std Zone 2: Rucksack 5 für 404 (nach 0 min)
+VORHER 33.2 baum waechter
+VORHER 33.2 tagding 0
+SIMBOT NEU 0.55 Std Zone 2: Zone 2 (nach 0 min)
+SIMBOT ZONE 2 nach 0.55 Std (lvl 1, werkzeug 3 Holzaxt, rucksack 21)
+SIMBOT NEU 0.55 Std Zone 2: Reihe schwein (nach 0 min)
+SIMBOT KAUF 0.58 Std Zone 2: Mühle 4 für 573 (nach 2 min)
+SIMBOT NEU 0.58 Std Zone 2: Stahlaxt (nach 2 min)
+SIMBOT KAUF 0.58 Std Zone 2: Axt 5 für 1.15 K (nach 0 min)
+SIMBOT NEU 0.58 Std Zone 2: Upgrade Lernfähig (nach 0 min)
+SIMBOT KAUF 0.58 Std Zone 2: xp 1 für 600 (nach 0 min)
+VORHER 35.1 wasch 0
+VORHER 35.3 regie szene
+VORHER 35.3 szene 0
+VORHER 35.7 schwein 0
+VORHER 36.1 schwein 0
+VORHER 36.8 stoerer ferkel
+VORHER 37.2 baum boss
+SIMBOT NEU 0.65 Std Zone 2: karre 1 (nach 4 min)
+SIMBOT KAUF 0.65 Std Zone 2:  für 387 (nach 4 min)
+SIMBOT KAUF 0.65 Std Zone 2: Rucksack 6 für 626 (nach 0 min)
+VORHER 39.6 stoerer ferkel
+SIMBOT GELD 0.67 Std Zone 2: 1.41 K da, 16 Wünsche, der billigste 759, Level fehlt 1
+VORHER 40.2 welt rausch
+VORHER 40.2 mo 0
+VORHER 40.8 streich 1
+SIMBOT KAUF 0.68 Std Zone 2: preis 5 für 759 (nach 2 min)
+SIMBOT NEU 0.68 Std Zone 2: Ausbau trophaeen 2 (nach 2 min)
+SIMBOT KAUF 0.68 Std Zone 2:  für 1.53 K (nach 0 min)
+SIMBOT NEU 0.68 Std Zone 2: Upgrade Sprungfedern (nach 0 min)
+SIMBOT KAUF 0.68 Std Zone 2: sprung 1 für 800 (nach 0 min)
+SIMBOT KAUF 0.68 Std Zone 2: tempo 2 für 880 (nach 0 min)
+SIMBOT NEU 0.68 Std Zone 2: Upgrade Doppel-Stamm (nach 0 min)
+SIMBOT KAUF 0.68 Std Zone 2: doppelt 1 für 900 (nach 0 min)
+SIMBOT NEU 0.68 Std Zone 2: Upgrade Angel-Ruhe (nach 0 min)
+SIMBOT KAUF 0.68 Std Zone 2: angel 1 für 900 (nach 0 min)
+SIMBOT KAUF 0.68 Std Zone 2: schaerfe 3 für 900 (nach 0 min)
+VORHER 41.0 stur 0
+VORHER 41.2 welt 
+VORHER 41.3 stoerer ferkel
+VORHER 41.4 schwein 0
+SIMBOT KAUF 0.71 Std Zone 2: Mühle 5 für 918 (nach 2 min)
+SIMBOT KAUF 0.71 Std Zone 2: xp 2 für 1.08 K (nach 0 min)
+VORHER 44.4 tagding 0
+VORHER 44.4 tagding 0
+SIMBOT KAUF 0.74 Std Zone 2: laufen 3 für 1.08 K (nach 2 min)
+SIMBOT KAUF 0.77 Std Zone 2: preis 6 für 1.14 K (nach 2 min)
+SIMBOT NEU 0.77 Std Zone 2: Upgrade Lange Wirkung (nach 6 min)
+SIMBOT KAUF 0.77 Std Zone 2: fruchtzeit 1 für 1.20 K (nach 0 min)
+SIMBOT KAUF 0.77 Std Zone 2: Mühle 6 für 1.47 K (nach 0 min)
+VORHER 46.5 wasch 0
+VORHER 47.6 regie wanderer
+VORHER 47.7 schwein 0
+VORHER 47.8 regie wanderer
+SIMBOT NEU 0.80 Std Zone 2: Reihe ringe (nach 1 min)
+VORHER 48.0 regie wanderer
+VORHER 48.1 stoerer ferkel
+VORHER 48.2 regie wanderer
+VORHER 48.5 welt meteor
+VORHER 48.5 baum gold
+VORHER 49.5 welt 
+VORHER 49.8 ufo 0
+SIMBOT GELD 0.83 Std Zone 2: 54 da, 19 Wünsche, der billigste 1.50 K, Level fehlt 1
+VORHER 50.2 stoerer ferkel
+SIMBOT NEU 0.84 Std Zone 2: Ausbau werkbank 2 (nach 3 min)
+SIMBOT KAUF 0.84 Std Zone 2:  für 1.53 K (nach 4 min)
+VORHER 52.0 stoerer ferkel
+VORHER 53.4 schwein 0
+VORHER 54.3 stur 0
+SIMBOT NEU 0.91 Std Zone 2: Ausbau huette 2 (nach 4 min)
+SIMBOT KAUF 0.91 Std Zone 2:  für 1.53 K (nach 4 min)
+SIMBOT KAUF 0.91 Std Zone 2:  für 1.01 K (nach 0 min)
+SIMBOT NEU 0.91 Std Zone 2: Upgrade Wucht-Treffer (nach 0 min)
+SIMBOT KAUF 0.91 Std Zone 2: kritkraft 1 für 1.50 K (nach 0 min)
+VORHER 56.4 tagding 0
+VORHER 56.4 tagding 0
+VORHER 56.4 tagding 0
+VORHER 56.5 welt erdbeben
+VORHER 57.0 streich 1
+VORHER 57.2 welt 
+VORHER 57.4 regie szene
+VORHER 58.7 szene 0
+VORHER 58.7 wasch 0
+SIMBOT NEU 0.98 Std Zone 2: Upgrade Rückenwind (nach 4 min)
+SIMBOT KAUF 0.98 Std Zone 2: wind 1 für 1.50 K (nach 4 min)
+SIMBOT KAUF 0.98 Std Zone 2: sprung 2 für 1.60 K (nach 0 min)
+VORHER 59.0 schwein 0
+VORHER 59.7 stoerer ferkel
+SIMBOT GELD 1.00 Std Zone 2: 1.59 K da, 19 Wünsche, der billigste 1.71 K, Level fehlt 1
+SIMBOT axt=Selten z2 +2
+SIMBOT h=1 zone=2 lvl=2 geld=1.59 K werkzeug=5 Stahlaxt rucksack=25 muehle=6 helfer=3 baeume=396 schlaege/baum=4.3 verkauf/min=448 sonst/min=211
+SIMBOT MENGE h=1 zone=2 baeume=460 holz=450 gross=450/960 pfad=409 von 1400
+SIMBOT VERDIENT h=1 gesamt=16608 preis1=37.28
+SIMBOT HELFER h=1 zone=2 crew=3 helfer/min=7.5 verkauf/min=448 sonst/min=211 anteil=1.1% ["faeller L3", "faeller L4", "fahrer L1"]
+SIMBOT HACKZEIT h=1 zone=2 1.77 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=3 level=2 axtlevel=9 wetz=0 fest=1.68 kraft=3 faeller=10 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=1 zone=2 mal 2.02, Bäume mal 1.60
+MESS alt 1.506 neu 1.496 max alt 2.15 neu 2.07
+SIMBOT SONST h=1 1x 5.50 K, 3x 700, 3x 300, 2x 350, 1x 600, 1x 550
+SIMBOT TECHNIK h=1 knoten=10929 verwaist=1 objekte=29434 dateien=7016 speicher=579.6 MB stand=15 KB in 1.9 ms
+SIMBOT NEU 1.02 Std Zone 2: Ausbau garage 2 (nach 2 min)
+SIMBOT KAUF 1.02 Std Zone 2:  für 1.53 K (nach 2 min)
+VORHER 62.6 stoerer ferkel
+VORHER 63.3 welt regen
+SIMBOT KAUF 1.07 Std Zone 2: doppelt 2 für 1.71 K (nach 3 min)
+SIMBOT KAUF 1.07 Std Zone 2: angel 2 für 1.71 K (nach 0 min)
+VORHER 64.4 schwein 0
+VORHER 64.7 stoerer ferkel
+VORHER 64.8 welt 
+SIMBOT NEU 1.13 Std Zone 2: Ausbau muehle 2 (nach 7 min)
+SIMBOT KAUF 1.13 Std Zone 2:  für 1.53 K (nach 4 min)
+SIMBOT KAUF 1.13 Std Zone 2: preis 7 für 1.71 K (nach 0 min)
+VORHER 68.4 streich 2
+VORHER 68.4 tagding 0
+VORHER 68.4 tagding 0
+VORHER 69.6 regie wanderer
+VORHER 69.7 wasch 0
+SIMBOT GELD 1.17 Std Zone 2: 1.81 K da, 25 Wünsche, der billigste 1.94 K, Level fehlt 1
+VORHER 71.2 schwein 0
+VORHER 72.1 stoerer ferkel
+VORHER 73.2 welt meteor
+VORHER 73.2 baum gold
+VORHER 73.3 streich 1
+SIMBOT NEU 1.23 Std Zone 2: Wächter (nach 6 min)
+SIMBOT 1.23 Std: Wächter vor Zone 3 gefällt nach 174 s
+VORHER 73.7 baum waechter
+SIMBOT NEU 1.23 Std Zone 3: Zone 3 (nach 0 min)
+SIMBOT ZONE 3 nach 1.23 Std (lvl 3, werkzeug 5 Stahlaxt, rucksack 23)
+SIMBOT NEU 1.23 Std Zone 3: Reihe karaoke (nach 0 min)
+VORHER 74.2 welt 
+VORHER 74.3 ufo 0
+VORHER 74.7 stur 0
+VORHER 74.9 stoerer tukan
+SIMBOT NEU 1.25 Std Zone 3: Badehaus Stufe 1 (nach 1 min)
+SIMBOT KAUF 1.25 Std Zone 3:  für 392 (nach 4 min)
+SIMBOT KAUF 1.25 Std Zone 3: Rucksack 7 für 320 (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: Rucksack 8 für 497 (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: xp 3 für 642 (nach 0 min)
+SIMBOT NEU 1.25 Std Zone 3: Upgrade Gute Laune (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: laune 1 für 660 (nach 0 min)
+SIMBOT NEU 1.25 Std Zone 3: Upgrade Nachtzuschlag (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: nachtschicht 1 für 660 (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: laufen 4 für 679 (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: fruchtzeit 2 für 752 (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: Rucksack 9 für 770 (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: Mühle 7 für 775 (nach 0 min)
+SIMBOT NEU 1.25 Std Zone 3: Upgrade Domino-Kraft (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: domino 1 für 825 (nach 0 min)
+SIMBOT NEU 1.25 Std Zone 3: Upgrade Pilz-Trampolin (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: pilzflug 1 für 825 (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: preis 8 für 846 (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: kritkraft 2 für 990 (nach 0 min)
+SIMBOT KAUF 1.25 Std Zone 3: wind 2 für 990 (nach 0 min)
+VORHER 75.7 hackwunder 0
+VORHER 76.1 schwein 0
+VORHER 76.6 streich 2
+VORHER 77.2 stoerer tukan
+VORHER 78.7 baum juwel
+VORHER 78.7 glocke 0
+SIMBOT NEU 1.33 Std Zone 3: Upgrade Glücks-Bündel (nach 4 min)
+SIMBOT KAUF 1.33 Std Zone 3: glueck 1 für 990 (nach 4 min)
+SIMBOT KAUF 1.33 Std Zone 3: sprung 3 für 1.06 K (nach 0 min)
+SIMBOT KAUF 1.33 Std Zone 3: doppelt 3 für 1.07 K (nach 0 min)
+SIMBOT KAUF 1.33 Std Zone 3: xp 4 für 1.15 K (nach 0 min)
+SIMBOT GELD 1.33 Std Zone 3: 563 da, 29 Wünsche, der billigste 1.16 K, Level fehlt 2
+VORHER 80.4 tagding 0
+VORHER 80.4 tagding 0
+VORHER 80.5 regie wanderer
+VORHER 80.7 regie wanderer
+VORHER 80.9 regie wanderer
+VORHER 81.1 regie hutsturm
+SIMBOT NEU 1.36 Std Zone 3: laster 1 (nach 2 min)
+SIMBOT KAUF 1.36 Std Zone 3:  für 588 (nach 2 min)
+SIMBOT NEU 1.36 Std Zone 3: Upgrade Trupp-Geduld (nach 0 min)
+SIMBOT KAUF 1.36 Std Zone 3: trupp_zeit 1 für 1.16 K (nach 0 min)
+SIMBOT KAUF 1.36 Std Zone 3: Mühle 8 für 1.24 K (nach 0 min)
+SIMBOT KAUF 1.36 Std Zone 3: nachtschicht 2 für 1.25 K (nach 0 min)
+SIMBOT KAUF 1.36 Std Zone 3: preis 9 für 1.27 K (nach 0 min)
+VORHER 82.5 wasch 0
+VORHER 83.0 welt goldregen
+SIMBOT KAUF 1.39 Std Zone 3: laufen 5 für 1.29 K (nach 1 min)
+SIMBOT NEU 1.39 Std Zone 3: Upgrade Setzling (nach 1 min)
+SIMBOT KAUF 1.39 Std Zone 3: setzling 1 für 1.32 K (nach 0 min)
+SIMBOT KAUF 1.39 Std Zone 3: laune 2 für 1.32 K (nach 0 min)
+VORHER 83.8 welt 
+VORHER 83.9 schwein 0
+VORHER 85.3 stoerer ferkel
+SIMBOT NEU 1.42 Std Zone 3: Ausbau rucksack 2 (nach 2 min)
+SIMBOT KAUF 1.42 Std Zone 3:  für 1.53 K (nach 2 min)
+SIMBOT KAUF 1.42 Std Zone 3: taschen 5 für 306 (nach 0 min)
+SIMBOT KAUF 1.42 Std Zone 3: taschen 6 für 415 (nach 0 min)
+VORHER 87.0 glocke 0
+VORHER 87.5 stoerer ferkel
+SIMBOT KAUF 1.46 Std Zone 3: taschen 7 für 664 (nach 2 min)
+SIMBOT NEU 1.46 Std Zone 3: Upgrade Super-Magnet (nach 2 min)
+SIMBOT KAUF 1.46 Std Zone 3: magnetplus 1 für 825 (nach 0 min)
+SIMBOT KAUF 1.46 Std Zone 3: taschen 8 für 1.06 K (nach 0 min)
+VORHER 87.8 stur 0
+VORHER 89.8 stoerer tukan
+VORHER 89.8 schwein 0
+SIMBOT GELD 1.50 Std Zone 3: 744 da, 29 Wünsche, der billigste 1.32 K, Level fehlt 2
+VORHER 91.6 welt rausch
+VORHER 91.9 streich 1
+VORHER 92.4 streich 2
+VORHER 92.4 tagding 0
+VORHER 92.4 tagding 0
+VORHER 92.6 welt 
+VORHER 92.7 regie gluehschrift
+VORHER 92.9 regie huepfkiste
+VORHER 93.1 regie laubmonster
+SIMBOT NEU 1.56 Std Zone 3: Ausbau schmiede 2 (nach 6 min)
+SIMBOT KAUF 1.56 Std Zone 3:  für 1.53 K (nach 6 min)
+SIMBOT KAUF 1.56 Std Zone 3: tempo 3 für 639 (nach 0 min)
+SIMBOT KAUF 1.56 Std Zone 3: schaerfe 4 für 728 (nach 0 min)
+SIMBOT NEU 1.56 Std Zone 3: Upgrade Affenfreund (nach 0 min)
+SIMBOT KAUF 1.56 Std Zone 3: affenfreund 1 für 1.32 K (nach 0 min)
+SIMBOT KAUF 1.56 Std Zone 3: tempo 4 für 1.41 K (nach 0 min)
+SIMBOT NEU 1.56 Std Zone 3: Reihe witzbaum (nach 0 min)
+VORHER 94.7 glocke 0
+VORHER 95.6 wasch 0
+VORHER 96.2 ufo 0
+SIMBOT KAUF 1.61 Std Zone 3: fruchtzeit 3 für 1.43 K (nach 3 min)
+SIMBOT NEU 1.61 Std Zone 3: Upgrade Feilscher (nach 3 min)
+SIMBOT KAUF 1.61 Std Zone 3: rabatt 1 für 1.65 K (nach 0 min)
+SIMBOT NEU 1.61 Std Zone 3: Upgrade Trupp-Kraft (nach 0 min)
+SIMBOT KAUF 1.61 Std Zone 3: trupp 1 für 1.62 K (nach 0 min)
+SIMBOT NEU 1.61 Std Zone 3: Upgrade Combo-Meister (nach 0 min)
+SIMBOT KAUF 1.61 Std Zone 3: combo 1 für 1.62 K (nach 0 min)
+VORHER 96.9 schwein 0
+VORHER 97.3 stoerer tukan
+VORHER 98.7 welt goldregen
+SIMBOT KAUF 1.65 Std Zone 3: pilzflug 2 für 1.62 K (nach 2 min)
+SIMBOT KAUF 1.65 Std Zone 3: magnetplus 2 für 1.62 K (nach 0 min)
+SIMBOT KAUF 1.65 Std Zone 3: schaerfe 5 für 1.75 K (nach 0 min)
+SIMBOT KAUF 1.65 Std Zone 3: preis 10 für 1.86 K (nach 0 min)
+VORHER 98.9 stoerer tukan
+VORHER 99.4 welt 
+SIMBOT GELD 1.67 Std Zone 3: 1.38 K da, 29 Wünsche, der billigste 1.94 K, Level fehlt 1
+VORHER 100.4 streich 2
+VORHER 101.0 stoerer tukan
+SIMBOT NEU 1.71 Std Zone 3: Holzlager 2 (nach 6 min)
+SIMBOT KAUF 1.71 Std Zone 3:  für 735 (nach 3 min)
+VORHER 103.1 schwein 0
+VORHER 103.9 stur 0
+VORHER 104.0 regie schatten
+VORHER 104.2 regie wanderer
+VORHER 104.4 tagding 0
+VORHER 104.4 tagding 0
+VORHER 104.4 regie szene
+VORHER 104.8 glocke 0
+VORHER 104.9 szene 0
+SIMBOT NEU 1.76 Std Zone 3: Upgrade Langer Atem (nach 3 min)
+SIMBOT KAUF 1.76 Std Zone 3: atem 1 für 1.94 K (nach 3 min)
+SIMBOT KAUF 1.76 Std Zone 3: wind 3 für 1.94 K (nach 0 min)
+SIMBOT NEU 1.76 Std Zone 3: Upgrade Doppelsprung (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: doppelsprung 1 für 1.94 K (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: kritkraft 3 für 1.94 K (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: glueck 2 für 1.94 K (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: Mühle 9 für 1.98 K (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: doppelt 4 für 2.00 K (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: Axt 8 für 2.00 K (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: xp 5 für 2.04 K (nach 0 min)
+VORHER 105.9 welt nebel
+VORHER 107.7 stoerer tukan
+VORHER 107.9 welt 
+SIMBOT KAUF 1.80 Std Zone 3: sprung 4 für 2.07 K (nach 3 min)
+SIMBOT KAUF 1.80 Std Zone 3: domino 2 für 2.10 K (nach 0 min)
+VORHER 108.2 wasch 0
+VORHER 109.3 stoerer ferkel
+VORHER 109.4 schwein 0
+SIMBOT GELD 1.83 Std Zone 3: 1.71 K da, 25 Wünsche, der billigste 2.26 K, Level fehlt 1
+SIMBOT KAUF 1.84 Std Zone 3: trupp_zeit 2 für 2.26 K (nach 2 min)
+SIMBOT KAUF 1.84 Std Zone 3: nachtschicht 3 für 2.33 K (nach 0 min)
+VORHER 110.9 stoerer ferkel
+VORHER 111.1 streich 1
+VORHER 112.5 regie wanderer
+VORHER 112.8 stoerer ferkel
+SIMBOT NEU 1.89 Std Zone 3: Fund Klapper-Klaus (nach 8 min)
+SIMBOT NEU 1.90 Std Zone 3: Reihe notizbuch (nach 0 min)
+SIMBOT NEU 1.90 Std Zone 3: Reihe spur (nach 0 min)
+VORHER 114.7 welt nebel
+VORHER 115.2 schwein 0
+VORHER 115.7 glocke 0
+SIMBOT NEU 1.93 Std Zone 3: Wächter (nach 2 min)
+SIMBOT 1.93 Std: Wächter vor Zone 4 gefällt nach 178 s
+SIMBOT NEU 1.93 Std Zone 4: Zone 4 (nach 0 min)
+SIMBOT ZONE 4 nach 1.93 Std (lvl 5, werkzeug 8 Stahlaxt, rucksack 39)
+SIMBOT NEU 1.93 Std Zone 4: Reihe pilze (nach 0 min)
+VORHER 116.0 baum waechter
+SIMBOT KAUF 1.94 Std Zone 4: Rucksack 10 für 394 (nach 3 min)
+SIMBOT KAUF 1.94 Std Zone 4: Rucksack 11 für 610 (nach 0 min)
+SIMBOT NEU 1.94 Std Zone 4: Bartaxt (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: Axt 10 für 1.40 K (nach 0 min)
+SIMBOT NEU 1.94 Std Zone 4: Upgrade Goldene Ernte (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: goldfrucht 1 für 854 (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: affenfreund 2 für 854 (nach 0 min)
+SIMBOT NEU 1.94 Std Zone 4: Upgrade Treue Kunden (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: treue 1 für 854 (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: fruchtzeit 4 für 878 (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: setzling 2 für 896 (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: preis 11 für 923 (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: Rucksack 12 für 946 (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: Mühle 10 für 1.05 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: magnetplus 3 für 1.07 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: combo 2 für 1.12 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: trupp 2 für 1.17 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: xp 6 für 1.21 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: rabatt 2 für 1.23 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: doppelt 5 für 1.23 K (nach 0 min)
+SIMBOT NEU 1.94 Std Zone 4: Upgrade Zielauge (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: ziel 1 für 1.25 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: kritkraft 4 für 1.25 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: glueck 3 für 1.25 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: preis 12 für 1.36 K (nach 0 min)
+SIMBOT NEU 1.94 Std Zone 4: Waffe Wurfbeil (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4:  für 2.72 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: atem 2 für 1.38 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: nachtschicht 4 für 1.43 K (nach 0 min)
+SIMBOT NEU 1.94 Std Zone 4: Upgrade Goldnase (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: goldnase 1 für 1.57 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: goldfrucht 2 für 1.67 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: affenfreund 3 für 1.67 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: Mühle 11 für 1.68 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: domino 3 für 1.77 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: setzling 3 für 1.84 K (nach 0 min)
+SIMBOT KAUF 1.94 Std Zone 4: treue 2 für 2.01 K (nach 0 min)
+VORHER 116.4 tagding 0
+VORHER 116.4 tagding 0
+VORHER 116.7 welt 
+VORHER 117.5 riese 4
+RIESEN217 steht in Zone 4
+VORHER 118.9 stur 0
+SIMBOT KAUF 1.99 Std Zone 4: magnetplus 4 für 2.09 K (nach 3 min)
+SIMBOT NEU 1.99 Std Zone 4: Upgrade Rinden-Presse (nach 3 min)
+SIMBOT KAUF 1.99 Std Zone 4: rinde 1 für 2.09 K (nach 0 min)
+SIMBOT NEU 1.99 Std Zone 4: Upgrade Flinker Paco (nach 0 min)
+SIMBOT KAUF 1.99 Std Zone 4: papagei 1 für 2.09 K (nach 0 min)
+VORHER 119.8 stoerer ferkel
+SIMBOT GELD 2.00 Std Zone 4: 1.40 K da, 19 Wünsche, der billigste 2.31 K, Level fehlt 2
+SIMBOT axt=Selten z4 +5
+SIMBOT h=2 zone=4 lvl=5 geld=1.40 K werkzeug=10 Bartaxt rucksack=43 muehle=11 helfer=3 baeume=422 schlaege/baum=4.8 verkauf/min=1.27 K sonst/min=967
+SIMBOT MENGE h=2 zone=4 baeume=965 holz=891 gross=891/960 pfad=835 von 1400
+SIMBOT VERDIENT h=2 gesamt=54129 preis1=32.21
+SIMBOT HELFER h=2 zone=4 crew=3 helfer/min=70 verkauf/min=1.27 K sonst/min=967 anteil=3.1% ["faeller L5", "faeller L6", "fahrer L3"]
+SIMBOT HACKZEIT h=2 zone=4 1.78 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=5 level=5 axtlevel=13 wetz=0 fest=2.27 kraft=6 faeller=14 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=2 zone=4 mal 3.11, Bäume mal 3.42
+MESS alt 1.563 neu 1.508 max alt 2.38 neu 2.30
+SIMBOT SONST h=2 1x 20.0 K, 2x 5.50 K, 1x 6.50 K, 1x 6.00 K, 2x 2.50 K, 1x 2.00 K
+SIMBOT TECHNIK h=2 knoten=11476 verwaist=1 objekte=30209 dateien=7021 speicher=589.1 MB stand=21 KB in 2.3 ms
+SIMBOT WUCHS h=2 prog.fundbuero 110>833, prog.fk_platz 1039>1525, meldungen.oft 310>677, prog.upg_von 152>400, prog.upg 135>383, prog.beute 220>453, prog.book 168>295, prog.wald216 279>400, prog.laster 0>109, main.tree_bodies 79>180, prog.musiker 54>105, prog.momente 132>177, prog.bew 2>46, main.drop_zone 59>101, main.drop_val 59>101, main.drops 59>101, prog.hoch 40>81, prog.spass169 39>72, hackspass.weich 46>77, prog.fahrer 49>79, prog.rek 77>107, zonen._site_cache 55>73, prog.mast 17>32, prog.wetterstation 22>36, prog.blatt 32>46
+VORHER 120.3 ufo 0
+VORHER 120.5 schwein 0
+SIMBOT NEU 2.02 Std Zone 4: Taverne Stufe 1 (nach 2 min)
+SIMBOT KAUF 2.02 Std Zone 4:  für 496 (nach 2 min)
+SIMBOT NEU 2.02 Std Zone 4: Reihe tierhof (nach 0 min)
+VORHER 121.4 stoerer ferkel
+VORHER 121.8 wasch 0
+VORHER 122.7 welt meteor
+VORHER 122.8 baum gold
+VORHER 123.1 glocke 0
+SIMBOT KAUF 2.06 Std Zone 4: combo 3 für 2.31 K (nach 2 min)
+SIMBOT KAUF 2.06 Std Zone 4: doppelt 6 für 2.33 K (nach 0 min)
+SIMBOT KAUF 2.06 Std Zone 4: kritkraft 5 für 2.51 K (nach 0 min)
+SIMBOT KAUF 2.06 Std Zone 4: glueck 4 für 2.51 K (nach 0 min)
+VORHER 123.6 stoerer ferkel
+VORHER 123.7 welt 
+VORHER 123.8 regie wanderer
+VORHER 124.0 regie pilzchor
+VORHER 124.2 regie wanderer
+VORHER 124.4 regie wanderer
+VORHER 124.6 regie wanderer
+VORHER 124.8 regie wanderer
+VORHER 125.0 regie wanderer
+VORHER 125.2 regie hutsturm
+VORHER 125.3 stoerer ferkel
+SIMBOT NEU 2.09 Std Zone 4: karre 2 (nach 4 min)
+SIMBOT KAUF 2.09 Std Zone 4:  für 619 (nach 2 min)
+SIMBOT KAUF 2.14 Std Zone 4: Mühle 12 für 2.68 K (nach 3 min)
+SIMBOT KAUF 2.14 Std Zone 4: ziel 2 für 2.76 K (nach 0 min)
+SIMBOT KAUF 2.14 Std Zone 4: rabatt 3 für 2.77 K (nach 0 min)
+SIMBOT NEU 2.14 Std Zone 4: Transport kapi (nach 3 min)
+SIMBOT KAUF 2.14 Std Zone 4:  für 6.13 K (nach 0 min)
+SIMBOT NEU 2.14 Std Zone 4: Upgrade Wetter-Magie (nach 0 min)
+SIMBOT KAUF 2.14 Std Zone 4: ereignis 1 für 3.07 K (nach 0 min)
+SIMBOT KAUF 2.14 Std Zone 4: goldnase 2 für 3.22 K (nach 0 min)
+SIMBOT KAUF 2.14 Std Zone 4: goldfrucht 3 für 3.28 K (nach 0 min)
+VORHER 128.4 tagding 0
+VORHER 128.4 tagding 0
+VORHER 128.7 schwein 0
+VORHER 129.0 schwein 0
+VORHER 129.7 hackwunder 5
+SIMBOT GELD 2.17 Std Zone 4: 825 da, 16 Wünsche, der billigste 3.28 K, Level fehlt 2
+VORHER 130.6 glocke 0
+SIMBOT KAUF 2.18 Std Zone 4: affenfreund 4 für 3.28 K (nach 2 min)
+VORHER 130.8 welt nebel
+VORHER 132.2 stoerer bande
+VORHER 132.7 streich 1
+VORHER 133.1 welt 
+SIMBOT NEU 2.23 Std Zone 4: Reihe entdeckerwand (nach 5 min)
+SIMBOT NEU 2.23 Std Zone 4: Transport gleiter (nach 0 min)
+SIMBOT KAUF 2.23 Std Zone 4:  für 7.35 K (nach 3 min)
+SIMBOT KAUF 2.23 Std Zone 4: setzling 4 für 3.79 K (nach 0 min)
+VORHER 134.1 stoerer ferkel
+VORHER 134.2 stur 0
+VORHER 134.4 schwein 0
+VORHER 136.4 stoerer ferkel
+SIMBOT KAUF 2.28 Std Zone 4: domino 4 für 4.50 K (nach 3 min)
+VORHER 137.7 regie wanderer
+VORHER 137.8 wasch 0
+VORHER 138.6 glocke 0
+SIMBOT KAUF 2.33 Std Zone 4: rinde 2 für 4.50 K (nach 3 min)
+SIMBOT KAUF 2.33 Std Zone 4: papagei 2 für 4.71 K (nach 0 min)
+SIMBOT GELD 2.33 Std Zone 4: 2.84 K da, 12 Wünsche, der billigste 4.74 K, Level fehlt 1
+VORHER 140.4 tagding 0
+VORHER 140.4 tagding 0
+SIMBOT NEU 2.34 Std Zone 4: Reihe zettel (nach 6 min)
+VORHER 140.8 schwein 0
+VORHER 141.0 welt nebel
+SIMBOT KAUF 2.37 Std Zone 4: combo 4 für 4.74 K (nach 3 min)
+SIMBOT KAUF 2.37 Std Zone 4: glueck 5 für 4.91 K (nach 0 min)
+SIMBOT NEU 2.37 Std Zone 4: Upgrade Holz-Bank (nach 2 min)
+SIMBOT KAUF 2.37 Std Zone 4: zinsen 1 für 5.12 K (nach 0 min)
+SIMBOT KAUF 2.37 Std Zone 4: ziel 3 für 5.95 K (nach 0 min)
+VORHER 143.3 welt 
+VORHER 144.0 stoerer bande
+VORHER 145.5 ufo 0
+VORHER 145.6 stoerer bande
+SIMBOT KAUF 2.44 Std Zone 4: rabatt 4 für 6.23 K (nach 4 min)
+VORHER 147.7 glocke 0
+VORHER 148.0 stoerer ferkel
+VORHER 148.5 schwein 0
+VORHER 148.7 stur 0
+VORHER 149.4 welt erdbeben
+SIMBOT GELD 2.50 Std Zone 4: 10.3 K da, 9 Wünsche, der billigste 6.41 K, Level fehlt 1
+VORHER 150.1 welt 
+VORHER 150.3 regie wanderer
+SIMBOT NEU 2.51 Std Zone 4: Fund Flasche im Brunnen (nach 8 min)
+SIMBOT KAUF 2.51 Std Zone 4: goldfrucht 4 für 6.41 K (nach 4 min)
+SIMBOT KAUF 2.51 Std Zone 4: ereignis 2 für 6.61 K (nach 0 min)
+SIMBOT KAUF 2.51 Std Zone 4: goldnase 3 für 6.63 K (nach 0 min)
+VORHER 152.0 streich 1
+VORHER 152.4 streich 2
+VORHER 152.4 tagding 0
+VORHER 152.4 tagding 0
+VORHER 152.9 wasch 0
+SIMBOT KAUF 2.55 Std Zone 4: Axt 13 für 7.36 K (nach 3 min)
+SIMBOT KAUF 2.55 Std Zone 4: glueck 6 für 9.62 K (nach 0 min)
+SIMBOT NEU 2.56 Std Zone 4: Reihe konzert (nach 3 min)
+VORHER 154.3 schwein 0
+VORHER 155.2 glocke 0
+VORHER 155.7 stoerer tukan
+SIMBOT NEU 2.61 Std Zone 4: Wächter (nach 3 min)
+SIMBOT 2.61 Std: Wächter vor Zone 5 gefällt nach 140 s
+SIMBOT NEU 2.61 Std Zone 5: Zone 5 (nach 0 min)
+SIMBOT ZONE 5 nach 2.61 Std (lvl 7, werkzeug 13 Bartaxt, rucksack 48)
+VORHER 156.6 baum waechter
+VORHER 157.1 stoerer ferkel
+VORHER 157.3 welt regen
+VORHER 158.5 stoerer bande
+SIMBOT NEU 2.64 Std Zone 5: Opas Axt Stufe 2 (nach 2 min)
+SIMBOT KAUF 2.64 Std Zone 5: Rucksack 13 für 484 (nach 3 min)
+SIMBOT KAUF 2.64 Std Zone 5: Rucksack 14 für 750 (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: Rucksack 15 für 1.16 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: Mühle 13 für 1.42 K (nach 0 min)
+SIMBOT NEU 2.64 Std Zone 5: Ausbau schmiede 3 (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5:  für 3.10 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: schaerfe 6 für 570 (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: tempo 5 für 570 (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: tempo 6 für 682 (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: schaerfe 7 für 1.07 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: kritkraft 6 für 1.59 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: Mühle 14 für 2.27 K (nach 0 min)
+SIMBOT NEU 2.64 Std Zone 5: Kristallaxt (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: Axt 15 für 5.16 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: schaerfe 8 für 2.63 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: kritkraft 7 für 3.17 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: rinde 3 für 3.20 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: combo 5 für 3.21 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: papagei 3 für 3.50 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: Mühle 15 für 3.63 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: domino 5 für 3.78 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: zinsen 2 für 4.13 K (nach 0 min)
+SIMBOT KAUF 2.64 Std Zone 5: goldnase 4 für 4.59 K (nach 0 min)
+VORHER 159.2 welt 
+SIMBOT GELD 2.67 Std Zone 5: 89 da, 7 Wünsche, der billigste 4.80 K, Level fehlt 2
+VORHER 160.4 stoerer tukan
+VORHER 160.4 schwein 0
+VORHER 160.4 streich 2
+SIMBOT NEU 2.68 Std Zone 5: Reihe bienen (nach 2 min)
+VORHER 163.2 regie szene
+VORHER 163.2 szene 0
+VORHER 164.4 streich 2
+VORHER 164.4 tagding 0
+VORHER 164.4 tagding 0
+VORHER 165.3 wasch 0
+SIMBOT NEU 2.76 Std Zone 5: Reihe fotos (nach 5 min)
+VORHER 165.7 glocke 0
+VORHER 167.0 streich 1
+VORHER 167.5 stoerer tukan
+VORHER 168.0 schwein 0
+VORHER 168.8 welt affenparty
+VORHER 169.2 stoerer bande
+VORHER 169.8 stur 0
+SIMBOT GELD 2.83 Std Zone 5: 1.85 K da, 7 Wünsche, der billigste 4.80 K, Level fehlt 2
+VORHER 170.1 welt 
+SIMBOT KAUF 2.85 Std Zone 5: ereignis 3 für 4.80 K (nach 2 min)
+VORHER 171.0 ufo 0
+VORHER 171.1 stoerer bande
+SIMBOT KAUF 2.87 Std Zone 5: kritkraft 8 für 6.35 K (nach 1 min)
+VORHER 172.4 streich 2
+VORHER 172.8 stoerer ferkel
+SIMBOT KAUF 2.89 Std Zone 5: combo 6 für 6.75 K (nach 2 min)
+SIMBOT NEU 2.89 Std Zone 5: Fund Bananenschiff (nach 8 min)
+SIMBOT NEU 2.90 Std Zone 5: Reihe bowling (nach 0 min)
+VORHER 173.8 schwein 0
+VORHER 173.9 glocke 0
+SIMBOT NEU 2.92 Std Zone 5: Ausbau rucksack 3 (nach 1 min)
+SIMBOT KAUF 2.92 Std Zone 5:  für 3.10 K (nach 2 min)
+SIMBOT KAUF 2.92 Std Zone 5: taschen 9 für 570 (nach 0 min)
+SIMBOT KAUF 2.92 Std Zone 5: taschen 10 für 570 (nach 0 min)
+SIMBOT KAUF 2.92 Std Zone 5: taschen 11 für 570 (nach 0 min)
+SIMBOT KAUF 2.92 Std Zone 5: taschen 12 für 698 (nach 0 min)
+SIMBOT KAUF 2.92 Std Zone 5: magnetplus 5 für 1.32 K (nach 0 min)
+SIMBOT KAUF 2.92 Std Zone 5: doppelt 7 für 1.40 K (nach 0 min)
+VORHER 175.8 mo 0
+VORHER 176.2 regie pilzchor
+VORHER 176.4 tagding 0
+VORHER 176.4 tagding 0
+SIMBOT KAUF 2.96 Std Zone 5: magnetplus 6 für 2.64 K (nach 2 min)
+SIMBOT KAUF 2.96 Std Zone 5: doppelt 8 für 2.66 K (nach 0 min)
+SIMBOT KAUF 2.96 Std Zone 5: doppelt 9 für 5.05 K (nach 0 min)
+SIMBOT KAUF 2.96 Std Zone 5: Axt 16 für 5.17 K (nach 0 min)
+VORHER 179.4 stoerer bande
+VORHER 179.5 wasch 0
+VORHER 179.8 welt meteor
+VORHER 179.8 baum gold
+SIMBOT GELD 3.00 Std Zone 5: 7.38 K da, 7 Wünsche, der billigste 6.35 K, Level fehlt 1
+SIMBOT axt=Selten z5 +5
+SIMBOT h=3 zone=5 lvl=8 geld=7.38 K werkzeug=16 Kristallaxt rucksack=60 muehle=15 helfer=3 baeume=429 schlaege/baum=3.9 verkauf/min=2.16 K sonst/min=1.59 K
+SIMBOT MENGE h=3 zone=5 baeume=1683 holz=1517 gross=164/1600 pfad=1464 von 1400
+SIMBOT VERDIENT h=3 gesamt=108732 preis1=27.59
+SIMBOT HELFER h=3 zone=5 crew=3 helfer/min=84 verkauf/min=2.16 K sonst/min=1.59 K anteil=2.3% ["faeller L7", "faeller L7", "fahrer L4"]
+SIMBOT HACKZEIT h=3 zone=5 1.21 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=8 axtlevel=14 wetz=0 fest=3.03 kraft=9 faeller=17 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=3 zone=5 mal 4.68, Bäume mal 4.48
+MESS alt 1.580 neu 1.506 max alt 2.88 neu 2.71
+SIMBOT SONST h=3 1x 45.0 K, 2x 6.00 K, 2x 5.00 K, 1x 5.50 K, 6x 600, 1x 3.50 K
+SIMBOT TECHNIK h=3 knoten=11849 verwaist=1 objekte=30892 dateien=7201 speicher=602.1 MB stand=27 KB in 2.9 ms
+SIMBOT WUCHS h=3 prog.fundbuero 110>1845, meldungen.oft 310>961, prog.fk_platz 1039>1677, prog.upg_von 152>425, prog.upg 135>408, main.drops 59>301, main.drop_val 59>301, main.drop_zone 59>301, prog.book 168>384, prog.beute 220>376, prog.wald216 279>433, fundbuero.alter 52>201, prog.wn 66>198, prog.momente 132>261, prog.bew 2>96, zonen._roh_cache 61>153, sammler.seit 0>86, prog.laster 0>85, zonen._site_cache 55>136, prog.musiker 54>132, hackspass.weich 46>117, prog.spass169 39>108, main.tree_bodies 79>145, prog.him 0>60, guete.drop_q 0>54
+SIMBOT NEU 3.00 Std Zone 5: Ende der Messung (nach 5 min)
+SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: { 1: 4.38555248914033, 2: 5.10066428820307, 3: 6.03984429732756, 4: 4.21214537784793, 5: 3.35586689152475 }
+SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: { 1: 5.0937579243433, 2: 3.78889347318432, 3: 5.91018277530111, 4: 3.28031710545783, 5: 2.00663243757702 }
+SIMBOT LEER Zone 1: 7 min zwischen Zwischenhalt grill und Hecke
+SIMBOT LEER Zone 2: 7 min zwischen Ausbau garage 2 und Ausbau muehle 2
+SIMBOT LEER Zone 3: 8 min zwischen Upgrade Doppelsprung und Fund Klapper-Klaus
+SIMBOT LEER Zone 4: 8 min zwischen Upgrade Holz-Bank und Fund Flasche im Brunnen
+SIMBOT LEER Zone 5: 8 min zwischen Reihe fotos und Fund Bananenschiff
+SIMBOT RUNDE 1 WEG z2 0.6, z3 1.2, z4 1.9, z5 2.6 Mega-Baum steht nach 3.0 Std
+SIMBOT RUNDE 1 INHALT Kapitel 0, Wächter 5, Szenen 2, Leute fertig 0, Ereignisse <null>, Jahr , Orte [], fehlen [], Insel 0
+SIMBOT KAUFPAUSE Zone 1: 5 min bis Upgrade Flinke Stiefel
+SIMBOT KAUFPAUSE Zone 2: 19 min bis Upgrade Lernfähig
+SIMBOT KAUFPAUSE Zone 3: 9 min bis Upgrade Langer Atem
+SIMBOT KAUFPAUSE Zone 4: 11 min bis Upgrade Goldene Ernte
+SIMBOT KAUFPAUSE Zone 5: 16 min bis Ausbau rucksack 3
+SIMBOT WUNDER 0 von 12 wach, Bäume {  }
+SIMBOT MELDUNGEN je 10 min: [11, 19, 12, 20, 19, 21, 11, 38, 12, 11, 8, 29, 17, 10, 8, 21, 8, 14, 0]
+SIMBOT WEG z2 0.6, z3 1.2, z4 1.9, z5 2.6 
+SIMBOT ERFOLGE 6 von 19, offen: baum10k, boss1, zone6, zone10, mio, mrd, blatt, licht5, seiten, helfer20, basis3, team, mega
+SIMBOT ende nach 3.0 Std (25897 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=392
