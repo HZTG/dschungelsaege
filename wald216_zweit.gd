@@ -243,7 +243,7 @@ func _gast3() -> void:
 	_pruef(sk.aktiv(0), "die Schatzkarte zeigt ein Kreuz")
 	_hin(sk.ort_k(0) + Vector3(1, 0, 0))
 	await _warte(1.2)
-	for k in 3:
+	for k in 4:  # dreimal graben, einmal aufmachen
 		sk.req_grab.rpc_id(1, 0)
 		await _warte(0.5)
 	_pruef(not sk.aktiv(0) and int(sk.stand("schatz").get("n", 0)) == 1, "Schatz ausgegraben")

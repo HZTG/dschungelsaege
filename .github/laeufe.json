@@ -1,0 +1,1 @@
+[{"name":"bild","bild":true,"minuten":20,"args":"--shot --host --port=7000 --nohud --spass=aufhieb,schatzkarte --wait=20"},{"name":"wald","bild":false,"minuten":10,"args":"--host --port=7000 --waldtest=aufhieb,schatzkarte,pakete"},{"name":"waldvier","bild":false,"minuten":30,"args":"--host --port=7000 --waldvier"}]

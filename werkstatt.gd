@@ -30,14 +30,12 @@ func _ready() -> void:
 		n.position = puz_pos(z)
 		n.rotation.y = puz_rot(z)
 		add_child(n)
-		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh(GLB, "PuzzleTruhe")
-		n.add_child(mi)
-		var raeder := []
+		var raeder := []  # die Truhe selbst steht in aufhieb.gd (Update 222)
 		for k in 3:
 			var r := MeshInstance3D.new()
 			r.mesh = main.glb_mesh(GLB, "PuzzleRad")
 			r.position = Vector3(-0.28 + k * 0.28, 0.32, -0.46)  # Blender +Y vorne = Godot -Z
+			r.visibility_range_end = 60.0
 			n.add_child(r)
 			raeder.append(r)
 		puz_nodes[z] = {"node": n, "raeder": raeder}
@@ -400,11 +398,16 @@ func req_puzzle(z: int, st: Array) -> void:
 	if not multiplayer.is_server() or not z in PUZ_ZONES or st.size() != 3 or not _solved(st):
 		return
 	var s: int = main._sender()
-	if not await main.netzwelt.war_bei(s, puz_pos(z), 4.0):
-		return
+	if await main.netzwelt.war_bei(s, puz_pos(z), 4.0):
+		geknackt(z, s)
+
+
+## Host: Rätsel gelöst oder mit der Axt aufgeschlagen (aufhieb.gd)
+func geknackt(z: int, s: int) -> void:
 	var done: Array = main.prog.get("puzzle", [])
 	if z in done:
 		return
+	main.funktionen.aufhieb.auf("p%d" % z, [["taler", 9], ["juwel", 1], ["harz", 3]], s)
 	done.append(z)
 	main.prog["puzzle"] = done
 	var geld := reward(z)
@@ -420,10 +423,7 @@ func puzzle_fx(z: int) -> void:
 	_puz_visual()
 	if headless:
 		return
-	var p := puz_pos(z) + Vector3(0, 1, 0)
-	main.play_sfx("klingel", p, 0.0)
-	main.confetti_at(p)
-	main.leben.coin_rain(p, 40.0)
+	main.confetti_at(puz_pos(z) + Vector3(0, 1, 0))
 
 
 func _puz_visual() -> void:
@@ -432,6 +432,5 @@ func _puz_visual() -> void:
 		var open: bool = z in done
 		if open:
 			puz_state[z] = [0, 0, 0]
-		puz_nodes[z].node.get_child(0).rotation.x = 0.0
 		for r in puz_nodes[z].raeder:
 			r.transparency = 0.6 if open else 0.0

@@ -441,13 +441,31 @@ func req_schatz(k: int) -> void:
 	var l: Array = main.prog.get("schaetze", [])
 	if k in l:
 		return
+	if not kiste_da(k):  # Update 222: erst graben, dann steht die Kiste da und will aufgeschlagen werden (aufhieb.gd)
+		var zu: Vector3 = main._player(s).global_position - schatz_pos(k)
+		main.funktionen.aufhieb.merke("graben", "s%d" % k, 1 + posmod(int(rad_to_deg(atan2(-zu.x, -zu.z))), 360))
+		schatz_fx.rpc(k)
+		return
+	schatz_heben(k, s)
+
+
+## Steht die ausgegrabene Kiste noch da?
+func kiste_da(k: int) -> bool:
+	return main.funktionen != null and main.funktionen.aufhieb.stand("graben").has("s%d" % k) and not k in main.prog.get("schaetze", [])
+
+
+## Host: Spieler s macht die Kiste auf, mit [E] oder mit der Axt (aufhieb.gd)
+func schatz_heben(k: int, s: int) -> void:
+	if not kiste_da(k):
+		return
+	main.funktionen.aufhieb.auf("s%d" % k, [["taler", 9], ["juwel", 2], ["gold", 1]], s)
+	var l: Array = main.prog.get("schaetze", [])
 	l.append(k)
 	main.prog["schaetze"] = l
 	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 100.0 * main.lohn_mult()
 	main.money += m
 	main._give_alle({"juwel": 2, "gold": 1})
 	main.sync_prog.rpc(main.prog)
-	schatz_fx.rpc(k)
 	main._send_team(0, "SCHATZ! %s hat ihn ausgegraben: %s Geld, und jeder bekommt 2 Juwelen und 1 Goldene Frucht (%d/%d)." % [main._pname(s), main.fmt(m), l.size(), BILD_ZONES.size()])
 
 
@@ -457,9 +475,8 @@ func schatz_fx(k: int) -> void:
 		return
 	var p := schatz_pos(k)
 	main.chips(p + Vector3(0, 0.5, 0), Color(0.45, 0.3, 0.18), 30)
-	main.chips(p + Vector3(0, 1.0, 0), Color(1, 0.85, 0.3), 30)
-	main.play_sfx("klingel", p, 0.0)
-	main.leben.coin_rain(p, 40.0)
+	main.play_sfx("erde", p, 2.0)
+	main.funktionen.aufhieb.springt("s%d" % k)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -529,7 +546,7 @@ func prompt(t: Array) -> String:
 		"bild":
 			return "[E] Höhlenmalerei anschauen"
 		"schatz":
-			return "[E] Hier graben!" if int(t[2]) in main.prog.get("bilder", []) else "Ein X im Boden... (Höhlenmalerei in der Nähe zuerst finden)"
+			return "[E] Schatzkiste aufmachen" if kiste_da(int(t[2])) else "[E] Hier graben!" if int(t[2]) in main.prog.get("bilder", []) else "Ein X im Boden... (Höhlenmalerei in der Nähe zuerst finden)"
 	return ""
 
 
