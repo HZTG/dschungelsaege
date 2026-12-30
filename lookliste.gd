@@ -12,7 +12,11 @@ static var WERTE := {
 	"sc": [10, 0], "sc_a": [18, 0], "sc_b": [18, 0], "ja": [8, 0], "ja_a": [18, 0], "ja_b": [18, 0], "ja_m": [12, 0],
 	"um": [8, 0], "um_a": [18, 0], "um_b": [18, 0], "um_m": [12, 0], "hl": [7, 0], "hl_a": [18, 0], "hl_b": [18, 0],
 	"tr": [2, 0], "mf": [18, 0],
+	"hs": [100, 50], "hw": [100, 50], "hv": [100, 50], "bv": [100, 50], "ae": [3, 0], "tp": [3, 0], "tg": [100, 50], "tc": [18, 0],   # Runde 222: Hut (Sitz, Größe), Haare und Bart (Länge), Ärmel, Tattoo (Platz, Größe, Farbe)
 }
+## Runde 222: bei diesen Schlüsseln geht auch jede Farbe vom Farbkreis: FREI + 0xRRGGBB
+static var FREI := 1 << 24
+static var FARBKREIS := ["hf", "af", "bf", "mf", "tc", "ob_a", "ob_b", "ho_a", "ho_b", "sc_a", "sc_b", "ja_a", "ja_b", "um_a", "um_b", "hl_a", "hl_b"]
 
 static var HAUT := [["Hell", Color(0.95, 0.68, 0.5)], ["Blass", Color(0.99, 0.82, 0.7)], ["Rosig", Color(0.97, 0.7, 0.6)], ["Sonnig", Color(0.87, 0.6, 0.38)], ["Oliv", Color(0.76, 0.56, 0.36)],
 	["Bronze", Color(0.65, 0.42, 0.26)], ["Braun", Color(0.5, 0.31, 0.19)], ["Dunkel", Color(0.35, 0.21, 0.14)], ["Moosgrün", Color(0.52, 0.72, 0.38)], ["Mondblau", Color(0.55, 0.7, 0.9)]]
@@ -62,6 +66,8 @@ static var ART := {"ob": "Oberteil", "ho": "Hose", "sc": "Schuhe", "ja": "Jacke"
 ## Ärmel: 0 lang, 1 der Unterarm ist frei (Haut), 2 der ganze Arm ist frei
 static var AERMEL := {"ob": [1, 1, 0, 0, 0, 2, 1, 0, 2, 0, 0, 0], "ja": [-1, -1, 0, -1, 0, 0, -1, -1, -1]}   # -1 = Jacke ohne Ärmel
 static var SAUM := [0.0, 0.54, 0.47, 0.52, 0.56, 0.64, 0.8, 0.52, 1.3]   # so weit reichen die Jacken herunter
+static var AERMEL_WAHL := ["Wie genäht", "Hochgekrempelt", "Ohne Ärmel", "Ohne Hemd"]
+static var TAT_PLATZ := ["Unterarm", "Oberarm", "Brust", "Rücken"]
 static var KURZ := [1, 4, 5, 9]        # Hosen, unter denen man das Bein sieht
 static var UMSCHLAG := [0, 2]       # Hosen mit Umschlag über dem Stiefel, nicht über hohen Schuhen
 static var HOCH := [2, 4, 9, 10]           # hohe Schuhe
@@ -89,14 +95,33 @@ static var KOERPER := [["Ganz normal", 50, 50, 50, 50], ["Klein und dick", 10, 1
 ## Fehlende und krumme Werte durch den Anfang ersetzen
 static func wert(d: Dictionary, k: String) -> int:
 	var v = d.get(k)
+	if (v is int or v is float) and is_finite(float(v)) and v >= FREI and k in FARBKREIS:
+		return mini(int(v), 2 * FREI - 1)
 	return clampi(int(v), 0, WERTE[k][0]) if (v is int or v is float) and is_finite(float(v)) else int(WERTE[k][1])
+
+
+## Farbe zu einem gespeicherten Wert: Nummer in der Liste oder frei vom Farbkreis
+static func farbe(liste: Array, i: int) -> Color:
+	return Color.hex((i - FREI) << 8 | 255) if i >= FREI else liste[clampi(i, 0, liste.size() - 1)][1]
+
+
+static func erlaubt(k: String, i: int) -> bool:
+	return WERTE.has(k) and i >= 0 and (i <= int(WERTE[k][0]) or k in FARBKREIS and i >= FREI and i < 2 * FREI)
+
+
+## Wie viel vom Arm frei ist: 0 nichts, 1 der Unterarm, 2 der ganze Arm
+static func arm_frei(d: Dictionary) -> int:
+	var w := wert(d, "ae")
+	if w > 0:
+		return maxi(mini(w, 2), int(AERMEL.ob[wert(d, "ob")]) if AERMEL.ja[wert(d, "ja")] != 0 else 0)
+	return 0 if AERMEL.ja[wert(d, "ja")] == 0 else int(AERMEL.ob[wert(d, "ob")])
 
 
 ## Für weltkopie.gd: so darf prog.look aussehen
 static func form() -> Dictionary:
 	var f := {"hut": 0, "hand": 0, "tat": "", "gurt": 0, "gang": 0, "kap": 0}
 	for k in WERTE:
-		f[k] = WERTE[k][0]
+		f[k] = WERTE[k][0] if not k in FARBKREIS else 2 * FREI - 1
 	return f
 
 

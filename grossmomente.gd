@@ -737,7 +737,7 @@ func _verwandeln(p: Node3D, f: String) -> void:
 		var a: Dictionary = Figuren.bauen(main, p.model, "affe")
 		var hut := MeshInstance3D.new()  # damit man sieht, wer es ist: Mütze in seiner Farbe
 		hut.mesh = main.glb_mesh("res://models/look.glb", "Hut7")
-		hut.position = Vector3(0, 0.42, 0)
+		hut.position = Vector3(0, 0.47, 0)
 		hut.scale = Vector3.ONE * 0.8
 		a.kopf.add_child(hut)
 		p.set_meta("grossmoment_affe", a)

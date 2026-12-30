@@ -8,6 +8,7 @@ extends RefCounted
 const L := preload("res://lookliste.gd")
 const GLB := "res://models/figur218.glb"
 const GLB2 := "res://models/kleid215.glb"   # Runde 215: die lustigen Stücke
+const GLB3 := "res://models/figur222.glb"   # Runde 222: nackter Oberkörper, gekrempelte Ärmel
 const HUETE := "res://models/look.glb"
 const TEILE := ["Torso", "Head", "ArmL", "ArmR", "LegL", "LegR"]
 const HUEFTE := 0.55           # Höhe der Hüfte bei normalen Beinen
@@ -16,6 +17,9 @@ const HUT_Y := 0.3148          # Kopf-Oberseite im Kopf-Raum: (0.2 + 0.21) * KOP
 const KOERNUNG := {"Haut": 1, "Skin": 1, "Zunge": 1, "Haar": 2, "Beard": 2, "Stoff": 3, "Hut": 3, "Band": 3, "Fell": 4, "Wool": 4, "Strick": 4, "Leder": 5, "Leather": 5, "Boden": 5, "Sole": 5, "Glove": 5, "Gold": 6, "Eisen": 6, "Holz": 7, "Stiel": 7, "Rinde": 7}
 ## Rumpf ohne Kleidung (rumpf_ringe in art/figur_kit.py): Höhe, halbe Breite, Tiefe vorn, Tiefe hinten
 const RINGE := [[0.46, 0.26, 0.19, 0.213], [0.62, 0.273, 0.218, 0.202], [0.78, 0.314, 0.235, 0.19], [0.93, 0.333, 0.244, 0.202], [1.06, 0.35, 0.252, 0.224], [1.17, 0.31, 0.213, 0.213], [1.25, 0.186, 0.157, 0.157]]
+const TATTOOS := "res://textures/tattoos.png"
+const HUT_RAND := -0.06        # Unterseite aller Hüte in look.glb (RAND in art/look.py)
+const PONY := [0, 1, 1, 2, 2, 2, 2, 0, 3]   # Haare, die vorn unter dem Hut hervorschauen, je Frisur
 const MERKEN := 90             # so viele fertige Netze bleiben im Speicher
 const HOEHE := {"Torso": [0.45, 1.36], "Head": [-0.36, 0.62], "ArmL": [-0.62, 0.08], "ArmR": [-0.62, 0.08], "LegL": [-0.55, 0.08], "LegR": [-0.55, 0.08]}
 
@@ -25,7 +29,6 @@ const ROLLE := {"Auge": 2, "Mund": 3, "Bart": 4, "Haar": 4, "Braue": 5}
 static var _teile := {}        # Netz -> [[Ecken, Normalen, Reihenfolge, Stoff-Name, Farbe], ...]
 static var _netze := {}        # Schlüssel -> ArrayMesh
 static var _stoff: ShaderMaterial
-static var _tat := {}
 
 
 # ================================================================ Körperbau
@@ -133,12 +136,12 @@ static func _paar(a: Dictionary, k: String) -> Array:
 		c = a.sk_a
 		d = a.sk_b
 	var m: int = L.wert(a, k + "_m") if L.WERTE.has(k + "_m") else 0
-	return [L.FARBEN[fa][1] if fa > 0 else c, L.FARBEN[fb][1] if fb > 0 else d, m - 1 if m > 0 else int(st[4])]
+	return [L.farbe(L.FARBEN, fa) if fa > 0 else c, L.farbe(L.FARBEN, fb) if fb > 0 else d, m - 1 if m > 0 else int(st[4])]
 
 
 static func haarfarbe(a: Dictionary) -> Color:
 	var i: int = L.wert(a, "bf")
-	return a.get("sk_bart", L.HAARFARBE[0][1]) if i == 0 else L.HAARFARBE[i][1]
+	return a.get("sk_bart", L.HAARFARBE[0][1]) if i == 0 else L.farbe(L.HAARFARBE, i)
 
 
 ## Hemd-Farben und Bartfarbe vom Start-Aussehen dazu. d = prog.look eines Spielers
@@ -155,7 +158,8 @@ static func mit_skin(main: Node, d: Dictionary, skin: int) -> Dictionary:
 
 ## Liste der Stücke für ein Gelenk: [Name in figur218.glb, Farbe 1, Farbe 2, Muster, wie (siehe unten)]
 static func _liste(a: Dictionary, teil: String) -> Array:
-	var ob: int = L.wert(a, "ob")
+	var ae: int = L.wert(a, "ae")
+	var ob: int = L.wert(a, "ob") if ae < 3 else -1   # Runde 222: ohne Hemd
 	var ho: int = L.wert(a, "ho")
 	var sc: int = L.wert(a, "sc")
 	var ja: int = L.wert(a, "ja")
@@ -169,7 +173,10 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 			if ob in L.HAUTKRAGEN:
 				dazu.call("Haut")
 			var unter := "unter%d" % ja if ja > 0 else ""
-			dazu.call("Ob%d" % ob, _paar(a, "ob"), unter)
+			if ob < 0:
+				dazu.call("Brust", [Color.WHITE, Color.WHITE, 0], unter)
+			else:
+				dazu.call("Ob%d" % ob, _paar(a, "ob"), unter)
 			var dicht: bool = ob in L.DICK
 			dazu.call("Ho%d" % ho, _paar(a, "ho"), unter if ja > 0 or not dicht or not ho in L.EIGEN_TRAEGER else "latz")
 			if ho == 5 and ja != 2:
@@ -188,7 +195,7 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 		"Head":
 			var muetze := func():
 				var mf: int = L.wert(a, "mf")
-				dazu.call("Muetze", [L.FARBEN[mf][1] if mf > 0 else a.get("sk_hut", Color(0.25, 0.25, 0.3)), Color(0.92, 0.9, 0.85), 0], "hoch")
+				dazu.call("Muetze", [L.farbe(L.FARBEN, mf) if mf > 0 else a.get("sk_hut", Color(0.25, 0.25, 0.3)), Color(0.95, 0.93, 0.88), 0], "aufhut")
 			if a.has("nur_muetze"):
 				muetze.call()
 				return l
@@ -208,10 +215,15 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 				if L.wert(a, e[0]) > 0:
 					dazu.call(e[1] + str(L.wert(a, e[0])))
 			var ha: int = L.wert(a, "ha")
-			var bedeckt: bool = hut == -1 or hut >= 0 and not hut in [9, 10] or bool(a.get("narr", false))
-			if bedeckt and ha in [7, 8]:
-				ha = 0
-			dazu.call("Haar%d" % ha, [Color.WHITE, Color.WHITE, 0], ("muetze" if hut == -1 and not a.get("narr", false) else "hut") if bedeckt else "")
+			var art := hut_art(a)
+			var dutt: bool = ha == 4 and art in ["zu", "oben"]      # unter dem Hut sitzt er tief im Nacken
+			if ha == 7 and art in ["zu", "oben"]:
+				ha = 0      # der Irokese liegt platt, hinten schaut der Kranz heraus
+			dazu.call("Haar%d" % (1 if dutt else ha), [Color.WHITE, Color.WHITE, 0], "haar")
+			if dutt:
+				dazu.call("DuttTief", [Color.WHITE, Color.WHITE, 0], "aufhut")
+			if art == "zu" and PONY[ha] > 0:
+				dazu.call("Pony%d" % PONY[ha], [Color.WHITE, Color.WHITE, 0], "aufhut")
 			if bs < 6:
 				dazu.call("Bart%d" % bs)
 			if hut == -1 and not a.get("narr", false):
@@ -219,15 +231,17 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 		"ArmL", "ArmR":
 			var handschuh: int = int(a.get("hand", -1))
 			var hf := [a.hand_f, a.hand_f, 0] if handschuh >= 0 and a.has("hand_f") else []
-			var lang: bool = L.AERMEL.ja[ja] == 0 or L.AERMEL.ob[ob] == 0
+			var frei: int = L.arm_frei(a)
+			var lang := frei == 0
 			if not lang:
 				dazu.call("Haut")
-				if not str(a.get("tat", "")).is_empty():
-					l.append(["#tat", Color.WHITE, Color.WHITE, 0, ""])
 			dazu.call("Hand", hf if not hf.is_empty() else [Color.WHITE, Color.WHITE, 0], "handschuh" if not hf.is_empty() else "")
 			if not hf.is_empty() and not lang:
 				dazu.call("Stulpe", hf)
-			if L.AERMEL.ja[ja] == 0:
+			if ae > 0:
+				if frei == 1:
+					dazu.call("Krempel", _paar(a, "ja" if L.AERMEL.ja[ja] == 0 else "ob"))
+			elif L.AERMEL.ja[ja] == 0:
 				dazu.call("Ja%d" % ja, _paar(a, "ja"))
 			elif not ob in [5, 8]:
 				dazu.call("Ob%d" % ob, _paar(a, "ob"))
@@ -241,26 +255,125 @@ static func _liste(a: Dictionary, teil: String) -> Array:
 	return l
 
 
+# ================================================================ Runde 222: Hüte in Kopfform
+
+## "" kein Hut, "zu" = bedeckt den Kopf, "oben" = sitzt auf den Haaren (Partyhut), "ring" = Blumenkranz
+static func hut_art(a: Dictionary) -> String:
+	if a.get("wb", false):
+		return ""
+	if a.get("narr", false):
+		return "oben"
+	return {-2: "", 9: "oben", 10: "ring"}.get(int(a.get("hut", -1)), "zu")
+
+
+## Hut-Raum -> Kopf-Raum. Regler Sitz: 0 tief in der Stirn, 50 normal, 100 im Nacken. Gedreht wird um die Kopfmitte, darum passt er immer
+static func hut_ort(a: Dictionary) -> Transform3D:
+	if a.get("narr", false) or a.get("wb", false):
+		return Transform3D(Basis.from_scale(Vector3.ONE * KOPF), Vector3(0, HUT_Y, 0))
+	var s := L.wert(a, "hs") / 50.0 - 1.0
+	var w := L.wert(a, "hw") / 50.0 - 1.0
+	var gr := KOPF * (1.0 + (0.3 if w > 0.0 else 0.07) * w)
+	var kipp := 0.1 + (0.4 if s > 0.0 else 0.07) * s
+	var rand := Vector3(0, HUT_Y + HUT_RAND * KOPF + 0.018 * minf(0.0, s), 0)
+	var mitte := Vector3(0, 0.1, 0)
+	return Transform3D(Basis(Vector3.RIGHT, kipp), mitte) * Transform3D(Basis.from_scale(Vector3.ONE * gr), rand - mitte - Vector3(0, HUT_RAND * gr, 0))
+
+
+static func hut_teil(a: Dictionary) -> Dictionary:
+	return {"teil": "Head", "key": "hut%d" % int(a.hut), "datei": HUETE, "netz": "Hut%d" % int(a.hut), "ort": hut_ort(a)}
+
+
+## Was über dem Hutrand läge, liegt flach darunter (die Hüte sind unten zu), Haare schmiegen sich zum Rand hin an
+static func _unter_hut(p: Vector3, art: String, ort: Transform3D, zurueck: Transform3D, haar: bool) -> Vector3:
+	var q := zurueck * p
+	if art == "oben":
+		if q.y > 0.0 and Vector2(q.x, q.z).length() < 0.28:
+			q.y = 0.0
+			return ort * q
+		return p
+	var h := q.y - (HUT_RAND if art == "zu" else -0.03)
+	if haar or art == "zu":
+		var weit := Vector2(q.x / 0.247, q.z / (0.23 if q.z < 0.0 else 0.247)).length()
+		var darf := 1.0 + (maxf(0.0, -h - 0.015) if art == "zu" else absf(h)) * 5.0
+		if weit > darf and (haar or h > 0.0):
+			q.x *= darf / weit
+			q.z *= darf / weit
+	if art == "zu" and h > -0.003:
+		q.y = HUT_RAND - 0.003
+	return ort * q
+
+
+## Regler Länge für Haare und Bart
+static func _laenge(p: Vector3, haar: bool, t: float, hinten: float) -> Vector3:
+	if haar:
+		if p.y > 0.38:      # Irokese, Dutt, Locken
+			p.y = 0.38 + (p.y - 0.38) * (1.0 + 0.7 * t)
+		elif p.y < 0.0:
+			p.y *= 1.0 + (0.9 if t > 0.0 else 0.55) * t
+		var b := 1.0 + (0.09 if t > 0.0 else 0.04) * t
+		p = Vector3(p.x * b, p.y, p.z * b)
+		if p.y < -0.24:     # hinter die Schultern
+			p.z = maxf(p.z, lerpf(p.z, hinten, smoothstep(-0.24, -0.36, p.y)))
+		return p
+	var ab := -0.2 if t > 0.0 else -0.27
+	if p.y < ab:
+		p.y = ab + (p.y - ab) * (1.0 + (0.9 if t > 0.0 else 0.6) * t)
+	if p.y < -0.85:     # auch der längste Zopfbart bleibt über dem Knie
+		p.y = -0.85 + (p.y + 0.85) * 0.2
+	return Vector3(p.x * (1.0 + 0.1 * maxf(0.0, t)), p.y, p.z)
+
+
+## Tattoo für den Stoff (shaders/figur.gdshader), 0 = keins: 100 + Motiv + 8 * Platz + 64 * Größe. Platz: 0/1 Unterarm R/L, 2/3 Oberarm, 4 Brust, 5 Rücken
+static func tattoo(a: Dictionary, teil: String) -> float:
+	var m: int = a.tat if a.get("tat") is int else -1
+	var p: int = L.wert(a, "tp")
+	if m < 0 or (teil == "Torso") != (p > 1) or not teil in ["Torso", "ArmL", "ArmR"]:
+		return 0.0
+	return 100.0 + m + 8 * (p + 2 if p > 1 else p * 2 + int(teil == "ArmL")) + 64 * L.wert(a, "tg")
+
+
+## Ein Tattoo als fertiges Bild mit durchsichtigem Rand (haende.gd, Unterarm in der Ich-Sicht)
+static func tattoo_bild(motiv: int, farbe: Color) -> ImageTexture:
+	var im: Image = (load(TATTOOS) as Texture2D).get_image()
+	if im.is_compressed():
+		im.decompress()
+	var s := im.get_height()
+	var aus := Image.create(s, s, true, Image.FORMAT_RGBA8)
+	for y in s:
+		for x in s:
+			var t := im.get_pixel(motiv * s + x, y)
+			var c := Color(0.1, 0.09, 0.15).lerp(farbe, t.r / maxf(0.01, t.r + t.g + t.b)).lerp(Color(1.0, 0.95, 0.86), t.b / maxf(0.01, t.r + t.g + t.b))
+			aus.set_pixel(x, y, Color(c.r, c.g, c.b, minf(1.0, t.r + t.g + t.b)))
+	aus.generate_mipmaps()
+	return ImageTexture.create_from_image(aus)
+
+
 # ================================================================ Bauen
+
+static func _lagen(datei: String) -> Texture2DArray:
+	var im: Image = (load(datei) as Texture2D).get_image()
+	if im == null:  # ohne Bildschirm gibt es keine Bilddaten
+		return null
+	if im.is_compressed():
+		im.decompress()
+	im.convert(Image.FORMAT_RGBA8)
+	var s := im.get_height()
+	var lagen: Array[Image] = []
+	for i in im.get_width() / s:
+		var t := im.get_region(Rect2i(i * s, 0, s, s))
+		t.generate_mipmaps()
+		lagen.append(t)
+	var ta := Texture2DArray.new()
+	ta.create_from_images(lagen)
+	return ta
+
 
 static func stoff() -> ShaderMaterial:
 	if _stoff == null:
 		_stoff = ShaderMaterial.new()
 		_stoff.shader = preload("res://shaders/figur.gdshader")
-		var im: Image = (load("res://textures/figur_kacheln.png") as Texture2D).get_image()
-		if im:  # ohne Bildschirm gibt es keine Bilddaten
-			if im.is_compressed():
-				im.decompress()
-			im.convert(Image.FORMAT_RGBA8)
-			var s := im.get_height()
-			var lagen: Array[Image] = []
-			for i in im.get_width() / s:
-				var t := im.get_region(Rect2i(i * s, 0, s, s))
-				t.generate_mipmaps()
-				lagen.append(t)
-			var ta := Texture2DArray.new()
-			ta.create_from_images(lagen)
-			_stoff.set_shader_parameter("kacheln", ta)
+		_stoff.set_shader_parameter("kacheln", _lagen("res://textures/figur_kacheln.png"))
+		_stoff.set_shader_parameter("tattoos", _lagen(TATTOOS))
 	return _stoff
 
 
@@ -282,6 +395,10 @@ static func _lesen(me: Mesh) -> Array:
 
 ## "Ob9_Torso" -> in welcher Datei steckt das Stück?
 static func _datei(name: String) -> String:
+	if name.begins_with("Brust") or name.begins_with("Krempel"):
+		return GLB3
+	if name.get_slice("_", 0) in ["Muetze", "Pony1", "Pony2", "Pony3", "DuttTief"]:
+		return HUETE
 	var k: String = {"Ob": "ob", "Ho": "ho", "Sc": "sc", "Ja": "ja", "Um": "um", "Ha": "hl"}.get(name.left(2), "")
 	return GLB2 if k != "" and name.substr(2, 1).is_valid_int() and int(name.substr(2).get_slice("_", 0)) >= int(L.NEU215[k]) else GLB
 
@@ -313,12 +430,20 @@ static func netze(main: Node, a: Dictionary) -> Dictionary:
 
 static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> ArrayMesh:
 	var liste := _liste(a, teil)
-	var haut: Color = a.get("haut_f", L.HAUT[L.wert(a, "hf")][1])
+	var haut: Color = a.get("haut_f", L.farbe(L.HAUT, L.wert(a, "hf")))
 	var haar := haarfarbe(a)
-	var iris: Color = L.IRIS[L.wert(a, "af")][1]
+	var iris: Color = L.farbe(L.IRIS, L.wert(a, "af"))
 	var gurt: Color = a.get("gurt_f", Color(0.38, 0.2, 0.08))
 	var extra: Array = a.get("extra", []).filter(func(e): return e.teil == teil)   # Hut, langer Bart, Kapitel-Stücke
-	var key := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [teil, liste, haut, haar if teil == "Head" else "", iris if teil == "Head" else "", gurt if teil == "Torso" else "", a.get("tat", "") if teil.begins_with("Arm") else "", extra.map(func(e): return e.key), [k.b, k.s, k.l]]
+	var tat := tattoo(a, teil)
+	var kopf: bool = teil == "Head" and not a.get("wb", false)
+	var hut := hut_art(a) if kopf else ""
+	var ort := hut_ort(a)
+	var hin := ort.affine_inverse()
+	var hv: float = L.wert(a, "hv") / 50.0 - 1.0
+	var bv: float = L.wert(a, "bv") / 50.0 - 1.0
+	var hinten: float = 0.36 if L.wert(a, "um") > 0 or L.wert(a, "ja") > 0 or L.wert(a, "ob") == 4 else 0.29
+	var key := "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [[L.wert(a, "hs"), L.wert(a, "hw"), hut, hv, bv, hinten] if kopf else "", teil, liste, haut, haar if teil == "Head" else "", iris if teil == "Head" else "", gurt if teil == "Torso" else "", [tat, a.tat_f] if tat > 0.0 else "", extra.map(func(e): return e.key), [k.b, k.s, k.l]]
 	if _netze.has(key):
 		var da: ArrayMesh = _netze[key]
 		_netze.erase(key)
@@ -334,18 +459,20 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 	var hh: float = HOEHE[teil][1] - lo
 	var stuecke := []   # [Flächen, Farbe 1, Farbe 2, Muster, wie, Transform]
 	for e in liste:
-		if e[0] == "#tat":
-			_tattoo(a.tat, a.tat_f, -1.0 if teil == "ArmL" else 1.0, ps, ns, cs, c2, uv, ix)
-			continue
-		stuecke.append([_lesen(main.glb_mesh(_datei(e[0]), e[0])), e[1], e[2], e[3], e[4], Transform3D.IDENTITY, _rolle(teil, e[0])])
+		var datei := _datei(e[0])
+		stuecke.append([_lesen(main.glb_mesh(datei, e[0] if datei != HUETE else e[0].get_slice("_", 0))), e[1], e[2], e[3], e[4], ort if e[4] == "aufhut" else Transform3D.IDENTITY, _rolle(teil, e[0]), e[0]])
 	for e in extra:
-		stuecke.append([_lesen(main.glb_mesh(e.datei, e.netz)), Color.WHITE, Color.WHITE, 0, e.get("wie", ""), e.get("ort", Transform3D.IDENTITY), _rolle(teil, e.netz)])
+		stuecke.append([_lesen(main.glb_mesh(e.datei, e.netz)), Color.WHITE, Color.WHITE, 0, e.get("wie", ""), e.get("ort", Transform3D.IDENTITY), _rolle(teil, e.netz), e.netz])
 	for st in stuecke:
 		var wie: String = st[4]
 		var tr: Transform3D = st[5]
 		var ohne := tr == Transform3D.IDENTITY
 		var saum: float = L.SAUM[int(wie)] if wie.begins_with("unter") else -1.0
 		var nb := tr.basis.inverse().transposed()
+		var nm: String = st[7]
+		var haarig: bool = kopf and (nm.begins_with("Haar") or nm.begins_with("Bart"))
+		var drunter: bool = hut != "" and not (nm.begins_with("Hut") or nm in ["Muetze_Head", "NarrenHut", "DuttTief_Head"])
+		var haut_da: bool = tat > 0.0 and (nm.begins_with("Haut") or nm.begins_with("Brust"))
 		for fl in st[0]:
 			var name: String = fl[3]
 			var farbe: Color = fl[4]
@@ -380,24 +507,16 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 			var ab := ps.size()
 			var pv: PackedVector3Array = fl[0]
 			var nv: PackedVector3Array = fl[1]
-			var z8 := [zwei.r, zwei.g, zwei.b, float(mu)]
+			var z8 := [zwei.r, zwei.g, zwei.b, float(mu)] if not haut_da or name != "Haut" else [a.tat_f.r, a.tat_f.g, a.tat_f.b, tat]
 			for i in pv.size():
 				var p := pv[i] if ohne else tr * pv[i]
 				if saum > 0.0:
 					p = _platt(p, saum)
 				match wie:
-					"muetze", "hut":  # Haare unter dem Hut flach drücken
-						if p.y > 0.1 and wie == "muetze":
-							p.x *= 0.91
-							p.z *= 0.91
-						if p.y > 0.26:
-							p.y = 0.26 + (p.y - 0.26) * 0.08
 					"wange":  # über dem Vollbart, sonst schauen nur zwei rote Ecken heraus
 						p = Vector3(p.x * 0.93, p.y + 0.05, p.z - 0.004)
 					"imbart":
 						p.z -= 0.042
-					"hoch":
-						p.y += 0.042
 					"weiter":
 						p = Vector3(p.x * 1.1, p.y + 0.012, p.z * 1.12)
 					"kragen":
@@ -406,6 +525,10 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 						p.z += signf(p.z) * 0.024 * smoothstep(0.62, 0.7, p.y)
 					"flach":  # Kapitel-Stücke über einer Jacke
 						p = Vector3(p.x * 1.06, p.y, p.z * 1.2)
+				if haarig:
+					p = _laenge(p, wie == "haar", hv if wie == "haar" else bv, hinten)
+				if drunter:
+					p = _unter_hut(p, hut, ort, hin, wie == "haar")
 				ps.append(p)
 				ns.append(nv[i] if ohne else (nb * nv[i]).normalized())
 				cs.append(Color(farbe.r, farbe.g, farbe.b, clampf((p.y - lo) / hh, 0.0, 1.0)))
@@ -414,8 +537,10 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 			for i in fl[2]:
 				ix.append(ab + i)
 	var jacke: bool = L.wert(a, "ja") > 0
-	if k.b != 0.0 or k.s != 0.0 or k.l != 0.0 or jacke and teil == "Head":
+	var verformt: bool = k.b != 0.0 or k.s != 0.0 or k.l != 0.0 or jacke and teil == "Head"
+	if verformt:
 		ps = _formen(teil, ps, k, 0.045 if jacke else 0.0)
+	if verformt or hut != "" or kopf and (hv != 0.0 or bv != 0.0):
 		for i in range(0, ix.size(), 3):  # Kanten bleiben Kanten: jede Fläche bekommt ihre neue Richtung
 			var a0 := ps[ix[i]]
 			var n := (ps[ix[i + 2]] - a0).cross(ps[ix[i + 1]] - a0)
@@ -445,14 +570,12 @@ static func _netz(main: Node, a: Dictionary, teil: String, k: Dictionary) -> Arr
 	return me
 
 
-## Für die Hände in der Ich-Sicht: [Ärmel, Ärmel zweite Farbe, Hand, Härchen am Arm]
+## Für die Hände in der Ich-Sicht: [Ärmel, Ärmel zweite Farbe, Hand, Härchen am Arm, Haut]
 static func armfarben(a: Dictionary) -> Array:
-	var haut: Color = L.HAUT[L.wert(a, "hf")][1]
+	var haut: Color = L.farbe(L.HAUT, L.wert(a, "hf"))
 	var hand: Color = a.hand_f if int(a.get("hand", -1)) >= 0 and a.has("hand_f") else haut
 	var st: Array = _paar(a, "ja") if L.AERMEL.ja[L.wert(a, "ja")] == 0 else _paar(a, "ob")
-	if L.AERMEL.ja[L.wert(a, "ja")] != 0 and L.AERMEL.ob[L.wert(a, "ob")] == 2:
-		st = [haut, haut]
-	return [st[0], st[1] if st.size() > 2 and int(st[2]) > 0 else (st[0] as Color).darkened(0.25) if st.size() > 2 else haut, hand, hand if hand != haut else haarfarbe(a)]
+	return [st[0], st[1] if int(st[2]) > 0 else (st[0] as Color).darkened(0.25), hand, hand if hand != haut else haarfarbe(a), haut]
 
 
 ## Die Wollmütze allein (quatsch.gd: geklauter Hut)
@@ -462,32 +585,6 @@ static func muetze(main: Node, a: Dictionary) -> ArrayMesh:
 	b["hut"] = -1
 	b.erase("extra")
 	return _netz(main, b, "Head", {"b": 0.0, "s": 0.0, "l": 0.0})
-
-
-## Tattoo als kleine Flächen auf dem Unterarm (vorher ein eigenes Bild mit eigenem Stoff je Arm)
-static func _tattoo(zeilen: Array, farbe: Color, se: float, ps: PackedVector3Array, ns: PackedVector3Array, cs: PackedColorArray, c2: PackedFloat32Array, uv: PackedVector2Array, ix: PackedInt32Array) -> void:
-	const P := 0.0125
-	for y in zeilen.size():
-		var z: String = zeilen[y]
-		var x := 0
-		while x < z.length():
-			if z[x] != "X":
-				x += 1
-				continue
-			var ende := x
-			while ende < z.length() and z[ende] == "X":
-				ende += 1
-			var ab := ps.size()
-			for e in [[x, y], [ende, y], [ende, y + 1], [x, y + 1]]:
-				var py: float = -0.335 - e[1] * P
-				var r := lerpf(0.108, 0.0765, clampf((-0.37 - py) / 0.085, 0.0, 1.0)) if py < -0.37 else lerpf(0.091, 0.108, clampf((-0.28 - py) / 0.09, 0.0, 1.0))
-				ps.append(Vector3(se * (0.012 + r * 0.924 + 0.005), py, -0.02 - se * (e[0] - 5) * P))
-				ns.append(Vector3(se, 0, 0))
-				cs.append(Color(farbe.r, farbe.g, farbe.b, 0.6))
-				c2.append_array([1.0, 1.0, 1.0, 0.0])
-				uv.append(Vector2(10, 0))
-			ix.append_array([ab, ab + 1, ab + 2, ab, ab + 2, ab + 3])
-			x = ende
 
 
 # ================================================================ Eigene Figur irgendwo hinstellen
