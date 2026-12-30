@@ -12865,7 +12865,8 @@ func _selftest() -> void:
 		if 0 in prog.get("schaetze", []):
 			gf.append("schatz-ohne-bild")
 		geschichten.req_bild(0)
-		geschichten.req_schatz(0)
+		geschichten.req_schatz(0)  # graben
+		geschichten.req_schatz(0)  # Kiste aufmachen
 		if not 0 in prog.get("schaetze", []) or not geschichten.badge_has("anfang", _pname(1)) == (unlocked_zone >= 2):
 			gf.append("schatz")
 		var dt1 := day_time

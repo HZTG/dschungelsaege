@@ -1681,10 +1681,11 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("zerhau_id"):  # Update 214: Kisten, Fässer, Kürbisse
 		_hide_weak()
 		if _in_reichweite(hit):
-			main.aim_text = main.funktionen.zerhau.schild(c.get_meta("zerhau_id"))
+			var zh: Node = main.funktionen.aufhieb if c.get_meta("zerhau_id") is String else main.funktionen.zerhau  # Update 222: Truhen und Geschenke
+			main.aim_text = zh.schild(c.get_meta("zerhau_id"))
 			if chopping and chop_timer <= 0.0:
 				chop_timer = main.tool_cd()
-				main.funktionen.zerhau.hau(c.get_meta("zerhau_id"), hit.position)
+				zh.hau(c.get_meta("zerhau_id"), hit.position)
 		return
 	elif c.has_meta("skel_id"):
 		_hide_weak()

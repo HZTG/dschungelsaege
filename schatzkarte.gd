@@ -1,8 +1,8 @@
 extends "res://wald216.gd"
 ## Update 216: Schatzkarten führen jetzt zu einem richtigen Schatz. Wer eine im Rucksack aufmacht, sieht einen gemalten Plan mit Wegen und rotem Kreuz.
-## Am Kreuz im Wald gräbt man dreimal, dann springt eine Kiste heraus. Manchmal war der Maulwurf schneller, manchmal liegt die nächste Karte darin.
+## Am Kreuz im Wald gräbt man dreimal, dann springt eine Kiste heraus (Update 222: mit der Axt aufschlagen oder [E], aufhieb.gd). Manchmal war der Maulwurf schneller, manchmal liegt die nächste Karte darin.
 ## Der Plan steht groß da, wenn man die Karte öffnet, und klein, sobald man kurz stehen bleibt. Das Kreuz ist auch auf der Weltkarte.
-## Host: prog.wald216.schatz {x0, z0: Dezimeter, h0: Stiche + 1 (0 = leer) für Platz 0 bis 3, n: gefunden}. Aufruf: main._use_map -> neu(peer)
+## Host: prog.wald216.schatz {x0, z0: Dezimeter, h0: Stiche + 1 (0 = leer, STICHE + 1 = die Kiste steht da), r0: Drehung in Grad für Platz 0 bis 3, n: gefunden}. Aufruf: main._use_map -> neu(peer)
 
 const PLAETZE := 4
 const STICHE := 3
@@ -21,6 +21,14 @@ var wege_um := Vector3.INF
 
 func aktiv(k: int) -> bool:
 	return int(stand("schatz").get("h%d" % k, 0)) > 0
+
+
+func kiste_da(k: int) -> bool:
+	return int(stand("schatz").get("h%d" % k, 0)) > STICHE
+
+
+func kiste_dreh(k: int) -> float:
+	return deg_to_rad(int(stand("schatz").get("r%d" % k, 0)))
 
 
 func ort_k(k: int) -> Vector3:
@@ -148,7 +156,7 @@ func _malen() -> void:
 
 func _abgleich() -> void:
 	for k in PLAETZE:
-		var da: bool = aktiv(k) and ich_ab(ort_k(k)) < 90.0
+		var da: bool = aktiv(k) and not kiste_da(k) and ich_ab(ort_k(k)) < 90.0
 		if da and not kreuz.has(k):
 			var n := Node3D.new()
 			main.add_child(n)
@@ -163,14 +171,14 @@ func _abgleich() -> void:
 
 
 func target(_p: Vector3) -> Array:
-	for k in kreuz:
+	for k in PLAETZE:
 		if aktiv(k) and fk.schaut(ort_k(k) + Vector3(0, 0.3, 0), 3.2, 0.6):
 			return ["schatz", k]
 	return []
 
 
-func prompt(_t: Array) -> String:
-	return "[E] Nach dem Schatz graben"
+func prompt(t: Array) -> String:
+	return "[E] Schatzkiste aufmachen" if kiste_da(int(t[1])) else "[E] Nach dem Schatz graben"
 
 
 func use(t: Array) -> void:
@@ -183,21 +191,33 @@ func req_grab(k: int) -> void:
 	if k < 0 or k >= PLAETZE or not aktiv(k) or not darf(s, ort_k(k), 5.0, 350):
 		return
 	var h := int(stand("schatz")["h%d" % k])
-	if h < STICHE:
-		merke("schatz", "h%d" % k, h + 1)
-		grab_fx.rpc(ort_k(k), h, "", s)
+	if h > STICHE:
+		oeffnen(k, s)
 		return
 	var o := ort_k(k)
-	merke("schatz", "h%d" % k, 0)
+	if h == STICHE:  # die Kiste kommt heraus, das Schloss schaut zum Gräber
+		var zu: Vector3 = main._player(s).global_position - o
+		merke("schatz", "r%d" % k, int(rad_to_deg(atan2(-zu.x, -zu.z))))
+	merke("schatz", "h%d" % k, h + 1)
+	grab_fx.rpc(k, o, h)
+
+
+## Host: Spieler s macht die Kiste auf, mit [E] oder mit der Axt (aufhieb.gd)
+func oeffnen(k: int, s: int) -> void:
+	if not kiste_da(k):
+		return
+	var o := ort_k(k)
 	merke("schatz", "n", int(stand("schatz").get("n", 0)) + 1)
 	var topf := []
 	for f in FUND:
 		for i in f[1]:
 			topf.append(f[0])
 	var was: String = topf.pick_random()
-	grab_fx.rpc(o, STICHE, was, s)
 	var gabe: Array = {"truhe": [16.0, "honig", 2, "Eine Schatzkiste! Mit Honig. Der Pirat war wohl ein Bär."], "maulwurf": [8.0, "banane", 2, "Der Maulwurf war zuerst da. Er teilt aber."],
 		"karte": [6.0, "karte", 1, "In der Kiste lag noch eine Karte. Es geht weiter!"], "konfetti": [8.0, "ente", 1, "Die Kiste ist explodiert. Vor Freude."], "gold": [12.0, "gold", 1, "Eine goldene Frucht! Sie hat jemand sehr gut versteckt."]}[was]
+	fk.aufhieb.auf("k%d" % k, [["taler", 7], [gabe[1], gabe[2]]], s)
+	merke("schatz", "h%d" % k, 0)
+	auf_fx.rpc(o, was)
 	var g: float = fk.preis(gabe[0])
 	main.money += g
 	main._give(s, gabe[1], gabe[2])
@@ -206,41 +226,38 @@ func req_grab(k: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func grab_fx(o: Vector3, h: int, was: String, _s: int) -> void:
+func grab_fx(k: int, o: Vector3, h: int) -> void:
 	if headless or ich_ab(o) > 60.0:
 		return
 	main.play_sfx("erde", o, 2.0, 0.9 + 0.1 * h)
 	main.chips(o + Vector3(0, 0.3, 0), Color(0.36, 0.25, 0.16), 18)
-	if was == "":
+	if h < STICHE:
 		main.float_text(o + Vector3(0, 1.6, 0), main.tr(TIEFE[clampi(h - 1, 0, 1)]), Color(1, 0.93, 0.7), 46)
 		return
-	var n := Node3D.new()
-	main.add_child(n)
-	n.position = o
-	n.rotation.y = atan2(o.x - main.local_player.global_position.x, o.z - main.local_player.global_position.z)
-	ding("Grube", n, Vector3.ZERO, 0.8)
-	var kiste := ding("Kiste", n, Vector3(0, -0.9, 0), 0.9, GW)
-	var tw := kiste.create_tween()
-	tw.tween_property(kiste, "position:y", 1.5, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(kiste, "position:y", 0.05, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tw.tween_callback(func():
-		main.play_sfx("kiste", o, 2.0)
-		main.play_sfx("fanfare", o, -2.0, 1.1)
-		main.chips(o + Vector3(0, 1.0, 0), Color(1, 0.84, 0.3), 30)
-		if was == "konfetti":
-			kiste.visible = false
-			main.play_sfx("bumm", o, 2.0)
-			for i in 4:
-				main.confetti_at(o + Vector3(randf_range(-1, 1), 1.0 + i * 0.6, randf_range(-1, 1)))
-		elif was == "maulwurf":
-			var m := ding("Maulwurf", n, Vector3(0, 0.6, 0), 0.9)
-			ding("PostMuetze", m, Vector3(0, 0.93, -0.1))
-			plopp(m, 0.9)
-			main.play_sfx("quiek", o, 0.0)
-			main.float_text(o + Vector3(0, 2.8, 0), main.tr("Besetzt! Ach so, dein Schatz? Na gut. Halbe, halbe."), Color(1, 0.93, 0.7), 46)
-		else:
-			main.confetti_at(o + Vector3(0, 1.6, 0)))
-	fort(n, 12.0)
+	var grube := ding("Grube", main, o, 0.8)
+	fort(grube, 20.0)
+	fk.aufhieb.springt("k%d" % k)
+
+
+## Was außer Beute noch in der Kiste steckte
+@rpc("authority", "call_local", "reliable")
+func auf_fx(o: Vector3, was: String) -> void:
+	if headless or ich_ab(o) > 60.0:
+		return
+	if was == "konfetti":
+		main.play_sfx("bumm", o, 2.0)
+		for i in 4:
+			main.confetti_at(o + Vector3(randf_range(-1, 1), 1.0 + i * 0.6, randf_range(-1, 1)))
+	elif was == "maulwurf":
+		var m := ding("Maulwurf", main, o + Vector3(0, 0.35, 0), 0.9)
+		m.rotation.y = atan2(o.x - main.local_player.global_position.x, o.z - main.local_player.global_position.z)
+		ding("PostMuetze", m, Vector3(0, 0.93, -0.1))
+		plopp(m, 0.9)
+		fort(m, 9.0)
+		main.play_sfx("quiek", o, 0.0)
+		main.float_text(o + Vector3(0, 2.8, 0), main.tr("Besetzt! Ach so, dein Schatz? Na gut. Halbe, halbe."), Color(1, 0.93, 0.7), 46)
+	else:
+		main.confetti_at(o + Vector3(0, 1.6, 0))
 
 
 func selbsttest() -> Array:
@@ -261,7 +278,9 @@ func selbsttest() -> Array:
 		main.local_player.global_position = los_
 	for k in PLAETZE:
 		main.local_player.global_position = ort_k(k) + Vector3(0, 0.3, 1.0)
-		for i in STICHE:
+		for i in STICHE + 1:  # dreimal graben, einmal aufmachen
+			if kiste_da(k) != (i == STICHE):
+				f.append("schatzkarte: Kiste nach %d Stichen" % i)
 			ms.clear()
 			req_grab(k)
 		if aktiv(k):
@@ -299,5 +318,9 @@ func posen() -> void:
 		await get_tree().create_timer(1.5).timeout])
 	main.shot_posen.append(["schatz_maulwurf", func():
 		hin.call(4.2)
-		grab_fx(ort_k(0), 3, "maulwurf", 1)
-		await get_tree().create_timer(1.4).timeout])
+		merke("schatz", "h0", STICHE + 1)
+		grab_fx(0, ort_k(0), 3)
+		await get_tree().create_timer(1.0).timeout
+		fk.aufhieb.bruch("k0", [["taler", 7], ["banane", 2]], 1)
+		auf_fx(ort_k(0), "maulwurf")
+		await get_tree().create_timer(1.2).timeout])
