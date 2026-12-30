@@ -604,6 +604,8 @@ func zoom_k() -> float:
 
 
 func squash() -> void:
+	if main.hs.ms.laeufe.has(peer_id):
+		return  # mitten im Meisterschlag trifft ihn nichts
 	squash_t = 0.6 if main.zw_lvl("ruestung") > 0 else 2.5  # Update 44: Zwergen-Ruestung
 
 
@@ -1179,6 +1181,7 @@ func _update_visuals(delta: float) -> void:
 		ruck_t = maxf(0.0, ruck_t - delta * 5.0)
 		for l in back_logs:
 			l.scale.y = (1.0 + 0.16 * sin(ruck_t * PI))
+	main.hs.ms.haltung(self)  # Update 222: Meisterschlag
 	bew.merken()
 	var nick := model.rotation
 	if has_meta("foto_pose") and main.funktionen:
@@ -1681,10 +1684,11 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("zerhau_id"):  # Update 214: Kisten, Fässer, Kürbisse
 		_hide_weak()
 		if _in_reichweite(hit):
-			main.aim_text = main.funktionen.zerhau.schild(c.get_meta("zerhau_id"))
+			var zh: Node = main.funktionen.aufhieb if c.get_meta("zerhau_id") is String else main.funktionen.zerhau  # Update 222: Truhen und Geschenke
+			main.aim_text = zh.schild(c.get_meta("zerhau_id"))
 			if chopping and chop_timer <= 0.0:
 				chop_timer = main.tool_cd()
-				main.funktionen.zerhau.hau(c.get_meta("zerhau_id"), hit.position)
+				zh.hau(c.get_meta("zerhau_id"), hit.position)
 		return
 	elif c.has_meta("skel_id"):
 		_hide_weak()

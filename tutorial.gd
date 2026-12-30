@@ -70,7 +70,7 @@ const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Die weiche Stelle in der Rinde macht dreifachen Schaden."],
 	 ["Im Takt hacken", "Hau genau dann zu, wenn der Rand der weichen Stelle hell aufblitzt. Das macht mehr Schaden. Einfach gedrückt halten geht genauso gut wie früher."],
 	 ["Rinde sprengen", "Triff bei dicken Bäumen dreimal die weiche Stelle, dann platzt die Rinde auf."],
-	 ["Meisterschlag", "Hau bei einem dicken Baum im Takt auf die weiche Stelle. Einmal am Tag fällt er dann mit einem einzigen Hieb."],
+	 ["Meisterschlag", "Hau bei einem dicken Baum im Takt auf die weiche Stelle. Einmal am Tag fällt er dann mit einem einzigen Hieb, und du siehst es wie im Film. Mit der Leertaste überspringst du das."],
 	 ["Der sture Baum", "Manchmal wacht ein dicker Baum auf und ärgert dich. Hack einfach weiter. In seiner Nase steckt ein Kraft-Trank."],
 	 ["Funde im Stamm", "Schau dir die Stämme an. Manchmal steckt eine alte Axt, ein Stiefel oder Bernstein drin. Fäll den Baum, dann fällt es heraus."],
 	 ["Dicke reißen junge mit", "Ein dicker Baum reißt manchmal einen jungen mit um."],

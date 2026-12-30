@@ -7647,6 +7647,8 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 		if t_size[idx] == 2:
 			tut_flags["dick"] = true
 	var tp := tree_pos(idx)
+	if film.an:
+		return  # die Szene braucht keinen Ruf und fasst ihre Kamera selbst an
 	if t_size[idx] == 2 and local_player and local_player.global_position.distance_to(tp) < 30.0:  # Ruf nur bei den dicken
 		float_text(tp + Vector3(0, minf(tree_h(idx) * 0.7, 5.0), 0), ["TIMBER!", "BAUM FÄLLT!", "ACHTUNG!", "TIMBEEER!"][randi() % 4], Color(1, 0.75, 0.25), 72)
 	if is_giant(idx) and local_player and local_player.global_position.distance_to(tp) < 35.0:
@@ -12871,7 +12873,8 @@ func _selftest() -> void:
 		if 0 in prog.get("schaetze", []):
 			gf.append("schatz-ohne-bild")
 		geschichten.req_bild(0)
-		geschichten.req_schatz(0)
+		geschichten.req_schatz(0)  # graben
+		geschichten.req_schatz(0)  # Kiste aufmachen
 		if not 0 in prog.get("schaetze", []) or not geschichten.badge_has("anfang", _pname(1)) == (unlocked_zone >= 2):
 			gf.append("schatz")
 		var dt1 := day_time
@@ -13394,6 +13397,7 @@ func _shot() -> void:
 		shot_posen.append(["buehne", func(): _pose(bx * Vector3(-1.5, 2.2, 0), bx * Vector3(5.7, 1.0, 0), -0.12)])
 		shot_posen.append(["buehne_seite", func(): _pose(bx * Vector3(1.0, 3.0, 6.5), bx * Vector3(5.5, 0.8, -1.0), -0.3)])
 	if local_player:
+		hs.ms.posen(args)
 		zonen.posen()
 	if "--rundgang" in args and local_player:  # Prüf-Rundgang: Camp von oben, die vier Viertel, Zonen
 		var c0 := _flat(CENTER)
@@ -19938,6 +19942,8 @@ const FALL_ZEIT := [1.0, 1.05, 1.4]
 func fall_time(idx: int) -> float:
 	if idx == stur.baum:
 		return stur.FALL
+	if hs.ms.faellt_langsam(idx):
+		return hs.ms.FALL
 	return 1.7 if is_giant(idx) else FALL_ZEIT[t_size[idx]]
 
 

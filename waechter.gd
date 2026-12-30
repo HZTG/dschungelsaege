@@ -37,6 +37,7 @@ var atk_n := 0
 var spawn_acc := 0.0
 var exp_ende := 0.0             # Host + Clients: wann die Expedition endet (0 = keine)
 var truhe_auf := false
+var truhe_los := false      # Update 222: sie ist gerade aufgegangen, gleich geht es heim
 var wartet_gesagt := false      # Host
 var dabei: Array = []           # Host: Namen, die in diesem Lauf schon drin waren
 var mit_geld := true            # Host: einer der ersten drei Läufe heute
@@ -48,7 +49,6 @@ var karte_sig := ""
 var tor_nebel: MeshInstance3D
 var steine: Array = []
 var stein_rune: BaseMaterial3D
-var truhe: Node3D
 var hud: Label
 var trick: Node                 # waechter_trick.gd: die zehn Wächter-Arten
 
@@ -588,6 +588,7 @@ func lauf_stand(st: int, w: Array, k: Array) -> void:
 func exp_stand(ende: float, auf: bool) -> void:
 	exp_ende = ende
 	truhe_auf = auf
+	truhe_los = truhe_los and auf
 	if ende <= 0.0:
 		main.frage.weg("nebel")
 	if ende <= 0.0 and main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(EXP_POS)) < EXP_R + 30.0:
@@ -598,7 +599,23 @@ func exp_stand(ende: float, auf: bool) -> void:
 func req_truhe() -> void:
 	if not multiplayer.is_server() or not await main.netzwelt.war_bei(main._sender(), EXP_POS, 3.0) or not truhe_auf or exp_ende <= 0.0:
 		return
-	_exp_schluss(true)
+	truhe_oeffnen(main._sender())
+
+
+## Host: mit [E] oder mit der Axt (aufhieb.gd). Erst hüpft die Beute heraus, dann geht es zurück ins Camp
+func truhe_oeffnen(s: int) -> void:
+	if truhe_los or not truhe_auf or exp_ende <= 0.0:
+		return
+	los_stand.rpc(true)
+	main.funktionen.aufhieb.auf("n0", [["taler", 9], ["juwel", 2], ["gold", 1 + n_karte("gold")]], s)
+	get_tree().create_timer(3.4).timeout.connect(func():
+		if truhe_los and exp_ende > 0.0 and main.in_game:
+			_exp_schluss(true))
+
+
+@rpc("authority", "call_local", "reliable")
+func los_stand(an: bool) -> void:
+	truhe_los = an
 
 
 func _exp_schluss(geschafft: bool) -> void:
@@ -687,11 +704,6 @@ func _nebeltal() -> void:
 		var a := TAU * k / 5.0
 		l.position = EXP_POS + Vector3(cos(a) * 30.0, 6, sin(a) * 30.0)
 		main.add_child(l)
-	truhe = MeshInstance3D.new()
-	truhe.mesh = main.glb_mesh(GLB, "NebelTruhe")
-	truhe.position = EXP_POS
-	truhe.scale = Vector3.ONE * 1.4
-	main.add_child(truhe)
 	var heim := MeshInstance3D.new()
 	heim.mesh = main.glb_mesh(GLB, "ExpTor")
 	heim.position = EXP_POS + Vector3(0, 0, EXP_R - 4.0)
@@ -826,8 +838,6 @@ func _vis() -> void:
 			elif stufe >= STUFEN:
 				was = "Fällt den NEBEL-RIESEN!"
 			hud.text = "NEBELTAL  Stufe %d/%d   %d:%02d   %s" % [stufe, STUFEN, int(rest) / 60, int(rest) % 60, was]
-	if truhe:
-		truhe.rotation.y = 0.1 * sin(Time.get_ticks_msec() * 0.004) if truhe_auf else 0.0
 
 
 ## Update 116: Selbsttest für den Nebeltal-Lauf (Host). "" = alles gut.
@@ -899,6 +909,9 @@ func selbsttest_lauf() -> String:
 	if lade != "":
 		return lade
 	req_truhe()
+	if not truhe_los:
+		return "truhe geht nicht auf"
+	_exp_schluss(true)  # sonst erst, wenn die Beute draußen ist
 	if stufe != 0 or exp_ende > 0.0 or main.money <= m0 or not karten.is_empty():
 		return "ende stufe=%d" % stufe
 	if int(main.beute.daten(main._pname(1)).n) <= a0:
