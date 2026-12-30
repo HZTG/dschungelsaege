@@ -16788,7 +16788,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"opa": "Opa erzählt, und er hat Arbeit für euch.",
 	"bild": "Ein altes Bild. Es verrät, wo ein Schatz liegt.",
 	"sterne": "Klick die Sterne der Reihe nach an: 1, 2, 3 ...",
-	"look": "Zieh an der Figur, dann dreht sie sich. Mit dem Mausrad holst du sie heran.",
+	"look": "Zieh an der Figur, dann dreht sie sich. + holt sie näher heran.",
 	"haendler": "Nur kurz da! Danach zieht er weiter.",
 	"schnitzen": "Jeder Stern bringt dem Team +0,4 % Geld.",
 	"bruni": "Sie kauft Erze zum besseren Preis.",

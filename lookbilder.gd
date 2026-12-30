@@ -295,7 +295,7 @@ static func selbsttest(main: Node) -> Array:
 		var kb := BAU.koerper(a)
 		if absf((BAU.HUEFTE + float(kb.l)) * float(kb.g) + BAU.sitz(kb) - BAU.HUEFTE) > 0.001:
 			f.append("figur: Po neben dem Sitz")
-	if viele > 6500:
+	if viele > 7000:   # Runde 222: Hüte in Kopfform, Mütze und Pony sind feiner
 		f.append("figur: %d Dreiecke" % viele)
 	for k in L.STUECKE:
 		if L.STUECKE[k].size() != int(L.WERTE[k][0]) + 1:

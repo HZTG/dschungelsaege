@@ -112,7 +112,7 @@ func _aermel(hand: Mesh) -> ArrayMesh:
 
 # ---------------------------------------------------------------- Runde 222: nackter Unterarm mit Tattoo
 
-const ARM := [[0.28, 0.226, 0.03], [0.75, 0.262, 0.035], [1.25, 0.285, 0.045], [3.2, 0.31, 0.05]]   # hinter der Hand: [wie weit, Dicke, Höhe der Mitte]
+const ARM := [[0.14, 0.09, 0.03], [0.26, 0.2, 0.03], [0.75, 0.262, 0.035], [1.25, 0.285, 0.045], [3.2, 0.31, 0.05]]   # hinter der Hand: [wie weit, Dicke, Höhe der Mitte]
 const TAT_WINKEL := [2.3, 4.9]   # Mitte vom Tattoo: oben, etwas zum Daumen hin. Und innen, sonst sieht man es mit offener Hand nie
 const TAT_ORT := 0.72
 var arm_haut := Color.WHITE

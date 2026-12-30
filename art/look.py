@@ -163,9 +163,9 @@ hut(o, "Hut9")
 o = []
 for q in (0.0, pi):   # zwei Ranken umeinander, offen in der Mitte
     ps = [Vector((RX * cos(t) * (1 + 0.03 * sin(6 * t + q)), (RF if sin(t) > 0 else RB) * sin(t) * (1 + 0.03 * sin(6 * t + q)), -0.03 + 0.012 * cos(6 * t + q))) for t in [2 * pi * i / 24 for i in range(25)]]
-    o.append(loft_pfad([(v, 0.016, 0.016) for v in ps], LEAF if q else LEAF2, 4, Vector((0, 0, 1))))
-for j in range(12):
-    a = 2 * pi * j / 12 + 0.26
+    o.append(loft_pfad([(v, 0.016, 0.016) for v in ps], LEAF if q else LEAF2, 3, Vector((0, 0, 1))))
+for j in range(11):
+    a = 2 * pi * j / 11 + 0.26
     x, y = RX * 1.06 * cos(a), (RF if sin(a) > 0 else RB) * 1.06 * sin(a)
     n_ = Vector((cos(a), sin(a), 0.25)).normalized(); t_ = Vector((-sin(a), cos(a), 0)); u_ = n_.cross(t_)
     c_ = Vector((x, y, -0.03 + 0.012 * (-1) ** j))
@@ -202,7 +202,7 @@ kot = lambda m, l=0.1: [straehne(s * 1.32, s * 1.36, 0.13, l, m) for s in (-1, 1
 pony.append(join([straehne(a, a + d, 0.17, l, (HAAR, HAAR2)[i % 2], 0.004 * (i % 2)) for i, (a, d, l) in enumerate(((-0.72, -0.1, 0.06), (-0.42, 0.08, 0.075), (-0.12, -0.12, 0.062), (0.16, 0.1, 0.08), (0.45, -0.05, 0.06), (0.75, 0.12, 0.07)))] + kot(HAAR), "Pony1"))   # wuschelig
 pony.append(join([straehne(a, a + 0.42, 0.2, l, (HAAR, HAAR2)[i % 2], 0.005 * i) for i, (a, l) in enumerate(((-0.62, 0.05), (-0.34, 0.062), (-0.04, 0.074), (0.26, 0.086)))] + kot(HAAR, 0.12), "Pony2"))   # zur Seite gekämmt
 pony.append(join([kugel(tuple(strahl(a, RAND - 0.018 - 0.014 * (i % 2), 0.008)), 0.042 + 0.006 * (i % 2), (HAAR, HAAR2)[i % 2]) for i, a in enumerate([-1.45, -1.1, -0.76, -0.45, -0.15, 0.15, 0.45, 0.76, 1.1, 1.45])], "Pony3"))   # Locken
-dutt = join([kugel((0, -0.275, RAND - 0.07), 0.078, HAAR, 1.05, 0.9, 0.95), kugel((0.012, -0.325, RAND - 0.06), 0.045, HAAR2, 1.1, 0.8, 0.9), reif(0, 0.2, 0.012, C1, 10)], "DuttTief")
+dutt = join([kugel((0, -0.275, RAND - 0.07), 0.078, HAAR, 1.05, 0.9, 0.95), kugel((0.012, -0.325, RAND - 0.06), 0.045, HAAR2, 1.1, 0.8, 0.9)], "DuttTief")
 
 # Bart-Verlaengerungen: haengen unter dem Kinn (Kopf-Ursprung = Hals; Kinn ca. z -0.63, y 0.24)
 bart = []

@@ -50,7 +50,7 @@ class Umzug extends "res://grossmoment.gd":
 		match a:
 			"affe", "affe2":
 				r.f = Figuren.bauen(main, n, "affe", Vector3.ZERO, 0.0, 0, "")
-				fremd("look", "Hut9" if a == "affe2" else "Hut0", Vector3(0, 0.44, 0), r.f.kopf).scale = Vector3.ONE * 0.8
+				fremd("look", "Hut9" if a == "affe2" else "Hut0", Vector3(0, 0.44 if a == "affe2" else 0.49, 0), r.f.kopf).scale = Vector3.ONE * 0.8
 				if a == "affe":
 					var tr := fremd("spass", "Trommel", Vector3(0, 0.45, -0.52), r.f.k)
 					tr.scale = Vector3.ONE * 0.85
@@ -289,7 +289,7 @@ class Regen extends "res://grossmoment.gd":
 			g.position = Vector3(x, 0.7, 0)
 			floss.add_child(g)
 		kap = fremd("band2", "BTukan", Vector3(0.75, 0.36, -1.5), floss)
-		fremd("look", "Hut2", Vector3(0, 0.98, -0.1), kap).scale = Vector3.ONE * 0.62
+		fremd("look", "Hut2", Vector3(0, 1.02, -0.1), kap).scale = Vector3.ONE * 0.62
 		for i in KISTEN:
 			var k := teil("FKiste" if i % 2 == 0 else "FFass")
 			k.top_level = true

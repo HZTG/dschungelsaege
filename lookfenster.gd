@@ -152,7 +152,7 @@ func _links(v: BoxContainer) -> void:
 				var b := _klein(lupe, z[0], true, func(): _holen(z[1]))
 				b.custom_minimum_size = Vector2(50, 46)
 				b.clip_text = false
-				b.tooltip_text = "Näher heran oder weiter weg. Das Mausrad geht auch."
+				b.tooltip_text = "Näher heran oder weiter weg."
 			bild.add_child(lupe)
 		_figur_neu()
 		_blick()

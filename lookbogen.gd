@@ -109,7 +109,7 @@ func bild(name: String, reihen: Array, b: float, y: float) -> void:
 static func posen(m: Node) -> void:
 	var lo: Node = m.look
 	m.unlocked_zone = 25
-	var zieh := func(d: Dictionary): lo.req_aussehen({"tat": "", "ae": 0, "hs": 50, "hw": 50, "hf": 0, "ob_a": 0, "tc": 0, "hut": -1, "kap": 31}.merged(d, true))
+	var zieh := func(d: Dictionary): lo.req_aussehen({"tat": "", "ae": 0, "hs": 50, "hw": 50, "hf": 0, "ob_a": 0, "tc": 0, "hut": -1, "kap": 31, "tp": 0}.merged(d, true))
 	for e in [["gesicht", 0, {}, ""], ["koerper", 1, {"kb": 83, "kg": 37}, ""], ["kleidung", 2, {"ob_a": L.FREI + 0x1fd0c8}, "ob_a"], ["hut", 3, {"hut": 1, "ha": 2, "hs": 70, "hw": 60}, ""], ["extras", 4, {"tat": "Anker", "tp": 0, "tg": 70, "ae": 1}, ""],
 			["ruecken", 4, {"tat": "Axt", "tp": 3, "tg": 80, "ae": 3, "tc": L.FREI + 0xe030a0}, "tc"]]:
 		m.shot_posen.append(["look_" + e[0], func():
