@@ -308,6 +308,7 @@ func _camp_leute(delta: float) -> void:
 		for k in l.size():
 			var f := FIG.bauen(main, main, "holz", feuer() + WO[k], k * 2.0, LEUTE[k][1], LEUTE[k][2])
 			f.n.set_meta("darf_rein", true)
+			main.laufregel.dazu(f.n, 1.3)
 			f["name"] = fk.blase(f.n, 2.35)
 			f.name.text = str(l[k][0])
 			f.name.set_meta("gebrabbelt", [f.name.text, 1 << 60])  # nur ein Namensschild
@@ -365,7 +366,7 @@ func _treiben(f: Dictionary, was: int, k: int, delta: float) -> void:
 				arm_l = arm_r - 0.15
 	var w: Vector3 = main._flat(ziel - n.position)
 	if w.length() > 0.12:
-		n.position += w.normalized() * minf(w.length(), delta * tempo)
+		n.position = main.lplan.geh(f, n.position, n.position + w, delta * tempo, delta, true)
 		blick = atan2(-w.x, -w.z) + (PI if was == 5 and tut else 0.0)
 		var g := sin(t * 9.0)
 		hoch = absf(g) * 0.06

@@ -225,6 +225,7 @@ func _figur(z: int, p: Vector3) -> Dictionary:
 		k.add_child(mi)
 		f[e[0]] = mi
 	f["blase"] = fk.blase(n, 2.15)
+	main.laufregel.dazu(n, 1.4)
 	var body: StaticBody3D = fk.kollision(n, [[Vector3(0.5, 1.6, 0.5), Vector3(0, 0.8, 0)]])
 	body.collision_layer = 0  # man läuft durch ihn hindurch, er soll nie jemanden einklemmen
 	return f

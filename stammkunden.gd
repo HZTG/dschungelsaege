@@ -241,6 +241,7 @@ func _neu(id: String) -> void:
 		f.weg = []
 		f.zustand = "wartet"
 	figs[id] = f
+	main.laufregel.dazu(n, 1.4)
 
 
 func _name_text(id: String) -> void:
@@ -278,7 +279,7 @@ func _tick(id: String, f: Dictionary, delta: float) -> void:
 			f.weg.pop_front()
 		else:
 			laeuft = true
-			n.position += d.normalized() * minf(d.length(), SPEED * delta)
+			n.position = main.lplan.geh(f, main._flat(n.position), main._flat(ziel), SPEED * delta, delta, true)
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z) + main.wende, minf(1.0, delta * 8.0))
 	elif f.zustand == "kommt":
 		f.zustand = "wartet"

@@ -253,7 +253,7 @@ func _process(_delta: float) -> void:
 			for i in sw.falter.size():
 				var f: Node3D = sw.falter[i]
 				var a: float = t * (1.3 + i * 0.21) + i * 1.7 + si
-				f.global_position = m + Vector3(cos(a) * (0.9 + 0.3 * sin(t + i)), (i - 1) * 0.3 + sin(t * 2.3 + i) * 0.08, sin(a) * (0.9 + 0.3 * cos(t * 0.7 + i)))
+				f.global_position = main.laufregel.gesicht(m + Vector3(cos(a) * (0.9 + 0.3 * sin(t + i)), (i - 1) * 0.3 + sin(t * 2.3 + i) * 0.08, sin(a) * (0.9 + 0.3 * cos(t * 0.7 + i))))
 				f.rotation = Vector3(sin(t * 30.0 + i) * 0.6, -a, 0)  # Flügelschlag als Wackeln
 		for f in kasten_falter:
 			if f.material_override != main.funktionen.umriss():

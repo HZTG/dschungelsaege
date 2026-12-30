@@ -40,6 +40,7 @@ var pfau_beine: Array = []
 var pfau_rad: MeshInstance3D
 var pfau_t := 0.0     # > 0: Rad offen
 var pfau_goal := Vector3.ZERO
+var pfau_weg := {}
 var pfau_wait := 0.0
 var frogs: Array = [] # {node, home, hop}
 var eule_cam: MeshInstance3D
@@ -374,6 +375,7 @@ func _build_pfau() -> void:
 	pfau_rad.scale = Vector3.ONE * 0.05
 	pfau.add_child(pfau_rad)
 	pfau_goal = pfau.position
+	main.laufregel.dazu(pfau, 1.4)
 
 
 func _build_frogs() -> void:
@@ -432,6 +434,9 @@ func _build_swarms() -> void:
 		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		mt.albedo_color = Color(0.85, 1.0, 0.4)
+		mt.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA   # vor den Augen verschwinden sie
+		mt.distance_fade_min_distance = 0.8
+		mt.distance_fade_max_distance = 1.6
 		mt.emission_enabled = true
 		mt.emission = Color(0.8, 1.0, 0.3)
 		mt.emission_energy_multiplier = 4.0
@@ -523,6 +528,7 @@ func _comp_node(art: String) -> Dictionary:
 	lbl.add_to_group("wname")  # Update 87: Tiernamen nur beim Hinschauen
 	root.add_child(lbl)
 	add_child(root)
+	main.laufregel.dazu(root, 1.1)
 	return {"art": art, "node": root, "mesh": vis, "glow": glow, "light": l, "lbl": lbl, "t": 0.0, "vel": Vector3.ZERO, "beine": beine, "phase": 0.0}
 
 
@@ -560,6 +566,8 @@ func _comp_tick(delta: float) -> void:
 			goal = tour_ziel
 		var flat_d: float = main._flat(goal).distance_to(main._flat(n.global_position))
 		var np := n.global_position.lerp(goal, minf(1.0, delta * ((1.4 if traurig else 3.0) if flat_d < 12.0 else 20.0)))
+		if flat_d < 12.0 and flat_d > 0.3:   # sonst holt er gerade weit auf
+			np = main.lplan.geh(c, n.global_position, Vector3(goal.x, n.global_position.y, goal.z), main._flat(np).distance_to(main._flat(n.global_position)), delta, true)
 		var moved: float = main._flat(np).distance_to(main._flat(n.global_position))
 		var gy: float = p.global_position.y
 		c.t = maxf(0.0, float(c.t) - delta)
@@ -668,7 +676,12 @@ func _pfau_tick(delta: float) -> void:
 		else:
 			pfau_wait = 0.2  # da steht etwas, gleich woanders hin
 		return
-	pfau.position += d.normalized() * delta * 0.9
+	var vor := Vector3(pfau.position.x, 0, pfau.position.z)
+	pfau.position = main.lplan.geh(pfau_weg, vor, pfau_goal, delta * 0.9, delta)
+	if pfau_weg.fest:
+		pfau_goal = pfau.position   # dreht um
+	if pfau.position != vor:
+		d = pfau.position - vor
 	pfau.rotation.y = lerp_angle(pfau.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 5.0))
 	var g := Time.get_ticks_msec() * 0.0075
 	Figuren.schritt(pfau_beine, g, 0.55)

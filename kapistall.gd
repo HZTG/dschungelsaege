@@ -138,6 +138,7 @@ func bauen() -> void:
 		node.add_child(n)
 		var mi = TIERFIGUR.neu(main, "kapi", n)  # Update 170: rundes Kapi mit beweglichen Beinen
 		mi.scale = Vector3.ONE * 0.8
+		main.laufregel.dazu(n, 1.7, {"koerper": 0.55})
 		kapis.append({"n": n, "k": mi, "ziel": KAPI_PLAETZE[i], "warte": randf_range(2.0, 6.0), "mampf": 0.0})
 	_auffrischen()
 	_platz()

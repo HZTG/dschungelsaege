@@ -44,6 +44,7 @@ const GNOM_PAUSE := 140000         # ms: öfter kommt keiner (_gnom_tick: frühe
 var gnom_left := 0.0
 var gnom_flee := false
 var gnom_hop := 0.0
+var gnom_weg := {}                 # lagerplan.schritt merkt sich hier die Seite
 
 # ---- Schwert im Stein
 var schwert: Node3D
@@ -184,6 +185,7 @@ func _butterflies_tick(delta: float, pp: Vector3, day: bool) -> void:
 		var dir := Vector3(sin(b.h), 0, cos(b.h))
 		p += dir * delta * 1.7
 		p.y = lerpf(p.y, gy + 1.3 + sin(float(b.ph) * 0.05) * 0.9, delta * 0.8) + sin(float(b.ph) * 0.5) * delta * 0.6
+		p = main.laufregel.gesicht(p)
 		b.p = p
 		var fl := 0.2 + 0.8 * absf(sin(float(b.ph)))
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(b.h)) * Basis.from_scale(Vector3(fl, 1, 1)), p))
@@ -499,7 +501,7 @@ func _gnom_tick(delta: float, pl: Node3D) -> void:
 		main.play_sfx("kicher", gnom.position, 2.0, 1.6)
 	if gnom_flee:  # rennt etwas langsamer als Sprinten, schlaegt aber Haken
 		var away := to.normalized().rotated(Vector3.UP, sin(Time.get_ticks_msec() * 0.003) * 0.9)
-		gnom.position += away * 9.2 * delta
+		gnom.position = main.lplan.schritt(gnom_weg, Vector3(gnom.position.x, 0, gnom.position.z), Vector3(gnom.position.x, 0, gnom.position.z) + away * 3.0, 9.2 * delta, delta)
 		gnom_hop += delta * 14.0
 		gnom.position.y = absf(sin(gnom_hop)) * 0.35
 		gnom.rotation.y = atan2(away.x, away.z)
