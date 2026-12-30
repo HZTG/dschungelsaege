@@ -23,7 +23,7 @@ func los(m: Node) -> void:
 	kam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	sv.add_child(kam)
 	var sonne := DirectionalLight3D.new()
-	sonne.rotation = Vector3(-0.7, 0.5, 0)
+	sonne.rotation = Vector3(-0.7, PI + 0.5, 0)
 	sonne.light_energy = 1.3
 	sv.add_child(sonne)
 	var we := WorldEnvironment.new()
@@ -41,12 +41,23 @@ func los(m: Node) -> void:
 			reihen.append(range(9).map(func(i): return [{"hut": h, "ha": i, "bf": [1, 4, 3, 2, 7, 5, 1, 10, 4][i], "bs": 6, "ob": 1}, w]))
 		reihen.append(range(9).map(func(i): return [{"hut": h, "ha": [1, 3, 6][i % 3], "bf": 4, "bl": i % 8, "bs": i % 7, "ob": 1}, 0.4]))
 		reihen.append(range(9).map(func(i): return [{"hut": h, "ha": i, "hs": 0 if i < 5 else 100, "hw": [0, 50, 100][i % 3], "bf": 4, "bl": (i + 5) % 8, "bs": (i + 2) % 7, "ob": 1}, [0.4, 0.9][i % 2]]))
-		await bild("hut%02d" % (h + 2), reihen, 1.05, 1.68)
+		await bild("hut%02d" % (h + 2), reihen, 1.35, 1.72)
 	var koerper := []
+	var T: Array = main.look.TATTOOS
 	for w in [0.35, 2.6]:
-		for r in [{}, {"kb": 100, "ks": 100, "kl": 10}]:
-			koerper.append(range(12).map(func(i): return [r.merged({"ob": i, "ae": 0, "tat": "Anker", "bs": 6 if i % 2 else 1}), w]))
-	await bild("ober_a", koerper, 1.75, 1.0)
+		for ae in [1, 2, 3]:
+			koerper.append(range(12).map(func(i): return [{"ob": i, "ja": 0 if ae < 3 else i % 9, "ae": ae, "tp": [0, 1, 2][ae - 1] if w < 1.0 else [0, 1, 3][ae - 1], "tat": T[i % 5], "tg": [20, 60, 100][i % 3], "bs": 6, "hut": -1, "hf": [0, 4, 6][i % 3]}, w + (0.8 if ae < 3 else 0.0)]))
+	await bild("tattoo", koerper, 1.75, 1.0)
+	var laengen := []
+	for t in [0, 100]:
+		laengen.append(range(9).map(func(i): return [{"hut": -2, "ha": i, "hv": t, "bv": t, "bs": i % 7, "bf": 4, "kb": 50 + 25 * (i % 3), "ja": [0, 0, 1][i % 3]}, 0.4]))
+		laengen.append(range(9).map(func(i): return [{"hut": [-2, -1, 7][i % 3], "ha": i, "hv": t, "bv": t, "bs": i % 7, "bf": 4, "ob": i, "um": [0, 0, 1][i % 3], "hs": i * 12}, 2.4]))
+	await bild("laenge", laengen, 1.75, 1.0)
+	var rest := [[], []]
+	for i in 9:
+		rest[0].append([{"wb": i - 1}, 0.4])
+		rest[1].append([{"hut": i - 1, "ha": i, "narr": i > 5}, 0.4 if i % 2 else 2.4])
+	await bild("ronny", rest, 1.75, 1.0)
 
 
 func bild(name: String, reihen: Array, b: float, y: float) -> void:
@@ -56,13 +67,22 @@ func bild(name: String, reihen: Array, b: float, y: float) -> void:
 	for r in reihen.size():
 		for i in sp:
 			var e: Array = reihen[r][i]
-			BAU.bauen(main, welt, main.look.aussehen("", 0, null, e[0]), Vector3((i - (sp - 1) / 2.0) * -b, -r * (b if b < 1.5 else 2.1), 0), e[1])
-	var h := b if b < 1.5 else 2.1
-	sv.size = Vector2i(sp * 220, int(reihen.size() * h / b * 220))
+			var ort := Vector3((i - (sp - 1) / 2.0) * -b, -r * (b if b < 1.4 else 2.1), 0)
+			if e[0].has("wb"):
+				var wf: Node3D = preload("res://waschfigur.gd").neu(main, welt, preload("res://waschfigur.gd").RONNY.merged({"hut": e[0].wb}, true), ort, e[1])
+				wf.schild.visible = false
+				continue
+			var a: Dictionary = main.look.aussehen("", 0, null, e[0])
+			if e[0].get("narr", false):
+				a["narr"] = true
+				a.extra = [{"teil": "Head", "key": "narr", "datei": "res://models/kasduell.glb", "netz": "NarrenHut", "ort": BAU.hut_ort(a)}]
+			BAU.bauen(main, welt, a, ort, e[1])
+	var h := b if b < 1.4 else 2.1
+	sv.size = Vector2i(sp * 210, int(reihen.size() * h / b * 210))
 	kam.size = reihen.size() * h
 	kam.position = Vector3(0, y - (reihen.size() - 1) * h / 2.0, -8)
 	kam.rotation = Vector3(0, PI, 0)
-	if b < 1.5:      # nur Köpfe: der Körper darunter gehört nicht ins nächste Feld
+	if b < 1.4:      # nur Köpfe: der Körper darunter gehört nicht ins nächste Feld
 		for f in welt.get_children():
 			for k in f.get_child(0).get_children():
 				if not k.name in ["Head"]:

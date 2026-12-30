@@ -12,9 +12,7 @@ static func anziehen(haupt: Node, look: Dictionary, skin := 0) -> Dictionary:
 	var hut := int(look.get("hut", -2))
 	a["hut"] = hut   # -2 = ohne Mütze
 	if hut >= 0:
-		var lk: Node = haupt.look
-		var ort := Transform3D(Basis.from_scale(Vector3.ONE * lk.KOPF), Vector3(0, (0.2 + lk.KOPF_TIEF) * lk.KOPF - lk.KOPF_TIEF, 0))
-		a["extra"] = [{"teil": "Head", "key": "hut%d" % hut, "datei": lk.GLB, "netz": "Hut%d" % hut, "ort": ort}]
+		a["extra"] = [BAU.hut_teil(a)]
 	return a
 
 

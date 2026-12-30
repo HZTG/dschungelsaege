@@ -251,9 +251,9 @@ func geschmack() -> Array:
 ## Farbe eines Stücks als Nummer in L.FARBEN (die eigene Farbe zählt als die nächste in der Liste)
 func farbe(d: Dictionary, sk: int, k: String) -> int:
 	var f: int = L.wert(d, k + "_a")
-	if f > 0:
+	if f > 0 and f < L.FREI:
 		return f
-	var c: Color = main.SKINS[clampi(sk, 0, main.SKINS.size() - 1)].a if k == "ob" and L.wert(d, "ob") == 0 else L.STUECKE[k][L.wert(d, k)][2]
+	var c: Color = L.farbe(L.FARBEN, f) if f > 0 else main.SKINS[clampi(sk, 0, main.SKINS.size() - 1)].a if k == "ob" and L.wert(d, "ob") == 0 else L.STUECKE[k][L.wert(d, k)][2]
 	var best := 1
 	for i in range(1, L.FARBEN.size()):
 		var a: Color = L.FARBEN[i][1]

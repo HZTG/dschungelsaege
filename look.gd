@@ -24,14 +24,8 @@ const HAND := [["Lederhandschuhe", Color(0.55, 0.35, 0.18), 1], ["Arbeitshandsch
 const GURT := [["Braun", Color(0.38, 0.2, 0.08)], ["Rot", Color(0.75, 0.15, 0.12)], ["Blau", Color(0.2, 0.35, 0.75)], ["Grün", Color(0.2, 0.55, 0.25)], ["Schwarz", Color(0.08, 0.08, 0.1)]]
 const GANG := ["Normal", "Stolz", "Hüpfend", "Schleichend", "Watschelnd"]
 const BART_MIN := [60, 180, 360]  # Minuten Spielzeit bis Bartstufe 1/2/3
-const TATTOOS := {
-	"Herz": ["..........", ".XX...XX..", "XXXX.XXXX.", "XXXXXXXXX.", "XXXXXXXXX.", ".XXXXXXX..", "..XXXXX...", "...XXX....", "....X.....", ".........."],
-	"Anker": ["....X.....", "...X.X....", "....X.....", "..XXXXX...", "....X.....", "....X.....", "X...X...X.", "XX..X..XX.", ".XXXXXXX..", "...XXX...."],
-	"Stern": ["....X.....", "....X.....", "...XXX....", "XXXXXXXXX.", ".XXXXXXX..", "..XXXXX...", "..XX.XX...", ".XX...XX..", ".X.....X..", ".........."],
-	"Axt": ["..XXX.....", ".XXXXX....", "XXXXXXX...", ".XXXXXX...", "..XXXX....", "....XX....", ".....XX...", "......XX..", ".......XX.", "........X."],
-	"Blatt": [".....XX...", "...XXXX...", "..XXXXXX..", ".XXX.XXX..", ".XX.XXXX..", ".X.XXXXX..", "..XXXXX...", ".XXXXX....", "X.........", ".........."],
-}
-const TAT_FARBE := {"Herz": Color(0.8, 0.15, 0.2), "Anker": Color(0.15, 0.25, 0.55), "Stern": Color(0.2, 0.2, 0.45), "Axt": Color(0.15, 0.15, 0.2), "Blatt": Color(0.15, 0.45, 0.2)}
+const TATTOOS := ["Herz", "Anker", "Stern", "Axt", "Blatt"]   # Reihenfolge wie in textures/tattoos.png (art/figur222.py)
+static var TAT_FARBE := {"Herz": Color(0.93, 0.1, 0.14), "Anker": Color(0.1, 0.3, 0.92), "Stern": Color(1.0, 0.7, 0.06), "Axt": Color(0.9, 0.22, 0.08), "Blatt": Color(0.1, 0.66, 0.2)}
 
 var acc := 0.0
 var srv_acc := 0.0
@@ -126,8 +120,8 @@ func aussehen(who: String, skin := 0, p: Node = null, dazu := {}) -> Dictionary:
 	else:
 		a["hand"] = -1
 	var tat := str(d.get("tat", ""))
-	a["tat"] = TATTOOS.get(tat, "")
-	a["tat_f"] = TAT_FARBE.get(tat, Color.BLACK)
+	a["tat"] = TATTOOS.find(tat)
+	a["tat_f"] = L.farbe(L.FARBEN, L.wert(d, "tc")) if L.wert(d, "tc") > 0 else TAT_FARBE.get(tat, Color.BLACK)
 	var ex := []
 	var kopf := Transform3D(Basis.from_scale(Vector3.ONE * KOPF), Vector3(0, (0.2 + KOPF_TIEF) * KOPF - KOPF_TIEF, 0))
 	if not menue and main.funktionen:
@@ -148,7 +142,7 @@ func aussehen(who: String, skin := 0, p: Node = null, dazu := {}) -> Dictionary:
 		if main.prog.get("mond168", {}).has(who):  # der Mond war da (mond.gd): ein kleiner Krümel am Gürtel
 			ex.append({"teil": "Torso", "key": "mond", "datei": EINFALL, "netz": "Mond", "ort": Transform3D(Basis.from_scale(Vector3.ONE * 0.075), Vector3(0.24, 0.86, -0.24))})
 	if a.hut >= 0 and a.hut < HUETE.size() and not a.has("narr"):
-		ex.append({"teil": "Head", "key": "hut%d" % a.hut, "datei": GLB, "netz": "Hut%d" % a.hut, "ort": kopf})
+		ex.append(BAU.hut_teil(a))
 	a["extra"] = ex
 	return a
 
@@ -411,7 +405,7 @@ func _darf(who: String, k: String, v: Variant) -> bool:
 			return i >= 0 and i < 1 << KAPITEL.size()
 		"gang":
 			return i >= 0 and i < GANG.size()
-	if not L.WERTE.has(k) or i < 0 or i > int(L.WERTE[k][0]):
+	if not L.erlaubt(k, i):
 		return false
 	return not L.STUECKE.has(k) or stueck_frei(who, k, i)
 

@@ -5,6 +5,7 @@ render_mode diffuse_lambert_wrap, specular_disabled;
 // Update 214: UV.x = Körnung-Feld + 10 * Rolle (figurbau.ROLLE): so beugen sich Ellbogen und Knie, Augen blinzeln und der Bart
 // schwingt, ohne ein Teil oder einen Zeichen-Aufruf mehr. Die Werte dafür (haltung) setzt bewegung.gd. UV.y = wie locker der Umhang hier hängt (0 = fest).
 uniform sampler2DArray kacheln : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2DArray tattoos : filter_linear_mipmap, repeat_disable;   // Runde 222: je Motiv ein Bild, r Farbe, g dunkle Linie, b heller Glanz
 uniform float wehen = 0.0;   // 0 steht .. 1 rennt
 uniform vec4 beize : source_color = vec4(0.0);   // Holztafel (mitspieler.gd): so viel Holzfarbe liegt darüber, dazu überall Maserung
 uniform float lupf = 0.0;    // 1 = sitzt oder reitet: der Umhang liegt hinten auf
@@ -21,6 +22,32 @@ varying vec3 ort;
 varying vec3 nor;
 varying flat vec4 zwei;
 varying flat float feld;
+
+// Runde 222: Tattoo auf der Haut. w = figurbau.tattoo(). Um den Arm gewickelt, auf Brust und Rücken von vorn und hinten
+vec3 tattoo(vec3 haut, vec3 farbe, float w, vec3 p, vec3 n) {
+	int c = int(w + 0.5) - 100;
+	int platz = (c / 8) % 8;
+	float gr = float(c / 64) / 100.0;
+	vec2 q;
+	if (platz < 4) {
+		float se = platz % 2 == 0 ? 1.0 : -1.0;
+		bool unten = platz < 2;
+		q = vec2(-se * atan(p.z + (unten ? 0.02 : 0.0), se * p.x - 0.012) * 0.095, p.y + (unten ? 0.355 : 0.15)) / mix(unten ? 0.062 : 0.07, unten ? 0.1 : 0.13, gr);
+	} else {
+		float se = platz == 4 ? -1.0 : 1.0;
+		if (n.z * se < 0.05) {
+			return haut;
+		}
+		q = vec2(p.x * se, p.y - (platz == 4 ? 1.0 : 1.02)) / mix(0.1, 0.24, gr);
+	}
+	if (max(abs(q.x), abs(q.y)) > 1.0) {
+		return haut;
+	}
+	vec3 t = texture(tattoos, vec3(q.x * 0.5 + 0.5, 0.5 - q.y * 0.5, float(c % 8))).rgb;
+	haut = mix(haut, farbe, t.r);
+	haut = mix(haut, vec3(1.0, 0.9, 0.72), t.b);
+	return mix(haut, vec3(0.012, 0.01, 0.025), t.g);
+}
 
 vec3 lin(vec3 c) {
 	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
@@ -65,7 +92,9 @@ void fragment() {
 	vec2 p = a.y > a.x && a.y > a.z ? ort.xz : (a.x > a.z ? ort.zy : ort.xy);
 	vec3 farbe = COLOR.rgb;
 	float m = floor(zwei.a + 0.5);
-	if (m > 0.0) {
+	if (m >= 100.0) {
+		farbe = tattoo(farbe, zwei.rgb, zwei.a, ort, nor);
+	} else if (m > 0.0) {
 		vec3 t = texture(kacheln, vec3(p.x, -p.y, m)).rgb;
 		farbe = mix(farbe, zwei.rgb, t.r);
 		farbe = mix(farbe, vec3(1.0), t.g * 0.35) * (1.0 - t.b * 0.4);
