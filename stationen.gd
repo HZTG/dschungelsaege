@@ -179,9 +179,14 @@ func _in_halle(p: Vector3) -> bool:
 
 
 func neu_platzieren() -> void:
+	var wuchs: Node = main.funktionen.stationswuchs
+	if wuchs:
+		wuchs.strecken()
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	for st in tische:
 		_platz_waehlen(main.station_nodes[st], tische[st].deko, alle, DEKO_PLATZ)
+	if wuchs:
+		wuchs.setzen_alle()
 
 
 ## Was steckt im Platz? Feste Körper (Häuser, Hecken, Podeste) genau über die Physik,
@@ -312,7 +317,7 @@ func mini_bauen(st: String, mini: Node3D) -> void:
 	var teile := []
 	var box := AABB()
 	for mi in sn.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null or not mi.is_visible_in_tree() or mi.mesh == schild_mesh:
+		if mi.mesh == null or not mi.is_visible_in_tree() or mi.layers == 0 or mi.mesh == schild_mesh:
 			continue
 		var t: Transform3D = inv * mi.global_transform
 		var b: AABB = t * mi.get_aabb()
