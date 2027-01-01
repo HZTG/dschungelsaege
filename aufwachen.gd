@@ -68,7 +68,6 @@ func ende(peer: int) -> void:
 	p.head.rotation = Vector3.ZERO
 	p.leg_l.rotation = Vector3.ZERO
 	p.leg_r.rotation = Vector3.ZERO
-	p.tool_pivot.visible = true
 	p.weapon_pivot.visible = true
 	if p == main.local_player and is_instance_valid(kam):
 		kam.queue_free()
@@ -193,8 +192,12 @@ func _pose(p: Node3D, t: float) -> void:
 	var w: Dictionary = wer.get(p.peer_id, {})
 	if w.is_empty():
 		return
-	p.tool_pivot.visible = false  # die Axt liegt noch irgendwo
-	p.weapon_pivot.visible = false
+	p.weapon_pivot.visible = false  # Axt (hotbar.gd), Waffe und Rucksack liegen noch neben dem Bett
+	for l in p.back_logs:
+		l.visible = false
+	var gepaeck: Dictionary = fk.stimmung.sack.wer.get(p.peer_id, {})
+	if not gepaeck.is_empty() and is_instance_valid(gepaeck.sack):
+		gepaeck.sack.visible = false
 	var aus := 1.0 - smoothstep(DAUER - 0.3, DAUER, t)   # am Ende weich in die normale Haltung
 	var o: Vector3 = p.global_position
 	var y := 0.0
@@ -207,8 +210,8 @@ func _pose(p: Node3D, t: float) -> void:
 	match ARTEN[w.art]:
 		"strecken":
 			var k := smoothstep(0.1, 0.9, t) * (1.0 - smoothstep(1.7, 2.1, t))
-			al = Vector3(2.9 * k, 0, 0.35 * k - 0.15)
-			ar = Vector3(2.9 * k, 0, -0.35 * k + 0.15)
+			al = Vector3(2.9 * k, 0, -0.35 * k - 0.15)
+			ar = Vector3(2.9 * k, 0, 0.35 * k + 0.15)
 			h = Vector3(0.45 * k, 0, 0)
 			m = Vector3(0.12 * k, 0, 0.14 * k * sin(t * 4.0))
 			y = 0.05 * k

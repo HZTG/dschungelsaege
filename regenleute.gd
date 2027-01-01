@@ -363,6 +363,7 @@ func posen() -> void:
 		main.day_time = 0.5
 		zeigen = true
 		main.world_event = "regen"
+		main.event_left = 900.0
 		main._pose(LP.MITTE + Vector3(0, 0.1, 12), LP.MITTE, 0.0)
 		await get_tree().create_timer(1.5).timeout
 		if not taenzer.is_empty():
