@@ -66,7 +66,25 @@ func _neu(p: Node3D) -> Dictionary:
 	mi.material_override = main._mat(Color(0.95, 0.8, 0.52))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.head.add_child(mi)
-	wer[p.peer_id] = {"mm": mi, "netz": null, "stellen": [], "hackt": 0.0, "ruhe": 0.0, "n": 0, "t": -1.0}
+	var fx := CPUParticles3D.new()  # hängt an der Figur, nicht am Kopf: in der Ich-Sicht ist das Modell unsichtbar
+	fx.mesh = form
+	fx.material_override = mi.material_override
+	fx.amount = MAX
+	fx.one_shot = true
+	fx.emitting = false
+	fx.lifetime = 0.9
+	fx.explosiveness = 0.35
+	fx.direction = Vector3.UP
+	fx.spread = 80.0
+	fx.initial_velocity_min = 1.6
+	fx.initial_velocity_max = 3.2
+	fx.angular_velocity_max = 500.0
+	fx.angle_max = 360.0
+	fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	fx.emission_sphere_radius = 0.22
+	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.add_child(fx)
+	wer[p.peer_id] = {"fx": fx, "mm": mi, "netz": null, "stellen": [], "hackt": 0.0, "ruhe": 0.0, "n": 0, "t": -1.0}
 	return wer[p.peer_id]
 
 
@@ -115,15 +133,12 @@ static func stellen(netz: Mesh) -> Array:
 	return aus
 
 
-## Ein Schwung fliegt zur Seite weg
+## Sie fliegen davon, im Bart werden es weniger
 func _weg(p: Node3D, w: Dictionary, s: int) -> void:
-	var seite: float = [1.0, -1.0, 1.0][s]
-	var wo: Vector3 = p.head.global_transform * Vector3(0.25 * seite, 0.0, -0.25)
-	if p.is_local() and p.first_person:  # in der Ich-Sicht rieseln sie vorn ins Bild
-		wo = p.cam.global_transform * Vector3(0.35 * seite, -0.35, -1.1)
-	main.chips(wo, Color(0.9, 0.74, 0.46), 4)
-	if s == 0:
-		main.play_sfx("raschel", wo, -7.0, 1.5)
+	if s == 0 and is_instance_valid(w.fx):
+		w.fx.global_position = p.cam.global_transform * Vector3(0, -0.3, -0.9) if p.is_local() and p.first_person else p.head.global_transform * Vector3(0, 0.0, -0.3)
+		w.fx.restart()
+		main.play_sfx("raschel", w.fx.global_position, -7.0, 1.5)
 	w.mm.multimesh.visible_instance_count = int(w.n * (2 - s) / 3.0)
 
 
