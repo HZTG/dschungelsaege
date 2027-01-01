@@ -52,6 +52,8 @@ func _process(delta: float) -> void:
 	for i in bilder:
 		var b: Dictionary = bilder[i]
 		if is_instance_valid(b.n) and fk.nah(b.n, 30.0):
+			if b.kleckse.size() < MAX:   # einer je Bild, sonst ruckelt es
+				b.kleckse.append(_klecks(b.n, b.netz, b.kleckse.size(), b.hand))
 			_taube(b, delta)
 			if gurr_t < 0.0 and b.fl < 0.0 and fk.nah(b.n, 6.0):
 				gurr_t = randf_range(22.0, 40.0)
@@ -89,7 +91,7 @@ func _abgleich(i: int) -> void:
 		return
 	if soll < b.zeigt:
 		_kleckse(b, 0)
-	while b.zeigt < soll:
+	while b.zeigt < mini(soll, b.kleckse.size()):
 		var neu: bool = b.bereit and soll - b.zeigt == 1
 		_kleckse(b, b.zeigt + 1)
 		if neu and fk.nah(b.n, 20.0):  # gerade eben: plopp
@@ -98,7 +100,7 @@ func _abgleich(i: int) -> void:
 			k.scale = gr * 0.05
 			k.create_tween().tween_property(k, "scale", gr, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			main.play_sfx("plumps", k.global_position, -12.0, 2.2)
-	b.bereit = true
+	b.bereit = b.kleckse.size() >= soll
 
 
 func _kleckse(b: Dictionary, n: int) -> void:
@@ -119,18 +121,16 @@ func _bauen(i: int, g: Dictionary, sk: int, key: String) -> void:
 	var f: Dictionary = FIGUREN.bauen(main, n, "holz", Vector3(0, SOCKEL, 0), 0.0, sk, "", main.look.aussehen(g.name, sk))
 	f.arm_r.rotation.x = 2.5
 	f.arm_l.rotation.z = -0.5
-	var netze := []
+	var netz := PackedVector3Array()
 	for mi in f.n.find_children("*", "MeshInstance3D", true, false):
 		mi.material_override = fk.statue._stein()
 		mi.visibility_range_end = 70.0
 		if mi.mesh and mi.is_visible_in_tree():
-			netze.append([mi.mesh.generate_triangle_mesh(), n.global_transform.affine_inverse() * mi.global_transform])
-	netze.append([main.glb_mesh("res://models/camp213.glb", "StatueSockel").generate_triangle_mesh(), Transform3D()])
+			netz.append_array((n.global_transform.affine_inverse() * mi.global_transform) * mi.mesh.get_faces())
+	netz.append_array(main.glb_mesh("res://models/camp213.glb", "StatueSockel").get_faces())
 	fk.kollision(n, [[Vector3(1.25, 0.5, 1.1), Vector3(0, 0.25, 0)], [Vector3(0.7, 1.9, 0.5), Vector3(0, 1.4, 0)]])
 	var hand: Vector3 = n.global_transform.affine_inverse() * (f.arm_r.global_transform * Vector3(0, -0.66, 0))
-	var b := {"n": n, "key": key, "kleckse": [], "zeigt": 0, "bereit": false, "putz": 0.0, "fl": -1.0, "hand": hand, "sag_t": 0.0}
-	for k in MAX:
-		b.kleckse.append(_klecks(n, netze, k, hand))
+	var b := {"n": n, "key": key, "kleckse": [], "netz": netz, "zeigt": 0, "bereit": false, "putz": 0.0, "fl": -1.0, "hand": hand, "sag_t": 0.0}
 	b["taube"] = fk.teil(n, "camp213", "StatueTaube", hand)
 	b.taube.visibility_range_end = 70.0
 	b["blase"] = fk.blase(n, hand.y + 0.75)
@@ -138,7 +138,7 @@ func _bauen(i: int, g: Dictionary, sk: int, key: String) -> void:
 
 
 ## Klecks Nummer k: von oben oder von der Seite auf die Figur geworfen, er klebt genau auf der Oberfläche
-func _klecks(n: Node3D, netze: Array, k: int, hand: Vector3) -> Node3D:
+func _klecks(n: Node3D, netz: PackedVector3Array, k: int, hand: Vector3) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2240 + k
 	var mi: MeshInstance3D
@@ -156,16 +156,12 @@ func _klecks(n: Node3D, netze: Array, k: int, hand: Vector3) -> Node3D:
 		var best := INF
 		var wo := Vector3.ZERO
 		var nor := Vector3.UP
-		for e in netze:
-			var inv: Transform3D = (e[1] as Transform3D).affine_inverse()
-			var r: Dictionary = e[0].intersect_ray(inv * von, (inv.basis * ri).normalized())
-			if r.is_empty():
-				continue
-			var p: Vector3 = e[1] * r.position
-			if von.distance_to(p) < best:
+		for j in range(0, netz.size(), 3):
+			var p = Geometry3D.ray_intersects_triangle(von, ri, netz[j], netz[j + 1], netz[j + 2])
+			if p != null and von.distance_to(p) < best:
 				best = von.distance_to(p)
 				wo = p
-				nor = ((e[1] as Transform3D).basis * r.normal).normalized()
+				nor = (netz[j + 1] - netz[j]).cross(netz[j + 2] - netz[j]).normalized()
 		if best == INF or wo.distance_to(hand) < 0.16:
 			continue
 		if nor.dot(ri) > 0.0:

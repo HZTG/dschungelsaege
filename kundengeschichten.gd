@@ -313,9 +313,9 @@ func _bauen(k: int, ding: String, e: Dictionary, key: String) -> void:
 			_affe(s, d, Vector3(0, 2.1, 0), 0.0, true)
 			hoch = 4.0
 		"5_kohle":
-			_ding(s, "kohle", 1.2, Vector3(0.85, 0, 0.1))
+			_ding(s, "kohle", 1.2, Vector3(-0.8, 0, 0.3))
 			_feuer(n)
-			_tier(s, "campdeko", "Huhn", n, Vector3(-0.75, 0, 0), -PI / 2, 1.25)
+			_tier(s, "campdeko", "Huhn", n, Vector3(0.75, 0, -0.1), PI / 2, 1.25)
 			hoch = 1.4
 		"5_schrank":
 			_ding(s, "schrank", 1.1)
