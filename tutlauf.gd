@@ -245,7 +245,7 @@ func _pc_e(z: Vector3, abstand: float) -> void:
 
 func _pc_knopf(text: String) -> void:
 	for b: Button in main.get_tree().root.find_children("*", "Button", true, false):
-		if is_instance_valid(b) and b.is_visible_in_tree() and not b.disabled and tr(b.text).begins_with(tr(text)):
+		if is_instance_valid(b) and b.is_visible_in_tree() and not b.disabled and (b.text.begins_with(text) or tr(b.text).begins_with(tr(text))):
 			b.pressed.emit()
 			return
 

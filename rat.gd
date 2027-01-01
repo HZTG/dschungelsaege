@@ -6,8 +6,9 @@ extends Node
 
 const NAH := 7.5
 const WIEDER_S := 300.0      # denselben Rat gibt er erst nach fünf Minuten wieder
-const BRETT := Vector3(0.95, 0.3, 0.05)
+const BRETT := Vector3(1.5, 0.44, 0.06)
 const MAST := Vector3(-0.48, 0, 0.42)
+const HOCH := 3.25           # über dem Pilzdach vom Lesepult
 ## Ziel (Anfang der Kennung aus zielkarte.gd) -> Opas Satz
 const SATZ := {
 	"voll": "Dein Rucksack platzt gleich. Verkauf das Zeug, bevor ich es verheize!",
@@ -34,7 +35,7 @@ var schrift: Array = []
 
 func _process(delta: float) -> void:
 	takt -= delta
-	if not headless and pfeil and pfeil.visible and main.local_player:
+	if not headless and pfeil and pfeil.is_visible_in_tree() and main.local_player:
 		_drehen(delta)
 	if takt > 0.0 or headless or not main.in_game or main.local_player == null or main.hud2 == null or main.hud2.quests == null:
 		return
@@ -68,13 +69,13 @@ func _schild() -> void:
 	if pfeil == null:
 		_bauen()
 	var o: Vector3 = z.get("pos", Vector3.INF)
-	pfeil.visible = main.tutor.fertig() and o != Vector3.INF and str(z.get("ort", "")) != ""
-	if pfeil.visible:
+	pfeil.get_parent().visible = main.tutor.fertig() and o != Vector3.INF and str(z.get("ort", "")) != ""
+	if pfeil.get_parent().visible:
 		for l: Label3D in schrift:
 			var t := tr(str(z.ort))
 			if l.text != t:
 				l.text = t
-				l.pixel_size = minf(0.0034, (BRETT.x - 0.14) / maxf(1.0, main.font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x))
+				l.pixel_size = minf(0.0052, (BRETT.x - 0.14) / maxf(1.0, main.font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x))
 
 
 func _drehen(delta: float) -> void:
@@ -93,18 +94,18 @@ func _bauen() -> void:
 	main.tutor.pult.add_child(n)
 	var holz: Material = main.campwege._mat(Color(0.5, 0.33, 0.18))
 	var hell: Material = main.campwege._mat(Color(0.83, 0.66, 0.4))
-	main.campwege._teil(n, Vector3(0.09, 2.4, 0.09), Vector3(0, 1.2, 0), holz)
+	main.campwege._teil(n, Vector3(0.1, HOCH + 0.3, 0.1), Vector3(0, HOCH * 0.5 + 0.15, 0), holz)
 	pfeil = Node3D.new()
-	pfeil.position.y = 2.16
+	pfeil.position.y = HOCH
 	n.add_child(pfeil)
 	main.campwege._teil(pfeil, BRETT, Vector3(0, 0, 0.075), hell)
 	var spitze := MeshInstance3D.new()
 	var p := PrismMesh.new()
-	p.size = Vector3(0.44, 0.24, BRETT.z)
+	p.size = Vector3(0.7, 0.36, BRETT.z)
 	spitze.mesh = p
 	spitze.material_override = hell
 	spitze.rotation.z = -PI / 2
-	spitze.position = Vector3(BRETT.x * 0.5 + 0.12, 0, 0.075)
+	spitze.position = Vector3(BRETT.x * 0.5 + 0.18, 0, 0.075)
 	pfeil.add_child(spitze)
 	for s in [1.0, -1.0]:
 		var l := Label3D.new()
@@ -116,7 +117,7 @@ func _bauen() -> void:
 		l.set_meta("schrift_frei", true)
 		l.position = Vector3(0, 0, 0.075 + (BRETT.z * 0.5 + 0.006) * s)
 		l.rotation.y = 0.0 if s > 0.0 else PI
-		l.visibility_range_end = 30.0
+		l.visibility_range_end = 45.0
 		pfeil.add_child(l)
 		schrift.append(l)
 

@@ -742,9 +742,12 @@ func posen() -> void:
 	var sp: Array = main.shot_posen
 	sp.append(["rat", func():
 		main.cfg.tut = tu.FERTIG
-		main._pose(tu.pult.global_transform * Vector3(0.6, 0.5, -4.6), tu.pult.global_position + Vector3(0, 1.5, 0), 0.0)
+		main.carry[main._my_id()] = 9999  # voller Rucksack: das Ziel hat einen Ort
+		main._pose(tu.pult.global_transform * Vector3(0.6, 0.5, -6.2), tu.pult.global_position + Vector3(0, 2.1, 0), 0.0)
 		await get_tree().create_timer(4.0).timeout])
 	sp.append(["opa", func():
+		main.carry[main._my_id()] = 0
+		main.meld.schlange.clear()
 		var o: Vector3 = main.geschichten.opa_pos()
 		var zu: Vector3 = main._flat(main.FIRE_POS - o).normalized().rotated(Vector3.UP, 0.9)
 		main._pose(o + zu * 9.5 + Vector3(0, 0.5, 0), o + Vector3(0, 1.4, 0), 0.0)
@@ -775,10 +778,12 @@ func posen() -> void:
 		for s in [1.2, 3.4, 5.0]:
 			sp.append(["laden%d_%d" % [i, int(s * 10)], func():
 				if bild.is_empty():
-					main.ui_root.visible = true
-					bild["n"] = load("res://ladeszene.gd").neu(main, main.ui_root, i)
+					bild["l"] = CanvasLayer.new()
+					bild.l.layer = 50
+					main.add_child(bild.l)
+					bild["n"] = load("res://ladeszene.gd").neu(main, bild.l, i)
 					bild.n.set_process(false)
 				while bild.n.t < s:
 					bild.n._process(0.05)
 				await get_tree().create_timer(0.3).timeout])
-		sp.append(["ladenweg%d" % i, func(): bild.n.queue_free()])
+		sp.append(["ladenweg%d" % i, func(): bild.l.queue_free()])
