@@ -35,14 +35,14 @@ func offen() -> bool:
 # ---------------------------------------------------------------- Host
 
 func stoert() -> bool:
-	return main.world_event != "" or main.grossmomente and main.grossmomente.belegt() or main.anfangs_ruhe() or not main.tutor.fertig() or fk.im_lied() or fk.riesenspecht.t >= 0.0 or fk.wanderer.da() or not st.is_empty() or fk.ringnacht.has_method("laeuft") and fk.ringnacht.laeuft()
+	return main.world_event != "" or main.grossmomente and main.grossmomente.belegt() or main.anfangs_ruhe() or not main.tutor.fertig() or fk.im_lied() or fk.riesenspecht.t >= 0.0 or fk.wanderer.da() or not st.is_empty() or not fk.hutwind.st.is_empty() or fk.ringnacht.has_method("laeuft") and fk.ringnacht.laeuft()
 
 
 func vorrat() -> Array:
 	var v := NEU.filter(func(a): return a != "gluehschrift" or main.is_night())
 	if fk.waldzufall.offen():
 		v += ["szene", "szene", "szene", "szene"]
-	v += ["wanderer", "wanderer"]
+	v += ["wanderer", "wanderer", "meinhut"]
 	if fk.riesenspecht.offen() and not main.is_night() and main.day_time < 0.7 and uhr - letzt_specht > 900.0:
 		v.append("specht")
 	return v
@@ -92,6 +92,8 @@ func starte(a: String, p: Node) -> bool:
 			return true
 		"wanderer":
 			return fk.wanderer.komm(p)
+		"meinhut":
+			return fk.hutwind.los(p)
 		"hutsturm":
 			main._send_team(0, "Hui, ein Windstoß! Er hat Hüte dabei. Fangt sie!")
 			return boe(p, 4, 4)
@@ -132,7 +134,10 @@ func _sturm(delta: float) -> void:
 	sturm_t = randf_range(24.0, 40.0)
 	var l := im_wald()
 	if not l.is_empty():
-		boe(l.pick_random(), 2, 1 if huete.size() < 5 else 0)
+		var wen: Node = l.pick_random()
+		boe(wen, 2, 1 if huete.size() < 5 else 0)
+		if not main.ereignisse.frei and not stoert() and main.ereignisse.darf("wald:meinhut") and not fk.hutwind.los(wen):  # Update 223: im Sturm ist dein Hut zuerst dran
+			main.ereignisse.doch_nicht("wald:meinhut")
 
 
 ## Host: ein Windstoß an Spieler p vorbei

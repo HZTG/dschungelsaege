@@ -149,7 +149,7 @@ func _grabbar(i: int) -> bool:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Stumpf ausgraben   [E] halten: ringsum alles wegräumen"
+	return "[E] Stumpf ausgraben   [E] halten: ringsum alles wegräumen   [Strg] hinsetzen"
 
 
 func use(t: Array) -> void:
