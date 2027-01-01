@@ -1,10 +1,12 @@
 extends "res://zielmodul.gd"
 ## Update 223 "Ruhiger Wald": Stimmung und kleine Folgen. Hält die Teile zusammen, damit sie in den großen Dateien nur eine Zeile brauchen.
 ## atem   waldatem.gd      der Wald hält die Luft an, bevor ein dicker Baum fällt
+## nebel  morgennebel.gd   Morgennebel zwischen den Stämmen, Sonnenstrahlen darin
 
-const TEILE := [["atem", "res://waldatem.gd", "WaldAtem"]]
+const TEILE := [["atem", "res://waldatem.gd", "WaldAtem"], ["nebel", "res://morgennebel.gd", "MorgenNebel"]]
 
 var atem: Node
+var nebel: Node
 var teile: Array = []
 
 
