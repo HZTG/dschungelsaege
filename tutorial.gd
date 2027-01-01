@@ -12,10 +12,14 @@ extends Node
 ## [F4] überspringt. Nur lokal (jeder Spieler hat sein eigenes Tutorial).
 
 var main: Node
+var lf: Node                # lehrfilm.gd: Filme, Seil und große Tasten der ersten Schritte
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/tutorial.glb"
 const FERTIG := 999
+const LehrFilm := preload("res://lehrfilm.gd")
 const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
+const HILFE_S := 90.0             # so lange an einem Schritt: dann hilft [F4] weiter
+const ERSTE := 11                 # so viele erste Schritte stehen in SCHRITTE vorn
 const LEER_S := 6.0                # so lange darf Holz fehlen (es fällt noch), dann geht es einen Schritt zurück
 const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
 const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
@@ -28,14 +32,17 @@ const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfe
 const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Wissen"]
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling, Auslöser (nur bei Hinweisen)]
 const SCHRITTE := [
-	[0, "Na endlich wach! Ich bin Lumi. Hau den Baum um: [Linksklick]!", "baum", "felled", "hacken"],
+	[0, "Na endlich wach! Ich bin Lumi. Beweg die Maus, dann schaust du dich um.", "", "schauen", "folgen"],
+	[0, "Und jetzt die Beine: Mit W, A, S und D läufst du.", "", "laufen", "folgen"],
+	[0, "Jetzt du! Hau den Baum um: [Linksklick]!", "baum", "felled", "hacken"],
 	[0, "Geht doch! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
-	[0, "Jetzt der Dicke da! Trau dich, er beißt nicht.", "dick", "dick", "hacken"],
-	[0, "Oh oh, da kommt Opa. Steh gerade und lächle!", "", "opa", "folgen"],
 	[0, "Rucksack voll? Ab in den grünen Kreis am Sägebock!", "muehle", "sold", "verkaufen"],
 	[0, "Schleif die Axt am Amboss mit [E]. Nicht den Finger!", "schmiede", "tool", "zeigen"],
+	[0, "Jetzt der Dicke da! Mit der scharfen Axt geht das ruckzuck.", "dick", "dick", "hacken"],
+	[0, "Oh oh, da kommt Opa. Steh gerade und lächle!", "", "opa", "folgen"],
+	[0, "Bring Holz ins Holzlager. Lauf einfach in den blauen Kreis!", "truhe", "store", "zeigen"],
+	[0, "Mach das Holzlager größer. Geh hin und drück [E]!", "lagerhaus", "ausbau", "zeigen"],
 	[0, "Den Rest schaffst du allein. Hoffe ich. Ich passe auf!", "", "zeit", "hacken"],
-	[1, "Holzlager! Lauf in den blauen Kreis, dann stapelt es sich.", "truhe", "store", "zeigen", "lager"],
 	[1, "Rückenweh? Im Holzlager steht eine Schubkarre. Schieb sie mit [E]!", "karre", "karre", "zeigen", "lager"],
 	[1, "Du hast was Neues gefunden! Schau mit [Tab] in den Rucksack.", "", "inv", "folgen", "fund"],
 	[1, "Der Holzhof steht! Hier kommt jetzt alles Holz an.", "holzhof", "nah", "zeigen", "holzhof"],
@@ -60,6 +67,8 @@ const FRECH := {
 	"luft": ["Die Luft ist jetzt tot. Der Baum lebt noch.", "Daneben! Der Baum ist das große Ding aus Holz.", "Toll, du hast eine Mücke erschreckt."],
 	"steht": ["Schläfst du? Der Baum ist schon wach.", "Soll ich dir ein Kissen holen?", "Ich zähle bis drei. Eins. Zwei. Zweieinhalb."],
 	"falsch": ["Falsche Richtung! Ich leuchte extra. Hallo?", "Schöner Spaziergang. Das Ziel ist hinter dir.", "Soll ich dir einen Kompass malen?"],
+	"seil": ["Hiergeblieben! Draußen wird's erst nach dem Üben lustig.", "Opa pfeift. Das heißt: umdrehen.", "Hinter dem Seil ist auch nur Wald. Erst üben!"],
+	"taste": ["Das kommt später dran. Eins nach dem anderen!", "Finger weg, das zeig ich dir noch."],
 	"voll": ["Dein Rucksack platzt gleich! Verkauf erst mal was.", "Voll ist voll. Auch wenn du ganz lieb guckst."],
 }
 ## Höchstens so lange wartet ein Schritt, dann geht es von allein weiter (Bedingungen ohne Eintrag: nie)
@@ -349,6 +358,9 @@ func _migrieren() -> void:
 func von_vorn() -> void:
 	main.tut_flags.clear()
 	_migrieren()
+	if int(main.cfg.tut) >= basis or not (main.cfg.tutg as Array).is_empty():
+		main.cfg.tutk = true
+	lf.neu()
 	main.cfg.tut = 0
 	main.cfg.tutg = []
 	hinweis = -1
@@ -402,12 +414,29 @@ func ueberspringen() -> void:
 	if hinweis >= 0:  # nur diesen einen Hinweis
 		_geschafft(schritt())
 		return
+	if not darf_weg():  # wer das Spiel noch nicht kennt, lässt höchstens den Schritt aus, an dem er hängt
+		if step_t > HILFE_S:
+			_geschafft(schritt())
+		else:
+			frech_ab = 0.0
+			frech("taste")
+		return
 	_alles_gesehen()
 	main._save_settings()
 	main.notify_local("Na gut, dann eben ohne mich. Alle Tipps stehen im Buch am Lagerfeuer.")
 
 
 ## [E] bei Lumi: nur bei Pausen und Info-Sätzen (sonst würde sie das [E] an Stationen schlucken)
+## Bei den ersten Schritten bezahlt Opa Schmiede, Holzlager und dessen ersten Ausbau (baustellen.gd, lagerhaus.gd)
+func opa_zahlt(k: String) -> bool:
+	return lf != null and lf.opa_zahlt(k)
+
+
+## Die ganze Einführung auslassen: nur wer sie schon einmal hinter sich hat (oder bei einem Freund spielt)
+func darf_weg() -> bool:
+	return main.mobile or not lf.voll() or bool(main.cfg.get("tutk", false))
+
+
 func will_e() -> bool:
 	return not fertig() and main.lumi_near() and str(schritte[schritt()][3]) == "zeit"
 
@@ -442,11 +471,16 @@ func sagen(txt: String) -> void:
 
 func bauen() -> void:
 	if main.mobile:
-		schritte = HANDY_SCHRITTE + SCHRITTE.slice(1, 4) + [HANDY_RENNEN] + SCHRITTE.slice(4, 7) + [HANDY_SICHT] + SCHRITTE.slice(7)
+		schritte = HANDY_SCHRITTE + SCHRITTE.slice(3, 4) + [HANDY_RENNEN] + SCHRITTE.slice(4, ERSTE) + [HANDY_SICHT] + SCHRITTE.slice(ERSTE)
 		kapitel = ["Am Handy"] + KAPITEL
 		kurz = ["Handy"] + KURZ
 		buch = [HANDY_BUCH] + BUCH
 	basis = schritte.filter(func(d): return d.size() < 6).size()
+	lf = LehrFilm.new()
+	lf.name = "LehrFilm"
+	lf.main = main
+	lf.tu = self
+	add_child(lf)
 	alles = "--tutlauf" in OS.get_cmdline_user_args()
 	pult = Node3D.new()
 	pult.name = "TippsPult"
@@ -574,6 +608,7 @@ func _tafel_bauen() -> void:
 	tafel_fuss.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	inner.add_child(tafel_fuss)
 	main.ui_root.add_child(tafel)
+	lf.bauen()
 
 
 func _sagen(txt: String, fuss: String) -> void:
@@ -700,8 +735,10 @@ func _process(delta: float) -> void:
 	else:
 		_schritt_tick(delta)
 	_frech_tick(delta)
-	_lehr_tick(delta)
+	if not lf.laeuft:  # im Film führt ihn lehrfilm.gd
+		_lehr_tick(delta)
 	_tafel_tick(delta)
+	lf.tick(delta)
 
 
 func _alles_weg() -> void:
@@ -730,6 +767,13 @@ func _schritt_tick(delta: float) -> void:
 	var d: Array = schritte[i]
 	var bed: String = d[3]
 	bau_k = main.baustellen.fehlt(str(d[2]))
+	if shown != i and (shown != -2 or bau_k == ""):
+		step_t = 0.0
+		lf.geld_ab = main.money
+	lf.hilfe(bed)
+	if not arm() and lf.dran(bed, str(d[2]), delta):
+		main.tut_fee.visible = false
+		return
 	if bau_k != "":  # Update 149: das Gebäude dafür muss erst gebaut werden
 		_bau_tick(delta)
 		return
@@ -769,16 +813,21 @@ func _ohne_holz(bed: String) -> int:
 		return _nr("felled")
 	if bed == "sold" and int(main.carry.get(main._my_id(), 0)) == 0 and not main.kreise._karre_voll():
 		return _nr("carry")
+	if bed == "store" and int(main.carry.get(main._my_id(), 0)) == 0 and bau_k == "":
+		return _nr("carry")
 	return -1
 
 
 func _fuss() -> String:
 	var i := schritt()
+	if i < basis and not darf_weg():
+		return "Lumi  %d/%d" % [i + 1, basis]
 	return "Lumi  %d/%d   ·   [F4] überspringen" % [i + 1, basis] if i < basis else "Lumi   ·   [F4] überspringen"
 
 
 func _geschafft(i: int) -> void:
 	if i < basis:
+		lf.lohn(str(schritte[i][3]))
 		main.cfg.tut = i + 1 if i + 1 < basis else FERTIG
 	else:
 		_gesehen().append(_schluessel(schritte[i]))
@@ -905,7 +954,7 @@ func _bau_tick(delta: float) -> void:
 
 
 func _erfuellt(bed: String, zk: String) -> bool:
-	if step_t > float(ZEIT_MAX.get(bed, 1e9)):
+	if step_t > float(ZEIT_MAX.get(bed, 1e9)) and (bed in ["opa", "zeit"] or not lf.voll()):  # Update 225: bei den ersten Schritten zählt nur, was man wirklich gemacht hat
 		return true
 	var lp = main.local_player
 	var me: int = main._my_id()
@@ -934,6 +983,8 @@ func _erfuellt(bed: String, zk: String) -> bool:
 			return main.tool_level >= 1
 		"store":
 			return main.wood_store > 0
+		"ausbau":
+			return main.funktionen.lagerhaus.stufe() >= 1
 		"inv":
 			return main.overlay_kind == "inventar" or main.overlay_kind == "rucksack3d"
 		"werte":
@@ -989,6 +1040,8 @@ func ziel_pos(k: String) -> Vector3:
 			return best
 		"karre":
 			return main.holz2.stand_pos() if main.holz2 else Vector3.INF
+		"lagerhaus":
+			return main.station_pos.get("truhe", Vector3.INF)
 		"schmiede":  # Update 201: genau auf den Amboss, sonst schwebt der Pfeil über dem Dach und man steht vor dem Waffen-Regal
 			if main.schmiede2 and main.schmiede2.st:
 				return main.schmiede2.st.global_transform * main.schmiede2.P_AMBOSS
@@ -1744,7 +1797,7 @@ func selbsttest() -> Array:
 	var f := []
 	if tafel_text and tafel_text.custom_minimum_size.x < 300.0:
 		f.append("Lumis Tafel hat keine feste Textbreite, sie wird haushoch")
-	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "werte", "karre", "hebel", "upgbaum", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht", "freund"]
+	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "ausbau", "inv", "werte", "karre", "hebel", "upgbaum", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht", "freund"]
 	for d in GAST_SCHRITTE:
 		if d[1].split(" ", false).size() > 12 or not d[3] in bed_ok:
 			f.append("gast " + d[1])

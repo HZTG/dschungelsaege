@@ -10,7 +10,8 @@ const WICHTIG_AB := 1.0    # Käufe unter diesem Wert sind Kleinkram, der steht 
 const DA := 7.0            # so nah gilt man als angekommen
 const NAH := 45.0          # Entdeckungen erst, wenn man fast davor steht
 ## Lumis Schritte in kurz (Bedingung aus tutorial.SCHRITTE). Ihr Satz steht nur oben auf ihrer Tafel, nie noch einmal hier.
-const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", "Sammle die Stämme ein"], "sold": ["st_muehle", "Verkauf das Holz"],
+const LUMI := {"schauen": ["fee", "Schau dich um"], "laufen": ["fee", "Lauf ein Stück"], "ausbau": ["st_holzlager", "Mach das Holzlager größer"],
+	"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", "Sammle die Stämme ein"], "sold": ["st_muehle", "Verkauf das Holz"],
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
 	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"],
 	"dick": ["tool0", "Fäll den dicken Baum"], "opa": ["opa", "Warte auf Opa"], "hebel": ["st_holzlager", "Stell den Hebel"], "nah": ["fee", "Schau dir das an"],

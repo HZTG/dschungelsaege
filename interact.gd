@@ -497,7 +497,7 @@ func suche() -> Array:
 	var kand := _kandidaten(pos)
 	var lernt := _lernt()
 	if lernt:
-		var braucht: bool = main.tutor.bau_k != "" or str(main.tutor.schritte[main.tutor.schritt()][3]) == "tool"  # nur Bautafel und Amboss brauchen [E]
+		var braucht: bool = main.tutor.bau_k != "" or str(main.tutor.schritte[main.tutor.schritt()][3]) in ["tool", "ausbau"]  # nur Bautafel, Amboss und Holzlager brauchen [E]
 		kand = kand.filter(func(k): return braucht and k.p != Vector3.INF and main._flat(k.p).distance_to(main._flat(main.tutor.ziel)) < LERN_NAH)
 	kand.sort_custom(func(a, b): return a.w < b.w)
 	kreuz_da = kand.any(func(k): return k.kreuz and (k.spot.is_empty() or _frei(k.p, k.spot))) if zaehlen else false
@@ -530,7 +530,7 @@ const LERN_S := 45.0
 const LERN_NAH := 7.0
 
 func _lernt() -> bool:
-	return main.tutor != null and int(main.cfg.get("tut", 0)) < main.tutor.basis and main.tutor.step_t < LERN_S
+	return main.tutor != null and int(main.cfg.get("tut", 0)) < main.tutor.basis and (main.tutor.step_t < LERN_S or main.tutor.lf.voll())
 
 
 func _setze(k: Dictionary) -> void:

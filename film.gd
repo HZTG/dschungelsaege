@@ -21,6 +21,7 @@ var titel_ab := TITEL_AB
 var fahrt: Callable         # Update 158: eigene Kamerafahrt (Sekunden) -> [Ort, Blickpunkt]; ohne sie der Bogen ums Gebäude
 var worte: Label            # Untertitel im unteren Balken
 var hinweis: Label
+var nur_leer := false       # Update 225: nur die Leertaste überspringt (Lehrfilme: wer noch nie gespielt hat, klickt wild herum)
 const DAUER := 6.4
 const TITEL_AB := 4.1
 const BOGEN := 0.95
@@ -61,6 +62,7 @@ func sagen(txt: String) -> void:
 
 func _los(titel: String, unter: String, tick: Callable, ende: Callable) -> void:
 	an = true
+	nur_leer = false
 	t = 0.0
 	takt = tick
 	schluss = ende
@@ -231,5 +233,7 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo() or not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch):
 		return
 	get_viewport().set_input_as_handled()
+	if nur_leer and not main.mobile and not (event is InputEventJoypadButton or event is InputEventKey and event.physical_keycode == KEY_SPACE):
+		return
 	if t > 0.5:  # der Klick, mit dem man gerade noch gehämmert hat, zählt nicht
 		beenden()

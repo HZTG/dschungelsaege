@@ -4,7 +4,6 @@ extends Node
 ## Dazu das Übungsseil rund um den ersten Baum, Sägebock, Schmiede und Holzlager, und gesperrte Fenster, bis alles einmal gemacht ist.
 ## Filme und Seil sieht nur, wer in seiner eigenen Welt neu ist. Gäste bekommen nur Lumis Sätze. Bei den anderen läuft alles weiter.
 
-const LP := preload("res://lagerplan.gd")
 const WARTE_S := 20.0      # so lange wartet ein Film auf einen ruhigen Moment, dann geht es ohne ihn weiter
 const SEIL_RAND := 12.0    # so viel Platz bleibt hinter dem letzten Ziel
 const PFLOCK_M := 2.6
@@ -35,6 +34,7 @@ var seil: Node3D
 var drin := false          # war schon einmal innen, sonst zieht das Seil niemanden quer durch die Welt
 var pfiff_ab := 0
 var gefuellt := 0
+var geschenkt := false     # der Rest für die erste Axt kam schon von Opa
 # ---- Tasten und Lohn
 var tasten: Control
 var taste := ""
@@ -51,7 +51,34 @@ func voll() -> bool:
 
 ## Schmiede, Holzlager und dessen erster Ausbau: beim Üben zahlt Opa
 func opa_zahlt(k: String) -> bool:
-	return tu != null and voll() and k in ["schmiede", "lager", "ausbau"]
+	return tu != null and voll() and (k in ["schmiede", "lager"] or k == "ausbau" and main.funktionen.lagerhaus.stufe() == 0)
+
+
+## Neue Welt: alles noch einmal von vorn
+func neu() -> void:
+	gezeigt = {}
+	wartet = 0.0
+	gefuellt = 0
+	geschenkt = false
+	mitte = Vector3.INF
+	seil_weg()
+
+
+## Was dem Anfänger für den Schritt noch fehlt, legt Opa dazu, sonst müsste man mittendrin eine Viertelstunde sparen
+func hilfe(bed: String) -> void:
+	if laeuft or not voll():
+		return
+	if bed == "ausbau":
+		uebungsholz()
+	elif bed == "tool" and tu.bau_k == "" and not geschenkt and main.tool_level == 0 and main.money < main.tool_price():
+		geschenkt = true
+		var dazu: float = main.tool_price() - main.money
+		main.money = main.tool_price()
+		main._send_team(0, "")
+		tu.war_arm = false
+		if not headless:
+			main.play_sfx("kasse", null, -4.0)
+			_lohn_zeigen(tr("Opa legt %s Geld dazu") % main.fmt(dazu))
 
 
 # ================================================================ Wann läuft welcher Film?
@@ -219,7 +246,7 @@ func _f_axt() -> void:
 	var da: bool = main.baustellen.steht("schmiede")
 	var ort: Vector3 = main._flat(main.station_pos.schmiede)
 	var schluss := "Scharf wird sie hier in der Schmiede." if da else "Dafür brauchst du eine Schmiede. Bau sie hier an der Tafel!"
-	var haus := _bogen(ort + Vector3(0, 1.6, 0), 11.0, 4.6, LP.vorn("schmiede") if LP.has_method("vorn") else Vector3(0, 0, -1), 4.0)
+	var haus := _bogen(ort + Vector3(0, 1.6, 0), 11.0, 4.6, -(main.baustellen._grund("schmiede")[0] as Transform3D).basis.z, 4.0)
 	if b.is_empty():
 		_szene("axt", 4.0, haus, [[0.5, schluss]], func(_t, _d): pass)
 		return
@@ -302,7 +329,7 @@ func _seite(um: Vector3, quer: Vector3, weiten: Array) -> Vector3:
 			var o := um + quer.rotated(Vector3.UP, w) * float(ab) + Vector3(0, 1.5, 0)
 			if main._tree_near(o, 0.9):
 				continue
-			var s := absf(cos(w)) * 0.9 + (weiten[0] - ab) * 0.1
+			var s : float = absf(cos(w)) * 0.9 + (weiten[0] - ab) * 0.1
 			for zu in [um, um + quer * 1.8, um - quer * 1.8]:
 				for f in [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]:
 					s += float(main._tree_near(o.lerp(zu, f), 0.25))
@@ -577,7 +604,12 @@ func lohn(bed: String) -> void:
 			t = tr("%d Stämme im Holzlager" % main.wood_store)
 		"ausbau":
 			t = tr("Jetzt passen %d Stämme rein" % main.wood_cap())
-	if t == "":
+	if t != "":
+		_lohn_zeigen(t)
+
+
+func _lohn_zeigen(t: String) -> void:
+	if lohn_lbl == null:
 		return
 	lohn_lbl.text = t
 	lohn_t = LOHN_S

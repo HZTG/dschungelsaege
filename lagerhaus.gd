@@ -40,6 +40,8 @@ func platz() -> int:
 
 
 func preis() -> float:
+	if main.tutor and main.tutor.opa_zahlt("ausbau"):
+		return 0.0
 	return main.zone_preis_fest(ZONE[mini(stufe() + 1, PLATZ.size() - 1)] + 1) * TEIL * main.helfer2.rabatt()
 
 
