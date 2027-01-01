@@ -407,8 +407,9 @@ func posen() -> void:
 			await get_tree().create_timer(0.1).timeout
 			var wer: Array = leute.liste.filter(func(f): return f.n.visible and f.n.get_children().any(func(c): return c is Label3D and c.visible and c.text in RUFT + RUFT_EIMER))
 			if not wer.is_empty():
+				wer.sort_custom(func(a, b): return a.n.position.distance_to(LP.MITTE) < b.n.position.distance_to(LP.MITTE))
 				var n: Node3D = wer[0].n
-				_blick(n.position + Vector3(0, 1.4, 0), -n.basis.z.normalized() * 6.0 + n.basis.x * 2.0 + Vector3(0, 0.8, 0))
+				_blick(n.position + Vector3(0, 1.4, 0), -n.basis.z.normalized() * 3.6 + n.basis.x * 1.2 + Vector3(0, 1.0, 0))
 				return])
 	for dran in [true, false]:
 		main.shot_posen.append(["waesche_" + ("haengt" if dran else "rein"), func():

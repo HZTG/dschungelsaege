@@ -154,8 +154,9 @@ func _netz(was: String) -> ArrayMesh:
 			b.rohr([Vector3(0, -0.5, 0), Vector3(0, 0.5, 0)], [0.17], 9, BK.f("7a5233"))
 			b.kiste(Vector3(0, 0.505, 0), Vector3(0.2, 0.012, 0.2), BK.f("e3bd80"))
 			for s in [-1.0, 1.0]:  # jemand hat ihm ein Gesicht gemalt
-				b.kugel(Vector3(0.06 * s, 0.24, 0.165), 0.022, BK.f("1b1620"), 6, 3)
-			b.kiste(Vector3(0, 0.14, 0.168), Vector3(0.1, 0.02, 0.02), BK.f("c8332c"))
+				b.kugel(Vector3(0.07 * s, 0.26, 0.15), 0.05, BK.f("f6efe0"), 8, 5)
+				b.kugel(Vector3(0.065 * s, 0.25, 0.19), 0.026, BK.f("1b1620"), 6, 4)
+			b.kiste(Vector3(0, 0.12, 0.168), Vector3(0.16, 0.045, 0.03), BK.f("e0463c"))
 		"zweig":
 			b.rohr([Vector3(0, -0.14, 0), Vector3(0, 0.16, 0)], [0.016], 5, BK.f("6b4a2c"))
 			b.kiste(Vector3(0, 0.17, 0), Vector3(0.05, 0.06, 0.03), BK.f("f6efe0"))
@@ -175,7 +176,7 @@ func _ding(was: String, eltern: Node3D, pos: Vector3, w: Dictionary) -> MeshInst
 func _dinge(p: Node3D, w: Dictionary) -> void:
 	match ARTEN[w.art]:
 		"huhn":
-			_ding("huhn", p.head, Vector3(0, 0.33, 0.02), w).scale = Vector3.ONE * 1.5
+			_ding("huhn", p.head, Vector3(0, 0.33, 0.02), w).scale = Vector3.ONE * 1.25
 		"decke":
 			_ding("decke", p.model, Vector3.ZERO, w)
 		"muetze":
@@ -183,7 +184,7 @@ func _dinge(p: Node3D, w: Dictionary) -> void:
 		"eimer":
 			_ding("eimer", p.model, Vector3(0, 0, -0.72), w)
 		"holz":
-			_ding("holz", p.model, Vector3(0, 1.0, -0.42), w).rotation = Vector3(0, PI - 0.5, 0.25)  # das gemalte Gesicht schaut in die Kamera
+			_ding("holz", p.model, Vector3(0, 1.0, -0.42), w).rotation = Vector3(0, PI + 0.1, 0.25)  # das gemalte Gesicht schaut in die Kamera
 		"putzen":
 			var bu := _ding("zweig", p.arm_r, p.tool_pivot.position, w)
 			bu.rotation = Vector3(-PI / 2, 0, 0.9)
