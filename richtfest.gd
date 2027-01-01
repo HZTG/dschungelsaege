@@ -55,7 +55,12 @@ func xf() -> Transform3D:
 
 ## Vor dem Haus: z = Abstand von der Hauswand
 func vorn(x: float, z: float) -> Vector3:
-	return main._flat(xf() * Vector3(x, 0, -float(main.baustellen._grund(k)[2]) * 0.5 - z))
+	return vorn_von(k, z) + xf().basis * Vector3(x, 0, 0)
+
+
+func vorn_von(was: String, z: float) -> Vector3:
+	var g: Array = main.baustellen._grund(was)
+	return main._flat(g[0] * Vector3(0, 0, -float(g[2]) * 0.5 - z))
 
 
 func chef_ort() -> Vector3:
@@ -359,6 +364,18 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	if "--camp0" in OS.get_cmdline_user_args():   # der echte Ablauf: fertig, Film, Fest
+		main.shot_posen.append(["rf_echt", func():
+			main._pose(vorn_von("schmiede", 9.0) + Vector3(0, 0.1, 0), main.baustellen._grund("schmiede")[0].origin, 0.0)
+			main.baustellen.fertig_fx("schmiede", 0)
+			for i in 60:
+				await get_tree().create_timer(0.5).timeout
+				if laeuft() and t > 8.0:
+					break
+			print("RICHTFEST echt ", k, " ", t)
+			_von_oben(vorn(-6.0, 9.0) + Vector3(0, 4.0, 0), vorn(0, 0) + Vector3(0, 1.5, 0))
+			await get_tree().create_timer(0.3).timeout])
+		return
 	for e in [["rf_kranz", "taverne", 2.5], ["rf_rede", "", 9.0], ["rf_prost", "", 17.6], ["rf_wurf", "", 20.35], ["rf_tanz", "", 24.0]]:
 		main.shot_posen.append([e[0], func():
 			if e[1] != "":
@@ -367,13 +384,13 @@ func posen() -> void:
 				for f in fk.dorfwuchs.leute:
 					f.n.position = f.gast
 				fk.bauchef.w.n.position = chef_ort()
-			var hin := vorn(-3.4, 8.0) if e[0] != "rf_kranz" else vorn(-4.0, 13.0)
-			main._pose(hin + Vector3(0, 0.1, 0), chef_ort() + Vector3(0, 1.3 if e[0] != "rf_kranz" else 3.0, 0), 0.0)
+			main._pose(vorn(-8.0, 6.0) + Vector3(0, 0.1, 0), chef_ort(), 0.0)
+			_von_oben(vorn(-4.5, 6.5) + Vector3(0, 3.0, 0), vorn(0.3, 2.0) + Vector3(0, 1.0, 0))
 			while t < float(e[2]):
 				await get_tree().process_frame])
-	for was in ["schmiede", "badehaus", "museum"]:
+	for was in ["taverne", "schmiede", "badehaus", "museum", "lager", "brunnen"]:
 		main.shot_posen.append(["rf_dach_" + was, func():
 			los(was)
 			await get_tree().create_timer(5.0).timeout
-			main._pose(vorn(-5.0, 13.0) + Vector3(0, 0.1, 0), dach(was), 0.0)
+			_von_oben(vorn(-6.0, 9.0) + Vector3(0, dach(was).y + 3.0, 0), dach(was))
 			await get_tree().create_timer(1.0).timeout])
