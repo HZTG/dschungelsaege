@@ -63,9 +63,9 @@ func selbsttest() -> Array:
 func posen() -> void:
 	main.shot_posen.append(["atem", func():
 		main.day_time = 0.42
-		var i: int = range(0, main.t_pos.size(), 1).filter(func(k): return main.t_zone[k] == 2 and main.t_state[k] == 0 and haelt(k))[3]
+		var i := _frei(2, func(k): return haelt(k))
 		var o: Vector3 = main.tree_pos(i)
-		main._pose(o + Vector3(7.5, 0.1, 5.0), o + Vector3(0, 2, 0), 0.3)
+		main._pose(o + Vector3(1.0, 0.1, 9.0), o + Vector3(-1.0, 2, 0), 0.35)
 		await get_tree().create_timer(1.2).timeout
 		main.fell_tree(i, Vector3(-1, 0, 0.2).normalized())
 		await get_tree().create_timer(1.1).timeout])
@@ -75,8 +75,27 @@ func posen() -> void:
 			main.day_time = 0.45
 			var r: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.5)
 			main.zonen.sofort(main._at_q(main.trail_angle(1, r), r))
-			var i: int = range(0, main.t_pos.size()).filter(func(k): return main.t_zone[k] == z and main.t_state[k] == 0 and main.t_size[k] == 1)[2]
+			var i := _frei(z, func(k): return main.t_size[k] == 1)
 			var o: Vector3 = main.tree_pos(i)
-			main._pose(o + Vector3(1.5, 0.1, 8.5), o + Vector3(-1.5, 2, 0), 0.25)
+			main._pose(o + Vector3(1.5, 0.1, 8.5), o + Vector3(-1.5, 2, 0), 0.2)
 			await get_tree().create_timer(1.5).timeout
 			main.fell_tree(i, Vector3(-1, 0, 0.1).normalized())])
+
+
+## Ein Baum, vor dem möglichst wenig andere stehen
+func _frei(z: int, darf: Callable) -> int:
+	var best := -1
+	var wenig := 99
+	var n := 0
+	for k in main.t_pos.size():
+		if main.t_zone[k] != z or main.t_state[k] != 0 or not darf.call(k):
+			continue
+		n += 1
+		var o: Vector3 = main.tree_pos(k)
+		var voll: int = main._trees_near(o + Vector3(0, 0, 6.0), 5.0).size() * 3 + main._trees_near(o + Vector3(-5, 0, 0), 5.0).size()
+		if voll < wenig:
+			wenig = voll
+			best = k
+		if n > 400:
+			break
+	return best

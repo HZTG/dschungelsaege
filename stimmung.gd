@@ -58,6 +58,7 @@ func selbsttest() -> Array:
 
 ## --spass=stimmung
 func posen() -> void:
+	fk.kapitel.set_process(false)
 	var ab: int = main.shot_posen.size()
 	for n in teile:
 		n.posen()
