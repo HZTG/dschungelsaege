@@ -375,10 +375,12 @@ func posen() -> void:
 		auf()
 		await get_tree().create_timer(0.6).timeout])
 	main.shot_posen.append(["tagebuch_2", func():
+		auf()
+		await get_tree().create_timer(0.5).timeout
 		fk.natur.buch.blaettern(1)
 		await get_tree().create_timer(0.8).timeout])
 	main.shot_posen.append(["tagebuch_3", func():
 		main.prog.tagebuch223[main._pname(1)] = [{"t": 1, "r": 0, "d": {"spezial": 1, "getroffen": 2, "friseur": 1}}, {"t": 2, "r": 0, "d": {"hutklau": 1, "handschlag": 1, "gruppenfoto": 1}}]
-		fk.natur.buch.neu()
+		auf()
 		await get_tree().create_timer(0.8).timeout])
 	main.shot_posen.append(["tagebuch_zu", func(): main.open_overlay("")])

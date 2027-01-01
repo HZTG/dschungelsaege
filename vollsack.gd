@@ -144,4 +144,3 @@ func posen() -> void:
 			var o: Vector3 = main._at_q(main.trail_angle(1, 75.0), lerpf(main.ZR[0], main.ZR[1], 0.5))
 			get_parent().figur(o, b[2], Vector3(0, 1.1, 0.2))
 			main.carry[1] = int(main.bag_cap(1) * b[1])])
-	main.shot_posen.append(["sack_leer", func(): main.carry[1] = 0])

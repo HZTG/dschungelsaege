@@ -100,7 +100,7 @@ func posen() -> void:
 			main.world_event = ""
 			main.draussen.klima.force = "trocken"
 			while morgen(main.draussen.klima.tage()) < 1.0:
-				main.prog.klima.tage = main.draussen.klima.tage() + 1
+				main.prog.get_or_add("klima", {})["tage"] = main.draussen.klima.tage() + 1
 			main.day_time = zz[1]
 			var r: float = lerpf(main.ZR[zz[0] - 1], main.ZR[zz[0]], 0.5)
 			var a: float = main.trail_angle(1, r)

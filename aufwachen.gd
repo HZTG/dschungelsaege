@@ -39,7 +39,7 @@ func art_von(p: Node3D, nr: int) -> int:
 ## Auf jedem Rechner für jeden, der aufwacht. Die Figur steht schon da, wo sie aufwacht, und schaut ins Freie
 func los(p: Node3D, art: int) -> void:
 	ende(p.peer_id)
-	wer[p.peer_id] = {"art": art, "dinge": [], "ab": Time.get_ticks_msec(), "schritt": 0}
+	wer[p.peer_id] = {"art": art, "dinge": [], "t": 0.0, "schritt": 0}
 	fk.team.quatsch.tun[p.peer_id] = {"art": "fn", "t": 0.0, "dauer": DAUER, "f": _pose, "wach": true}
 	if headless:
 		return
@@ -77,10 +77,11 @@ func ende(peer: int) -> void:
 			p.toggle_view()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	for peer in wer.keys():
+		wer[peer].t += delta
 		var p = main._player(peer)
-		var t: float = (Time.get_ticks_msec() - int(wer[peer].ab)) / 1000.0
+		var t: float = wer[peer].t
 		var will_weg: bool = p == main.local_player and p != null and t > 0.25 and p._playing() and Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.5
 		if p == null or t > DAUER or will_weg:
 			ende(peer)
@@ -427,7 +428,7 @@ func posen() -> void:
 			main._pose(o, o + Vector3(0, 0, -5), 0.0)
 			await get_tree().create_timer(0.3).timeout
 			los(main.local_player, i)
-			wer[main.local_player.peer_id].ab = Time.get_ticks_msec() + 9000      # für das Bild bleibt er mitten drin stehen
+			wer[main.local_player.peer_id].t = -99.0      # für das Bild bleibt er mitten drin stehen
 			fk.team.quatsch.tun[main.local_player.peer_id].dauer = 99.0
 			await get_tree().create_timer(zeit[i]).timeout
 			fk.team.quatsch.tun[main.local_player.peer_id].f = func(p, _t): _pose(p, zeit[i])])

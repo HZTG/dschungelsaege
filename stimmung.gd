@@ -69,6 +69,7 @@ func posen() -> void:
 				kam.queue_free()
 				kam = null
 				main.local_player.cam.current = true
+				main.local_player.model.visible = false
 			await f.call()
 
 
@@ -76,8 +77,12 @@ func posen() -> void:
 func figur(o: Vector3, von: Vector3, zu: Vector3) -> void:
 	main._pose(o, o + Vector3(0, 0, -5), 0.0)
 	main.local_player.model.visible = true
+	kamera(o + von, o + zu)
+
+
+func kamera(von: Vector3, zu: Vector3) -> void:
 	kam = Camera3D.new()
 	add_child(kam)
 	kam.fov = 50.0
-	kam.look_at_from_position(o + von, o + zu)
+	kam.look_at_from_position(von, zu)
 	kam.current = true

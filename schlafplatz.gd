@@ -294,8 +294,8 @@ func _rauschen(delta: float) -> void:
 	if rausch.t < 1.0:
 		return
 	var z: int = rausch.z
-	var schlief: Dictionary = rausch.wer
-	var nr: int = rausch.nr
+	var schlief: Dictionary = rausch.get("wer", {})
+	var nr: int = rausch.get("nr", 0)
 	rausch = {}
 	if multiplayer.is_server():
 		main.sync_time.rpc(main.day_time, main.zeit())
