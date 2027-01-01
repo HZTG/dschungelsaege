@@ -108,6 +108,8 @@ func schlaeft() -> bool:
 ## {p: Ort, ry: Blick, was}. Hängt nur an Uhr und Spielstand, also überall gleich
 func lage() -> Dictionary:
 	var b: Node = main.baustellen
+	if fk.richtfest and fk.richtfest.laeuft():
+		return {"p": fk.richtfest.chef_ort(), "ry": fk.richtfest.chef_blick(), "was": "richtfest", "k": ""}
 	var offen: Array = b.offen().keys()
 	if not offen.is_empty():
 		var k: String = offen[int(main.day_time * TAG_S / 40.0) % offen.size()]
@@ -150,7 +152,7 @@ func _hin(l: Dictionary, delta: float) -> bool:
 	if da_ist and main._flat(w.n.position).distance_to(main._flat(l.p)) < 0.2:
 		w.n.rotation.y = lerp_angle(w.n.rotation.y, l.ry, minf(1.0, delta * 8.0))
 		return true
-	if gehen(w, l.p, RENNT if l.was == "baut" else TEMPO, delta):
+	if gehen(w, l.p, RENNT if l.was in ["baut", "richtfest"] else TEMPO, delta):
 		w.n.position = main._flat(l.p)
 		return true
 	return false
@@ -168,7 +170,7 @@ func _bewegen(l: Dictionary, delta: float) -> void:
 	match tut:
 		"laeuft":
 			schritt_t = float(w.get("schritt", 0.0))
-			var rennt: bool = l.was == "baut"
+			var rennt: bool = l.was in ["baut", "richtfest"]
 			FIGUREN.schritt(w.beine, schritt_t, 0.9 if rennt else 0.55)
 			w.arm_l.rotation.x = -sin(schritt_t) * 0.8
 			w.arm_r.rotation.x = 2.6 if rennt else sin(schritt_t) * 0.6   # mit erhobenem Hammer
@@ -197,6 +199,14 @@ func _bewegen(l: Dictionary, delta: float) -> void:
 			w.arm_l.rotation.x = 0.9
 			w.arm_r.rotation.x = 2.5 + sin(t * 9.0) * 0.12 * float(fmod(t, 6.0) < 2.5)   # kratzt sich am Helm
 			w.kopf.rotation = Vector3(0.22, sin(t * 0.8) * 0.3, 0)
+		"richtfest":
+			var rt: float = fk.richtfest.t
+			w.arm_r.rotation.x = 2.7 if rt > fk.richtfest.PROST and rt < fk.richtfest.PROST + 1.4 else (2.0 if rt < fk.richtfest.WURF and rt > fk.richtfest.PROST else 1.1 + sin(t * 2.4) * 0.2)
+			w.arm_l.rotation.x = 1.2 + sin(t * 3.1) * 0.5
+			if rt > fk.richtfest.WURF:   # er tanzt mit
+				w.arm_r.rotation.x = 2.6 + sin(t * 12.0) * 0.3
+				k.position.y = absf(sin(t * 6.28)) * 0.2
+				k.rotation.z = sin(t * 3.14) * 0.14
 		"schlaeft":
 			w.arm_l.rotation.x = 0.45 + sin(t * 1.2) * 0.05
 			w.arm_r.rotation.x = 0.45 + sin(t * 1.2) * 0.05

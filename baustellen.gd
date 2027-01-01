@@ -339,6 +339,8 @@ func fertig_fx(k: String, n: int) -> void:
 		if not main.prog.has("gebaut"):
 			main.prog["gebaut"] = {}
 		main.prog.gebaut[k] = true
+		main.funktionen.richtfest.fertig(k)
+		main.funktionen.bauamt.fertig(k)
 	else:
 		if not main.prog.has("st_lvl"):
 			main.prog["st_lvl"] = {}

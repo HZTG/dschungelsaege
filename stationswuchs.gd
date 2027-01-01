@@ -183,7 +183,7 @@ func _process(delta: float) -> void:
 		return
 	acc = 0.5
 	for st in da:
-		if stufe(st) != da[st]:
+		if stufe(st) != da[st] and main.baustellen.film_k != "st:" + st and not main.baustellen.filme.any(func(f): return f[0] == "st:" + st):  # erst der Film
 			setzen(st, stufe(st), stufe(st) > da[st])
 
 

@@ -269,6 +269,11 @@ func _einer(f: Dictionary, delta: float) -> void:
 			f.arm_l.rotation.x = 2.7 + sin(t * 12.0 + f.i) * 0.3
 			f.arm_r.rotation.x = 2.7 - sin(t * 12.0 + f.i) * 0.3
 			f.k.position.y = absf(sin(t * 7.0 + f.i)) * 0.28
+			if f.has("gast"):   # Tanz beim Richtfest
+				n.rotation.y += delta * (2.4 if f.i % 2 == 0 else -2.4)
+		elif f.has("arm"):   # Richtfest: Krug in der Hand (richtfest.gd)
+			f.arm_r.rotation.x = lerpf(f.arm_r.rotation.x, f.arm, 0.9)
+			n.rotation.y = lerp_angle(n.rotation.y, f.blick, minf(1.0, delta * 4.0))
 		elif nahe:  # dreht sich zu dir und winkt
 			var d: Vector3 = main.local_player.global_position - n.position
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 3.0))
@@ -278,8 +283,6 @@ func _einer(f: Dictionary, delta: float) -> void:
 				f.arm_r.rotation.z = sin(t * 11.0) * 0.35
 			else:
 				f.arm_r.rotation.z = 0.0
-		elif f.has("blick"):
-			n.rotation.y = lerp_angle(n.rotation.y, f.blick, minf(1.0, delta * 4.0))
 	_spricht(f, delta, nahe)
 
 
