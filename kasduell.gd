@@ -133,7 +133,7 @@ func _host(delta: float) -> void:
 			pruef -= delta
 			if pruef < 0.0:
 				pruef = 2.0
-				if faellig():
+				if faellig() and main.ereignisse.darf("kasduell"):
 					_stand("kommt", waehlen())
 					main._send_team(0, "Kasimir von Span kommt mit seinen Leuten ins Camp. Er sucht euch!")
 		"kommt":

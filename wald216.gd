@@ -147,6 +147,26 @@ func _belegt(q: Vector3, r: float, z: int) -> bool:
 	return main.draussen.spaet.frei_halten(q, r) or main.draussen.posten.frei_halten(q) or not main.zonen._frei_hash(q, r) or fk.waldplatz.belegt(q, r) or z < fk.zonenleute.LEUTE.size() and main._flat(fk.zonenleute.ort(z).p).distance_to(q) < r + 1.6 or fk.nachtregie.hier(q, r)
 
 
+## Für Bilder: von außen auf den Spieler schauen
+func aussen(von: Vector3, auf: Vector3) -> void:
+	var lp = main.local_player
+	if lp.first_person:
+		lp.toggle_view()
+	var k: Camera3D = main.get_node_or_null("AussenKamera")
+	if k == null:
+		k = Camera3D.new()
+		k.name = "AussenKamera"
+		main.add_child(k)
+	k.fov = 60.0
+	for v in 8:  # Büsche und Häuser im Weg: einmal ringsum probieren
+		var q := auf + (von - auf).rotated(Vector3.UP, TAU * v / 8.0)
+		if main.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(auf + Vector3(0, 1.0, 0), q)).is_empty():
+			von = q
+			break
+	k.look_at_from_position(von, auf)
+	k.current = true
+
+
 ## Für Prüfung und Bilder: ein Stück Waldweg in Zone z, neben dem Platz ist
 func wegstelle(z := 2, platz := 2.0) -> Vector3:
 	for f in [0.5, 0.35, 0.65, 0.8, 0.25]:
