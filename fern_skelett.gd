@@ -99,6 +99,11 @@ func _bewegen(s: Dictionary, phase: float, w: float, f: float) -> void:
 
 # ---------------------------------------------------------------- Am Gestell
 
+func wartet() -> bool:
+	var d: Dictionary = main.prog.get("knochen", {})
+	return not d.get("z", []).is_empty() and int(d.get("n", 0)) < ZONEN.size()
+
+
 func aufbau() -> void:
 	bau("kn_13")
 	for q in [Vector3(-1.85, 0, -1.6), Vector3(1.85, 0, -1.6), Vector3(-1.85, 0, 1.7), Vector3(1.85, 0, 1.7)]:

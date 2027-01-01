@@ -124,12 +124,13 @@ func ziehen() -> String:
 
 
 func _los() -> String:
-	var l: Array = main.ereignisse.waehle("welt", main.EVENTS.keys().filter(func(a): return not a in GROSS or main.ereignisse.rest(true) < 600.0))
+	var gleich: bool = main.ereignisse.rest(true) < 600.0
+	var l: Array = main.ereignisse.waehle("welt", main.EVENTS.keys().filter(func(a): return not a in GROSS or gleich and (a != "ausbruch" or main.unlocked_zone >= main.VULKAN_ZONE)))
+	if gleich and not main.ereignisse.frei and l.any(func(a): return a in GROSS):
+		l = l.filter(func(a): return a in GROSS)
 	if l.is_empty():
 		return ""
 	var k: String = l.pick_random()
-	if k == "ausbruch" and main.unlocked_zone < main.VULKAN_ZONE:
-		k = "erdbeben"
 	return k
 
 
@@ -145,11 +146,19 @@ func _host(delta: float) -> void:
 	var w := daten("wetterstation")
 	if not main.EVENTS.has(str(w.get("k", ""))):
 		w["k"] = _los()
+	var bald: bool = main.ereignisse.rest(true) < 600.0
+	if not fest and not main.ereignisse.frei and (str(w.k) in GROSS) != bald:   # die großen kamen sonst fast nie dran: in den zehn Minuten vor ihrer Zeit gehen sie vor
+		var g := _los()
+		if (g in GROSS) == bald:
+			w["k"] = g
+			w["um"] = 0.0
 	var um: float = jetzt() + float(main.event_acc) + (float(main.event_left) if main.world_event != "" else 0.0)
 	if not fest and not main.ereignisse.frei:
 		um = maxf(um, jetzt() + main.ereignisse.rest(str(w.k) in GROSS) + 60.0)
 	var dz := fposmod(float(main.day_time) + (um - jetzt()) / main.DAY_SECONDS, 1.0)
-	if str(w.k) == "finsternis" and (dz < 0.27 or dz > 0.78):  # nachts gibt es keine Sonnenfinsternis (main macht Nebel daraus)
+	if str(w.k) == "finsternis" and (dz < 0.27 or dz > 0.72) and not fest and not main.ereignisse.frei:   # sie wartet auf den Morgen
+		um += fposmod(0.28 - dz, 1.0) * main.DAY_SECONDS
+	elif str(w.k) == "finsternis" and (dz < 0.27 or dz > 0.78):  # nachts gibt es keine Sonnenfinsternis (main macht Nebel daraus)
 		w["k"] = "nebel"
 		w["um"] = 0.0
 	if absf(um - float(w.get("um", 0.0))) > (8.0 if fest or main.ereignisse.frei else 50.0):

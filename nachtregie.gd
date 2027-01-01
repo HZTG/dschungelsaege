@@ -178,7 +178,7 @@ func _beginn(nm: String, o: Vector3) -> bool:
 ## Host, jedes Bild solange gesucht wird
 func _weitersuchen() -> void:
 	var nm: String = such.nm
-	var o := _suchen()
+	var o := _suchen(40.0)
 	if o == Vector3.INF:
 		return
 	var m := modul_(nm)
@@ -230,6 +230,8 @@ func aus_fx() -> void:
 	var m := modul_()
 	if not headless and fk.wegvogel.ziel.is_equal_approx(m.zeig_ort()):
 		fk.wegvogel.aus()
+	if dran == "mondleiter" and multiplayer.is_server() and int(stand("nacht").get("leiter", 0)) > 0:
+		main.ereignisse.zuerst("nacht:mondleiter")   # die halbe Leiter wartet
 	dran = ""
 	m.aus()
 

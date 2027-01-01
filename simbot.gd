@@ -773,7 +773,13 @@ func _aexte() -> void:
 var _l_alt := {}
 var _l_t := 0.0
 var _topf_tag := -1
+var _alter := {}
 func _laeuft() -> void:
+	for id in main.specials.keys():   # Messung: nach vier Minuten gefällt
+		if main.specials[id].type in ["boss", "gold", "juwel", "ent"]:
+			_alter[id] = float(_alter.get(id, uhr))
+			if uhr - _alter[id] > 240.0:
+				main.remove_special(id)
 	if uhr < _l_t:
 		return
 	_l_t = uhr + 5.0

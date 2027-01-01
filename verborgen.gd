@@ -176,9 +176,9 @@ func offen(i: int) -> bool:
 	return int(ORTE[i][2]) <= int(main.unlocked_zone) and float(main.prog.get("wn", {}).get("t", 0.0)) >= AB_MIN * 60.0
 
 
-## Steht der Ort heute im Wald? (fundplan.gd) Was Lumi schon verraten hat, bleibt bis zum Fund, der Gang hält auch sein Tor offen
+## Steht der Ort heute im Wald? (fundplan.gd) Was Lumi schon verraten hat, bleibt bis zum Fund, nach dem ersten Kartenstück auch die anderen drei, der Gang hält auch sein Tor offen
 func steht(i: int) -> bool:
-	return offen(i) and (i == STUMPF or i >= GANG or stand_von(i) == 1 or stand_von(i) == 0 and hat("h", i)
+	return offen(i) and (i == STUMPF or i >= GANG or stand_von(i) == 1 or stand_von(i) == 0 and (hat("h", i) or i < STUMPF and not daten().k.is_empty())
 		or main.fundplan.da("verb" + ORTE[i][4], int(ORTE[i][2]), ort(i).p) or i in [TOR_A, TOR_B] and main.players_node.get_children().any(func(p): return p.global_position.distance_to(ort(GANG).p) < 110.0))
 
 
