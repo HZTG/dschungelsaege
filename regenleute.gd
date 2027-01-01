@@ -403,9 +403,12 @@ func posen() -> void:
 	main.shot_posen.append(["regen_ruf", func():
 		set_process(true)
 		schauer(5)
-		for k in 40:
+		for k in 140:
 			await get_tree().create_timer(0.1).timeout
 			var wer: Array = leute.liste.filter(func(f): return f.n.visible and f.n.get_children().any(func(c): return c is Label3D and c.visible and c.text in RUFT + RUFT_EIMER))
+			wer = wer.filter(func(f):   # nichts zwischen Kamera und ihm
+				var o: Vector3 = f.n.position + Vector3(0, 1.4, 0)
+				return main.local_player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o - f.n.basis.z.normalized() * 3.6 + f.n.basis.x * 1.2 + Vector3(0, 1.0, 0), o - f.n.basis.z.normalized() * 0.8)).is_empty())
 			if not wer.is_empty():
 				wer.sort_custom(func(a, b): return a.n.position.distance_to(LP.MITTE) < b.n.position.distance_to(LP.MITTE))
 				var n: Node3D = wer[0].n
