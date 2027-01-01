@@ -12,12 +12,17 @@ const NAH := 46.0              # so weit von der Mitte sind die Türen, zwischen
 const WEIT := 130.0            # weiter weg vom Camp passiert nichts
 const TEMPO := 6.2
 const TANZ_S := 75.0
+## Jeder dritte ruft beim Rennen etwas. Der unter dem Eimer hat seine eigenen Sorgen
+const RUFT := ["Ich bin aus Zucker!", "Meine Frisur! Ach nee, hab ja keine.", "Wer hat den Himmel angelassen?", "Ich dusche nur sonntags!", "Nicht von oben! Da bin ich kitzlig!"]
+const RUFT_EIMER := ["Wer hat das Licht ausgemacht?", "Bin ich schon da?"]
+const RUFT_WAESCHE := "Rettet die Unterhosen!"
 
 var leute: RefCounted
 var taenzer := {}              # {f, t, ort, pfuetze}
 var leinen: Array = []         # [{n: Wäsche, xf}]
 var drin := false              # die Wäsche ist drin
 var nass := false
+var nr_ := 0
 var takt := 0.0
 var gesucht := false           # Leinen schon gesucht?
 var gesehen := false           # dieser Schauer war schon dran
@@ -108,6 +113,7 @@ func _process(delta: float) -> void:
 func schauer(nr: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(nr * 17 + 5)
+	nr_ = nr
 	if leute:
 		leute.leeren()
 	leute = PASSANTEN.new(main)
@@ -197,6 +203,8 @@ func _schutz(f: Dictionary, i: int) -> void:
 	if was == "brett":
 		for arm in [f.arm_l, f.arm_r]:
 			_stiel(arm, f.hand, Vector3(2.85, 0, 0), mi.position.y)
+	if was == "eimer" or i % 3 == 0:
+		_ruft(f, (RUFT_EIMER if was == "eimer" else RUFT)[(nr_ + i) % (2 if was == "eimer" else RUFT.size())], 1.2 + i * 0.9)
 
 
 ## Das Brett liegt höher, als die kurzen Arme reichen: ein Stock von der Faust bis ans Brett. y zählt im Raum über dem Arm
@@ -208,6 +216,15 @@ func _stiel(arm: Node3D, hand: Vector3, haltung: Vector3, y: float) -> MeshInsta
 	mi.scale.y = maxf(0.05, (y - arm.position.y - (dreh * hand).y) / (dreh * Vector3.DOWN).y)
 	arm.add_child(mi)
 	return mi
+
+
+## Eine Blase über seinem Kopf, in Sekunde s, für 3 Sekunden
+func _ruft(f: Dictionary, satz: String, s: float) -> void:
+	_in(s, func():
+		if is_instance_valid(f.n) and f.n.visible:
+			var b: Label3D = fk.blase(f.n, 2.6)
+			b.text = satz
+			b.create_tween().tween_callback(b.queue_free).set_delay(3.0))
 
 
 func _haelt(f: Dictionary) -> void:
@@ -278,6 +295,8 @@ func _waesche_rein(rng: RandomNumberGenerator) -> void:
 			if not t.is_empty():
 				var f: Dictionary = leute.dazu(k, t[0], vor, 0.5)
 				var heim: Vector3 = t[0]
+				if k == 0:
+					_ruft(f, RUFT_WAESCHE, 1.0)
 				spaet = 0.8 + t[0].distance_to(vor) / TEMPO
 				_in(spaet + 1.0, func():
 					if leute and is_instance_valid(f.n):
@@ -418,6 +437,20 @@ func posen() -> void:
 			n.rotation.y = PI
 			helfer({"node": n, "arm": n.get_node_or_null("arm"), "kind": kind, "state": 1, "t": 0.0}, n)
 		_blick(LP.MITTE + Vector3(0, 1.2, 11), Vector3(0.8, 0.6, 5.6))])
+	main.shot_posen.append(["regen_ruf", func():
+		process_mode = Node.PROCESS_MODE_INHERIT
+		schauer(5)
+		for k in 140:
+			await get_tree().create_timer(0.1).timeout
+			var wer: Array = leute.liste.filter(func(f): return f.n.visible and f.n.get_children().any(func(c): return c is Label3D and c.visible and c.text in RUFT + RUFT_EIMER))
+			wer = wer.filter(func(f):   # nichts zwischen Kamera und ihm
+				var o: Vector3 = f.n.position + Vector3(0, 1.4, 0)
+				return main.local_player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o - f.n.basis.z.normalized() * 3.6 + f.n.basis.x * 1.2 + Vector3(0, 1.0, 0), o - f.n.basis.z.normalized() * 0.8)).is_empty())
+			if not wer.is_empty():
+				wer.sort_custom(func(a, b): return a.n.position.distance_to(LP.MITTE) < b.n.position.distance_to(LP.MITTE))
+				var n: Node3D = wer[0].n
+				_blick(n.position + Vector3(0, 1.4, 0), -n.basis.z.normalized() * 3.6 + n.basis.x * 1.2 + Vector3(0, 1.0, 0))
+				return])
 	for dran in [true, false]:
 		main.shot_posen.append(["waesche_" + ("haengt" if dran else "rein"), func():
 			process_mode = Node.PROCESS_MODE_INHERIT

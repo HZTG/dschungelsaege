@@ -172,6 +172,9 @@ func haltung(p: Node3D) -> void:
 		return
 	for l in p.back_logs:
 		l.visible = false
+	var gepaeck: Dictionary = fk.stimmung.sack.wer.get(p.peer_id, {})  # auch der dicke Sack ist abgelegt
+	if not gepaeck.is_empty() and is_instance_valid(gepaeck.sack):
+		gepaeck.sack.visible = false
 	if p.emote_t <= 0.0:
 		p.arm_l.rotation.x = 0.75
 		p.arm_r.rotation.x = 0.75
