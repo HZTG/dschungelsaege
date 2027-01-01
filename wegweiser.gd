@@ -27,8 +27,11 @@ func _camp_post(k: int) -> Vector3:
 	var r: float = main.ZR[0] + 9.0  # Update 132: hinter dem Rundweg
 	var a: float = main.trail_angle(k, r)
 	var p: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
-	var quer := Vector3(-sin(a), 0, cos(a)) * 3.2
-	return p - quer if k == preload("res://fahrer_weg.gd").PFAD or main.in_hain(p + quer + (main.HAIN_POS - p - quer).limit_length(3.0)) else p + quer  # nicht im Hain-Zaun und nicht, wo der Laster abbiegt
+	var quer := Vector3(-sin(a), 0, cos(a))
+	if k == preload("res://fahrer_weg.gd").PFAD:  # Runde 224: hier biegt der Laster auf den Pfad ab
+		return p - quer * 9.0
+	quer *= 3.2
+	return p - quer if main.in_hain(p + quer + (main.HAIN_POS - p - quer).limit_length(3.0)) else p + quer  # nicht im Hain-Zaun
 
 
 func frei_halten(p: Vector3) -> bool:

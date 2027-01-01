@@ -582,6 +582,8 @@ func selbsttest() -> Array:
 		var n: Node3D = m.get("node")
 		if n == null or not n.is_inside_tree() or not n.visible or m.get("PLATZ") == null or n.global_position.distance_to(LP.MITTE) > LP.RUND_R + 4.0:
 			continue
+		if n.global_position.distance_to(LP.MITTE) < LP.PLATZ_R:
+			continue   # der Platz selbst zählt als Straße, dort stehen Band und Feuer
 		var pb: AABB = m.PLATZ
 		for e in [Vector2(0, 0), Vector2(0.5, 0.5), Vector2(0, 1), Vector2(1, 0), Vector2(1, 1)]:
 			if LP.strasse_abst(n.global_transform * (pb.position + Vector3(pb.size.x * e.x, 0, pb.size.z * e.y))) < -0.3:

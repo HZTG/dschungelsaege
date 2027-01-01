@@ -421,6 +421,13 @@ static func _dorf(main: Node, luft: Callable) -> void:
 			["str_ost", Vector3(24, 0, 0), Vector3(60, 0, 0)], ["str_west", Vector3(-24, 0, 0), Vector3(-60, 0, 0)], ["str_sued", Vector3(0, 0, 24), Vector3(0, 0, 60)], ["str_nord", Vector3(0, 0, -30), Vector3(0, 0, -60)],
 			["ring_wohnen", Vector3(-7.5, 0, -53.5), Vector3(-38.2, 0, -38.2)], ["ring_ruhe", Vector3(-50.7, 0, -18.5), Vector3(-53.2, 0, 9.4)], ["ring_spass", Vector3(7.5, 0, -53.5), Vector3(38.2, 0, -38.2)], ["ring_handwerk", Vector3(52.2, 0, 14.0), Vector3(38.2, 0, 38.2)], ["ring_handel", Vector3(-52.2, 0, 14.0), Vector3(-34.7, 0, 41.4)], ["ring_wiese", Vector3(-25.4, 0, 47.7), Vector3(4.7, 0, 53.8)]]:
 		pose.call(v[0], func(): main._pose(c + (v[1] as Vector3) + Vector3(0, 0.2, 0), c + (v[2] as Vector3), -0.02))
+	for h in LP.HALLEN:   # Runde 224: vom Weg aus und in der ersten und letzten Bucht
+		var e: Array = LP.HALLEN[h]
+		var b: float = e[3]
+		var t: float = -float(e[4]) * 0.5
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[2]))), Vector3(e[0], 0.2, e[1]))
+		for v in [["weg", Vector3(b * 0.3, 0, t - 9.0), Vector3(0, 2.5, 0)], ["links", Vector3(b * 0.32, 0, t + 0.6), Vector3(b * 0.4, 1.0, 3)], ["rechts", Vector3(-b * 0.32, 0, t + 0.6), Vector3(-b * 0.4, 1.0, 3)]]:
+			pose.call("%s_%s" % [h.to_lower(), v[0]], func(): main._pose(xf * (v[1] as Vector3), xf * (v[2] as Vector3), 0.04 if v[0] == "weg" else -0.02))
 	pose.call("oben", func(): luft.call(c + Vector3(0, 125, 80), c + Vector3(0, 0, 8)))
 	pose.call("oben_mitte", func(): luft.call(c + Vector3(0, 42, 38), c))
 	pose.call("oben_nw", func(): luft.call(c + Vector3(-36, 46, 4), c + Vector3(-40, 0, -38)))
