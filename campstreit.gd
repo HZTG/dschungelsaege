@@ -69,7 +69,7 @@ func sek() -> float:
 	var z: Dictionary = main.prog.get("zank", {})
 	if int(z.get("tag", -1)) == tag() and s >= float(z.get("s", 9999.0)):
 		s = VERTRAGEN + (s - float(z.s))
-	return s if s >= 0.0 and s < GEHEN + weg_s() else -1.0
+	return s if s >= 0.0 and s < GEHEN + weg_s() and main.ereignisse.heute("campstreit") else -1.0
 
 
 static func welche(s: float) -> String:
@@ -93,6 +93,8 @@ static func auf(m: float, seit: float) -> Array:
 func _process(delta: float) -> void:
 	if headless or main == null or not main.in_game or main.prog.is_empty() or main.local_player == null:
 		return
+	if multiplayer.is_server() and main.day_time > 0.02 and main.day_time < AB:   # am Morgen: streiten sie heute?
+		main.ereignisse.darf("campstreit")
 	var s := sek()
 	var da: bool = s >= 0.0 and main.tutor.fertig() and main._flat(main.local_player.global_position).distance_to(ORT) < SICHT
 	if not da:

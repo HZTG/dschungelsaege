@@ -81,6 +81,8 @@ func los() -> void:
 		"hacken": await _hacken()
 		"nebel": await _nebel()
 		"faellt": await _faellt()
+		"profil": await _profil()
+		"affe": await _affe()
 	print("PRUEF223 ende ", teil)
 	get_tree().quit()
 
@@ -341,3 +343,170 @@ func _nebel() -> void:
 			main._pose(o, _weg(z, 0.6), 0.0)
 			await _w(0.5); main.day_time = t; await _w(0.3)
 			await _bild("nebel_z%d_%02d_weg" % [z, int(t * 100)])
+
+
+# ---------------- wer kostet beim Fallen? Skripte von Hand aufrufen und stoppen, 3D-Bild aus
+class Uhr extends Node:
+	var o: Node
+	var ende := false
+	func _process(_d: float) -> void:
+		if ende: o.t_b = Time.get_ticks_usec()
+	func _physics_process(_d: float) -> void:
+		if ende: o.ph += Time.get_ticks_usec() - o.ph0
+		else: o.ph0 = Time.get_ticks_usec()
+
+var ph := 0
+var ph0 := 0
+var t_b := 0
+var t_v := 0
+var t_n := 0
+var fahren: Array = []
+var bilder: Array = []
+var jetzt := {}
+var ruf := 0
+var an2 := false
+
+func _name(n: Node) -> String:
+	return n.get_script().resource_path.get_file() if n.get_script().resource_path != "" else n.get_class() + "@" + str(n.get_parent().name)
+
+class Fahrer extends Node:
+	var o: Node
+	var vor := 0
+	func _process(d: float) -> void:
+		if not o.an2: return
+		var a := Time.get_ticks_usec()
+		if vor > 0:
+			o.jetzt["_ganz"] = a - vor
+			o.jetzt["_physik"] = o.ph
+			o.jetzt["_ruf"] = o.ruf
+			o.jetzt["_zeitgeber"] = o.t_v - o.t_b
+			o.jetzt["_malen"] = o.t_n - o.t_v
+			o.jetzt["_nachher"] = a - o.t_n - o.ph
+			o.bilder.append(o.jetzt)
+		vor = a
+		o.ph = 0; o.ruf = 0
+		o.jetzt = {}
+		for n in o.fahren:
+			if not is_instance_valid(n) or not n.is_inside_tree() or not n.can_process(): continue
+			var b := Time.get_ticks_usec()
+			n._process(d)
+			var k := Time.get_ticks_usec() - b
+			if k > 300:
+				var nm: String = o._name(n)
+				o.jetzt[nm] = o.jetzt.get(nm, 0) + k
+
+func _bericht(nm: String) -> void:
+	var g: Array = bilder.map(func(b): return b["_ganz"])
+	if g.is_empty(): return
+	g.sort()
+	print("PROFIL %s Bilder %d, Median %.1f ms, 95%% %.1f, max %.1f" % [nm, g.size(), g[g.size() / 2] / 1000.0, g[int(g.size() * 0.95)] / 1000.0, g[-1] / 1000.0])
+	var l := bilder.duplicate()
+	l.sort_custom(func(a, b): return a["_ganz"] > b["_ganz"])
+	for b in l.slice(0, 14):
+		var k: Array = b.keys().filter(func(x): return x != "_ganz")
+		k.sort_custom(func(x, y): return b[x] > b[y])
+		print("PROFIL   Bild %d: %.1f ms: %s" % [bilder.find(b), b["_ganz"] / 1000.0, ", ".join(k.slice(0, 7).map(func(x): return "%s %.1f" % [x, b[x] / 1000.0]))])
+	bilder = []
+
+func _teil(nm: String, f: Callable) -> void:
+	var a := Time.get_ticks_usec()
+	f.call()
+	var k := Time.get_ticks_usec() - a
+	ruf += k
+	print("PTEIL %s %.2f ms" % [nm, k / 1000.0])
+
+func _profil() -> void:
+	p.set_process_unhandled_input(false)
+	main.unlocked_zone = 2
+	_klar()
+	var o := _weg(2, 0.4)
+	main._pose(o, _weg(2, 0.5), 0.0)
+	main.zonen.sofort(o)
+	await _w(6.0)
+	get_viewport().disable_3d = true
+	await _w(25.0)
+	for n in main.get_tree().root.find_children("*", "", true, false):
+		if n != self and n.get_script() and n.is_processing() and n.has_method("_process") and n.get_class() != "Uhr": fahren.append(n)
+	fahren = fahren.filter(func(n): return n.get_parent() != self)
+	fahren.sort_custom(func(a, b): return a.process_priority < b.process_priority)
+	for n in fahren: n.set_process(false)
+	print("PROFIL fährt ", fahren.size())
+	var u := Uhr.new(); u.o = self; u.process_physics_priority = -999999; add_child(u)
+	var f := Fahrer.new(); f.o = self; add_child(f)
+	u = Uhr.new(); u.o = self; u.ende = true; u.process_priority = 999999; u.process_physics_priority = 999999; add_child(u)
+	RenderingServer.frame_pre_draw.connect(func(): t_v = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(func(): t_n = Time.get_ticks_usec())
+	an2 = true
+	await _w(6.0)
+	_bericht("ruhe")
+	for runde in ["erste", "zweite"]:
+		_klar()
+		var b: Array = main._trees_near(o, 40.0).filter(func(i): return main.t_state[i] == 0 and main.t_zone[i] > 0)
+		b.sort_custom(func(a, c): return main.tree_pos(a).distance_squared_to(o) < main.tree_pos(c).distance_squared_to(o))
+		b = b.slice(0, 12)
+		print("PROFIL Bäume ", b.map(func(i): return [main.t_size[i], int(main.tree_pos(i).distance_to(o))]))
+		for i in b:
+			_teil("fällen Größe %d" % main.t_size[i], func(): main._damage_tree(1, i, 1e9, main.tree_pos(i) + Vector3(0, 0, 3)))
+			await _w(0.25)
+		await _w(6.0)
+		_bericht(runde)
+	# einzeln, was im letzten Schlag und im Aufschlag steckt
+	var c: Array = main._trees_near(o, 60.0).filter(func(i): return main.t_state[i] == 0 and main.t_zone[i] > 0)
+	for i in c.slice(0, 4):
+		var hg: Node = main.hg
+		var d := Vector3(1, 0, 0)
+		_teil("hg.faellen %d" % main.t_size[i], func(): hg.faellen(i, d))
+		_teil("rangtafel", func(): main.rangtafel.baum(1, main.tree_h(i)))
+		_teil("wett", func(): main.bauwerk.wett.baum(1, i))
+		_teil("geschichten", func(): main.geschichten.on_fell(2, false))
+		_teil("handy", func(): main.handy.on_fell(1))
+		_teil("funktionen.on_fell", func(): main.funktionen.on_fell(1, i))
+		_teil("prog_event", func(): main.prog_event("baeume", 1.0))
+		_teil("beute", func(): main.beute.on_fell(1, i))
+		_teil("role_xp", func(): main._role_xp(1, "faeller", 1.0))
+		_teil("book", func(): main.book_add("holz_2"))
+		_teil("fell_tree", func(): main.fell_tree(i, d))
+		_teil("visual", func(): main._set_tree_visual(i))
+		_teil("aufprall", func(): hg.aufprall(main.tree_pos(i), d, main.tree_h(i), main.tree_r(i), int(main.t_size[i]), Color.GREEN))
+		_teil("laub", func(): hg.laub(main.tree_pos(i), Color.GREEN, 3.0))
+		_teil("splitter", func(): hg.splitter(main.tree_pos(i), d, Color.BROWN, Color.WHITE, true))
+		_teil("drop", func(): main._server_spawn_drop(main.tree_pos(i), "holz", 1.0, 2))
+		_teil("messen", func(): main.funktionen.messen.nach_fall(i, d, 1))
+		_teil("vogel", func(): main.vogel_weg(main.tree_pos(i)))
+		await _w(0.5)
+	await _w(3.0)
+	_bericht("einzeln")
+	an2 = false
+
+func _affe() -> void:
+	# der allererste Baum: fliegt der Mieter durchs Bild?
+	main.unlocked_zone = 1
+	_klar()
+	var o := _weg(1, 0.45)
+	main.zonen.sofort(o)
+	p.global_position = o
+	await _w(4.0)
+	var n := 0
+	for i in main._trees_near(o, 30.0).filter(func(k): return main.t_state[k] == 0 and main.t_size[k] == 1).slice(0, 3):
+		_vor(i, o, 1.5, 0.05)
+		await _w(1.0)
+		var s: Node = main.funktionen.mieter
+		var f: Vector3 = main.tree_pos(i)
+		main.fell_tree(i, (f - p.global_position).normalized())
+		s.raus_fx(1, f, 0)
+		var nah := 99.0
+		var k := 0
+		var ab := 0.0
+		while ab < 3.0:
+			await get_tree().process_frame
+			ab += get_process_delta_time()
+			for sz in s.szenen:
+				if sz.f.n.visible:
+					nah = minf(nah, p.cam.global_position.distance_to(sz.f.n.to_global(Vector3(0, 1.0, 0))))
+			if ab > 0.9 + k * 0.1 and k < 12:
+				await _bild("affe_%d_%02d" % [n, k])
+				k += 1
+		print("PAFFE Baum %d: Mitte des Affen der Kamera am nächsten %.2f m, Szenen %d" % [n, nah, s.szenen.size()])
+		for sz in s.szenen: sz.t = 99.0
+		n += 1
+		await _w(1.0)

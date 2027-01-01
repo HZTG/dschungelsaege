@@ -1,1 +1,1 @@
-[{"name":"tempo","bild":true,"minuten":30,"args":"--shot --host --port=7000 --campschau=pruef223 --pteil=tempo"},{"name":"tempo2","bild":true,"minuten":30,"args":"--shot --host --port=7000 --campschau=pruef223 --pteil=tempo"}]
+[{"name":"profil","bild":true,"minuten":25,"args":"--shot --host --port=7000 --campschau=pruef223 --pteil=profil"},{"name":"affe","bild":true,"minuten":25,"args":"--shot --host --port=7000 --campschau=pruef223 --pteil=affe"},{"name":"sitz","bild":true,"minuten":25,"args":"--shot --host --port=7000 --campschau=pruef223 --pteil=sitz"}]
