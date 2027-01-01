@@ -12,10 +12,17 @@ func stueck(nm: String, eltern: Node3D = null) -> MeshInstance3D:
 	return mi
 
 
+static var _hat_weg := 0
+
+
 ## Von a nach b: zurück auf die Straße, dort entlang, und zum Ziel
 static func strecke(a: Vector3, b: Vector3) -> Array:
 	if a.distance_to(b) < 14.0:
 		return [b]
+	if _hat_weg == 0:
+		_hat_weg = 1 if (LP as Script).get_script_method_list().any(func(m): return m.name == "weg") else -1
+	if _hat_weg > 0:   # der neue Lagerplan kennt den kürzesten Weg über die Straßen selbst
+		return Array((LP as Script).call("weg", a, b)) + [b]
 	var von: Array = LP.strassenweg(a)
 	var nach: Array = LP.strassenweg(b)
 	var gleich := 0
