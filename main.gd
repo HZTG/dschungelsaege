@@ -19944,6 +19944,8 @@ func fall_time(idx: int) -> float:
 		return stur.FALL
 	if hs.ms.faellt_langsam(idx):
 		return hs.ms.FALL
+	if funktionen and funktionen.stimmung.atem.haelt(idx):
+		return funktionen.stimmung.atem.FALL  # Update 223: der Wald hält die Luft an
 	return 1.7 if is_giant(idx) else FALL_ZEIT[t_size[idx]]
 
 

@@ -245,6 +245,7 @@ var waldplatz := preload("res://waldplatz.gd").new()  # Update 214: Plätze für
 var wegdinge: Node            # Update 214
 var sternaffe: Node            # Update 214
 var letzter: Node            # Update 214
+var stimmung: Node           # Update 223: Ruhiger Wald (stimmung.gd hält die Teile)
 var hackwunder: Node            # Update 214
 var zerhau: Node            # Update 214
 var verstecke: Node            # Update 214
@@ -368,6 +369,7 @@ func _ready() -> void:
 			["wegdinge", "res://wegdinge.gd", "WegDinge"],
 			["sternaffe", "res://sternaffe.gd", "SternAffe"],
 			["letzter", "res://letzter.gd", "LetzterSchlag"],
+			["stimmung", "res://stimmung.gd", "Stimmung223"],
 			["hackwunder", "res://hackwunder.gd", "HackWunder"],
 			["zerhau", "res://zerhau.gd", "Zerhau"],
 			["verstecke", "res://verstecke.gd", "Verstecke"],
@@ -1266,7 +1268,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen", "fuhrpark"]:
+		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen", "fuhrpark", "stimmung"]:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()
