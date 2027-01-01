@@ -753,7 +753,7 @@ func posen() -> void:
 	sp.append(["rat", func():
 		main.cfg.tut = tu.FERTIG
 		main.carry[main._my_id()] = 9999  # voller Rucksack: das Ziel hat einen Ort
-		main._pose(tu.pult.global_transform * Vector3(0.6, 0.5, -6.2), tu.pult.global_position + Vector3(0, 2.1, 0), 0.0)
+		main._pose(tu.pult.global_transform * Vector3(4.2, 0.5, -5.0), tu.pult.global_position + Vector3(0, 2.9, 0), 0.0)
 		await get_tree().create_timer(4.0).timeout])
 	sp.append(["opa", func():
 		main.carry[main._my_id()] = 0
