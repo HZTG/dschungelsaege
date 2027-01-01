@@ -22,12 +22,12 @@ const SCHRITTE := {
 	"tanz": ["Freies Tanzen! Zeigt, was ihr könnt! Oder eben nicht!", "Tanzen!"]}
 ## [Name, Satz vom Pult, was der Igel sagt]
 const MOTTOS := [
-	["Hüte-Party", "Motto heute: HÜTE! Wer keinen Hut hat, ist selbst schuld. Oder ein Pilz. Pilze sind immer angezogen.", "Kein Hut? Na, die Frisur geht auch als Hut durch."],
-	["Pyjama-Party", "Motto heute: PYJAMA! Das ist die einzige Party, bei der Einschlafen als Tanzen zählt.", "Wo ist dein Schlafanzug? Ach, das IST einer? Mutig."],
+	["Hüteparty", "Motto heute: HÜTE! Wer keinen Hut hat, ist selbst schuld. Oder ein Pilz. Pilze sind immer angezogen.", "Kein Hut? Na, die Frisur geht auch als Hut durch."],
+	["Pyjamaparty", "Motto heute: PYJAMA! Das ist die einzige Party, bei der Einschlafen als Tanzen zählt.", "Wo ist dein Schlafanzug? Ach, das IST einer? Mutig."],
 	["Alle kommen als Holzfäller", "Motto heute: HOLZFÄLLER! Heute sind wir alle IHR! Uga, uga, wo ist der Baum, wo ist mein Butterbrot?", "Oh! Das beste Kostüm des Abends! Wie echt! Sogar der Geruch!"],
 	["Stille Disco", "Motto heute: STILLE DISCO! Ohne Kopfhörer sieht das von außen sehr, sehr komisch aus.", "Schrei nicht so! Ach nee, das bin ich. Ich habe Kopfhörer auf."],
-	["Unterwasser-Party", "Motto heute: UNTERWASSER! Alle blubbern! Wer trocken bleibt, muss abwaschen.", "Hast du deine Badehose dabei? Nicht? Dann schwimm eben so."],
-	["Kopfüber-Party", "Motto heute: KOPFÜBER! Oben ist unten, und mir ist jetzt schon schlecht!", "Du stehst ja falsch herum. Egal, komm rein. Oder raus. Ich weiß es heute auch nicht."]]
+	["Unterwasserparty", "Motto heute: UNTERWASSER! Alle blubbern! Wer trocken bleibt, muss abwaschen.", "Hast du deine Badehose dabei? Nicht? Dann schwimm eben so."],
+	["Kopfüberparty", "Motto heute: KOPFÜBER! Oben ist unten, und mir ist jetzt schon schlecht!", "Du stehst ja falsch herum. Egal, komm rein. Oder raus. Ich weiß es heute auch nicht."]]
 const PSST := ["PSST! Da kommt einer! LICHT AUS!", "Alle Mann hinter die Büsche! Und nicht kichern!", "Huch! Schnell, wir sind Büsche!"]
 const NUR_WALD := ["Hier ist nichts. Nur Wald.", "Ich bin ein Busch. Büsche können nicht reden. Mist.", "Rauschel, rauschel, ich bin Laub.", "Hat jemand mein Glitzerhemd gesehen? Äh. Ich meine: Muh."]
 const TUER := ["Pssst! Wie heißt das Passwort? Es ist ... Moment, ich habe es vergessen. Na gut, rein mit euch!", "Ihr seid leise wie Mäuse. Die Mäuse sind übrigens die Lautesten hier. Herein!", "Eintritt: einmal leise kichern. Danke, das reicht."]

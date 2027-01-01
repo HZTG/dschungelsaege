@@ -425,7 +425,7 @@ func pflanz_arbeit(s: int, wer: String) -> String:
 			var r: Dictionary = main.prog.get("regal", {})
 			r.edelholz = int(r.get("edelholz", 0)) + 1
 			main.prog.regal = r
-			main._send_team(0, "%s hat einen Edel-Setzling geerntet: 1 Edelholz liegt im Regal Rohstoffe." % wer)
+			main._send_team(0, "%s hat einen Edelsetzling geerntet: 1 Edelholz liegt im Regal Rohstoffe." % wer)
 			was = "edel"
 		else:  # ab in den Wald: der nächste gefällte Baum wächst sofort nach
 			was = "verpflanzt" if main.baum_nachpflanzen(bschule.global_position) else "kein-platz"
@@ -712,7 +712,7 @@ func _karte() -> void:
 				nw += 1
 				ne += 1 if bool(e.get("e", false)) else 0
 				nr += 1 if reif(e, jetzt) else 0
-		st.fremd = [bschule.global_position + Vector3(0, 1.6, 0), main.icon_tex("item_samen"), "[b]Baumschule[/b]  (Pflanzer: %s)\n%d Setzlinge wachsen, davon %d Edel-Setzlinge, %d reif.\nSamen im Regal Rohstoffe: [b]%d[/b]\n[color=#6b4a1e]Samen bringen Helfer von der Erkundung mit.[/color]" % [_wer("pflanzer"), nw, ne, nr, main.regal.menge("samen") if main.regal else 0]]
+		st.fremd = [bschule.global_position + Vector3(0, 1.6, 0), main.icon_tex("item_samen"), "[b]Baumschule[/b]  (Pflanzer: %s)\n%d Setzlinge wachsen, davon %d Edelsetzlinge, %d reif.\nSamen im Regal Rohstoffe: [b]%d[/b]\n[color=#6b4a1e]Samen bringen Helfer von der Erkundung mit.[/color]" % [_wer("pflanzer"), nw, ne, nr, main.regal.menge("samen") if main.regal else 0]]
 		return
 	if _schaut(meiler.global_position + Vector3(0, 0.8, 0), 6.5, 0.9):
 		st.fremd = [meiler.global_position + Vector3(0, 2.4, 0), main.icon_tex("item_kohle"), "[b]Meiler[/b]  (Köhler: %s)\nGlut: %d / %d Runden, dann %d Holzkohle ins Regal Rohstoffe." % [_wer("koehler"), int(main.prog.get("meiler", {}).get("p", 0)), MEILER_N, MEILER_KOHLE]]

@@ -8,7 +8,7 @@ const DAUER := 8.0
 const GEDULD := 0.7                 # Weg der Nachricht zum Gastgeber
 const PAUSE_MS := 60000             # dieselbe Sache nicht dauernd kaufen und zurückgeben
 const ZUWACHS := 0.05               # so viel vom Preis dürfen Helfer inzwischen verdient haben
-const EINFACH := {"bag": "Größerer Rucksack", "mill": "Bessere Sägemühle", "magnet": "Holz-Magnet", "papagei": "Papagei Paco"}
+const EINFACH := {"bag": "Größerer Rucksack", "mill": "Bessere Sägemühle", "magnet": "Holzmagnet", "papagei": "Papagei Paco"}
 
 const KARTE := "karte_"             # Karten im Baum heißen teils wie Käufe (papagei), das darf sich nie mischen
 

@@ -30,8 +30,8 @@ const PAARE := [[0, 1, ["Wir wollen heiraten! Uns fehlt nur noch alles.", "Ole h
 	[4, 3, ["Pit hat gefragt, ob ich ihn heirate. Ich war gerade in einem Baum.", "Sie hat Ja gerufen. Es kann auch Aua gewesen sein.", "Es war beides!", "Helft ihr uns? Pit hat die Einladungen gegessen."]],
 	[2, 5, ["Jupp und ich kennen uns seit vierzig Jahren.", "Heute habe ich sie zum ersten Mal ohne Hut gesehen. Da war es passiert.", "Ich hatte da Kartoffeln drunter.", "Eine Frau mit Vorräten! Ich heirate sie sofort."]]]
 ## Wen man einladen muss: [Modul, wie es dort heißt, Antwort]
-const EINLADUNG := [["schattentheater", "Direktor Pino", "Ich komme! Mit Hut! Und mit einem Gedicht, das niemand hören will!"], ["fotos", "die Leute an der Foto-Wand", "Wir kommen alle! Auch die, die auf dem Foto die Augen zu haben."],
-	["karaoke", "die Sänger am Karaoke-Stand", "Wir singen für euch! Das ist kein Angebot, das ist eine Warnung."]]
+const EINLADUNG := [["schattentheater", "Direktor Pino", "Ich komme! Mit Hut! Und mit einem Gedicht, das niemand hören will!"], ["fotos", "die Leute an der Fotowand", "Wir kommen alle! Auch die, die auf dem Foto die Augen zu haben."],
+	["karaoke", "die Sänger am Karaokestand", "Wir singen für euch! Das ist kein Angebot, das ist eine Warnung."]]
 ## Ablauf: [Name, Sekunden]
 const ABLAUF := [["einzug", 9.0], ["rede", 6.0], ["rede2", 7.0], ["ringe", 7.5], ["ja_a", 6.0], ["ja_b", 6.0], ["tausch", 6.0], ["paar", 7.0], ["wurf", 7.0], ["foto", 5.0], ["torte", 8.0]]
 const REDE := {"einzug": ["Liebe Leute, liebe Affen, liebes Huhn! Setzt euch. Nicht auf das Huhn!", "Ruhe bitte! Wer jetzt noch sägt, sägt allein!"],
@@ -255,7 +255,7 @@ func on_fell(_s: int) -> void:
 	c.ho = int(c.ho) + 1
 	d["camp"] = c
 	if int(c.ho) == BAEUME:
-		main._send_team(0, "Das Holz für die Hochzeits-Ringe reicht! Schaut am Traubogen vorbei.")
+		main._send_team(0, "Das Holz für die Hochzeitsringe reicht! Schaut am Traubogen vorbei.")
 	main.sync_prog.rpc(main.prog)
 
 
@@ -859,11 +859,11 @@ func _fill_wir(g: Node, body: Node) -> void:
 	if not p.is_empty():
 		var er := partner(ich)
 		var da := _peer(er) != 0
-		g.hinweis(body, tr("Du bist mit %s verheiratet, seit %d Camp-Tagen. Seid ihr nah beieinander, lauft ihr beide etwas schneller.") % [er, tag() - int(p.tag)])
+		g.hinweis(body, tr("Du bist mit %s verheiratet, seit %d Camptagen. Seid ihr nah beieinander, lauft ihr beide etwas schneller.") % [er, tag() - int(p.tag)])
 		var r: GridContainer = g.raster(body)
 		g.kachel(r, "f_brief", g.GOLD, "Ein Herz schicken", tr("Kommt an, egal wo %s gerade sägt.") % er, [["Abschicken", da, func(): req_herz.rpc_id(1)]], "card")
 		var j := jahrestag(p)
-		g.kachel(r, "f_pokal", g.GOLD, "Hochzeitstag", tr("Heute! Zeit für Torte.") if j > 0 else tr("In %d Camp-Tagen gibt es wieder Torte und Geschenke.") % (WOCHE - posmod(tag() - int(p.tag), WOCHE)), [["Feiern", j > 0, func():
+		g.kachel(r, "f_pokal", g.GOLD, "Hochzeitstag", tr("Heute! Zeit für Torte.") if j > 0 else tr("In %d Camptagen gibt es wieder Torte und Geschenke.") % (WOCHE - posmod(tag() - int(p.tag), WOCHE)), [["Feiern", j > 0, func():
 			main.open_overlay("")
 			req_jahrestag.rpc_id(1)]], "card_max" if j > 0 else "card")
 		g.leiste(body, "Freundlich auseinandergehen")

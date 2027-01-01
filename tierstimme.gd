@@ -55,7 +55,7 @@ func bauen() -> void:
 	mikro = preload("res://mikro.gd").new()
 	add_child(mikro)
 	mikro.erlaubt.connect(func(ja: bool):
-		meldung = tr("Danke! Halte den Knopf jetzt gedrückt und sprich.") if ja else tr("Das Mikrofon ist nicht erlaubt. Du kannst es in den Handy-Einstellungen bei dieser App erlauben. Steht es dort nicht, brauchst du die neue App-Datei.")
+		meldung = tr("Danke! Halte den Knopf jetzt gedrückt und sprich.") if ja else tr("Das Mikrofon ist nicht erlaubt. Du kannst es in den Handyeinstellungen bei dieser App erlauben. Steht es dort nicht, brauchst du die neue App-Datei.")
 		_neu_zeichnen())
 	DirAccess.make_dir_recursive_absolute(ORDNER)
 	_aufraeumen()

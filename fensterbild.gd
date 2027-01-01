@@ -48,7 +48,7 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			stand(m)
 			await (f[1] as Callable).call()
 			m.meld.oft = {}
-			m.meld.sofort("Imker Moritz wartet am Holzhof-Tor und will Teak-Stämme (Zone 6).")
+			m.meld.sofort("Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6).")
 			await m.get_tree().create_timer(0.9).timeout
 			if m.overlay_kind == "":
 				print("FBILD ", name, " ohne Fenster" if f.size() > 2 else " NICHT OFFEN")
@@ -286,7 +286,7 @@ static func liste(m: Node) -> Array:
 				m._pose(o.welt(Vector3(0, 0.5, -6.0)), o.node.global_position + Vector3(0, 1.5, 0), 0.0)
 			if k == "zeitung":
 				m.prog["zeitung"] = {}
-				for t in ["NEUER REKORD!  Größte Domino-Kette: 9 von Timo", "Timo hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!", "Lena hat eine Puzzle-Truhe geknackt: +240, 1 Juwel, 3 Harz! (2/8 Truhen)"]:
+				for t in ["NEUER REKORD!  Größte Dominokette: 9 von Timo", "Timo hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!", "Lena hat eine Puzzletruhe geknackt: +240, 1 Juwel, 3 Harz! (2/8 Truhen)"]:
 					o.ereignis(t)
 				o.setzen()
 			o.auf()])

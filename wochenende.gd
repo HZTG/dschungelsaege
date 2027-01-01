@@ -8,7 +8,7 @@ extends "res://freunde217.gd"
 
 const PLATZ := AABB(Vector3(-6.5, 0.1, -4.5), Vector3(13.0, 3.0, 9.0))
 const ARTEN := ["kapi", "tafel", "huhn"]
-const NAMEN := {"kapi": "Kapi-Waschtag", "tafel": "Affen-Festessen", "huhn": "Hühner-Alarm"}
+const NAMEN := {"kapi": "Kapiwaschtag", "tafel": "Affenfestessen", "huhn": "Hühneralarm"}
 const WAS := {"kapi": "Baronin Blubb ist voller Schlamm. Schrubbt sie blitzblank!", "tafel": "Die Affen haben Hunger. Bringt jedem genau das, was er ruft!", "huhn": "Alle Hühner sind ausgebüxt. Fangt sie und tragt sie nach Hause!"}
 const DAUER := {"kapi": 95.0, "tafel": 105.0, "huhn": 110.0}
 const TAFEL := Vector3(0, 0, 3.6)
@@ -54,7 +54,7 @@ func _init() -> void:
 	wild = 1
 	radius = 6.0
 	nr = 9
-	titel = "Fest-Wiese"
+	titel = "Festwiese"
 
 
 func offen() -> bool:
@@ -111,7 +111,7 @@ func bauen() -> void:
 	main.add_child(node)
 	ding("WoTafel", node, TAFEL)
 	fk.kollision(node, [[Vector3(2.9, 2.7, 0.3), TAFEL + Vector3(0, 1.35, 0)]])
-	fk.schild(node, "FEST-WIESE", TAFEL + Vector3(0, 2.24, -0.115), 34, Color(0.75, 0.2, 0.15))
+	fk.schild(node, "FESTWIESE", TAFEL + Vector3(0, 2.24, -0.115), 34, Color(0.75, 0.2, 0.15))
 	tafel_text = fk.schild(node, "", TAFEL + Vector3(0, 1.6, -0.115), 36, Color(0.25, 0.15, 0.08))
 	tafel_text.width = 560.0
 	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -260,7 +260,7 @@ func _process(delta: float) -> void:
 			_kalender()
 			if fest() and not gemeldet and not main.anfangs_ruhe():
 				gemeldet = true
-				main._send_team(0, "Heute ist Fest auf der Fest-Wiese: %s! Auf der Karte seht ihr, wo." % NAMEN[st().art])
+				main._send_team(0, "Heute ist Fest auf der Festwiese: %s! Auf der Karte seht ihr, wo." % NAMEN[st().art])
 		_aufbau()
 		_tafel()
 	if ph == "los":

@@ -73,7 +73,7 @@ func _init() -> void:
 	_init_name("witzbaum")
 	wild = ZONE
 	radius = 2.6
-	titel = "Witze-Baum"
+	titel = "Witzebaum"
 
 
 func bauen() -> void:

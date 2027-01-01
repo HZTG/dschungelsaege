@@ -92,7 +92,7 @@ func _gast() -> void:
 	_hin(tw, Vector3(0, 0, -2.4))
 	await _warte(1.2)
 	tw.req_tag.rpc_id(1, "heute", "kopf")
-	_pruef(await _bis(func(): return fk.sondertag.an == "kopf", 5.0), "Riesenkopf-Tag gewählt")
+	_pruef(await _bis(func(): return fk.sondertag.an == "kopf", 5.0), "Riesenkopftag gewählt")
 	await _warte(1.2)   # jeder schaut nur einmal in der Sekunde nach
 	await _frisch()
 	_pruef(host_stand.tag == "kopf", "gilt auch beim Host")
@@ -117,7 +117,7 @@ func _gast() -> void:
 	await _warte(2.0)
 	await _frisch()
 	_pruef(absf(host_stand.uhr - main.day_time) < 0.01 and host_stand.tage == t0 + 1 and main.draussen.klima.tage() == t0 + 1, "gleiche Uhr und genau ein Tag mehr")
-	_pruef(await _bis(func(): return fk.sondertag.an == "musical", 5.0), "der bestellte Musical-Tag ist da")
+	_pruef(await _bis(func(): return fk.sondertag.an == "musical", 5.0), "der bestellte Musicaltag ist da")
 	# Update 220: Affentag
 	bitte.rpc_id(1, "affe")
 	bitte.rpc_id(1, "nacht")

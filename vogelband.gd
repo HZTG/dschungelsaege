@@ -38,7 +38,7 @@ const VOEGEL := [
 	["Prinz Pavo", "vogel_pavo", ["Schau ruhig her. Ich bin heute besonders schön.", "Applaus bitte erst nach dem Lied. Oder jetzt. Oder immer.", "Ich habe den Mond gefragt. Er findet mich auch toll."],
 		["Früher habe ich nur mir zugehört. Ihr klingt besser!", "Ich habe ein Lied über euch geschrieben. Es ist sehr lang.", "Mein Rad mache ich heute nur für euch auf."]],
 	["Flora", "vogel_flora", ["Mein Bass ist ein Herz. Dein Bass ist ein Bass.", "Die Brille trage ich, weil ich so strahle.", "Ich stehe auf einem Bein. Das kann nicht jeder."],
-		["Bass-Freunde für immer! Zupf doch mal mit.", "Ohne euch ist es hier so still. Und ich mag es gar nicht still.", "Ich habe die Brille abgenommen. Ach nein, doch nicht."]],
+		["Bassfreunde für immer! Zupf doch mal mit.", "Ohne euch ist es hier so still. Und ich mag es gar nicht still.", "Ich habe die Brille abgenommen. Ach nein, doch nicht."]],
 	["Tok", "vogel_tok", ["Ich trommle mit dem Schnabel. Hände sind was für Anfänger.", "Tok tok tok. Das war schon ein ganzes Lied.", "Mich hört man drei Zonen weit!"],
 		["Tok! Das heißt: Schön, dass du da bist.", "Ich habe euch einen Baum gestimmt. Welchen, verrate ich nicht.", "Mein Kopf brummt. Das war es wert!"]]]
 ## Ansage je Runde: [Vogel, Satz]

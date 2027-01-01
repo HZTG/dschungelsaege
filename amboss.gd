@@ -290,7 +290,7 @@ func sperre(k: String) -> String:
 	if main.axt_zu() != "":
 		return main.axt_zu()
 	if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
-		return "Die Kettensäge baust du an der Kettensägen-Bank im Viertel Handwerk."
+		return "Die Kettensäge baust du an der Kettensägenbank im Viertel Handwerk."
 	return ""
 
 
@@ -420,10 +420,10 @@ func _phase(p: String) -> void:
 		lp.yaw = atan2(-d.x, -d.z)
 	if tipp == null:
 		return
-	tipp.text = {"esse": "Klick: Blasebalg drücken, bis es glüht", "amboss": "Klick, wenn der Glut-Ring ganz klein ist!", "eimer": "Abschrecken ...",
+	tipp.text = {"esse": "Klick: Blasebalg drücken, bis es glüht", "amboss": "Klick, wenn der glühende Ring ganz klein ist!", "eimer": "Abschrecken ...",
 		"stein": "Schleifen ...", "zeigen": ""}.get(p, "")
 	if main.mobile and p in ["esse", "amboss"]:
-		tipp.text = "Tipp schnell, bis es glüht" if p == "esse" else "Tipp, wenn der Glut-Ring ganz klein ist!"
+		tipp.text = "Tipp schnell, bis es glüht" if p == "esse" else "Tipp, wenn der glühende Ring ganz klein ist!"
 	balg.visible = p == "esse"
 	for fl in flammen:
 		fl.visible = p == "esse"

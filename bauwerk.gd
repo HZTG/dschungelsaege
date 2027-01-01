@@ -15,7 +15,7 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/bauwerk.glb"
 const GLB_TURM := "res://models/turm.glb"  # Update 149: art/turm.py, jedes Stockwerk mit eigener Farbe
 const TURM := ["Fundament", "Stock1", "Stock2", "Stock3", "Stock4", "Stock5", "Plattform", "Dach"]
-const TEILE := ["Fundament", "1. Stockwerk", "2. Stockwerk", "3. Stockwerk", "4. Stockwerk", "5. Stockwerk", "Aussichts-Plattform", "Dach mit Fahne"]
+const TEILE := ["Fundament", "1. Stockwerk", "2. Stockwerk", "3. Stockwerk", "4. Stockwerk", "5. Stockwerk", "Aussichtsplattform", "Dach mit Fahne"]
 const STOCK_H := 3.2
 const FUND_H := 0.8
 const PLATT_Y := 16.8          # Oberkante 5. Stockwerk
@@ -168,7 +168,7 @@ func liefern(s: int, abstand := true) -> Array:
 	_pruefen()
 	main.sync_prog.rpc(main.prog)
 	liefer_fx.rpc(n, kohle)
-	main._tell(s, "Turm-Baustelle: %d Stämme%s geliefert. %s" % [n, (" und %d Holzkohle" % kohle) if kohle > 0 else "", ("Es fehlen noch: " + _fehlt_text()) if _fehlt_text() != "" else "Alles da, die Arbeiter legen los!"])
+	main._tell(s, "Turmbaustelle: %d Stämme%s geliefert. %s" % [n, (" und %d Holzkohle" % kohle) if kohle > 0 else "", ("Es fehlen noch: " + _fehlt_text()) if _fehlt_text() != "" else "Alles da, die Arbeiter legen los!"])
 	return [n, kohle]
 
 
@@ -905,7 +905,7 @@ func _karte() -> void:
 	var wo := Vector3.ZERO
 	if _schaut(TAFEL + Vector3(0, 1.7, 0), 9.0):
 		var n := stufe()
-		s = "[b]Aussichtsturm[/b]  ·  das große Team-Bauwerk"
+		s = "[b]Aussichtsturm[/b]  ·  das große Teambauwerk"
 		if n < TEILE.size():
 			s += "\nJetzt: [b]%s[/b] (%d von %d)." % [TEILE[n], n + 1, TEILE.size()]
 			var fehlt := _fehlt_text()

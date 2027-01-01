@@ -32,7 +32,7 @@ const KOEPFE := ["Mein Kopf ist heute so schwer. Das müssen die vielen Gedanken
 const GESANG := ["Guten Morgen, guten Morgen, heute sing ich ohne Sorgen!", "Holz, Holz, Holz! Darauf bin ich stolz!", "La la la! Und wieder da!", "Ich wollte nur kurz reden, jetzt sing ich für jeden!", "Was kostet das Brett? Das Singen macht es wett!"]
 const STILL := ["(macht den Mund auf und zu)", "Ach! Wenn uns nur jemand hören könnte!", "(zeigt aufgeregt auf einen Baum)", "Fünf Bretter, bitte! Und eine Torte ins Gesicht!"]
 const ANSAGE := {"kerbe": "Heute ist Kerbentag! Triff die weiche Stelle unten und dann oben, dann fliegt ein Keil heraus. Schafft ihr zusammen dreißig?", "mond": "Heute ist Mondtag! Alles ist federleicht: Springt mal, und passt auf eure Stämme auf!", "rueck": "Tschüss zusammen! Heute ist Rückwärtstag. Alle laufen verkehrt herum.",
-	"kopf": "Heute ist Riesenkopf-Tag! Alle haben viel zu große Köpfe. Morgen passt der Hut wieder.", "stumm": "Heute ist Stummfilm-Tag! Alles ist schwarz-weiß, und das Klavier spielt dazu.", "musical": "Heute ist Musical-Tag! Alle singen, statt zu reden. Dreimal am Tag singt das ganze Camp."}
+	"kopf": "Heute ist Riesenkopftag! Alle haben viel zu große Köpfe. Morgen passt der Hut wieder.", "stumm": "Heute ist Stummfilmtag! Alles ist schwarz-weiß, und das Klavier spielt dazu.", "musical": "Heute ist Musicaltag! Alle singen, statt zu reden. Dreimal am Tag singt das ganze Camp."}
 
 var schau: CanvasLayer
 var an := ""                     # was heute gilt (alle Rechner)
@@ -165,14 +165,14 @@ func req_keil(idx: int, pos: Vector3) -> void:
 	if n == KEILE:
 		var beste: String = wer.keys().reduce(func(a, b): return a if int(wer[a]) >= int(wer[b]) else b)
 		if int(st().get("wahl", 0)) == 1:   # Runde 217: einen ausgesuchten Kerbentag gäbe es sonst jeden Tag mit Lohn
-			main._send_team(0, "%d Keile! %s ist heute der Kerben-König. Am ausgesuchten Tag gibt es dafür nur Ruhm." % [n, beste])
+			main._send_team(0, "%d Keile! %s ist heute der Kerbenkönig. Am ausgesuchten Tag gibt es dafür nur Ruhm." % [n, beste])
 			koenig_fx.rpc(beste)
 			main.sync_prog.rpc(main.prog)
 			return
 		main.money += fk.preis(20.0)
 		for q in main.players_node.get_children():
 			main._give(q.peer_id, "keil", 2)
-		main._send_team(0, "%d Keile! %s ist heute der Kerben-König. +%s Geld, und jeder bekommt zwei Spaltkeile." % [n, beste, main.fmt(fk.preis(20.0))])
+		main._send_team(0, "%d Keile! %s ist heute der Kerbenkönig. +%s Geld, und jeder bekommt zwei Spaltkeile." % [n, beste, main.fmt(fk.preis(20.0))])
 		koenig_fx.rpc(beste)
 	if n % 5 == 0:
 		main.sync_prog.rpc(main.prog)

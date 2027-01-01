@@ -7,17 +7,17 @@ extends RefCounted
 const LEUTE := [
 	{},
 	{"n": "Bambusflechter Hiro", "g": "Hallo! Magst du Körbe?", "s": [
-		["orte", {"m": "Kistchen", "n": 3, "tun": "Korb-Kiste aufheben"}, "Der Wind hat meine drei Flechtkisten im Bambus verteilt. Hilfst du mir suchen?"],
+		["orte", {"m": "Kistchen", "n": 3, "tun": "Korbkiste aufheben"}, "Der Wind hat meine drei Flechtkisten im Bambus verteilt. Hilfst du mir suchen?"],
 		["raetsel", {"f": "Woraus flechte ich meine Körbe?", "a": ["Aus Spaghetti", "Aus Bambus", "Aus Stein"], "r": 1}, "Alle da! Jetzt eine Frage für echte Flechter."],
-		["tanz", {"e": "jubel"}, "Richtig! Der Korb ist fertig. Mach mit mir die Jubel-Pose! Drück [T] und wähl sie aus."]],
+		["tanz", {"e": "jubel"}, "Richtig! Der Korb ist fertig. Mach mit mir die Jubelpose! Drück [T] und wähl sie aus."]],
 		"dank": "Mein schönster Korb. Den nenne ich nach dir!"},
 	{"n": "Zapfensammler Knut", "g": "Hohoho, Zapfen!", "s": [
 		["orte", {"m": "Vogelhaus", "n": 3, "tun": "Vogelhaus aufstellen", "setzen": true}, "Die Vögel im Kiefernhain brauchen Häuschen. Stell drei auf, ich habe die Stellen mit Erde markiert."],
-		["foto", {"motiv": ["tier", "kapi", "affe", "freund", "selfie"]}, "Jetzt fehlt ein Bild fürs Vogelhaus-Heft. Knips hier im Hain ein Tier, einen Freund oder dich selbst mit [P]."],
+		["foto", {"motiv": ["tier", "kapi", "affe", "freund", "selfie"]}, "Jetzt fehlt ein Bild fürs Vogelhausheft. Knips hier im Hain ein Tier, einen Freund oder dich selbst mit [P]."],
 		["bring", {"item": "harz", "n": 2}, "Zum Dichtmachen der Dächer brauche ich noch 2 Harz."]],
 		"dank": "Hörst du das Zwitschern? Das gilt dir."},
-	{"n": "Farn-Mädchen Fina", "g": "Psst, hier wohnen Farne.", "s": [
-		["blatt", {}, "Ich sammle Blätter. Hast du schon ein gepresstes Blatt aus der Farn-Senke im Album? Beim Fällen segelt manchmal eins herunter."],
+	{"n": "Farnmädchen Fina", "g": "Psst, hier wohnen Farne.", "s": [
+		["blatt", {}, "Ich sammle Blätter. Hast du schon ein gepresstes Blatt aus der Farnsenke im Album? Beim Fällen segelt manchmal eins herunter."],
 		["orte", {"m": "Nest", "n": 4, "tun": "Nest zudecken"}, "Oh, wie hübsch! Jetzt decken wir die vier Nester im Farn zu, damit die Eier warm bleiben."],
 		["reden", {"wann": "nacht"}, "Komm heute Nacht wieder. Dann zeige ich dir ein Geheimnis."]],
 		"dank": "Siehst du? Nachts leuchten die Farnspitzen ganz leise."},
@@ -32,7 +32,7 @@ const LEUTE := [
 		["raetsel", {"f": "Was kommt zuletzt in die Bananenpfanne?", "a": ["Ein alter Stiefel", "Sägespäne", "Ein Löffel Honig"], "r": 2}, "Fast fertig! Aber was kommt zum Schluss hinein?"]],
 		"dank": "Probier mal! Das Rezept bleibt unter uns."},
 	{"n": "Bootsbauer Tamo", "g": "Ahoi, Landratte!", "s": [
-		["dick", {}, "Für mein Boot brauche ich einen dicken Teak-Baum. Fäll einen, ich hole mir die Planken dann selbst."],
+		["dick", {}, "Für mein Boot brauche ich einen dicken Teakbaum. Fäll einen, ich hole mir die Planken dann selbst."],
 		["bring", {"item": "harz", "n": 3}, "Das wird ein stolzer Kiel! Mit 3 Harz mache ich ihn dicht."],
 		["foto", {"motiv": ["baum", "selfie", "freund"]}, "Vor der ersten Fahrt gehört ein Foto dazu. Knips hier im Tal einen Baum oder dich selbst."]],
 		"dank": "Sie heißt Teakliesel. Beim nächsten Regen schwimmt sie!"},
@@ -58,32 +58,32 @@ const LEUTE := [
 		"dank": "Quaak, quak, quaaak! Das war die zweite Strophe."},
 	{"n": "Kletterin Liana", "g": "Schwindelfrei?", "s": [
 		["rennen", {"sek": 40.0}, "Erst aufwärmen! Lauf zur Fahne, bevor die Zeit um ist."],
-		["orte", {"m": "Hinweisschild", "n": 3, "tun": "Kletter-Schild aufstellen", "setzen": true}, "Gute Beine! Jetzt markieren wir drei sichere Kletterstellen."],
+		["orte", {"m": "Hinweisschild", "n": 3, "tun": "Kletterschild aufstellen", "setzen": true}, "Gute Beine! Jetzt markieren wir drei sichere Kletterstellen."],
 		["foto", {"motiv": ["selfie", "freund"]}, "Und nun ein Gipfelfoto. Mach hier ein Selfie: [P] und dann zweimal [1]."]],
 		"dank": "Das Bild hänge ich in den höchsten Baum."},
 	{"n": "Steinmetz Ebbo", "g": "Hm. Guter Stein. Du auch.", "s": [
 		["orte", {"m": "Runenstein", "n": 3, "tun": "Runenstein sauber wischen"}, "Hier liegen drei alte Runensteine. Wisch das Moos ab, dann kann ich sie lesen."],
 		["raetsel", {"f": "Hart wie Stein, schwarz wie die Nacht, wächst aber im Wald. Was ist das?", "a": ["Eine Kartoffel", "Ebenholz", "Schnee"], "r": 1}, "Da steht ein Rätsel drauf. Lies selbst."],
-		["dick", {}, "Stimmt! Dann fäll mir einen dicken Ebenholz-Baum. Ich baue einen Hammerstiel."]],
+		["dick", {}, "Stimmt! Dann fäll mir einen dicken Ebenholzbaum. Ich baue einen Hammerstiel."]],
 		"dank": "Hm. Sehr guter Stiel. Mehr sage ich nie."},
 	{"n": "Brückenwächterin Suri", "g": "Halt! Ach, du bist es.", "s": [
 		["tanz", {"e": "wink"}, "Wer über meine Schlucht will, winkt erst freundlich. Drück [T] und wähl Hallo!"],
 		["orte", {"m": "Laternchen", "n": 3, "tun": "Brückenlaterne aufstellen", "setzen": true}, "So gehört sich das. Hilf mir, drei Laternen am Rand der Schlucht aufzustellen."],
 		["bring", {"item": "melone", "n": 2}, "Wachen macht durstig. 2 Melonen wären ein Traum."]],
 		"dank": "Für dich ist die Brücke immer offen."},
-	{"n": "Ahorn-Siederin Ronja", "g": "Riecht es hier nach Sirup? Ja!", "s": [
+	{"n": "Ahornsiederin Ronja", "g": "Riecht es hier nach Sirup? Ja!", "s": [
 		["blatt", {}, "Der Herbst ist am schönsten im Album. Zeig mir ein Ahornblatt!"],
-		["orte", {"m": "Kistchen", "n": 4, "tun": "Sirup-Kiste einsammeln"}, "Herrlich rot! Jetzt sammle bitte meine vier vollen Sirup-Kisten ein."],
+		["orte", {"m": "Kistchen", "n": 4, "tun": "Sirupkiste einsammeln"}, "Herrlich rot! Jetzt sammle bitte meine vier vollen Sirupkisten ein."],
 		["tanz", {"e": "polka"}, "Der Sirup ist im Topf. Nun wird umgerührt, im Takt! Drück [T] und tanz eine Polka!"]],
 		"dank": "Pfannkuchen für alle! Nimm dir den größten."},
 	{"n": "Krabbenfischer Jono", "g": "Zwick! Nein, das war die Krabbe.", "s": [
-		["bring", {"item": "fisch", "n": 2}, "Meine Krabben mögen Barsch. Angelst du 2 Stück im Camp-Teich?"],
+		["bring", {"item": "fisch", "n": 2}, "Meine Krabben mögen Barsch. Angelst du 2 Stück im Campteich?"],
 		["orte", {"m": "Muetze", "n": 2, "tun": "Mütze aufheben"}, "Satt und zufrieden! Aber der Wind hat meine Mützen geklaut. Zwei liegen hier am Ufer."],
 		["reden", {"wann": "morgen"}, "Bei Sonnenaufgang tanzen die Krabben. Komm früh am Morgen her."]],
 		"dank": "Links, rechts, links, rechts. Sie können nur seitwärts!"},
 	{"n": "Vulkanforscher Ignaz", "g": "Warm heute, was?", "s": [
 		["orte", {"m": "Rennfahne", "n": 3, "tun": "Messfahne aufstellen", "setzen": true}, "Ich messe, wie warm der Boden ist. Stell drei Messfahnen auf."],
-		["raetsel", {"f": "Wie heißt flüssiger Stein, der aus dem Vulkan läuft?", "a": ["Marmelade", "Lava", "Suppe"], "r": 1}, "Tolle Werte! Jetzt noch das Forscher-Diplom."],
+		["raetsel", {"f": "Wie heißt flüssiger Stein, der aus dem Vulkan läuft?", "a": ["Marmelade", "Lava", "Suppe"], "r": 1}, "Tolle Werte! Jetzt noch das Forscherdiplom."],
 		["foto", {"motiv": ["selfie", "baum", "freund"]}, "Bestanden! Fürs Diplom fehlt nur ein Foto vom Hang."]],
 		"dank": "Herzlichen Glückwunsch, Doktor Holz!"},
 	{"n": "Köhler Asko", "g": "Hust. Tag auch.", "s": [
@@ -97,8 +97,8 @@ const LEUTE := [
 		["rennen", {"sek": 40.0}, "Genau! Lauf mit dem Echo um die Wette, bis zur Fahne."]],
 		"dank": "Das Echo sagt, du hast gewonnen. Gewonnen. Gewonnen."},
 	{"n": "Pilzhexe Morcha", "g": "Hihihi, komm näher!", "s": [
-		["bring", {"item": "pilz", "n": 3}, "Für den Leuchttrank brauche ich 3 Dschungel-Pilze."],
-		["blatt", {}, "Hihihi! Und ein Blatt vom Mondholz-Baum aus deinem Album. Nur zum Angucken."],
+		["bring", {"item": "pilz", "n": 3}, "Für den Leuchttrank brauche ich 3 Dschungelpilze."],
+		["blatt", {}, "Hihihi! Und ein Blatt vom Mondholzbaum aus deinem Album. Nur zum Angucken."],
 		["tanz", {"e": "tanz"}, "Nun tanz, sonst leuchtet er nicht! Drück [T] und wähl Tanzen!"]],
 		"dank": "Er leuchtet! Er schmeckt auch nur ein bisschen nach Socke."},
 	{"n": "Wolkenhirte Loris", "g": "Mäh. Das war eine Wolke.", "s": [
@@ -114,7 +114,7 @@ const LEUTE := [
 	{"n": "Schatzmeister Aurel", "g": "Eins, zwei, drei... ach, verzählt!", "s": [
 		["orte", {"m": "Kistchen", "n": 5, "tun": "Goldkiste zählen"}, "Fünf Goldkisten stehen im Hain. Geh herum und zähl jede einzelne."],
 		["raetsel", {"f": "Wie viele Kisten hast du gezählt?", "a": ["Drei", "Fünf", "Hundert"], "r": 1}, "Und? Wie viele sind es?"],
-		["dick", {}, "Fünf, gottlob! Für die neue Schatztruhe brauche ich einen dicken Goldholz-Baum."]],
+		["dick", {}, "Fünf, gottlob! Für die neue Schatztruhe brauche ich einen dicken Goldholzbaum."]],
 		"dank": "Alles ordentlich gezählt. Für dich ist auch was dabei."},
 	{"n": "Sterngucker Astor", "g": "Kopf hoch! Nein, wörtlich.", "s": [
 		["reden", {"wann": "nacht"}, "Am Tag sieht man keine Sterne. Komm bei Nacht wieder."],
@@ -123,11 +123,11 @@ const LEUTE := [
 		"dank": "Ein Stern heißt jetzt wie du. Der kleine, freche da oben."},
 	{"n": "Glasharfenspielerin Viola", "g": "Leise bitte, die Kristalle proben.", "s": [
 		["orte", {"m": "Mundharmonika", "n": 3, "tun": "Instrument aufheben"}, "Meine Musikanten haben ihre Instrumente liegen lassen. Drei müssen hier sein."],
-		["bring", {"item": "kristall", "n": 1}, "Und mir fehlt ein Glas. Ein Höhlen-Kristall aus der Mine wäre genau richtig."],
+		["bring", {"item": "kristall", "n": 1}, "Und mir fehlt ein Glas. Ein Höhlenkristall aus der Mine wäre genau richtig."],
 		["tanz", {"e": "tanz"}, "Es kann losgehen! Du bist der Tänzer. Drück [T] und wähl Tanzen!"]],
 		"dank": "Zugabe! Der ganze Hain hat mitgeklungen."},
 	{"n": "Uralter Hüter Oru", "g": "Ich habe dich erwartet.", "s": [
-		["blatt", {}, "Der Uralt-Baum gibt seine Blätter nicht jedem. Zeig mir, ob er dir eins geschenkt hat."],
+		["blatt", {}, "Der uralte Baum gibt seine Blätter nicht jedem. Zeig mir, ob er dir eins geschenkt hat."],
 		["orte", {"m": "Runenstein", "n": 4, "tun": "Rune berühren"}, "Er vertraut dir. Berühr die vier Runen, die den Wald bewachen."],
 		["raetsel", {"f": "Was wächst immer weiter, wenn man es teilt?", "a": ["Freundschaft", "Ein Pfannkuchen", "Eine Axt"], "r": 0}, "Eine letzte Frage, so alt wie der Wald."],
 		["reden", {"wann": "morgen"}, "Nun komm bei Sonnenaufgang wieder. Dann ist es vollbracht."]],
@@ -163,8 +163,8 @@ const FREUNDE := {
 		["raetsel", {"f": "Hinter dem letzten Stein hat es geflüstert. Was wollte es?", "a": ["Einmal zuerst reden", "Einen Hut", "Mehr Geld"], "r": 0}, "Du hast es gefunden! Aber warum ist es weggelaufen?"]],
 		"dank": "Jetzt redet das Echo zuerst und ich spreche nach. Ich spreche nach.", "lohn": ["kristall", 1]},
 	19: {"ruf": "Post von Morcha: Mein Besen ist verliebt. Das ist nicht lustig. Hihihi!", "g": "Hihihi! Er fegt nur noch Herzen.", "s": [
-		["bring", {"item": "pilz", "n": 4}, "Mein Besen ist in eine Birke verliebt und fegt nicht mehr. Für den Trank brauche ich 4 Dschungel-Pilze."],
-		["raetsel", {"f": "Was rührt man in einen Liebes-Trank für Besen?", "a": ["Einen alten Schuh", "Eine Prise Staub", "Einen Frosch, der nicht will"], "r": 1}, "Gut umrühren! Und jetzt das Geheimnis. Was mag ein Besen am liebsten?"]],
+		["bring", {"item": "pilz", "n": 4}, "Mein Besen ist in eine Birke verliebt und fegt nicht mehr. Für den Trank brauche ich 4 Dschungelpilze."],
+		["raetsel", {"f": "Was rührt man in einen Liebestrank für Besen?", "a": ["Einen alten Schuh", "Eine Prise Staub", "Einen Frosch, der nicht will"], "r": 1}, "Gut umrühren! Und jetzt das Geheimnis. Was mag ein Besen am liebsten?"]],
 		"dank": "Er fegt wieder! Aber nur um die Birke herum. Ich lasse ihn.", "lohn": ["pilz", 6]},
 	20: {"ruf": "Post von Loris: Mein kleinstes Lama hat eine Wolke gegessen!", "g": "Schau nach oben. Da ist es.", "s": [
 		["orte", {"m": "Laemmchen", "n": 4, "tun": "Lama am Bauch kitzeln"}, "Meine Lamas haben Wolken gefressen und heben ab! Kitzel alle vier am Bauch, dann müssen sie rülpsen und bleiben unten."],
@@ -179,8 +179,8 @@ const FREUNDE := {
 		["raetsel", {"f": "Was sagt die Kiste, die atmet?", "a": ["Ich bin eine Kiste", "Huch, ich bin ein Affe", "Zähl bitte noch mal"], "r": 0}, "Und? Hat sie etwas gesagt? Genau das sagt doch keine echte Kiste!"]],
 		"dank": "Ein Waschbär! In einer Kiste! Ich habe ihn als Nummer sechs aufgeschrieben.", "lohn": ["bernstein", 1]},
 	23: {"ruf": "Post von Astor: Ein Stern hat bei mir geklingelt. Er findet nicht nach Hause.", "g": "Leise. Er schläft in meinem Hut.", "s": [
-		["orte", {"m": "Laternchen", "n": 4, "tun": "Lande-Licht aufstellen", "setzen": true}, "In meinem Hut schläft ein kleiner Stern. Stell vier Lichter auf, damit seine Mama ihn von oben sieht."],
-		["raetsel", {"f": "Woran erkennt eine Sternen-Mama ihr Kind?", "a": ["An der Mütze", "Am Funkeln", "Am Geruch nach Käse"], "r": 1}, "Da oben blinkt etwas! Sie fragt, woran sie ihr Kind erkennt."]],
+		["orte", {"m": "Laternchen", "n": 4, "tun": "Landelicht aufstellen", "setzen": true}, "In meinem Hut schläft ein kleiner Stern. Stell vier Lichter auf, damit seine Mama ihn von oben sieht."],
+		["raetsel", {"f": "Woran erkennt eine Sternenmama ihr Kind?", "a": ["An der Mütze", "Am Funkeln", "Am Geruch nach Käse"], "r": 1}, "Da oben blinkt etwas! Sie fragt, woran sie ihr Kind erkennt."]],
 		"dank": "Er ist wieder oben. Mein Hut leuchtet immer noch ein bisschen.", "lohn": ["glaterne", 1]},
 	24: {"ruf": "Post von Viola: Meine Gläser haben gestern Limo getrunken. Jetzt klingen sie nach Blubb.", "g": "Kling, klang, blubb. Hörst du das?", "s": [
 		["bring", {"item": "kokos", "n": 3}, "Meine Gläser machen nur noch Blubb. Sie brauchen etwas Ordentliches zu trinken. Bringst du 3 Kokosnüsse?"],

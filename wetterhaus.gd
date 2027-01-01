@@ -162,7 +162,7 @@ func min_text(n: int) -> String:
 
 
 func _morgen_text() -> String:
-	return " Morgen: Regen-Chance %d %%." % roundi(morgen_regen() * 100.0) if wette() else ""
+	return " Morgen: Regenchance %d %%." % roundi(morgen_regen() * 100.0) if wette() else ""
 
 
 func kurz() -> String:  # für die Zeitung

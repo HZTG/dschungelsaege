@@ -64,7 +64,7 @@ func bauen() -> void:
 			l.position.y = 0.05 if k == "tabak" else 0.6
 		a.add_child(l)
 		faecher[k] = {"anker": a, "lbl": l}
-	main.funktionen.schild(node, "MUSEUMS-FUNDE", Vector3(0.39, 0.88, -0.42), 20, Color(1, 0.86, 0.5))
+	main.funktionen.schild(node, "MUSEUMSFUNDE", Vector3(0.39, 0.88, -0.42), 20, Color(1, 0.86, 0.5))
 	_fund_ecke()
 	_platz()
 

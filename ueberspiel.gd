@@ -16,7 +16,7 @@ static func fuellen(main: Node, body: Node) -> void:
 	g.leiste(body, "Das kommt im Spiel vor")
 	var h: VBoxContainer = g.blatt(body)
 	for t in ["Rauchen: In der geheimen Hütte kann man Zigaretten, Zigarren und einen Joint drehen und rauchen.",
-			"Glücksspiel mit Spielgeld: In der Glücks-Halle stehen Automaten. Echtes Geld kann man nicht einsetzen und nicht gewinnen.",
+			"Glücksspiel mit Spielgeld: In der Glückshalle stehen Automaten. Echtes Geld kann man nicht einsetzen und nicht gewinnen.",
 			"Blitze und Flackern: Gewitter, Feuerwerk und Blitzlicht. Unter Komfort kannst du sie sanfter machen.",
 			"Freche Affen werden mit lustigen Waffen verjagt. Es gibt kein Blut, und niemand stirbt."]:
 		g.absatz(h, "• " + main.tr(t))

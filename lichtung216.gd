@@ -7,7 +7,7 @@ const WF := preload("res://wegfrei.gd")
 const R := 3.0
 const PILZE := 11
 const ARTEN := [["tee", "Tee trinken"], ["blume", "Ein Blütenblatt zupfen"], ["nest", "Am Ei horchen"], ["disko", "Den Mond anschubsen"], ["matratze", "Auf die Matratze springen"], ["kiste", "In die Wunschkiste greifen"], ["baer", "Mittanzen"]]
-const SPRUCH := {"tee": ["Noch ein Tässchen? Es ist Matsch-Tee.", "Zucker? Der Zucker ist ein Stein.", "Prost! Kleiner Finger hoch! Ich habe keinen."],
+const SPRUCH := {"tee": ["Noch ein Tässchen? Es ist Matschtee.", "Zucker? Der Zucker ist ein Stein.", "Prost! Kleiner Finger hoch! Ich habe keinen."],
 	"blume": ["Er liebt mich. Er liebt mich nicht. Er liebt Käse.", "Wünsch dir was! Aber nicht laut!", "Autsch. Schon gut. Wächst nach."],
 	"nest": ["Im Ei singt jemand unter der Dusche.", "Im Ei sagt jemand: Herein!", "Das Ei horcht zurück."],
 	"disko": ["Der Mond dreht durch!", "Uuund alle Pilze!", "Kopf nicke, Hut wackel!"],

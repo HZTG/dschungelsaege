@@ -112,7 +112,7 @@ static func am_tag(m: int, t: int) -> String:
 
 
 func feier_name() -> String:
-	return {"geburtstag": "SPIEL-GEBURTSTAG", "weihnachten": "WEIHNACHTEN", "advent": "ADVENTSZEIT", "silvester": "SILVESTER", "halloween": "HALLOWEEN", "laternenfest": "LATERNENFEST", "sommerfest": "SOMMERFEST"}.get(feiertag(), "")
+	return {"geburtstag": "SPIELGEBURTSTAG", "weihnachten": "WEIHNACHTEN", "advent": "ADVENTSZEIT", "silvester": "SILVESTER", "halloween": "HALLOWEEN", "laternenfest": "LATERNENFEST", "sommerfest": "SOMMERFEST"}.get(feiertag(), "")
 
 
 func money_mult() -> float:
@@ -373,7 +373,7 @@ func show(n: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func boersen_glocke(wood: String, f: float) -> void:
-	main.notify_local("BÖRSEN-GLOCKE!  %s ist plötzlich x%.2f wert. Schnell verkaufen!" % [wood, f])
+	main.notify_local("BÖRSENGLOCKE!  %s ist plötzlich x%.2f wert. Schnell verkaufen!" % [wood, f])
 	main.play_sfx("klingel", tafel_pos() if gebaut else null, 2.0, 0.8)
 
 
@@ -392,7 +392,7 @@ func _party_vis(t: float, delta: float) -> void:
 				mm.name = pn
 				n.add_child(mm)
 			party_affen.append(n)
-		main.leben.party(main.event_left, "", "AFFEN-PARTY auf dem Festplatz! Die Affen tanzen und alle verdienen +20 %.")
+		main.leben.party(main.event_left, "", "AFFENPARTY auf dem Festplatz! Die Affen tanzen und alle verdienen +20 %.")
 	elif not on and not party_affen.is_empty():
 		for n in party_affen:
 			n.queue_free()
@@ -413,7 +413,7 @@ func _tafel() -> void:
 	for z in range(1, mini(main.unlocked_zone, main.MAX_ZONE) + 1):
 		lst.append(z)
 	lst.sort_custom(func(a, b): return main.market_f(a) > main.market_f(b))
-	var s := "HOLZ-BÖRSE\n"
+	var s := "HOLZBÖRSE\n"
 	for z in lst.slice(0, 5):
 		var h: Array = main.market_hist[z] if z < main.market_hist.size() else []
 		var prev: float = float(h[h.size() - 2]) if h.size() > 1 else 1.0
@@ -557,7 +557,7 @@ func fill_haendler() -> void:
 		var show: bool = o[0] == "show"
 		var it: Dictionary = main.ITEMS.get(o[0], {})
 		var was := "Für alle am Himmel!" if show else (str(it.use) if str(it.use) != "" else "Einzeln verkauft: %s Geld" % main.fmt(main.item_value(o[0])))
-		g.kachel(main.overlay_body, "item_feuerwerk" if show else "item_" + str(o[0]), main.guistil.GOLD, "Riesen-Feuerwerk" if show else "%d x %s" % [int(o[1]), it.name], was,
+		g.kachel(main.overlay_body, "item_feuerwerk" if show else "item_" + str(o[0]), main.guistil.GOLD, "Riesenfeuerwerk" if show else "%d x %s" % [int(o[1]), it.name], was,
 			[] if bought else [["Kaufen", true, func(): req_kauf.rpc_id(1, int(i)), preis(int(i))]], "card_off" if bought else "card", -1, true)
 
 
@@ -582,7 +582,7 @@ func req_kauf(i: int) -> void:
 	var o: Array = ANGEBOTE[i]
 	if o[0] == "show":
 		show.rpc(20)
-		main._send_team(0, "%s spendiert ein Riesen-Feuerwerk!" % who)
+		main._send_team(0, "%s spendiert ein Riesenfeuerwerk!" % who)
 	else:
 		main._give(s, str(o[0]), int(o[1]))
 		main._tell(s, "Mo: \"Gute Wahl!\"  +%d %s" % [int(o[1]), main.ITEMS[o[0]].name])
@@ -693,7 +693,7 @@ func req_wurf(score: int) -> void:
 		main.prog["axtwurf"] = hs
 		main.sync_prog.rpc(main.prog)
 		if score > best and score > 0:
-			main._send_team(0, "NEUER AXTWURF-REKORD: %s mit %d Punkten!" % [who, score])
+			main._send_team(0, "NEUER AXTWURFREKORD: %s mit %d Punkten!" % [who, score])
 	main._tell(s, txt)
 
 

@@ -30,13 +30,13 @@ const RUCKSACK := Vector2(304, -70)  # Runde 214 (Adrian: "Auf dem Handy find ic
 const KACHEL := Vector2(168, 136)
 const HILFE := [["Links ziehen", "laufen, ganz weit ziehen heißt rennen"], ["Rechts wischen", "umschauen"], ["Axt", "einmal antippen, dann hackst du weiter, auch am nächsten Baum. Aufhören: weggehen, oder den Knopf lange halten und loslassen"], ["Benutzen", "reden, kaufen, aufheben. Er wird groß und hell, wenn vor dir etwas ist"],
 	["Ansicht", "der Knopf oben rechts wechselt: von hinten, durch deine Augen, von oben. Er zeigt, was als Nächstes kommt"], ["Tafel", "Helfer, Preise, Kurier und Heimweg"], ["Rucksack", "links neben der Leiste. Ein roter Punkt heißt: Da ist etwas Neues drin"], ["Mehr", "Bauen, Kamera, Werte und alles andere"], ["Leiste", "antippen nimmt es in die Hand, noch mal antippen benutzt es"]]
-const TIPPS := ["Tipp: Oben rechts wechselst du die Ansicht: [Ich-Sicht], [Von oben] und [Von hinten]. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst.",
+const TIPPS := ["Tipp: Oben rechts wechselst du die Ansicht: [Ego-Sicht], [Von oben] und [Von hinten]. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst.",
 	"Tipp: Tipp einmal auf die Axt, dann hackt sie von allein weiter. Du kannst dich dabei umschauen, und am nächsten Baum geht es gleich weiter.",
-	"Tipp: Dreht sich der Blick zu schnell oder zu langsam? In den Einstellungen gibt es Wisch-Tempo und Knopf-Größe.",
+	"Tipp: Dreht sich der Blick zu schnell oder zu langsam? In den Einstellungen gibt es Wischtempo und Knopfgröße.",
 	"Tipp: Zieh den Joystick weit über den Rand, dann rennst du.",
 	"Tipp: Der Rucksack ist unten links neben der Leiste. Unter [Mehr] liegen Bauen, Kamera, Werte, Team und alles andere."]
 const TUT := ["act", "maus", "taste", "tu", "bleibt"]  # was ein Knopf tun kann
-const SICHTEN := [["Von hinten", "helfer0"], ["Ich-Sicht", "t_krit"], ["Von oben", "pc_ausguck"]]  # der Reihe nach
+const SICHTEN := [["Von hinten", "helfer0"], ["Ego-Sicht", "t_krit"], ["Von oben", "pc_ausguck"]]  # der Reihe nach
 const RUHIG := ["rucksack", "axtwurf", "haken", "helfer", "stamm", "waffe"]
 ## Was auf dem Benutzen-Knopf steht: das Tuwort aus dem Hinweis ("Mit Opa reden" -> Reden). Jedes braucht seinen Eintrag in en.json
 const WORTE := ["Kaufen", "Verkaufen", "Reden", "Aufheben", "Einsteigen", "Aussteigen", "Öffnen", "Lesen", "Ansehen", "Streicheln", "Hinsetzen", "Nehmen", "Einlagern", "Abladen", "Hochklettern", "Klettern", "Runterklettern", "Läuten", "Drehen",
@@ -490,7 +490,7 @@ func _mehr() -> Array:
 	if not lp_reittiere().is_empty():
 		k.append(["Reiten", "st_kapi", {"act": "mount"}])
 	if m.affen and m.affen.REIHE.any(func(t): return m.affen.hat(t)):
-		k.append(["Affen-Sache", "af_topf", {"taste": KEY_N}])
+		k.append(["Affenabwehr", "af_topf", {"taste": KEY_N}])
 	if multiplayer.is_server():
 		k.append(["Speichern", "f_wappen", {"act": "save"}])
 		k.append(["Code", "f_brief", {"act": "copy_ip"}])
@@ -1287,12 +1287,12 @@ func posen() -> void:
 	sp.append(["h198_laster", func():  # drei Zeilen Meldung schieben den Hinweis nach unten auf die Info-Karte zu
 		m.meld.jetzt = {}
 		m.meld.schlange = []
-		m.meld.sofort("Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 7! Erst wenn er fällt, geht es weiter.")])
+		m.meld.sofort("Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 7! Erst wenn er fällt, geht es weiter.")])
 	sp.append(["h195_affenstand", func():
 		var an: Node3D = m.affen.node
 		hin.call(am_weg, 0.0, false)
 		m._pose(an.global_transform * Vector3(1.2, 0.5, -4.0), an.global_transform * Vector3(0, 1.4, 0), -0.12)
-		m.kurs.rufen(m.affen.verkaeufer, "Lärm-Topf! Affen hassen Krach!")])
+		m.kurs.rufen(m.affen.verkaeufer, "Krachmacher! Affen hassen Krach!")])
 	sp.append(["h195_komfort", func():
 		hin.call(am_weg, 0.5, false)
 		m.komfort.hund.bericht = "Test"
@@ -1489,7 +1489,7 @@ func _steuer_test() -> Array:
 	lp.toggle_view()
 	await warte.call(0.3)
 	if not lp.first_person:
-		f.append("touch: Ich-Sicht kommt nicht wieder")
+		f.append("touch: Ego-Sicht kommt nicht wieder")
 	m.laster.besetzt.rpc(1, 0)
 	await warte.call(0.3)
 	if lp.first_person:
@@ -1497,7 +1497,7 @@ func _steuer_test() -> Array:
 	m.laster.besetzt.rpc(0, 0)
 	await warte.call(0.3)
 	if not lp.first_person or lp.spring.spring_length > 0.1:
-		f.append("touch: nach dem Laster keine Ich-Sicht")
+		f.append("touch: nach dem Laster keine Ego-Sicht")
 	# Weiterhacken, dazu 25 Bilder pro Sekunde
 	var fps := Engine.max_fps
 	Engine.max_fps = 25
@@ -1689,7 +1689,7 @@ func selbsttest() -> Array:
 	if absf(lp.yaw - y0) < 0.2:
 		f.append("touch: Wischen dreht nicht")
 	if not Input.is_action_pressed("chop") or not lp.chopping:
-		f.append("touch: Axt-Knopf hackt nicht")
+		f.append("touch: Axtknopf hackt nicht")
 	for i in 3:
 		_tipp(i, Vector2.ZERO, false)
 	await warte.call(0.2)

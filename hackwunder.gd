@@ -8,7 +8,7 @@ const PAUSE := [50.0, 110.0]
 const FUNDE := 3
 const ARTEN := ["eichhorn", "tuer", "niesen", "kichern", "hose", "frosch", "specht", "nuesse", "glocke", "gaehnen", "brief", "wolke", "echo"]
 ## Nummer -> [Sache, Zahl, Satz]
-const FUND := {0: ["kokos", 1, "Das Eichhörnchen hat dir eine Kokosnuss als Schweigegeld gegeben."], 7: ["splitter", 2, "Zwischen den Nüssen lagen 2 Axt-Splitter."],
+const FUND := {0: ["kokos", 1, "Das Eichhörnchen hat dir eine Kokosnuss als Schweigegeld gegeben."], 7: ["splitter", 2, "Zwischen den Nüssen lagen 2 Axtsplitter."],
 	10: ["glueck", 1, "Im Umschlag steckte noch eine Glückskarte."], 4: ["harz", 1, "An der Unterhose klebte 1 Harz. Niemand fragt, warum."]}
 const EICH := ["He! Das ist MEINE Wohnung!", "Miete zahle ich in Nüssen!", "Du schon wieder!", "Ich ziehe ja schon aus!"]
 const MAUS := ["Geht das auch leiser? Ich schlafe!", "Wir haben schon alles, danke.", "Falsche Tür. Der Käse wohnt nebenan.", "Bitte klopfen! Ach so. Hast du ja."]

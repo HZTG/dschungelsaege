@@ -17,7 +17,7 @@ const OBEN := 1.1                        # so lange ist er zu sehen
 const VERSTECK := [Vector3(0.9, 0, -30.8), Vector3(-33.8, 0, 10.6), Vector3(33.8, 0, 8.8), Vector3(-12, 0, -13), Vector3(16, 0, -30), Vector3(21, 0, 25), Vector3(-29, 0, -21)]
 ## [Name, Text, Zahl, Bild]
 const ARTEN := [
-	["Such drei Pinguin-Küken", "Sie spielen Verstecken auf den Hügeln und hinter den Riesentannen. Hör auf das Piepsen!", 3, "w_pinguin"],
+	["Such drei Pinguinküken", "Sie spielen Verstecken auf den Hügeln und hinter den Riesentannen. Hör auf das Piepsen!", 3, "w_pinguin"],
 	["Bau einen Schneemann", "Roll beim Steg drei Kugeln und setz sie aufeinander.", 7, "w_pinguin"],
 	["Fang fünf Fische für die Pinguine", "Greif ins Eisloch im Teich, genau wenn ein Fisch hochspringt.", 5, "w_truhe"],
 	["Such Haukes Mütze", "Der Wind hat sie auf einen Hügel oder hinter eine Riesentanne geweht. Bring sie ihm zurück.", 2, "w_tanne"],
@@ -306,7 +306,7 @@ func _fest() -> void:
 	var teil_ := clampi(burg_n(), 1, 8) - 1
 	if burg_n() <= 8:
 		ort.huepf_auf(burg[teil_])
-		main.show_banner("HAUKE SAGT DANKE!", "Die Pinguine haben ein Stück der Schneeburg gebaut: %d von 8." % burg_n() if burg_n() < 8 else "Die Schneeburg ist fertig! Pip sitzt auf dem Eis-Thron.")
+		main.show_banner("HAUKE SAGT DANKE!", "Die Pinguine haben ein Stück der Schneeburg gebaut: %d von 8." % burg_n() if burg_n() < 8 else "Die Schneeburg ist fertig! Pip sitzt auf dem Eisthron.")
 	else:
 		main.show_banner("HAUKE SAGT DANKE!", "In der Schneeburg wird gefeiert.")
 
@@ -373,7 +373,7 @@ func fenster(body: Node) -> void:
 		var a: Array = ARTEN[art()]
 		g.leiste(body, "Heute")
 		g.kachel(body, "f_stern" if fertig() else str(a[3]), g.GOLD, a[0], "Geschafft! Nach der nächsten Nacht im Camp habe ich wieder etwas für euch." if fertig() else tr(a[1]) + _stand(), [], "card" if fertig() else "card_max", -1, true)
-	g.kachel(body, "w_pinguin", Color(0.6, 0.85, 1.0), "Schneeburg", "Für jede Aufgabe bauen die Pinguine ein Stück: %d von 8." % burg_n() if burg_n() < 8 else "Sie ist fertig. Pip sitzt auf dem Eis-Thron und winkt euch zu.", [], "card", -1, true)
+	g.kachel(body, "w_pinguin", Color(0.6, 0.85, 1.0), "Schneeburg", "Für jede Aufgabe bauen die Pinguine ein Stück: %d von 8." % burg_n() if burg_n() < 8 else "Sie ist fertig. Pip sitzt auf dem Eisthron und winkt euch zu.", [], "card", -1, true)
 
 
 func _stand() -> String:

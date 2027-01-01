@@ -33,7 +33,7 @@ var takt := 0.0               # Host
 
 func _init() -> void:
 	glb = "res://models/tiere215.glb"
-	_fern("maschine", 8, 5.4, "Die Bananen-Schäl-Maschine", "Lumi: Es hämmert, es zischt, und jemand ruft: Das ist kein Schraubenzieher, das ist ein Löffel! Schau mal nach.")
+	_fern("maschine", 8, 5.4, "Die Bananenschälmaschine", "Lumi: Es hämmert, es zischt, und jemand ruft: Das ist kein Schraubenzieher, das ist ein Löffel! Schau mal nach.")
 
 
 func tag() -> int:
@@ -123,7 +123,7 @@ func tat(_s: int, i: int) -> void:
 			melde("raus", [x("l") % RAUS.size()])
 			lohn(leute(9.0), "banane", 4, "Die Affen teilen ihre Bananen mit dir. Die ungeschälten.")
 			if x("l") == 1:
-				main._send_team(0, "Die Bananen-Schäl-Maschine läuft! Sie ist so groß wie eine Hütte und schafft eine Banane.")
+				main._send_team(0, "Die Bananenschälmaschine läuft! Sie ist so groß wie eine Hütte und schafft eine Banane.")
 
 
 func fx(was: String, d: Array) -> void:

@@ -162,7 +162,7 @@ func stelle(neu_n: int) -> void:
 		main.chips(p, BAHN.GOLD, 30 if feuer else 12)
 	main.play_sfx("ping", main.drum_p, 0.0, [1.0, 1.12, 1.26, 1.5][(n - 1) % VOLL])
 	if b.spiele and b.anzeige:
-		b.anzeige.wort("Band-Zauber! Bei allen brennt das Harz!" if feuer else "Zusammen getroffen!", 0)
+		b.anzeige.wort("Bandzauber! Bei allen brennt das Harz!" if feuer else "Zusammen getroffen!", 0)
 
 
 # ---------------------------------------------------------------- Das Band
@@ -288,7 +288,7 @@ func malen(a: Control, x: float, y: float, breit: float) -> void:
 	var voll: int = VOLL if jetzt < feuer_bis else n % VOLL
 	for k in VOLL:
 		a._stern(Vector2(x + breit - 110.0 + k * 28.0, y - 32.0), 11.0, a.GOLD if k < voll else Color(0.35, 0.22, 0.12))
-	a._text(tr("Band-Zauber"), Vector2(x + 24.0, y - 26.0), 18, a.CREME)
+	a._text(tr("Bandzauber"), Vector2(x + 24.0, y - 26.0), 18, a.CREME)
 
 
 # ---------------------------------------------------------------- Prüfen (aus bandheld_pruef.selbsttest, ich und 77 stehen an der Bahn, ein Lied läuft)

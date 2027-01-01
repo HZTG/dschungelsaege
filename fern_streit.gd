@@ -23,7 +23,7 @@ const FAELLE := [
 	[["Zuerst war der Samen da!", "Ohne Samen kein Baum! Logisch!", "Ich war auch mal ein Samen. Ein hübscher!"],
 		["Zuerst war der Baum da!", "Und wer hat den Samen fallen lassen? Na?", "Ich war gleich ein Baum. Mit Bart."], ["Dann war ich eben auch mal ein Samen. Aber ein kräftiger!", "Und wer hat dann ... ach, mir wird ganz schwindelig."]],
 	[["Der Regen gestern war warm!", "Schön weich. Wie ein Bad!", "Du hast nur keine Ahnung von Regen!"],
-		["Eiskalt war er! Ich habe gezittert!", "Mir ist ein Ast eingefroren!", "Ich bin der Regen-Kenner hier!"], ["Vielleicht war es bei mir oben einfach kälter. Weil ich größer bin!", "Gut, dann war er kalt. Aber gemütlich kalt."]],
+		["Eiskalt war er! Ich habe gezittert!", "Mir ist ein Ast eingefroren!", "Ich bin der Regenkenner hier!"], ["Vielleicht war es bei mir oben einfach kälter. Weil ich größer bin!", "Gut, dann war er kalt. Aber gemütlich kalt."]],
 	[["Mein Lied ist schöner! Laaa!", "Die Bienen summen immer mit!", "Hör doch! La, la, laaaaa!"],
 		["Meins ist tiefer! Bruuumm!", "Bei meinem wackeln die Steine!", "Brumm, brumm, BRUUUMM!"], ["Dann brumme ich eben den Bass dazu. Leise. Fast.", "Gut, ich lerne Brummen. La ... brumm?"]],
 	[["Holzfäller sind nett! Der da guckt freundlich!", "Der hat mir noch nie etwas getan!", "Und die Axt ist sicher nur zum Kratzen!"],

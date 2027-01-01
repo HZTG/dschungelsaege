@@ -511,7 +511,7 @@ func _host() -> void:
 	if not daten().has("da") and main.players_node.get_children().any(func(p): return main._flat(p.global_position).distance_to(mitte()) < 40.0):
 		daten()["da"] = 1
 		main.sync_prog.rpc(main.prog)
-		main._send_team(0, "Willkommen im Dschungel-Dorf! In drei Häuser darf man hinein: Suppe, Trommeln und Masken.")
+		main._send_team(0, "Willkommen im Dschungeldorf! In drei Häuser darf man hinein: Suppe, Trommeln und Masken.")
 	var weg_ := false
 	for peer in s.masken.keys():
 		if not _bei(peer, Vector3.ZERO, 45.0):  # die Masken bleiben im Dorf

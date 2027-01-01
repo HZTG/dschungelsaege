@@ -91,7 +91,7 @@ func _weiter() -> void:
 		if q == Vector3.INF:
 			continue
 		z = q
-		if range(1, 5).all(func(i): return main._trees_near((p.pos as Vector3).lerp(q, i / 5.0), 0.9).is_empty()):
+		if range(1, 5).all(func(i): return main._trees_near((p.pos as Vector3).lerp(q, i / 5.0), 0.9).is_empty()) and main.lplan.frei_bis(p.pos, q):
 			break
 	if z == Vector3.INF:
 		p.halte = 0
@@ -158,6 +158,7 @@ func ferkel(eltern: Node3D, pos: Vector3, gr := 1.0) -> Dictionary:
 	eltern.add_child(n)
 	n.scale = Vector3.ONE * gr
 	var k := _mi("Ferkel", Vector3.ZERO, n)
+	main.laufregel.dazu(n, 1.3, {"huepft": true, "fest": true})
 	var f := {"n": n, "k": k, "kopf": _mi("FerkelKopf", Vector3(0, 0.42, -0.3), k), "sw": _mi("FerkelSchwanz", Vector3(0, 0.48, 0.3), k), "beine": []}
 	for b in [Vector3(-0.14, 0.25, -0.2), Vector3(0.14, 0.25, -0.2), Vector3(-0.14, 0.25, 0.2), Vector3(0.14, 0.25, 0.2)]:
 		f.beine.append(_mi("FerkelBein", b, n))

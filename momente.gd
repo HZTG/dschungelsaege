@@ -88,7 +88,7 @@ func inhalt(ob: Control) -> void:
 	var g: Node = main.guistil
 	var l := liste()
 	var fotos: int = fk.fotos.album().size()
-	g.kachel(ob, "ht_foto", g.GOLD, tr("Eigene Fotos: %d" % fotos), "Mit [P] nimmst du die Kamera hoch. Alle Fotos kleben im Album.", [["Foto-Album", true, func():
+	g.kachel(ob, "ht_foto", g.GOLD, tr("Eigene Fotos: %d" % fotos), "Mit [P] nimmst du die Kamera hoch. Alle Fotos kleben im Album.", [["Fotoalbum", true, func():
 		main.open_overlay("")
 		fk.fotos.album_oeffnen()], ["Erinnerungsbuch", true, func():
 		main.open_overlay("")

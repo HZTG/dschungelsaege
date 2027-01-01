@@ -221,7 +221,7 @@ func faellt(idx: int, dir: Vector3) -> void:
 		get_tree().create_timer(FALL).timeout.connect(func():
 			if main.in_game:
 				main._server_spawn_drop(ort, NASE, 0)
-				main._send_team(0, "Der sture Baum ist gefallen. Beleidigt! In seiner Nase steckte ein Kraft-Trank."))
+				main._send_team(0, "Der sture Baum ist gefallen. Beleidigt! In seiner Nase steckte ein Krafttrank."))
 	if headless:
 		return
 	_stimme("st_hmpf", 0.15)

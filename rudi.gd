@@ -481,7 +481,7 @@ func _leihen(id: int) -> void:
 	d["von"] = main._pname(id)
 	d["ok"] = 1
 	d["tag"] = tag()
-	reden.rpc(["Danke! Du bekommst es zurück. Großes Eichhörnchen-Ehrenwort. Diesmal wirklich!"], "schein", 1)
+	reden.rpc(["Danke! Du bekommst es zurück. Großes Eichhörnchenehrenwort. Diesmal wirklich!"], "schein", 1)
 	main._tell(id, "Pumpel gibt dir einen Schuldschein. Beim nächsten Besuch bringt er alles mit Zinsen zurück.")
 	main.sync_prog.rpc(main.prog)
 
@@ -1019,7 +1019,7 @@ func _bild(delta: float) -> void:
 	if flucht_t > 0.0:      # weg ist er
 		flucht_t -= delta
 		var weg_: Vector3 = (main._flat(hier) - lp).normalized() if lp.distance_to(main._flat(hier)) > 0.2 else Vector3.RIGHT
-		w.n.position += weg_ * delta * 7.0
+		w.n.position = main.lplan.schritt(w, w.n.position, w.n.position + weg_ * 4.0, delta * 7.0, delta)
 		w.n.rotation.y = atan2(-weg_.x, -weg_.z)
 		renn = 9.0
 		schritt_t += delta * 24.0

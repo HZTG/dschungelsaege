@@ -7,7 +7,7 @@ extends Node
 var main: Node
 
 const STAT_ICON := {"kraft": "tool3", "tragen": "st_rucksack", "tempo": "item_stiefel", "haendler": "st_muehle", "glueck": "t_gold"}
-const STAT_SUM := {"kraft": "%d %% Schaden", "tragen": "%d Plätze mehr", "tempo": "%d %% schneller", "haendler": "%d %% mehr Geld", "glueck": "%d %% Extra-Stamm"}
+const STAT_SUM := {"kraft": "%d %% Schaden", "tragen": "%d Plätze mehr", "tempo": "%d %% schneller", "haendler": "%d %% mehr Geld", "glueck": "%d %% Chance auf einen Stamm extra"}
 const STAT_PER := {"kraft": 3, "tragen": 1, "tempo": 3, "haendler": 3, "glueck": 3}
 const GOLD := Color(1, 0.82, 0.3)
 
@@ -88,7 +88,7 @@ func fill_werte() -> void:
 	var ob: Node = main.overlay_body
 	var me: int = main._my_id()
 	var free: int = main.pstat_free(me)
-	g.kachel(ob, "f_stern", main.guistil.GOLD, "%d freie Punkte" % free if free != 1 else "1 freier Punkt", "Klick unten auf [b]+[/b]. Jedes Team-Level gibt 1 neuen Punkt." if free > 0 else "Alles verteilt. Das nächste Team-Level gibt 1 neuen Punkt.", [], "card_max" if free > 0 else "card")
+	g.kachel(ob, "f_stern", main.guistil.GOLD, "%d freie Punkte" % free if free != 1 else "1 freier Punkt", "Klick unten auf [b]+[/b]. Jedes Teamlevel gibt 1 neuen Punkt." if free > 0 else "Alles verteilt. Das nächste Teamlevel gibt 1 neuen Punkt.", [], "card_max" if free > 0 else "card")
 	var grid: GridContainer = g.raster(ob)
 	for d in main.PSTATS:
 		var k: String = d[0]
@@ -111,7 +111,7 @@ func fill_werte() -> void:
 		var voll: bool = lv >= main.ROLE_MAX
 		var c: PanelContainer = g.kachel(rg, d[4], Color(0.6, 0.85, 0.5), "%s  %d / %d" % [d[1], lv, main.ROLE_MAX], (str(d[3]).replace("+1 %", "+%d %%" % (main.stufen_prozent(1.0, lv) if d[0] == "faeller" else lv)).replace("+3 %", "+%d %%" % (3 * lv)) if lv > 0 else "Pro Stufe: " + str(d[3])) + ("  ·  %s" % main.zunft.stufe_name(lv) if main.zunft and lv > 0 else ""), [])  # Update 113
 		g.balken(g.spalte(c), 1.0 if voll else float(nx[0]), 1.0 if voll else float(nx[1]))
-	g.leiste(ob, "Holz-Meister: jeder Stern = +5 % Wert")
+	g.leiste(ob, "Holzmeister: jeder Stern = +5 % Wert")
 	var mg := _grid(g.blatt(ob), 4, 14)
 	for z in range(1, main.unlocked_zone + 1):
 		var n := int(main.prog.get("mast", {}).get(str(z), 0))

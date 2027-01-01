@@ -325,7 +325,7 @@ func prompt(t: Array) -> String:
 			return "[E] Esse anheizen: %d Holzkohle = 10 Min. +15 %% Schaden fürs Team" % ESSE_KOHLE
 		"kiste":
 			var n := int(main.prog.get("regal", {}).get("kohle", 0))
-			return "[E] Holzkohle in den Rucksack (%d), zum Verkaufen oder für den Kessel" % mini(n, 10) if n > 0 else "Die Kohle-Kiste ist leer."
+			return "[E] Holzkohle in den Rucksack (%d), zum Verkaufen oder für den Kessel" % mini(n, 10) if n > 0 else "Die Kohlenkiste ist leer."
 	return ""
 
 
@@ -356,7 +356,7 @@ func req_tat(was: String) -> void:
 			match str(d.m.s):
 				"leer":
 					if main.wood_store < MEILER_HOLZ:
-						main._tell(s, "Im Holzlager sind nur %d Stämme. Der Meiler braucht %d. Tipp: Holzhof-Hebel auf EINLAGERN." % [main.wood_store, MEILER_HOLZ])
+						main._tell(s, "Im Holzlager sind nur %d Stämme. Der Meiler braucht %d. Tipp: Holzhofhebel auf EINLAGERN." % [main.wood_store, MEILER_HOLZ])
 						return
 					main.wood_store -= MEILER_HOLZ
 					main._fill_racks()
@@ -531,11 +531,11 @@ func _karte() -> void:
 			s += "\nKohle: %d Stämme = %d Holzkohle in %d s.  Ziegel: %d Lehm stechen = %d Ziegel." % [OFEN_HOLZ, OFEN_KOHLE, int(ofen_dauer("kohle")), ZIEGEL_N, ZIEGEL_N]
 			s += "\nZiegel im Regal: [b]%d[/b]%s" % [int(main.prog.get("regal", {}).get("ziegel", 0)), ("  ·  Ausbau: %d Ziegel" % AUSBAU[stufe()]) if stufe() < 2 else ""]
 		"esse":
-			s += "Glut-Esse: %d Holzkohle härten die Klingen. 10 Min. +15 %% Schaden fürs ganze Team." % ESSE_KOHLE
+			s += "Schmiedefeuer: %d Holzkohle härten die Klingen. 10 Min. +15 %% Schaden fürs ganze Team." % ESSE_KOHLE
 			if esse_an():
 				s += "\n[b]Glüht noch %d Min.[/b]" % ceili((float(d.esse) - jetzt()) / 60.0)
 		"kiste":
-			s += "Holzkohle im Regal: [b]%d[/b]\nFür die Esse, als Kettensägen-Sprit (Holzgas) oder zum Verkaufen." % int(main.prog.get("regal", {}).get("kohle", 0))
+			s += "Holzkohle im Regal: [b]%d[/b]\nFür die Esse, als Kettensägensprit (Holzgas) oder zum Verkaufen." % int(main.prog.get("regal", {}).get("kohle", 0))
 	st.fremd = [node.global_transform * Vector3(0, 2.6, 0), main.icon_tex("item_kohle"), s]
 
 

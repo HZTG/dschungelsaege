@@ -43,7 +43,7 @@ func kapitel() -> Array:
 
 
 func werkzeug() -> Array:
-	return ["Specht-Trupp", "Fällst du einen Baum, klopfen die drei Spechte gleich den nächsten um."]
+	return ["Spechttrupp", "Fällst du einen Baum, klopfen die drei Spechte gleich den nächsten um."]
 
 
 func warten() -> String:
@@ -410,7 +410,7 @@ func wieder() -> Array:
 
 
 func wieder_satz(_t: Array) -> String:
-	return tr(["[E] Die Sonnen-Knospe kitzeln", "[E] Den vollen Regen-Kelch kitzeln", "[E] Die Mond-Knospe kitzeln", "[E] Die Regenbogen-Knospe kitzeln"][art_]) + " (%d / %d)" % [kitzel, KITZEL]
+	return tr(["[E] Die Sonnenknospe kitzeln", "[E] Den vollen Regenkelch kitzeln", "[E] Die Mondknospe kitzeln", "[E] Die Regenbogenknospe kitzeln"][art_]) + " (%d / %d)" % [kitzel, KITZEL]
 
 
 func wieder_bitte(p: int, was: String, _i: int) -> void:

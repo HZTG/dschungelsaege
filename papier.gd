@@ -15,10 +15,10 @@ const HEBEL := Vector3(2.9, 0.95, -1.2)
 const PULT := Vector3(-2.35, 1.1, -0.55)
 ## Art -> [Name, Papier, Erklärung, Bild]
 const KARTEN := {
-	"licht": ["Lichtungs-Karte", 10, "Zeigt eine geheime Lichtung, die ihr noch nicht gefunden habt.", "x_lichtung"],
-	"truhe": ["Truhen-Karte", 12, "Zeigt eine Puzzle-Truhe: drin sind Geld, 1 Juwel und 3 Harz.", "wk_puzzletruhe"],
-	"riese": ["Baumriesen-Karte", 6, "Zeigt die 3 dicksten Bäume eurer besten Zone. Viel Holz und gut für den Rekord.", "ent"],
-	"ente": ["Enten-Karte", 8, "Zeigt das Versteck einer Gummi-Ente.", "item_ente"],
+	"licht": ["Lichtungskarte", 10, "Zeigt eine geheime Lichtung, die ihr noch nicht gefunden habt.", "x_lichtung"],
+	"truhe": ["Truhenkarte", 12, "Zeigt eine Puzzletruhe: drin sind Geld, 1 Juwel und 3 Harz.", "wk_puzzletruhe"],
+	"riese": ["Baumriesenkarte", 6, "Zeigt die 3 dicksten Bäume eurer besten Zone. Viel Holz und gut für den Rekord.", "ent"],
+	"ente": ["Entenkarte", 8, "Zeigt das Versteck einer Gummiente.", "item_ente"],
 }
 
 var stampfer: Array = []
@@ -240,10 +240,10 @@ func marken() -> Array:
 					out.append([main.lichtung_pos(n), "Geheime Lichtung"])
 			"truhe":
 				if not _truhe_auf(n):
-					out.append([main.werkstatt.puz_pos(n), "Puzzle-Truhe"])
+					out.append([main.werkstatt.puz_pos(n), "Puzzletruhe"])
 			"ente":
 				if n < main.leben.enten.size() and not _drin(main.leben.enten_found(), n):
-					out.append([main.leben.enten[n].global_position, "Gummi-Ente"])
+					out.append([main.leben.enten[n].global_position, "Gummiente"])
 			"riese":
 				if n < main.t_pos.size() and main.t_state[n] == 0:
 					out.append([main.tree_pos(n), "Baumriese (%d m)" % int(main.tree_h(n))])
@@ -280,7 +280,7 @@ func _nah(delta: float) -> void:
 		main.play_sfx("ritsch", welt(PULT), -16.0, 1.6)
 	var z := _ziel()
 	if z == "hebel":
-		fk.karte(welt(Vector3(2.0, 2.2, -1.2)), icon, "[b]Papiermühle[/b]\nIm Trog: [b]%d[/b] Stämme  ·  Papier: [b]%d[/b] / %d\n1 Stamm = %d Blatt%s\n[color=#6b4a1e]Papier braucht Kuno für Karten und Tina für die Zeitung.[/color]" % [brei(), blatt(), BLATT_MAX, JE_STAMM * (2 if leim() else 1), "  [b](Harz-Leim: doppelt!)[/b]" if leim() else ""])
+		fk.karte(welt(Vector3(2.0, 2.2, -1.2)), icon, "[b]Papiermühle[/b]\nIm Trog: [b]%d[/b] Stämme  ·  Papier: [b]%d[/b] / %d\n1 Stamm = %d Blatt%s\n[color=#6b4a1e]Papier braucht Kuno für Karten und Tina für die Zeitung.[/color]" % [brei(), blatt(), BLATT_MAX, JE_STAMM * (2 if leim() else 1), "  [b](Harzleim: doppelt!)[/b]" if leim() else ""])
 	elif z == "kuno":
 		fk.karte(welt(Vector3(-3.4, 2.2, -0.8)), icon, "[b]Kartograf Kuno[/b]\n%s\nPapier: [b]%d[/b]  ·  Offene Marken auf der Karte: [b]%d[/b]" % ["[b]Er zeichnet gerade ...[/b]" if malt else "Zeichnet verborgene Orte auf eure Weltkarte.", blatt(), marken().size()])
 

@@ -42,7 +42,7 @@ func schenken(s: int, to: int, item: String, n: int) -> int:
 			main._tell(s, "%s hat davon schon so viel, mehr passt nicht hinein." % main._pname(to))
 			return 0
 	elif not main.freunde.wrap(s, to, item, n):
-		main._tell(s, "Unter dem Geschenke-Baum ist kein Platz mehr. Packt erst etwas aus.")
+		main._tell(s, "Unter dem Geschenkebaum ist kein Platz mehr. Packt erst etwas aus.")
 		return 0
 	main.inv[s][item] = hat - n
 	main._send_inv(s)
@@ -52,7 +52,7 @@ func schenken(s: int, to: int, item: String, n: int) -> int:
 		_sagen(s, to, "%d x %s" % [n, main.sache(item, n)])
 		schenk_fx.rpc(s, to, item)
 	else:
-		main._tell(s, "Dein Geschenk für %s liegt verpackt unter dem Geschenke-Baum." % main._pname(to))
+		main._tell(s, "Dein Geschenk für %s liegt verpackt unter dem Geschenkebaum." % main._pname(to))
 	return n
 
 
@@ -136,7 +136,7 @@ func fuellen() -> void:
 		g.hinweis(body, "Dein Freund ist gerade nicht da.")
 		return
 	var nah: bool = main.local_player.global_position.distance_to(p.global_position) < NAH
-	g.hinweis(body, (tr("Tipp etwas an, dann bekommt %s es sofort.") if nah else tr("%s ist weit weg. Dein Geschenk wartet unter dem Geschenke-Baum im Camp.")) % g.roh(p.player_name))
+	g.hinweis(body, (tr("Tipp etwas an, dann bekommt %s es sofort.") if nah else tr("%s ist weit weg. Dein Geschenk wartet unter dem Geschenkebaum im Camp.")) % g.roh(p.player_name))
 	var r: GridContainer = g.raster(body)
 	var holz := int(main.carry.get(main._my_id(), 0))
 	if nah and holz > 0:

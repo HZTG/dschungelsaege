@@ -24,7 +24,7 @@ func _init() -> void:
 	z = -31
 	ab = 15
 	plaetze = 0
-	titel = "Wolken-Maschine"
+	titel = "Wolkenmaschine"
 	neu_text = "Pumpt am Blasebalg und schaut nach oben!"
 	icon = "sb_wolke"
 	PLATZ = AABB(Vector3(-3.0, 0.1, -2.7), Vector3(6.0, 6, 5.4))
@@ -44,7 +44,7 @@ func _ort() -> void:
 	kiste(Vector3(3.2, 3.2, 3.2), Vector3(0, 1.6, 0.4))
 	kiste(Vector3(1.5, 1.6, 1.5), BALG + Vector3(0, 0.7, 0))
 	kiste(Vector3(2.2, 2.6, 0.3), Vector3(-1.7, 1.3, -1.6))
-	schild("WOLKEN-MASCHINE", Vector3(-1.7, 2.6, -1.82), 26, Color(1, 0.94, 0.78))
+	schild("WOLKENMASCHINE", Vector3(-1.7, 2.6, -1.82), 26, Color(1, 0.94, 0.78))
 
 
 func hatten() -> Array:

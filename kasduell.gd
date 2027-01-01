@@ -12,10 +12,10 @@ const G := "kasduell"
 ## Spiel: [Name, Herausforderung, wie es geht, Modul, das gerade laufen kann]
 const ARTEN := {
 	"bowling": ["Bowling", "Ich habe geübt. Mit Melonen. Heute räume ich alle Fässer ab!", "Spielt eine Runde Bowling. Kasimir wirft mit. Bei mehreren zählt euer Durchschnitt.", "bowling"],
-	"duell": ["Holzfäller-Duell", "Ich säge jetzt selbst! Meine Axt hat sogar einen Namen. Sie heißt Brigitte.", "Tretet beim Holzfäller-Duell gegen ihn an. Wer zuerst zwei Duelle gewinnt, ist besser. Ihr dürft euch abwechseln.", "duell"],
+	"duell": ["Holzfällerduell", "Ich säge jetzt selbst! Meine Axt hat sogar einen Namen. Sie heißt Brigitte.", "Tretet beim Holzfällerduell gegen ihn an. Wer zuerst zwei Duelle gewinnt, ist besser. Ihr dürft euch abwechseln.", "duell"],
 	"faellen": ["Wettfällen", "Drei Minuten, viele Bäume. Meine Leute und ich sägen schneller als ihr gucken könnt!", "Fällt drei Minuten lang Bäume, egal wo. Alle eure Bäume zählen zusammen.", ""],
 	"axt": ["Axtwerfen", "Ich treffe immer die Mitte. Man muss nur wissen, wo die Mitte ist.", "Jeder wirft einmal fünf Äxte auf dem Festplatz. Bei mehreren zählt euer Durchschnitt.", ""],
-	"kuerbisball": ["Kürbis-Fußball", "Ich stehe im Tor. Da bleibt die Frisur sitzen.", "Spielt alle zusammen für Blau. Kasimir und seine Leute sind Rot.", "kuerbisball"],
+	"kuerbisball": ["Kürbisfußball", "Ich stehe im Tor. Da bleibt die Frisur sitzen.", "Spielt alle zusammen für Blau. Kasimir und seine Leute sind Rot.", "kuerbisball"],
 	"rodeln": ["Schlittenfahren", "Mein Schnurrbart ist windschnittig. Das ist auf dem Rodelberg kaum zu schlagen!", "Fahrt mit dem Schiff zur Winterinsel und rodelt gegen ihn. Bei mehreren zählt eure Durchschnittszeit.", "rodeln"],
 }
 const PRAHLT := ["Heute gewinne ich. Das steht in meinem Kalender.", "Paul, halt den Spiegel höher! Ich siege gleich.", "Ich habe die ganze Nacht geübt. Also fast eine Stunde.", "Kuno, merk dir diesen Moment. Mit mir vorne drin."]
@@ -722,7 +722,7 @@ func fuellen() -> void:
 			g.kachel(b, "ks_kopf", g.GOLD, ARTEN[art][0], ARTEN[art][2], [["Doch absagen", not _spielt() and _null(), func(): req_absagen.rpc_id(1)]], "card_max")
 		_:
 			var n: int = maxi(1, AB_TAGE - (tag() - int(d.tag)))
-			absatz("[center]%s[/center]" % (tr("Kasimir kommt bald zu euch ins Camp.") if n <= 1 else tr("Kasimir kommt in ungefähr %d Camp-Tagen wieder." % n)), 22)
+			absatz("[center]%s[/center]" % (tr("Kasimir kommt bald zu euch ins Camp.") if n <= 1 else tr("Kasimir kommt in ungefähr %d Camptagen wieder." % n)), 22)
 	absatz(tr("Wer verliert, trägt bis zum nächsten Mal ein Huhn auf dem Kopf. Absagen kostet nichts."), 18)
 	var fehlt := 5 - int(d.w) % 5
 	if int(d.w) < ANDENKEN.size() * 5:

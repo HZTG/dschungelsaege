@@ -402,7 +402,7 @@ func pose(p: Node3D) -> void:
 
 
 func tafel_text() -> String:
-	var z := [tr("HOLZFÄLLER-WETTKAMPF")]
+	var z := [tr("HOLZFÄLLERWETTKAMPF")]
 	var r := rang()
 	for i in mini(r.size(), 6):
 		z.append("%d.  %s   %d" % [i + 1, tr(r[i][0]), r[i][1]])

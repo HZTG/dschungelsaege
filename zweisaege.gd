@@ -145,7 +145,7 @@ func _faellt(i: Dictionary) -> void:
 
 
 func _name(id: int) -> String:
-	return "Säge-Affe Benno" if id < 0 else main._pname(id)
+	return "Sägeaffe Benno" if id < 0 else main._pname(id)
 
 
 # ---------------------------------------------------------------- Alle
@@ -303,7 +303,7 @@ func malen(c: Control, g: Vector2) -> void:
 	var creme := Color(1, 0.95, 0.84)
 	if phase == "warte":
 		schrift(c, tr("Wer nimmt das andere Ende der Säge?"), Vector2(0, 60), 24, gold, g.x, m)
-		schrift(c, tr("Sonst hilft Säge-Affe Benno. Noch %d Sekunden.") % maxi(0, ceili(WARTE_S - uhr)), Vector2(0, 104), 19, creme, g.x, m)
+		schrift(c, tr("Sonst hilft Sägeaffe Benno. Noch %d Sekunden.") % maxi(0, ceili(WARTE_S - uhr)), Vector2(0, 104), 19, creme, g.x, m)
 		return
 	var e := paar.find(ich_id())
 	schrift(c, tr(zeig) if zeig_t > 0.0 else tr("Zieh, wenn der helle Punkt in der Mitte ist!"), Vector2(0, 36), 22, gold, g.x, m)

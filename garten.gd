@@ -175,6 +175,7 @@ func bauen() -> void:
 	fk.kollision(node, [[Vector3(6.0, 2.4, 0.08), Vector3(-3.0, 1.2, 3.5)], [Vector3(0.08, 2.4, 6.92), Vector3(-5.96, 1.2, 0)], [Vector3(0.08, 2.4, 6.92), Vector3(-0.04, 1.2, 0)],
 		[Vector3(2.4, 2.4, 0.08), Vector3(-4.8, 1.2, -3.5)], [Vector3(2.4, 2.4, 0.08), Vector3(-1.2, 1.2, -3.5)]])
 	rosi = _figur("helfer", "Helfer7", Vector3(-3.0, 0, -1.1))
+	main.laufregel.dazu(rosi.n, 1.3)
 	fk.teil(rosi.n, "camp2", "Kanne", Vector3(0.42, 0.55, -0.1), 0.0, 0.6)
 	_baumhaus()
 	_platz()

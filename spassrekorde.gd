@@ -7,15 +7,15 @@ extends "res://zielmodul.gd"
 const GLB := "rekord"
 ## wo: [Art, Text auf der Tafel, Bronze, Silber, Gold, Pause bis zum Ende der Kette in s, Titel]
 const DINGE := {
-	"wippe": ["hoch", "%d Meter hoch geflogen", 6, 9, 11, 0.0, "Kapi-Wippe"],
-	"karussell": ["zeit", "%d Sekunden mit vollem Schwung", 15, 40, 90, 0.0, "Tier-Karussell"],
-	"klausi": ["kette", "%d Kopf-Hüpfer am Stück", 1, 3, 6, 40.0, "Klausi"],
-	"elefant": ["kette", "%d nasse Treffer am Stück", 3, 6, 12, 30.0, "Riesen-Elefant"],
+	"wippe": ["hoch", "%d Meter hoch geflogen", 6, 9, 11, 0.0, "Kapiwippe"],
+	"karussell": ["zeit", "%d Sekunden mit vollem Schwung", 15, 40, 90, 0.0, "Tierkarussell"],
+	"klausi": ["kette", "%d Kopfhüpfer am Stück", 1, 3, 6, 40.0, "Klausi"],
+	"elefant": ["kette", "%d nasse Treffer am Stück", 3, 6, 12, 30.0, "Riesenelefant"],
 	"krabbe": ["runden", "%d Runden ohne Pause", 2, 4, 8, 0.0, "Krabbe Ottilie"],
 	"blechdrache": ["zeit", "%d Sekunden ganz oben", 15, 40, 90, 0.0, "Blechdrache Funki"],
-	"schaukelstuhl": ["zeit", "%d Sekunden mit vollem Schwung", 15, 40, 90, 0.0, "Riesen-Schaukelstuhl"],
-	"kettenflieger": ["zeit", "%d Sekunden mit vollem Schwung", 15, 40, 90, 0.0, "Pilz-Kettenflieger"],
-	"sumo": ["kette", "%d Siege am Stück", 1, 3, 6, 90.0, "Kapi-Sumo"],
+	"schaukelstuhl": ["zeit", "%d Sekunden mit vollem Schwung", 15, 40, 90, 0.0, "Riesenschaukelstuhl"],
+	"kettenflieger": ["zeit", "%d Sekunden mit vollem Schwung", 15, 40, 90, 0.0, "Pilzkettenflieger"],
+	"sumo": ["kette", "%d Siege am Stück", 1, 3, 6, 90.0, "Kapisumo"],
 	"riesenrad": ["runden", "%d Runden in einer Fahrt", 1, 3, 6, 0.0, "Goldenes Riesenrad"],
 	"sternrakete": ["kette", "%d Flüge am Stück", 1, 3, 5, 75.0, "Rakete Sternschnuppe"],
 	"holzriese": ["kette", "%d Tänze am Stück", 1, 3, 6, 40.0, "Holzriese Hugo"],

@@ -16,7 +16,7 @@ const AUFGABEN := [
 	{"k": "holz", "name": "Meiste Stämme", "text": "Wer liefert die meisten Stämme ab?", "einheit": "Stämme", "max": false},
 	{"k": "dick", "name": "Dickster Baum", "text": "Wer fällt den dicksten Baum? Der Umfang zählt.", "einheit": "cm Umfang", "max": true},
 	{"k": "baeume", "name": "Fleißigster Fäller", "text": "Wer fällt die meisten Bäume?", "einheit": "Bäume", "max": false},
-	{"k": "skulptur", "name": "Schönste Skulptur", "text": "Wer schnitzt im Skulpturen-Park die schönste Figur?", "einheit": "Punkte", "max": true},
+	{"k": "skulptur", "name": "Schönste Skulptur", "text": "Wer schnitzt im Skulpturenpark die schönste Figur?", "einheit": "Punkte", "max": true},
 	{"k": "geld", "name": "Bester Händler", "text": "Wer verdient am meisten mit Holz?", "einheit": "Geld", "max": false},
 	{"k": "hoch", "name": "Höchster Baum", "text": "Wer fällt den höchsten Baum?", "einheit": "m", "max": true},
 ]
@@ -28,7 +28,7 @@ const TEAM_POOL := [
 	{"k": "holz", "n": "Stämme abliefern", "ziel": 800},
 	{"k": "spezial", "n": "Besondere Bäume fällen", "ziel": 8},
 	{"k": "axt", "n": "Äxte finden", "ziel": 15},
-	{"k": "nebeltal", "n": "Nebeltal-Läufe schaffen", "ziel": 2},
+	{"k": "nebeltal", "n": "Läufe im Nebeltal schaffen", "ziel": 2},
 	{"k": "waechter", "n": "Wächter fällen", "ziel": 1},
 ]
 const PREIS := [0.03, 0.02, 0.01]   # Preisgeld fürs Team: Anteil vom nächsten Zonen-Preis
@@ -117,7 +117,7 @@ func _wert(id: int, v: float, ist_max: bool) -> void:
 	var best := float(w.best.get(aufgabe(int(w.woche)).k, {}).get(nm, 0.0))
 	if best > 0.0 and neu > best and not w.gemeldet.has(nm):
 		w.gemeldet[nm] = true
-		main._tell(id, "Wochen-Wettbewerb: NEUE BESTMARKE! %s: %s (vorher %s)" % [aufgabe(int(w.woche)).name, _zahl(neu), _zahl(best)])
+		main._tell(id, "Wochenwettbewerb: NEUE BESTMARKE! %s: %s (vorher %s)" % [aufgabe(int(w.woche)).name, _zahl(neu), _zahl(best)])
 
 
 func _team_moeglich(k: String) -> bool:
@@ -160,11 +160,11 @@ func team_add(k: String, add: float) -> void:
 		if float(z.have) >= float(z.ziel):
 			z.done = true
 			_team_lohn(2)
-			main._send_team(0, "WOCHEN-ZIEL GESCHAFFT: %s! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht." % z.n)
+			main._send_team(0, "WOCHENZIEL GESCHAFFT: %s! Jeder bekommt eine Axttruhe und eine Goldene Frucht." % z.n)
 	if not bool(t.get("alle", false)) and not t.get("ziele", []).is_empty() and t.ziele.all(func(z): return bool(z.done)):
 		t.alle = true
 		_team_lohn(3)
-		main._send_team(0, "ALLE 3 WOCHEN-ZIELE GESCHAFFT! Jeder bekommt eine epische Axt. Nächsten Montag gibt es neue Ziele.")
+		main._send_team(0, "ALLE 3 WOCHENZIELE GESCHAFFT! Jeder bekommt eine epische Axt. Nächsten Montag gibt es neue Ziele.")
 
 
 func _team_lohn(s_min: int) -> void:
@@ -178,7 +178,7 @@ func _team_text() -> String:
 	var t: Dictionary = main.prog.get("wett", {}).get("team", {})
 	if t.is_empty():
 		return ""
-	var out := "\nTEAM-ZIELE (alle zusammen):\n"
+	var out := "\nTEAMZIELE (alle zusammen):\n"
 	for z in t.get("ziele", []):
 		var teil := int(10.0 * float(z.have) / maxf(1.0, float(z.ziel)))
 		out += "%s %s  [%s%s] %d/%d\n" % ["OK" if bool(z.done) else "--", z.n, "#".repeat(teil), "-".repeat(10 - teil), int(z.have), int(z.ziel)]
@@ -229,11 +229,11 @@ func abschluss() -> void:
 	main.sync_prog.rpc(main.prog)
 	if liste.is_empty():
 		return
-	var t := "SIEGEREHRUNG Wochen-Wettbewerb \"%s\": " % a.name
+	var t := "SIEGEREHRUNG Wochenwettbewerb \"%s\": " % a.name
 	if plaetze.is_empty():
 		t += "%s hat die eigene Bestmarke diesmal nicht geknackt. Neue Woche, neue Chance!" % liste[0][0]
 	elif liste.size() == 1:
-		t += "%s schlägt die eigene Bestmarke: GOLD-POKAL!" % plaetze[0][0]
+		t += "%s schlägt die eigene Bestmarke: GOLDPOKAL!" % plaetze[0][0]
 	else:
 		t += ", ".join(plaetze.map(func(p): return "%d. %s" % [p[2], p[0]]))
 	if preis > 0.0:
@@ -276,7 +276,7 @@ func bauen() -> void:
 	bogen.position = BRETT + Vector3(0, 1.72, -0.14)
 	node.add_child(bogen)
 	tafel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label("WOCHEN-WETTBEWERB", BRETT + Vector3(0, 3.0, -0.15), 30, Color(0.3, 0.16, 0.06))
+	_label("WOCHENWETTBEWERB", BRETT + Vector3(0, 3.0, -0.15), 30, Color(0.3, 0.16, 0.06))
 	_label("POKALE", REGAL + Vector3(0, 2.5, -0.1), 28, Color(0.3, 0.16, 0.06))
 	for i in 3:
 		var l := _label("", PODEST + STUFEN[i] + Vector3(0, 0.0, -0.62), 22, Color(0.98, 0.92, 0.75))
@@ -418,7 +418,7 @@ func _karte() -> void:
 	var s := ""
 	var wo := Vector3.ZERO
 	if _schaut(BRETT + Vector3(0, 1.8, 0), 9.0):
-		s = "[b]Wochen-Wettbewerb[/b]  ·  %s\n%s Siegerehrung in %d Tagen am Podest." % [a.name, a.text, tage_rest()]
+		s = "[b]Wochenwettbewerb[/b]  ·  %s\n%s Siegerehrung in %d Tagen am Podest." % [a.name, a.text, tage_rest()]
 		var ich: String = str(main.local_player.player_name)
 		s += "\nDu: [b]%s[/b]" % _zahl(float(w.get("werte", {}).get(ich, 0.0)))
 		var best := float(w.get("best", {}).get(a.k, {}).get(ich, 0.0))
@@ -429,7 +429,7 @@ func _karte() -> void:
 		var zahl := {}
 		for p in w.get("pokale", []):
 			zahl[p[0]] = int(zahl.get(p[0], 0)) + 1
-		s = "[b]Pokal-Regal[/b]  ·  alle Wochen-Sieger"
+		s = "[b]Pokalregal[/b]  ·  alle Wochensieger"
 		for nm in zahl:
 			s += "\n%s: %d Pokale" % [nm, zahl[nm]]
 		if zahl.is_empty():
@@ -437,7 +437,7 @@ func _karte() -> void:
 		wo = REGAL + Vector3(1.8, 2.0, 0)
 	elif _schaut(PODEST + Vector3(0, 1.2, 0), 7.0):
 		var sg: Array = w.get("sieger", [])
-		s = "[b]Sieger-Podest[/b]"
+		s = "[b]Siegerpodest[/b]"
 		if sg.is_empty():
 			s += "\nHier stehen die Sieger der letzten Woche."
 		else:
@@ -524,7 +524,7 @@ func selbsttest() -> Array:
 			f.append("team fertig %s" % [team()])
 		if int(main.beute.daten(nm).n) <= a0:
 			f.append("team axt")
-		if not "TEAM-ZIELE" in _team_text():
+		if not "TEAMZIELE" in _team_text():
 			f.append("team tafel")
 	main.money = geld
 	if alt == null:

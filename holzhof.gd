@@ -11,7 +11,7 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/holzhof.glb"
 const PLATZ := AABB(Vector3(-4.4, 0.1, -3.6), Vector3(8.8, 3.6, 7.0))
-const WEGE := {"rucksack": "Rucksack", "laster": "Laster", "karre": "Schubkarre", "band": "Fließband", "turm": "Wackel-Turm", "riese": "Riesenstamm", "helfer": "Helfer", "posten": "Außenposten", "bahn": "Waldbahn"}
+const WEGE := {"rucksack": "Rucksack", "laster": "Laster", "karre": "Schubkarre", "band": "Fließband", "turm": "Holzturm", "riese": "Riesenstamm", "helfer": "Helfer", "posten": "Außenposten", "bahn": "Waldbahn"}
 const VIELFALT_ZEIT := 300.0
 const VIELFALT_PRO := 0.05
 const STAPEL_MAX := 10
@@ -330,7 +330,7 @@ func _karte() -> void:
 		s += "[b]EINLAGERN[/b], Holz geht ins Lager (%d / %d)" % [main.wood_store, main.wood_cap()]
 	else:
 		s += "[b]VERKAUFEN[/b], Holz wird zu Geld"
-	s += "\nVielfalt-Bonus: [b]+%d %%[/b] (%d Wege in 5 Min.)" % [int(round((vielfalt_mult() - 1.0) * 100.0)), vielfalt()]
+	s += "\nBonus für viele Wege: [b]+%d %%[/b] (%d Wege in 5 Min.)" % [int(round((vielfalt_mult() - 1.0) * 100.0)), vielfalt()]
 	s += "\n[color=#6b4a1e]Jeder neue Weg gibt +5 %, bis +30 %: Rucksack, Laster, Karre, Fließband, Turm, Helfer.[/color]"
 	st.fremd = [node.global_transform * Vector3(-4.6, 2.2, -1.3), main.icon_tex("st_truhe"), s]
 

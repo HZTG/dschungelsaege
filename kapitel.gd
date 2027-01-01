@@ -10,7 +10,7 @@ extends "res://zielmodul.gd"
 
 const FIGUREN := preload("res://figuren.gd")
 const GLB := "ziele"
-const NAMEN := ["Die erste Axt", "Der Affen-König", "Der wandernde Baum", "Das goldene Blatt", "Der Mega-Baum"]
+const NAMEN := ["Die erste Axt", "Der Affenkönig", "Der wandernde Baum", "Das goldene Blatt", "Der Mega-Baum"]
 const NEU := [
 	"Neu ab jetzt: Affen verkaufen Sachen auf ihrem Flohmarkt.",
 	"Neu ab jetzt: Eure Rekorde bekommen eine eigene Halle.",
@@ -20,9 +20,9 @@ const NEU := [
 ## Die vier Entscheidungen: [Frage, [Name, Satz, Modell], [Name, Satz, Modell]]
 const WAHL := [
 	["Was bauen wir ins Camp?", ["Windmühle", "Sie mahlt den ganzen Tag. Ihr bekommt 3 % mehr Geld.", "Windmuehle"], ["Glockenturm", "Er läutet jeden Morgen alle wach. Alle laufen 4 % schneller.", "Glockenturm"]],
-	["Was machen wir mit den Affen?", ["Affen-Schaukel", "Wir werden Freunde. Jeden Morgen schenkt ein Affe jedem zwei Früchte.", "AffenSchaukel"], ["Affen-Schreck", "Buh! Ihr habt mehr Ruhe und hackt 3 % stärker.", "AffenSchreck"]],
-	["Was leuchtet nachts?", ["Laternen-Baum", "Das Camp wird hell und bunt. Nachts bekommt ihr 6 % mehr Geld.", "LaternenBaum"], ["Sternrohr", "Ihr schaut den Sternen zu. Nachts hackt ihr 6 % stärker.", "Sternrohr"]],
-	["Wofür soll man euch kennen?", ["Goldene Säge", "Für euren Fleiß. Ihr bekommt für immer 4 % mehr Geld.", "RiesenSaege"], ["Holz-Eule", "Für eure Klugheit. Ihr hackt für immer 4 % stärker.", "HolzEule"]]]
+	["Was machen wir mit den Affen?", ["Affenschaukel", "Wir werden Freunde. Jeden Morgen schenkt ein Affe jedem zwei Früchte.", "AffenSchaukel"], ["Affenschreck", "Buh! Ihr habt mehr Ruhe und hackt 3 % stärker.", "AffenSchreck"]],
+	["Was leuchtet nachts?", ["Laternenbaum", "Das Camp wird hell und bunt. Nachts bekommt ihr 6 % mehr Geld.", "LaternenBaum"], ["Sternrohr", "Ihr schaut den Sternen zu. Nachts hackt ihr 6 % stärker.", "Sternrohr"]],
+	["Wofür soll man euch kennen?", ["Goldene Säge", "Für euren Fleiß. Ihr bekommt für immer 4 % mehr Geld.", "RiesenSaege"], ["Holzeule", "Für eure Klugheit. Ihr hackt für immer 4 % stärker.", "HolzEule"]]]
 const IMMER := 3             # diese Entscheidung gilt für immer
 const UMBAU_S := 900.0       # Umbauen kostet so viel wie viele kleine Verkäufe (mal geld_s)
 const PFAHL := Vector3(0, 0, 1.7)
@@ -37,7 +37,7 @@ const GAESTE := [["Fan Benno", "holz", 3, "Seid ihr das wirklich? Darf ich eure 
 	["Reporterin Rita", "holz", 4, "Ein paar Worte für die Zeitung! Wie fällt man so viele Bäume, ohne umzufallen?", "feuerwerk"],
 	["Sammler Siggi", "holz", 1, "Ich sammle alles, was berühmte Leute angefasst haben. Habt ihr einen alten Stiefel?", "kiste"],
 	["Professor Tukan", "tukan", 0, "Kra! Ich habe ein Buch über euch geschrieben. Es ist sehr dünn. Noch!", "karte"],
-	["Affen-Botschafter", "affe", 0, "Uh uh! Der König lässt grüßen. Er will wissen, wer hier so laut hackt.", "melone"]]
+	["Affenbotschafter", "affe", 0, "Uh uh! Der König lässt grüßen. Er will wissen, wer hier so laut hackt.", "melone"]]
 
 var teile: Array = []          # Köpfe des Pfahls
 var spitze: MeshInstance3D
@@ -72,7 +72,7 @@ func bauen() -> void:
 	spitze = fk.teil(node, GLB, "PfahlSpitze", PFAHL + Vector3(0, FUSS_H, 0))
 	fk.teil(node, GLB, "MedaillenBrett", BRETT, 0.0, 0.85)
 	fk.kiste(node, Vector3(2.24, 0.27, 0.05), Vector3(0, 1.08, BRETT.z - 0.03), Color(0.36, 0.22, 0.12))  # eigenes Brett zwischen den Pfosten
-	for l in [["KAPITEL-PFAHL", 1.08, 34], ["", 0.1, 24]]:
+	for l in [["TOTEMPFAHL", 1.08, 34], ["", 0.1, 24]]:
 		var s: Label3D = fk.schild(node, l[0], Vector3(0, 0.44, BRETT.z - 0.09), l[2], Color(1, 0.92, 0.7))
 		s.position.y = l[1]
 		ruhm_schild = s
@@ -286,7 +286,7 @@ func kapitel_ende(k: int) -> void:
 	if not main.film.kann():
 		return
 	main.film.starten(node.global_transform * AABB(Vector3(-2, 0, -1), Vector3(4, 4.6, 3.6)), node.global_basis * Vector3(0.25, 0, -1), tr("Kapitel %d: %s" % [k + 1, tr(NAMEN[k])]),
-		"Am Kapitel-Pfahl entscheidet ihr jetzt etwas fürs ganze Camp." if k < WAHL.size() else "Ihr habt alle fünf Kapitel geschafft.",
+		"Am Totempfahl entscheidet ihr jetzt etwas fürs ganze Camp." if k < WAHL.size() else "Ihr habt alle fünf Kapitel geschafft.",
 		func(t: float): fall_t = maxf(0.0, t - 1.4), func(): pass)
 
 
@@ -324,7 +324,7 @@ func req_stimme(w: int, seite: int) -> void:
 			frist[w] = FRIST
 			for p in main.players_node.get_children():
 				if not da.has(p.peer_id):
-					main._tell(p.peer_id, "Am Kapitel-Pfahl läuft eine Abstimmung. Stimm mit ab! In 2 Minuten zählt, was die meisten wollen.")
+					main._tell(p.peer_id, "Am Totempfahl läuft eine Abstimmung. Stimm mit ab! In 2 Minuten zählt, was die meisten wollen.")
 
 
 ## Host: Die Frist läuft. Kurz vorher eine Erinnerung an alle, die noch fehlen
@@ -336,7 +336,7 @@ func _frist(w: int, d: float) -> void:
 	if vor > ERINNERN and frist[w] <= ERINNERN:
 		for p in main.players_node.get_children():
 			if not stimmen[w].has(p.peer_id):
-				main._tell(p.peer_id, "Deine Stimme fehlt noch! In einer halben Minute wird am Kapitel-Pfahl ausgezählt.")
+				main._tell(p.peer_id, "Deine Stimme fehlt noch! In einer halben Minute wird am Totempfahl ausgezählt.")
 
 
 ## Host: Stimmen von Leuten, die gegangen sind, zählen nicht mehr. true = es ist eine weggefallen
@@ -632,7 +632,7 @@ func target(_pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match t[0]:
 		"brett":
-			return "[E] Quatsch-Medaillen ansehen"
+			return "[E] Quatschmedaillen ansehen"
 		"gast":
 			return "[E] Mit %s reden" % GAESTE[maxi(0, gast_art)][0]
 		"wahl":
@@ -702,7 +702,7 @@ func inhalt(ob: Control) -> void:
 	g.leiste(ob, "Euer Ruhm")
 	var st := ruhm()
 	var naechster: int = RUHM_AB[mini(st, 4)]
-	var kr: PanelContainer = g.kachel(ob, "f_stern", g.GOLD, "★".repeat(st) + "☆".repeat(5 - st), tr("Jeder Stern: eine Fahne am Kapitel-Pfahl und 5 % mehr Lohn für Aufträge. Berühmte Camps bekommen Besuch."), [])
+	var kr: PanelContainer = g.kachel(ob, "f_stern", g.GOLD, "★".repeat(st) + "☆".repeat(5 - st), tr("Jeder Stern: eine Fahne am Totempfahl und 5 % mehr Lohn für Aufträge. Berühmte Camps bekommen Besuch."), [])
 	g.balken(g.spalte(kr), mini(ruhm_punkte(), naechster), naechster, "%d / %d" % [ruhm_punkte(), naechster])
 
 

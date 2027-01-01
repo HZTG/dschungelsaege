@@ -218,7 +218,7 @@ func _rennen() -> void:
 	for k in 3:
 		sk.req_teil(1, 1)
 		await _warte(0.2)
-	_pruef(sk.hat_teil(1, 1) and sk.mein_wagen()[1] == 1, "Fahrrad-Räder aus Holz gebaut")
+	_pruef(sk.hat_teil(1, 1) and sk.mein_wagen()[1] == 1, "Fahrradräder aus Holz gebaut")
 	sk.req_los(0)
 	_pruef(await _bis(func(): return sk.phase == "rennen" and sk.spieler.size() == 2, 25.0) and sk.d[1].size() == 4, "Rennen: zwei Leute und zwei Affen")
 	_pruef(await _bis(func(): return int(gast.get("wagen", 0)) == 4, 5.0), "Gast sieht vier Wagen")

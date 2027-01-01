@@ -28,7 +28,7 @@ const KRAM := {
 	"taucherhelm": ["Taucherhelm", 14.0, "Super gegen Regen!", "platsch", 0.7],
 	"rollschuh": ["Ein Rollschuh", 6.0, "Der zweite ist schneller weggerollt.", "ratter", 1.4],
 	"regenschirm": ["Schirmchen", 7.0, "Für sehr kleine Regentage.", "wusch", 1.6],
-	"gebiss": ["Aufzieh-Gebiss", 11.0, "Es beißt nicht. Meistens.", "rassel", 1.5],
+	"gebiss": ["Aufziehgebiss", 11.0, "Es beißt nicht. Meistens.", "rassel", 1.5],
 	"kaktus": ["Kaktus mit Hut", 9.0, "Er heißt Carlos. Nicht umarmen!", "quiek", 1.0],
 	"nussknacker": ["Nussknacker", 10.0, "Knackt auch Kokosnüsse. Sagt er.", "knack", 1.0],
 }
@@ -115,9 +115,9 @@ func kaufen(s: int, i: int) -> bool:
 			main.prog.floh["fest"] = true
 			for pl in main.players_node.get_children():
 				main._give(int(str(pl.name)), "gold", 1)
-			main._send_team(0, "Das Kram-Regal ist voll! Die Affen feiern euch und schenken jedem eine Goldene Frucht.")
+			main._send_team(0, "Das Trödelregal ist voll! Die Affen feiern euch und schenken jedem eine Goldene Frucht.")
 		else:
-			main._send_team(0, "%s hat gekauft: %s. Steht jetzt im Kram-Regal (%d von %d)." % [main._pname(s), w_name(w), kram().size(), KRAM.size()])
+			main._send_team(0, "%s hat gekauft: %s. Steht jetzt im Trödelregal (%d von %d)." % [main._pname(s), w_name(w), kram().size(), KRAM.size()])
 	else:
 		main._give(s, w[1], 1)
 		main._send_team(0, "")
@@ -236,8 +236,8 @@ func bauen() -> void:
 	main.add_child(node)
 	fk.teil(node, "handel", "FlohStand", STAND)  # Update 149: art/handel.py
 	fk.teil(node, "handel", "KramRegal", REGAL)
-	fk.schild(node, "KRAM-REGAL", REGAL + Vector3(0, 2.53, -0.16), 30, Color(0.3, 0.17, 0.07))
-	fk.schild(node, "AFFEN-FLOHMARKT", STAND + Vector3(0, 0.24, -0.76), 32, Color(0.3, 0.17, 0.07))
+	fk.schild(node, "TRÖDELREGAL", REGAL + Vector3(0, 2.53, -0.16), 30, Color(0.3, 0.17, 0.07))
+	fk.schild(node, "AFFENFLOHMARKT", STAND + Vector3(0, 0.24, -0.76), 32, Color(0.3, 0.17, 0.07))
 	for i in 3:
 		var a := Figuren.bauen(main, node, "affe", STAND + Vector3(0.95 - i * 0.95, 0, 0.62 if i != 1 else 0.56), 0.0, 0, ["Hut_saeger", "Hut_pflanzer", ""][i])
 		a["blase"] = fk.blase(a.n, 2.0)
@@ -350,7 +350,7 @@ func target(_pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	if t[0] == "kram":
 		return "[E] %s anstupsen (von %s)" % [KRAM[t[1]][0], kram().get(t[1], "?")]
-	return "[E] Affen-Flohmarkt: was gibt es heute?" if offen() else "Affen-Flohmarkt: ab Zone %d" % AB_ZONE
+	return "[E] Affenflohmarkt: was gibt es heute?" if offen() else "Affenflohmarkt: ab Zone %d" % AB_ZONE
 
 
 func use(t: Array) -> void:
@@ -363,7 +363,7 @@ func use(t: Array) -> void:
 func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
-	main.overlay_title.text = "AFFEN-FLOHMARKT"
+	main.overlay_title.text = "AFFENFLOHMARKT"
 	g.reiter(body, ["Krimskrams", "Fürs Haus", "Lustige Kleidung"], reiter_, func(i):
 		reiter_ = i
 		main._fill_overlay())
@@ -383,7 +383,7 @@ func fill() -> void:
 		var ii: int = i
 		var t := "\"%s\"" % KRAM[w[1]][2] if kram_da else (str(main.ITEMS[w[1]].use) if str(main.ITEMS[w[1]].use) != "" else "Kann man immer brauchen.")
 		if kram_da:
-			t += "\n[b]Fürs Kram-Regal[/b]"
+			t += "\n[b]Fürs Trödelregal[/b]"
 		var kn := []
 		if w[2]:
 			t += "\n[color=#9a3b1e][b]Schon verkauft[/b][/color]"
@@ -394,7 +394,7 @@ func fill() -> void:
 			else:
 				kn.append(["Feilschen: 1 Banane", main.hat(main._my_id(), "banane") > 0, func(): req_feilschen.rpc_id(1, ii)])
 		g.kachel(body, ("kram_" if kram_da else "item_") + str(w[1]), main.guistil.GOLD, w_name(w), t, kn, "card_off" if w[2] else ("card_max" if kram_da else "card"), -1, true)
-	var k: PanelContainer = g.kachel(body, "kram_globus", main.guistil.GOLD, "Dein Kram-Regal", "Heute darfst du noch %d Sachen kaufen." % rest, [])
+	var k: PanelContainer = g.kachel(body, "kram_globus", main.guistil.GOLD, "Dein Trödelregal", "Heute darfst du noch %d Sachen kaufen." % rest, [])
 	g.balken(g.spalte(k), kram().size(), KRAM.size(), "%d / %d" % [kram().size(), KRAM.size()])
 
 

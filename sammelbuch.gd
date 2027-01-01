@@ -7,13 +7,13 @@ const FELD := 53.0
 const FELD_HANDY := 96.0      # main.FINGER
 const ABSTAND := 6
 const WO := {
-	"inseln": "Fahrt mit dem Floß hinter dem Mega-Baum übers Wasser. Das geht, wenn er gefallen ist.", "aussicht": "Steig im Dschungel-Dorf auf den Inseln ganz nach oben auf den Turm.",
-	"seilbahn": "Fahr auf den Inseln vom Schnee-Berg mit der Seilbahn hinunter.", "grotte": "Schau in der Mine hinter den Wasserfall. Dort glitzert etwas.",
-	"zwerge": "Bring Erze zur Zwergen-Schmiede in der Mine.", "band": "Bleib im Camp eine Weile bei Fritz' Band stehen und hör zu.",
+	"inseln": "Fahrt mit dem Floß hinter dem Mega-Baum übers Wasser. Das geht, wenn er gefallen ist.", "aussicht": "Steig im Dschungeldorf auf den Inseln ganz nach oben auf den Turm.",
+	"seilbahn": "Fahr auf den Inseln vom Schneeberg mit der Seilbahn hinunter.", "grotte": "Schau in der Mine hinter den Wasserfall. Dort glitzert etwas.",
+	"zwerge": "Bring Erze zur Zwergenschmiede in der Mine.", "band": "Bleib im Camp eine Weile bei Fritz' Band stehen und hör zu.",
 	"skelett": "In der dritten Etage der Mine geht manchmal die Gruft auf.", "goldbaum": "Such im Wald nach einem goldenen Lichtstrahl.", "juwelbaum": "Such im Wald nach einem blauen Lichtstrahl. Der Baum rennt weg!",
-	"affe": "Wenn ein Affe dein Holz klaut: hinterher!", "goldaffe": "Unter den Affen ist manchmal einer aus Gold. Den musst du erwischen.", "koenig": "Bring dem Affen-König Bananen oder Geld.",
-	"ent": "Ab Zone 6 stapft manchmal ein Baum durch den Wald. Such den grünen Lichtstrahl.", "waechter": "Er steht vor der nächsten Zone im Weg.", "expedition": "Geh durch das Nebel-Tor im Camp und halte bis zum Schluss durch.",
-	"nebelriese": "Er wartet am Ende vom Nebeltal. Das Nebel-Tor steht im Camp.", "gross": "Verkauft alle zusammen so viele Stämme, wie auf dem Auftragsbrett steht."}
+	"affe": "Wenn ein Affe dein Holz klaut: hinterher!", "goldaffe": "Unter den Affen ist manchmal einer aus Gold. Den musst du erwischen.", "koenig": "Bring dem Affenkönig Bananen oder Geld.",
+	"ent": "Ab Zone 6 stapft manchmal ein Baum durch den Wald. Such den grünen Lichtstrahl.", "waechter": "Er steht vor der nächsten Zone im Weg.", "expedition": "Geh durch das Nebeltor im Camp und halte bis zum Schluss durch.",
+	"nebelriese": "Er wartet am Ende vom Nebeltal. Das Nebeltor steht im Camp.", "gross": "Verkauft alle zusammen so viele Stämme, wie auf dem Auftragsbrett steht."}
 
 var gewaehlt := ""
 var fest: VBoxContainer        # Reiter und Kopf-Kachel, stehen über der Liste und rollen nicht mit
@@ -46,7 +46,7 @@ func wo(key: String) -> String:
 		"etage":
 			return tr("Fahr mit dem Förderkorb in der Mine nach unten. Etage %d geht ab Zone %d auf.") % [int(n), int(main.ETAGEN[int(n) - 1].zone)]
 		"boss":
-			return tr(["Ab und zu wacht im Wald ein Boss auf. Achte auf den Boss-Alarm.", "Er wacht fast nur nachts auf. Achte auf den Boss-Alarm.", "Er wacht sehr selten auf. Achte auf den Boss-Alarm."][maxi(0, int(n) - 2)])
+			return tr(["Ab und zu wacht im Wald ein Boss auf. Achte auf den Bossalarm.", "Er wacht fast nur nachts auf. Achte auf den Bossalarm.", "Er wacht sehr selten auf. Achte auf den Bossalarm."][maxi(0, int(n) - 2)])
 		"waffe":
 			return tr("Gibt es in der Schmiede ab Zone %d.") % int(main.WEAPONS[int(n)].zone)
 		"item":

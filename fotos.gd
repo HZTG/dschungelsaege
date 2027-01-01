@@ -370,7 +370,7 @@ func _ausloesen() -> void:
 	main.draussen.neu.teile.fotos.geknipst(klein)  # Update 168: Opas alte Fotos
 	fk.tierbuch.foto(bytes)  # Update 163: ist ein Tier drauf, kommt es ins Tierbuch
 	blitz.rpc(lp.global_position + Vector3(0, 1.7, 0) if lp else Vector3.ZERO)
-	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
+	main.notify_local("Klick! %s hängt an der Fotowand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
 		("Großes Bild: " + pfad.get_file()) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
 	if modus == 0:  # frei und Selfie: Kamera bleibt oben fürs nächste Bild
 		knipst = true
@@ -536,7 +536,7 @@ func _album_seite(s: Control, i: int) -> void:
 	var b: Node = fk.natur.buch
 	var al := album()
 	if i == 0:
-		b.text(s, "Foto-Album", Rect2(40, 200, 520, 70), 58, Color(0.6, 0.18, 0.14), true)
+		b.text(s, "Fotoalbum", Rect2(40, 200, 520, 70), 58, Color(0.6, 0.18, 0.14), true)
 		b.text(s, "%d von %d Fotos eingeklebt" % [al.size(), ALBUM_MAX], Rect2(40, 290, 520, 40), 26, Color(0.38, 0.26, 0.13))
 		b.text(s, "[P] nimmt die Kamera hoch.\n[1] wechselt: Sucher, Freie Kamera, Selfie.\n[Q] und [E] ändern die Pose, [R] den Look.\n[P] oder Klick löst aus.", Rect2(50, 360, 500, 250), 26)
 		b.text(s, "Ist das Album voll, macht das älteste Foto Platz.", Rect2(50, 640, 500, 60), 22, Color(0.38, 0.26, 0.13))
@@ -577,7 +577,7 @@ func bauen() -> void:
 	node.name = "FotoWand"
 	main.add_child(node)
 	fk.teil(node, "spassviertel", "FotoWand", Vector3.ZERO)  # art/spassviertel.py
-	fk.schild(node, "FOTO-WAND", Vector3(0, 3.24, -0.13), 40, Color(0.3, 0.18, 0.08))
+	fk.schild(node, "FOTOWAND", Vector3(0, 3.24, -0.13), 40, Color(0.3, 0.18, 0.08))
 	for i in PLAETZE:
 		var p := Vector3(-1.65 + (i % 4) * 1.1, 2.33 - (i / 4) * 0.72, -0.07)
 		var papier = fk.kiste(node, Vector3(0.98, 0.6, 0.01), p, Color(0.95, 0.93, 0.86))
@@ -724,7 +724,7 @@ func use(t: Array) -> void:
 
 
 func _karte(i: int) -> void:
-	var s := "[b]Foto-Wand[/b]  ·  %d Fotos\n[P] Kamera hoch, nochmal [P] auslösen, [1] Selfie.\nMotive: Freunde, Kapis, Begleiter, Affen, Bäume." % liste().size()
+	var s := "[b]Fotowand[/b]  ·  %d Fotos\n[P] Kamera hoch, nochmal [P] auslösen, [1] Selfie.\nMotive: Freunde, Kapis, Begleiter, Affen, Bäume." % liste().size()
 	var wp: Vector3 = node.global_transform * Vector3(2.9, 2.6, 0)
 	if i >= 0:
 		var l := liste()

@@ -12,10 +12,10 @@ const WEIT := 300.0
 const DABEI := [
 	["AllKaese", "Mondkäse! Er schmeckt nach Banane, und deine Beine werden ganz leicht.", "", 0, "limo", 90.0],
 	["AllGlas", "Ein Glas Sternenstaub! Unten im Glas lagen 2 Bernstein.", "bernstein", 2, "", 0.0],
-	["AllPlanet", "Ein ganz kleiner Planet! In seinem Ring steckte ein Tempel-Juwel.", "juwel", 1, "", 0.0],
-	["AllHelm", "Er hat einen Raumfahrer-Helm gefunden! Darin lag eine Glückskarte.", "glueck", 1, "", 0.0],
-	["AllLolli", "Ein Kometen-Lolli! Er kribbelt, und du kannst höher springen.", "", 0, "hopser", 120.0],
-	["AllSchuessel", "Eine Schüssel von einem Satelliten! Daran klebten 5 Axt-Splitter.", "splitter", 5, "", 0.0],
+	["AllPlanet", "Ein ganz kleiner Planet! In seinem Ring steckte ein Tempeljuwel.", "juwel", 1, "", 0.0],
+	["AllHelm", "Er hat einen Raumfahrerhelm gefunden! Darin lag eine Glückskarte.", "glueck", 1, "", 0.0],
+	["AllLolli", "Ein Kometenlolli! Er kribbelt, und du kannst höher springen.", "", 0, "hopser", 120.0],
+	["AllSchuessel", "Eine Schüssel von einem Satelliten! Daran klebten 5 Axtsplitter.", "splitter", 5, "", 0.0],
 ]
 ## Sternbild: Kopf, Ohren, Leib, Schwanz, Beine, linker Arm. Der rechte Arm winkt um SCHULTER
 const STERNE := [Vector2(-2.4, 11.0), Vector2(2.4, 11.0), Vector2(3.4, 8.2), Vector2(0, 5.6), Vector2(-3.4, 8.2), Vector2(-5.6, 10.0), Vector2(5.6, 10.0),

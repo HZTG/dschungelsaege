@@ -25,7 +25,7 @@ func _init() -> void:
 	z = -11
 	ab = 8
 	plaetze = TIERE.size()
-	titel = "Tier-Karussell"
+	titel = "Tierkarussell"
 	neu_text = "Setzt euch auf ein Tier und schiebt gemeinsam an!"
 	icon = "wd_karussell"
 	PLATZ = AABB(Vector3(-5.4, 0.1, -5.4), Vector3(10.8, 7, 10.8))

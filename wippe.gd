@@ -33,7 +33,7 @@ func _init() -> void:
 	z = -10
 	ab = 7
 	plaetze = SITZE + 1
-	titel = "Kapi-Wippe"
+	titel = "Kapiwippe"
 	neu_text = "Setzt euch auf den Balken und ruft Klops!"
 	icon = "wd_wippe"
 	PLATZ = AABB(Vector3(-6.4, 0.1, -4.6), Vector3(12.8, 6, 9.4))
@@ -54,7 +54,7 @@ func _ort() -> void:
 	kiste(Vector3(1.5, 1.5, 1.3), Vector3(DX, 0.75, 0))
 	kiste(Vector3(1.9, 5.2, 1.9), TURM + Vector3(0, 2.6, 0))
 	kiste(Vector3(3.2, 0.7, 3.2), HEU + Vector3(0, 0.3, 0))
-	schild("KAPI-WIPPE", TURM + Vector3(0, 3.55, -0.98), 40, Color(1, 0.94, 0.78))
+	schild("KAPIWIPPE", TURM + Vector3(0, 3.55, -0.98), 40, Color(1, 0.94, 0.78))
 	_stellen(0.0)
 
 

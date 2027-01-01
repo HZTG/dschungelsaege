@@ -36,10 +36,10 @@ const WOHER := {
 	"trank_kraft": ["Braust du im Hexenkessel der geheimen Hütte. Der sture Baum hat auch einen.", "geheim"], "trank_flink": [KESSEL, "geheim"], "trank_glueck": [KESSEL, "geheim"], "feuerwerk": [KESSEL, "geheim"],
 	"sporen": [INSEL, "insel"], "fossil": [INSEL, "insel", "Der Kurator im Museum möchte eins."], "eiskristall": [INSEL, "insel"],
 	"splitter": ["Bekommst du, wenn du eine alte Axt zerlegst.", "schmiede", "Damit machst du andere Äxte besser."],
-	"kupfer": [MINE, "mine", "Die Zwergen-Schmiede braucht es."], "eisen": [MINE, "mine", "Die Zwergen-Schmiede braucht es."], "gluterz": [MINE, "mine", "Die Zwergen-Schmiede braucht es."],
-	"kristall": [MINE, "mine", "Die Zwergen-Schmiede braucht ihn."], "bernstein": [MINE, "mine", "Die Zwergen-Schmiede braucht ihn."], "relikt": [MINE, "mine", "Der Kurator im Museum möchte eins."],
+	"kupfer": [MINE, "mine", "Die Zwergenschmiede braucht es."], "eisen": [MINE, "mine", "Die Zwergenschmiede braucht es."], "gluterz": [MINE, "mine", "Die Zwergenschmiede braucht es."],
+	"kristall": [MINE, "mine", "Die Zwergenschmiede braucht ihn."], "bernstein": [MINE, "mine", "Die Zwergenschmiede braucht ihn."], "relikt": [MINE, "mine", "Der Kurator im Museum möchte eins."],
 	"obsidian": ["Fliegt aus dem Vulkan.", "vulkan", "Der Kurator im Museum möchte einen."],
-	"pilz": ["Wächst nach Regen im Wald.", ""], "goldpilz": ["Wächst ganz selten im Wald.", ""], "harz": ["Tropft beim Hacken manchmal aus dem Baum.", "", "Daraus kocht die Harz-Küche Fackeln und Leim."],
+	"pilz": ["Wächst nach Regen im Wald.", ""], "goldpilz": ["Wächst ganz selten im Wald.", ""], "harz": ["Tropft beim Hacken manchmal aus dem Baum.", "", "Daraus kocht die Harzküche Fackeln und Leim."],
 	"seite": ["Fällt manchmal aus einem Baum.", "", "Lies sie im Buch."],
 	"kiste": ["Hängt manchmal in einer Baumkrone.", ""], "glueck": ["Gibt es bei jeder neuen Zone.", ""], "gitarre": ["Sie steht neben der Bühne am Lagerfeuer.", "feuer"],
 	"keil": [BANK, "werkbank"], "sandale": [BANK, "werkbank"], "scheuche": [BANK, "werkbank"]}
@@ -456,7 +456,7 @@ func _genau(k: String) -> void:
 	na.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var w: Array = WOHER.get(k, [])
 	if k in main.SACHEN.MUSEUM:
-		g._label(v, "Museums-Fund", 17, main.guistil.GOLD, true)
+		g._label(v, "Museumsfund", 17, main.guistil.GOLD, true)
 	var t := tr("Du hast [b]%d[/b]. Ein Stück bringt [b]%s Geld[/b]." % [n, main.fmt(main.item_value(k))])
 	if it.use != "":
 		t += "\n[color=#2f7a1f][b]" + tr(it.use) + "[/b][/color]"

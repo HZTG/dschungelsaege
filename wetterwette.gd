@@ -125,9 +125,9 @@ func _auszahlen(gestern: Array) -> void:
 				else:
 					txt += " Heute gibt es dafür nur noch Ruhm und Ehre."
 				var s := int(daten().serie.get(e[0], 0))
-				main._tell(id, "Wetter-Wette: " + txt + (" Serie: %d!" % s if s > 1 else ""))
+				main._tell(id, "Wetterwette: " + txt + (" Serie: %d!" % s if s > 1 else ""))
 			else:
-				main._tell(id, "Wetter-Wette: Du hast %s getippt, es gibt %s. Platsch!" % [NAME[e[1]], NAME[heute()]])
+				main._tell(id, "Wetterwette: Du hast %s getippt, es gibt %s. Platsch!" % [NAME[e[1]], NAME[heute()]])
 			ergebnis_fx.rpc(id, e[2])
 
 
@@ -140,7 +140,7 @@ func abholen(id: int) -> void:
 	var fr: String = o[nm]
 	o.erase(nm)
 	main._give(id, fr, 3)
-	main._tell(id, "Wetter-Wette: Du hattest richtig getippt! Du bekommst %d × %s." % [3, main.sache(fr, 3)])
+	main._tell(id, "Wetterwette: Du hattest richtig getippt! Du bekommst %d × %s." % [3, main.sache(fr, 3)])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -218,7 +218,7 @@ func bauen() -> void:
 	glas.material_override = fk.glas()
 	glas.set_meta("eigen", true)
 	fk.schild(node, "HEUTE", Vector3(0.67, 1.95, -0.1), 30, Color(0.3, 0.18, 0.08))
-	fk.schild(node, "WETTER-WETTE", Vector3(0, 2.18, -0.16), 26, Color(0.98, 0.9, 0.7))
+	fk.schild(node, "WETTERWETTE", Vector3(0, 2.18, -0.16), 26, Color(0.98, 0.9, 0.7))
 	fk.schild(node, "MORGEN?", Vector3(-0.67, 1.5, -0.24), 38, Color(1.0, 0.95, 0.8))
 	fk.kollision(node, [[Vector3(3.2, 3.0, 0.3), Vector3(0, 1.5, 0)], [Vector3(0.7, 1.8, 0.7), Vector3(-2.15, 0.9, -0.05)], [Vector3(0.7, 1.8, 0.7), Vector3(2.15, 0.9, -0.05)]])
 	fk.verstecken(self)
@@ -305,9 +305,9 @@ func target(_pos: Vector3) -> Array:
 
 func prompt(_t: Array) -> String:
 	if not offen():
-		return "Wetter-Wette: ab Zone %d" % AB_ZONE
+		return "Wetterwette: ab Zone %d" % AB_ZONE
 	var w: Array = daten().get("wetten", {}).get(fk.ich(), [])
-	return "[E] Wetter-Wette: wie wird es morgen?" if w.is_empty() else "[E] Wetter-Wette (dein Tipp: %s)" % NAME[w[0]]
+	return "[E] Wetterwette: wie wird es morgen?" if w.is_empty() else "[E] Wetterwette (dein Tipp: %s)" % NAME[w[0]]
 
 
 func use(_t: Array) -> void:
@@ -321,7 +321,7 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	var d := daten()
-	main.overlay_title.text = "WETTER-WETTE"
+	main.overlay_title.text = "WETTERWETTE"
 	var ro: GridContainer = g.raster(body)
 	g.kachel(ro, "wetter_" + str(d.get("frosch", "")), Color(0.6, 0.85, 0.5), "Der Frosch sagt", "Morgen: [b]%s[/b]" % NAME.get(str(d.get("frosch", "")), "Quak?"), [])
 	g.kachel(ro, "wetter_" + str(d.get("baro", "")), Color(0.5, 0.75, 1.0), "Das Barometer sagt", "Morgen: [b]%s[/b]" % NAME.get(str(d.get("baro", "")), "?"), [])

@@ -214,7 +214,7 @@ func _tisch_bauen() -> void:
 		stand.turm_bauen(tisch)
 		willi = main.kurs.ausrufer_bauen(tisch, Vector3(0, 0, 1.15), 0.0) if main.kurs and not headless else {}
 		if not headless:
-			h._haengeschild("BALKEN-TURM", Color(1, 0.8, 0.35), TISCH + Vector3(0, 3.0, 0.6), 32)
+			h._haengeschild("BALKENTURM", Color(1, 0.8, 0.35), TISCH + Vector3(0, 3.0, 0.6), 32)
 		return
 	if headless:
 		return
@@ -227,7 +227,7 @@ func _tisch_bauen() -> void:
 		var w := _mi("Wuerfel", tisch, _ruhe(k))
 		w.rotation.y = randf() * TAU
 		wuerfel.append(w)
-	h._haengeschild("HOLZFÄLLER-WÜRFEL", Color(1, 0.8, 0.35), TISCH + Vector3(0, 2.6, 0.6), 32)
+	h._haengeschild("HOLZFÄLLERWÜRFEL", Color(1, 0.8, 0.35), TISCH + Vector3(0, 2.6, 0.6), 32)
 
 
 func _ruhe(k: int) -> Vector3:
@@ -407,7 +407,7 @@ func runde(s: int, abstand := true, wurf := []) -> Array:
 	var ehre: bool = not frei and main.halle.gratis()   # ohne Einsatz: nach der ersten Runde geht es um die Ehre
 	var e := einsatz()
 	if not frei and not ehre and main.money < e:
-		main._tell(s, "Nicht genug Team-Geld für den Einsatz (%s)." % main.fmt(e))
+		main._tell(s, "Nicht genug Teamgeld für den Einsatz (%s)." % main.fmt(e))
 		return []
 	wuerfel_frei_ab = jetzt + 3.0
 	var ich: Array = wurf.slice(0, 3) if wurf.size() == 6 else [randi_range(1, 6), randi_range(1, 6), randi_range(1, 6)]
@@ -419,10 +419,10 @@ func runde(s: int, abstand := true, wurf := []) -> Array:
 		gratis_weg(s, "wuerfel")
 		if a > b:
 			main._give(s, "gold", 2 if a >= 100 else 1)
-			txt = "Gratis-Runde gewonnen: %s!" % ("2 Goldfrüchte" if a >= 100 else "eine Goldfrucht")
+			txt = "Freirunde gewonnen: %s!" % ("2 Goldfrüchte" if a >= 100 else "eine Goldfrucht")
 		else:
 			main._give(s, "banane", 1)
-			txt = "Gratis-Runde: Willi gewinnt. Zum Trost eine Banane."
+			txt = "Freirunde: Willi gewinnt. Zum Trost eine Banane."
 	elif ehre:
 		txt = "%s gewinnt gegen Willi!" % main._pname(s) if a > b else "Willi gewinnt. Noch eine Runde?"
 	else:
@@ -492,7 +492,7 @@ func wuerfel_fx(peer: int, w: PackedByteArray, txt: String, gewonnen: bool) -> v
 
 func _satz() -> String:
 	if stand.da:
-		return ["Wer baut den höchsten Balken-Turm? Komm an den Tisch!", "Ruhige Hand, Holzfäller? Dann bau mit mir!", "Lass den Balken los, wenn er genau darüber hängt!"].pick_random()
+		return ["Wer baut den höchsten Balkenturm? Komm an den Tisch!", "Ruhige Hand, Holzfäller? Dann bau mit mir!", "Lass den Balken los, wenn er genau darüber hängt!"].pick_random()
 	if gratis(multiplayer.get_unique_id(), "wuerfel"):
 		return ["Heute ist deine erste Runde gratis! Komm an den Tisch!", "Hallo! Heute würfelst du einmal gratis gegen mich!", "Die erste Runde geht heute auf mich, Holzfäller!"].pick_random()
 	return ["Drei Würfel, höchste Summe gewinnt. Ein Pasch schlägt alles!", "Würfeln, Holzfäller? Ich hab Zeit.", "Wer gegen Willi würfelt, braucht starke Nerven!"].pick_random()
@@ -510,10 +510,10 @@ func prompt(_t: Array) -> String:
 	if stand.da:
 		return stand.prompt(stand.TURM)
 	if gratis(multiplayer.get_unique_id(), "wuerfel"):
-		return "[E] Holzfäller-Würfel gegen Willi: heute GRATIS!"
+		return "[E] Holzfällerwürfel gegen Willi: heute GRATIS!"
 	if main.halle.gratis():
-		return "Morgen würfelt Willi wieder mit dir" if main.halle.nur_einmal() else "[E] Holzfäller-Würfel gegen Willi, um die Ehre"
-	return "[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5, Gleichstand für Willi)" % main.fmt(einsatz())
+		return "Morgen würfelt Willi wieder mit dir" if main.halle.nur_einmal() else "[E] Holzfällerwürfel gegen Willi, um die Ehre"
+	return "[E] Holzfällerwürfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5, Gleichstand für Willi)" % main.fmt(einsatz())
 
 
 func use(t: Array) -> void:

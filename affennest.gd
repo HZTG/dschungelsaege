@@ -293,7 +293,7 @@ func target() -> Array:
 
 func prompt(t: Array) -> String:
 	if t[0] == "opa":
-		return "[E] An der Löffel-Axt ziehen"
+		return "[E] An der Löffelaxt ziehen"
 	return "[E] Ins Nest schauen" if str(st().get("f", "")) == "" else "[E] Dem Affenkind winken"
 
 

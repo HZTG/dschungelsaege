@@ -170,7 +170,7 @@ func _seite(s: Control, i: int) -> void:
 	var b: Node = natur.buch
 	var who: String = main.local_player.player_name
 	if i == 0:
-		b.text(s, "Blätter-Album", Rect2(40, 90, 520, 70), 54, Color(0.2, 0.4, 0.18), true)
+		b.text(s, "Blätteralbum", Rect2(40, 90, 520, 70), 54, Color(0.2, 0.4, 0.18), true)
 		b.text(s, "gesammelt von %s" % who, Rect2(40, 165, 520, 40), 26, Color(0.38, 0.26, 0.13))
 		for k in 5:
 			b.bild(s, bild([14, 8, 3, 22, 1][k], 2), Rect2(70 + k * 92, 250 + absi(k - 2) * 26, 120, 120), Color.WHITE, (k - 2) * 0.3)
@@ -181,7 +181,7 @@ func _seite(s: Control, i: int) -> void:
 		b.text(s, "Das besondere Blatt", Rect2(40, 60, 520, 50), 40, Color(0.75, 0.3, 0.2), true)
 		b.bild(s, bild(21, 3), Rect2(190, 140, 220, 220), Color.WHITE, 0.15)
 		b.text(s, "Ganz selten glüht ein Baum im Morgenrot. Fäll ihn, solange die Sonne aufgeht: er schenkt dir ein rotes Blatt und Edelholz. Ab Zone 2.", Rect2(60, 390, 480, 170), 25)
-		b.text(s, "Volle Seiten bringen ein kleines Taschengeld. Blätter aus Zone 19, 22 und 24 geben neue Bonsai-Sorten.", Rect2(60, 590, 480, 130), 25)
+		b.text(s, "Volle Seiten bringen ein kleines Taschengeld. Blätter aus Zone 19, 22 und 24 geben neue Bonsaisorten.", Rect2(60, 590, 480, 130), 25)
 		return
 	var z := i - 1
 	var hab := bits(who, z)

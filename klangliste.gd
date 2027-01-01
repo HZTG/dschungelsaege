@@ -23,7 +23,7 @@ const NAMEN := {
 	"feuerzeug": "Feuerzeug", "ziehen": "Pfeife ziehen", "pusten": "Pusten", "husten": "Husten",
 	"z_wind": "Windstoß", "z_tropf": "Tropfen", "z_summ": "Summen im Wald", "z_laub": "Blätter wehen", "z_kling": "Kristall klingt", "z_grollen": "Fernes Grollen", "z_grille": "Grille", "sz_horn": "Tiefes Horn", "sz_wal": "Wolkenwal singt", "sz_schnarch": "Riese schnarcht", "gast_schnarch": "Gast schnarcht", "schief": "Schiefer Ton", "sz_stern": "Sterne klingen",
 	"bett_blaetter": "Umgebung: Blätter", "bett_wasser": "Umgebung: Wasser", "bett_wind": "Umgebung: Wind", "bett_glut": "Umgebung: Glut", "bett_nacht": "Umgebung: Nacht",
-	"ei_trompete": "Affe übt Trompete", "ei_wehwah": "Pech-Posaune", "ei_mond": "Mondklang",
+	"ei_trompete": "Affe übt Trompete", "ei_wehwah": "Pechposaune", "ei_mond": "Mondklang",
 	"donner": "Donner", "huhn": "Huhn gackert", "kueken": "Küken piept", "ente": "Ente schnattert", "tapir": "Tapir pfeift", "kapi": "Kapi grummelt", "biber": "Biber nagt", "fledermaus": "Fledermäuse flattern",
 	"summ": "Biene summt", "specht": "Specht klopft", "kuckuck": "Kuckuck ruft", "hammer": "Hammer auf Nagel", "kiste": "Kiste wird abgestellt", "tuer": "Tür geht auf", "fass": "Leeres Fass", "wuerfel": "Würfel rollen",
 	"stein": "Spitzhacke auf Stein", "erz": "Erz klingt", "erde": "Spaten in der Erde", "schnee": "Schnee knirscht", "kette": "Kette rasselt", "step_schnee": "Schritt im Schnee", "step_sand": "Schritt im Sand", "step_stein": "Schritt auf Stein",
@@ -108,7 +108,7 @@ static func bericht(main: Node) -> String:
 static func fuellen(main: Node, body: Node) -> void:
 	var g: Node = main.guistil
 	if not auf:
-		g.kachel(body, "radio", g.GOLD, "Alle Klänge anhören", "Hör dir jeden Klang einmal an und sag nur: gut, zu laut oder weg damit. Es gilt sofort und nur für dich.", [["Los gehts", true, func():
+		g.kachel(body, "radio", g.GOLD, "Alle Klänge anhören", "Hör dir jeden Klang einmal an und sag nur: gut, zu laut oder weg damit. Es gilt sofort und nur für dich.", [["Los geht's", true, func():
 			auf = true
 			main._fill_overlay()]], "card", -1, true)
 		return

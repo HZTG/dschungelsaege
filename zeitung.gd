@@ -23,7 +23,7 @@ const REGELN := [
 	["MEISTERSCHLAG", 9, ["Ein Hieb, ein Baum!", "Der Schlag, den alle hörten!"]],
 	["sture Baum", 7, ["Der sturste Baum ist beleidigt!"]],
 	["MEISTERSCHAFT", 6, ["Ein Meister seines Fachs!"]],
-	["Puzzle-Truhe", 6, ["Rätsel gelöst!"]],
+	["Puzzletruhe", 6, ["Rätsel gelöst!"]],
 	["Lichtung", 6, ["Geheime Lichtung entdeckt!"]],
 	["ERFOLG", 6, ["Das gab es noch nie!"]],
 	["Ente", 5, ["Es hat gequakt!"]],
@@ -51,7 +51,7 @@ var besetzt := 0.0
 
 func _init() -> void:
 	ab = 15
-	titel = "Dschungel-Zeitung"
+	titel = "Dschungelzeitung"
 	neu_text = "Tina druckt, was ihr wirklich erlebt habt. Sie braucht Papier aus der Mühle."
 	icon = "item_seite"
 	PLATZ = AABB(Vector3(-2.8, 0.1, -2.5), Vector3(5.6, 3.6, 4.3))
@@ -67,7 +67,7 @@ func ausgabe() -> Dictionary:
 
 func _ort() -> void:
 	teil("ZeitungsHaus", Vector3.ZERO, 0.0, null, HANDEL)
-	schild("DSCHUNGEL-ZEITUNG", Vector3(0, 3.2, -1.465), 44)
+	schild("DSCHUNGELZEITUNG", Vector3(0, 3.2, -1.465), 44)
 	for sx in [-2.3, 2.3]:  # ein Buchstabe je Setzkasten-Würfel (0.365 m hoch)
 		var l := schild("Z\nE\nI\nT\nU\nN\nG", Vector3(sx, 1.417, -1.44), 62, Color(0.98, 0.95, 0.86))
 		l.line_spacing = 0.365 / l.pixel_size - main.font_bold.get_height(62)
@@ -259,7 +259,7 @@ func _nah(delta: float) -> void:
 		fk.karte(welt(Vector3(2.3, 2.4, -0.2)), icon, "[b]Druckerpresse[/b]\nNachrichten gesammelt: [b]%d[/b]  ·  Papier: [b]%d[/b] (braucht %d)\n[color=#6b4a1e]Tina druckt jeden Morgen selbst, wenn Papier da ist.[/color]" % [d().get("neu", []).size(), fk.papier.blatt(), PAPIER])
 	elif z == "lesen" and not ausgabe().is_empty():
 		var schon: bool = main._pname(main._my_id()) in ausgabe().get("gelesen", [])
-		fk.karte(welt(Vector3(0.3, 2.6, 0.6)), icon, "[b]Dschungel-Zeitung Nr. %d[/b]\n%s" % [int(ausgabe().nr), "Schon gelesen." if schon else "Lesen: +5 % Schaden für 8 Minuten."])
+		fk.karte(welt(Vector3(0.3, 2.6, 0.6)), icon, "[b]Dschungelzeitung Nr. %d[/b]\n%s" % [int(ausgabe().nr), "Schon gelesen." if schon else "Lesen: +5 % Schaden für 8 Minuten."])
 
 
 func _bild(id: int) -> Texture2D:
@@ -281,11 +281,11 @@ func _titelseite() -> void:
 		return
 	gezeigt = s
 	if a.is_empty():
-		l_kopf.text = "DSCHUNGEL-ZEITUNG"
+		l_kopf.text = "DSCHUNGELZEITUNG"
 		l_titel.text = "Bald hier: eure erste Ausgabe!"
 		l_text.text = "Tina braucht %d Blatt Papier aus der Papiermühle." % PAPIER
 		return
-	l_kopf.text = "DSCHUNGEL-ZEITUNG  Nr. %d" % int(a.nr)
+	l_kopf.text = "DSCHUNGELZEITUNG  Nr. %d" % int(a.nr)
 	l_titel.text = str(a.art[0][0])
 	l_text.text = str(a.art[0][1]).left(130)
 	foto_mat.albedo_texture = tx
@@ -325,7 +325,7 @@ func fuellen() -> void:
 	if a.is_empty():
 		return
 	var g: Node = main.guistil
-	kopf("DSCHUNGEL-ZEITUNG", "auftrag", "Ausgabe %d  ·  Spieltag %d" % [int(a.nr), int(a.tag)])
+	kopf("DSCHUNGELZEITUNG", "auftrag", "Ausgabe %d  ·  Spieltag %d" % [int(a.nr), int(a.tag)])
 	absatz("[center][font_size=28][b]%s[/b][/font_size]\n%s[/center]" % [str(a.art[0][0]).replace("[", "("), str(a.art[0][1]).replace("[", "(")], 19)
 	var tx := _bild(int(a.get("foto", 0)))
 	if tx:
@@ -351,7 +351,7 @@ func selbsttest() -> Array:
 	var alt = main.prog.get("zeitung", null)
 	main.prog["zeitung"] = {}
 	ereignis("Ein Freund hat Kokosnuss gekauft.")
-	ereignis("NEUER REKORD!  Größte Domino-Kette: 9 von Test")
+	ereignis("NEUER REKORD!  Größte Dominokette: 9 von Test")
 	ereignis("Test hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!")
 	if d().get("neu", []).size() != 2:
 		f.append("zeitung neu %s" % str(d()))
@@ -374,9 +374,9 @@ func posen() -> void:
 	pose("zeitung", Vector3(0, 0.5, -6.4), Vector3(0, 1.8, 0), 0.03, func():
 		main.open_overlay("")
 		main.prog["zeitung"] = {}
-		ereignis("NEUER REKORD!  Größte Domino-Kette: 9 von Timo")
+		ereignis("NEUER REKORD!  Größte Dominokette: 9 von Timo")
 		ereignis("Timo hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!")
-		ereignis("Lena hat eine Puzzle-Truhe geknackt: +240, 1 Juwel, 3 Harz! (2/8 Truhen)")
+		ereignis("Lena hat eine Puzzletruhe geknackt: +240, 1 Juwel, 3 Harz! (2/8 Truhen)")
 		setzen()
 		druck_t = 60.0)
 	pose("zeitung_seite", Vector3(-1.0, 0.5, -2.6), Vector3(-1.05, 1.75, 1.0), 0.05)

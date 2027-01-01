@@ -23,7 +23,7 @@ var frei_ab := 0.0            # Host
 
 
 func _init() -> void:
-	_fern("kranich", 21, 5.0, "Falt-Kranich", "Lumi: Da liegt ein Blatt Papier, so groß wie ein Zelt. Wer faltet denn so etwas?")
+	_fern("kranich", 21, 5.0, "Faltkranich", "Lumi: Da liegt ein Blatt Papier, so groß wie ein Zelt. Wer faltet denn so etwas?")
 
 
 func aufbau() -> void:

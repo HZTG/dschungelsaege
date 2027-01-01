@@ -76,7 +76,7 @@ func schalten(ein: bool) -> void:
 			if main.mobile:  # schmal am Rand, sonst liegt es unter Lumi und den Meldungen
 				schild.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				schild.size.x = 200.0
-		schild.text = "Ruckel-Messung läuft eine Minute. Spiel ganz normal weiter." if main.mobile else "Ruckel-Messung läuft. Spiel ganz normal weiter. F9 beendet sie."
+		schild.text = "Ruckelmessung läuft eine Minute. Spiel ganz normal weiter." if main.mobile else "Ruckelmessung läuft. Spiel ganz normal weiter. F9 beendet sie."
 	elif bilder > 0:
 		var t := bericht()
 		DisplayServer.clipboard_set(t)
@@ -174,10 +174,10 @@ func bericht() -> String:
 	var sek := maxi(1, (vor - ab) / 1000000)
 	var v := get_viewport().get_viewport_rid()
 	var z := PackedStringArray([
-		tr("Tree's a Crowd, Version %d, Ruckel-Messung über %d Sekunden" % [main.VERSION, sek]),
+		tr("Tree's a Crowd, Version %d, Ruckelmessung über %d Sekunden" % [main.VERSION, sek]),
 		"%s, %s, %d x %d" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), get_window().size.x, get_window().size.y],
 		"%s %s, %s, %s" % [OS.get_name(), OS.get_version(), OS.get_model_name(), RenderingServer.get_current_rendering_method()],  # Update 195: welches Handy
-		tr("Grafik-Stufe %d, höchstens %d Bilder pro Sekunde" % [int(main.cfg.quality), Engine.max_fps]),
+		tr("Grafikstufe %d, höchstens %d Bilder pro Sekunde" % [int(main.cfg.quality), Engine.max_fps]),
 		einstellung() + ", " + tr("Skripte %d ms") % skript_ms,
 		tr("Im Schnitt %d Bilder pro Sekunde. 99 von 100 Bildern brauchten höchstens %d ms." % [bilder / sek, grenze(0.99)]),
 		tr("Letztes Bild: Prozessor %.1f ms, Grafikkarte %.1f ms, %d Zeichen-Aufrufe, %d Knoten" % [RenderingServer.viewport_get_measured_render_time_cpu(v), RenderingServer.viewport_get_measured_render_time_gpu(v), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])])
@@ -193,7 +193,7 @@ func bericht() -> String:
 ## Runde 201: am Handy liegt am Ende eine Karte da, die man abfotografieren kann. Alles Wichtige ohne Scrollen.
 func karte(k: Node) -> void:
 	var g: Node = main.guistil
-	main.overlay_title.text = "RUCKEL-MESSUNG"
+	main.overlay_title.text = "RUCKELMESSUNG"
 	main.overlay_help.text = "Mach ein Foto von dieser Karte und schick es uns."
 	for z in zeilen():
 		g.absatz(k, "[b]%s:[/b] %s" % [tr(z[0]), z[1]], 20)

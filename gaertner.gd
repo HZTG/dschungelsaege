@@ -200,6 +200,7 @@ func _bild(delta: float) -> void:
 	if fig.is_empty():
 		fig = FIG.bauen(main, main, "holz", Vector3.ZERO, 0.0, 5, "Hut_pflanzer")
 		fig.n.name = "GaertnerGustav"
+		main.laufregel.dazu(fig.n, 1.3)
 		fig.n.global_position = weltlich(soll)
 		fig["s"] = 0.0
 		var sch := ding("HeckenSchere", fig.arm_r, Vector3(0, -0.6, -0.1), 0.8)

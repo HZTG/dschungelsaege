@@ -64,7 +64,7 @@ func wuerfe(peer: int, key: String, alter: float, n: int, wo: Vector3) -> Array:
 func guete_fx(wo: Vector3, q: int) -> void:
 	if headless or main.local_player == null or main.local_player.global_position.distance_to(wo) > 30.0:
 		return
-	main.float_text(wo + Vector3(0, 1.2, 0), "%s Holz!" % TITEL[q], FARBE[q], 60 if q < 3 else 74)
+	main.float_text(wo + Vector3(0, 1.2, 0), ["Rissiges Holz!", "Normales Holz!", "Schönes Holz!", "Prächtiges Holz!"][q], FARBE[q], 60 if q < 3 else 74)
 	if q == 3:
 		main.chips(wo, Color(1.0, 0.85, 0.35), 14)
 		main.play_sfx("funkeln", wo, -6.0, 1.1)
@@ -108,7 +108,7 @@ func verkauft(peer: int, lst: Array) -> void:
 	for l in lst:
 		je[clampi(int(l[2]) if (l as Array).size() > 2 else 1, 0, 3)] += 1
 	if je[2] + je[3] > 0:
-		main._tell(peer, "Holz-Güte: %d prächtig (x2), %d schön (x1,4), %d normal, %d rissig." % [je[3], je[2], je[1], je[0]])
+		main._tell(peer, "Holzqualität: %d prächtig (x2), %d schön (x1,4), %d normal, %d rissig." % [je[3], je[2], je[1], je[0]])
 
 
 ## Für den Rucksack-Blick: wie viele Stämme welcher Güte trage ich?

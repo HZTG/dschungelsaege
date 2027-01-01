@@ -306,7 +306,7 @@ func prompt(k: int) -> String:
 	var preis: bool = sp.gratis(main._my_id(), KEY[k])
 	if k == DOSEN:
 		return "[E] Dosenwerfen: heute mit Preis!" if preis else "[E] Dosenwerfen, nur zum Spaß"
-	return "[E] Balken-Turm bauen: heute mit Preis!" if preis else "[E] Balken-Turm bauen, um die Ehre"
+	return "[E] Balkenturm bauen: heute mit Preis!" if preis else "[E] Balkenturm bauen, um die Ehre"
 
 
 func druecken(k: int) -> void:

@@ -26,7 +26,7 @@ func _init() -> void:
 	z = -36
 	ab = 24
 	plaetze = 4
-	titel = "Riesen-Spieluhr"
+	titel = "Riesenspieluhr"
 	neu_text = "Dreht an der Kurbel und fahrt mit euren Figuren im Kreis!"
 	icon = "sb_uhr"
 	PLATZ = AABB(Vector3(-3.6, 0.1, -3.8), Vector3(7.2, 6, 7.4))

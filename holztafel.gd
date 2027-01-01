@@ -353,7 +353,7 @@ func _seite(v: VBoxContainer, stelle: int) -> void:
 			_kurier(b)
 		"lernen":
 			_gross_bild(b, "ht_lehrer", 260)
-			_text(b, "Der Affen-Lehrer kommt ...", 34, INK, true)
+			_text(b, "Der Affenlehrer kommt ...", 34, INK, true)
 			_text(b, "Bei ihm lernst du überall. Nur Axt und Rucksack verbesserst du im Camp.", 24)
 		"heim":
 			_heim(b)
@@ -886,9 +886,9 @@ func _kurier_nimmt(s: int, name: String) -> void:
 		affe_geht.rpc(s, "kurier", false)
 		if main._player(s):
 			kurier_stand.rpc_id(s, 0, 0.0, 0.0, 0.0)
-			main._tell(s, "Der Affen-Kurier hat kein Holz gefunden.")
+			main._tell(s, "Der Affenkurier hat kein Holz gefunden.")
 		return
-	main.verkauf_buchen(s, _wert(s) * KURIER_ANTEIL, "%s: Der Affen-Kurier hat %d Holz geholt: +%s Geld")
+	main.verkauf_buchen(s, _wert(s) * KURIER_ANTEIL, "%s: Der Affenkurier hat %d Holz geholt: +%s Geld")
 	affe_geht.rpc(s, "kurier", true)
 
 

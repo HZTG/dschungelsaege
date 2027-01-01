@@ -28,7 +28,7 @@ var rauch: CPUParticles3D
 
 
 func _init() -> void:
-	_fern("popcorn", 16, 6.0, "Popcorn-Vulkan", "Lumi: Hier riecht es nach Kino! Da vorne grummelt ein kleiner Berg, und er hat Hunger.")
+	_fern("popcorn", 16, 6.0, "Popcornvulkan", "Lumi: Hier riecht es nach Kino! Da vorne grummelt ein kleiner Berg, und er hat Hunger.")
 
 
 func aufbau() -> void:
