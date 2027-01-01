@@ -17,7 +17,7 @@ var cam: Camera3D
 var offen := 0.0
 var aktiv := false
 var raus := Vector3.FORWARD
-
+var vorher := 0                         # so sah man beim Öffnen aus
 
 func bauen() -> void:
 	root = Node3D.new()
@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 	if aktiv and main.overlay_kind != "look":
 		zu_machen()
 	offen = move_toward(offen, 1.0 if aktiv else 0.0, delta * 2.2)
-	var a := ease(offen, -2.0) * 1.9
+	var a := ease(offen, -2.0) * 1.35   # bleiben hinter dem Vorhang (auftritt.gd)
 	for t in tueren:
 		t[0].rotation.y = -float(t[1]) * a  # Tueren schwingen nach aussen
 	if aktiv and main.local_player:
@@ -79,6 +79,7 @@ func prompt(_t: Array) -> String:
 
 func use(_t: Array) -> void:
 	aktiv = true
+	vorher = hash(main.look.data(main.local_player.player_name))
 	main.play_sfx("stoff", null, 0.0, 0.9)
 	raus = main._flat(main.local_player.global_position - POS).normalized()
 	if raus == Vector3.ZERO:
@@ -95,4 +96,6 @@ func zu_machen() -> void:
 	if main.local_player:
 		main.local_player.cam.current = true
 		main.local_player.model.visible = not main.local_player.first_person
+		if hash(main.look.data(main.local_player.player_name)) != vorher:
+			main.funktionen.auftritt.los()  # Update 224: umziehen hinter dem Vorhang, dann vor den Spiegel
 	main.play_sfx("stoff", null, -2.0, 0.8)
