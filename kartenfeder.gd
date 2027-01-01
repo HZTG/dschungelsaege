@@ -9,7 +9,7 @@ const AB_BREIT := 9.0      # schmalere Ringe (in Punkten) bekommen keine Notiz
 const ROT := Color(0.62, 0.16, 0.08)
 const NOTIZ := ["", "", "Vorsicht, Zapfen von oben!", "Farn. Farn. Noch mehr Farn.", "Hier hüpft sogar die Axt.", "Bananen nachzählen! Affen!", "Feines Holz. Nicht kleckern!", "Irgendwo hier. Glaub ich.",
 	"Hatschi!", "Klingt gut, wenn es fällt.", "Stiefel weg. Beide.", "Hier hängt noch meine Mütze.", "Dunkel. Sehr dunkel. Aua!", "Pandas: null. Bambus: zu viel.", "Laub harken? Ohne mich.",
-	"Nasse Socken, Teil zwei.", "Barfuß ist keine gute Idee.", "Frisch gefegt. War gelogen.", "Bitte nicht dranlecken!", "Die Pilze leuchten. Ich nicht.", "Leiter mitnehmen. Eine lange!",
+	"Nasse Socken, Teil zwei.", "Barfuß ist keine gute Idee.", "Frisch gefegt. War gelogen.", "Finger weg! Na gut, einen.", "Die Pilze leuchten. Ich nicht.", "Leiter mitnehmen. Eine lange!",
 	"Pssst. Hier ist es schön.", "Alles meins! Na gut, unseres.", "Stern angefasst. Heiß!", "Sonnenbrille nicht vergessen!", "Uralt. Wie Opas Socken."]
 const ZU := "Hier war noch keiner. Außer den Affen."
 const CAMP := "Hier wohnst du. Räum mal auf!"

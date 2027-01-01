@@ -182,7 +182,13 @@ func _pc() -> void:
 					versuch += 1
 					await _pc_vor(0.9)
 			"tool":
-				await _pc_e(tu.ziel, 2.4)
+				if main.overlay_kind == "":
+					await _pc_e(tu.ziel, 2.4)
+				else:
+					await _bild("schmiedefenster")
+					_pc_knopf("VERBESSERN")
+					await _warte(0.5)
+					main.open_overlay("")
 			"ausbau":
 				if main.overlay_kind == "":
 					await _pc_e(tu.ziel, 4.2)
