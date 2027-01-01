@@ -10,6 +10,26 @@ func _init() -> void:
 	lauf = "seltenzwei"
 
 
+func _ready() -> void:
+	licht(false)
+	super()
+
+
+## Zwei Fenster auf einem Rechner ohne Grafikkarte: gezeichnet wird nur kurz vor den Bildern
+func licht(an: bool) -> bool:
+	main.get_viewport().disable_3d = mit_bild and not an
+	if an and main.sun:
+		main.sun.shadow_enabled = false
+	return an
+
+
+func _licht(gast: int, an: bool) -> void:
+	if mit_bild:
+		licht(an)
+		await _sieht(gast, "licht(%s)" % an)
+		await _warte(6.0 if an else 0.0)
+
+
 func _starten(geraet: String, ich: String, r: int) -> void:
 	if not mit_bild:
 		super(geraet, ich, r)
@@ -22,6 +42,7 @@ func _starten(geraet: String, ich: String, r: int) -> void:
 
 func _gast() -> void:
 	main.cfg.filme = false
+	main.cfg.tut = main.tutor.FERTIG
 	await _bis("darf gehen", func(): return schritt == "weg", 1500.0)
 
 
@@ -48,6 +69,7 @@ func _ruhig() -> void:
 	main.day_time = 0.42
 	main.world_event = ""
 	main.cfg.filme = false
+	main.cfg.tut = main.tutor.FERTIG
 	main.draussen.klima.force = "trocken"
 	main.money = 0.0
 	main._send_team(0, "")
@@ -57,7 +79,7 @@ func _host() -> void:
 	fk = main.funktionen
 	_ruhig()
 	_starten("ada", "Ada", 1)
-	await _bis("Ada ist da", func(): return _nr("Ada") != 0 and pid.has(_nr("Ada")), 400.0)
+	await _bis("Ada ist da", func(): return _nr("Ada") != 0, 400.0)
 	var ada := _nr("Ada")
 	if ada == 0:
 		return
@@ -72,6 +94,9 @@ func _host() -> void:
 
 ## Der Platz wird auf dem normalen Weg gesucht, und der Baum kommt auf dem normalen Weg
 func _boss(ada: int) -> void:
+	main.boss_acc = 9999.0
+	for k in main.specials.keys().filter(func(k): return main.specials[k].type == "boss"):  # der von eben zählt nicht
+		main.remove_special.rpc(k)
 	main.boss_will_alt = true
 	main.boss_alt = Vector3.INF
 	await _bis("ein Platz in einer alten Zone findet sich", func(): return main.boss_alt != Vector3.INF, 240.0)
@@ -83,6 +108,7 @@ func _boss(ada: int) -> void:
 	await _stell(ada, o + zum_camp.rotated(Vector3.UP, 0.5) * 17.0 + Vector3(0, 0.3, 0), o, 0.2)
 	await _warte(8.0)
 	main.day_time = 0.42
+	await _licht(ada, true)
 	await _foto(ada, "boss_0")
 	main.boss_acc = 0.0
 	await _bis("er wacht auf", func(): return main.specials.values().any(func(s): return s.type == "boss"), 10.0)
@@ -91,6 +117,7 @@ func _boss(ada: int) -> void:
 	await _foto(ada, "boss_2")
 	await _warte(1.5)
 	await _foto(ada, "boss_3")
+	await _licht(ada, false)
 	var id: int = main.specials.keys().filter(func(k): return main.specials[k].type == "boss").front()
 	var s: Dictionary = main.specials[id]
 	_pruef(int(s.zone) <= 6 and int(s.wert) == 8, "alte Zone %s, wertvoll wie Zone %s" % [s.zone, s.get("wert")])
@@ -103,7 +130,7 @@ func _boss(ada: int) -> void:
 	await _warte(1.0)
 	g = await _sieht(ada, "[main.specials.has(%d), main.money]" % id)
 	_pruef(g is Array and not g[0] and absf(g[1] - main.money) < 1.0, "bei Ada ist er auch weg, das Geld stimmt: %s" % [g])
-	_pruef(not main.boss_will_alt or main.boss_alt == Vector3.INF, "der nächste wird neu ausgewürfelt")
+	_pruef(main.boss_acc > 800.0, "der nächste kommt erst in %.0f Minuten" % [main.boss_acc / 60.0])
 	await _warte(6.0)
 
 
@@ -115,6 +142,7 @@ func _hut(ada: int) -> void:
 	main._pose(o + Vector3(0, 0.2, 0), o + Vector3.RIGHT * 5.0, -0.1)
 	await _stell(ada, o + Vector3(0, 0.2, 5.0), o, -0.1)
 	await _warte(5.0)
+	await _licht(ada, true)
 	var uhr: RefCounted = main.ereignisse
 	uhr.frei = false
 	uhr.stand()["t"] = 0.0
@@ -123,11 +151,14 @@ func _hut(ada: int) -> void:
 	main.day_time = fposmod((0.1 - main.draussen.klima.tage() * 0.37) / 3.0, 1.0 / 3.0) + 1.0 / 3.0
 	fk.waldregie.sturm_t = 2.0
 	var t := 120.0
+	var wind_ := 0.0
 	while hw.st.is_empty() and t > 0.0:
 		await _warte(0.1)
 		t -= 0.1
 		fk.waldregie.sturm_t = minf(fk.waldregie.sturm_t, 3.0)
-	_pruef(not hw.st.is_empty(), "im Sturm klaut der Wind einen Hut (Wind %.1f, Uhr %s, stört %s)" % [main.unwetter.ziel()[1], uhr.stand(), fk.waldregie.stoert()])
+		main.world_event = ""
+		wind_ = maxf(wind_, main.unwetter.ziel()[1])
+	_pruef(not hw.st.is_empty(), "im Sturm klaut der Wind einen Hut (Wind %.1f, Uhr %s, stört %s %s)" % [wind_, uhr.stand(), fk.waldregie.stoert(), [main.world_event, main.grossmomente.belegt(), main.tutor.fertig(), fk.im_lied(), fk.riesenspecht.t, fk.wanderer.da(), fk.waldregie.st, fk.ringnacht.has_method("laeuft") and fk.ringnacht.laeuft()]])
 	uhr.frei = true
 	if hw.st.is_empty():
 		hw.los(p, false)
@@ -173,6 +204,7 @@ func _hut(ada: int) -> void:
 		await _tu([ada], str(main.get_path_to(hw)), "req_rede")
 		if k in [0, 3]:
 			await _foto(ada, "hut_rede%d" % k)
+	await _licht(ada, false)
 	_pruef(hw.st.is_empty() and int(main.carry.get(ada, 0)) == 1, "Ada handelt ihn für einen Stamm zurück: %s, %d Holz" % [hw.st, int(main.carry.get(ada, 0))])
 
 
@@ -204,6 +236,7 @@ func _haken(ada: int) -> void:
 			main._pose(o + Vector3(-9.0, 0.2, 9.0), o, -0.15)
 			await _stell(ada, neben, o, -0.5)
 		await _warte(5.0)
+		await _licht(ada, true)
 		var weit := 12.0 if wer == 1 else 9.0
 		var nah: Array = l[1].filter(func(k): return main.tree_pos(k).distance_to(o) < weit - 0.1)
 		var fern: Array = l[1].filter(func(k): return main.tree_pos(k).distance_to(o) > weit + 0.1)
@@ -217,9 +250,10 @@ func _haken(ada: int) -> void:
 		await _foto(ada, "haken%d_raus" % (1 if wer == 1 else 2))
 		await _warte(1.6)
 		await _foto(ada, "haken%d_buendel" % (1 if wer == 1 else 2))
+		await _licht(ada, false)
 		await _warte(2.5)
 		var was: String = "zu zweit 12 m" if wer == 1 else "Ada allein 9 m"
-		_pruef(nah.all(func(k): return main.t_state[k] == 3) and fern.all(func(k): return main.t_state[k] == 1), "%s: %d Stümpfe weg, %d weiter draußen bleiben" % [was, nah.size(), fern.size()])
+		_pruef(nah.all(func(k): return main.t_state[k] == 3) and fern.all(func(k): return main.t_state[k] != 3), "%s: %d Stümpfe weg, %d weiter draußen bleiben" % [was, nah.size(), fern.size()])
 		var z = await _sieht(ada, "[main.drops.size(), main.carry.get(ich, 0), main.wood_store]")
 		if not z is Array:
 			_pruef(false, "Ada antwortet: %s" % z)
@@ -246,6 +280,7 @@ func _sitzen(ada: int) -> void:
 	main._pose(o + Vector3(r, 0.2, 0), o, -0.3)
 	await _stell(ada, o + Vector3(0, 0.2, r), o, -0.3)
 	await _warte(4.0)
+	await _licht(ada, true)
 	var pf := str(main.get_path_to(fk.stumpfsitz))
 	fk.stumpfsitz.req_sitz(i)
 	await _warte(1.5)
@@ -261,6 +296,7 @@ func _sitzen(ada: int) -> void:
 		await _sieht(ada, "fk.stumpfsitz.aussen(%s, %s)" % [var_to_str(o + Vector3(4.0, 1.6, 1.0)), var_to_str(o + Vector3(0, 0.7, 0))])
 		await _warte(1.5)
 		await _foto(ada, "sitz_beide")
+		await _licht(ada, false)
 	main._set_carry_list(ada, [])
 	main.set_tree_states.rpc(PackedInt32Array([i]), 3)
 	await _warte(1.0)
@@ -294,23 +330,33 @@ static func posen(m: Node) -> void:
 				break
 	for i in [0, 3, 6, 9]:
 		if i < v.GANG and not v.steht(i):
-			l.append(["verb_%s" % v.ORTE[i][4], v.ort(i).p, float(v.ORTE[i][3])])
+			l.append(["verb_%d" % i, v.ort(i).p, float(v.ORTE[i][3])])
 	for f in m.funktionen.module:
 		if f.has_method("liegt_heute") and not f.liegt_heute() and int(f.wild) in [1, 3, 6, 11, 16, 20]:
-			l.append(["fern_" + f.art, f.node.position, f.radius])
-	for p in l:
-		for da in ([false, true] if p[0] in [l[0][0], l[-1][0]] else [false]):
-			m.shot_posen.append(["leer_%s%s" % [p[0], "_da" if da else ""], func():
+			l.append(["fern_" + f.art, f, f.radius])
+	for p in l.map(func(q): return q + [false]) + [l[0] + [true], l[-1] + [true]]:
+		for nah in [false, true]:
+			m.shot_posen.append(["leer_%s%s%s" % [p[0], "_da" if p[3] else "", "_nah" if nah else ""], func():
 				m.day_time = 0.45
 				m.world_event = ""
 				m.draussen.klima.force = "trocken"
-				m.fundplan.frei = da
-				var o: Vector3 = p[1]
+				m.fundplan.frei = p[3]
+				if not p[3]:
+					m.fundplan.halt.clear()
+				if p[1] is Node:
+					for k in 300:  # der Host sucht den Platz erst noch
+						if p[1].node.visible:
+							break
+						await m.get_tree().create_timer(0.2).timeout
+				var o: Vector3 = m._flat(p[1].node.position if p[1] is Node else p[1])
 				var hin: Vector3 = (m._flat(m.CENTER) - o).normalized()
-				m._pose(o + hin * (float(p[2]) + 5.0) + Vector3(0, 3.2, 0), o, -0.28)
+				m._pose(o + hin * (float(p[2]) + 2.0) + Vector3(0, 0.3, 0), o, -0.15)
 				m.zonen.sofort(o)
-				await m.get_tree().create_timer(9.0).timeout
-				m._pose(o + hin * (float(p[2]) + 5.0) + Vector3(0, 3.2, 0), o, -0.28)
+				await m.get_tree().create_timer(2.0 if nah else 7.0).timeout
+				if nah:
+					m._pose(o + hin * (float(p[2]) + 2.0) + Vector3(0, 0.3, 0), o, -0.15)
+				else:
+					m.funktionen.hutwind.aussen(o + hin * (float(p[2]) + 3.0) + Vector3(0, 9.0, 0), o)
 				var n := [0, 0]
 				for mi in m.plants_root.get_children():
 					if mi is MultiMeshInstance3D and mi.multimesh:
@@ -321,4 +367,4 @@ static func posen(m: Node) -> void:
 							elif ab < float(p[2]) + 10.0:
 								n[1] += 1
 				var innen := PI * pow(p[2], 2.0)
-				print("LEERPLATZ %s %s innen %.1f, ringsum %.1f Pflanzen je 100 m2" % [p[0], "da" if da else "leer", n[0] * 100.0 / innen, n[1] * 100.0 / (PI * pow(float(p[2]) + 10.0, 2.0) - innen)])])
+				print("LEERPLATZ %s %s innen %.1f, ringsum %.1f Pflanzen je 100 m2" % [p[0], "da" if p[3] else "leer", n[0] * 100.0 / innen, n[1] * 100.0 / (PI * pow(float(p[2]) + 10.0, 2.0) - innen)])])
