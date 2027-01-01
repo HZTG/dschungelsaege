@@ -797,7 +797,7 @@ func _schritt_tick(delta: float) -> void:
 	if leer_t > LEER_S:
 		leer_t = 0.0
 		main.tut_flags.erase("felled")
-		holz_holen = bed == "store"  # verkauft hat man schon, jetzt fehlt Holz fürs Lager
+		holz_holen = bed == "store" or holz_holen  # verkauft hat man schon, jetzt fehlt Holz fürs Lager
 		setze(_ohne_holz(bed))
 
 
@@ -822,6 +822,7 @@ func _fuss() -> String:
 func _geschafft(i: int) -> void:
 	if i < basis:
 		lf.lohn(str(schritte[i][3]))
+		holz_holen = holz_holen and str(schritte[i][3]) != "store"
 		main.cfg.tut = i + 1 if i + 1 < basis else FERTIG
 	else:
 		_gesehen().append(_schluessel(schritte[i]))

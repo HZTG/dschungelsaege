@@ -56,11 +56,11 @@ func malen(karte_: Node) -> void:
 	notizen = []
 	var sc: float = karte._sc()
 	for z in range(mini(m.MAX_ZONE, int(m.unlocked_zone) + 1), 0, -1):  # die neueste Zone zuerst
-		if (float(m.ZR[z]) - float(m.ZR[z - 1])) * sc < AB_BREIT or notizen.size() >= 4 and sc < 1.0:
+		if (float(m.ZR[z]) - float(m.ZR[z - 1])) * sc < AB_BREIT or notizen.size() >= 3 and sc < 1.0:
 			continue
 		for i in 5:  # wo schon ein Name steht, rutscht die Notiz im Ring weiter
 			var da := notizen.size()
-			_notiz(text_fuer(z), karte._s(m._at_q(-PI / 2.0 + 0.55 + z * 2.1 + i * 1.3, lerpf(m.ZR[z - 1], m.ZR[z], 0.55))), -0.14 if z % 2 else 0.11)
+			_am_rand(text_fuer(z), karte._s(m._at_q(-PI / 2.0 + 0.55 + z * 2.1 + i * 1.3, lerpf(m.ZR[z - 1], m.ZR[z], 0.55))), z)
 			if notizen.size() > da:
 				break
 	if karte.zoom >= 5.0:
@@ -68,6 +68,22 @@ func malen(karte_: Node) -> void:
 	_notiz(m.tr(MEGA), karte._s(m.mega_pos()) + Vector2(0, 46), 0.06)
 	if t < dauer:
 		_zeichnen()
+
+
+## Die Notiz steht links oder rechts neben der Mitte, damit sie keine Namen im Dorf verdeckt. Ein Strich zeigt auf die Zone
+func _am_rand(s: String, q: Vector2, z: int) -> void:
+	if s == "":
+		return
+	var c: Vector2 = karte._s(karte.main.CENTER)
+	var b: float = karte.main.font_bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x * 0.5
+	var seite := 1.0 if q.x > c.x else -1.0
+	var p := Vector2(c.x + seite * maxf(absf(q.x - c.x) + b + 34.0, b + 130.0), q.y + (18.0 if z % 2 else -18.0))
+	var da := notizen.size()
+	_notiz(s, p, -0.07 if z % 2 else 0.06)
+	if notizen.size() > da:
+		var von := p - Vector2(seite * (b + 8.0), 0)
+		k.draw_line(von, q, Color(ROT, 0.8), 2.0, true)
+		k.draw_circle(q, 4.0, ROT)
 
 
 func _notiz(s: String, p: Vector2, schief: float) -> void:

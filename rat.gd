@@ -8,7 +8,7 @@ const NAH := 7.5
 const WIEDER_S := 300.0      # denselben Rat gibt er erst nach fünf Minuten wieder
 const BRETT := Vector3(1.5, 0.44, 0.06)
 const MAST := Vector3(-0.48, 0, 0.42)
-const HOCH := 3.25           # über dem Pilzdach vom Lesepult
+const HOCH := 3.95           # über dem Pilzdach vom Lesepult und den Wimpeln
 ## Ziel (Anfang der Kennung aus zielkarte.gd) -> Opas Satz
 const SATZ := {
 	"voll": "Dein Rucksack platzt gleich. Verkauf das Zeug, bevor ich es verheize!",
