@@ -78,7 +78,7 @@ const BUCH := [
 	 ["Holz tragen", "Lauf über die Stämme, dann landen sie in deinem Rucksack."],
 	 ["Stämme werfen [Q]", "Drück [Q] und ein Stamm fliegt nach vorn. Halten wirft mehrere. Freunde können sie aufheben."],
 	 ["Das Camp wächst", "Am Anfang steht fast nur das Lagerfeuer. An jeder Bautafel lässt du mit [E] ein Gebäude bauen. Hämmer mit [E] mit, dann ist es schneller fertig. In jeder neuen Zone kommen Bauplätze dazu."],
-	 ["Was soll ich als Nächstes machen?", "Die Karte rechts oben sagt es dir immer. Darunter steht, wofür du gerade sparst. Im Camp führen dich Pfeile am Boden hin. Die ganze Liste steht auf der Holztafel."],
+	 ["Was soll ich als Nächstes machen?", "Die Karte rechts oben sagt es dir immer. Darunter steht, wofür du gerade sparst. Im Camp führen dich Pfeile am Boden hin. Der drehbare Holzpfeil beim Tipps-Buch zeigt auch dorthin, und Opa hat immer eine Meinung dazu. Die ganze Liste steht auf der Holztafel."],
 	 ["Neue Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen oder von hinten. [F1] blendet alle Anzeigen aus und wieder ein."],
 	 ["Helfer holen dein Holz", "Lass gefälltes Holz einfach liegen. Nach ein paar Sekunden kommen deine freien Helfer, sammeln es ein und verkaufen es für den halben Preis. Selbst tragen bringt mehr. Nachts schlafen sie."],
 	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
