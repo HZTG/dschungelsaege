@@ -339,16 +339,6 @@ func selbsttest() -> Array:
 	return f
 
 
-var kamera: Camera3D
-func _von_oben(von: Vector3, zu: Vector3) -> void:
-	if kamera == null:
-		kamera = Camera3D.new()
-		kamera.fov = 60.0
-		main.add_child(kamera)
-	kamera.look_at_from_position(von, zu)
-	kamera.current = true
-
-
 func posen() -> void:
 	for s in [0, 1, 3, 5]:
 		main.shot_posen.append(["do_platz%d" % s, func():

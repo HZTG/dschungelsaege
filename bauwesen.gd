@@ -52,3 +52,16 @@ func gehen(f: Dictionary, ziel: Vector3, tempo: float, delta: float) -> bool:
 		n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z) + main.wende, minf(1.0, delta * 8.0))
 	f["schritt"] = float(f.get("schritt", 0.0)) + d.length() * 4.6
 	return false
+
+
+## Nur für Bilder (posen): freie Kamera
+var kamera: Camera3D
+
+
+func _von_oben(von: Vector3, zu: Vector3) -> void:
+	if kamera == null:
+		kamera = Camera3D.new()
+		kamera.fov = 60.0
+		main.add_child(kamera)
+	kamera.look_at_from_position(von, zu)
+	kamera.current = true
