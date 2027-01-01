@@ -149,7 +149,7 @@ func _grabbar(i: int) -> bool:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Stumpf ausgraben   [E] halten: ringsum alles wegräumen   [Strg] hinsetzen"
+	return "[E] Stumpf ausgraben   halten: alles wegräumen   [Strg] sitzen"
 
 
 func use(t: Array) -> void:
@@ -188,7 +188,7 @@ func req_haken(i: int) -> void:
 				graben.erase(k)
 				tief.erase(k)
 				weg_[k] = Time.get_ticks_msec() + int(NEU_S * 1000.0))
-	in_sek(ZUG_AB + weit * ZUG_JE_M, func(): _holz_weg(s, o, weit, l.size()))
+	in_sek(ZUG_AB + weit * ZUG_JE_M, func(): _holz_weg(s, o, weit))
 
 
 func _zug_zeit(o: Vector3, hin: Vector3) -> float:
@@ -196,17 +196,15 @@ func _zug_zeit(o: Vector3, hin: Vector3) -> float:
 
 
 ## Host: liegende Stämme erst in den Rucksack vom Haken-Mann, dann in die der anderen ringsum, dann als Bündel ins Lager. Kein Geld, nur aufgehoben
-func _holz_weg(s: int, o: Vector3, weit: float, n_stumpf: int) -> void:
+func _holz_weg(s: int, o: Vector3, weit: float) -> void:
 	var da: Array = main.drops.keys().filter(func(id): return main.drops[id].type == "holz" and main._flat(main.drops[id].node.global_position).distance_to(o) < weit)
 	var wer: Array = main.players_node.get_children().filter(func(p): return main._flat(p.global_position).distance_to(o) < weit + 6.0).map(func(p): return p.peer_id)
 	wer.sort_custom(func(a, _b): return a == s)
-	var auf := 0
 	for id in da.duplicate():
 		for p in wer:
 			if int(main.carry.get(p, 0)) < main.bag_cap(p):
 				main._server_take(p, id)
 				da.erase(id)
-				auf += 1
 				break
 	var lager: Array = da.slice(0, maxi(0, main.wood_cap() - main.wood_store))
 	if not lager.is_empty():
@@ -219,8 +217,8 @@ func _holz_weg(s: int, o: Vector3, weit: float, n_stumpf: int) -> void:
 		buendel_fx.rpc(o, PackedInt32Array(lager))
 	if da.size() > lager.size():
 		main._tell(s, "Rucksack und Holzlager sind voll. Der Rest bleibt liegen.")
-	else:
-		main._tell(s, main.tr("Alles weg! %d Stümpfe, %d Stämme im Rucksack, %d im Lager.") % [n_stumpf, auf, lager.size()])
+	elif not lager.is_empty():  # alles andere sieht man
+		main._tell(s, "Rucksack voll! Der Rest hüpft allein ins Holzlager.")
 
 
 func _netz(nm: String) -> ArrayMesh:
@@ -643,7 +641,7 @@ func selbsttest() -> Array:
 	var trug: Array = main.carry_list.get(1, []).duplicate()
 	main._set_carry_list(1, [])
 	main.drop_val[990001] = 10.0
-	_holz_weg(1, main.tree_pos(i), 2.4, 1)  # klein, sonst füllen andere Stämme den Rucksack
+	_holz_weg(1, main.tree_pos(i), 2.4)  # klein, sonst füllen andere Stämme den Rucksack
 	if main.drops.has(990001) or int(main.carry.get(1, 0)) < 1:
 		f.append("stumpf: Haken lässt Stämme liegen")
 	main._set_carry_list(1, trug)
