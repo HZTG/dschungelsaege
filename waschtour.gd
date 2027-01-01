@@ -153,7 +153,7 @@ func los_fx(art: String, id: int, o: Vector3, nr: int) -> void:
 		start = main._flat(p.global_position) + Basis(Vector3.UP, p.yaw) * Vector3(2.0, 0, 13.0)
 	match art:
 		"mantel":
-			start = Vector3(-64.0, 0, 267.0)
+			start = haus().welt(Vector3(0.6, 0, -3.2))
 			_mantel_an(KUNDEN[nr % KUNDEN.size()])
 		"laster":
 			start = main._flat(main.laster.node.global_transform * TUER)

@@ -1,7 +1,8 @@
 extends RefCounted
-## Runde 204: der Weg des Lasters mit einem Helfer am Steuer. Er liegt für alle Welten gleich fest: vom Parkplatz über die Südgasse und den Rundweg
-## auf den Trampelpfad im Westen, am Ladeplatz im Wald einmal um den Holzstoß, zurück und rückwärts durch das Westtor bis ans Tor vom Holzhof,
-## dann heim und rückwärts auf den Parkplatz. Vorwärts folgt der Laster der Linie wie ein echter Fahrer (Lenkung mit kleinstem Radius).
+## Runde 204: der Weg des Lasters mit einem Helfer am Steuer. Er liegt für alle Welten gleich fest: vom Parkplatz am Ringweg durchs Westtor
+## auf den Trampelpfad im Westen, am Ladeplatz im Wald einmal um den Holzstoß, zurück und über den Dorfplatz bis vor den Holzhof,
+## dann weiter durchs Osttor vom Platz, über den Ringweg heim und rückwärts auf den Parkplatz. Vorwärts folgt der Laster der Linie wie ein
+## echter Fahrer (Lenkung mit kleinstem Radius).
 
 const LP := preload("res://lagerplan.gd")
 const SCHRITT := 0.4
@@ -10,10 +11,9 @@ const VORAUS := 4.5             # so weit schaut er nach vorn
 const PFAD := 3                 # Trampelpfad (main.trail_angle)
 const WALD_R := 108.0           # hier geht der Pfad in die Schleife über
 const SCHLEIFE := 6.8           # Radius der Wendeschleife um den Holzstoß
-const BAHN := 301.0             # auf dieser Linie der Südgasse biegt er aus und ein, dann streift er das Schild am Parkplatz nicht
+const PLATZ_B := 19.5            # auf diesem Kreis fährt er über den Dorfplatz
 const V_VOR := 8.0
 const V_ZURUECK := 3.2
-const HOF_X := -28.4            # hier hält er rückwärts vor dem Holzhof (Mitte des Lasters)
 
 static var x := PackedFloat32Array()
 static var z := PackedFloat32Array()
@@ -39,12 +39,11 @@ static func bereit(main: Node) -> void:
 	if n() > 0:
 		return
 	var p: Vector3 = LP.ort("Laster")
-	_punkt(p, PI, false)
-	_bogen(BAHN - R - p.z, 0.0)
-	_bogen(R, -90.0)
-	# zwischen Wegweiser und Zaun vom Ewigen Hain ist es zu eng: außen am Wegweiser vorbei
-	var hin: Array = [Vector3(-58, 0, 300), Vector3(-64, 0, 298.5), Vector3(-70, 0, 295), Vector3(-77, 0, 292), Vector3(-84, 0, 290)]
-	var r := 96.0
+	var w0 := LP.dreh("Laster")
+	_punkt(p, w0, false)
+	# über die Weststraße durchs Westtor, dann südlich um den Zaun vom Ewigen Hain auf den Trampelpfad
+	var hin: Array = [Vector3(-57, 0, 270), Vector3(-62, 0, 270), Vector3(-66, 0, 270), Vector3(-70, 0, 270), Vector3(-73, 0, 270.5), Vector3(-75, 0, 275), Vector3(-74.8, 0, 280), Vector3(-74.8, 0, 285), Vector3(-78, 0, 289.5), Vector3(-84, 0, 291.5)]
+	var r := 98.0
 	while r <= WALD_R:
 		hin.append(_rund(r, main.trail_angle(PFAD, r)))
 		r += 2.0
@@ -58,24 +57,25 @@ static func bereit(main: Node) -> void:
 	_bogen(SCHLEIFE, -60.0)
 	var her: Array = []
 	r = WALD_R - 2.0
-	while r >= 96.0:
+	while r >= 98.0:
 		her.append(_rund(r, main.trail_angle(PFAD, r)))
 		r -= 2.0
-	her += [Vector3(-84, 0, 290), Vector3(-78, 0, 291.5)]
-	for w in [166, 169, 173, 175, 177, 179, 181, 183, 185]:
-		her.append(_rund(LP.RUND_R, deg_to_rad(w)))
+	her += [Vector3(-84, 0, 291.5), Vector3(-79, 0, 290), Vector3(-76, 0, 285), Vector3(-75.8, 0, 280), Vector3(-75.8, 0, 276), Vector3(-74.5, 0, 272.3), Vector3(-71, 0, 270)] + range(-67, -24, 3).map(func(a): return Vector3(a, 0, 270)) + [Vector3(-23, 0, 271)]
+	# über den Dorfplatz bis vor den Holzhof
+	var hof := LP.ort("Holzhof") - LP.MITTE
+	var vor_hof := atan2(hof.z, hof.x)
+	her += _kreis(PLATZ_B, deg_to_rad(158.0), vor_hof)
 	_folge(her)
-	# rückwärts durch das Westtor bis vor den Holzhof
-	var ecke := Vector3(-68.0, 0, LP.MITTE.z)
-	_hin(ecke + Vector3(-R, 0, -R), 0.0, 10.0)
-	_bogen(-R, 90.0)
-	_bogen(-(HOF_X - ecke.x), 0.0)
 	abladen = n() - 1
-	_folge([Vector3(-66, 0, LP.MITTE.z)] + range(177, 160, -2).map(func(w): return _rund(LP.RUND_R, deg_to_rad(w))) + [Vector3(-63, 0, 299), Vector3(-56, 0, 300), Vector3(p.x + R, 0, BAHN)])
-	_hin(Vector3(p.x + R, 0, BAHN), -PI / 2, 14.0)
-	_bogen(-R, -90.0)
-	_bogen(-(BAHN - R - p.z), 0.0)
-	_hin(p, PI, 4.0)
+	# weiter auf die Oststraße, über den Ringweg heim und rückwärts auf den Parkplatz
+	var heim: Array = _kreis(PLATZ_B, vor_hof, deg_to_rad(26.0))
+	heim += [Vector3(21.5, 0, 273.5), Vector3(26, 0, 270.3), Vector3(30, 0, 270), Vector3(34, 0, 270), Vector3(38, 0, 270), Vector3(42, 0, 270), Vector3(46, 0, 270)]
+	heim += _kreis(LP.RING_R, deg_to_rad(8.0), deg_to_rad(192.0))
+	_folge(heim)
+	_bogen(-9.0, 42.0)
+	_bogen(-9.0, -42.0)
+	_bogen(-3.0, 0.0)
+	_hin(p, w0, 16.0)
 	tempo.resize(n())
 	for i in n():
 		var kr := absf(wrapf(ry[mini(i + 1, n() - 1)] - ry[i], -PI, PI)) / SCHRITT
@@ -88,6 +88,12 @@ static func bereit(main: Node) -> void:
 
 static func _rund(r: float, a: float) -> Vector3:
 	return LP.MITTE + Vector3(cos(a), 0, sin(a)) * r
+
+
+## Punkte auf einem Kreis ums Lagerfeuer, alle drei Meter einer
+static func _kreis(r: float, von: float, bis: float) -> Array:
+	var k := maxi(1, ceili(absf(bis - von) * r / 3.0))
+	return range(k + 1).map(func(i): return _rund(r, lerpf(von, bis, float(i) / k)))
 
 
 static func _punkt(p: Vector3, w: float, zurueck: bool) -> void:

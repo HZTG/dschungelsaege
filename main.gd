@@ -25,7 +25,7 @@ const CENTER := Vector3(0, 0, 270)   # Mitte des Camps, die Zonen liegen als Rin
 # Aussenradius der Zonen: Zone z geht von ZR[z-1] bis ZR[z]
 # Update 49: riesige Karte mit 25 Zonen, nach aussen werden die Zonen breiter
 # Update 132: das Camp ist doppelt so breit (vorher 34)
-const ZR := [70.0, 104.0, 134.0, 164.0, 198.0, 234.0, 272.0, 318.0, 366.0, 416.0, 468.0, 522.0, 578.0, 636.0, 696.0, 758.0, 822.0, 888.0, 956.0, 1026.0, 1098.0, 1172.0, 1248.0, 1326.0, 1406.0, 1488.0]
+const ZR := [78.0, 104.0, 134.0, 164.0, 198.0, 234.0, 272.0, 318.0, 366.0, 416.0, 468.0, 522.0, 578.0, 636.0, 696.0, 758.0, 822.0, 888.0, 956.0, 1026.0, 1098.0, 1172.0, 1248.0, 1326.0, 1406.0, 1488.0]
 const MAX_ZONE := 25
 ## Update 49: alte Zone (1..15, Spielstaende bis Update 48) -> neue Zone
 const OLD_ZONE := [0, 1, 2, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18, 20, 22, 25]
@@ -38,9 +38,9 @@ render_mode diffuse_lambert_wrap, specular_disabled;
 uniform vec2 camp;
 uniform vec2 fab;
 uniform vec2 hain;
-uniform float camp_r = 67.0;
+uniform float camp_r = 75.0;
 uniform sampler2D lager : filter_linear, repeat_disable;  // aus lagerplan.gd: Straße (R), Hausboden (G), Belag (B), Trittgras (A)
-uniform float lager_m = 168.0;
+uniform float lager_m = 184.0;
 uniform vec2 abgabe[5];  // Mitten der Abgabe-Kreise: dort liest man Schrift, kein bunter Randstein
 #include "res://shaders/holzwelt.gdshaderinc"
 uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
@@ -80,7 +80,7 @@ float zone_q(vec2 rel) {
 	float d = length(rel);
 	float a = atan(rel.y, rel.x);
 	float nd = abs(mod(a + 1.5707963 + 3.14159265, 6.2831853) - 3.14159265);
-	float amp = smoothstep(zr[0] + 10.0, zr[3], d) * smoothstep(0.1, 0.45, nd);
+	float amp = smoothstep(80.0, zr[3], d) * smoothstep(0.1, 0.45, nd);
 	return d * (1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0)));
 }
 vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle weit weg (ohne Fugen)
@@ -164,9 +164,10 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		else if (bl > 0.3) { boden = mix(erde, kies * (0.82 + 0.3 * hash(floor(pp * 4.0))), step(0.35, hash(floor(pp * 4.0) + 2.2))); }
 		// Steinplatten: Hauptstraßen in versetzten Reihen (zum Rand hin lückig), der Platz in Ringen ums Feuer
 		vec2 rel = pp - camp;
-		bool platz = d < 13.6;
-		float ringweg = abs(d - 74.0);  // Rundweg und Gassen: gleiche Steine, Reihen quer zum Weg (Maße: lagerplan.gd)
-		bool gasse = !platz && min(abs(rel.x), abs(rel.y)) > 3.2 && d < 77.0;
+		bool platz = d < 26.6;
+		float rund_ab = max(d - 81.0, abs(rel.x) - 75.0);  // Ringweg und Rundweg: gleiche Steine, Reihen quer zum Weg (Maße: lagerplan.gd)
+		bool rundweg = abs(rund_ab) < 2.6;
+		bool gasse = !platz && min(abs(rel.x), abs(rel.y)) > 3.2 && rund_ab < 3.0;
 		vec2 sq = abs(rel.x) > abs(rel.y) ? rel.yx : rel;  // x = quer zur Straße, y = entlang
 		vec2 stein = vec2(1.05, 0.8);
 		if (platz) {
@@ -176,7 +177,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			stein = vec2(1.0, 0.9);
 		}
 		if (gasse) {
-			sq = ringweg < 2.4 ? vec2(d - 74.0, ang * 74.0) : vec2(abs(rel.y) - 30.0, rel.x);
+			sq = !rundweg ? vec2(d - 54.0, ang * 54.0) : vec2(rund_ab, abs(rel.x) - 75.0 > d - 81.0 ? rel.y : ang * 81.0);
 			stein = vec2(0.85, 0.95);
 		}
 		float reihe = floor(sq.y / stein.y);
@@ -184,12 +185,17 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		vec2 zi2 = floor(zq);
 		vec2 zf2 = fract(zq);
 		float fuge = mix(0.8, step(0.09, zf2.x) * step(zf2.x, 0.95) * step(0.12, zf2.y), nah);
-		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
-			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, ringweg < 2.4 ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.86) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
-			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
+		float pflaster = platz ? step(2.8, d)
+			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, rundweg ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.86) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
+			: step(max(d - 88.0, abs(rel.x) - 80.0), 0.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
 		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
 		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
-		if (platz && (reihe == 4.0 || reihe == 9.0 || reihe == 17.0)) { platte *= vec3(0.98, 0.76, 0.62); }  // rötliche Zierringe
+		if (platz) {  // Runde 224: rötliche Zierringe, dazwischen ein Stern aus hellen Steinen, am Rand ein dunkler Saum
+			float strahl = abs(fract(ang / 0.7853982 + 0.5) - 0.5) * 0.7853982 * d;  // Abstand zum nächsten der acht Strahlen
+			if (reihe == 4.0 || reihe == 11.0 || reihe == 12.0 || reihe == 22.0) { platte *= vec3(0.98, 0.76, 0.62); }
+			else if (reihe > 12.0 && reihe < 22.0 && strahl < (22.0 - reihe) * 0.24) { platte *= vec3(1.16, 1.1, 0.95); }
+			else if (reihe > 26.0) { platte *= vec3(0.74, 0.78, 0.84); }
+		}
 		if (platz) { erde *= mix(0.55, 1.0, smoothstep(1.6, 4.5, d + noise(pp * 1.5))); }  // Ruß am Feuer
 		vec3 weg = mix(erde, mix(erde * 0.68, platte, fuge), pflaster);
 		weg *= 1.0 - 0.12 * smoothstep(0.75, 0.5, str);  // zum Rand etwas dunkler
@@ -202,16 +208,21 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		col = mix(col, boden, step(0.5, hof + franse));
 		col = mix(col, weg, step(0.5, str + franse));
 #ifdef BILD
-		if (str + franse >= 0.5 && max(abs(rel.x), abs(rel.y)) < 81.0) {
+		if (str + franse >= 0.5 && max(abs(rel.x), abs(rel.y)) < 89.0) {
 			vec3 fern = mix(erde, mix(erde * 0.68, stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)), 0.8), pflaster) * (1.0 - 0.12 * smoothstep(0.75, 0.5, str)) * 1.18;
 			weit_hell = clamp(dot(fern, vec3(1.0)) / max(dot(weg, vec3(1.0)), 0.01), 0.1, 1.9);
 		}
 #endif
 		// Update 159: bunte Randsteine, jede Straßenseite in der Farbe ihres Viertels
-		if (d > 14.2 && d < 69.0 && lm.r > 0.5 && lm.r < 0.62) {
+		if (d > 27.2 && rund_ab < -3.0 && lm.r > 0.5 && lm.r < 0.62) {
 			float lauf = (rel.x + rel.y) / 0.62;
 			vec3 vf = rel.y > 0.0 ? (rel.x > 0.0 ? vec3(0.9, 0.32, 0.05) : vec3(0.1, 0.32, 0.88)) : (rel.x > 0.0 ? vec3(0.44, 0.19, 0.84) : vec3(0.83, 0.15, 0.1));
-			if (abs(rel.x) < 6.0 && abs(rel.y) > 33.0) { vf = rel.y > 0.0 ? vec3(0.17, 0.68, 0.14) : vec3(0.07, 0.6, 0.45); }
+			if (d > 54.0) {  // außen wie lagerplan.gd SEKTOR: Spielwiese, Ruhe, Abenteuer
+				float gr = mod(degrees(ang) + 360.0, 360.0);
+				if (gr > 62.0 && gr < 112.0) { vf = vec3(0.88, 0.58, 0.07); }
+				else if (gr > 152.0 && gr < 195.0) { vf = vec3(0.26, 0.6, 0.78); }
+				else if (gr > 250.0 && gr < 282.0) { vf = vec3(0.07, 0.6, 0.45); }
+			}
 			if (rand_farbe.a > 0.5) { vf = rand_farbe.rgb; }
 			float st = hash(vec2(floor(lauf), 7.0));
 			vec3 rs = mix(vf, stein_c, 0.3) * (0.92 + 0.16 * st) * (0.92 + 0.14 * korn);
@@ -2480,7 +2491,7 @@ func mega_pos() -> Vector3:
 ## Update 50 (Adrian: "nicht nur wie nen Kreis"): Zonen-Raender sind krumm. _dist_c ist der "Zonen-Abstand":
 ## echter Abstand x Beule je Richtung. Gleiche Formel im GROUND_SHADER (zone_q). Im Camp und im Norden (Mega-Baum, Inseln) rund.
 func _warp(a: float, d: float) -> float:
-	var amp := smoothstep(ZR[0] + 10.0, ZR[3], d) * smoothstep(0.1, 0.45, absf(wrapf(a + PI / 2.0, -PI, PI)))
+	var amp := smoothstep(80.0, ZR[3], d) * smoothstep(0.1, 0.45, absf(wrapf(a + PI / 2.0, -PI, PI)))
 	return 1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0))
 
 
@@ -2512,7 +2523,7 @@ func _eucl_c(p: Vector3) -> float:
 ## Update 113 Lager-Ordnung (Adrian: "das Lager sortieren, ist ja alles durcheinander"): vier Viertel, jedes in einer
 ## Richtung vom Lagerfeuer (Winkel atan2(z, x), Grad). Wer im Plan steht, sucht seinen Platz in seinem Viertel.
 const LAGER_VIERTEL := {
-	"holz": {"winkel": 45.0, "name": "Handwerk"},
+	"holz": {"winkel": 30.0, "name": "Handwerk"},
 	"handel": {"winkel": 135.0, "name": "Handel"},
 	"wohnen": {"winkel": -135.0, "name": "Wohnen"},
 	"natur": {"winkel": -90.0, "name": "Abenteuer"},
@@ -2777,8 +2788,7 @@ func in_hain(p: Vector3) -> bool:
 	return absf(p.x - HAIN_POS.x) < HAIN_HALF and absf(p.z - HAIN_POS.z) < HAIN_HALF
 
 
-## pflanzen: spät dazugekommene Bauplätze zählen noch nicht, sonst verschiebt sich der Zufall und jeder Baum der Welt steht woanders (wegfrei.gd räumt sie danach)
-func _blocked(p: Vector3, z: int, pflanzen := false) -> bool:
+func _blocked(p: Vector3, z: int) -> bool:
 	var d := _dist_c(p)
 	if d < ZR[z - 1] + 1.8 or d > ZR[z] - 1.8:
 		return true
@@ -2792,7 +2802,7 @@ func _blocked(p: Vector3, z: int, pflanzen := false) -> bool:
 		return true
 	if absf(p.z - CENTER.z) < 2.6 and absf(p.x) < 82.0:  # Pfade vom Camp zum Hain und zur Fabrik
 		return true
-	if z == 1 and (not lplan.flaeche(p, "", 1.5) in (["", "Schattentheater"] if pflanzen else [""]) or LP.schild_nah(p, 2.6)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
+	if z == 1 and (lplan.flaeche(p, "", 1.5) != "" or LP.schild_nah(p, 2.6)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
 		return true
 	for t in TEMPLES:
 		if p.distance_to(t) < 12.0:
@@ -3238,7 +3248,7 @@ func _baeume_rechnen() -> void:
 				var p := _at_q(a, rr)  # Update 50: krumme Zonen
 				p += Vector3(rng.randf_range(-jit, jit), 0, rng.randf_range(-jit, jit))
 				var roll := rng.randf()
-				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z, true):
+				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z):
 					continue
 				var s := 0 if roll < 0.58 else (1 if roll < 0.88 else 2)
 				var rot := rng.randf() * TAU
@@ -3246,6 +3256,8 @@ func _baeume_rechnen() -> void:
 					continue
 				_add_tree(p, z, s, rot)
 			rr += g
+		if z == 1:  # Runde 224: das Dorf ist größer, Zone 1 wächst neu. Ab hier geht der Zufall weiter wie vorher, sonst stünde jeder Baum der Welt woanders
+			rng.state = 4131473544407970879
 	var hp := HAIN_POS - Vector3(HAIN_HALF - 1.5, 0, HAIN_HALF - 1.5)
 	var x := 0.0
 	while x <= (HAIN_HALF - 1.5) * 2.0:
@@ -11975,7 +11987,7 @@ func _selftest() -> void:
 		req_store()
 		if wood_store != 30:
 			fails.append("truhe")
-		var bp := Vector3(-43, 0, 311)  # freie Wiese im Handels-Viertel
+		var bp := Vector3(-10, 0, 305)  # freie Wiese hinter dem Platz
 		req_place(1, bp, 0.0)
 		if pieces.size() != 1 or wood_store != 24:
 			fails.append("bauen:" + can_place(1, bp))
@@ -12749,7 +12761,7 @@ func _selftest() -> void:
 			fails.append("halle %s" % str(hf))
 		# Update 59: Werkstatt (stapeln, Deko-Shop, Haengematte, Zelt, Puzzle-Truhe)
 		var wf := []
-		var wkp := Vector3(33.5, 0, 308.5)
+		var wkp := Vector3(20, 0, 299)
 		wood_store = 500
 		money = 1e6
 		for tr2 in 40:
@@ -13387,7 +13399,7 @@ func _shot() -> void:
 		shot_posen.append(["ente", func(): _pose(sk.global_transform * Vector3(0, 0.1, -2.6), sk.global_position, -0.3)])
 		shot_posen.append(["ente_weit", func(): _pose(sk.global_transform * Vector3(1.5, 0.1, -7.0), sk.global_position, -0.15)])
 		shot_posen.append(["wurf", func():
-			_pose(Vector3(-43, 0.1, 313), Vector3(-43, 0, 290), -0.2)
+			_pose(Vector3(-12, 0.1, 290), Vector3(-12, 0, 267), -0.2)
 			for i in 8:  # das Bild kommt nach 1,2 s: Stämme liegen und fliegen
 				get_tree().create_timer(0.27 * i).timeout.connect(wurf._werfen)])
 	if "--buehne" in args and local_player and dorf:  # Kontrollbild: Band-Halbkreis, Ronny macht Pause (lehnt sich zurueck)
@@ -21884,7 +21896,7 @@ func _monkey_hat(head: Node3D) -> Node3D:
 const RADIO_POS := Vector3(LP.PLAN.Radio[0], 0, LP.PLAN.Radio[1])
 const DRUM_POS := FIRE_POS + Vector3(5.9, 0, -0.8)
 var drum_p := DRUM_POS  # Update 75: Bongo kann auf der Buehne den Platz wechseln (dorf.gd)
-const FLAG_POS := FIRE_POS + Vector3(5.0, 0, 16.5)  # am Südrand vom Platz
+const FLAG_POS := FIRE_POS + Vector3(5.0, 0, -24.4)  # am Nordrand vom Platz
 const WAPPEN_FARBEN := [Color(0.75, 0.15, 0.12), Color(0.15, 0.4, 0.75), Color(0.2, 0.55, 0.2), Color(0.85, 0.65, 0.1),
 	Color(0.45, 0.2, 0.6), Color(0.1, 0.1, 0.12), Color(0.95, 0.5, 0.15), Color(0.9, 0.88, 0.8)]
 const WAPPEN_ZEICHEN := ["tool0", "tool3", "ent", "affenkoenig", "affe", "faultier", "papagei", "fee"]
