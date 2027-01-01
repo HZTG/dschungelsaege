@@ -245,6 +245,7 @@ var waldplatz := preload("res://waldplatz.gd").new()  # Update 214: Plätze für
 var wegdinge: Node            # Update 214
 var sternaffe: Node            # Update 214
 var letzter: Node            # Update 214
+var stimmung: Node           # Update 223: Ruhiger Wald (stimmung.gd hält die Teile)
 var hackwunder: Node            # Update 214
 var zerhau: Node            # Update 214
 var verstecke: Node            # Update 214
@@ -273,6 +274,8 @@ var stiefel: Node            # Update 214
 var riesenspecht: Node            # Update 214
 var glutaxt: Node            # Update 216
 var stumpf: Node            # Update 216
+var stumpfsitz: Node        # Update 223
+var hutwind: Node
 var waldregie: Node            # Update 216
 var tagesbaum: Node            # Update 216
 var wanderer: Node            # Update 216
@@ -325,7 +328,7 @@ const SPASS := ["bandshow", "bandmehr", "bandkleid", "wintertal", "kullertal", "
 "bandkampf", "autogramm", "viersaiten", "strassenmusik", "vogelband", "inselkonzert", "wildtiere", "affenwurf", "wackelturm", "tukanpost", "schnecken", "otterbach", "zweisaege", "fotoraetsel", "kapimehr", "affenstreich", "zeigen", "wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "aufgaben", "gepaeck", "sammelbuch", "gerede", "rueckspulen", "andenken", "entdeckerwand", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour", "wanderstempel", "waldlieder", "konzertschau", "trudeband", "buehne", "bandhut", "tanzboden", "wunschabend", "bandwahl", "bandbuch","banddschungel",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank", "fern_mammut", "fern_popcorn", "fern_pilz", "fern_schafe", "fern_kranich", "fern_tilda", "fern_domino", "fern_netz", "fern_telefon", "fern_streit", "fern_schlange", "fern_kroko", "fern_ameisenbaer", "fern_maschine", "fern_axtbaum", "fern_zeit", "fern_karla", "fern_skelett", "knochen", "riesentraum", "riesenei", "sternbilder", "abenteuer"]
 const EINFALL := ["aufhieb", "mausprobe", "mieter", "tagwahl", "macher", "zumfreund", "schlafplatz", "faulpelz", "wochenende", "eis", "eisangeln", "schneemann", "dackelschlitten", "iglu", "bobfahrt", "eishockey", "nachtglut", "nachtregie", "schlafwandler", "gespenst", "polarlicht", "nachtparty", "mondleiter", "limbo", "stillepost", "saegemalen", "kostuem", "seifenkiste", "ufo", "stubenwerk", "sockenland", "affenteam", "tierstimme", "emma", "wummbo", "lichtung216", "gaertner", "schatzkarte", "stempelheft", "wanderer", "tagesbaum", "kopfhoehle", "einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch", "inseldorf", "campbesuch", "radiospur", "ringnacht", "wegdinge", "sternaffe", "letzter", "hackwunder", "zerhau", "verstecke", "stiefel", "riesenspecht", "campkatze", "huhnchef", "vogelscheuche", "konzertplakat", "nachtwaechter", "sondertag", "bettbaum", "statue", "fundbuero", "marotten", "campstreit",
-"schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "chamaeleon", "eisdiele", "waschhaus", "waschbande", "waschtour", "waschraub", "axtmalplatz", "riesen217", "pizza", "erfinder215", "rudi", "waldregie", "glutaxt", "stumpf"]  # Update 168 ohne festen Ort, nur für --spass=
+"schattentheater", "schmuckplatz", "campwurf", "dorffest", "flohzirkus", "chamaeleon", "eisdiele", "waschhaus", "waschbande", "waschtour", "waschraub", "axtmalplatz", "riesen217", "pizza", "erfinder215", "rudi", "waldregie", "glutaxt", "stumpf", "stumpfsitz", "hutwind"]  # Update 168 ohne festen Ort, nur für --spass=
 const WALD214 := ["ringnacht", "riesenspecht", "stiefel", "fern_tilda", "fern_domino", "fern_netz", "fern_maulwurf", "fern_streit", "verstecke", "zerhau", "hackwunder", "letzter", "sternaffe", "wegdinge"]  # Update 214 (wald_pruef.gd)
 const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "kugelbahn", "wolkenmaschine", "nussknacker", "seifenblasen", "spiegelhaus", "minicamp", "spieluhr", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese", "burg"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
@@ -368,6 +371,7 @@ func _ready() -> void:
 			["wegdinge", "res://wegdinge.gd", "WegDinge"],
 			["sternaffe", "res://sternaffe.gd", "SternAffe"],
 			["letzter", "res://letzter.gd", "LetzterSchlag"],
+			["stimmung", "res://stimmung.gd", "Stimmung223"],
 			["hackwunder", "res://hackwunder.gd", "HackWunder"],
 			["zerhau", "res://zerhau.gd", "Zerhau"],
 			["verstecke", "res://verstecke.gd", "Verstecke"],
@@ -416,7 +420,7 @@ func _ready() -> void:
 			["stubenwerk", "res://stubenwerk.gd", "Stubenwerk"], ["sockenland", "res://sockenland.gd", "SockenlandLogik"],
 			["hochzeit", "res://hochzeit.gd", "Hochzeit"], ["dackel", "res://dackel.gd", "Dackel"],
 			["glutaxt", "res://glutaxt.gd", "GlutAxt"],
-			["stumpf", "res://stumpf.gd", "Stumpf"],
+			["stumpf", "res://stumpf.gd", "Stumpf"], ["stumpfsitz", "res://stumpfsitz.gd", "StumpfSitz"], ["hutwind", "res://hutwind.gd", "HutWind"],
 			["waldregie", "res://waldregie.gd", "WaldRegie"],
 			["tagesbaum", "res://tagesbaum.gd", "TagesBaumLogik"],
 			["wanderer", "res://wanderer.gd", "WanderLeute"],
@@ -649,6 +653,8 @@ const SPASS_TIPPS := [
 	["wegdinge", "Tipp: An den Waldwegen stehen komische Sachen. Fass sie ruhig mehrmals an, beim dritten Mal passiert oft etwas Besonderes."],
 	["sternaffe", "Tipp: Schleuderst du einen Affen lange genug, fliegt er bis zu den Sternen. Er bringt dir etwas mit und winkt später nachts vom Himmel."],
 	["letzter", "Tipp: Dicke Bäume verabschieden sich in jeder Zone anders. Bambus klingt wie ein Xylophon, und aus dem Nebelholz steigt ein Waldgeist."],
+	["stimmung", "Tipp: Wird der Wald auf einmal ganz still, fällt gleich ein richtig dicker Baum. Geh lieber einen Schritt zurück."],
+	["stimmung", "Tipp: Am Lesepult auf dem Platz liegt dein Tagebuch. Für jeden Tag steht darin, was du angestellt hast. Du darfst auch bei den anderen schnüffeln."],
 	["hackwunder", "Tipp: Hackst du eine Weile, wacht im Baum manchmal jemand auf. Schau ruhig genau hin, wer da herauskommt."],
 	["zerhau", "Tipp: Deine Axt kann mehr als Bäume. Kisten, Fässer, alte Zäune, Felsen, Melonen und Kürbisse am Weg zerspringen nach ein paar Hieben."],
 	["zerhau", "Tipp: Was du zerhackst, steht am nächsten Camptag wieder da."],
@@ -696,7 +702,9 @@ const SPASS_TIPPS := [
 	["bandmehr", "Tipp: Bei Frage und Antwort spielt der Affe an der Bühne etwas vor, und du spielst es nach. Wie viele Runden schaffst du?"],
 	["goldplatten", "Tipp: Spiel ein Lied mit der Band ganz durch und verpass höchstens zwei Scheiben. Dann hängt eine Goldene Schallplatte in deinem Haus, und du kannst sie anhören."],
 	["glutaxt", "Tipp: Schaffst du zehn Hiebe genau im Takt, glüht deine Axt. Dann klatscht der ganze Wald mit."],
-	["stumpf", "Tipp: Grab doch mal einen Stumpf aus. Drei Hiebe, und du siehst, wer darunter wohnt."],
+	["stumpf", "Tipp: Halt [E] an einem Stumpf. Dann reißt der Wurzelhaken ringsum alle Stümpfe heraus und räumt die Stämme weg. Zu zweit reicht er weiter."],
+	["stumpfsitz", "Tipp: Mit [Strg] setzt du dich auf einen Stumpf. Die Axt steckt so lange im Holz, und deine Stämme liegen daneben."],
+	["hutwind", "Tipp: Wenn der Wind deinen Hut nimmt, lauf hinterher. Beim dritten Mal erwischst du ihn. Außer jemand anderes ist schneller."],
 	["tagesbaum", "Tipp: Jeden Tag ist irgendwo im Wald ein Baum geschmückt. Auf der Weltkarte steht, wo."],
 	["wanderer", "Tipp: Kommt dir im Wald jemand Komisches entgegen? Sprich ihn an. Beim nächsten Mal erzählt er weiter."],
 	["wanderer", "Tipp: Jeden Tag kommt ein seltener Besucher durch den Wald. Er bleibt stehen, wenn du nah genug bist."],
@@ -817,7 +825,7 @@ func spass_zu() -> Array:
 
 func spass_tipps() -> Array:
 	var t: Array = SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
-	t.append_array(NEUORT_TIPPS.filter(func(x): return get(x[0]).offen()).map(func(x): return x[1]))
+	t.append_array(NEUORT_TIPPS.filter(func(x): return get(x[0]).offen() and (not str(x[0]).begins_with("fern_") or get(x[0]).liegt_heute())).map(func(x): return x[1]))
 	if not tierlehre.eintrag(ich()).is_empty():
 		t.append("Tipp: Auch dein Begleiter lernt dazu. Die Katze übt am Teich, das Kapi und die Eule im Wald, das Äffchen beim Hacken.")
 	if inseldorf.offen():
@@ -1266,7 +1274,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen", "fuhrpark"]:
+		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen", "fuhrpark", "stimmung"]:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()

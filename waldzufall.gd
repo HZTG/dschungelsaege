@@ -68,8 +68,11 @@ func _host(delta: float) -> void:
 		o = fk.waldregie.buehne(p.global_position, 11.0, 19.0, 2.0, vor)
 	if o == Vector3.INF:
 		return
-	uhr = randf_range(PAUSE[0], PAUSE[1])
 	var nr_ := naechste()
+	if not main.ereignisse.darf("szene:%d" % nr_):
+		zuletzt.pop_back()
+		return
+	uhr = randf_range(PAUSE[0], PAUSE[1])
 	var zu: Vector3 = main._flat(p.global_position) - o
 	szene_fx.rpc(nr_, o, atan2(-zu.x, -zu.z))
 
@@ -79,7 +82,7 @@ func anzahl() -> int:
 
 
 func naechste() -> int:
-	var nr_: int = range(anzahl()).filter(func(i): return not i in zuletzt).pick_random()
+	var nr_: int = main.ereignisse.waehle("szene", range(anzahl()).filter(func(i): return not i in zuletzt)).pick_random()
 	zuletzt = (zuletzt + [nr_]).slice(-MERKT)
 	return nr_
 

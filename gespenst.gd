@@ -72,13 +72,14 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server() and not laeuft() and main.is_night() and int(stand("nacht").get("gespenst", 0)) > 0:
 		besuch_t -= delta
 		if besuch_t <= 0.0:
-			besuch_t = randf_range(500.0, 900.0)
+			besuch_t = 20.0
 			var l := im_wald()
 			if not l.is_empty() and not fk.nachtregie.stoert():
 				var p: Node = l.pick_random()
 				var vor: Vector3 = main._flat(p.global_position) - Vector3(sin(p.yaw), 0, cos(p.yaw)) * 6.0
 				var o := buehne(vor, 0.0, 3.5, 0.9)
-				if o != Vector3.INF and o.distance_to(main._flat(p.global_position)) > 3.0:
+				if o != Vector3.INF and o.distance_to(main._flat(p.global_position)) > 3.0 and main.ereignisse.darf("gespenst"):
+					besuch_t = randf_range(500.0, 900.0)
 					besuch_fx.rpc(p.peer_id, randi() % BESUCH.size(), o)
 
 
