@@ -195,8 +195,8 @@ func _schutz(f: Dictionary, i: int) -> void:
 	f.k.add_child(mi)
 	f["schutz"] = was
 	if was == "brett":
-		for a in [[f.arm_l, -1.0], [f.arm_r, 1.0]]:
-			_stiel(a[0], f.hand, Vector3(2.85, 0, 0.25 * a[1]), mi.position.y)
+		for arm in [f.arm_l, f.arm_r]:
+			_stiel(arm, f.hand, Vector3(2.85, 0, 0), mi.position.y)
 
 
 ## Das Brett liegt höher, als die kurzen Arme reichen: ein Stock von der Faust bis ans Brett. y zählt im Raum über dem Arm
@@ -219,8 +219,9 @@ func _haelt(f: Dictionary) -> void:
 		f.arm_r.rotation = Vector3(1.5 - 0.3 * w, 0, -0.1)
 		f.k.rotation.z = 0.12 * w
 	else:
-		f.arm_l.rotation = Vector3(2.85 + 0.08 * w, 0, -0.25)
-		f.arm_r.rotation = Vector3(2.85 - 0.08 * w, 0, 0.25)
+		var breit := 0.0 if f.schutz == "brett" else 0.25   # am Stock gerade hoch, sonst steht er neben dem Brett
+		f.arm_l.rotation = Vector3(2.85 + 0.08 * w, 0, -breit)
+		f.arm_r.rotation = Vector3(2.85 - 0.08 * w, 0, breit)
 		f.k.rotation = Vector3(-0.16, 0, 0.04 * w)
 
 
