@@ -1,0 +1,202 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 221
+Bäume: 223350  ms: 16947
+Welt gebaut in 31271 ms
+TUTLAUF     4 s  Schritt 1/30    Awake at last! I am Lumi. Drag on the left to walk.
+TUTLAUF     5 s  Schritt 2/30    Swipe on the right side of the screen to look around.
+TUTLAUF     5 s  Schritt 3/30    Now chop down the tree: walk up to it and tap the axe.
+TUTLAUF    14 s  Schritt 4/30    See, you can do it! Walk over the logs to carry them.
+TUTLAUF    16 s  Schritt 5/30    Drag far out of the circle to run.
+TUTLAUF    17 s  Schritt 6/30    Backpack full? Off to the green circle at the sawhorse!
+TUTMELDUNG    18 s   | Lumberjack47 hat 3 Holz verkauft: +32 Geld  (0 warten)
+TUTLAUF    20 s  Schritt 7/30  schmiede  You have enough money! Press [Use] at the building sign to get: Smithy.
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Smithy bauen lassen (Opa zahlt)
+TUTLAUF   Baumeister fängt an: schmiede
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Smithy: noch 19 s)
+TUTLAUF   Mithämmern: 18.6 -> 4.5 s
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Smithy: noch 3 s)
+TUTMELDUNG    28 s   | Fertig gebaut: Schmiede!  (0 warten)
+TUTLAUF    32 s  Schritt 7/30    Sharpen your axe at the anvil with [Use]. Not your finger!
+TUTFENSTER    32 s  schmiede
+TUTLAUF   [Benutzen]: ["schmiede"] [E] Schmiede
+TUTFENSTER    34 s  zu
+TUTMELDUNG    34 s   | Geschliffen!  Schaden 6.3 → 7  (0 warten)
+TUTLAUF   Knopf angetippt: VERBESSERN  Axt-Stufe 1
+TUTLAUF    35 s  Schritt 10/30  lager  You have enough money! Press [Use] at the building sign to get: Wood Storage.
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Wood Storage bauen lassen (Opa zahlt)
+TUTLAUF   Baumeister fängt an: lager
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Wood Storage: noch 19 s)
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Wood Storage: noch 3 s)
+TUTMELDUNG    43 s   | Fertig gebaut: Holzlager!  (0 warten)
+TUTLAUF    47 s  Schritt 10/30    Bring Holz ins Holzlager. Lauf einfach in den blauen Kreis!
+TUTLAUF    52 s  Schritt 5/30    Drag far out of the circle to run.
+TUTLAUF    52 s  Schritt 10/30    Bring Holz ins Holzlager. Lauf einfach in den blauen Kreis!
+TUTMELDUNG    53 s   | Lumberjack47 hat 1 Holz ins Holzlager gelegt (1 / 40).  (0 warten)
+TUTLAUF    55 s  Schritt 11/30    Mach das Holzlager größer. Geh hin und drück [Use]!
+TUTFENSTER    55 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    57 s  zu
+TUTFENSTER    57 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    58 s  zu
+TUTFENSTER    59 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    60 s  zu
+TUTFENSTER    61 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    62 s  zu
+TUTFENSTER    62 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    64 s  zu
+TUTFENSTER    64 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    65 s  zu
+TUTFENSTER    66 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    67 s  zu
+TUTFENSTER    68 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    69 s  zu
+TUTFENSTER    69 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    71 s  zu
+TUTFENSTER    71 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    73 s  zu
+TUTFENSTER    73 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    74 s  zu
+TUTFENSTER    75 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    76 s  zu
+TUTFENSTER    77 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    78 s  zu
+TUTFENSTER    78 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    80 s  zu
+TUTFENSTER    80 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    82 s  zu
+TUTFENSTER    82 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    83 s  zu
+TUTFENSTER    84 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    85 s  zu
+TUTFENSTER    85 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    87 s  zu
+TUTFENSTER    87 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    89 s  zu
+TUTFENSTER    89 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    90 s  zu
+TUTFENSTER    91 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    92 s  zu
+TUTFENSTER    93 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    94 s  zu
+TUTFENSTER    94 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    96 s  zu
+TUTFENSTER    96 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    98 s  zu
+TUTFENSTER    98 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER    99 s  zu
+TUTFENSTER   100 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTFENSTER   101 s  zu
+TUTMELDUNG   102 s   | Dein Rucksack hat jetzt einen eigenen Knopf. Er leuchtet unten links neben der Leiste.  (0 warten)
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   102 s  Schritt 13/30    You switch the view at the top right. Try tapping [First person]!
+TUTLAUF   104 s  Schritt 14/30    Sore back? There is a wheelbarrow in the wood storage. Push it with [Use]!
+TUTMELDUNG   107 s   | Hier entscheidet ihr nach Kapitel 3 etwas.  (0 warten)
+TUTLAUF   [Benutzen]: ["h2", "schieben"] [E] Schubkarre schieben
+TUTLAUF   109 s  Schritt 15/30    You found something new! Look in your backpack with [Backpack].
+TUTFENSTER   109 s  inventar
+TUTFENSTER   110 s  zu
+TUTLAUF   110 s  Schritt 16/30  holzhof  Something comes here later: Lumber Yard. Keep chopping until zone 2!
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Lumber Yard bauen lassen für 460
+TUTLAUF   Baumeister fängt an: holzhof
+TUTMELDUNG   112 s   | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).  (0 warten)
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Lumber Yard: noch 82 s)
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Lumber Yard: noch 3 s)
+TUTMELDUNG   119 s   | Fertig gebaut: Holzhof!  (0 warten)
+TUTMELDUNG   122 s   | Hier gibst du dein Holz ab. Hack erst ein paar Bäume, dann lauf wieder in den Kreis.  (0 warten)
+TUTLAUF   123 s  Schritt 17/30    This lever: sell or store. Take your pick.
+TUTLAUF   125 s  Schritt 18/30    Deliver in many ways and you get the variety bonus!
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   127 s  Schritt 19/30    This is your own tree. Do not chop it! Press [Use] for upgrades.
+TUTFENSTER   127 s  upgbaum
+TUTMELDUNG   127 s   | Today in zone 1: One tree is afraid of rain. It brought twelve umbrellas today.  (0 warten)
+TUTLAUF   [Benutzen]: ["hof_hebel"] [E] Hebel auf EINLAGERN stellen
+TUTFENSTER   128 s  zu
+TUTLAUF   128 s  Schritt 20/30    Every upgrade makes crystals grow here. Fancy, right?
+TUTLAUF   139 s  Schritt 21/30    You have a free point! Press [More > Stats] and spend it.
+TUTFENSTER   140 s  inventar
+TUTFENSTER   141 s  zu
+TUTLAUF   141 s  Schritt 22/30  erfinder  Next we build: Builder's Hut. Chop and sell wood until you have 360 money.
+TUTLAUF   [Benutzen]: ["bst", "erfinder"] [E] Builder's Hut bauen lassen für 360
+TUTLAUF   Baumeister fängt an: erfinder
+TUTLAUF   [Benutzen]: ["bst", "erfinder"] [E] Mithämmern   (Builder's Hut: noch 71 s)
+TUTLAUF   [Benutzen]: ["bst", "erfinder"] [E] Mithämmern   (Builder's Hut: noch 3 s)
+TUTMELDUNG   149 s   | Fertig gebaut: Baumeisterhütte!  (0 warten)
+TUTMELDUNG   152 s   | Steht noch nicht, erst bauen lassen  (0 warten)
+TUTLAUF   153 s  Schritt 23/30  werkstatt  Next we build: Workshop. Chop and sell wood until you have 440 money.
+TUTLAUF   [Benutzen]: ["bst", "werkstatt"] [E] Workshop bauen lassen für 440
+TUTMELDUNG   155 s   | 1.00 K Geld verdient!  Bonus +50  (0 warten)
+TUTLAUF   Baumeister fängt an: werkstatt
+TUTLAUF   [Benutzen]: ["bst", "werkstatt"] [E] Mithämmern   (Workshop: noch 71 s)
+TUTLAUF   [Benutzen]: ["bst", "werkstatt"] [E] Mithämmern   (Workshop: noch 3 s)
+TUTMELDUNG   161 s   | Fertig gebaut: Werkstatt!  (0 warten)
+TUTLAUF   165 s  Schritt 23/30    At the workbench you craft wedges, sandals and more.
+TUTLAUF   167 s  Schritt 24/30    A jewel! In the Smithy you can turn it into runes for your axe.
+TUTLAUF   170 s  Schritt 25/30  huette  Next we build: Helper Market. Chop and sell wood until you have 1.38 K money.
+TUTMELDUNG   170 s   | Ein GOLDBAUM ist in Zone 1 erschienen! Folgt dem goldenen Lichtstrahl!  (0 warten)
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Helper Market bauen lassen für 1.38 K
+TUTLAUF   Baumeister fängt an: huette
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helper Market: noch 82 s)
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helper Market: noch 3 s)
+TUTMELDUNG   179 s   | Fertig gebaut: Helfermarkt!  (0 warten)
+TUTFENSTER   179 s  huette
+TUTMELDUNG   181 s   | Bootsbauerin Mara wartet am Holzhoftor und will Bambus-Stämme (Zone 1).  (0 warten)
+TUTLAUF   181 s  Schritt 25/30    Applicants are waiting at the bench. [Use] hires one.
+TUTFENSTER   181 s  zu
+TUTLAUF   184 s  Schritt 26/30    Put the helper down anywhere. That is where they will work.
+TUTLAUF   187 s  Schritt 27/30    Press [More > Build] to build conveyor belts. Then the wood moves by itself!
+TUTMELDUNG   187 s   | BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet.  (0 warten)
+TUTLAUF   189 s  Schritt 28/30  altar  Something comes here later: Elder Altar. Keep chopping until zone 16!
+TUTMELDUNG   189 s   | 10.0 K Geld verdient!  Bonus +450  (0 warten)
+TUTLAUF   [Benutzen]: ["bst", "altar"] [E] Elder Altar bauen lassen für 22.4 K
+TUTLAUF   Baumeister fängt an: altar
+TUTMELDUNG   191 s   | Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.  (2 warten)
+TUTLAUF   [Benutzen]: ["bst", "altar"] [E] Mithämmern   (Elder Altar: noch 179 s)
+TUTMELDUNG   196 s   | ERFOLG: Weiter rein!  +15  (2 warten)
+TUTLAUF   [Benutzen]: ["bst", "altar"] [E] Mithämmern   (Elder Altar: noch 3 s)
+TUTFENSTER   198 s  altar
+TUTMELDUNG   199 s   | ERFOLG: Wo noch keiner war!  +15  (2 warten)
+TUTLAUF   200 s  Schritt 28/30    The Talent Tree! For every golden saw blade you learn something here.
+TUTFENSTER   200 s  zu
+TUTMELDUNG   202 s   | Fritz spielt: Alle hüpfen, Baum fällt  (Wunsch von Fritz)   +10 % Geld solange Musik läuft  (1 warten)
+TUTLAUF   203 s  Schritt 29/30    The Mega Tree stands at the far end of the forest. Grandpa dreams about it at night.
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   204 s  Schritt 30/30    Forgetful? All tips are in the book at the campfire.
+TUTMELDUNG   204 s   | Fertig gebaut: Steinaltar!  (0 warten)
+TUTFENSTER   207 s  tippbuch
+TUTLAUF FAIL ["Schritt 11 (ausbau ) geht nicht: Figur (40.03862, 0.000413, 277.2712), Ziel (42.4, 0.0, 277.7), Hinweis \'[E] Holzlager ausbauen   (40 / 40)\', Lage spiel"]
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=1 sekunden=250
