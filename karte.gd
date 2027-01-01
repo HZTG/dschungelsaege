@@ -538,7 +538,7 @@ func _geheimnisse() -> void:
 		if zoom >= 4.0:
 			_schild(k[1], q + Vector2(0, -g * 0.6 - 3), 13, TINTE)
 	for w in main.funktionen.module:  # Update 168: Witze-Baum, Spiegel-Teich, Flaschen-Bach
-		if w.get("wild") and w.titel != "" and w.node and w.node.visible and (not w.has_method("steht") or w.steht()) and (w == main.funktionen.riesen217 or main.draussen.ecken.war_dort(w)):
+		if w.get("wild") and w.titel != "" and w.node and w.node.visible and (not w.has_method("liegt_heute") or w.liegt_heute()) and (w == main.funktionen.riesen217 or main.draussen.ecken.war_dort(w)):
 			var q := _s(w.node.position)
 			blatt.draw_circle(q, 9.0, TINTE)
 			blatt.draw_circle(q, 7.0, Color(1, 0.78, 0.3))

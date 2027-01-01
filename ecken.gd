@@ -416,7 +416,7 @@ func _physics_process(delta: float) -> void:
 func _nah_sehen() -> void:
 	var neu := false
 	for w in main.funktionen.module:
-		if not w.get("wild") or not w.node or not w.node.visible or war_dort(w) or w.has_method("steht") and not w.steht():
+		if not w.get("wild") or not w.node or not w.node.visible or war_dort(w) or w.has_method("liegt_heute") and not w.liegt_heute():
 			continue
 		for p in main.players_node.get_children():
 			if main.cave_of(p.global_position) < 0 and main._flat(p.global_position).distance_to(main._flat(w.node.position)) < float(w.get("radius") if w.get("radius") else 3.0) + WILD_NAH:
