@@ -63,9 +63,9 @@ func selbsttest() -> Array:
 func posen() -> void:
 	main.shot_posen.append(["atem", func():
 		main.day_time = 0.42
-		var i := _frei(2, func(k): return haelt(k))
+		var i := _frei(5, func(k): return haelt(k))
 		var o: Vector3 = main.tree_pos(i)
-		main._pose(o + Vector3(1.0, 0.1, 9.0), o + Vector3(-1.0, 2, 0), 0.35)
+		main._pose(o + Vector3(2.0, 0.1, 12.0), o + Vector3(-1.0, 2, 0), 0.3)
 		await get_tree().create_timer(1.2).timeout
 		main.fell_tree(i, Vector3(-1, 0, 0.2).normalized())
 		await get_tree().create_timer(1.1).timeout])

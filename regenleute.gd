@@ -19,6 +19,7 @@ var leinen: Array = []         # [{n: Wäsche, xf}]
 var drin := false              # die Wäsche ist drin
 var nass := false
 var takt := 0.0
+var gesucht := false           # Leinen schon gesucht?
 var zeigen := false            # nur für Bilder: es regnet auf jeden Fall
 var netze := {}
 
@@ -49,9 +50,9 @@ static func teilen(me: Mesh) -> Array:
 	return aus
 
 
-func bauen() -> void:
-	if headless or main.campschmuck == null:
-		return
+## Erst wenn campschmuck.gd seine Leinen gestellt hat (das kommt nach funktionen.bauen)
+func _waesche() -> void:
+	gesucht = true
 	var waesche: Mesh = null
 	for s in main.campschmuck.stellen:
 		if s[0] != "Waescheleine":
@@ -87,6 +88,8 @@ func _process(delta: float) -> void:
 	if takt > 0.0:
 		return
 	takt = 0.3
+	if not gesucht and main.campschmuck and not main.campschmuck.stellen.is_empty():
+		_waesche()
 	var da: bool = main._flat(main.local_player.global_position).distance_to(LP.MITTE) < WEIT
 	if regnet() != nass:
 		nass = not nass
@@ -274,9 +277,9 @@ func _in(s: float, f: Callable) -> void:
 func _tanzplatz(rng: RandomNumberGenerator) -> Vector3:
 	var a := rng.randf() * TAU
 	for k in 60:
-		var r := 7.0 + 0.25 * k
+		var r := 8.0 + 0.25 * k
 		var p: Vector3 = LP.MITTE + Vector3(cos(a + k * 0.7), 0, sin(a + k * 0.7)) * r
-		if main.lplan.flaeche(p, "", 1.3) == "" and not main.lplan.deko_nah(p, 1.6) and not LP.kreis_nah(p, 1.8) and main.lplan.frei_bis(p + Vector3(1.2, 0, 0), p - Vector3(1.2, 0, 0)) and main.lplan.frei_bis(p + Vector3(0, 0, 1.2), p - Vector3(0, 0, 1.2)):
+		if p.distance_to(main._flat(main.drum_p)) > 9.0 and main.lplan.flaeche(p, "", 1.3) == "" and not main.lplan.deko_nah(p, 1.6) and not LP.kreis_nah(p, 1.8) and main.lplan.frei_bis(p + Vector3(1.2, 0, 0), p - Vector3(1.2, 0, 0)) and main.lplan.frei_bis(p + Vector3(0, 0, 1.2), p - Vector3(0, 0, 1.2)):
 			return p
 	return Vector3.INF
 
@@ -363,39 +366,41 @@ func posen() -> void:
 		main._pose(LP.MITTE + Vector3(0, 0.1, 12), LP.MITTE, 0.0)
 		await get_tree().create_timer(1.5).timeout
 		if not taenzer.is_empty():
-			main._pose(taenzer.ort + Vector3(2.6, 0.1, 3.0), taenzer.ort, -0.05)])
-	main.shot_posen.append(["regen_rennt", func():
-		schauer(5)
-		await get_tree().create_timer(3.5).timeout
-		for f in leute.liste:
-			if f.n.visible and not f.da and f.has("schutz"):
-				var v: Vector3 = (f.ziel - f.n.position).normalized()
-				main._pose(f.n.position + v * 9.5 + Vector3(0, 0.1, 0), f.n.position, 0.0)
-				break])
-	main.shot_posen.append(["regen_rennt2", func():
-		schauer(8)
-		await get_tree().create_timer(5.0).timeout
-		for f in leute.liste:
-			if f.n.visible and not f.da and f.i % 5 in [1, 3]:
-				var v: Vector3 = (f.ziel - f.n.position).normalized()
-				main._pose(f.n.position + v * 9.5 + Vector3(0, 0.1, 0), f.n.position, 0.0)
-				break])
+			_blick(taenzer.f.n.position + Vector3(0, 1.0, 0), Vector3(2.0, 1.0, 3.6))])
+	for w in ["brett", "blatt", "eimer"]:
+		main.shot_posen.append(["regen_" + w, func():
+			schauer(5)
+			set_process(false)   # fürs Bild von Hand weiterdrehen und dann anhalten
+			for i in 110:
+				leute.tick(0.05, 0.0, 0.0, true)
+				for f in leute.liste:
+					_haelt(f)
+				var wer: Array = leute.liste.filter(func(f): return f.n.visible and f.get("schutz", "") == w and f.n.position.distance_to(f.ziel) > 4.0)
+				if i > 25 and not wer.is_empty():
+					var n: Node3D = wer[0].n
+					_blick(n.position + Vector3(0, 1.0, 0), -n.basis.z.normalized() * 4.2 + n.basis.x * 1.4 + Vector3(0, 0.8, 0))
+					break])
 	for dran in [true, false]:
 		main.shot_posen.append(["waesche_" + ("haengt" if dran else "rein"), func():
+			set_process(true)
 			if leinen.is_empty():
 				return
+			leinen.sort_custom(func(a, b): return a.xf.origin.distance_to(LP.MITTE) < b.xf.origin.distance_to(LP.MITTE))
 			var l: Dictionary = leinen[0]
-			for x in leinen:
-				if x.xf.origin.distance_to(LP.MITTE) < l.xf.origin.distance_to(LP.MITTE):
-					l = x
-			main._pose(l.xf * Vector3(1.2, 0.1, 4.0), l.xf.origin, 0.1)
+			_blick(l.xf.origin + Vector3(0, 1.1, 0), l.xf.basis * Vector3(1.2, 0.6, 4.6))
 			if dran:
-				drin = false
+				drin = true    # schon erledigt, sie bleibt fürs Bild hängen
 				l.n.visible = true
 				_haengt(l, 1.0)
 			else:
+				drin = false
 				schauer(11)
 				await get_tree().create_timer(3.0).timeout])
 	main.shot_posen.append(["regen_ende", func():
 		zeigen = false
 		main.world_event = ""])
+
+
+func _blick(ziel: Vector3, von: Vector3) -> void:
+	main._pose(main._flat(ziel) + Vector3(0, 0.1, 14), ziel, 0.0)
+	get_parent().kamera(ziel + von, ziel)
