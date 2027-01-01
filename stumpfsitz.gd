@@ -33,7 +33,7 @@ func ich_sitze() -> bool:
 
 
 func axt_weg(peer: int) -> bool:
-	return sitzt.has(peer)
+	return sitzt.has(peer) or fk.stumpf.zieht.has(peer)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -120,14 +120,15 @@ func _hinlegen(s: int) -> void:
 	axt.scale = Vector3.ONE * 1.3
 	main.add_child(axt)
 	var wo: Vector3 = main.tree_pos(i) + oben + (o.origin - main.tree_pos(i)) * Vector3(0.3, 0, 0.3) + rechts * clampf(r - 0.05, 0.28, 0.6)
-	axt.rotation = Vector3(-PI / 2 - 0.75, o.basis.get_euler().y + PI / 2, 0)  # Klinge (-Z) nach unten, der Stiel zeigt schräg nach oben weg
-	var steckt := axt.basis    # nicht über rotation:z wackeln, bei mehr als 90 Grad dreht Godot die Axt dabei auf den Kopf
+	var dreh := Vector3(-PI / 2 - 0.75, o.basis.get_euler().y + PI / 2, 0)
+	axt.rotation = dreh  # Klinge (-Z) nach unten, der Stiel zeigt schräg nach oben weg
 	var kopf: AABB = axt.mesh.get_aabb()
 	wo -= axt.basis * Vector3(0, kopf.end.y - 0.12, kopf.position.z + 0.07)  # die Schneide steckt im Holz
 	bogen(axt, p.global_position + Vector3(0, 1.3, 0), wo, 0.7, 0.35, func():
 		main.play_sfx("chop", wo, -2.0, 1.1)
 		main.chips(wo, Color(0.6, 0.42, 0.25), 8)
-		axt.create_tween().tween_method(func(z: float): axt.basis = steckt * Basis(Vector3.BACK, z), 0.16, 0.0, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
+		var fest := axt.basis
+		axt.create_tween().tween_method(func(w: float): axt.basis = fest * Basis(Vector3.RIGHT, 0.14 * w * sin(w * 20.0)), 1.0, 0.0, 0.6))
 	var st := Node3D.new()
 	main.add_child(st)
 	st.global_transform = Transform3D(o.basis, main.tree_pos(i) - rechts * (r + 0.55))
@@ -146,6 +147,14 @@ func _hinlegen(s: int) -> void:
 		l.rotation.x = PI / 2
 		var hin := st.to_global(Vector3(-0.29 * ((k % 3) + 0.5 * (k / 3)), 0.14 + 0.25 * (k / 3), 0))
 		bogen(l, p.global_position + Vector3(0, 1.2, 0), hin, 0.5, 0.3 + 0.07 * k, func(): main.play_sfx("plumps", hin, -8.0, 1.3))
+	var gepaeck: Dictionary = fk.stimmung.sack.wer.get(s, {})
+	if not gepaeck.is_empty() and is_instance_valid(gepaeck.sack) and gepaeck.z > fk.stimmung.sack.AB:  # der dicke Sack steht dahinter
+		var sack: Node3D = gepaeck.sack.duplicate()
+		st.add_child(sack)
+		sack.visible = true
+		sack.rotation = Vector3.ZERO
+		var ab_: Vector3 = st.to_global(Vector3(-0.5, 0.1 * sack.scale.y, 1.3))
+		bogen(sack, p.global_position + Vector3(0, 0.6, 0), ab_, 0.4, 0.45, func(): main.play_sfx("plumps", ab_, -4.0, 0.8))
 	bild[s] = [axt, st]
 	main.play_sfx("stoff", p.global_position, 0.0, 0.8)
 	if s == main._my_id() and Time.get_ticks_msec() > ruf_ms:
@@ -171,6 +180,9 @@ func haltung(p: Node3D) -> void:
 		return
 	for l in p.back_logs:
 		l.visible = false
+	var gepaeck: Dictionary = fk.stimmung.sack.wer.get(p.peer_id, {})  # auch der dicke Sack ist abgelegt
+	if not gepaeck.is_empty() and is_instance_valid(gepaeck.sack):
+		gepaeck.sack.visible = false
 	if p.emote_t <= 0.0:
 		p.arm_l.rotation.x = 0.75
 		p.arm_r.rotation.x = 0.75
