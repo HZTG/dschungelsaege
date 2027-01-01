@@ -15,6 +15,13 @@ func _ready() -> void:
 	super()
 
 
+## Mit Bild braucht Ada fürs erste Bild länger als die 10 s, nach denen das Beitreten aufgibt
+func _process(d: float) -> void:
+	super(d)
+	if rolle > 0 and not main.in_game:
+		main.join_token += 1
+
+
 ## Zwei Fenster auf einem Rechner ohne Grafikkarte: gezeichnet wird nur kurz vor den Bildern
 func licht(an: bool) -> bool:
 	main.get_viewport().disable_3d = mit_bild and not an
@@ -78,6 +85,7 @@ func _ruhig() -> void:
 func _host() -> void:
 	fk = main.funktionen
 	_ruhig()
+	fk.stumpf.ruhe = true   # sonst wachsen die Stümpfe nach, bevor der Haken kommt
 	_starten("ada", "Ada", 1)
 	await _bis("Ada ist da", func(): return _nr("Ada") != 0, 400.0)
 	var ada := _nr("Ada")
@@ -148,6 +156,7 @@ func _hut(ada: int) -> void:
 	uhr.stand()["t"] = 0.0
 	uhr.offen_s = 60.0
 	main.draussen.klima.force = "regen"
+	fk.wetterwette.daten()["heute"] = "regen"
 	main.day_time = fposmod((0.1 - main.draussen.klima.tage() * 0.37) / 3.0, 1.0 / 3.0) + 1.0 / 3.0
 	fk.waldregie.sturm_t = 2.0
 	var t := 120.0
@@ -157,6 +166,7 @@ func _hut(ada: int) -> void:
 		t -= 0.1
 		fk.waldregie.sturm_t = minf(fk.waldregie.sturm_t, 3.0)
 		main.world_event = ""
+		main.tutor.hinweis = -1
 		wind_ = maxf(wind_, main.unwetter.ziel()[1])
 	_pruef(not hw.st.is_empty(), "im Sturm klaut der Wind einen Hut (Wind %.1f, Uhr %s, stört %s %s)" % [wind_, uhr.stand(), fk.waldregie.stoert(), [main.world_event, main.grossmomente.belegt(), main.tutor.fertig(), fk.im_lied(), fk.riesenspecht.t, fk.wanderer.da(), fk.waldregie.st, fk.ringnacht.has_method("laeuft") and fk.ringnacht.laeuft()]])
 	uhr.frei = true
@@ -213,7 +223,11 @@ func _stuempfe(z: int) -> Array:
 	var q := lerpf(main.ZR[z - 1], main.ZR[z], 0.45)
 	var o: Vector3 = main._at_q(main.trail_angle(1, q), q)
 	var b: Array = main._trees_near(o, 45.0)
-	b.sort_custom(func(a, c): return main._trees_near(main.tree_pos(a), 12.0).size() > main._trees_near(main.tree_pos(c), 12.0).size())
+	var n := {}   # einmal zählen: beim Sortieren stand der Host so lange still, dass er Ada hinauswarf
+	for i in b:
+		n[i] = main._trees_near(main.tree_pos(i), 10.0).size()
+	b = b.filter(func(i): return n[i] < 25)
+	b.sort_custom(func(a, c): return n[a] > n[c])
 	return [b[0], main._trees_near(main.tree_pos(b[0]), 14.0)]
 
 

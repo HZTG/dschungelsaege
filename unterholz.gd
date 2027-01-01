@@ -248,7 +248,7 @@ func bereit(key: Vector2i) -> bool:
 
 ## Update 223: Steht ein Ort heute nicht da (fundplan.gd), wächst auf seinem Platz Unterholz wie ringsum. Kommt er, während die Büsche
 ## schon stehen, pflanzt er sie mit platz_da neu
-var leer_ := {}
+var leer_ := {}                # Mitte -> Radius²
 
 
 func platz_da(p: Vector3, r: float) -> void:
@@ -275,7 +275,7 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 			if not k[0] in leer:
 				alle.append(k)
 			elif main._flat(k[0]).distance_to(mitte) < float(k[1]) + 29.0:
-				leer_[k[0]] = true
+				leer_[k[0]] = float(k[1]) * float(k[1])
 		alle.append_array(main.draussen.bahn.nahe(mitte, 29.0))
 	var mu: Node = main.funktionen.musikanten if main.funktionen else null
 	if mu:
@@ -286,7 +286,7 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 			if m.get("wild") and m.node and m.node.visible:
 				if m.has_method("liegt_heute") and not m.liegt_heute():
 					if main._flat(m.node.position).distance_to(mitte) < m.radius + 29.0:
-						leer_[m.node.position] = true
+						leer_[m.node.position] = (m.radius + 1.8) * (m.radius + 1.8)
 					continue
 				alle.append([m.node.position, m.radius + 1.8])
 	for dx in range(-1, 2):  # Landmarken und Blickfänge
@@ -335,7 +335,7 @@ func _frei_camp(pos: Vector3, e: Array) -> bool:
 	if e[0] == "Saum" and dc > main.ZR[0] + main.EDGE_BAND:
 		return false
 	return not ((absf(pos.z - main.CENTER.z) < 2.4 and absf(pos.x) < 82.0) or main._on_trail(pos, 1.6 if e[0] == "Gras" else 2.1) or main.lplan.flaeche(pos, "", 1.0) != "" \
-		or (main.draussen and main.draussen.frei_halten(pos)) or (main.funktionen and main.funktionen.frei_halten(pos)))
+		or (main.draussen and main.draussen.frei_halten(pos) and not leer_.keys().any(func(o): return main._flat(o).distance_squared_to(pos) < leer_[o])) or (main.funktionen and main.funktionen.frei_halten(pos)))
 
 
 ## ein MultiMesh aus einem Modell; Farbe steckt in den Zusatz-Daten (a = Leuchten)
