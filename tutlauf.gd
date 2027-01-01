@@ -71,7 +71,7 @@ func _ready() -> void:
 			tu.setze(i + 1)
 		if bed_ohne_karre(str(d[3])):
 			await _tipp("benutzen")  # Schubkarre abstellen, sonst ist der Knopf vergeben
-		if main.overlay_kind != "" and not (d[3] in ["tool"]):
+		if main.overlay_kind != "" and not (d[3] in ["tool", "ausbau"]):
 			await _tipp("zurueck")
 		elif tu.bau_k != "":
 			await _bauen(tu.bau_k)
@@ -120,6 +120,8 @@ func _process(delta: float) -> void:
 func _pc() -> void:
 	var tu: Node = main.tutor
 	var lp = main.local_player
+	if DisplayServer.get_name() == "headless":  # ohne Fenster lässt sich die Maus nicht fangen
+		Engine.set_meta("tutspiel", true)
 	Engine.time_scale = 1.0 if DisplayServer.get_name() == "headless" else 0.5  # ohne Grafikkarte nur wenige Bilder pro Sekunde
 	while main.anfang.phase != "" or main.anfang.neu:
 		if main.anfang.phase == "figur":
@@ -283,11 +285,11 @@ func _tu(bed: String, zk: String) -> void:
 			if tu.ziel != Vector3.INF:
 				await _hacken(tu.ziel_baum)
 		"ausbau":
-			await _benutzen(tu.ziel)
-			if main.overlay_kind != "":
+			if main.overlay_kind == "":
+				await _benutzen(tu.ziel)
+			else:
 				_pc_knopf("Ausbauen")
 				await _warte(0.5)
-				main.open_overlay("")
 		"carry", "sold", "store", "nah", "hebel":
 			if bed in ["sold", "store"] and int(main.carry.get(main._my_id(), 0)) == 0:  # wieder Holz holen
 				if tu.ziel_pos("stamm") == Vector3.INF:

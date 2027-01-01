@@ -92,6 +92,7 @@ const NAH := 90.0
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
+var schau := {}            # Update 225: im Hauptmenü das Gebaute aus deiner letzten Welt (menuebuehne.gd), im Spiel leer
 var alle := false          # Prüfungen und Bilder: alles steht schon
 var stellen := {}          # Schlüssel -> {n, art, ...}: Tafel oder Baustelle in der Welt
 var name_zu := {}          # Name im Lagerplan -> Schlüssel in BAU
@@ -127,7 +128,39 @@ func _init() -> void:
 # ---------------------------------------------------------------- Stand
 
 func _gebaut() -> Dictionary:
-	return main.prog.get("gebaut", {})
+	return schau if main.menue_camp and not main.in_game else main.prog.get("gebaut", {})
+
+
+## Hauptmenü: dein Camp, wie es im Spielstand steht. d = Spielstand
+func im_menue(d: Dictionary) -> void:
+	var p: Dictionary = d.get("prog") if d.get("prog") is Dictionary else {}
+	schau = {}
+	if p.get("gebaut") is Dictionary:
+		schau = p.gebaut.duplicate()
+	else:  # Welt von vor Update 149, wie _migrieren
+		for k in BAU:
+			if int(BAU[k][1]) < int(d.get("zone", 1)):
+				schau[k] = true
+	main.menue_camp = true
+	_flaechen()
+	_verstecken()
+	_gang(1000000000)
+	_bock()
+	main.schilder.setzen()
+	var stufen: Dictionary = p.get("st_lvl") if p.get("st_lvl") is Dictionary else {}
+	for st in main.stationen.tische:
+		main.stationen._deko(st, clampi(int(stufen.get(st, 1)), 1, main.stationen.MAX_STUFE))
+
+
+## Jetzt gilt die echte Welt. Was zu viel versteckt war, deckt _abgleich auf
+func _menue_ende() -> void:
+	main.menue_camp = false
+	schau = {}
+	zu_flaechen = []
+	letzte_zone = -1
+	suche_nr = 0
+	suche_in = 0.0
+	main.stationen.auffrischen()
 
 
 func offen() -> Dictionary:
@@ -364,6 +397,8 @@ func fertig_fx(k: String, n: int) -> void:
 func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.prog.is_empty():
 		return
+	if main.menue_camp:
+		_menue_ende()
 	if multiplayer.is_server():
 		_host(delta)
 	else:

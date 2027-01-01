@@ -535,6 +535,8 @@ var zunft: Node  # Update 113: zunft.gd (Rollen-Karriere, Abzeichen, Zunft-Tafel
 var handwerk: Node  # Update 113: handwerk.gd (Axt zurückrufen, Riesenbäume, Kettensägen-Pflege, Handgriffe)
 var campleben: Node  # Update 114: campleben.gd (Stammkunden, Feierabend am Feuer, Nachtleben, Abschied beim Neustart)
 var helfer2: Node  # Update 106: helfer2.gd (Werkplatz am Sägebock, Namen beim Hinschauen, Gesichter)
+var zonenblick: Node  # Update 225: erster Blick in jede neue Zone
+var rat: Node  # Update 225: Opas Satz und der Holzpfeil am Lesepult
 var tutor: Node  # Update 108: tutorial.gd (Lumi-Tutorial ohne Textwand, Lehrling, Tipps-Buch)
 var guistil: Node  # Update 107: guistil.gd (Holz-Stil für die alten Fenster, Fabrik-Fenster)
 var minikarte: Node  # Update 107: minikarte.gd (kleine Karte unten rechts)
@@ -719,6 +721,7 @@ var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
 var menu_buehne: Node3D
+var menue_camp := false    # Update 225: im Hauptmenü steht gerade dein echtes Camp
 var menu_dummy: Node3D
 var skin_pick: OptionButton
 var stats_panel: Control
@@ -2390,6 +2393,13 @@ func _build_world() -> void:
 	campleben.bauen()  # Update 114
 	helfer2.bauen()
 	tutor.bauen()
+	zonenblick = preload("res://zonenblick.gd").new()
+	zonenblick.name = "ZonenBlick"
+	rat = preload("res://rat.gd").new()
+	rat.name = "Rat"
+	for n225 in [zonenblick, rat]:
+		n225.main = self
+		add_child(n225)
 	rangtafel.bauen()  # Update 106
 	laster.bauen()
 	schmiede2.bauen()  # Update 106
@@ -12062,6 +12072,10 @@ func _selftest() -> void:
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in await tutor.selbsttest():
 				fails.append("tutorial " + str(f108))
+			fails.append_array(tutor.lf.selbsttest())
+		fails.append_array(zonenblick.selbsttest())
+		fails.append_array(rat.selbsttest())
+		fails.append_array(karte.feder.selbsttest(karte))
 		_selftest112(fails)  # Update 106: Laster, Ranglisten-Tafel, Pokal-Regal, Radio
 		# Update 115: Äxte als Beute (würfeln, geben, ausrüsten, verbessern, umschmieden, zerlegen, Schläge-Zielwert)
 		var f115: String = beute.selbsttest(1)
@@ -13750,6 +13764,11 @@ func _shot() -> void:
 		print("U106CHECK done")
 	if "--posen=frage" in " ".join(args):  # ihr Fenster und der zweite Spieler standen sonst in allen Bildern danach
 		frage.posen()
+	for a225 in args:
+		if a225.begins_with("--blickbild="):
+			zonenblick.posen(Array(a225.split("=")[1].split(",")).map(func(x): return int(x)))
+		elif a225 == "--bild225":
+			tutor.lf.posen()
 	if "--startbild" in args and local_player and tutor:
 		tutor.start_posen()
 	if "--u108tut" in args and local_player and tutor:  # Update 108: Kontrollbilder Tutorial
@@ -19904,7 +19923,7 @@ func im_rand(ebene: CanvasLayer) -> Control:
 
 ## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen
 func steuert() -> bool:
-	return (in_game and overlay_kind == "") if mobile else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return (in_game and overlay_kind == "") if mobile or Engine.has_meta("tutspiel") else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func von_oben() -> bool:
