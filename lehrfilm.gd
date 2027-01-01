@@ -34,6 +34,7 @@ var seil: Node3D
 var drin := false          # war schon einmal innen, sonst zieht das Seil niemanden quer durch die Welt
 var pfiff_ab := 0
 var gefuellt := 0
+var holz_da := false       # Holz fürs Lager auch
 var geschenkt := false     # der Rest für die erste Axt kam schon von Opa
 # ---- Tasten und Lohn
 var tasten: Control
@@ -60,6 +61,7 @@ func neu() -> void:
 	wartet = 0.0
 	gefuellt = 0
 	geschenkt = false
+	holz_da = false
 	mitte = Vector3.INF
 	seil_weg()
 
@@ -70,6 +72,14 @@ func hilfe(bed: String) -> void:
 		return
 	if bed == "ausbau":
 		uebungsholz()
+	elif bed == "store" and tu.bau_k == "" and not holz_da and not headless:
+		holz_da = true  # der dicke Baum liegt weit weg im Wald: Opa hat auch hier etwas übrig
+		var me: int = main._my_id()
+		if int(main.carry.get(me, 0)) == 0:
+			var n: int = mini(3, main.bag_cap())
+			main.set_carry.rpc(me, n, n * main.zone_value(1), PackedByteArray([1, 1, 1].slice(0, n)))
+			main.play_sfx("pop", null, -2.0)
+			_lohn_zeigen(tr("Opa drückt dir %d Stämme in die Hand" % n))
 	elif bed == "tool" and tu.bau_k == "" and not geschenkt and main.tool_level == 0 and main.money < main.tool_price():
 		geschenkt = true
 		var dazu: float = main.tool_price() - main.money
@@ -184,7 +194,7 @@ func _probebaum(p: Vector3) -> Array:
 				continue
 			for seite in [-1.0, 1.0]:
 				var auf: Vector3 = tp + fall * 1.6 + Vector3(0, 1.9, 0)
-				var o: Vector3 = auf + fall.cross(Vector3.UP) * 8.6 * seite - fall * 1.0 + Vector3(0, 0.3, 0)
+				var o: Vector3 = auf + fall.cross(Vector3.UP) * 6.8 * seite - fall * 1.0 + Vector3(0, 0.3, 0)
 				if main._tree_near(o, 1.0):
 					continue
 				var s: float = float(e[0]) * 0.02
@@ -365,7 +375,7 @@ func _f_verkaufen() -> void:
 				main.play_sfx("kasse", bock, 0.0)
 				main.chips(kr.pos + Vector3(0, 1.6, 0), Color(1.0, 0.8, 0.25), 30)
 				main.float_text(kr.pos + Vector3(0, 2.9, 0), tr("+%s Geld" % main.fmt(main.zone_value(1))), Color(0.55, 1.0, 0.4), 72)
-	_szene("verkaufen", 6.4, _bogen(kr.pos + Vector3(0, 1.0, 0), 8.0, 3.6, raus.rotated(Vector3.UP, 0.8), 6.4),
+	_szene("verkaufen", 6.4, _bogen(kr.pos + Vector3(0, 1.1, 0), 6.4, 2.6, raus.rotated(Vector3.UP, 0.8), 6.4),
 		[[0.5, "Hier wird Holz zu Geld. Einfach in den grünen Kreis laufen."], [4.0, "Holz weg, Geld da! Ganz ohne Papierkram."]], tick)
 
 
@@ -742,9 +752,12 @@ func posen() -> void:
 	var sp: Array = main.shot_posen
 	sp.append(["rat", func():
 		main.cfg.tut = tu.FERTIG
-		main._pose(tu.pult.global_transform * Vector3(0.6, 0.5, -4.6), tu.pult.global_position + Vector3(0, 1.5, 0), 0.0)
+		main.carry[main._my_id()] = 9999  # voller Rucksack: das Ziel hat einen Ort
+		main._pose(tu.pult.global_transform * Vector3(0.6, 0.5, -6.2), tu.pult.global_position + Vector3(0, 2.1, 0), 0.0)
 		await get_tree().create_timer(4.0).timeout])
 	sp.append(["opa", func():
+		main.carry[main._my_id()] = 0
+		main.meld.schlange.clear()
 		var o: Vector3 = main.geschichten.opa_pos()
 		var zu: Vector3 = main._flat(main.FIRE_POS - o).normalized().rotated(Vector3.UP, 0.9)
 		main._pose(o + zu * 9.5 + Vector3(0, 0.5, 0), o + Vector3(0, 1.4, 0), 0.0)
@@ -775,10 +788,12 @@ func posen() -> void:
 		for s in [1.2, 3.4, 5.0]:
 			sp.append(["laden%d_%d" % [i, int(s * 10)], func():
 				if bild.is_empty():
-					main.ui_root.visible = true
-					bild["n"] = load("res://ladeszene.gd").neu(main, main.ui_root, i)
+					bild["l"] = CanvasLayer.new()
+					bild.l.layer = 50
+					main.add_child(bild.l)
+					bild["n"] = load("res://ladeszene.gd").neu(main, bild.l, i)
 					bild.n.set_process(false)
 				while bild.n.t < s:
 					bild.n._process(0.05)
 				await get_tree().create_timer(0.3).timeout])
-		sp.append(["ladenweg%d" % i, func(): bild.n.queue_free()])
+		sp.append(["ladenweg%d" % i, func(): bild.l.queue_free()])

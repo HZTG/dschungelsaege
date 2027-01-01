@@ -247,6 +247,7 @@ var war_arm := false
 var leer_t := 0.0
 var bau_k := ""            # Baustelle, auf die der Schritt wartet
 var bau_satz := ""
+var holz_holen := false
 var step_t := 0.0
 var weiter := false
 var ziel := Vector3.INF
@@ -796,6 +797,7 @@ func _schritt_tick(delta: float) -> void:
 	if leer_t > LEER_S:
 		leer_t = 0.0
 		main.tut_flags.erase("felled")
+		holz_holen = bed == "store"  # verkauft hat man schon, jetzt fehlt Holz fürs Lager
 		setze(_ohne_holz(bed))
 
 
@@ -968,7 +970,7 @@ func _erfuellt(bed: String, zk: String) -> bool:
 		"opa":
 			return main.beute.aexte_von(main._pname(me)).any(func(x): return int(x.m) == main.beute.OPA_M) and not main.film.an
 		"carry":
-			return int(main.carry.get(me, 0)) > 0 or main.tut_flags.get("sold", false)
+			return int(main.carry.get(me, 0)) > 0 or main.tut_flags.get("sold", false) and not holz_holen
 		"sold":
 			return main.tut_flags.get("sold", false)
 		"tool":
@@ -1143,7 +1145,7 @@ func _lehr_modus() -> String:
 
 
 func _lehr_tick(delta: float) -> void:
-	lehr.visible = true
+	lehr.visible = not main.film.an  # Opas Szene: sonst steht er vor der Kamera
 	var lp = main.local_player
 	var p: Vector3 = lp.global_position
 	var modus := _lehr_modus()

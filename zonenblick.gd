@@ -77,6 +77,7 @@ func zeigen(z: int) -> void:
 		if t < SCHNITT or not wer:
 			main.film.sagen("Lumi: " + tr(SATZ[z]))
 			return
+		main.film.titel_ab = SEK  # das Namensschild macht Platz für die Figur
 		main.film.sagen(tr(leute.LEUTE[z].n) + ": " + tr(leute.LEUTE[z].g))
 		if leute.gebaut.has(z):
 			(leute.gebaut[z].arm as Node3D).rotation.z = 2.5 + sin(t * 8.0) * 0.35

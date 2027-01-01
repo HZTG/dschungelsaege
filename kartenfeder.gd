@@ -5,10 +5,11 @@ extends RefCounted
 const LANG_S := 2.4       # das erste Mal, und wenn eine Zone dazugekommen ist
 const KURZ_S := 0.8
 const MAX_NOTIZEN := 7
+const AB_BREIT := 9.0      # schmalere Ringe (in Punkten) bekommen keine Notiz
 const ROT := Color(0.62, 0.16, 0.08)
 const NOTIZ := ["", "", "Vorsicht, Zapfen von oben!", "Farn. Farn. Noch mehr Farn.", "Hier hüpft sogar die Axt.", "Bananen nachzählen! Affen!", "Feines Holz. Nicht kleckern!", "Irgendwo hier. Glaub ich.",
 	"Hatschi!", "Klingt gut, wenn es fällt.", "Stiefel weg. Beide.", "Hier hängt noch meine Mütze.", "Dunkel. Sehr dunkel. Aua!", "Pandas: null. Bambus: zu viel.", "Laub harken? Ohne mich.",
-	"Nasse Socken, Teil zwei.", "Barfuß ist keine gute Idee.", "Frisch gefegt. War gelogen.", "Bitte nicht dranlecken!", "Die Pilze leuchten. Ich nicht.", "Leiter mitnehmen. Eine lange!",
+	"Nasse Socken, Teil zwei.", "Barfuß ist keine gute Idee.", "Frisch gefegt. War gelogen.", "Finger weg! Na gut, einen.", "Die Pilze leuchten. Ich nicht.", "Leiter mitnehmen. Eine lange!",
 	"Pssst. Hier ist es schön.", "Alles meins! Na gut, unseres.", "Stern angefasst. Heiß!", "Sonnenbrille nicht vergessen!", "Uralt. Wie Opas Socken."]
 const ZU := "Hier war noch keiner. Außer den Affen."
 const CAMP := "Hier wohnst du. Räum mal auf!"
@@ -54,10 +55,14 @@ func malen(karte_: Node) -> void:
 	var m: Node = karte.main
 	notizen = []
 	var sc: float = karte._sc()
-	for z in range(1, mini(m.MAX_ZONE, int(m.unlocked_zone) + 1) + 1):
-		var breit: float = (float(m.ZR[z]) - float(m.ZR[z - 1])) * sc
-		if breit > 48.0:
-			_notiz(text_fuer(z), karte._s(m._at_q(-PI / 2.0 + 0.55 + z * 2.1, lerpf(m.ZR[z - 1], m.ZR[z], 0.55))), -0.14 if z % 2 else 0.11)
+	for z in range(mini(m.MAX_ZONE, int(m.unlocked_zone) + 1), 0, -1):  # die neueste Zone zuerst
+		if (float(m.ZR[z]) - float(m.ZR[z - 1])) * sc < AB_BREIT or notizen.size() >= 4 and sc < 1.0:
+			continue
+		for i in 5:  # wo schon ein Name steht, rutscht die Notiz im Ring weiter
+			var da := notizen.size()
+			_notiz(text_fuer(z), karte._s(m._at_q(-PI / 2.0 + 0.55 + z * 2.1 + i * 1.3, lerpf(m.ZR[z - 1], m.ZR[z], 0.55))), -0.14 if z % 2 else 0.11)
+			if notizen.size() > da:
+				break
 	if karte.zoom >= 5.0:
 		_notiz(m.tr(CAMP), karte._s(m.CENTER + Vector3(0, 0, 30)), -0.08)
 	_notiz(m.tr(MEGA), karte._s(m.mega_pos()) + Vector2(0, 46), 0.06)

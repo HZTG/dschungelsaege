@@ -182,7 +182,13 @@ func _pc() -> void:
 					versuch += 1
 					await _pc_vor(0.9)
 			"tool":
-				await _pc_e(tu.ziel, 2.4)
+				if main.overlay_kind == "":
+					await _pc_e(tu.ziel, 2.4)
+				else:
+					await _bild("schmiedefenster")
+					_pc_knopf("VERBESSERN")
+					await _warte(0.5)
+					main.open_overlay("")
 			"ausbau":
 				if main.overlay_kind == "":
 					await _pc_e(tu.ziel, 4.2)
@@ -245,7 +251,7 @@ func _pc_e(z: Vector3, abstand: float) -> void:
 
 func _pc_knopf(text: String) -> void:
 	for b: Button in main.get_tree().root.find_children("*", "Button", true, false):
-		if is_instance_valid(b) and b.is_visible_in_tree() and not b.disabled and tr(b.text).begins_with(tr(text)):
+		if is_instance_valid(b) and b.is_visible_in_tree() and not b.disabled and (b.text.begins_with(text) or tr(b.text).begins_with(tr(text))):
 			b.pressed.emit()
 			return
 
