@@ -37,7 +37,7 @@ static func posen(main: Node, teil: String) -> void:
 				pose.call("ring%d" % w, LP.bei(w, LP.RING_R) + Vector3(0, 1.7, 0), LP.bei(w + 24.0, LP.RING_R) + Vector3(0, 1.8, 0))
 		return
 	if teil == "dorf":
-		main.cfg.tut = 999   # ohne Blase von der Waldfee
+		main.cfg.tut = main.tutor.AUS
 		flug.environment = main.get_viewport().world_3d.environment.duplicate()   # von oben ohne Dunst
 		flug.environment.fog_enabled = false
 		flug.environment.volumetric_fog_enabled = false
@@ -414,6 +414,8 @@ static func _dorf(main: Node, luft: Callable) -> void:
 	var pose := func(nm: String, los: Callable):
 		main.shot_posen.append(["dorf_" + nm, func():
 			main.day_time = zeit
+			if main.tutor.tafel:
+				main.tutor.tafel.modulate.a = 0.0   # ohne Blase von der Waldfee
 			los.call()
 			await main.get_tree().create_timer(2.5).timeout
 			main.get_tree().create_timer(1.0).timeout.connect(func(): print("DORF %s aufrufe=%d" % [nm, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]))])
