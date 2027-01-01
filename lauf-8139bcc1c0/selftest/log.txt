@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 222
-Bäume: 223350  ms: 10301
-Welt gebaut in 21450 ms
+Bäume: 223350  ms: 16720
+Welt gebaut in 30288 ms
 money after sell=114.0
 ERROR: Attempt to call RPC with unknown peer ID: 987.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
@@ -179,274 +179,271 @@ WARNING: Target object freed before starting, aborting Tweener.
      at: start (scene/animation/tween.cpp:594)
 WARNING: Target object freed before starting, aborting Tweener.
      at: start (scene/animation/tween.cpp:594)
-EREIGNIS 5.2 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 5.3 min klein viele:0
-EREIGNIS 17.3 min klein platzlos
-EREIGNIS zurueck platzlos
+EREIGNIS 5.2 min klein viele:0
 EREIGNIS 17.5 min klein viele:1
-EREIGNIS 28.2 min klein viele:2
-EREIGNIS 43.3 min klein viele:3
-EREIGNIS 56.3 min klein viele:4
-EREIGNIS 69.5 min GROSS gross:0
-EREIGNIS 81.3 min klein viele:5
-EREIGNIS 92.3 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 92.5 min klein viele:6
-EREIGNIS 105.5 min klein eins
-EREIGNIS 116.0 min klein viele:7
-EREIGNIS 130.3 min GROSS gross:1
-EREIGNIS 142.8 min klein viele:8
-EREIGNIS 157.0 min klein nachts
-EREIGNIS 170.3 min klein viele:9
-EREIGNIS 182.0 min klein viele:10
-EREIGNIS 194.8 min GROSS gross:2
-EREIGNIS 206.0 min klein viele:11
-EREIGNIS 217.2 min klein viele:12
-EREIGNIS 228.2 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 228.3 min klein viele:13
-EREIGNIS 241.2 min klein viele:14
-EREIGNIS 251.8 min klein viele:15
-EREIGNIS 263.0 min GROSS gross:0
-EREIGNIS 276.8 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 277.0 min klein viele:16
-EREIGNIS 288.2 min klein viele:17
-EREIGNIS 303.5 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 303.7 min klein viele:18
-EREIGNIS 316.5 min klein platzlos
+EREIGNIS 32.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 316.7 min klein viele:19
-EREIGNIS 330.5 min GROSS gross:1
-EREIGNIS 342.0 min klein viele:20
-EREIGNIS 356.0 min klein viele:21
-EREIGNIS 368.3 min klein viele:22
-EREIGNIS 381.5 min klein platzlos
+EREIGNIS 32.8 min klein viele:2
+EREIGNIS 43.8 min klein viele:3
+EREIGNIS 57.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 381.7 min klein viele:23
-EREIGNIS 396.2 min GROSS gross:2
-EREIGNIS 409.3 min klein platzlos
+EREIGNIS 58.0 min klein viele:4
+EREIGNIS 71.8 min GROSS gross:0
+EREIGNIS 82.8 min klein viele:5
+EREIGNIS 93.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 409.5 min klein viele:24
-EREIGNIS 420.2 min klein platzlos
+EREIGNIS 93.7 min klein viele:6
+EREIGNIS 107.7 min klein viele:7
+EREIGNIS 122.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 420.3 min klein viele:25
-EREIGNIS 434.3 min klein platzlos
+EREIGNIS 122.5 min klein viele:8
+EREIGNIS 134.8 min GROSS gross:1
+EREIGNIS 148.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 434.5 min klein viele:26
-EREIGNIS 449.7 min klein viele:27
-EREIGNIS 460.3 min GROSS gross:0
-EREIGNIS 473.8 min klein viele:28
-EREIGNIS 486.7 min klein platzlos
+EREIGNIS 148.7 min klein viele:9
+EREIGNIS 162.5 min klein eins
+EREIGNIS 175.0 min klein viele:10
+EREIGNIS 189.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 486.8 min klein viele:29
-EREIGNIS 497.8 min klein platzlos
+EREIGNIS 189.2 min klein viele:11
+EREIGNIS 203.8 min GROSS gross:2
+EREIGNIS 216.2 min klein nachts
+EREIGNIS 231.5 min klein viele:12
+EREIGNIS 243.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 498.0 min klein viele:0
-EREIGNIS 510.2 min klein platzlos
+EREIGNIS 243.7 min klein viele:13
+EREIGNIS 257.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 510.3 min klein viele:1
-EREIGNIS 524.0 min GROSS gross:1
-EREIGNIS 536.5 min klein platzlos
+EREIGNIS 257.8 min klein viele:14
+EREIGNIS 269.7 min GROSS gross:0
+EREIGNIS 284.7 min klein viele:15
+EREIGNIS 296.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 536.7 min klein viele:2
-EREIGNIS 550.5 min klein platzlos
+EREIGNIS 296.5 min klein viele:16
+EREIGNIS 311.8 min klein viele:17
+EREIGNIS 324.3 min klein viele:18
+EREIGNIS 339.3 min GROSS gross:1
+EREIGNIS 351.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 550.7 min klein viele:3
-EREIGNIS 563.8 min klein platzlos
+EREIGNIS 351.2 min klein viele:19
+EREIGNIS 365.2 min klein viele:20
+EREIGNIS 377.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 564.0 min klein viele:4
-EREIGNIS 579.0 min klein platzlos
+EREIGNIS 377.2 min klein viele:21
+EREIGNIS 387.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 579.2 min klein viele:5
-EREIGNIS 590.3 min GROSS gross:2
-EREIGNIS 603.7 min klein platzlos
+EREIGNIS 387.8 min klein viele:22
+EREIGNIS 398.7 min klein viele:23
+EREIGNIS 410.0 min GROSS gross:2
+EREIGNIS 423.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 603.8 min klein viele:6
-EREIGNIS 617.7 min klein platzlos
+EREIGNIS 423.8 min klein viele:24
+EREIGNIS 436.3 min klein viele:25
+EREIGNIS 450.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 617.8 min klein viele:7
-EREIGNIS 630.0 min klein platzlos
+EREIGNIS 451.0 min klein viele:26
+EREIGNIS 463.5 min klein viele:27
+EREIGNIS 477.3 min GROSS gross:0
+EREIGNIS 491.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 630.2 min klein viele:8
-EREIGNIS 641.5 min klein platzlos
+EREIGNIS 491.2 min klein viele:28
+EREIGNIS 503.0 min klein viele:29
+EREIGNIS 515.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 641.7 min klein viele:9
-EREIGNIS 653.3 min GROSS gross:0
-EREIGNIS 665.8 min klein platzlos
+EREIGNIS 515.3 min klein viele:0
+EREIGNIS 529.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 666.0 min klein viele:10
-EREIGNIS 678.5 min klein platzlos
+EREIGNIS 530.0 min klein viele:1
+EREIGNIS 542.5 min GROSS gross:1
+EREIGNIS 554.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 678.7 min klein viele:11
-EREIGNIS 690.3 min klein platzlos
+EREIGNIS 554.8 min klein viele:2
+EREIGNIS 566.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 690.5 min klein viele:12
-EREIGNIS 702.0 min klein platzlos
+EREIGNIS 566.5 min klein viele:3
+EREIGNIS 581.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 702.2 min klein viele:13
-EREIGNIS 714.0 min GROSS gross:1
-EREIGNIS 729.3 min klein platzlos
+EREIGNIS 582.0 min klein viele:4
+EREIGNIS 593.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 729.5 min klein viele:14
-EREIGNIS 744.7 min klein platzlos
+EREIGNIS 593.8 min klein viele:5
+EREIGNIS 608.0 min GROSS gross:2
+EREIGNIS 618.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 744.8 min klein viele:15
-EREIGNIS 756.2 min klein platzlos
+EREIGNIS 618.7 min klein viele:6
+EREIGNIS 632.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 756.3 min klein viele:16
-EREIGNIS 770.5 min klein platzlos
+EREIGNIS 632.7 min klein viele:7
+EREIGNIS 644.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 770.7 min klein viele:17
-EREIGNIS 785.3 min GROSS gross:2
-EREIGNIS 797.7 min klein platzlos
+EREIGNIS 644.2 min klein viele:8
+EREIGNIS 655.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 797.8 min klein viele:18
-EREIGNIS 812.8 min klein platzlos
+EREIGNIS 655.7 min klein viele:9
+EREIGNIS 667.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 813.0 min klein viele:19
-EREIGNIS 828.3 min klein platzlos
+EREIGNIS 667.2 min klein viele:10
+EREIGNIS 678.8 min GROSS gross:0
+EREIGNIS 693.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 828.5 min klein viele:20
-EREIGNIS 841.7 min klein platzlos
+EREIGNIS 693.5 min klein viele:11
+EREIGNIS 705.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 841.8 min klein viele:21
-EREIGNIS 855.0 min GROSS gross:0
-EREIGNIS 866.3 min klein platzlos
+EREIGNIS 705.3 min klein viele:12
+EREIGNIS 716.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 866.5 min klein viele:22
-EREIGNIS 881.5 min klein platzlos
+EREIGNIS 716.5 min klein viele:13
+EREIGNIS 730.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 881.7 min klein viele:23
-EREIGNIS 893.0 min klein platzlos
+EREIGNIS 730.3 min klein viele:14
+EREIGNIS 744.3 min GROSS gross:1
+EREIGNIS 755.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 893.2 min klein viele:24
-EREIGNIS 908.0 min klein platzlos
+EREIGNIS 755.7 min klein viele:15
+EREIGNIS 768.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 908.2 min klein viele:25
-EREIGNIS 922.2 min GROSS gross:1
-EREIGNIS 935.0 min klein platzlos
+EREIGNIS 768.8 min klein viele:16
+EREIGNIS 783.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 935.2 min klein viele:26
-EREIGNIS 949.2 min klein platzlos
+EREIGNIS 784.0 min klein viele:17
+EREIGNIS 796.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 949.3 min klein viele:27
-EREIGNIS 961.7 min klein platzlos
+EREIGNIS 796.7 min klein viele:18
+EREIGNIS 811.3 min GROSS gross:2
+EREIGNIS 825.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 961.8 min klein viele:28
-EREIGNIS 977.0 min klein platzlos
+EREIGNIS 825.3 min klein viele:19
+EREIGNIS 838.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 977.2 min klein viele:29
-EREIGNIS 992.3 min GROSS gross:2
-EREIGNIS 1003.0 min klein platzlos
+EREIGNIS 838.7 min klein viele:20
+EREIGNIS 852.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1003.2 min klein viele:0
-EREIGNIS 1016.7 min klein platzlos
+EREIGNIS 852.5 min klein viele:21
+EREIGNIS 866.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1016.8 min klein viele:1
-EREIGNIS 1031.2 min klein platzlos
+EREIGNIS 866.3 min klein viele:22
+EREIGNIS 878.3 min GROSS gross:0
+EREIGNIS 892.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1031.3 min klein viele:2
-EREIGNIS 1045.5 min klein platzlos
+EREIGNIS 892.2 min klein viele:23
+EREIGNIS 905.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1045.7 min klein viele:3
-EREIGNIS 1058.7 min GROSS gross:0
-EREIGNIS 1070.5 min klein platzlos
+EREIGNIS 906.0 min klein viele:24
+EREIGNIS 917.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1070.7 min klein viele:4
-EREIGNIS 1081.7 min klein platzlos
+EREIGNIS 917.2 min klein viele:25
+EREIGNIS 930.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1081.8 min klein viele:5
-EREIGNIS 1095.7 min klein platzlos
+EREIGNIS 930.8 min klein viele:26
+EREIGNIS 944.2 min GROSS gross:1
+EREIGNIS 955.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1095.8 min klein viele:6
-EREIGNIS 1108.7 min klein platzlos
+EREIGNIS 955.5 min klein viele:27
+EREIGNIS 968.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1108.8 min klein viele:7
-EREIGNIS 1122.7 min GROSS gross:1
-EREIGNIS 1137.2 min klein platzlos
+EREIGNIS 968.2 min klein viele:28
+EREIGNIS 978.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1137.3 min klein viele:8
-EREIGNIS 1148.2 min klein platzlos
+EREIGNIS 978.8 min klein viele:29
+EREIGNIS 993.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1148.3 min klein viele:9
-EREIGNIS 1160.7 min klein platzlos
+EREIGNIS 993.5 min klein viele:0
+EREIGNIS 1007.8 min GROSS gross:2
+EREIGNIS 1021.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1160.8 min klein viele:10
-EREIGNIS 1173.7 min klein platzlos
+EREIGNIS 1021.8 min klein viele:1
+EREIGNIS 1035.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1173.8 min klein viele:11
-EREIGNIS 1186.0 min GROSS gross:2
-EREIGNIS 1197.7 min klein platzlos
+EREIGNIS 1036.0 min klein viele:2
+EREIGNIS 1051.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1197.8 min klein viele:12
-EREIGNIS 1209.7 min klein platzlos
+EREIGNIS 1051.5 min klein viele:3
+EREIGNIS 1064.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1209.8 min klein viele:13
-EREIGNIS 1224.0 min klein platzlos
+EREIGNIS 1064.7 min klein viele:4
+EREIGNIS 1078.5 min GROSS gross:0
+EREIGNIS 1091.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1224.2 min klein viele:14
-EREIGNIS 1239.3 min klein platzlos
+EREIGNIS 1091.8 min klein viele:5
+EREIGNIS 1105.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1239.5 min klein viele:15
-EREIGNIS 1250.2 min GROSS gross:0
-EREIGNIS 1264.3 min klein platzlos
+EREIGNIS 1105.7 min klein viele:6
+EREIGNIS 1118.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1264.5 min klein viele:16
-EREIGNIS 1275.3 min klein platzlos
+EREIGNIS 1119.0 min klein viele:7
+EREIGNIS 1133.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1275.5 min klein viele:17
-EREIGNIS 1289.2 min klein platzlos
+EREIGNIS 1133.5 min klein viele:8
+EREIGNIS 1147.0 min GROSS gross:1
+EREIGNIS 1162.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1289.3 min klein viele:18
-EREIGNIS 1302.0 min klein platzlos
+EREIGNIS 1162.5 min klein viele:9
+EREIGNIS 1176.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1302.2 min klein viele:19
-EREIGNIS 1313.8 min GROSS gross:1
-EREIGNIS 1327.3 min klein platzlos
+EREIGNIS 1176.5 min klein viele:10
+EREIGNIS 1190.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1327.5 min klein viele:20
-EREIGNIS 1338.0 min klein platzlos
+EREIGNIS 1190.8 min klein viele:11
+EREIGNIS 1203.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1338.2 min klein viele:21
-EREIGNIS 1349.3 min klein platzlos
+EREIGNIS 1203.7 min klein viele:12
+EREIGNIS 1217.8 min GROSS gross:2
+EREIGNIS 1233.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1349.5 min klein viele:22
-EREIGNIS 1361.8 min klein platzlos
+EREIGNIS 1233.2 min klein viele:13
+EREIGNIS 1245.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1362.0 min klein viele:23
-EREIGNIS 1372.5 min klein platzlos
+EREIGNIS 1245.7 min klein viele:14
+EREIGNIS 1258.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1372.7 min klein viele:24
-EREIGNIS 1385.7 min GROSS gross:2
-EREIGNIS 1398.5 min klein platzlos
+EREIGNIS 1259.0 min klein viele:15
+EREIGNIS 1271.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1398.7 min klein viele:25
-EREIGNIS 1412.3 min klein platzlos
+EREIGNIS 1271.2 min klein viele:16
+EREIGNIS 1284.2 min GROSS gross:0
+EREIGNIS 1295.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1412.5 min klein viele:26
-EREIGNIS 1425.5 min klein platzlos
+EREIGNIS 1295.5 min klein viele:17
+EREIGNIS 1309.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1425.7 min klein viele:27
-EREIGNIS 1437.8 min klein platzlos
+EREIGNIS 1310.0 min klein viele:18
+EREIGNIS 1323.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1438.0 min klein viele:28
-EREIGNIS 1449.8 min GROSS gross:0
-EREIGNIS 1462.0 min klein platzlos
+EREIGNIS 1323.2 min klein viele:19
+EREIGNIS 1335.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1462.2 min klein viele:29
-EREIGNIS 1474.8 min klein platzlos
+EREIGNIS 1335.2 min klein viele:20
+EREIGNIS 1349.3 min GROSS gross:1
+EREIGNIS 1364.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1475.0 min klein viele:0
-EREIGNIS 1486.8 min klein platzlos
+EREIGNIS 1364.7 min klein viele:21
+EREIGNIS 1376.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1487.0 min klein viele:1
-EREIGNISUHR 25 h: 116 Ereignisse, 35 Arten
+EREIGNIS 1376.3 min klein viele:22
+EREIGNIS 1389.5 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1389.7 min klein viele:23
+EREIGNIS 1404.5 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1404.7 min klein viele:24
+EREIGNIS 1415.5 min GROSS gross:2
+EREIGNIS 1428.7 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1428.8 min klein viele:25
+EREIGNIS 1442.7 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1442.8 min klein viele:26
+EREIGNIS 1458.0 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1458.2 min klein viele:27
+EREIGNIS 1473.3 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1473.5 min klein viele:28
+EREIGNIS 1486.3 min GROSS gross:0
+EREIGNISUHR 25 h: 113 Ereignisse, 35 Arten
 FUNDPLAN früher 179 Sachen auf einmal, jetzt im Schnitt 18.2
-ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 4948
-KLANG erzeugt in 667 ms
+ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 7883
+KLANG erzeugt in 1151 ms
 KLANG hk_holz_0_0    0.34 s  spitze 0.60  rms -22.7 dB
 KLANG hk_holz_0_1    0.34 s  spitze 0.58  rms -22.7 dB
 KLANG hk_holz_0_2    0.34 s  spitze 0.60  rms -22.7 dB
@@ -586,7 +583,7 @@ INDUSTRIE selbsttest ok
 WERKBANK2 selbsttest ok
 SACHEN selbsttest ok
 MORGENROT 260 von 223350 Bäumen an Tag 3, in 24 Zonen
-WIESEN 4990 Büschel in 24 Blöcken, 14.2 ms je Block, Vorarbeit höchstens 1.9 ms
+WIESEN 4990 Büschel in 24 Blöcken, 21.6 ms je Block, Vorarbeit höchstens 2.5 ms
 ZONENLEUTE Platzsuche 0 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 2 Bäumen
@@ -645,15 +642,15 @@ ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-BOWLING gerade 10, schief 9, Rand 0, Zufall 5.1, alle zehn 23 von 200
+BOWLING gerade 10, schief 9, Rand 0, Zufall 5.2, alle zehn 32 von 200
 TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
-KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [4, 4]
+KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [3, 5]
 RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
-SCHNEEBALL Vorsprung im Schnitt: { "wirft": 10.5, "nichts": -4.5 }
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 9.66666666666667, "nichts": -5.5 }
 FERNORT momo Zone 12 (-553.6817, 0.0, 401.191) Bäume weg 0 Fehler: []
 FERNORT popcorn Zone 16 (185.0447, 0.0, -467.004) Bäume weg 0 Fehler: []
 FERNORT hatschi Zone 19 (-1126.908, 0.0, 428.8929) Bäume weg 0 Fehler: []
-WOLKENSCHAFE drin nach 28 s: 15
+WOLKENSCHAFE drin nach 31 s: 15
 FERNORT schafe Zone 20 (919.1783, 0.0, -125.276) Bäume weg 0 Fehler: []
 FERNORT kranich Zone 21 (618.6616, 0.0, 1209.189) Bäume weg 0 Fehler: []
 FERNORT vogelband Zone 7 (178.8581, 0.0, 582.1035) Bäume weg 0 Fehler: []
@@ -789,7 +786,7 @@ BURG 46 Treffer allein
 WALDWUNSCH burg Zone 5 frei 4.2 []
 WUENSCHE ["ziel1 5.90 K", "ziel2 6.30 K", "ziel3 6.30 K", "tanzboden 1.70 K", "glitzerkugel 1.90 K", "tier_tukan 6.90 K", "tier_krokodil 6.90 K", "tier_affe 7.00 K", "tier_schildkroete 7.40 K", "seifenblasen 7.40 K", "regenbogen 5.30 K", "klopsine 6.50 K", "krabbe 3.40 K", "krabben_kinder 2.80 K", "krabben_hut 3.40 K", "blechdrache 3.90 K", "drachen_baby 4.10 K", "drachen_feuer 4.90 K", "schaukelstuhl 4.50 K", "riesen_katze 4.90 K", "riesen_lampe 4.90 K", "kettenflieger 6.50 K", "gluehglas 5.80 K", "pilz_kapelle 5.20 K", "sumo 6.40 K", "sumo_huhn 5.50 K", "blueten_kanone 10.0 K", "riesenrad 14.0 K", "rad_lichter 10.0 K", "rad_musik 11.9 K", "sternrakete 17.3 K", "feuer_stern 13.3 K", "feuer_kapi 17.6 K", "holzriese 30.2 K", "riese_hut 18.6 K", "riese_herz 18.6 K", "burg 412 K", "burg_turm 1.67 Mio", "burg_gang 2.09 Mio", "burg_saal 1.62 Mio", "burg_schleuder 445 K", "burg_drache 591 K"] Zonen-Preise ["7.83 K", "9.90 K", "12.5 K", "15.8 K", "20.9 K", "27.7 K", "36.6 K", "48.5 K", "64.1 K", "84.9 K", "112 K", "148 K", "196 K", "259 K", "343 K", "455 K", "602 K", "796 K", "1.05 Mio", "1.39 Mio"]
 CAMPBESUCH hängen: []
-KLAVIER 32.0 s Musik in 287 ms, 689 kB
+KLAVIER 32.0 s Musik in 330 ms, 689 kB
 FERNORT streit Zone 3 (135.8377, 0.0, 318.5351) Bäume weg 0 Fehler: []
 FERNORT netz Zone 5 (-119.5787, 0.0, 131.8999) Bäume weg 0 Fehler: []
 FERNORT schlange Zone 2 (111.8896, 0.0, 299.9361) Bäume weg 12 Fehler: []
@@ -806,7 +803,7 @@ GROSSTIER TanteEmma je freie Zone ab 3: [17, 18, 31, 38, 45, 66, 66]
 GROSSTIER TanteEmma: 66 m Weg, Zone 6 bis 8, engste Stelle 2.9 m (halbe Breite 2.6)
 GROSSTIER Wummbo je freie Zone ab 7: [30, 39, 39]
 GROSSTIER Wummbo: 39 m Weg, Zone 7 bis 7, engste Stelle 5.9 m (halbe Breite 5.0)
-DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 313 ms, längster 13 ms
+DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 464 ms, längster 18 ms
 FERNORT domino Zone 6 (223.5897, 0.0, 389.7235) Bäume weg 0 Fehler: []
 FERNORT tilda Zone 1 (-82.38013, 0.0, 299.2738) Bäume weg 6 Fehler: []
 KULLERTAL Strecke 752 m, Abkürzung 106 statt 138 m
@@ -817,15 +814,15 @@ EISANGELN alle zehn nach 13 Zügen
 DACKELSCHLITTEN 46 m, ohne Wurst 57 s, mit Wurst 26 s
 BOBFAHRT 474 m, ohne Lenken [41.1, 3, 15.4], gut gelenkt [32.2, 0, 17.1] [Sekunden, umgekippt, m/s]
 EISHOCKEY Pinguine allein: Tor 1 nach 46 s
-SEIFENKISTE Zeiten { "[0, 0, 0, 0]": 45.0, "[1, 2, 0, 5]": 43.2, "[2, 0, 1, 2]": 44.0, "[3, 1, 2, 1]": 40.7, "[4, 3, 2, 4]": 42.6, "[3, 3, 2, 2]": 41.8 }
+SEIFENKISTE Zeiten { "[0, 0, 0, 0]": 45.3, "[1, 2, 0, 5]": 43.4, "[2, 0, 1, 2]": 44.1, "[3, 1, 2, 1]": 40.6, "[4, 3, 2, 4]": 42.7, "[3, 3, 2, 2]": 41.9 }
 YETI Zone 3, Socke 39 m weg
 FERNORT yeti Zone 3 (135.4444, 0.0, 319.4545) Bäume weg 0 Fehler: []
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-REGIE Zone 1: Platz in 23 von 30 Fällen
-REGIE Zone 2: Platz in 27 von 30 Fällen
-REGIE Zone 3: Platz in 27 von 30 Fällen
-REGIE Zone 6: Platz in 17 von 30 Fällen
+REGIE Zone 1: Platz in 27 von 30 Fällen
+REGIE Zone 2: Platz in 28 von 30 Fällen
+REGIE Zone 3: Platz in 28 von 30 Fällen
+REGIE Zone 6: Platz in 18 von 30 Fällen
 FERNORT telefon Zone 2 (108.6143, 0.0, 191.0782) Bäume weg 9 Fehler: []
 FERNORT maulwurf Zone 1 (63.8928, 0.0, 195.7791) Bäume weg 8 Fehler: []
 FERNORT windrad Zone 5 (-118.0041, 0.0, 130.6668) Bäume weg 0 Fehler: []
@@ -841,23 +838,23 @@ FERNORT krimi Zone 11 (-545.1646, 0.0, 362.0964) Bäume weg 0 Fehler: []
 FERNORT loch8 Zone 8 (-467.575, 0.0, 250.0381) Bäume weg 0 Fehler: []
 FERNORT loch10 Zone 10 (397.1431, 0.0, 433.4477) Bäume weg 0 Fehler: []
 FERNORT loch13 Zone 13 (568.3071, 0.0, 35.68153) Bäume weg 0 Fehler: []
-RIESEN217 ohne Platz: [], Suche je Zone 16 ms
+RIESEN217 ohne Platz: [], Suche je Zone 21 ms
 RIESEN217 reine Hackzeit: allein 105 s, zu zweit 178 s, zu viert 214 s
 LICHTUNG216 Platz gefunden: 8 von 8
-NACHTGLUT 183 Pflanzen, 25 Felder in 151.7 ms
+NACHTGLUT 140 Pflanzen, 25 Felder in 244.5 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 28.9 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 1.2 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 25.1 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 1.6 ms
+NACHTREGIE nachtparty Radius 4.7, Aufbau 0.0 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 45.3 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 2.3 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 18.2 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 1.1 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 28.4 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 2.0 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 27.9 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 1.0 ms
-NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 20.5 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 0.8 ms
-NACHTREGIE Platz gefunden: 12 von 12, im Schnitt 54 Bilder zu 1,5 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 41.9 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 1.9 ms
+NACHTREGIE Platz gefunden: 12 von 12, im Schnitt 124 Bilder zu 1,5 ms
 WALDPLATZ { "stiefel": 25, "versteck": 71, "schwer": 50, "ding": 292, "zerhau": 165, "knochen": 12 }, Anfang 0 ms, längster Schritt 0 ms, Fehler: []
 U125 SELBSTTEST 290 Module, Fehler: []
 TIPPS passend in Zone 1, 3, 8, 25: [195, 304, 373, 455]
@@ -875,6 +872,14 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
@@ -905,14 +910,6 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
@@ -987,6 +984,14 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
@@ -1040,14 +1045,6 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -1519,8 +1516,8 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 FAEHIG selbsttest []
-U107 fenster+fabrik+minikarte geprueft, gemalt=356
-fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +278.27217000071 { "Bretter": 20, "Geld": 278.27217 }
+U107 fenster+fabrik+minikarte geprueft, gemalt=364
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +288.391158001032 { "Bretter": 20, "Geld": 288.391158 }
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 WARNING: incorrect header check
@@ -1529,8 +1526,8 @@ ERROR: Decompression failed.
    at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
 PROBE ENDE Zone 2
 PROBE ENDE Zone 2
-FAHRER Runde in 127 s, 8 Stämme, 1.83 K Geld
-Figur: höchstens 5894 Dreiecke, 90 Netze gemerkt
+FAHRER Runde in 127 s, 8 Stämme, 1.90 K Geld
+Figur: höchstens 5994 Dreiecke, 90 Netze gemerkt
 ERROR: Attempt to call RPC with unknown peer ID: 71.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 72.
@@ -1539,8 +1536,8 @@ ERROR: Attempt to call RPC with unknown peer ID: 73.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 76.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-NEBELTAL selbsttest ok, Stufen 5 Äxte 9
-SELFTEST OK [] id=1 players=1 money=1.10 Mio tool=0 trees=223350 alive=221029 drops=333 specials=2
+NEBELTAL selbsttest ok, Stufen 5 Äxte 10
+SELFTEST OK [] id=1 players=1 money=1.10 Mio tool=0 trees=223350 alive=221029 drops=210 specials=2
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
@@ -1578,4 +1575,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 38 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=381
+FERTIG code=0 sekunden=540
