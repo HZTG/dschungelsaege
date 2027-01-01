@@ -123,9 +123,9 @@ func schauer(nr: int) -> void:
 		var f: Dictionary = leute.dazu(i, von, ziele[rng.randi() % ziele.size()], 0.3 + i * 0.9)
 		f["weg"] = true   # hinter der Tür ist er weg
 		_schutz(f, i)
-		for t in f.k.find_children("*", "MeshInstance3D", true, false):  # bei Regen ist die Sonne weg: nur der Rumpf wirft Schatten
-			if t != f.k.get_child(0):
-				t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for mi in f.k.find_children("*", "MeshInstance3D", true, false):  # bei Regen ist die Sonne weg: nur der Rumpf wirft Schatten
+			if mi != f.k.get_child(0):
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_waesche_rein(rng)
 	_taenzer_los(nr, rng)
 
