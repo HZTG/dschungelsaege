@@ -20,6 +20,7 @@ var drin := false              # die Wäsche ist drin
 var nass := false
 var takt := 0.0
 var gesucht := false           # Leinen schon gesucht?
+var gesehen := false           # dieser Schauer war schon dran
 var zeigen := false            # nur für Bilder: es regnet auf jeden Fall
 var netze := {}
 
@@ -91,12 +92,13 @@ func _process(delta: float) -> void:
 	if not gesucht and main.campschmuck and not main.campschmuck.stellen.is_empty():
 		_waesche()
 	var da: bool = main._flat(main.local_player.global_position).distance_to(LP.MITTE) < WEIT
-	if regnet() != nass:
-		nass = not nass
-		if nass and da:
-			schauer(main.draussen.klima.tage() * 8 + int(main.day_time * 3.0))
-		elif not nass:
-			trocken()
+	if nass and not regnet():
+		trocken()
+		gesehen = false
+	nass = regnet()
+	if nass and da and not gesehen:  # einmal je Schauer, auch wenn man erst mittendrin ins Camp kommt
+		gesehen = true
+		schauer(main.draussen.klima.tage() * 8 + int(main.day_time * 3.0))
 	elif not da and leute:
 		leute.leeren()
 		_taenzer_weg()
@@ -362,6 +364,7 @@ func posen() -> void:
 	main.shot_posen.append(["regen_tanz", func():
 		main.day_time = 0.5
 		zeigen = true
+		gesehen = false
 		main.world_event = "regen"
 		main.event_left = 900.0
 		main._pose(LP.MITTE + Vector3(0, 0.1, 12), LP.MITTE, 0.0)
