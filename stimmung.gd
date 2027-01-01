@@ -2,12 +2,18 @@ extends "res://zielmodul.gd"
 ## Update 223 "Ruhiger Wald": Stimmung und kleine Folgen. Hält die Teile zusammen, damit sie in den großen Dateien nur eine Zeile brauchen.
 ## atem   waldatem.gd      der Wald hält die Luft an, bevor ein dicker Baum fällt
 ## nebel  morgennebel.gd   Morgennebel zwischen den Stämmen, Sonnenstrahlen darin
+## spaene spaenebart.gd    Holzspäne bleiben im Bart hängen und werden herausgeschüttelt
+## sack   vollsack.gd      ein voller Rucksack sieht voll aus
 
-const TEILE := [["atem", "res://waldatem.gd", "WaldAtem"], ["nebel", "res://morgennebel.gd", "MorgenNebel"]]
+const TEILE := [["atem", "res://waldatem.gd", "WaldAtem"], ["nebel", "res://morgennebel.gd", "MorgenNebel"], ["spaene", "res://spaenebart.gd", "SpaeneBart"],
+	["sack", "res://vollsack.gd", "VollSack"]]
 
 var atem: Node
 var nebel: Node
+var spaene: Node
+var sack: Node
 var teile: Array = []
+var kam: Camera3D          # nur für Bilder
 
 
 func _ready() -> void:
@@ -26,6 +32,12 @@ func bauen() -> void:
 		n.bauen()
 
 
+## player.gd in jedem Bild, vor dem Nachschwingen (bewegung.gd)
+func haltung(p: Node3D, moved: float, delta: float) -> void:
+	spaene.haltung(p, moved, delta)
+	sack.haltung(p, moved, delta)
+
+
 func selbsttest() -> Array:
 	var f := []
 	for n in teile:
@@ -35,5 +47,25 @@ func selbsttest() -> Array:
 
 ## --spass=stimmung
 func posen() -> void:
+	var ab: int = main.shot_posen.size()
 	for n in teile:
 		n.posen()
+	for i in range(ab, main.shot_posen.size()):
+		var f: Callable = main.shot_posen[i][1]
+		main.shot_posen[i][1] = func():
+			if kam:
+				kam.queue_free()
+				kam = null
+				main.local_player.cam.current = true
+			await f.call()
+
+
+## Nur Bilder: eigene Figur bei o, Blick nach -z. Kamera und Ziel von ihr aus gesehen
+func figur(o: Vector3, von: Vector3, zu: Vector3) -> void:
+	main._pose(o, o + Vector3(0, 0, -5), 0.0)
+	main.local_player.model.visible = true
+	kam = Camera3D.new()
+	add_child(kam)
+	kam.fov = 50.0
+	kam.look_at_from_position(o + von, o + zu)
+	kam.current = true
