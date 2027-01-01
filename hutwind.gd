@@ -246,6 +246,7 @@ func posen() -> void:
 	for w in [["flug", "", 0, 0.45], ["liegt", "", 2, 2.0], ["kapi", "kapi", 2, 2.6], ["kueken", "kueken", 2, 2.6], ["strauss", "strauss", 2, 2.6], ["pingu", "pingu", 2, 2.6]]:
 		main.shot_posen.append(["hutwind_" + w[0], func():
 			main.day_time = 0.45
+			main.unlocked_zone = maxi(3, main.unlocked_zone)
 			var o := wegstelle(2, 1.0)
 			var p = main.local_player
 			p.global_position = o

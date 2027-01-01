@@ -637,7 +637,6 @@ func selbsttest() -> Array:
 		req_graben(i)
 	if main.t_state[i] != 3 or not main.tree_teile(i).is_empty() or not weg_.has(i):
 		f.append("stumpf: nach drei Hieben noch da (Zustand %d)" % main.t_state[i])
-	main.local_player.global_position += Vector3(30, 0, 0)
 	main.t_state[i] = 1  # Update 223: der Wurzelhaken räumt Stumpf und Stamm weg
 	weg_.clear()
 	main.spawn_drop(990001, main.tree_pos(i) + Vector3(2, 0.3, 0), "holz", 1, 1)
@@ -648,6 +647,7 @@ func selbsttest() -> Array:
 	if main.drops.has(990001) or int(main.carry.get(1, 0)) < 1:
 		f.append("stumpf: Haken lässt Stämme liegen")
 	main._set_carry_list(1, trug)
+	main.local_player.global_position += Vector3(30, 0, 0)
 	main.t_state[i] = 3
 	weg_[i] = 0
 	takt = 0.0
