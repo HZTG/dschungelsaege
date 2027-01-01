@@ -120,6 +120,8 @@ func _process(delta: float) -> void:
 func _pc() -> void:
 	var tu: Node = main.tutor
 	var lp = main.local_player
+	if DisplayServer.get_name() == "headless":  # ohne Fenster lässt sich die Maus nicht fangen
+		Engine.set_meta("tutspiel", true)
 	Engine.time_scale = 1.0 if DisplayServer.get_name() == "headless" else 0.5  # ohne Grafikkarte nur wenige Bilder pro Sekunde
 	while main.anfang.phase != "" or main.anfang.neu:
 		if main.anfang.phase == "figur":

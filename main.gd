@@ -19923,7 +19923,7 @@ func im_rand(ebene: CanvasLayer) -> Control:
 
 ## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen
 func steuert() -> bool:
-	return (in_game and overlay_kind == "") if mobile else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return (in_game and overlay_kind == "") if mobile or Engine.has_meta("tutspiel") else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func von_oben() -> bool:
