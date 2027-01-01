@@ -17379,7 +17379,9 @@ func _fill_racks() -> void:
 			mm.multimesh.mesh = log_mesh
 			mm.material_override = log_mat
 			lg.add_child(mm)
-		if mm.multimesh.instance_count != lagen.size():
+		if node == tr:  # Update 224: hier rollt jeder neue Stamm sichtbar hinein
+			funktionen.lagerhaus.einraeumen(mm.multimesh, lagen, have)
+		elif mm.multimesh.instance_count != lagen.size():
 			mm.multimesh.instance_count = lagen.size()
 			for i in lagen.size():
 				mm.multimesh.set_instance_transform(i, lagen[i])
