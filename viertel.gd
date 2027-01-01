@@ -554,6 +554,8 @@ func _lat_ok(p: Vector3, cw) -> bool:
 		return false
 	if p.distance_to(main.LP.ort("auktion") + Basis(Vector3.UP, main.LP.dreh("auktion")) * Vector3(0, 0, -3.9)) < 4.5:  # dort stehen die Bänke der Tiere (spiel.gd)
 		return false
+	if p.distance_to(main.LP.ort("erfinder")) < 5.8 or p.distance_to(main.LP.ort("HolzTurm")) < 3.7:  # Baumhütte und Tafel am Holzturm ragen über ihren Platz
+		return false
 	if cw.torfuesse().any(func(q): return q.distance_to(p) < 0.9):
 		return false
 	for l in laternen_weg + laternen_fest:

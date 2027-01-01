@@ -79,7 +79,7 @@ func _schritt(z: int) -> void:
 	rng.seed = hash("%s%d" % [w[0], z])
 	var start := rng.randi() % int(main.TRAILS)
 	rng.seed = hash("%s%d,%d" % [w[0], z, n])
-	for v in 220:
+	for v in 220 if z > 1 else 900:   # Runde 224: Zone 1 ist hinter dem größeren Dorf schmal
 		if v == 150:  # eng: lieber etwas Kleines als nichts
 			w[2] = 0.65
 		var k: int = (start + n + (v / 30)) % int(main.TRAILS)
