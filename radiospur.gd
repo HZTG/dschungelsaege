@@ -97,7 +97,14 @@ func _host() -> void:
 	var l := moeglich()
 	if not l.is_empty() and Time.get_ticks_msec() > such_ms:
 		such_ms = Time.get_ticks_msec() + 15000  # gerade alles zugewachsen: nicht jede Sekunde neu suchen
-		_neu(l.pick_random())
+		l = main.ereignisse.waehle("spur", l)
+		if l.is_empty() or main.ereignisse.ruht():
+			return
+		var i: int = l.pick_random()
+		if main.ereignisse.darf("spur:%d" % i):
+			_neu(i)
+			if akt().is_empty():
+				main.ereignisse.doch_nicht("spur:%d" % i)
 
 
 func _neu(i: int) -> void:
