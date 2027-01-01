@@ -1,1 +1,1 @@
-[{"name":"ruf","bild":true,"minuten":20,"args":"--shot --host --port=7000 --spass=stimmung,stumpfsitz --posen=regen_ruf,stumpfsitz --deutsch"},{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"}]
+[{"name":"ruf","bild":true,"minuten":20,"args":"--shot --host --port=7000 --spass=stimmung,stumpfsitz,stumpf --posen=regen_ruf,stumpfsitz_duenn,stumpfsitz_dick,stumpf_haken_raus,stumpf_haken_buendel,stumpf_haken_glatt --deutsch"},{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"}]

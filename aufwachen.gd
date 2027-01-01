@@ -449,3 +449,18 @@ func posen() -> void:
 			await get_tree().create_timer(zeit[i]).timeout
 			fk.team.quatsch.tun[main.local_player.peer_id].f = func(p, _t): _pose(p, zeit[i])])
 	main.shot_posen.append(["wach_ende", func(): ende(main.local_player.peer_id)])
+	main.shot_posen.append(["wach_echt", func():  # der ganze Weg: hinlegen, die Nacht rauscht vorbei, aufstehen
+		var b: Node = fk.schlafplatz
+		b.node.visible = true
+		main.day_time = 0.9
+		main._pose(b.wo(Vector3(0, 0.1, -3.0)), b.node.global_position, 0.0)
+		await get_tree().create_timer(0.5).timeout
+		b.req_liegen(true)
+		for i in 400:
+			await get_tree().process_frame
+			if not wer.is_empty() and wer.values()[0].t > 0.05:
+				break
+		print("WACH ", wer, " liege ", b.liege, " Uhr ", main.day_time)
+		for peer in wer:
+			wer[peer].t = -99.0
+			fk.team.quatsch.tun[peer].dauer = 99.0])

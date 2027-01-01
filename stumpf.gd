@@ -38,6 +38,7 @@ var e_i := -1                  # an diesem Stumpf halte ich gerade [E]
 var e_ms := 0
 var zieht := {}                # Spieler -> [Haken, Beginn in ms, Stumpf-Ort]: auf jedem Rechner
 var netze := {}
+var foto := -1.0               # nur für Bilder: hier bleibt der Haken stehen
 
 
 # ---------------------------------------------------------------- Wachsen
@@ -130,7 +131,7 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- Ausgraben
 
 func target(pos: Vector3) -> Array:
-	if fk.stumpfsitz.ich_sitze() or main.zone_at(pos) < 1 or main.cave_of(pos) >= 0:
+	if main.zone_at(pos) < 1 or main.cave_of(pos) >= 0 or fk.stumpfsitz.ich_sitze():
 		return []
 	var best := -1
 	var bd := WEIT
@@ -253,6 +254,7 @@ func _netz(nm: String) -> ArrayMesh:
 func _teil(nm: String, eltern: Node3D) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _netz(nm)
+	mi.set_meta("umriss", true)  # interact.gd: der Haken in der Hand bekommt keinen Rand
 	mi.material_override = main.zonen.blick_stoff
 	eltern.add_child(mi)
 	return mi
@@ -313,16 +315,27 @@ func _raus(k: int, o: Vector3, nr: int) -> void:
 		return
 	var r: float = clampf(main.tree_r(k), 0.3, 1.4)
 	var g := ding("Grube", main, ort, r * 1.5)
-	fort(g, 15.0)
+	_versinkt(g, 0.9)
 	_erde_fliegt(ort, r, 3 if main.mobile or nr > 6 else 6)
 	main.play_sfx("pop", ort, 2.0, 0.75 + 0.06 * (nr % 8))  # jeder ein bisschen höher
 	main.play_sfx("plumps", ort, -3.0, 0.8)
 	var st := ding("WurzelStumpf", main, ort, r * 1.7)
-	var weg: Vector3 = (ort - o).normalized() if ort.distance_to(o) > 0.5 else Vector3(1, 0, 0)
+	var ich: Vector3 = main._flat(main.local_player.global_position)
+	var weg: Vector3 = (ort - (o if ort.distance_to(o) > 0.5 else ich)).normalized()  # der am Haken fliegt von einem weg, nicht ins Gesicht
 	var hin := ort + weg * (r + 0.9) + Vector3(0, r * 0.7, 0)
 	bogen(st, ort + Vector3(0, 0.2, 0), hin, 2.4 + 0.3 * (nr % 3), 0.85, func(): main.play_sfx("plumps", hin, -4.0, 0.9))
 	st.create_tween().tween_property(st, "rotation", Vector3(2.2 + TAU, 0.5 * nr, 1.1), 0.85)
-	fort(st, 4.0 + 0.15 * nr)
+	_versinkt(st, 1.7)
+
+
+## Loch und Wurzeln nach dem Haken: weich in den Boden, nach gut 3 Sekunden ist die Wiese wieder glatt (Wunsch aus der Prüfung)
+func _versinkt(n: Node3D, nach: float) -> void:
+	if n == null:
+		return
+	var tw := n.create_tween().set_parallel()
+	tw.tween_property(n, "scale", n.scale * 0.3, 3.4 - nach).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN).set_delay(nach)
+	tw.tween_property(n, "position:y", -1.2, 3.4 - nach).as_relative().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN).set_delay(nach)
+	tw.chain().tween_callback(n.queue_free)
 
 
 ## Was nicht in die Rucksäcke passt: ein Bündel mit Seil, das allein Richtung Lager hüpft
@@ -376,11 +389,14 @@ func buendel_fx(o: Vector3, ids: PackedInt32Array) -> void:
 func _haken_bild(s: int) -> void:
 	var z: Array = zieht[s]
 	var p = main._player(s)
-	var t := (Time.get_ticks_msec() - int(z[1])) / 1000.0
+	var t := _zeit(z)
 	if p == null or t > 1.75:
 		if is_instance_valid(z[0]):
 			z[0].queue_free()
 		zieht.erase(s)
+		if p:  # die Axt kommt zurück in die Hand
+			p.shown_tier = -1
+			p.shown_sammel = -9
 		return
 	var h: Node3D = z[0]
 	var vor: Vector3 = (main._flat(z[2]) - main._flat(p.global_position)).normalized()
@@ -396,6 +412,10 @@ func _haken_bild(s: int) -> void:
 	h.scale = Vector3.ONE * (1.0 - smoothstep(1.6, 1.75, t) * 0.95)
 
 
+func _zeit(z: Array) -> float:
+	return foto if foto >= 0.0 else (Time.get_ticks_msec() - int(z[1])) / 1000.0
+
+
 static func _zug(t: float) -> float:
 	return 0.0 if t < 0.4 or t > 1.35 else absf(sin((t - 0.4) / 0.32 * PI)) * 0.6 + 0.4
 
@@ -404,7 +424,7 @@ static func _zug(t: float) -> float:
 func haltung(p: Node3D) -> void:
 	if not zieht.has(p.peer_id) or not is_instance_valid(zieht[p.peer_id][0]):
 		return
-	var t := (Time.get_ticks_msec() - int(zieht[p.peer_id][1])) / 1000.0
+	var t := _zeit(zieht[p.peer_id])
 	var h: Node3D = zieht[p.peer_id][0]
 	p.model.rotation.x = -0.34 * _zug(t) if t > 0.34 else 0.22
 	var lang: float = h.get_child(0).scale.z
@@ -687,7 +707,7 @@ func posen() -> void:
 			main._pose(main.tree_pos(i) + (o - main.tree_pos(i)).normalized() * 3.4, main.tree_pos(i), -0.25)
 			fund_fx(i, w, main._my_id(), 0, 0)
 			await get_tree().create_timer(2.2).timeout])
-	for bild in [["ramm", 0.2], ["zug", 0.88], ["raus", 1.75], ["buendel", 2.9]]:
+	for bild in [["ramm", 0.2], ["zug", 0.88], ["raus", 1.75], ["buendel", 2.9], ["glatt", 4.6]]:
 		main.shot_posen.append(["stumpf_haken_" + bild[0], func():
 			main.day_time = 0.45
 			main.draussen.klima.force = "trocken"
@@ -706,11 +726,10 @@ func posen() -> void:
 			zieht.clear()
 			if bild[1] < 1.2:  # anhalten, sonst ist er beim Foto schon fertig
 				haken_fx(b[0], main._my_id(), PackedInt32Array())
-				for k in 40:
-					if zieht.has(main._my_id()):
-						zieht[main._my_id()][1] = Time.get_ticks_msec() - int(bild[1] * 1000.0)
-					await get_tree().process_frame
+				foto = bild[1]
+				await get_tree().create_timer(1.0).timeout
 				return
+			foto = -1.0
 			req_haken(b[0])
 			await get_tree().create_timer(bild[1]).timeout])
 	main.shot_posen.append(["stumpf_wachsen", func():
