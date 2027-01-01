@@ -1,1 +1,1 @@
-[{"name":"bilder","bild":true,"minuten":30,"args":"--shot --host --port=7000 --nohud --lowq --spass=stimmung --posen=regen_brett,regen_ende --wait=20"},{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"}]
+[{"name":"v1","bild":true,"minuten":40,"args":"--host --port=7000 --shot --handymess --vergleich --posen=mess"},{"name":"v2","bild":true,"minuten":40,"args":"--host --port=7000 --shot --handymess --vergleich --posen=mess"}]
