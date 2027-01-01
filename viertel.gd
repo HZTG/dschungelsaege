@@ -31,6 +31,8 @@ var glas: StandardMaterial3D
 var kerze: StandardMaterial3D   # Flamme in den Laternen
 var fenster: StandardMaterial3D
 var lichter: Array = []
+var lat_dunkel: ArrayMesh       # dieselbe Laterne, nicht angezündet
+var brennen := 0                # so viele Laternen brennen gerade
 var schwarm: GPUParticles3D
 var wege_key := ""
 var acc := 0.0
@@ -493,6 +495,14 @@ func _laternen_mesh() -> void:
 	lat_mesh = _verschmelzen(t)
 	var weit := _verschmelzen(fern)
 	lat_mesh.set_meta("fern", range(weit.get_surface_count()).map(func(s): return weit.surface_get_arrays(s)))
+	lat_dunkel = lat_mesh.duplicate()
+	for s in lat_dunkel.get_surface_count():
+		var alt: Material = lat_dunkel.surface_get_material(s)
+		if alt == glas or alt == kerze:
+			var neu: StandardMaterial3D = alt.duplicate()
+			neu.emission_energy_multiplier = 0.06
+			neu.albedo_color = Color(0.5, 0.42, 0.32) if alt == glas else Color(0.75, 0.72, 0.62)
+			lat_dunkel.surface_set_material(s, neu)
 
 
 func _lat_feld(p: Vector3) -> Variant:
@@ -502,17 +512,43 @@ func _lat_feld(p: Vector3) -> Variant:
 	return lp.viertel_bei(p)
 
 
+## Update 224: jede Laterne steht zweimal da, brennend (lat_mms) und dunkel (Kind "Dunkel"). Sortiert nach der Sekunde, in der die Lichterkinder
+## vorbeikommen (laternenlauf.gd), darum genügt je Feld eine Zahl: so viele brennen schon
 func _laternen_setzen() -> void:
+	var ll: Node = main.funktionen.laternenlauf if main.funktionen else null
+	if ll:
+		ll.ordnen(laternen_fest + laternen_weg)
 	for v in lat_mms:
 		var hier: Array = (laternen_fest + laternen_weg).filter(func(xf): return _lat_feld(xf.origin) == v)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = lat_mesh
-		mm.instance_count = hier.size()
-		for i in hier.size():
-			mm.set_instance_transform(i, hier[i])
-		lat_mms[v].multimesh = mm
+		if ll:
+			hier.sort_custom(func(a, b): return ll.sekunde(a.origin) < ll.sekunde(b.origin))
+		if not lat_mms[v].has_node("Dunkel"):
+			var d := MultiMeshInstance3D.new()
+			d.name = "Dunkel"
+			d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			d.visibility_range_end = lat_mms[v].visibility_range_end
+			lat_mms[v].add_child(d)
+		for hell in [true, false]:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = lat_mesh if hell else lat_dunkel
+			mm.instance_count = hier.size()
+			for i in hier.size():
+				mm.set_instance_transform(i, hier[i] if hell else hier[hier.size() - 1 - i])
+			(lat_mms[v] if hell else lat_mms[v].get_node("Dunkel")).multimesh = mm
 		lat_mms[v].set_meta("xfs", hier)
+	_laternen_an()
+
+
+func _laternen_an() -> void:
+	var ll: Node = main.funktionen.laternenlauf if main.funktionen else null
+	brennen = 0
+	for v in lat_mms:
+		var hier: Array = lat_mms[v].get_meta("xfs", [])
+		var n: int = hier.filter(func(xf): return ll.brennt(xf.origin)).size() if ll else 0
+		brennen += n
+		lat_mms[v].multimesh.visible_instance_count = n
+		lat_mms[v].get_node("Dunkel").multimesh.visible_instance_count = hier.size() - n
 
 
 ## Update 109 (Adrian: "Laternen, mehr Wege"): an jedem Camp-Weg alle ~9 m eine Laterne, abwechselnd links/rechts,
@@ -691,7 +727,7 @@ func _process(delta: float) -> void:
 	if headless:
 		return
 	flacker -= delta
-	if flacker <= 0.0 and main.is_night():
+	if flacker <= 0.0 and brennen > 0:
 		flacker = 0.09
 		var f := 0.85 + 0.25 * sin(Time.get_ticks_msec() * 0.013) * sin(Time.get_ticks_msec() * 0.0071)
 		glas.emission_energy_multiplier = 0.8 * f  # Kerzen flackern alle gleich: eine Zahl, ein Material
@@ -702,17 +738,17 @@ func _process(delta: float) -> void:
 
 func _nacht() -> void:
 	var nacht: bool = main.is_night()
-	if not nacht:
-		glas.emission_energy_multiplier = 0.3
-		kerze.emission_energy_multiplier = 0.3
-	fenster.emission_energy_multiplier = 1.1 if nacht else 0.15
+	_laternen_an()
+	fenster.emission_energy_multiplier = lerpf(0.15, 1.1, main.funktionen.laternenlauf.glut() if main.funktionen else 0.0)
 	if schwarm:
 		schwarm.emitting = nacht
 	if lichter.is_empty():
 		return
 	var cam: Camera3D = main.get_viewport().get_camera_3d()
 	var alle: Array = laternen_fest + laternen_weg
-	if not nacht or cam == null or alle.is_empty():
+	if brennen < alle.size() and main.funktionen:
+		alle = alle.filter(func(xf): return main.funktionen.laternenlauf.brennt(xf.origin))
+	if cam == null or alle.is_empty():
 		for l in lichter:
 			l.visible = false
 		return
