@@ -129,7 +129,10 @@ func _bilder() -> void:
 	if not g.taenzer.is_empty():
 		_pruef(g.taenzer.ort.snapped(Vector3.ONE * 0.1) == regen()[3], "er tanzt da, wo ihn auch die anderen sehen")
 		await _warte(2.0)
-		await _knips("regen", g.taenzer.ort + Vector3(6, 3.5, 8), g.taenzer.ort + Vector3(0, 0.8, 0))
+		print("RUHEZWEI der Tänzer steht %s, Opa %s" % [g.taenzer.ort, main.geschichten.opa_pos()])
+		for k in 3:
+			var w_: Vector3 = Vector3(3.6, 2.4, 0).rotated(Vector3.UP, TAU * k / 3.0)
+			await _knips("regen_%d" % k, g.taenzer.ort + w_, g.taenzer.ort + Vector3(0, 0.8, 0))
 	main.set_event.rpc("", 0.0)
 	main.day_time = 0.3
 	var b: Node = fk.schlafplatz
