@@ -6,7 +6,7 @@ extends "res://wald216.gd"
 const TIER := preload("res://tierfigur.gd")
 const HOPSER := 2
 const DAUER := 80.0
-const TIERE := ["kapi", "kueken", "strauss", "pingu"]
+const TIERE := ["kapi", "kueken", "pingu"]
 const REDE := [
 	["Den Hut? Den habe ICH gefunden. Der kam vom Himmel!", "Na gut, ich tausche. Gegen drei Stämme!", "Zwei? Hm. Schau doch mal, wie gut er mir steht.", "Also schön. Ein Stamm. Und du sagst, dass ich hübsch bin."],
 	["Pssst. Ich bin gar nicht da. Ich bin ein Hut.", "Woher weißt du das? Hüte können sehr wohl reden.", "Und wenn ich ihn nur sonntags trage?", "Na gut. Aber ein Stamm muss drin sein. Hüte sind teuer."],
@@ -100,7 +100,7 @@ func _kopf(s: int) -> void:
 
 func _sagt(text: String) -> void:
 	if tier and is_instance_valid(tier):
-		sagt(figur, 1.9 if st.tier != "strauss" else 2.5, text, 3.6)
+		sagt(figur, 2.7 if st.tier == "kueken" else 1.9, text, 3.6)
 		main.play_sfx("grunz", tier.global_position, -2.0, 1.3)
 
 
@@ -243,9 +243,10 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	for w in [["flug", "", 0, 0.45], ["liegt", "", 2, 2.0], ["kapi", "kapi", 2, 2.6], ["kueken", "kueken", 2, 2.6], ["strauss", "strauss", 2, 2.6], ["pingu", "pingu", 2, 2.6]]:
+	for w in [["flug", "", 0, 0.45], ["liegt", "", 2, 2.0], ["kapi", "kapi", 2, 2.6], ["kueken", "kueken", 2, 2.6], ["pingu", "pingu", 2, 2.6]]:
 		main.shot_posen.append(["hutwind_" + w[0], func():
 			main.day_time = 0.45
+			main.unlocked_zone = maxi(3, main.unlocked_zone)
 			var o := wegstelle(2, 1.0)
 			var p = main.local_player
 			p.global_position = o
@@ -254,6 +255,9 @@ func posen() -> void:
 			var hin := buehne(o, 4.5, 6.0, 1.2)
 			main._pose(o, hin, -0.15)
 			var quer := (hin - o).normalized().cross(Vector3.UP)
-			aussen((o + hin) * 0.5 + quer * 6.0 + Vector3(0, 2.2, 0), (o + hin) * 0.5 + Vector3(0, 0.9, 0))
+			if w[1] == "":
+				aussen((o + hin) * 0.5 + quer * 6.0 + Vector3(0, 2.2, 0), (o + hin) * 0.5 + Vector3(0, 0.9, 0))
+			else:
+				aussen(hin + (o - hin).normalized().rotated(Vector3.UP, 0.7) * 3.6 + Vector3(0, 1.7, 0), hin + Vector3(0, 1.0, 0))
 			flug(main._my_id(), o + Vector3(0, 1.9, 0), hin, int(w[2]), w[1], 0)
 			await get_tree().create_timer(w[3]).timeout])

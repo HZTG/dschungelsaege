@@ -21,7 +21,7 @@ func hoehe(i: int) -> float:   # wie in main.tree_teile
 func ort(s: Array) -> Transform3D:
 	var i := int(s[0])
 	var v := Vector3(sin(float(s[1])), 0, cos(float(s[1])))
-	return Transform3D(Basis(Vector3.UP, float(s[1]) + PI), main.tree_pos(i) + v * maxf(0.0, main.tree_r(i) - 0.35) + Vector3(0, hoehe(i) - HUEFTE, 0))
+	return Transform3D(Basis(Vector3.UP, float(s[1]) + PI), main.tree_pos(i) + v * maxf(0.0, main.tree_r(i) - 0.12) + Vector3(0, hoehe(i) - HUEFTE, 0))
 
 
 func taugt(i: int) -> bool:
@@ -119,9 +119,10 @@ func _hinlegen(s: int) -> void:
 	axt.mesh = p.axt_netz()
 	axt.scale = Vector3.ONE * 1.3
 	main.add_child(axt)
-	# dünner Stumpf: die Axt steckt seitlich im Rand, sonst oben neben ihm
-	var wo: Vector3 = main.tree_pos(i) + oben + (rechts * minf(r - 0.12, 0.55) if r > 0.55 else -o.basis.z * -(r - 0.08))
-	axt.rotation = Vector3(-PI / 2 + 0.75, o.basis.get_euler().y - PI / 2, 0)
+	var wo: Vector3 = main.tree_pos(i) + oben + (o.origin - main.tree_pos(i)) * Vector3(0.3, 0, 0.3) + rechts * clampf(r - 0.05, 0.28, 0.6)
+	axt.rotation = Vector3(-PI / 2 - 0.75, o.basis.get_euler().y + PI / 2, 0)  # Klinge (-Z) nach unten, der Stiel zeigt schräg nach oben weg
+	var kopf: AABB = axt.mesh.get_aabb()
+	wo -= axt.basis * Vector3(0, kopf.end.y - 0.12, kopf.position.z + 0.07)  # die Schneide steckt im Holz
 	bogen(axt, p.global_position + Vector3(0, 1.3, 0), wo, 0.7, 0.35, func():
 		main.play_sfx("chop", wo, -2.0, 1.1)
 		main.chips(wo, Color(0.6, 0.42, 0.25), 8)
@@ -212,10 +213,14 @@ func posen() -> void:
 			b = b.filter(func(k): return main.tree_r(k) > 0.3 and minf(0.9, main.tree_h(k) * 0.12) > 0.3)
 			var i: int = b[0] if int(w[1]) == 1 else b[-1]
 			main.set_tree_states(PackedInt32Array([i]), 1)
-			main._pose(main.tree_pos(i) + (o - main.tree_pos(i)).normalized() * (main.tree_r(i) + 1.2), main.tree_pos(i), -0.25)
+			var im_weg: Array = main._trees_near(main.tree_pos(i), 7.0).filter(func(k): return k != i)
+			main.set_tree_states(PackedInt32Array(im_weg), 2)
+			var v: Vector3 = (o - main.tree_pos(i)).normalized()
+			main._pose(main.tree_pos(i) + v * (main.tree_r(i) + 1.2), main.tree_pos(i), -0.25)
 			main._set_carry_list(main._my_id(), range(int(w[2])).map(func(_k): return [2, 1.0, 1]))
+			aussen(main.tree_pos(i) + v.rotated(Vector3.UP, 0.5) * (main.tree_r(i) + 4.2) + Vector3(0, 1.8, 0), main.tree_pos(i) + Vector3(0, 0.8, 0))
+			await get_tree().create_timer(1.5).timeout
+			main.local_player.global_position = main.tree_pos(i) + v * (main.tree_r(i) + 1.0) + Vector3(0, 0.1, 0)
 			ms.clear()
 			req_sitz(i)
-			var v: Vector3 = (o - main.tree_pos(i)).normalized()
-			aussen(main.tree_pos(i) + v.rotated(Vector3.UP, 0.6) * (main.tree_r(i) + 4.2) + Vector3(0, 1.8, 0), main.tree_pos(i) + Vector3(0, 0.8, 0))
 			await get_tree().create_timer(1.6).timeout])
