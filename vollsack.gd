@@ -18,7 +18,7 @@ func voll(peer: int) -> float:
 func haltung(p: Node3D, moved: float, delta: float) -> void:
 	if headless:
 		return
-	var n: int = main.carry.get(p.peer_id, 0)
+	var n: int = 0 if fk.stumpfsitz.sitzt.has(p.peer_id) else main.carry.get(p.peer_id, 0)  # im Sitzen liegt alles neben dem Stumpf
 	var w: Dictionary = wer.get(p.peer_id, {})
 	if n == 0 and w.is_empty():
 		return

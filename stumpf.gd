@@ -217,6 +217,8 @@ func _holz_weg(s: int, o: Vector3, weit: float, n_stumpf: int) -> void:
 		main.wood_store += lager.size()
 		main._send_team(0, "")
 		buendel_fx.rpc(o, PackedInt32Array(lager))
+	if main._player(s) == null:   # mitten im Zug gegangen
+		return
 	if da.size() > lager.size():
 		main._tell(s, "Rucksack und Holzlager sind voll. Der Rest bleibt liegen.")
 	else:

@@ -18,6 +18,8 @@ var taenzer := {}              # {f, t, ort, pfuetze}
 var leinen: Array = []         # [{n: Wäsche, xf}]
 var drin := false              # die Wäsche ist drin
 var nass := false
+var war_da := false            # war ich eben schon im Camp?
+var nummer := 0                # der wievielte Schauer
 var takt := 0.0
 var gesucht := false           # Leinen schon gesucht?
 var zeigen := false            # nur für Bilder: es regnet auf jeden Fall
@@ -93,13 +95,17 @@ func _process(delta: float) -> void:
 	var da: bool = main._flat(main.local_player.global_position).distance_to(LP.MITTE) < WEIT
 	if regnet() != nass:
 		nass = not nass
+		nummer = main.draussen.klima.tage() * 8 + int(main.day_time * 3.0)
 		if nass and da:
-			schauer(main.draussen.klima.tage() * 8 + int(main.day_time * 3.0))
+			schauer(nummer)
 		elif not nass:
 			trocken()
+	elif nass and da and not war_da:  # wer erst im Regen heimkommt, sieht es auch
+		schauer(nummer)
 	elif not da and leute:
 		leute.leeren()
 		_taenzer_weg()
+	war_da = da
 
 
 ## Der Anfang von allem. nr: der wievielte Schauer
@@ -122,6 +128,7 @@ func schauer(nr: int) -> void:
 		f["weg"] = true   # hinter der Tür ist er weg
 		_schutz(f, i)
 	_waesche_rein(rng)
+	rng.seed = hash(nr * 17 + 6)   # eigener Würfel: er tanzt bei allen am selben Fleck, auch wenn die Wäsche schon drin war
 	_taenzer_los(nr, rng)
 
 
