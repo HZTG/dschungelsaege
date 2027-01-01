@@ -34,8 +34,8 @@ func haltung(p: Node3D, moved: float, delta: float) -> void:
 	s.visible = w.z > AB
 	if not s.visible:
 		return
-	var f := (w.z - AB) / (1.0 - AB)
-	var prall := smoothstep(AST, 1.0, w.z)
+	var f: float = (w.z - AB) / (1.0 - AB)
+	var prall: float = smoothstep(AST, 1.0, w.z)
 	var takt: float = sin(p.walk_t) * p.bew.g
 	var auf: float = absf(takt) * 0.05 * prall + p.ruck_t * 0.06
 	s.scale = Vector3(lerpf(0.72, 1.06, f) * (1.0 + auf), lerpf(0.6, 1.0, f) * (1.0 - auf), lerpf(0.68, 1.12, f) * (1.0 + auf))

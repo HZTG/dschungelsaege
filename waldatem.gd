@@ -69,3 +69,14 @@ func posen() -> void:
 		await get_tree().create_timer(1.2).timeout
 		main.fell_tree(i, Vector3(-1, 0, 0.2).normalized())
 		await get_tree().create_timer(1.1).timeout])
+	for z in [3, 7, 8, 13, 18, 24]:  # jede Sorte fällt anders (fallart.gd)
+		main.shot_posen.append(["fall_%02d" % z, func():
+			main.unlocked_zone = maxi(main.unlocked_zone, z)
+			main.day_time = 0.45
+			var r: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.5)
+			main.zonen.sofort(main._at_q(main.trail_angle(1, r), r))
+			var i: int = range(0, main.t_pos.size()).filter(func(k): return main.t_zone[k] == z and main.t_state[k] == 0 and main.t_size[k] == 1)[2]
+			var o: Vector3 = main.tree_pos(i)
+			main._pose(o + Vector3(1.5, 0.1, 8.5), o + Vector3(-1.5, 2, 0), 0.25)
+			await get_tree().create_timer(1.5).timeout
+			main.fell_tree(i, Vector3(-1, 0, 0.1).normalized())])
