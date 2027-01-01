@@ -224,6 +224,7 @@ func _ruft(f: Dictionary, satz: String, s: float) -> void:
 		if is_instance_valid(f.n) and f.n.visible:
 			var b: Label3D = fk.blase(f.n, 2.6)
 			b.text = satz
+			b.visible = true
 			b.create_tween().tween_callback(b.queue_free).set_delay(3.0))
 
 
