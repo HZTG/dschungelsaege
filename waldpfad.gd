@@ -90,7 +90,10 @@ func meiden(z: int) -> Array:
 	for w in main.draussen.ww.posts:
 		out.append([w.pos, 0.8])
 	var tb: Array = main.draussen.wald.tor.kreise() + main.draussen.bahn.kreise()
-	for k in main.draussen.spaet.kreise().filter(func(k): return not k in tb) + tb.map(func(k): return [k[0], k[1] - main._base_r(z) * main.SIZE_R[2]]):   # Tore, Riesen, Bäche, Hütten, Gleise: dort wächst auch kein Baum
+	var ist_tor := {}   # Nachschlagen statt jeden mit jedem vergleichen
+	for k in tb:
+		ist_tor[k] = true
+	for k in main.draussen.spaet.kreise().filter(func(k): return not ist_tor.has(k)) + tb.map(func(k): return [k[0], k[1] - main._base_r(z) * main.SIZE_R[2]]):   # Tore, Riesen, Bäche, Hütten, Gleise: dort wächst auch kein Baum
 		var q: float = main._dist_c(k[0])
 		if q > main.ZR[z - 1] - 25.0 and q < main.ZR[z] + 25.0:
 			out.append(k)

@@ -1574,6 +1574,8 @@ func _vergleich() -> void:
 					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), (Time.get_ticks_usec() - t) / 1000.0 / TAKTE])
 			if morgen:
 				morgen.set_process(true)
+	if morgen and _dran("erstmals"):
+		_erstmals()
 	print("VERGLEICH ende")
 
 
@@ -1622,3 +1624,35 @@ func _vergleich_lauf(o: Array, nah: Array) -> void:
 	bilder.sort_custom(func(x, y): return x[0] > y[0])
 	for x in bilder.slice(0, 8):
 		print("VERGLEICHSPITZE %s %d us bei %.1fs: %s" % [o[0], x[0], x[2], _oben(x[1], 5)])
+
+
+## Was kostet das Neue beim ersten Mal (ein langer Haker)? µs beim ersten und beim zweiten Aufruf
+func _erstmals() -> void:
+	var f: Node = main.funktionen
+	var st: Node = f.stimmung
+	var p: Node3D = main.local_player
+	var o: Vector3 = main._flat(p.global_position) + Vector3(3, 0, 0)
+	var rng := RandomNumberGenerator.new()
+	var l := [["guss.tueren", st.guss.tueren]]
+	for w in ["brett", "blatt", "eimer", "stiel", "buendel"]:
+		l.append(["guss " + w, st.guss._netz.bind(w)])
+	l += [["guss.tanzplatz", st.guss._tanzplatz.bind(rng)], ["guss.schauer", st.guss.schauer.bind(3)], ["spaene._neu", st.spaene._neu.bind(p)], ["spaene.stellen", st.spaene.stellen.bind(p.netz_mi.Head.mesh)], ["sack._neu", st.sack._neu.bind(p)]]
+	for i in 12:
+		l.append(["wach %d" % i, func():
+			st.wach.los(p, i)
+			st.wach.ende(p.peer_id)])
+	var wp: RefCounted = load("res://waldpfad.gd").new()
+	wp.main = main
+	wp.fk = f
+	l += [["pfad.meiden", wp.meiden.bind(7)], ["spaet.kreise", main.draussen.spaet.kreise], ["spaet._meiden", main.draussen.spaet._meiden.bind(7)], ["bahn.kreise", main.draussen.bahn.kreise]]
+	for w in ["stiel", "haken", "strang", "seil"]:
+		l.append(["stumpf " + w, f.stumpf._netz.bind(w)])
+	l += [["blatt.auf", st.blatt.auf], ["hut.flug", f.hutwind.flug.bind(main._my_id(), o + Vector3(0, 2, 0), o, 2, "kapi", 0)], ["raus", f.stumpf._raus.bind(main._trees_near(o, 30.0)[0], o, 0)]]
+	var aus := []
+	for x in l:
+		var t := Time.get_ticks_usec()
+		x[1].call()
+		var t2 := Time.get_ticks_usec()
+		x[1].call()
+		aus.append("%s %d/%d" % [x[0], t2 - t, Time.get_ticks_usec() - t2])
+	print("VERGLEICHERST ", ", ".join(aus))
