@@ -4,14 +4,21 @@ extends "res://zielmodul.gd"
 ## nebel  morgennebel.gd   Morgennebel zwischen den Stämmen, Sonnenstrahlen darin
 ## spaene spaenebart.gd    Holzspäne bleiben im Bart hängen und werden herausgeschüttelt
 ## sack   vollsack.gd      ein voller Rucksack sieht voll aus
+## wach   aufwachen.gd     jeden Morgen wacht man anders auf
+## guss   regenleute.gd    bei Regen rennt das ganze Camp, einer tanzt
+## blatt  tageblatt.gd     das Tagebuch, das man lesen will
 
 const TEILE := [["atem", "res://waldatem.gd", "WaldAtem"], ["nebel", "res://morgennebel.gd", "MorgenNebel"], ["spaene", "res://spaenebart.gd", "SpaeneBart"],
-	["sack", "res://vollsack.gd", "VollSack"]]
+	["sack", "res://vollsack.gd", "VollSack"], ["wach", "res://aufwachen.gd", "Aufwachen"],
+	["guss", "res://regenleute.gd", "RegenLeute"], ["blatt", "res://tageblatt.gd", "TageBlatt"]]
 
 var atem: Node
 var nebel: Node
 var spaene: Node
 var sack: Node
+var wach: Node
+var guss: Node
+var blatt: Node
 var teile: Array = []
 var kam: Camera3D          # nur für Bilder
 
@@ -32,6 +39,10 @@ func bauen() -> void:
 		n.bauen()
 
 
+func offen() -> bool:
+	return true
+
+
 ## player.gd in jedem Bild, vor dem Nachschwingen (bewegung.gd)
 func haltung(p: Node3D, moved: float, delta: float) -> void:
 	spaene.haltung(p, moved, delta)
@@ -47,6 +58,7 @@ func selbsttest() -> Array:
 
 ## --spass=stimmung
 func posen() -> void:
+	fk.kapitel.set_process(false)
 	var ab: int = main.shot_posen.size()
 	for n in teile:
 		n.posen()

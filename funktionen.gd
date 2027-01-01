@@ -651,6 +651,8 @@ const SPASS_TIPPS := [
 	["wegdinge", "Tipp: An den Waldwegen stehen komische Sachen. Fass sie ruhig mehrmals an, beim dritten Mal passiert oft etwas Besonderes."],
 	["sternaffe", "Tipp: Schleuderst du einen Affen lange genug, fliegt er bis zu den Sternen. Er bringt dir etwas mit und winkt später nachts vom Himmel."],
 	["letzter", "Tipp: Dicke Bäume verabschieden sich in jeder Zone anders. Bambus klingt wie ein Xylophon, und aus dem Nebelholz steigt ein Waldgeist."],
+	["stimmung", "Tipp: Wird der Wald auf einmal ganz still, fällt gleich ein richtig dicker Baum. Geh lieber einen Schritt zurück."],
+	["stimmung", "Tipp: Am Lesepult auf dem Platz liegt dein Tagebuch. Für jeden Tag steht darin, was du angestellt hast. Du darfst auch bei den anderen schnüffeln."],
 	["hackwunder", "Tipp: Hackst du eine Weile, wacht im Baum manchmal jemand auf. Schau ruhig genau hin, wer da herauskommt."],
 	["zerhau", "Tipp: Deine Axt kann mehr als Bäume. Kisten, Fässer, alte Zäune, Felsen, Melonen und Kürbisse am Weg zerspringen nach ein paar Hieben."],
 	["zerhau", "Tipp: Was du zerhackst, steht am nächsten Camptag wieder da."],

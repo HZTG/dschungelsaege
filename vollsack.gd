@@ -69,7 +69,7 @@ func _neu(p: Node3D) -> Dictionary:
 	for i in 2:
 		var a := MeshInstance3D.new()
 		a.mesh = netz[1 + i]
-		a.position = Vector3(-0.24 + 0.48 * i, 0.9, 0.05)
+		a.position = Vector3(-0.34 + 0.68 * i, 1.2, 0.05)
 		a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		s.add_child(a)
 		aeste.append(a)
@@ -83,23 +83,23 @@ func _sack() -> ArrayMesh:
 	var stoff := BK.f("b98a52")
 	var dunkel := BK.f("8f6537")
 	var ringe := []
-	for r in [[0.0, 0.2], [0.05, 0.36], [0.22, 0.47], [0.45, 0.49], [0.68, 0.44], [0.84, 0.35], [0.94, 0.27]]:
+	for r in [[-0.1, 0.34], [-0.04, 0.52], [0.22, 0.63], [0.6, 0.66], [0.95, 0.62], [1.2, 0.5], [1.32, 0.32]]:
 		var q := []
 		for i in 12:
 			var w := TAU * i / 12.0
 			var k: float = r[1] * (1.0 + 0.05 * sin(w * 3.0 + r[0] * 9.0))
-			q.append(Vector3(cos(w) * k, r[0], maxf(-0.25, sin(w) * k * 0.86)))
+			q.append(Vector3(cos(w) * k, r[0], maxf(-0.25, sin(w) * k * 0.72)))
 		ringe.append(q)
 	b.loft(ringe, [dunkel, stoff, stoff, stoff, BK.hell(stoff, 1.08), dunkel], true, true)
-	for h in [[0.34, 0.497], [0.72, 0.43]]:  # zwei Seile
+	for h in [[0.34, 0.65], [0.95, 0.625]]:  # zwei Seile
 		var seil := []
 		for i in 13:
 			var w := TAU * i / 12.0
-			seil.append(Vector3(cos(w) * h[1] * 1.03, h[0] + 0.012 * sin(w * 2.0), maxf(-0.25, sin(w) * h[1] * 0.9)))
+			seil.append(Vector3(cos(w) * h[1] * 1.03, h[0] + 0.012 * sin(w * 2.0), maxf(-0.25, sin(w) * h[1] * 0.75)))
 		b.rohr(seil, [0.024], 5, BK.f("e6d3a0"))
-	b.kiste(Vector3(0.13, 0.5, 0.425), Vector3(0.2, 0.17, 0.04), BK.f("5d8a4a"), Vector3(0.05, 0.25, 0.1))  # Flicken
-	b.kiste(Vector3(-0.17, 0.2, 0.42), Vector3(0.26, 0.2, 0.13), dunkel, Vector3(0, -0.3, 0), 0.85)        # Tasche
-	b.kiste(Vector3(-0.17, 0.285, 0.43), Vector3(0.29, 0.05, 0.16), BK.f("6e4a28"), Vector3(0.12, -0.3, 0))
+	b.kiste(Vector3(0.2, 0.68, 0.45), Vector3(0.24, 0.2, 0.05), BK.f("5d8a4a"), Vector3(0.0, 0.3, 0.1))  # Flicken
+	b.kiste(Vector3(-0.2, 0.17, 0.46), Vector3(0.34, 0.26, 0.16), dunkel, Vector3(0, -0.3, 0), 0.85)        # Tasche
+	b.kiste(Vector3(-0.2, 0.28, 0.47), Vector3(0.38, 0.06, 0.2), BK.f("6e4a28"), Vector3(0.12, -0.3, 0))
 	return b.mesh("VollerSack", main.zonen.blick_stoff)
 
 
@@ -107,11 +107,11 @@ func _sack() -> ArrayMesh:
 func _aeste(seite: float) -> ArrayMesh:
 	var b := BK.new(11 + int(seite))
 	var rinde := BK.f("6b4a2c")
-	for a in [[0.0, 0.48, 0.36, 0.02], [0.13, 0.4, 0.42, 0.16], [-0.05, 0.34, 0.2, -0.05]]:
+	for a in [[0.0, 0.3, 0.5, 0.02], [0.13, 0.12, 0.62, 0.16], [-0.05, 0.38, 0.24, -0.05]]:
 		var von := Vector3(0, -0.25, a[3])
 		var ende := Vector3(seite * a[2], a[1], a[3] * 1.6)
 		var knick := von.lerp(ende, 0.55) + Vector3(-seite * 0.05, 0.05, 0)
-		b.rohr([von, knick, ende], [0.032, 0.026, 0.012], 5, rinde)
+		b.rohr([von, knick, ende], [0.036, 0.03, 0.014], 5, rinde)
 		for k in 4:
 			var p := knick.lerp(ende, 0.35 + 0.23 * k)
 			var r := Vector3(seite * (0.5 if k % 2 else -0.3), 0.5, 0.5 if k % 2 else -0.5).normalized()

@@ -85,19 +85,33 @@ func _dazu(p: Node3D, w: Dictionary) -> void:
 	w.mm.multimesh.visible_instance_count = w.n
 
 
+const ZIELE := [[0.1, -0.16], [-0.17, -0.06], [0.22, 0.0], [-0.05, -0.24], [-0.26, 0.06], [0.04, -0.08], [-0.13, -0.2], [0.17, -0.12], [-0.22, 0.3], [0.26, 0.27], [0.3, 0.1], [-0.3, 0.16], [0.03, 0.36], [-0.1, 0.02]]
+
 ## Wo sitzen sie? Von vorn auf das Gesicht zielen, erst der Bart, dann Backen und Haare
 static func stellen(netz: Mesh) -> Array:
-	var aus := []
-	var tm: TriangleMesh = netz.generate_triangle_mesh()
-	for q in [[0.08, -0.16], [-0.13, -0.06], [0.17, 0.0], [-0.04, -0.24], [-0.2, 0.06], [0.03, -0.08], [-0.1, -0.2], [0.13, -0.12], [-0.17, 0.3], [0.2, 0.27], [0.24, 0.1], [-0.24, 0.16], [0.02, 0.36], [-0.08, 0.02]]:
-		var t: Dictionary = tm.intersect_ray(Vector3(q[0] * 1.3, q[1], -2.0), Vector3(0, 0, 1))
-		if t.is_empty() or t.position.z > 0.05:
+	var ecken := netz.get_faces()
+	var treffer := {}          # Ziel -> [Ort, Normale]
+	for i in range(0, ecken.size() - 2, 3):
+		var a := ecken[i]
+		var b := ecken[i + 1]
+		var c := ecken[i + 2]
+		if minf(a.z, minf(b.z, c.z)) > 0.05:
 			continue
-		var n: Vector3 = t.normal if t.normal.z < 0.0 else -t.normal
-		var b := Basis.looking_at(-n, Vector3.UP) * Basis(Vector3.RIGHT, -0.9 + 0.5 * sin(q[0] * 50.0)) * Basis(Vector3.UP, q[1] * 19.0)
-		aus.append(Transform3D(b, t.position + n * 0.012))
-		if aus.size() == MAX:
-			break
+		for k in ZIELE.size():
+			var x: float = ZIELE[k][0]
+			var y: float = ZIELE[k][1]
+			if x < minf(a.x, minf(b.x, c.x)) or x > maxf(a.x, maxf(b.x, c.x)) or y < minf(a.y, minf(b.y, c.y)) or y > maxf(a.y, maxf(b.y, c.y)):
+				continue
+			var t = Geometry3D.ray_intersects_triangle(Vector3(x, y, -3.0), Vector3(0, 0, 1), a, b, c)
+			if t != null and t.z < 0.05 and (not treffer.has(k) or t.z < treffer[k][0].z):
+				var n := (b - a).cross(c - a).normalized()
+				treffer[k] = [t, n if n.z < 0.0 else -n]
+	var aus := []
+	for k in ZIELE.size():
+		if treffer.has(k) and aus.size() < MAX:
+			var n: Vector3 = treffer[k][1]
+			var lage := Basis.looking_at(-n, Vector3.UP if absf(n.y) < 0.95 else Vector3.RIGHT) * Basis(Vector3.RIGHT, -0.9 + 0.5 * sin(k * 2.3)) * Basis(Vector3.UP, k * 1.9)
+			aus.append(Transform3D(lage, treffer[k][0] + n * 0.015))
 	return aus
 
 
