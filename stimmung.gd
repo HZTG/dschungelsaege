@@ -6,10 +6,11 @@ extends "res://zielmodul.gd"
 ## sack   vollsack.gd      ein voller Rucksack sieht voll aus
 ## wach   aufwachen.gd     jeden Morgen wacht man anders auf
 ## guss   regenleute.gd    bei Regen rennt das ganze Camp, einer tanzt
+## blatt  tageblatt.gd     das Tagebuch, das man lesen will
 
 const TEILE := [["atem", "res://waldatem.gd", "WaldAtem"], ["nebel", "res://morgennebel.gd", "MorgenNebel"], ["spaene", "res://spaenebart.gd", "SpaeneBart"],
 	["sack", "res://vollsack.gd", "VollSack"], ["wach", "res://aufwachen.gd", "Aufwachen"],
-	["guss", "res://regenleute.gd", "RegenLeute"]]
+	["guss", "res://regenleute.gd", "RegenLeute"], ["blatt", "res://tageblatt.gd", "TageBlatt"]]
 
 var atem: Node
 var nebel: Node
@@ -17,6 +18,7 @@ var spaene: Node
 var sack: Node
 var wach: Node
 var guss: Node
+var blatt: Node
 var teile: Array = []
 var kam: Camera3D          # nur für Bilder
 
@@ -35,6 +37,10 @@ func _ready() -> void:
 func bauen() -> void:
 	for n in teile:
 		n.bauen()
+
+
+func offen() -> bool:
+	return true
 
 
 ## player.gd in jedem Bild, vor dem Nachschwingen (bewegung.gd)
