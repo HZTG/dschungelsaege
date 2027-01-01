@@ -19328,14 +19328,14 @@ func _ability_input(event: InputEvent) -> bool:
 
 func _trees_near(pos: Vector3, r: float) -> Array:
 	var out := []
-	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
-	var n := ceili(r / CHUNK)
-	for dx in range(-n, n + 1):
-		for dz in range(-n, n + 1):
-			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
-				if t_state[i] != 0 or _tz_locked(i):
-					continue
-				if _flat(pos).distance_to(tree_pos(i)) < r + tree_r(i):
+	var q := Vector2(pos.x, pos.z)
+	var weit := r + BAUM_R_MAX
+	for cx in range(floori((q.x - weit) / CHUNK), floori((q.x + weit) / CHUNK) + 1):  # wie in _tree_near
+		for cz in range(floori((q.y - weit) / CHUNK), floori((q.y + weit) / CHUNK) + 1):
+			var ids: PackedInt32Array = chunk_trees.get(Vector2i(cx, cz), PackedInt32Array())
+			for i in ids:
+				var ab := q.distance_to(t_pos[i])
+				if ab < weit and t_state[i] == 0 and not _tz_locked(i) and ab < r + tree_r(i):
 					out.append(i)
 	return out
 

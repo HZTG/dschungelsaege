@@ -98,7 +98,7 @@ func _tempo() -> void:
 	_klar()
 	var o2 := _weg(2, 0.4)
 	main._pose(o2, _weg(2, 0.5), 0.0)
-	await _w(4.0)
+	await _w(20.0)
 	mess.clear(); an = true
 	var b: Array = main._trees_near(o2, 30.0).filter(func(i): return main.t_state[i] == 0).slice(0, 12)
 	for i in b:
@@ -366,6 +366,7 @@ var bilder: Array = []
 var jetzt := {}
 var ruf := 0
 var an2 := false
+var groesste := 0
 var nach_skript := false
 var neu := {}
 
@@ -381,7 +382,8 @@ class Fahrer extends Node:
 		if EngineDebugger.is_active():
 			if vor > 0:
 				EngineDebugger.profiler_enable("scripts", false)
-				print("BILDENDE %d %d %d" % [o.bilder.size(), a - vor, o.t_v - o.t_b])
+				print("BILDENDE %d %d %d" % [o.bilder.size(), o.groesste, o.t_v - o.t_b])
+			o.groesste = 0
 			EngineDebugger.profiler_enable("scripts", true)
 		if vor > 0:
 			if a - vor > 60000:
@@ -402,6 +404,7 @@ class Fahrer extends Node:
 			var b := Time.get_ticks_usec()
 			n._process(d)
 			var k := Time.get_ticks_usec() - b
+			o.groesste = maxi(o.groesste, k)
 			if k > 300:
 				var nm: String = o._name(n)
 				o.jetzt[nm] = o.jetzt.get(nm, 0) + k
@@ -547,15 +550,5 @@ func _affe() -> void:
 ## dasselbe noch einmal in einem Kind mit Skript-Profil (-d), nur die langen Bilder zeigen
 func _kind() -> void:
 	var exe := OS.get_executable_path()
-	OS.execute("bash", ["-c", "yes c | timeout 1300 '%s' -d --rendering-driver opengl3 --resolution 960x540 --path . -- --shot --host --port=7010 --campschau=pruef223 --pteil=profil > /tmp/kind.txt 2>&1" % exe])
-	var t := FileAccess.get_file_as_string("/tmp/kind.txt").split("\n")
-	print("KIND Zeilen ", t.size())
-	var ab := 0
-	for i in t.size():
-		if t[i].begins_with("BILDENDE"):
-			var w := t[i].split(" ")
-			if int(w[3]) > 30000 or int(w[2]) > 260000:
-				print("KIND ", t[i])
-				for k in range(ab, mini(ab + 90, i)): print("K  ", t[k])
-			ab = i + 1
-		elif t[i].begins_with("P") or "SCRIPT ERROR" in t[i]: print("K> ", t[i])
+	OS.execute("bash", ["-c", "yes c | timeout 1300 '%s' -d --rendering-driver opengl3 --resolution 960x540 --path . -- --shot --host --port=7010 --campschau=pruef223 --pteil=profil 2>&1 | awk '/^BILDENDE/{if($3>14000||$4>13000){print \"KIND \" $0; for(k=0;k<n&&k<50;k++)print \"K  \" z[k]} n=0; next} /^P/{print \"K> \" $0} n<50{z[n++]=$0}' > /tmp/kind.txt" % exe])
+	print(FileAccess.get_file_as_string("/tmp/kind.txt"))

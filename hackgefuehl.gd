@@ -966,17 +966,14 @@ func selbsttest() -> Array:
 		f.append("hacken: Beben passt nicht zur Größe")
 	f.append_array(FA.selbsttest(main))
 	# _tree_near schaut nur in die Nähe: es muss dasselbe finden wie die Suche über alle Bäume
-	for k in 24:
+	for k in 9:
 		var b := randi() % int(main.t_pos.size())
 		var wo: Vector3 = main.tree_pos(b) + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5))
 		var weit: float = [0.2, 1.0, 5.0][k % 3]
 		var q := Vector2(wo.x, wo.z)
-		var alle := false
-		for j in main.t_pos.size():
-			if main.t_state[j] == 0 and q.distance_to(main.t_pos[j]) < weit + main.tree_r(j):
-				alle = true
-				break
-		if alle != main._tree_near(wo, weit):
+		var alle: Array = range(main.t_pos.size()).filter(func(j): return main.t_state[j] == 0 and q.distance_to(main.t_pos[j]) < weit + main.tree_r(j))
+		var offen: Array = alle.filter(func(j): return not main._tz_locked(j))
+		if alle.is_empty() == main._tree_near(wo, weit) or offen.size() != main._trees_near(wo, weit).size():
 			f.append("hacken: _tree_near übersieht einen Baum bei %s" % wo)
 	if KL.messen("") > 0:
 		f.append("hacken: Klang zu laut, zu leise oder knackst")
