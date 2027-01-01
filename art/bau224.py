@@ -226,5 +226,36 @@ P([cyl(0.26, 0.04, (0, 0, 0), STEMPEL, 18, rot=(pi / 2, 0, 0)), kreis(0.235, 0.0
 P([cyl(0.09, 0.05, (0, 0, -0.06), DBLECH, 10), dreh([(0.09, -0.035), (0.03, 0.02), (0.03, 0.08), (0.055, 0.13), (0.0, 0.17)], ROT, 9)], "AmtStempel")
 
 
+# ================================================================ Schmiede auf Stufe 1: nur Esse, Amboss, Wasserfass und Schleifstein aus dem großen Haus (art/stationen2.py)
+def werk():
+    vorher = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models", "stationen2.glb"))
+    neu = [o for o in bpy.data.objects if o not in vorher]; haus = next(o for o in neu if o.name.split(".")[0] == "Schmiede")
+    for o in list(neu):
+        if o is not haus: bpy.data.objects.remove(o)
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(haus.data); bm.transform(haus.matrix_world); haus.matrix_world.identity()
+    PLATZ = (((1.8, 3.8), (-0.7, 1.22), (0.28, 1.34)), ((1.9, 3.45), (-3.32, -2.38), (0.25, 1.52)), ((3.42, 4.38), (-2.9, -1.9), (0.25, 1.25)), ((-4.92, -4.18), (-1.45, -0.55), (0.05, 1.1)))
+    # glTF trennt Ecken nach Farbe und Normale: zum Zählen der Inseln zusammenkleben
+    ort = {}; eltern = {}
+    def wurzel(k):
+        while eltern[k] != k: k = eltern[k]
+        return k
+    key = lambda v: (round(v.co.x, 3), round(v.co.y, 3), round(v.co.z, 3))
+    for v in bm.verts: eltern.setdefault(key(v), key(v)); ort.setdefault(key(v), v.co.copy())
+    for e in bm.edges:
+        a, b = wurzel(key(e.verts[0])), wurzel(key(e.verts[1]))
+        if a != b: eltern[a] = b
+    inseln = {}
+    for k in ort: inseln.setdefault(wurzel(k), []).append(ort[k])
+    gut = set()
+    for w, ps in inseln.items():
+        lo = [min(p[i] for p in ps) for i in range(3)]; hi = [max(p[i] for p in ps) for i in range(3)]
+        if any(all(lo[i] >= b[i][0] and hi[i] <= b[i][1] for i in range(3)) for b in PLATZ): gut.add(w)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if wurzel(key(v)) not in gut], context="VERTS")
+    bm.to_mesh(haus.data); bm.free(); haus.name = "SchmiedeWerk"
+    podest = [box((0.56, 4.5, 0.28), (1.72 + 0.58 * i, -1.05 + (0.06 if i % 2 else -0.05), 0.14), (WD, WM, ST)[i % 3], 0.03) for i in range(6)]  # Bretterboden, auf dem alles steht
+    parts.append(join(podest, "SchmiedeBoden")); parts.append(haus)
+werk()
+
 def mensch(n): return [(n, 0, 0, 0)] + [(n + t, 0, 0, 0) for t in ("Kopf", "ArmL", "ArmR", "BeinL", "BeinR")]
 fertig("bau224", {"bm": [("Bm", 0, 0, 0), ("BmKopf", 0, 0, 1.56)], "bude": [("BudeHaus", 0, 0, 0), ("BudeTisch", 0.9, 0.6, 0)], "werk": [("BudeWerk%d" % i, i * 2.6, 0, 0) for i in range(5)], "bock": [("BudeBock", 0, 0, 0), ("BudeSaege", 0.08, 0, 0.9)]})

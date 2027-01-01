@@ -985,6 +985,8 @@ var s_wurzeln := {}        # Schlüssel -> versteckte Knoten beim Baubeginn
 
 
 func _an(mi: Node3D, wurzel: Node3D) -> bool:
+	if mi is VisualInstance3D and mi.layers == 0:
+		return false   # Stufe 1: das große Haus gibt es noch nicht (stationswuchs.gd)
 	var p: Node = mi
 	while p != wurzel:
 		if p is Node3D and not p.visible:

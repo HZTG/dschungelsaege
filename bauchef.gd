@@ -433,10 +433,9 @@ func posen() -> void:
 			hin.call(2)
 			main._pose(node.global_transform * Vector3(0.2, 0.1, -5.0), node.global_transform * Vector3(1.6, 0.8, -1.5), 0.0)
 			await get_tree().create_timer(0.8).timeout
-			set_process(false)
+			acc = 6.0
 			werk.mesh = main.glb_mesh(BAU_DATEI, "BudeWerk%d" % i)
-			await get_tree().create_timer(0.3).timeout
-			set_process(true)])
+			await get_tree().create_timer(0.3).timeout])
 	main.shot_posen.append(["bm_rennt", func():
 		main.day_time = 0.4
 		main.baustellen.beginnen("st:schmiede", 90.0, "Adrian")
