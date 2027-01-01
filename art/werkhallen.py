@@ -26,53 +26,19 @@ def pfosten_x(w, buchten):
     return [-X + 0.2] + [((a[0] + a[1] / 2) + (b[0] - b[1] / 2)) / 2 for a, b in zip(buchten, buchten[1:])] + [X - 0.2]
 
 
-def schilder(Y, buchten, holz, dach, sb=7.6, mx=0.0):
-    """großes Schild auf dem Dach (Breite sb, Mitte mx) und je Bucht ein Brett: dort sitzt die Schrift aus hallen.gd"""
-    r = []
+def schilder(Y, buchten, holz, dach):
+    """großes Schild auf dem Dach und je Bucht ein Brett: dort sitzt die Schrift aus hallen.gd"""
+    r = []; sb = 7.6
     for s in (-1, 1):
-        r += [cyl(0.14, 2.7, (mx + s * (sb / 2 + 0.25), Y - 0.45, H + 1.5), holz, 8), ico(0.2, (mx + s * (sb / 2 + 0.25), Y - 0.45, H + 2.9), GELB)]
-    r += [box((sb + 0.3, 0.16, 1.5), (mx, Y - 0.38, H + 1.75), holz, 0.06), box((sb, 0.08, 1.2), (mx, Y - 0.29, H + 1.75), PAPER, 0.02)]
-    r.append(haut([(mx - sb / 2 - 0.5, H + 2.45), (mx - sb / 4, H + 2.72), (mx, H + 2.82), (mx + sb / 4, H + 2.72), (mx + sb / 2 + 0.5, H + 2.45)], Y - 0.68, Y - 0.08, dach, 0.13, "y"))
+        r += [cyl(0.14, 2.7, (s * (sb / 2 + 0.25), Y - 0.45, H + 1.5), holz, 8), ico(0.2, (s * (sb / 2 + 0.25), Y - 0.45, H + 2.9), GELB)]
+    r += [box((sb + 0.3, 0.16, 1.5), (0, Y - 0.38, H + 1.75), holz, 0.06), box((sb, 0.08, 1.2), (0, Y - 0.29, H + 1.75), PAPER, 0.02)]
+    r.append(haut([(-sb / 2 - 0.5, H + 2.45), (-sb / 4, H + 2.72), (0, H + 2.82), (sb / 4, H + 2.72), (sb / 2 + 0.5, H + 2.45)], Y - 0.68, Y - 0.08, dach, 0.13, "y"))
     for x, b in buchten:
         bb = min(b + 0.5, 3.6)
         for s in (-1, 1):
             r.append(box((0.05, 0.05, 0.35), (x + s * (bb / 2 - 0.25), Y - 0.25, H - 0.2), IRON))
         r += [box((bb + 0.16, 0.1, 0.94), (x, Y - 0.25, H - 0.78), holz, 0.03), box((bb, 0.14, 0.78), (x, Y - 0.25, H - 0.78), PAPER, 0.01)]
     return r
-
-
-def innenlampen(buchten):
-    """über jeder Bucht eine Lampe mit weißem Schirm, das Licht dazu macht hallen.gd"""
-    r = []
-    for x, b in buchten:
-        r += [cyl(0.03, 0.5, (x, -0.2, H - 0.25), IRON, 5), cyl(0.42, 0.22, (x, -0.2, H - 0.58), CREME, 10, r2=0.16), ico(0.19, (x, -0.2, H - 0.7), GLUT)]
-    return r
-
-
-def spitzhacke(l, loc, w=-0.1):
-    """Riesen-Spitzhacke in der XZ-Ebene: Stiel nach unten, gebogener Kopf mit zwei hellen Spitzen"""
-    x, y, z = loc; t = z + l * 0.4; b = 1.75
-    bogen = [(b * sin(a) / sin(1.0), 0.95 * (cos(a) - 1) / (1 - cos(1.0))) for a in [-1 + i / 4 for i in range(9)]]
-    innen = [(px * 0.97, pz - 0.72 * (1 - abs(px) / b) - 0.04) for px, pz in bogen]
-    o = [box((0.26, 0.26, l), (x, y, z), ROT, 0.04), box((0.36, 0.34, 0.5), (x, y, z - l * 0.43), GELB, 0.04), box((0.56, 0.5, 0.75), (x, y, t - 0.05), GELB, 0.06)]
-    for i in range(8):
-        q = [bogen[i], bogen[i + 1], innen[i + 1], innen[i]]
-        o.append(prism([(px, pz + 0.2) for px, pz in q], 0.44 if 1 < i < 6 else 0.3, (x, y, t), STAHL if 1 < i < 6 else SCHNEIDE, plane="XZ"))
-    return dreh(o, w, loc)
-
-
-def kettensaege(loc):
-    """Riesen-Kettensäge, das Schwert zeigt schräg nach oben"""
-    x, y, z = loc; g = 2.9
-    schwert = [(0.5, -0.34), (g, -0.34), (g + 0.28, -0.2), (g + 0.38, 0.0), (g + 0.28, 0.2), (g, 0.34), (0.5, 0.34)]
-    o = [prism(schwert, 0.16, loc, STAHL, plane="XZ"), box((g - 0.9, 0.2, 0.16), (x + g / 2 + 0.3, y, z), ROT, 0.02),
-         box((1.6, 0.62, 1.15), (x - 0.25, y, z), ROT, 0.16), box((0.7, 0.7, 0.7), (x - 0.45, y, z - 0.05), IRON, 0.1), cyl(0.27, 0.78, (x - 0.45, y, z - 0.05), GELB, 10, (pi / 2, 0, 0)),
-         box((0.16, 0.66, 0.9), (x + 0.42, y, z + 0.8), IRON, 0.05, rot=(0, -0.25, 0)), box((1.0, 0.24, 0.2), (x - 0.35, y, z + 1.05), IRON, 0.06), box((0.2, 0.24, 0.6), (x - 0.8, y, z + 0.78), IRON, 0.05),
-         box((0.22, 0.26, 0.9), (x - 1.45, y, z), IRON, 0.06), box((0.6, 0.26, 0.2), (x - 1.2, y, z + 0.42), IRON, 0.05), box((0.6, 0.26, 0.2), (x - 1.2, y, z - 0.42), IRON, 0.05)]
-    for i in range(7):   # Zähne oben und unten
-        for s in (-1, 1):
-            o.append(prism([(-0.14, 0.0), (0.14, 0.0), (0.1 * s, 0.24 * s)], 0.2, (x + 0.8 + i * 0.34, y, z + s * 0.34), SCHNEIDE, plane="XZ"))
-    return dreh(o, -0.72, loc)
 
 
 # ================================================================ Werkstatthalle
@@ -84,9 +50,9 @@ def werkstatt():
     n = 41
     for i in range(n):
         r.append(box((w / n - 0.05, d - 0.3, 0.05), (-X + w / n * (i + 0.5), 0, 0.075), WM if i % 3 else WL))
-    r += bretter(-X, X, -Y + 0.12, 0.05, 3.3, [CREME, WL, CREME], 0.62, dick=0.12)
+    r += bretter(-X, X, -Y + 0.12, 0.05, 3.3, [PETROL, PETROL2, PETROL], 0.62, dick=0.12)
     for z in (0.7, 2.6):
-        r.append(box((w, 0.08, 0.18), (0, -Y + 0.22, z), PETROL2))
+        r.append(box((w, 0.08, 0.18), (0, -Y + 0.22, z), CREME))
     for s in (-1, 1):
         r += bretter(-Y + 0.1, -Y + 0.1 + d * 0.62, s * (X - 0.12), 0.05, 3.3, [PETROL2, PETROL], 0.62, quer=True, dick=0.12)
         r.append(box((0.18, d * 0.62, 0.2), (s * (X - 0.12), -Y + d * 0.31, 3.3), CREME, 0.03))
@@ -111,18 +77,12 @@ def werkstatt():
         r += [box((0.1, d - 1.1, 1.5), (x0 + 0.02, -0.3, H + 1.15), GLAS), box((0.18, d - 0.9, 0.16), (x0, -0.3, H + 0.34), CREME)]
         for k in range(6):
             r.append(box((0.18, 0.12, 1.75), (x0, -Y + 0.35 + k * 1.02, H + 1.15), CREME))
-    # Runde 224: über jeder Bucht steht riesig, was man dort bekommt (von der Straße aus zu erkennen): Hammer und Schraubenschlüssel,
-    # Axt, Kettensäge, Spitzhacke, Sägeblatt (eigenes Teil, dreht sich)
-    y = Y - 0.3
-    r += hammer(4.0, (-11.0, y + 0.15, H + 2.0), ROT, STAHL, GELB, -0.5) + schraubenschluessel(3.9, (-11.0, y - 0.2, H + 2.0), GELB, STAHL, 0.55)
-    r += axt(4.6, (-2.5, y, H + 2.35), ROT, STAHL, SCHNEIDE, GELB, 0.12) + kettensaege((1.9, y, H + 1.25)) + spitzhacke(4.6, (6.0, y, H + 2.5))
-    for x in (-11.0, -2.3, 1.2, 6.0):
-        r.append(box((1.0, 0.5, 0.5), (x, y - 0.1, H + 0.4), PETROL, 0.06))
-    r += [box((0.3, 0.6, 3.0), (10.2, Y - 0.62, H + 1.5), PETROL, 0.05), cyl(0.2, 0.9, (10.2, Y - 0.35, H + 2.3), IRON, 8, (pi / 2, 0, 0))]
-    r += schilder(Y, buchten, PETROL, BLECH2, 4.2, -6.6)
+    # Riesen-Axt und Riesen-Hammer gekreuzt links vom Schild, gegenüber das Sägeblatt (eigenes Teil, dreht sich)
+    r += hammer(4.6, (-8.2, Y - 0.42, H + 1.7), WL, STAHL, GELB, -0.72) + axt(4.8, (-8.2, Y - 0.02, H + 1.7), ROT, STAHL, SCHNEIDE, GELB, 0.72)
+    r += [box((0.3, 0.6, 3.6), (8.2, Y - 0.62, H + 1.5), PETROL, 0.05), cyl(0.2, 0.9, (8.2, Y - 0.35, H + 2.3), IRON, 8, (pi / 2, 0, 0))]
+    r += schilder(Y, buchten, PETROL, BLECH2)
     for x in px[1:-1]:
         r += laterne(x, Y - 0.1, 2.55, IRON, GLUT, 0.35)
-    r += innenlampen(buchten)
     return join(r, "Werkstatthalle")
 
 
@@ -135,7 +95,7 @@ def lager():
     n = 30
     for i in range(n):
         r.append(box((w / n - 0.05, d - 0.3, 0.05), (-X + w / n * (i + 0.5), 0, 0.075), WL if i % 3 else WM))
-    r += blockwand(-X + 0.1, X - 0.1, -Y + 0.2, 0.06, 3.5, [WL, STIRN], 0.21)
+    r += blockwand(-X + 0.1, X - 0.1, -Y + 0.2, 0.06, 3.5, [BARK2, BARK], 0.21)
     for s in (-1, 1):
         r += blockwand(-Y - 0.05, -Y + d * 0.62, s * (X - 0.18), 0.06, 3.5, [BARK, BARK2], 0.2, True, STIRN)
     px = pfosten_x(w, buchten)
@@ -172,12 +132,11 @@ def lager():
     r += schilder(Y, buchten, BARK, GRAS2)
     for x in px[1:-1]:
         r += laterne(x, Y - 0.1, 2.55, IRON, GLUT, 0.35)
-    r += innenlampen(buchten)
     return join(r, "Lagerhalle")
 
 
 out = [werkstatt(), lager()]
-blatt = join(saegeblatt(2.0, (10.2, 3.2 - 0.05, H + 2.3), STAHL, ROT, IRON, 14, 0.14), "HallenBlatt", (10.2, 3.2 - 0.05, H + 2.3))
+blatt = join(saegeblatt(2.0, (8.2, 3.2 - 0.05, H + 2.3), STAHL, ROT, IRON, 14, 0.14), "HallenBlatt", (8.2, 3.2 - 0.05, H + 2.3))
 for o in out + [blatt]:
     print(o.name, dreiecke(o), "Dreiecke", len(o.data.materials), "Stoffe")
 if VORSCHAU:

@@ -27,7 +27,6 @@ const FARBEN := [["Wie am Anfang", Color.TRANSPARENT], ["Rot", Color(0.9, 0.25, 
 	["Türkis", Color(0.2, 0.75, 0.7)], ["Blau", Color(0.24, 0.5, 0.92)], ["Lila", Color(0.62, 0.38, 0.88)], ["Weiß", Color(0.95, 0.93, 0.88)]]
 ## Jeder Ort hat sein eigenes Bild im Wegweiser (Häuser und eigene Bäume teilen sich eins, die Nummer am Namen fällt weg)
 const BILD := {
-	"FreundesPlatz": "ks_freund", "KapitelPlatz": "wk_totem", "WaldRadio": "radio", "Zeitkapsel": "ein_truhe", "Packtisch": "f_brief",
 	"AbreissKalender": "u_zeit", "SchlafBaum": "wk_haengematte",
 	"schmiede": "st_schmiede", "WerkzeugWand": "wk_hammer", "werkbank": "st_werkbank", "SaegeBank": "tool3", "truhe": "st_holzlager", "RohstoffRegal": "item_harz", "ErzBank": "wz_spitzhacke",
 	"AxtStaender": "tool0", "schreinerei": "st_schreinerei", "muehle": "st_muehle", "Windrad": "wahl_0_0", "garage": "au_garage2", "erfinder": "st_erfinder", "Koehlerplatz": "item_kohle",
@@ -50,14 +49,13 @@ const BILD := {
 	"KapiKarren": "au_muehle2", "AffenWurf": "affe", "WackelTurm": "au_muehle3", "SchneckenRennen": "u_ziel", "TukanPost": "f_brief", "FotoRaetsel": "kn_lupe",
 	"FotoTor": "ht_foto", "GastPlatz": "ein_bank", "Karaoke": "mu_trommel", "Ableger": "rh_baum", "ErinnerungsEcke": "fund_kompass", "EntdeckerWand": "kn_lupe",
 }
-const REIHE := ["mitte", "handwerk", "handel", "wohnen", "spass", "wiese", "helfer", "abenteuer", "ruhe"]
+const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer", "mitte"]
 ## Sätze für Orte, die weder Bucht noch Baustelle sind
-const WOZU := {"FreundesPlatz": "Hier trefft ihr euch, mit Frisör und Wippe", "KapitelPlatz": "Der Pfahl wächst mit jedem Kapitel", "WaldRadio": "Selbst Radio machen", "Zeitkapsel": "Etwas vergraben und später wieder ausgraben", "Packtisch": "Pakete für Freunde packen",
-	"SchlafBaum": "Schlafen, bis es hell wird", "AbreissKalender": "Such dir einen verrückten Tag aus", "BilderWand": "Bilder von allen, die hier mitgemacht haben", "ZettelBrett": "Zettel aufhängen und Klatsch von gestern lesen", "TeamBrett": "Wo ist wer? Winken und schenken", "Kreidetafel": "Bonus für einen Abend am Feuer",
+const WOZU := {"SchlafBaum": "Schlafen, bis es hell wird", "AbreissKalender": "Such dir einen verrückten Tag aus", "BilderWand": "Bilder von allen, die hier mitgemacht haben", "ZettelBrett": "Zettel aufhängen und Klatsch von gestern lesen", "TeamBrett": "Wo ist wer? Winken und schenken", "Kreidetafel": "Bonus für einen Abend am Feuer",
 	"Aufgaben": "Neue Aufträge für das Team", "TippsPult": "Alles zum Nachlesen", "Kartentisch": "Die Weltkarte zum Anfassen", "RitzTafel": "Namen, die ihr in Bäume geritzt habt", "VorherHeute": "Das Camp am ersten Tag und jetzt", "Schaukasten": "Falter und Leuchtpilze",
 	"Lesepult": "Euer Tagebuch", "Erinnerungstruhe": "Andenken an alte Runden", "Post": "Jeden Tag ein neuer Brief", "SuchPfahl": "Hier findest du jeden Ort", "Farbtoepfe": "Fahnen und Tore anmalen", "Radio": "Musik an oder aus", "Ente": "Wie viele Gummienten habt ihr?",
 	"RundenChor": "Alte Runden singen ein Lied", "GastPlatz": "Abends sitzt hier ein Gast", "Karaoke": "Singen mit der Band", "Ableger": "Ein Kind vom Mega-Baum", "ErinnerungsEcke": "Hier hängt, was ihr alles gefunden habt", "EntdeckerWand": "Bilder vom ganzen Wald, und was noch fehlt",
-	"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Abend", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
+	"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Lagerfeuer", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
 	"HelferWerkplatz": "Hier arbeiten die Helfer", "BerufsTafel": "Helfer lernen Berufe", "ZunftTafel": "Zünfte der Helfer", "Kohlenmeiler": "Aus Holz wird Kohle", "Laster": "Fährt dein Holz weg", "Abschiedstafel": "Neu anfangen mit Sternen",
 	"EichelHaus": "Hier wohnt Pumpel, ganz ohne Schulden", "ErfinderBuehne": "Werde selbst Erfinder. Fast nichts klappt", "Eisdiele": "Eis mit Harz, Moos und Affe", "RonnysBude": "Hier wohnt der Waschbär mit allem, was dir fehlt", "AxtMalplatz": "Mal deine eigene Axt an", "Traubogen": "Hier wird geheiratet, mit Ringen aus Holz", "Detektei": "Inspektor Wurst löst jeden Tag einen Fall",
@@ -116,11 +114,11 @@ func bauen() -> void:
 		var g := Node3D.new()
 		g.name = k
 		main.add_child(g)
-		g.transform = LP.gruppe_xf(k)
+		g.position = LP.MITTE
 		var gm: Node = fk.teil(g, "tafeln", k, Vector3.ZERO)
 		if gm:
 			gm.set_meta("darf_rein", true)  # campcheck.gd nimmt die Gruppe als ein Stück, die Pfosten prüft der Selbsttest
-		fk.kollision(g, LP.gruppen_pfosten(k).map(func(p): return [Vector3(0.24, 3.0, 0.24), LP.gruppe_xf(k).affine_inverse() * p + Vector3(0, 1.5, 0)]))
+		fk.kollision(g, LP.gruppen_pfosten(k).map(func(p): return [Vector3(0.24, 3.0, 0.24), p - LP.MITTE + Vector3(0, 1.5, 0)]))
 		var s := Node3D.new()  # vorn am Schild, mit Blick zum Feuer
 		s.position = Vector3.RIGHT.rotated(Vector3.DOWN, deg_to_rad(e[1])) * float(e[3]) + Vector3(0, e[2], 0)
 		s.rotation.y = deg_to_rad(90.0 - float(e[1]))
@@ -183,7 +181,7 @@ func luftbild(c: Camera3D) -> void:
 		c.environment.volumetric_fog_enabled = false
 	c.fov = 55.0
 	c.far = 260.0
-	c.look_at_from_position(LP.MITTE + Vector3(-22, 44, 66), LP.MITTE + Vector3(0, 0, 4))
+	c.look_at_from_position(LP.MITTE + Vector3(-14, 30, 44), LP.MITTE + Vector3(0, 0, 2))
 
 
 # ---------------------------------------------------------------- Ableger
@@ -307,7 +305,26 @@ func ziel(p: Vector3) -> Vector3:
 		return Vector3.INF
 	if p.distance_to(LP.MITTE) > LP.AUSSEN_R + 25.0:
 		return such_ort if not wunsch.is_empty() else Vector3.INF  # von draußen erst mal geradeaus zum Camp
-	return LP.ecke(p, such_ort)
+	return ecke(p, such_ort)
+
+
+static func ecke(p: Vector3, z: Vector3) -> Vector3:
+	var a := p - LP.MITTE
+	var b := z - LP.MITTE
+	if a.distance_to(b) < 12.0 or (a.length() < LP.PLATZ_R and b.length() < LP.PLATZ_R):
+		return z
+	var quer := func(x: float) -> float:
+		return 0.0 if absf(x) < LP.GASSE_Z * 0.5 else signf(x) * LP.GASSE_Z
+	var ga: float = quer.call(a.z)
+	var gb: float = quer.call(b.z)
+	var stelle := Vector3(0, 0, 0)
+	if absf(b.x) < 11.0 and absf(b.z) > LP.PLATZ_R:  # liegt an der Nord- oder Südstraße
+		stelle.z = ga if absf(a.x) > 5.0 else b.z
+	elif ga == gb:
+		return z
+	else:
+		stelle.z = ga if absf(a.x) > 5.0 else gb
+	return LP.MITTE + stelle if absf(a.x) > 5.0 or absf(a.z - stelle.z) > 4.0 else z
 
 
 # ---------------------------------------------------------------- Farben
@@ -461,7 +478,7 @@ func _fenster_suchen() -> void:
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "WO IST WAS?"
 	g.hinweis(body, "Such dir einen Ort aus. Gelbe Pfeile am Boden zeigen dir den Weg.")
-	g.reiter(body, REIHE.map(func(v): return {"spass": "Spaß", "helfer": "Helfer", "mitte": "Dorfplatz", "wiese": "Spielwiese", "ruhe": "Ruhige Ecke"}.get(v, str(v).capitalize())), viertel, func(i: int):
+	g.reiter(body, REIHE.map(func(v): return {"spass": "Spaß", "helfer": "Helfer", "mitte": "Lagerfeuer"}.get(v, str(v).capitalize())), viertel, func(i: int):
 		viertel = i
 		main._fill_overlay())
 	var ra: GridContainer = g.raster(body)
@@ -536,7 +553,7 @@ func selbsttest() -> Array:
 			var p: Vector3 = LP.MITTE + start
 			var z := vor_ort(k)
 			for i in 400:
-				p = p.move_toward(LP.ecke(p, z), 1.0)
+				p = p.move_toward(ecke(p, z), 1.0)
 			if p.distance_to(z) > 1.5:
 				f.append("suche %s von %s endet bei %s" % [k, start, p])
 	main.raten.rechnen()
@@ -576,31 +593,20 @@ func selbsttest() -> Array:
 	var tafeln := []
 	for g in LP.GRUPPEN.values():
 		tafeln += g[4]
-		if g[4].any(func(k): return str(LP.PLAN[k][6]) != ("ruhe" if g[0] == "Erinnerungsecke" else "mitte") or LP.gruppe(k) != g[0]):
+		if g[4].any(func(k): return str(LP.PLAN[k][6]) != "mitte" or LP.gruppe(k) != g[0]):
 			f.append("tafel-gruppe %s" % g[0])
-	for m in fk.module:  # Runde 224: auch wer sich seinen Platz selbst sucht, steht nicht auf einer Straße
-		var n: Node3D = m.get("node")
-		if n == null or not n.is_inside_tree() or not n.visible or m.get("PLATZ") == null or n.global_position.distance_to(LP.MITTE) > LP.RUND_R + 4.0:
-			continue
-		if n.global_position.distance_to(LP.MITTE) < LP.PLATZ_R:
-			continue   # der Platz selbst zählt als Straße, dort stehen Band und Feuer
-		var pb: AABB = m.PLATZ
-		for e in [Vector2(0, 0), Vector2(0.5, 0.5), Vector2(0, 1), Vector2(1, 0), Vector2(1, 1)]:
-			if LP.strasse_abst(n.global_transform * (pb.position + Vector3(pb.size.x * e.x, 0, pb.size.z * e.y))) < -0.3:
-				f.append("auf der Straße: %s" % n.name)
-				break
 	for p in LP.gruppen_pfosten():
 		for k in LP.PLAN:
 			if LP._drin(LP.PLAN[k], p, 0.05):
 				f.append("tafel-pfosten steckt in %s" % k)
 	if main.campschmuck.stellen.filter(func(s): return s[0] == "Mast").size() < 6:
 		f.append("fahnen: eine Fahne findet keinen Platz")
-	for w in [Vector3(60, 0, 270), Vector3(-60, 0, 270), Vector3(40, 0, 230), Vector3(-40, 0, 230), LP.ort("Holzhof"), LP.ort("rucksack")]:  # Kunden laufen durch keine Tafel
+	for w in [Vector3(60, 0, 270), Vector3(-60, 0, 270), Vector3(60, 0, 240), Vector3(-60, 0, 240)]:  # Kunden laufen durch keine Tafel
 		var weg: Array = LP.strassenweg(w)
 		for i in weg.size() - 1:
 			for t in 21:
 				var p: Vector3 = weg[i].lerp(weg[i + 1], t / 20.0)
-				for k in tafeln:
+				for k in tafeln + ["Radio", "Ente", "Ableger", "Klausi"]:
 					if LP._drin(LP.PLAN[k], p, 0.1):
 						f.append("kundenweg durch %s bei %s" % [k, p])
 	if liste("mitte").size() < 6 or liste("mitte").any(func(o): return o[2] == ""):
@@ -622,7 +628,7 @@ func posen() -> void:
 			main.day_time = 0.5
 			probe_zone = z
 			_wachsen(false)
-			main._pose(baum.global_transform * Vector3(1.5, 0.3, -11), baum.global_position + Vector3(0, 3.0, 0), 0.05)
+			main._pose(c + Vector3(-1.5, 0.3, 11), c + Vector3(0, 3.0, -7), 0.05)
 			await get_tree().create_timer(0.4).timeout])
 	for e in [["suchen", "SuchPfahl"], ["farben", "Farbtoepfe"], ["bilder", "VorherHeute"]]:
 		var n: Node3D = orte[e[1]]
@@ -637,7 +643,7 @@ func posen() -> void:
 		main.open_overlay("")
 		main.prog["campfarben"] = {"fahnen": 7, "tore": 6, "steine": 3, "wer": "Adrian"}
 		suchen("muehle")
-		main._pose(c + Vector3(3, 0.3, 24), c + Vector3(0, 0.5, 44), -0.1)
+		main._pose(c + Vector3(3, 0.3, 14), c + Vector3(0, 0.5, 30), -0.1)
 		await get_tree().create_timer(1.2).timeout])
 
 

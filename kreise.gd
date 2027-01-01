@@ -331,7 +331,7 @@ func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 	pf_mat.albedo_color = Color(1.0, 0.8, 0.25) if gold else Color(0.6, 1.0, 0.45)
 	pf_t = fmod(pf_t + delta * 1.6, 1.0)
 	if p.distance_to(LP.MITTE) < LP.AUSSEN_R and ziel.distance_to(LP.MITTE) < LP.AUSSEN_R:  # im Camp über die Straßen, nicht durch Häuser
-		ziel = LP.ecke(p, ziel)
+		ziel = main.funktionen.campmitte.ecke(p, ziel)
 	var dir := (ziel - p).normalized()
 	var weit := ziel.distance_to(p) - R
 	var b := Basis.looking_at(dir)

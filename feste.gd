@@ -6,7 +6,7 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/feste.glb"  # art/feste.py
-const FEST := Vector3(68, 0, 337)  # Festplatz suedoestlich vom Camp (hinter dem Rundweg)
+const FEST := Vector3(65, 0, 335)  # Festplatz suedoestlich vom Camp (hinter dem Rundweg)
 const WURF_N := 5
 const WURF_PREISE := 3
 const RINGE := [[0.08, 50], [0.2, 30], [0.34, 20], [0.48, 10], [0.62, 5]]
@@ -214,11 +214,13 @@ func _host_tick(delta: float) -> void:
 	elif hd.is_empty() and main.unlocked_zone >= 2:  # Update 178: Mo und die Glocke kommen erst, wenn man etwas davon hat
 		h_acc -= delta
 		if h_acc <= 0.0 and main.players_node.get_child_count() > 0:
-			h_acc = randf_range(720.0, 1200.0)
-			_haendler_kommt()
+			h_acc = 20.0
+			if main.ereignisse.darf("haendler"):
+				h_acc = randf_range(720.0, 1200.0)
+				_haendler_kommt()
 	if main.unlocked_zone >= 3:
 		bell_acc -= delta
-	if bell_acc <= 0.0 and main.players_node.get_child_count() > 0:
+	if bell_acc <= 0.0 and main.players_node.get_child_count() > 0 and main.ereignisse.darf("boerse"):
 		bell_acc = randf_range(420.0, 660.0)
 		var z := randi_range(1, maxi(1, main.unlocked_zone))
 		main.market[z] = minf(main.MARKT_MAX, maxf(float(main.market[z]), 1.0) * 1.6)

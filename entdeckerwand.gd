@@ -358,7 +358,7 @@ func fill() -> void:
 	if auf.size() < l.size():
 		g.hinweis(body, "Weiter draußen im Wald gibt es noch mehr zu finden.")
 	if reiter == 0 and fk.andenken.offen():
-		g.hinweis(body, "Die geheimen Orte zeigt euch der Globus im Westen vom Camp, gleich beim Tierhaus.")
+		g.hinweis(body, "Die geheimen Orte zeigt euch der Globus im Norden vom Camp, gleich bei Opas Fotos.")
 
 
 ## Wie zielmodul.gd: Überschrift und Satz im Fenster

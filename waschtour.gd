@@ -87,7 +87,13 @@ func los(p: Node3D, art := "") -> void:
 			l.append("mantel")
 		if im_camp and tag - int(heute.get("laster", -99)) >= SELTEN_TAGE and laster_frei():
 			l.append("laster")
+		l = main.ereignisse.waehle("wasch", l)
+		if l.is_empty():
+			return
 		art = l.pick_random()
+		if not main.ereignisse.darf("wasch:" + art):
+			naechst = 20.0
+			return
 	var nr := randi() % 1000
 	match art:
 		"hilfe":
@@ -153,7 +159,7 @@ func los_fx(art: String, id: int, o: Vector3, nr: int) -> void:
 		start = main._flat(p.global_position) + Basis(Vector3.UP, p.yaw) * Vector3(2.0, 0, 13.0)
 	match art:
 		"mantel":
-			start = haus().welt(Vector3(0.6, 0, -3.2))
+			start = Vector3(-64.0, 0, 267.0)
 			_mantel_an(KUNDEN[nr % KUNDEN.size()])
 		"laster":
 			start = main._flat(main.laster.node.global_transform * TUER)

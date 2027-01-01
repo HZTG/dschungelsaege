@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 221  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 222  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -25,7 +25,7 @@ const CENTER := Vector3(0, 0, 270)   # Mitte des Camps, die Zonen liegen als Rin
 # Aussenradius der Zonen: Zone z geht von ZR[z-1] bis ZR[z]
 # Update 49: riesige Karte mit 25 Zonen, nach aussen werden die Zonen breiter
 # Update 132: das Camp ist doppelt so breit (vorher 34)
-const ZR := [78.0, 104.0, 134.0, 164.0, 198.0, 234.0, 272.0, 318.0, 366.0, 416.0, 468.0, 522.0, 578.0, 636.0, 696.0, 758.0, 822.0, 888.0, 956.0, 1026.0, 1098.0, 1172.0, 1248.0, 1326.0, 1406.0, 1488.0]
+const ZR := [70.0, 104.0, 134.0, 164.0, 198.0, 234.0, 272.0, 318.0, 366.0, 416.0, 468.0, 522.0, 578.0, 636.0, 696.0, 758.0, 822.0, 888.0, 956.0, 1026.0, 1098.0, 1172.0, 1248.0, 1326.0, 1406.0, 1488.0]
 const MAX_ZONE := 25
 ## Update 49: alte Zone (1..15, Spielstaende bis Update 48) -> neue Zone
 const OLD_ZONE := [0, 1, 2, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18, 20, 22, 25]
@@ -38,9 +38,9 @@ render_mode diffuse_lambert_wrap, specular_disabled;
 uniform vec2 camp;
 uniform vec2 fab;
 uniform vec2 hain;
-uniform float camp_r = 75.0;
+uniform float camp_r = 67.0;
 uniform sampler2D lager : filter_linear, repeat_disable;  // aus lagerplan.gd: Straße (R), Hausboden (G), Belag (B), Trittgras (A)
-uniform float lager_m = 184.0;
+uniform float lager_m = 168.0;
 uniform vec2 abgabe[5];  // Mitten der Abgabe-Kreise: dort liest man Schrift, kein bunter Randstein
 #include "res://shaders/holzwelt.gdshaderinc"
 uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
@@ -80,7 +80,7 @@ float zone_q(vec2 rel) {
 	float d = length(rel);
 	float a = atan(rel.y, rel.x);
 	float nd = abs(mod(a + 1.5707963 + 3.14159265, 6.2831853) - 3.14159265);
-	float amp = smoothstep(80.0, zr[3], d) * smoothstep(0.1, 0.45, nd);
+	float amp = smoothstep(zr[0] + 10.0, zr[3], d) * smoothstep(0.1, 0.45, nd);
 	return d * (1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0)));
 }
 vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle weit weg (ohne Fugen)
@@ -164,10 +164,9 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		else if (bl > 0.3) { boden = mix(erde, kies * (0.82 + 0.3 * hash(floor(pp * 4.0))), step(0.35, hash(floor(pp * 4.0) + 2.2))); }
 		// Steinplatten: Hauptstraßen in versetzten Reihen (zum Rand hin lückig), der Platz in Ringen ums Feuer
 		vec2 rel = pp - camp;
-		bool platz = d < 26.6;
-		float rund_ab = max(d - 81.0, abs(rel.x) - 75.0);  // Ringweg und Rundweg: gleiche Steine, Reihen quer zum Weg (Maße: lagerplan.gd)
-		bool rundweg = abs(rund_ab) < 2.6;
-		bool gasse = !platz && min(abs(rel.x), abs(rel.y)) > 3.2 && rund_ab < 3.0;
+		bool platz = d < 13.6;
+		float ringweg = abs(d - 74.0);  // Rundweg und Gassen: gleiche Steine, Reihen quer zum Weg (Maße: lagerplan.gd)
+		bool gasse = !platz && min(abs(rel.x), abs(rel.y)) > 3.2 && d < 77.0;
 		vec2 sq = abs(rel.x) > abs(rel.y) ? rel.yx : rel;  // x = quer zur Straße, y = entlang
 		vec2 stein = vec2(1.05, 0.8);
 		if (platz) {
@@ -177,7 +176,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			stein = vec2(1.0, 0.9);
 		}
 		if (gasse) {
-			sq = !rundweg ? vec2(d - 54.0, ang * 54.0) : vec2(rund_ab, abs(rel.x) - 75.0 > d - 81.0 ? rel.y : ang * 81.0);
+			sq = ringweg < 2.4 ? vec2(d - 74.0, ang * 74.0) : vec2(abs(rel.y) - 30.0, rel.x);
 			stein = vec2(0.85, 0.95);
 		}
 		float reihe = floor(sq.y / stein.y);
@@ -185,17 +184,12 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		vec2 zi2 = floor(zq);
 		vec2 zf2 = fract(zq);
 		float fuge = mix(0.8, step(0.09, zf2.x) * step(zf2.x, 0.95) * step(0.12, zf2.y), nah);
-		float pflaster = platz ? step(2.8, d)
-			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, rundweg ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.86) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
-			: step(max(d - 88.0, abs(rel.x) - 80.0), 0.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
+		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
+			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, ringweg < 2.4 ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.86) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
+			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
 		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
 		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
-		if (platz) {  // Runde 224: rötliche Zierringe, dazwischen ein Stern aus hellen Steinen, am Rand ein dunkler Saum
-			float strahl = abs(fract(ang / 0.7853982 + 0.5) - 0.5) * 0.7853982 * d;  // Abstand zum nächsten der acht Strahlen
-			if (reihe == 4.0 || reihe == 11.0 || reihe == 12.0 || reihe == 22.0) { platte *= vec3(0.98, 0.76, 0.62); }
-			else if (reihe > 12.0 && reihe < 22.0 && strahl < (22.0 - reihe) * 0.24) { platte *= vec3(1.16, 1.1, 0.95); }
-			else if (reihe > 26.0) { platte *= vec3(0.74, 0.78, 0.84); }
-		}
+		if (platz && (reihe == 4.0 || reihe == 9.0 || reihe == 17.0)) { platte *= vec3(0.98, 0.76, 0.62); }  // rötliche Zierringe
 		if (platz) { erde *= mix(0.55, 1.0, smoothstep(1.6, 4.5, d + noise(pp * 1.5))); }  // Ruß am Feuer
 		vec3 weg = mix(erde, mix(erde * 0.68, platte, fuge), pflaster);
 		weg *= 1.0 - 0.12 * smoothstep(0.75, 0.5, str);  // zum Rand etwas dunkler
@@ -208,21 +202,16 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		col = mix(col, boden, step(0.5, hof + franse));
 		col = mix(col, weg, step(0.5, str + franse));
 #ifdef BILD
-		if (str + franse >= 0.5 && max(abs(rel.x), abs(rel.y)) < 89.0) {
+		if (str + franse >= 0.5 && max(abs(rel.x), abs(rel.y)) < 81.0) {
 			vec3 fern = mix(erde, mix(erde * 0.68, stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)), 0.8), pflaster) * (1.0 - 0.12 * smoothstep(0.75, 0.5, str)) * 1.18;
 			weit_hell = clamp(dot(fern, vec3(1.0)) / max(dot(weg, vec3(1.0)), 0.01), 0.1, 1.9);
 		}
 #endif
 		// Update 159: bunte Randsteine, jede Straßenseite in der Farbe ihres Viertels
-		if (d > 27.2 && rund_ab < -3.0 && lm.r > 0.5 && lm.r < 0.62) {
+		if (d > 14.2 && d < 69.0 && lm.r > 0.5 && lm.r < 0.62) {
 			float lauf = (rel.x + rel.y) / 0.62;
 			vec3 vf = rel.y > 0.0 ? (rel.x > 0.0 ? vec3(0.9, 0.32, 0.05) : vec3(0.1, 0.32, 0.88)) : (rel.x > 0.0 ? vec3(0.44, 0.19, 0.84) : vec3(0.83, 0.15, 0.1));
-			if (d > 54.0) {  // außen wie lagerplan.gd SEKTOR: Spielwiese, Ruhe, Abenteuer
-				float gr = mod(degrees(ang) + 360.0, 360.0);
-				if (gr > 62.0 && gr < 112.0) { vf = vec3(0.88, 0.58, 0.07); }
-				else if (gr > 152.0 && gr < 195.0) { vf = vec3(0.26, 0.6, 0.78); }
-				else if (gr > 250.0 && gr < 282.0) { vf = vec3(0.07, 0.6, 0.45); }
-			}
+			if (abs(rel.x) < 6.0 && abs(rel.y) > 33.0) { vf = rel.y > 0.0 ? vec3(0.17, 0.68, 0.14) : vec3(0.07, 0.6, 0.45); }
 			if (rand_farbe.a > 0.5) { vf = rand_farbe.rgb; }
 			float st = hash(vec2(floor(lauf), 7.0));
 			vec3 rs = mix(vf, stein_c, 0.3) * (0.92 + 0.16 * st) * (0.92 + 0.14 * korn);
@@ -581,6 +570,8 @@ var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var ereignisse := preload("res://ereignisuhr.gd").new()  # jedes Ereignis fragt hier zuerst: darf()
+var fundplan := preload("res://fundplan.gd").new()       # welche versteckte Sache heute im Wald liegt
 var grossmomente: Node         # Update 165: grossmomente.gd (seltene große Momente), hängt an draussen.gd
 var anfang: Node          # Update 158: anfang.gd (Holzfäller gestalten, Szene am Anfang, Opas Axt, erste Kettensäge)
 var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
@@ -2092,6 +2083,8 @@ func _build_world() -> void:
 	upgf.name = "UpgFenster"
 	upgf.main = self
 	add_child(upgf)
+	ereignisse.main = self
+	fundplan.main = self
 	draussen = preload("res://draussen.gd").new()  # Update 122
 	draussen.name = "Draussen"
 	draussen.main = self
@@ -2491,7 +2484,7 @@ func mega_pos() -> Vector3:
 ## Update 50 (Adrian: "nicht nur wie nen Kreis"): Zonen-Raender sind krumm. _dist_c ist der "Zonen-Abstand":
 ## echter Abstand x Beule je Richtung. Gleiche Formel im GROUND_SHADER (zone_q). Im Camp und im Norden (Mega-Baum, Inseln) rund.
 func _warp(a: float, d: float) -> float:
-	var amp := smoothstep(80.0, ZR[3], d) * smoothstep(0.1, 0.45, absf(wrapf(a + PI / 2.0, -PI, PI)))
+	var amp := smoothstep(ZR[0] + 10.0, ZR[3], d) * smoothstep(0.1, 0.45, absf(wrapf(a + PI / 2.0, -PI, PI)))
 	return 1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0))
 
 
@@ -2523,7 +2516,7 @@ func _eucl_c(p: Vector3) -> float:
 ## Update 113 Lager-Ordnung (Adrian: "das Lager sortieren, ist ja alles durcheinander"): vier Viertel, jedes in einer
 ## Richtung vom Lagerfeuer (Winkel atan2(z, x), Grad). Wer im Plan steht, sucht seinen Platz in seinem Viertel.
 const LAGER_VIERTEL := {
-	"holz": {"winkel": 30.0, "name": "Handwerk"},
+	"holz": {"winkel": 45.0, "name": "Handwerk"},
 	"handel": {"winkel": 135.0, "name": "Handel"},
 	"wohnen": {"winkel": -135.0, "name": "Wohnen"},
 	"natur": {"winkel": -90.0, "name": "Abenteuer"},
@@ -2775,7 +2768,7 @@ func _on_trail(p: Vector3, w: float) -> bool:
 	var r := _eucl_c(p)
 	if r < ZR[0]:
 		return false
-	if r < LP.AUSSEN_R + 1.0 and LP.auf_strasse(p, w - 0.6):  # Update 132: Rundweg und Straßen vor den Toren
+	if r < LP.AUSSEN_R + 1.0 and LP.auf_strasse(p, w - 1.6):  # Update 132: Rundweg und Straßen vor den Toren
 		return true
 	var a := atan2(p.z - CENTER.z, p.x - CENTER.x)
 	for k in TRAILS:
@@ -2788,7 +2781,8 @@ func in_hain(p: Vector3) -> bool:
 	return absf(p.x - HAIN_POS.x) < HAIN_HALF and absf(p.z - HAIN_POS.z) < HAIN_HALF
 
 
-func _blocked(p: Vector3, z: int) -> bool:
+## pflanzen: spät dazugekommene Bauplätze zählen noch nicht, sonst verschiebt sich der Zufall und jeder Baum der Welt steht woanders (wegfrei.gd räumt sie danach)
+func _blocked(p: Vector3, z: int, pflanzen := false) -> bool:
 	var d := _dist_c(p)
 	if d < ZR[z - 1] + 1.8 or d > ZR[z] - 1.8:
 		return true
@@ -2802,7 +2796,7 @@ func _blocked(p: Vector3, z: int) -> bool:
 		return true
 	if absf(p.z - CENTER.z) < 2.6 and absf(p.x) < 82.0:  # Pfade vom Camp zum Hain und zur Fabrik
 		return true
-	if z == 1 and (lplan.flaeche(p, "", 1.5) != "" or LP.schild_nah(p, 2.6)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
+	if z == 1 and (not lplan.flaeche(p, "", 1.5) in (["", "Schattentheater"] if pflanzen else [""]) or LP.schild_nah(p, 2.6)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
 		return true
 	for t in TEMPLES:
 		if p.distance_to(t) < 12.0:
@@ -3248,7 +3242,7 @@ func _baeume_rechnen() -> void:
 				var p := _at_q(a, rr)  # Update 50: krumme Zonen
 				p += Vector3(rng.randf_range(-jit, jit), 0, rng.randf_range(-jit, jit))
 				var roll := rng.randf()
-				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z):
+				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z, true):
 					continue
 				var s := 0 if roll < 0.58 else (1 if roll < 0.88 else 2)
 				var rot := rng.randf() * TAU
@@ -3256,8 +3250,6 @@ func _baeume_rechnen() -> void:
 					continue
 				_add_tree(p, z, s, rot)
 			rr += g
-		if z == 1:  # Runde 224: das Dorf ist größer, Zone 1 wächst neu. Ab hier geht der Zufall weiter wie vorher, sonst stünde jeder Baum der Welt woanders
-			rng.state = 4131473544407970879
 	var hp := HAIN_POS - Vector3(HAIN_HALF - 1.5, 0, HAIN_HALF - 1.5)
 	var x := 0.0
 	while x <= (HAIN_HALF - 1.5) * 2.0:
@@ -4053,10 +4045,11 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			book_add("goldbaum")
 			prog_event("special", 1.0)
 		"boss":
-			var bonus := zone_value(z) * 80.0 * lohn_mult()
+			var wz := int(s.get("wert", z))
+			var bonus := zone_value(wz) * 80.0 * lohn_mult()
 			money += bonus
 			for k in 25:
-				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
+				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(wz) * 3.0, z)
 			for k in 3:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), BOSSES[s.boss].item, 0)
 			_send_team(0, "%s ist gefallen! Letzter Schlag: %s. Teambonus +%s Geld und ganz viel Holz!" % [BOSSES[s.boss].name, who, fmt(bonus)])
@@ -4123,6 +4116,8 @@ func _specials_tick(delta: float) -> void:
 		boss_acc = randf_range(900.0, 1200.0)
 		if bosses < 1:
 			_spawn_random_special("boss")
+			boss_alt = Vector3.INF
+			boss_will_alt = randf() < BOSS_ALT
 	if unlocked_zone >= 3:
 		juwel_acc -= delta
 	if juwel_acc <= 0.0:
@@ -4154,10 +4149,10 @@ func _specials_tick(delta: float) -> void:
 
 ## Zufälliger Ort für einen besonderen Baum in den Zonen ab bis zur letzten offenen. Runde 201: Vorher stand etwa jeder zwölfte in einem
 ## Holzlaster, einem Außenposten oder hinter der Hecke der nächsten Zone, weil ihn weg_vom_ort nur einmal zur Seite schob
-func _besonderer_platz(ab: int, luft: float, versuche := 60) -> Vector3:
+func _besonderer_platz(ab: int, luft: float, versuche := 60, bis := unlocked_zone) -> Vector3:
 	var pos := Vector3.ZERO
 	for versuch in versuche:
-		var z := randi_range(ab, unlocked_zone)
+		var z := randi_range(ab, bis)
 		pos = _polar(z, randf() * TAU, randf_range(0.25, 0.75))
 		if zonen:
 			pos = zonen.weg_vom_ort(pos, luft)
@@ -4170,9 +4165,16 @@ func _besonderer_platz(ab: int, luft: float, versuche := 60) -> Vector3:
 ## Vorrat, einen Versuch alle halbe Sekunde, groß genug für jeden Baum
 func _vorrat_tick(delta: float) -> void:
 	vorrat_t += delta
-	if vorrat_t < 0.5 or vorrat != Vector3.INF:
+	if vorrat_t < 0.5:
 		return
 	vorrat_t = 0.0
+	if boss_will_alt and boss_alt == Vector3.INF and unlocked_zone > 3:
+		var alt := _besonderer_platz(1, VORRAT_LUFT, 1, unlocked_zone - 3)
+		if _besonderer_frei(alt, VORRAT_LUFT, zone_at(alt)):
+			boss_alt = alt
+		return
+	if vorrat != Vector3.INF:
+		return
 	var pos := _besonderer_platz(maxi(1, unlocked_zone - 2), VORRAT_LUFT, 1)
 	if zone_at(pos) <= unlocked_zone and _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):  # weg_vom_ort kann über die Zonengrenze schieben
 		vorrat = pos
@@ -4187,6 +4189,9 @@ func _vorrat_nehmen(ab: int, luft: float) -> Vector3:
 
 
 const VORRAT_LUFT := 12.0
+const BOSS_ALT := 0.34         # Anteil der Bossbäume, die in einer alten Zone aufwachen (Wunsch Adrian)
+var boss_will_alt := randf() < BOSS_ALT
+var boss_alt := Vector3.INF    # Host: Platz dafür, auf Vorrat gesucht
 var vorrat := Vector3.INF
 var vorrat_t := 0.0
 
@@ -4202,16 +4207,19 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var r := _special_size(type).x
 	var luft := r + (7.0 if type == "boss" else 3.0)
 	var pos := near
-	if near == Vector3.INF:
+	if type == "boss" and near == Vector3.INF and boss_alt != Vector3.INF and _besonderer_frei(boss_alt, luft, zone_at(boss_alt)):
+		pos = boss_alt
+	elif near == Vector3.INF:
 		pos = _vorrat_nehmen(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), luft)
 	elif zonen:
 		pos = zonen.weg_vom_ort(pos, luft)  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
 	var z := zone_at(pos)
+	var wert := maxi(z, unlocked_zone - 1) if type == "boss" and pos == boss_alt else z   # in alten Zonen zäh und wertvoll wie eine Zone vor der letzten
 	var boss := 0
 	if type == "boss":
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
-	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ANFANG.get(z, 1.0) if type == "waechter" else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
+	var mx := zone_hp(wert) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ANFANG.get(z, 1.0) if type == "waechter" else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
@@ -4223,6 +4231,8 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var id := next_special
 	next_special += 1
 	spawn_special.rpc(id, type, boss, pos, mx, mx)
+	if specials.has(id):
+		specials[id]["wert"] = wert
 	if type == "gold":
 		notify.rpc("Ein GOLDBAUM ist in Zone %d erschienen! Folgt dem goldenen Lichtstrahl!" % z)
 	elif type == "ent":
@@ -4232,7 +4242,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	elif type == "juwel":
 		notify.rpc("Ein JUWELENBAUM ist in Zone %d aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!" % z)
 	else:
-		notify.rpc("BOSSALARM! %s ist in Zone %d erwacht! Alle hin, sonst heilt er sich!" % [BOSSES[boss].name, z])
+		notify.rpc("BOSSALARM in einer alten Zone! %s ist in Zone %d aufgewacht. Er ist zäh, aber er lohnt sich!" % [BOSSES[boss].name, z] if wert != z else "BOSSALARM! %s ist in Zone %d erwacht! Alle hin, sonst heilt er sich!" % [BOSSES[boss].name, z])
 	return id
 
 
@@ -8451,6 +8461,7 @@ func _server_tick(delta: float) -> void:
 					break
 	_specials_tick(delta)
 	_koenig_tick(delta)
+	ereignisse.tick(delta)
 	_event_tick(delta)
 	_parrot_tick(delta)
 	_interest_tick(delta)
@@ -11670,6 +11681,18 @@ func _selftest() -> void:
 		await get_tree().create_timer(0.5).timeout
 		if specials.has(bid):
 			fails.append("boss-faellen")
+		var offen_war := unlocked_zone  # Update 223: Boss in einer alten Zone
+		unlocked_zone = 9
+		for k in 300:
+			boss_alt = _besonderer_platz(1, VORRAT_LUFT, 1, unlocked_zone - 3)
+			if _besonderer_frei(boss_alt, VORRAT_LUFT, zone_at(boss_alt)):
+				break
+		var aid := _spawn_random_special("boss")
+		if int(specials[aid].zone) > 6 or int(specials[aid].wert) != 8:
+			fails.append("boss in alter Zone %s %s" % [specials[aid].zone, specials[aid].wert])
+		remove_special(aid)
+		boss_alt = Vector3.INF
+		unlocked_zone = offen_war
 		money = 1000
 		req_buy("tool")
 		if tool_level != 1:  # Schleifen: 0 -> 1
@@ -11987,7 +12010,7 @@ func _selftest() -> void:
 		req_store()
 		if wood_store != 30:
 			fails.append("truhe")
-		var bp := Vector3(-16, 0, 239)  # freie Wiese hinter dem Platz
+		var bp := Vector3(-43, 0, 311)  # freie Wiese im Handels-Viertel
 		req_place(1, bp, 0.0)
 		if pieces.size() != 1 or wood_store != 24:
 			fails.append("bauen:" + can_place(1, bp))
@@ -12036,6 +12059,8 @@ func _selftest() -> void:
 		if draussen:  # Update 122: Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane
 			fails.append_array(draussen.selbsttest())
 			fails.append_array(await grossmomente.selbsttest())  # Update 165
+			fails.append_array(ereignisse.selbsttest())
+			fails.append_array(fundplan.selbsttest())
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())
@@ -12761,7 +12786,7 @@ func _selftest() -> void:
 			fails.append("halle %s" % str(hf))
 		# Update 59: Werkstatt (stapeln, Deko-Shop, Haengematte, Zelt, Puzzle-Truhe)
 		var wf := []
-		var wkp := Vector3(20, 0, 299)
+		var wkp := Vector3(33.5, 0, 308.5)
 		wood_store = 500
 		money = 1e6
 		for tr2 in 40:
@@ -13399,7 +13424,7 @@ func _shot() -> void:
 		shot_posen.append(["ente", func(): _pose(sk.global_transform * Vector3(0, 0.1, -2.6), sk.global_position, -0.3)])
 		shot_posen.append(["ente_weit", func(): _pose(sk.global_transform * Vector3(1.5, 0.1, -7.0), sk.global_position, -0.15)])
 		shot_posen.append(["wurf", func():
-			_pose(Vector3(-12, 0.1, 290), Vector3(-12, 0, 267), -0.2)
+			_pose(Vector3(-43, 0.1, 313), Vector3(-43, 0, 290), -0.2)
 			for i in 8:  # das Bild kommt nach 1,2 s: Stämme liegen und fliegen
 				get_tree().create_timer(0.27 * i).timeout.connect(wurf._werfen)])
 	if "--buehne" in args and local_player and dorf:  # Kontrollbild: Band-Halbkreis, Ronny macht Pause (lehnt sich zurueck)
@@ -15787,7 +15812,7 @@ func _combo_tick(delta: float) -> void:
 			combo_label.visible = false
 
 
-# ---------------------------------------------------------------- Welt-Ereignisse (alle 6-10 Minuten)
+# ---------------------------------------------------------------- Welt-Ereignisse (wann: ereignisuhr.gd)
 
 const EVENTS := {
 	"rausch": {"name": "HOLZRAUSCH", "text": "60 Sekunden lang ist alles Holz DOPPELT so viel wert!", "secs": 60.0},
@@ -15816,8 +15841,10 @@ func _event_tick(delta: float) -> void:
 		if unlocked_zone >= 2:  # Update 178: erst ankommen, dann Ereignisse
 			event_acc -= delta
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
+			var k: String = funktionen.wetterhaus.ziehen()  # Wetterstation kennt es schon vorher
+			if k == "":  # die Ereignis-Uhr sagt noch nein, oder die Wetterglocke läutet erst
+				return
 			event_acc = randf_range(360.0, 600.0)
-			var k: String = funktionen.wetterhaus.ziehen() if funktionen else EVENTS.keys()[randi() % EVENTS.size()]  # Wetterstation kennt es schon vorher
 			if k == "ausbruch" and unlocked_zone < VULKAN_ZONE:  # Update 37: Vulkan erst ab seiner Zone
 				k = "erdbeben"
 			if k == "finsternis" and is_night():  # Update 66: nur am Tag
@@ -17767,6 +17794,7 @@ func _workers_visual(bild_dt: float) -> void:
 			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
 		if funktionen:
 			funktionen.marotten.visual(vi, v, n, delta)  # Update 213: jeder ist besonders
+			funktionen.stimmung.guss.helfer(v, n)  # Update 223: bei Regen ein Brett über dem Kopf
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -19956,6 +19984,8 @@ func fall_time(idx: int) -> float:
 		return stur.FALL
 	if hs.ms.faellt_langsam(idx):
 		return hs.ms.FALL
+	if funktionen and funktionen.stimmung.atem.haelt(idx):
+		return funktionen.stimmung.atem.FALL  # Update 223: der Wald hält die Luft an
 	return 1.7 if is_giant(idx) else FALL_ZEIT[t_size[idx]]
 
 
@@ -21896,7 +21926,7 @@ func _monkey_hat(head: Node3D) -> Node3D:
 const RADIO_POS := Vector3(LP.PLAN.Radio[0], 0, LP.PLAN.Radio[1])
 const DRUM_POS := FIRE_POS + Vector3(5.9, 0, -0.8)
 var drum_p := DRUM_POS  # Update 75: Bongo kann auf der Buehne den Platz wechseln (dorf.gd)
-const FLAG_POS := FIRE_POS + Vector3(5.0, 0, -24.4)  # am Nordrand vom Platz
+const FLAG_POS := FIRE_POS + Vector3(5.0, 0, 16.5)  # am Südrand vom Platz
 const WAPPEN_FARBEN := [Color(0.75, 0.15, 0.12), Color(0.15, 0.4, 0.75), Color(0.2, 0.55, 0.2), Color(0.85, 0.65, 0.1),
 	Color(0.45, 0.2, 0.6), Color(0.1, 0.1, 0.12), Color(0.95, 0.5, 0.15), Color(0.9, 0.88, 0.8)]
 const WAPPEN_ZEICHEN := ["tool0", "tool3", "ent", "affenkoenig", "affe", "faultier", "papagei", "fee"]

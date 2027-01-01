@@ -67,6 +67,10 @@ static func raeumen(main: Node) -> void:
 				neu = [gut, s]
 				break
 		_setzen(main, i, neu[0], neu[1])
+	var th: Array = main.LP.PLAN["Schattentheater"]  # Update 213: auch hier ziehen sie um, Nummern bleiben
+	for i in main.trees_base:
+		if main.t_zone[i] == 1 and main.LP._drin(th, main.tree_pos(i), 1.5):
+			_umziehen(main, i)
 	for i in main.trees_base:  # Update 218: Eingang der Kopfüber-Höhle
 		if main.t_zone[i] == KOPFHOEHLE.ZONE and KOPFHOEHLE.im_platz(main.tree_pos(i), main._base_r(KOPFHOEHLE.ZONE) * main.SIZE_R[main.t_size[i]] * 1.25):
 			_umziehen(main, i)
@@ -119,8 +123,6 @@ static func rand_fuellen(main: Node) -> void:
 				if _passt(main, -1, p, z, s, _soll(main, z, s)):
 					main._add_tree(p, z, s, rng.randf() * TAU)
 			rr += g
-		if z == 1:  # wie in main._baeume_rechnen: alle Zonen ab 2 bleiben, wie sie waren
-			rng.state = 2406599187349902095
 
 
 static func _soll(main: Node, z: int, s: int) -> float:

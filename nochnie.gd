@@ -40,7 +40,7 @@ static func alle(m: Node) -> Array:
 		["tauziehen", "zk_seil", "Tauziehen gegen die Affen", "Das dicke Tau liegt am Angelteich.", war.call("tauziehen")],
 		["fotowett", "f_stern", "Beim Foto der Woche mitmachen", "Der Bilderrahmen hängt an einem Tor vom Camp.", not foto.get("ein", []).is_empty() or not foto.get("sieg", []).is_empty()],
 		["flagge", "f_wappen", "Eine eigene Flagge malen", "Die Farben stehen am Fahnenmast im Camp.", war.call("flagge")],
-		["kuerbisball", "zk_ball", "Fußball mit einem Kürbis spielen", "Der kleine Platz liegt im Viertel Spaß & Feierabend.", war.call("kuerbisball")],
+		["kuerbisball", "zk_ball", "Fußball mit einem Kürbis spielen", "Der kleine Platz liegt neben dem Camp.", war.call("kuerbisball")],
 		["witzbaum", "vb_stumpf", "Dem Witzbaum zuhören", "Er steht im Wald und trägt eine rote Fliege.", int(p.get("witz", {}).get("n", 0)) > 0],
 		["ruhebank", "f_schnitzen", "Auf der Bank etwas schnitzen", "Die Ruhebank steht am Angelteich.", not p.get("ruhe", {}).get("fig", []).is_empty()],
 		["flasche", "kram_flaschenpost", "Eine Flaschenpost abschicken", "Im Wald fließt ein Bach bis zum Meer. Dort liegen leere Flaschen.", war.call("flasche")],
@@ -54,8 +54,8 @@ static func alle(m: Node) -> Array:
 		["laden", "item_stuhl", "Etwas ins Schaufenster stellen", "Der kleine Laden steht im Viertel Handel.", war.call("laden")],
 		["dackel", "kn_lupe", "Einen Fall lösen", "Inspektor Wurst sitzt vor seiner Detektei im Camp. Jeden Tag ist etwas anderes weg.", int(p.get("dackel", {}).get("n", 0)) > 0],
 		["hochzeit", "torte", "Bei einer Hochzeit helfen", "Am Traubogen im Camp warten zwei auf Bananen, Blumen und Ringe.", int(p.get("hochzeit", {}).get("camp", {}).get("n", 0)) > 0 or not p.get("hochzeit", {}).get("paare", []).is_empty()],
-		["waschhaus", "wb_haus", "Ronny den Waschbären anziehen", "Seine Bude steht im Nordwesten am Rundweg. Vorsicht mit den Taschen.", war.call("wasch")],
-		["biber", "st_holzlager", "Den Bibern Holz bringen", "Die drei Biber wohnen auf der Spielwiese im Süden.", war.call("biber")]]:
+		["waschhaus", "wb_haus", "Ronny den Waschbären anziehen", "Seine Bude steht am Westtor. Vorsicht mit den Taschen.", war.call("wasch")],
+		["biber", "st_holzlager", "Den Bibern Holz bringen", "Die drei Biber wohnen gleich neben dem Camp.", war.call("biber")]]:
 		var n: Node = fk.get(e[0])
 		var da: bool = n.offen() and n.node != null and n.node.visible
 		a.append([e[0], e[1], e[2], e[3], da, e[4], n.node.global_position if da else Vector3.INF])

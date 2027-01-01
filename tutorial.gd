@@ -135,11 +135,11 @@ const BUCH := [
 	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Gesicht, Körper, Kleidung, Haare und Hut. Drei Aussehen kannst du dir merken."],
 	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
 	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],
-	 ["Abends am Feuer", "Jeden Abend kommt ein anderer Gast ins Dorf und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
+	 ["Abends am Feuer", "Jeden Abend sitzt ein anderer Gast am Feuer und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
 	 ["Tiere im Camp", "Gans Gerda bewacht das Holzlager. Schildkröte Moosi trägt einen Garten auf dem Panzer: Gieß ihn jeden Tag, dann wächst er. Und im Wald von Zone 2 braucht jemand Hilfe."],
 	 ["Lieblingsplatz", "Steh oft an derselben Stelle im Camp. Dann bekommst du dort deinen eigenen Stuhl."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
-	 ["Tafeln im Dorf", "Teamwand, Aufgabenwand und Postecke stehen am Dorfplatz, die Erinnerungsecke steht im Westen. Über jeder Gruppe hängt ein Schild."],
+	 ["Tafeln am Feuer", "Es gibt vier Gruppen: Teamwand, Aufgabenwand, Erinnerungsecke und Postecke. Über jeder Gruppe hängt ein Schild."],
 	 ["Möbel aufstellen", "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber."],
 	 ["Glückshalle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink. An der Tafel am Badehaus baust du es aus. Die Wetterstation zeigt Regen und Ereignisse vorher."],
@@ -1771,7 +1771,7 @@ func selbsttest() -> Array:
 	for w in ["Holzhof", "Hebel", "viele Wege", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerberbank", "Fließbänder", "Schubkarre", "Baumeister", "Runen"]:
 		if not w in text:
 			f.append("buch ohne " + w)
-	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 32.0:
+	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:
 		f.append("pult")
 	if lt.size() != 8:
 		f.append("lehrling %d" % lt.size())

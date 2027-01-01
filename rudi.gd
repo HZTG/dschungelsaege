@@ -64,7 +64,8 @@ func _init() -> void:
 
 
 func bauen() -> void:
-	var weg: Array = load("res://huhnchef.gd").runde().map(func(r): return r[0])
+	var weg: Array = load("res://huhnchef.gd").RUNDE.map(func(r): return LP.MITTE + r[0])
+	weg.append(weg[0])
 	var s := 0.0
 	for i in weg.size():
 		if i > 0:

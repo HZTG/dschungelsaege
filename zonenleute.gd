@@ -119,7 +119,7 @@ func _frei(p: Vector3, r: float, z: int) -> bool:
 		_bauten = [[main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0], [main.halle.POS, 32.0]]
 		for m in [main.finale, main.tiere, main.freunde, main.geschichten, main.minen2, main.feste, main.waechter, main.wz2, main.totems]:
 			_bauten.append_array(m.clear_spots())
-	if main._dist_c(p) < main.ZR[0] + 12.0:  # Abstand zum Camp, das noch wächst
+	if main._dist_c(p) < main.ZR[0] + 20.0:  # Abstand zum Camp, das noch wächst
 		return false
 	for b in _bauten:
 		if main._flat(p).distance_to(main._flat(b[0])) < float(b[1]) + r + 1.0:

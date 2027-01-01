@@ -11,11 +11,10 @@ const FIGUR := preload("res://waschfigur.gd")
 const LP := preload("res://lagerplan.gd")
 const PLAENE := [["Der Busch", "Plan 1: Wir sind Büsche. Geht nur, wenn Berta NICHT schaut!"], ["Der Lärm", "Plan 2: Haut auf die drei Deckel! Berta schaut nach, wir greifen zu!"], ["Die Angel", "Plan 3: Klau angelt den Keks vom Dach. Zieht, wenn der Haken drüber ist!"]]
 const KOSTUEM := ["WbKoBusch", "WbKoFass", "WbKoKeks", "WbMantel"]
-static var DOSE := vor_brot(1.7, -3.3)
-static var WACHE := vor_brot(0.1, -2.9)
-static var DECKEL: Array = [vor_brot(-5.2, -5.2), vor_brot(5.2, -5.2), vor_brot(8.6, -4.2)]
-## Zwei Umwege je Plan, quer durchs Dorf: über den Ringweg oder außen herum, am Ende bei Ronnys Bude im Norden
-static var UMWEGE: Array = [[LP.bei(135.0, LP.RING_R), LP.bei(180.0, 36.0)], [LP.bei(90.0, 34.0), LP.bei(180.0, 40.0)], [LP.bei(125.0, LP.RUND_R), LP.bei(180.0, LP.RING_R)]]
+const DOSE := Vector3(LP.PLAN.Brot[0] + 1.7, 0, LP.PLAN.Brot[1] - 3.3)
+const WACHE := Vector3(LP.PLAN.Brot[0] + 0.1, 0, LP.PLAN.Brot[1] - 2.9)
+const DECKEL := [Vector3(-61.5, 0, 270.4), Vector3(-49.5, 0, 270.6), Vector3(-46.0, 0, 266.6)]
+const UMWEGE := [[Vector3(-40, 0, 267), Vector3(-30, 0, 266)], [Vector3(-44, 0, 267.5), Vector3(-68, 0, 267.5)], [Vector3(-34, 0, 267), Vector3(-68, 0, 267.5)]]
 const SAMMELN_S := 25.0
 const RUNDE := 6.0            # Berta: 3.6 s summt sie, dann dreht sie sich um und schaut
 const SCHAUT := 4.2
@@ -51,11 +50,6 @@ var ring: MeshInstance3D       # goldener Ring am Boden, da geht es hin (nichts 
 
 func haus() -> Node:
 	return fk.waschhaus
-
-
-## Stelle vor Bertas Stand, in seinem Raum (er steht schräg am Ringweg)
-static func vor_brot(x: float, z: float) -> Vector3:
-	return LP.ort("Brot") + Basis(Vector3.UP, LP.dreh("Brot")) * Vector3(x, 0, z)
 
 
 func bauen() -> void:
@@ -156,7 +150,7 @@ func _plan_host(delta: float) -> void:
 		0:
 			var c := fmod(t, RUNDE)
 			b_art = 0 if c < 3.6 else 1 if c < SCHAUT else 2
-			b_ry = lerp_angle(b_ry, LP.dreh("Brot") + (PI if b_art == 0 else 0.0), minf(1.0, delta * 9.0))
+			b_ry = lerp_angle(b_ry, PI if b_art == 0 else 0.0, minf(1.0, delta * 9.0))
 			if b_art != 2:
 				merk = {}
 				return
@@ -175,13 +169,13 @@ func _plan_host(delta: float) -> void:
 			b_art = 3 if b_pos.distance_to(ziel) > 0.3 else 0
 			_berta_geht(ziel, 5.0, delta)
 			if b_art == 0:
-				b_ry = LP.dreh("Brot")
+				b_ry = 0.0
 			if weg_t <= 0.0 and int(r.n) == 7:   # zu langsam: alles noch mal
 				r.n = 0
 				_senden()
 		2:
 			b_art = 0
-			b_ry = LP.dreh("Brot") + PI + 0.5 * sin(t * 0.8)
+			b_ry = PI + 0.5 * sin(t * 0.8)
 
 
 func _erwischt(id: int) -> void:
@@ -225,7 +219,7 @@ func _jagd(delta: float) -> void:
 				_schritt(4)
 			else:
 				_senden()
-	if t > 260.0:
+	if t > 200.0:
 		_schritt(4)
 
 
@@ -773,7 +767,7 @@ func posen() -> void:
 		if ma.local_player.first_person:
 			ma.local_player.toggle_view()
 		req_raub("tafel")
-		ma._pose(vor_brot(1.2, -8.3) + Vector3(0, 0.2, 0), vor_brot(1.2, -3.3) + Vector3(0, 1.2, 0), 0.0)
+		ma._pose(DOSE + Vector3(-0.5, 0.2, -5.0), DOSE + Vector3(-0.5, 1.2, 0), 0.0)
 		await ma.get_tree().create_timer(4.8).timeout])
 	for pl in [1, 2]:
 		ma.shot_posen.append(["waschraub_plan%d" % pl, func():
@@ -783,13 +777,13 @@ func posen() -> void:
 			ma.local_player.global_position = tafel_ort() + Vector3(0, 0.3, 3.0)
 			req_raub("tafel")
 			req_raub("tafel")
-			ma._pose(vor_brot(1.2, -8.8) + Vector3(0, 0.2, 0), vor_brot(1.2, -3.3) + Vector3(0, 1.2, 0), 0.0)
+			ma._pose(DOSE + Vector3(-0.5, 0.2, -5.5), DOSE + Vector3(-0.5, 1.2, 0), 0.0)
 			await ma.get_tree().create_timer(4.0).timeout])
 	ma.shot_posen.append(["waschraub_flucht", func():
 		_nehmen(1)
 		bueckt = 0.0
-		ma._pose(Vector3(-30, 0.2, 270), Vector3(-40, 1.2, 270), 0.0)
-		b_pos = Vector3(-26.5, 0, 270.5)
+		ma._pose(Vector3(-50, 0.2, 267), Vector3(-60, 1.2, 267), 0.0)
+		b_pos = Vector3(-46.5, 0, 267.5)
 		await ma.get_tree().create_timer(0.8).timeout])
 	ma.shot_posen.append(["waschraub_feier", func():
 		if ma.local_player and not ma.local_player.first_person:

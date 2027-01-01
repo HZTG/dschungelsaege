@@ -9,14 +9,18 @@ const BIS := 0.76
 const TEMPO := 1.35
 const HALT := 11.0
 const SICHT := 60.0
-## Wo es anhält: [Ort neben der Mitte oder Name aus lagerplan.gd, Halt, was es dort sagt]. Dazwischen geht es über die Straßen
-const HALTE := [
+## Runde: [Ort neben der Mitte, Halt, was es dort sagt]
+const RUNDE := [
 	[Vector3(1.4, 0, 10.6), HALT, ["Wer hat das Feuer erlaubt? Ach so, ich.", "Sitzen ist auch Arbeit. Aber nur meine."]],
-	["Lagerhalle", HALT, ["Ich habe die Stämme gezählt. Es sind viele. Gut gemacht, ich.", "Wer stapelt so? Das ist ja ... eigentlich ganz ordentlich."]],
-	["schmiede", HALT, ["Schmiede! Das Eisen ist krumm. Oder schief. Beides!", "Mehr Funken! Ich will Funken sehen!"]],
-	["muehle", HALT, ["Sägemühle! Schneller sägen, aber leiser!", "Bretter sind Bäume mit Benehmen. Schreibt das auf."]],
-	["Werkstatthalle", HALT, ["Werkstatt! Hämmert im Takt! Gack, gack, gack!", "Die Säge ist spitz. Wer hat das erlaubt?"]],
-	["huette", HALT, ["Helfer! Aufstellen! Der Größe nach! Nach meiner Größe!", "Alle arbeiten. Verdächtig."]],
+	[Vector3(1.6, 0, 9.6), 0.0, []], [Vector3(7.7, 0, 6.7), 0.0, []], [Vector3(11.8, 0, 6.0), 0.0, []], [Vector3(13.4, 0, 1.5), 0.0, []],
+	[Vector3(19.9, 0, 1.2), HALT, ["Schmiede! Das Eisen ist krumm. Oder schief. Beides!", "Mehr Funken! Ich will Funken sehen!"]],
+	[Vector3(42.4, 0, 1.2), HALT, ["Ich habe die Stämme gezählt. Es sind viele. Gut gemacht, ich.", "Wer stapelt so? Das ist ja ... eigentlich ganz ordentlich."]],
+	[Vector3(73.0, 0, 1.2), 0.0, []], [Vector3(72.6, 0, 15.0), 0.0, []], [Vector3(67.4, 0, 29.4), 0.0, []],
+	[Vector3(39.0, 0, 28.6), HALT, ["Werkstatt! Hämmert im Takt! Gack, gack, gack!", "Die Säge ist spitz. Wer hat das erlaubt?"]],
+	[Vector3(17.0, 0, 28.6), HALT, ["Sägemühle! Schneller sägen, aber leiser!", "Bretter sind Bäume mit Benehmen. Schreibt das auf."]],
+	[Vector3(1.2, 0, 30.0), 0.0, []],
+	[Vector3(2.0, 0, 43.0), HALT, ["Helfer! Aufstellen! Der Größe nach! Nach meiner Größe!", "Alle arbeiten. Verdächtig."]],
+	[Vector3(0.4, 0, 30.0), 0.0, []],
 ]
 const HACKT := ["Halt! Der Winkel! Achte auf den Winkel!", "Weiter so. Das war fast wie ein Schnabel.", "Der Baum hat zurückgeschaut. Das gibt einen Punkt Abzug.", "Schlag Nummer eins war besser. Oder Nummer zwei."]
 const STEHT := ["Pause ist erst, wenn ich gähne.", "Du stehst sehr gut. Aber du stehst.", "Ich zähle bis drei. Eins. Zwei. Weiter kann ich nicht."]
@@ -34,12 +38,10 @@ var schau := Vector3.INF
 var schau_t := 0.0
 
 
-static func runde() -> Array:
-	return LP.rundgang(HALTE, true)
-
-
 func bauen() -> void:
-	weg = runde()
+	for r in RUNDE:
+		weg.append([LP.MITTE + r[0], r[1]])
+	weg.append([weg[0][0], 0.0])
 	runde_s = weg_lang(weg) / TEMPO + halte_s(weg)
 
 
@@ -117,7 +119,7 @@ func _hin(i: int) -> Vector3:
 	var p: Vector3 = weg[i][0]
 	var best := Vector3.ZERO
 	var bd := INF
-	for k in ["schmiede", "truhe", "muehle", "werkbank", "huette"]:
+	for k in ["schmiede", "truhe", "muehle", "werkbank", "HelferWerkplatz"]:
 		var d: Vector3 = LP.ort(k) - p
 		if d.length() < bd:
 			bd = d.length()
@@ -137,7 +139,7 @@ func _kucken(delta: float, l: Dictionary) -> void:
 		if war_halt >= 0:
 			main.play_sfx("huhn", w.n.position, -10.0, 1.7)
 			if not redet():
-				sag(tr((weg[war_halt][2] as Array).pick_random()))
+				sag(tr((RUNDE[war_halt][2] as Array).pick_random()))
 	var lp = main.local_player
 	var nah: bool = lp.global_position.distance_to(w.n.global_position) < 7.0
 	var jetzt := _meine()
@@ -190,20 +192,19 @@ func selbsttest() -> Array:
 	var b: Dictionary = auf_weg(weg, TEMPO, runde_s - 0.01)
 	if a.halt != 0 or (b.p as Vector3).distance_to(weg[0][0]) > 0.2:
 		f.append("huhnchef runde %s" % [b])
-	for i in range(1, weg.size()):
-		if float(weg[i][1]) > 0.0 and (weg[i][2] as Array).is_empty():
+	for i in range(1, RUNDE.size()):
+		if float(RUNDE[i][1]) > 0.0 and (RUNDE[i][2] as Array).is_empty():
 			f.append("huhnchef halt %d stumm" % i)
 	return f
 
 
 func posen() -> void:
-	for hm in [[1, "lager"], [3, "muehle"]]:
-		var i := [range(weg.size()).filter(func(n): return float(weg[n][1]) > 0.0)[hm[0]], hm[1]]
+	for i in [[5, "schmiede"], [11, "muehle"]]:
 		main.shot_posen.append(["huhnchef_" + i[1], func():
 			main.unlocked_zone = maxi(int(main.unlocked_zone), AB_ZONE)
 			var t := 0.0
 			while auf_weg(weg, TEMPO, t).halt != i[0]:
 				t += 0.5
 			main.day_time = VON + (t + 2.0) / TAG_S
-			main._pose(weg[i[0]][0] + Vector3(-2.6, 0.1, -2.0), weg[i[0]][0] + Vector3(0, 0.6, 0), -0.05)
+			main._pose(weg[i[0]][0] + Vector3(2.6, 0.1, -1.6 if i[0] == 5 else -2.6), weg[i[0]][0] + Vector3(0, 0.6, 0), -0.05)
 			await get_tree().create_timer(1.2).timeout])

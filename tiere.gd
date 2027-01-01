@@ -13,13 +13,13 @@ const Figuren := preload("res://figuren.gd")
 const TIERFIGUR := preload("res://tierfigur.gd")
 const EULE_BLICKE := [[0.0, 0.0], [0.7, 0.0], [0.7, 0.25], [-0.4, 0.0], [0.2, -0.2], [-0.8, 0.0]]  # [Drehung, Kopf schief]
 const HAUS_POS := Vector3(LP.PLAN.Tierhaus[0], 0, LP.PLAN.Tierhaus[1])
-static var EULE_POS := _bei_haus("Tierhaus", 3.05, -0.3)      # Pfahl neben dem Tierhaus
-static var ANT_A := _bei_haus("OpasGarten", -6.1, 5.6)        # Ameisenstraße hinter Opas Garten
-static var ANT_B := _bei_haus("OpasGarten", -0.9, 5.2)
+const EULE_POS := Vector3(-43.75, 0, 262.6)   # Pfahl zwischen Tierhaus und Gärtnerei
+const ANT_A := Vector3(-13.6, 0, 214.6)
+const ANT_B := Vector3(-13.2, 0, 219.8)
 const FROG_N := 5
 const GLAS_MAX := 12
 const GLAS_R := 8.6           # Glaeser im Kreis ums Lagerfeuer
-const SCHWARM := [Vector3(-64.5, 0, 330.5), Vector3(81, 0, 233), Vector3(-68.5, 0, 214)]
+const SCHWARM := [Vector3(-62, 0, 328), Vector3(74, 0, 236), Vector3(-66, 0, 216)]
 const ARTEN := {
 	"waschbaer": {"name": "Waschbär", "info": "Lernt immer mehr: Sachen aus Büschen und Tonnen klauen, Holz tragen, am Feuer Bass spielen", "futter": "banane"},
 	"katze": {"name": "Katze", "info": "Spürnase: +2 % Geld beim Verkaufen je Stufe. Lernt am Teich fischen", "futter": "melone"},
@@ -87,10 +87,6 @@ func _collision() -> void:
 	cs.position.y = 1.1
 	sb.add_child(cs)
 	add_child(sb)
-
-
-static func _bei_haus(k: String, x: float, z: float) -> Vector3:
-	return LP.ort(k) + Basis(Vector3.UP, LP.dreh(k)) * Vector3(x, 0, z)
 
 
 func clear_spots() -> Array:

@@ -66,6 +66,9 @@ func offen() -> bool:
 	return int(main.unlocked_zone) >= AB_ZONE and tag() >= AB_TAG
 
 
+var wurf := [-1, ""]              # Host: [Tag, gewürfelte Art]
+
+
 func _host() -> void:
 	if not offen() or not main.cfg.tage or int(st().get("tag", -1)) == tag():
 		return
@@ -75,7 +78,13 @@ func _host() -> void:
 		main.prog["sondertag"] = {"tag": tag(), "art": bestellt, "vor": vor, "wahl": 1}
 		main._send_team(0, ANSAGE[bestellt])
 		return
-	var art := wuerfeln(randf(), tag() - vor)
+	if wurf[0] != tag():
+		wurf = [tag(), wuerfeln(randf(), tag() - vor)]
+	var art: String = wurf[1]
+	if art != "" and not main.ereignisse.darf("sonder:" + art):
+		if main.day_time < 0.45:
+			return
+		art = ""
 	main.prog["sondertag"] = {"tag": tag(), "art": art, "vor": tag() if art != "" else vor}
 	if art != "":
 		main._send_team(0, ANSAGE[art])

@@ -6,9 +6,9 @@ extends "res://einfallort.gd"
 const NEU := "tiere216"
 const REIHE216 := [
 	["wildtiere", 1, "Im Wald sind neue Tiere eingezogen: ein Otter, ein Tukan und ein Gürteltier. Schaut euch einmal um!"],
-	["affenwurf", 2, "Affe Fips will fliegen! Im Süden vom Camp dürft ihr ihn werfen. Wer kommt am weitesten?"],
+	["affenwurf", 2, "Affe Fips will fliegen! Im Südwesten vom Camp dürft ihr ihn werfen. Wer kommt am weitesten?"],
 	["wackelturm", 2, "Im Nordosten vom Camp steht ein dicker Stumpf für den Wackelturm. Wer ihn umwirft, trägt den Blödelhut!"],
-	["tukanpost", 2, "An der Südstraße wohnt jetzt Tukan Paule. Er bringt euren Freunden Nachrichten. Fast richtig."],
+	["tukanpost", 2, "An der Nordstraße wohnt jetzt Tukan Paule. Er bringt euren Freunden Nachrichten. Fast richtig."],
 	["schnecken", 3, "Im Südosten vom Camp gibt es jetzt Schneckenrennen! Es wird sehr langsam und sehr spannend."],
 	["otterbach", 2, "Im Wald haben Otter eine Rutsche gebaut, und ihr dürft mitrutschen."],
 	["zweisaege", 2, "Unter der Werkzeugwand lag eine lange Säge für zwei. Schaut einen Riesenbaum an und setzt sie an!"],

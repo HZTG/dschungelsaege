@@ -62,6 +62,7 @@ static func alle(rate: int) -> Dictionary:
 	for v in 4:  # Aufheben: rundes Holz, der Ton (C5) bleibt, damit die Leiter stimmt, nur der Anschlag ist jedes Mal anders
 		d["hk_auf~%d" % v] = [klopf(rng, rate, 0.24, [[[523.3, 0.05, 0.7], [1046.5, 0.018, rng.randf_range(0.08, 0.3)], [262.0, 0.035, rng.randf_range(0.3, 0.6)], [rng.randf_range(1500.0, 2100.0), 0.006, 0.2]], [rng.randf_range(0.08, 0.2), 0.004, 0.3], [170.0, 110.0, 0.02, 0.3]], 1.0, 0.42), rate, false]
 	d["hk_punkt"] = [klopf(rng, rate, 0.45, [[[523.3, 0.11, 0.7], [1569.0, 0.03, 0.12], [261.6, 0.09, 0.25]], [0.05, 0.002, 0.4], [180.0, 140.0, 0.01, 0.1]], 1.0, 0.34), rate, false]
+	d.merge(fallen(rng, rate))
 	# Update 158: Stimme vom sturen Baum: [Sekunden, [[Zeit 0..1, Hz, Laut o..a 0..1, Stärke]...]]
 	d["st_hng"] = [_stimme(rng, rate, 0.75, [[0.0, 82, 0.2, 0.0], [0.08, 88, 0.25, 0.8], [0.7, 122, 0.45, 1.0], [0.85, 118, 0.5, 0.8], [1.0, 90, 0.2, 0.0]]), rate, false]
 	d["st_hmpf"] = [_stimme(rng, rate, 0.42, [[0.0, 128, 0.1, 0.0], [0.1, 134, 0.12, 1.0], [0.55, 96, 0.05, 0.7], [1.0, 72, 0.0, 0.0]]), rate, false]
@@ -77,6 +78,55 @@ static func alle(rate: int) -> Dictionary:
 	for v in 4:
 		d["chop~%d" % v] = [_mix(d["hk_holz_0_%d" % v][0], d["hk_axt_%d" % (v % 2)][0], 0.6), rate, false]
 		d["crit~%d" % v] = [_mix(d["hk_holz_3_%d" % v][0], d["hk_kern~%d" % (v % 3)][0], 0.66), rate, false]
+	return d
+
+
+## Update 223: so klingt der Aufschlag bei besonderem Holz (fallart.gd)
+static func fallen(rng: RandomNumberGenerator, rate: int) -> Dictionary:
+	var d := {}
+	for v in 2:
+		var s := PackedFloat32Array()   # Bambus: hohle Rohre klappern durcheinander und kommen zur Ruhe
+		s.resize(int(rate * 0.9))
+		var t := 0.0
+		var pause := 0.035
+		while t < 0.7:
+			var st := rng.randf_range(0.5, 1.0) * exp(-t * 2.6)
+			var hz := rng.randf_range(380.0, 760.0)
+			_mode(s, rate, int(t * rate), hz, 0.045, st)
+			_mode(s, rate, int(t * rate), hz * 2.07, 0.02, st * 0.5)
+			_rausch(s, rng, rate, int(t * rate), 0.003, 0.5, st * 0.4)
+			t += pause * rng.randf_range(0.5, 1.5)
+			pause *= 1.13
+		d["fa_bambus~%d" % v] = [_fertig(s, 0.6, 0.06), rate, false]
+		s = PackedFloat32Array()        # Kristall: er zerspringt, die Scherben klimpern nach
+		s.resize(int(rate * 1.3))
+		_rausch(s, rng, rate, 0, 0.02, 0.7, 0.8)
+		for k in 26:
+			var ab := rng.randf() * rng.randf() * 0.9
+			_mode(s, rate, int(ab * rate), rng.randf_range(1300.0, 4300.0), rng.randf_range(0.03, 0.16), rng.randf_range(0.15, 0.6) * (1.0 - ab))
+		d["fa_glas~%d" % v] = [_fertig(s, 0.5, 0.1), rate, false]
+		s = PackedFloat32Array()        # Gold: schwerer Gong, dann rollt und scheppert er
+		s.resize(int(rate * 1.4))
+		for m in [[196.0, 0.34, 0.9], [311.0, 0.3, 0.7], [523.0, 0.22, 0.5], [838.0, 0.15, 0.35], [1370.0, 0.08, 0.25]]:
+			for s0 in [[0.0, 1.0], [0.24, 0.4], [0.43, 0.22], [0.56, 0.12]]:
+				_mode(s, rate, int(s0[0] * rate), m[0] * rng.randf_range(0.98, 1.02), m[1], m[2] * s0[1])
+		_bums(s, rate, 0, 110.0, 60.0, 0.08, 0.7)
+		d["fa_blech~%d" % v] = [_fertig(s, 0.55, 0.15), rate, false]
+		s = PackedFloat32Array()        # Matsch: dumpf hinein, es spritzt und schmatzt
+		s.resize(int(rate * 0.8))
+		_bums(s, rate, 0, 130.0, 48.0, 0.12, 1.0)
+		_rausch(s, rng, rate, 0, 0.09, 0.1, 1.2)
+		for k in 9:
+			_tropfen(s, rate, int(rng.randf_range(0.08, 0.5) * rate), rng.randf_range(220.0, 520.0), rng.randf_range(0.1, 0.35))
+		d["fa_matsch~%d" % v] = [_fertig(s, 0.6, 0.12), rate, false]
+		s = PackedFloat32Array()        # sprödes Holz: bricht in viele Stücke
+		s.resize(int(rate * 0.8))
+		for k in 16:
+			var ab := rng.randf() * rng.randf() * 0.55
+			_rausch(s, rng, rate, int(ab * rate), rng.randf_range(0.004, 0.014), 0.45, rng.randf_range(0.3, 0.9))
+			_mode(s, rate, int(ab * rate), rng.randf_range(420.0, 1300.0), 0.014, rng.randf_range(0.3, 0.8))
+		_bums(s, rate, 0, 110.0, 52.0, 0.07, 0.7)
+		d["fa_bruch~%d" % v] = [_fertig(s, 0.62, 0.08), rate, false]
 	return d
 
 

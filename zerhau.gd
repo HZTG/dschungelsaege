@@ -216,9 +216,8 @@ func selbsttest() -> Array:
 					continue
 				gibt[g[i][0]] = true
 				var d := probe_an(k, z, "zerhau")
-				var heil := range(g.size()).filter(func(n): return not kaputt.has(Vector3i(k.x, k.y, n))).size()   # das Stück davor ist schon zerhauen
-				if d.st.size() != heil:
-					f.append("zerhau %s: %d Teile statt %d" % [k, d.st.size(), heil])
+				if d.st.size() != g.size():
+					f.append("zerhau %s: %d Teile statt %d" % [k, d.st.size(), g.size()])
 				var id := Vector3i(k.x, k.y, i)
 				for h in int(ARTEN[g[i][0]][3]):
 					if kaputt.has(id):

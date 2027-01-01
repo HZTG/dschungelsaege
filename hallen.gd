@@ -52,20 +52,7 @@ func bauen() -> void:
 		_wand(body, Vector3(b, 3.2, 0.2), Vector3(0, 1.6, t * 0.5 - 0.12))
 		for s in [-1.0, 1.0]:
 			_wand(body, Vector3(0.2, 3.2, t * 0.62), Vector3(s * (b * 0.5 - 0.12), 1.6, t * 0.19))
-		if h == "Werkstatthalle":   # das Schild hängt über der Werkbank, daneben stehen die Riesen-Werkzeuge
-			_brett(n, str(e[5]), Vector3(-6.6, TRAUFE + 1.75, -t * 0.5 + 0.23), 3.9, 0.95, 60.0)
-		else:
-			_brett(n, str(e[5]), Vector3(0, TRAUFE + 1.75, -t * 0.5 + (-0.69 if h == "Markthalle" else 0.23)), 7.0, 0.95, 60.0)
-		if not headless and h != "Markthalle":   # drinnen ist es hell
-			for s in [-0.27, 0.27]:
-				var l := OmniLight3D.new()
-				l.position = Vector3(b * s, 2.9, -0.4)
-				l.light_color = Color(1.0, 0.88, 0.68)
-				l.light_energy = 1.8
-				l.omni_range = 8.5
-				l.distance_fade_enabled = true
-				l.distance_fade_begin = 32.0
-				n.add_child(l)
+		_brett(n, str(e[5]), Vector3(0, TRAUFE + 1.75, -t * 0.5 + (-0.69 if h == "Markthalle" else 0.23)), 7.0, 0.95, 60.0)
 		for k in BUCHT:
 			if _halle(k) != h:
 				continue

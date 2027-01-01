@@ -132,16 +132,19 @@ const ABSEITS := 14.0
 var _ende := {}               # Zone -> Abstand vom Camp, auf dem die Bühne am Pfad steht
 
 
-## Rundweg, Trampelpfad bis zur Bühne
+## Südstraße, Südtor, Rundweg, Trampelpfad bis zur Bühne
 func weg_punkte(z: int) -> PackedVector3Array:
 	var c: Vector3 = main._flat(main.CENTER)
 	var h := heim().origin
-	var los := h - heim().basis.z * 4.0
-	var out := PackedVector3Array([h, los])
+	var out := PackedVector3Array([h, h + Vector3(-signf(h.x), 0, 5.0), Vector3(c.x, 0, h.z + 11.0), c + Vector3(0, 0, LP.RUND_R - 4.0)])
 	var bo := buehnen_ort(z)
 	var k: int = pfad(z)[0]
 	var ziel_a: float = main.trail_angle(k, LP.RUND_R + 4.0)
-	out.append_array(LP.weg(los, c + Vector3(cos(ziel_a), 0, sin(ziel_a)) * LP.RUND_R))
+	var d := wrapf(ziel_a - PI / 2.0, -PI, PI)
+	var n := maxi(2, ceili(absf(d) * LP.RUND_R / 6.0))
+	for i in range(1, n):
+		var a := PI / 2.0 + d * i / n
+		out.append(c + Vector3(cos(a), 0, sin(a)) * LP.RUND_R)
 	var ende: float = _ende[z]      # der Wagen hält kurz vor der Bühne am Wegrand
 	while pfad_punkt(k, ende).distance_to(bo.origin) < 10.5:
 		ende -= 0.5
@@ -159,10 +162,10 @@ func weg_punkte(z: int) -> PackedVector3Array:
 	return out
 
 
-## So steht der Wagen daheim: längs am Rundweg, der Esel schaut zum Südtor
+## So steht der Wagen daheim: längs zur Südstraße, der Esel schaut zum Südtor
 func heim() -> Transform3D:
 	var b := Basis(Vector3.UP, node.rotation.y - PI / 2.0)
-	if b.z.x > 0.0:
+	if b.z.z > 0.0:
 		b = b.rotated(Vector3.UP, PI)
 	return Transform3D(b, node.position + b.z)
 

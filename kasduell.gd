@@ -7,7 +7,6 @@ extends "res://neuort.gd"
 ## Die Spiele melden dem Host nur ihr Ergebnis (gewertet). Der laufende Besuch wird nicht gespeichert.
 ## Daten: main.prog.kasi {w, l, hut: "", "wir", "kasi", tag: Camp-Tag vom letzten Besuch, zul: [letzte Spiele], st: {Spiel: Stärke 0..1}}
 
-const LP := preload("res://lagerplan.gd")
 const FIG := preload("res://figuren.gd")
 const G := "kasduell"
 ## Spiel: [Name, Herausforderung, wie es geht, Modul, das gerade laufen kann]
@@ -34,23 +33,17 @@ const FAELL_S := 180.0
 const NEIN_S := 30.0            # so lange kann nach einem Nein noch jemand Ja sagen
 const VORLAUF := 20.0           # Zeit, um zu den Bäumen zu laufen
 const TEMPO := 4.0
-static var VOR := LP.strassenpunkt("KasiTafel")      # vor der Tafel, dort wartet er
-static var TOR := LP.MITTE + Vector3(0, 0, -62.0)    # durchs Erkundungstor kommt er herein
-static var HER := _zu(TOR, VOR)
-static var WEGE := {
+const VOR := Vector3(-4.0, 0, 240.2)     # vor der Tafel, dort wartet er
+const KREUZ := Vector3(0, 0, 240)
+const HER := [Vector3(0, 0, 208), Vector3(0, 0, 238.4), VOR]
+const WEGE := {
 	"faellen": [VOR],
-	"bowling": _zu(VOR, LP.strassenpunkt("Bowling")),
-	"duell": _zu(VOR, LP.strassenpunkt("DuellPlatz")),
-	"kuerbisball": _zu(VOR, LP.strassenpunkt("KuerbisPlatz")),
-	"axt": _zu(VOR, LP.MITTE + Vector3(53, 0, 59)) + [Vector3(63, 0, 333)],
-	"rodeln": _zu(VOR, TOR),    # draußen wartet sein Boot
+	"bowling": [VOR, KREUZ, Vector3(66, 0, 240), Vector3(66.6, 0, 250), Vector3(65.6, 0, 262)],
+	"duell": [VOR, KREUZ, Vector3(0, 0, 250), Vector3(3, 0, 251)],
+	"kuerbisball": [VOR, KREUZ, Vector3(0, 0, 219.6), Vector3(13.6, 0, 219.6), Vector3(13.4, 0, 218)],
+	"axt": [VOR, KREUZ, Vector3(66, 0, 240), Vector3(74, 0, 270), Vector3(62, 0, 310), Vector3(66, 0, 336)],
+	"rodeln": [VOR, KREUZ, Vector3(0, 0, 208)],    # draußen wartet sein Boot
 }
-
-
-## Über die Straßen von a nach b, mit beiden Enden
-static func _zu(a: Vector3, b: Vector3) -> Array:
-	return [a] + Array(LP.weg(a, b)) + [b]
-
 
 # Auf allen Rechnern
 var phase := ""                 # "", "kommt", "da", "lauf", "ende", "heim"
@@ -140,7 +133,7 @@ func _host(delta: float) -> void:
 			pruef -= delta
 			if pruef < 0.0:
 				pruef = 2.0
-				if faellig():
+				if faellig() and main.ereignisse.darf("kasduell"):
 					_stand("kommt", waehlen())
 					main._send_team(0, "Kasimir von Span kommt mit seinen Leuten ins Camp. Er sucht euch!")
 		"kommt":
@@ -534,11 +527,7 @@ func _heimweg() -> Array:
 	w.reverse()
 	if art == "rodeln":
 		return [HER[0]]
-	if w.size() == 1:
-		w = HER.duplicate()
-		w.reverse()
-		return w
-	return _zu(w[0], TOR)
+	return [VOR, KREUZ, HER[0]] if w.size() == 1 else w.slice(0, -1) + ([] if art == "kuerbisball" else [HER[0]])
 
 
 static func _laenge(w: Array) -> float:

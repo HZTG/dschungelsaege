@@ -32,12 +32,12 @@ const NEU := ["huhnhaus", "falter", "glas", "maulwurf", "katapult", "ballonigel"
 const NEU_AB := 11            # Zone
 const SELTEN := ["gold", "regenbogen", "unbekannt"]
 const TIPPS := [
-	"Tipp: In jeder Zone liegen zwei geheime Orte am Waldweg. Kein Pfeil führt dich hin, also halt die Augen offen!",
+	"Tipp: Geheime Orte sind nur an manchen Tagen da, am Waldweg und jedes Mal woanders. Kein Pfeil führt dich hin, also halt die Augen offen!",
 	"Tipp: Schau durch ein Fernrohr über den Wald. Geheime Orte, die du siehst, kommen als Fragezeichen auf die Karte.",
 	"Tipp: Auf der Weltkarte [M] kannst du rechts ein Zeichen aussuchen und selbst auf die Karte setzen. Dein Team sieht es auch.",
 	"Tipp: Aus manchem frischen Stumpf tropft Harz. Mit [E] zapfst du es ab.",
 	"Tipp: Siehst du riesige Fußspuren am Waldweg? Geh ihnen nach. Sie führen durch vier Zonen.",
-	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. In fast jeder Zone wartet einer davon.",
+	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. Aber nicht jeden Tag.",
 	"Tipp: Wer rennt, erschreckt die Tapirkinder. Schleich mit [Strg] oder bleib ganz still stehen.",
 ]
 
@@ -90,11 +90,11 @@ func _suche(z: int, i: int) -> Dictionary:
 		meiden.append([d.spaet.ort(z).p, float(d.spaet.DINGE[z][2]) + 2.0])
 	for j in _plaetze.size():
 		if int(_plaetze[j].z) >= z - 1:
-			meiden.append([_plaetze[j].p, R + ((24.0 if z > 1 else 12.0) if int(_plaetze[j].z) == z else 6.0)])
+			meiden.append([_plaetze[j].p, R + (24.0 if int(_plaetze[j].z) == z else 6.0)])
 	var best := {}
 	for dk in main.TRAILS:
 		var k: int = (z * 2 + i * 3 + dk) % main.TRAILS
-		for f in [0.5, 0.4, 0.6] if z > 1 else [0.5, 0.6, 0.55, 0.65, 0.7, 0.45]:   # Runde 224: Zone 1 ist schmaler, dort sucht er feiner
+		for f in [0.5, 0.4, 0.6]:
 			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
 			var a: float = main.trail_angle(k, q)
 			for w in 3:
@@ -284,7 +284,7 @@ func aufstellen(saat: int) -> void:
 func _fernrohr_ziel(i: int) -> void:
 	var wald = d.get("wald")
 	if wald and wald.get("ausguck"):
-		wald.ausguck.ziel("ecke%d" % i, "Da hinten steckt ein Geheimnis im Wald!", func(): return ort(i).p if stand_von(i) == 0 and int(ort(i).z) <= int(main.unlocked_zone) else Vector3.INF, func(_s): gesehen(i))
+		wald.ausguck.ziel("ecke%d" % i, "Da hinten steckt ein Geheimnis im Wald!", func(): return ort(i).p if stand_von(i) == 0 and int(ort(i).z) <= int(main.unlocked_zone) and steht(i) else Vector3.INF, func(_s): gesehen(i))
 
 
 func _abraeumen() -> void:
@@ -313,6 +313,13 @@ func daten() -> Dictionary:
 
 func stand_von(i: int) -> int:
 	return int(main.prog.get("eck", {}).get("f", {}).get(str(i), 0))
+
+
+## Steht der Ort heute im Wald? (fundplan.gd)
+func steht(i: int) -> bool:
+	if i >= dinge.size():  # noch nicht gebaut
+		return false
+	return stand_von(i) == 1 or stand_von(i) == 0 and dinge[i].x() > 0 or Orte.ist_kette(dinge[i].art) or main.fundplan.da("ecke%d" % i, int(ort(i).z), ort(i).p)
 
 
 func zahl_gefunden() -> int:
@@ -411,7 +418,7 @@ func _physics_process(delta: float) -> void:
 func _nah_sehen() -> void:
 	var neu := false
 	for w in main.funktionen.module:
-		if not w.get("wild") or not w.node or not w.node.visible or war_dort(w):
+		if not w.get("wild") or not w.node or not w.node.visible or war_dort(w) or w.has_method("liegt_heute") and not w.liegt_heute():
 			continue
 		for p in main.players_node.get_children():
 			if main.cave_of(p.global_position) < 0 and main._flat(p.global_position).distance_to(main._flat(w.node.position)) < float(w.get("radius") if w.get("radius") else 3.0) + WILD_NAH:
@@ -448,10 +455,10 @@ func _strom() -> void:
 	for n in dinge:
 		var o := ort(n.z)
 		var weit: float = pp.distance_to(o.p)
-		if n.node == null and not gebaut and int(o.z) <= int(main.unlocked_zone) and weit < SICHT:
+		if n.node == null and not gebaut and int(o.z) <= int(main.unlocked_zone) and weit < SICHT and steht(n.z):
 			errichten(n.z)
 			gebaut = true  # höchstens einer je Takt
-		elif n.node and weit > SICHT + 30.0:
+		elif n.node and (weit > SICHT + 30.0 or not steht(n.z)):
 			abreissen(n.z)
 		elif n.node:
 			n.zeigen()
@@ -628,7 +635,7 @@ func karte() -> Array:
 	var a := []
 	for n in dinge:
 		var s := stand_von(n.z)
-		if s > 0:
+		if s > 0 and steht(n.z):
 			a.append([ort(n.z).p, name_von(n.art), n.art, s == 2])
 	return a
 

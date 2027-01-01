@@ -9,9 +9,9 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const WINKEL := PI / 2      # Richtung vom Camp-Mittelpunkt (atan2(z, x)): Update 132 vor dem Südtor
-const ABST := 93.0
+const ABST := 91.0
 const HX := 15.0           # halbe Breite (lokal x)
-const HZ := 10.0           # halbe Tiefe (lokal z, +z zeigt vom Camp weg)
+const HZ := 12.0           # halbe Tiefe (lokal z, +z zeigt vom Camp weg)
 const TOR_B := 3.0         # halbe Torbreite
 const LICHT_N := 6         # so viele echte Lichter wandern nachts zu den nächsten Laternen
 const LAT_ABST := 9.0      # Laternen an den Wegen ungefähr alle 9 m
@@ -79,19 +79,19 @@ func bauen() -> void:
 	_tor()
 	var koerper := StaticBody3D.new()
 	node.add_child(koerper)
-	_huette(Vector3(-9.8, 0, 5.8), koerper)
-	_huette(Vector3(9.8, 0, 5.8), koerper)
+	_huette(Vector3(-9.8, 0, 6.8), koerper)
+	_huette(Vector3(9.8, 0, 6.8), koerper)
 	_stapel(koerper)
-	_saegebock(Vector3(6.8, 0, -5.4), koerper)
-	_hackklotz(Vector3(-8.2, 0, -5.4), koerper)
-	_staender(Vector3(0, 0, 8.9), koerper)
+	_saegebock(Vector3(6.8, 0, -6.0), koerper)
+	_hackklotz(Vector3(-6.6, 0, -6.4), koerper)
+	_staender(Vector3(0, 0, 10.4), koerper)
 	_waesche(koerper)
 	_bank(Vector3(HX - 1.0, 0, 0.5), -PI / 2, koerper)
-	_bank(Vector3(-HX + 1.0, 0, -5.6), PI / 2, koerper)
-	for lp in [Vector3(-4.3, 0, -HZ + 1.0), Vector3(4.3, 0, -HZ + 1.0), Vector3(-6.4, 0, 2.2), Vector3(6.4, 0, 2.2), Vector3(-HX + 1.0, 0, -7.8), Vector3(HX - 1.0, 0, -7.6)]:
+	_bank(Vector3(-HX + 1.0, 0, 0.5), PI / 2, koerper)
+	for lp in [Vector3(-4.3, 0, -HZ + 1.0), Vector3(4.3, 0, -HZ + 1.0), Vector3(-6.6, 0, 3.0), Vector3(6.6, 0, 3.0), Vector3(-HX + 1.0, 0, -6.0), Vector3(HX - 1.0, 0, -7.6)]:
 		laternen_fest.append(node.global_transform * Transform3D(Basis(), lp))
 	_laternen_mesh()
-	for v in main.LP.VIERTEL if not main.mobile else range(16):  # Runde 216: am Handy in Feldern von 48 m, die weiten nur mit der einfachen Form
+	for v in ["handwerk", "handel", "spass", "wohnen"] if not main.mobile else range(16):  # Runde 216: am Handy in Feldern von 48 m, die weiten nur mit der einfachen Form
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Laternen_%s" % v
 		mi.set_meta("camp_mm_licht", true)  # --u109check prüft die Laternen; Wege weichen ihnen nicht aus (sie folgen den Wegen)
@@ -360,7 +360,7 @@ func _stapel(k: StaticBody3D) -> void:
 		[_zyl(0.18, 0.02, 7), _xf(Vector3(0, 0, 1.305), Vector3(PI / 2, 0, 0)), _mat("schnitt", Color(0.86, 0.68, 0.42))],
 		[_zyl(0.18, 0.02, 7), _xf(Vector3(0, 0, -1.305), Vector3(PI / 2, 0, 0)), _mat("schnitt", Color(0.86, 0.68, 0.42))]])
 	var xfs := []
-	for st in [[Vector3(-HX + 1.35, 0, -2.6), 0.0], [Vector3(-HX + 1.35, 0, 1.2), 0.0], [Vector3(HX - 1.35, 0, -2.4), 0.0]]:
+	for st in [[Vector3(-HX + 1.35, 0, -2.6), 0.0], [Vector3(-HX + 1.35, 0, 1.6 + 1.4), 0.0], [Vector3(HX - 1.35, 0, -2.4), 0.0]]:
 		var basis := Basis(Vector3.UP, st[1])
 		for reihe in 4:
 			for i in 4 - reihe:
@@ -424,19 +424,19 @@ func _waesche(k: StaticBody3D) -> void:
 	var d := _mat("dunkel", Color(0.42, 0.27, 0.14))
 	var t := []
 	for sx in [-3.0, 3.0]:
-		t.append([_kiste(Vector3(0.14, 2.1, 0.14)), _xf(Vector3(sx, 1.05, 7.0)), d])
-	t.append([_kiste(Vector3(6.0, 0.03, 0.03)), _xf(Vector3(0, 1.95, 7.0)), _mat("seil", Color(0.85, 0.8, 0.65))])
+		t.append([_kiste(Vector3(0.14, 2.1, 0.14)), _xf(Vector3(sx, 1.05, 8.4)), d])
+	t.append([_kiste(Vector3(6.0, 0.03, 0.03)), _xf(Vector3(0, 1.95, 8.4)), _mat("seil", Color(0.85, 0.8, 0.65))])
 	var farben := [Color(0.75, 0.15, 0.12), Color(0.2, 0.45, 0.25), Color(0.75, 0.15, 0.12), Color(0.25, 0.3, 0.55)]
 	for i in 4:
 		var x := -2.0 + i * 1.3
 		var m := _mat("hemd%d" % i, farben[i])
-		t.append([_kiste(Vector3(0.55, 0.6, 0.03)), _xf(Vector3(x, 1.62, 7.0), Vector3(0, 0, randf_range(-0.05, 0.05))), m])
-		t.append([_kiste(Vector3(0.95, 0.16, 0.03)), _xf(Vector3(x, 1.85, 7.0)), m])  # Ärmel
-		t.append([_kiste(Vector3(0.57, 0.05, 0.035)), _xf(Vector3(x, 1.5, 7.0)), _mat("schwarz", Color(0.1, 0.08, 0.08))])  # Karo-Streifen
-		t.append([_kiste(Vector3(0.05, 0.62, 0.035)), _xf(Vector3(x + 0.12, 1.62, 7.0)), _mat("schwarz", Color(0.1, 0.08, 0.08))])
+		t.append([_kiste(Vector3(0.55, 0.6, 0.03)), _xf(Vector3(x, 1.62, 8.4), Vector3(0, 0, randf_range(-0.05, 0.05))), m])
+		t.append([_kiste(Vector3(0.95, 0.16, 0.03)), _xf(Vector3(x, 1.85, 8.4)), m])  # Ärmel
+		t.append([_kiste(Vector3(0.57, 0.05, 0.035)), _xf(Vector3(x, 1.5, 8.4)), _mat("schwarz", Color(0.1, 0.08, 0.08))])  # Karo-Streifen
+		t.append([_kiste(Vector3(0.05, 0.62, 0.035)), _xf(Vector3(x + 0.12, 1.62, 8.4)), _mat("schwarz", Color(0.1, 0.08, 0.08))])
 	_instanz(_verschmelzen(t), "Waescheleine")
 	for sx in [-3.0, 3.0]:
-		_kollision(k, Vector3(0.2, 2.1, 0.2), Vector3(sx, 0, 7.0))
+		_kollision(k, Vector3(0.2, 2.1, 0.2), Vector3(sx, 0, 8.4))
 
 
 func _bank(p: Vector3, ry: float, k: StaticBody3D) -> void:
@@ -548,13 +548,11 @@ func laternen_neu() -> void:
 func _lat_ok(p: Vector3, cw) -> bool:
 	if main.LP.auf_strasse(p, 0.4) or main.lplan.flaeche(p, "", 0.7) != "" or main.lplan.schild_nah(p, 2.2) or main.lplan.deko_nah(p, 0.6) or main.LP.flaeche_frei(p) >= 0 or main.LP.davor(p) or main.LP.vor_freiem(p):  # Update 132
 		return false
-	if absf(absf(p.z - main.LP.MITTE.z) - main.LP.TOR_R) < 1.0 or absf(absf(p.x) - main.LP.TOR_X) < 1.0:  # dort stehen die Pfosten der Außentore
+	if absf(p.distance_to(main.LP.MITTE) - main.LP.TOR_R) < 1.0:  # dort stehen die Pfosten der Außentore
 		return false
 	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 3.5 or drin(p, -1.0):
 		return false
-	if p.distance_to(main.LP.ort("auktion") + Basis(Vector3.UP, main.LP.dreh("auktion")) * Vector3(0, 0, -3.9)) < 4.5:  # dort stehen die Bänke der Tiere (spiel.gd)
-		return false
-	if p.distance_to(main.LP.ort("erfinder")) < 5.8 or p.distance_to(main.LP.ort("HolzTurm")) < 3.7:  # Baumhütte und Tafel am Holzturm ragen über ihren Platz
+	if p.distance_to(main.LP.ort("auktion") + Vector3(0, 0, -4.9)) < 4.5:  # dort stehen die Bänke der Tiere (spiel.gd)
 		return false
 	if cw.torfuesse().any(func(q): return q.distance_to(p) < 0.9):
 		return false

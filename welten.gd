@@ -124,7 +124,7 @@ func _bauen() -> void:
 	var holz: Material = main.campwege._mat(Color(0.45, 0.28, 0.14))
 	var dunkel: Material = main.campwege._mat(Color(0.33, 0.2, 0.1))
 	for v in main.campwege.TORE:
-		if float(v[3]) < LP.TOR_X:
+		if float(v[3]) != LP.TOR_R:
 			continue
 		var a := deg_to_rad(float(v[2]))
 		var dir := Vector3(cos(a), 0, sin(a))

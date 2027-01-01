@@ -10,12 +10,12 @@ const VON := 0.22
 const BIS := 0.60
 const ABEND := 0.72
 const RATEN_S := 210.0
-const PLATZ_R := 27.0                   # so weit vom Feuer zählt es
+const PLATZ_R := 14.5                   # so weit vom Feuer zählt es
 ## [was im Umschlag steht, was man raten kann, wie viel, Einheit]
 const TUN := [
 	["Hüpf heute zwölfmal auf dem Lagerfeuerplatz herum.", "Hüpft dauernd herum", 12, "Hüpfer"],
 	["Lauf zweimal ganz um das Lagerfeuer herum.", "Läuft im Kreis ums Feuer", 2, "Runden"],
-	["Bleib vor dem jungen Mega-Baum am Nordtor zehn Sekunden ganz still stehen.", "Bewundert den jungen Baum", 10, "Sekunden"],
+	["Bleib vor dem jungen Baum am Platz zehn Sekunden ganz still stehen.", "Bewundert den jungen Baum", 10, "Sekunden"],
 	["Tanze dreimal auf dem Lagerfeuerplatz. Tanzen kannst du im Teamfenster.", "Tanzt ohne Grund", 3, "Tänze"],
 	["Schleich zwölf Meter weit über den Lagerfeuerplatz.", "Schleicht wie ein Dieb", 12, "Meter"],
 	["Lauf fünfzehn Meter rückwärts über den Lagerfeuerplatz.", "Läuft rückwärts", 15, "Meter"],
@@ -107,7 +107,7 @@ func _schauen(delta: float) -> void:
 		if not g.is_empty() and not m.get("weiss", false):  # gerade geladen oder wieder da: er bekommt seinen Umschlag zurück
 			mein_fx.rpc_id(id, int(g[0]), float(g[1]))
 		merk[id] = {"weiss": not g.is_empty(), "pos": o, "luft": p.global_position.y > 0.45, "em": p.emote_t, "yaw": p.yaw if p.is_local() else p.target_yaw}
-		if g.is_empty() or m.is_empty() or int(g[0]) != 2 and o.distance_to(feuer()) > PLATZ_R or float(g[1]) >= float(TUN[g[0]][2]):
+		if g.is_empty() or m.is_empty() or o.distance_to(feuer()) > PLATZ_R or float(g[1]) >= float(TUN[g[0]][2]):
 			continue
 		var w: Vector3 = o - m.pos
 		if w.length() > 3.0:

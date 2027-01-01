@@ -18,7 +18,6 @@ const FUTTER := {
 	"schnabi": ["Knut", "harz", "Harz tropft beim Hacken aus den Bäumen.", "Ohne Harz zum Kauen läuft hier gar nichts."],
 	"kueken": ["Krümeline", "banane", "Bananen gibt es bei den Affen und an Stauden im Wald.", "PIEP! Mein Bauch ist ein Loch. Banane rein!"],
 }
-const LP := preload("res://lagerplan.gd")
 const SATT_SPRUCH := {"strauss": "Mjam! Jetzt hole ich Holz. Aus dem Weg!", "troedel": "Das war ... lecker. Heute Abend ... tanze ich.", "pingu": "Vorzüglich! Heute Abend am Feuer gebe ich eine Vorstellung.",
 	"schnabi": "Kau, kau. Heute Abend mache ich einen Salto!", "kueken": "Rülps! Und jetzt wird gebuddelt!"}
 const KIND_SPRUCH := ["Piep! Ich bin neu hier.", "Guck mal, so eine Farbe hat sonst keiner!", "Bin ich schon groß? Und jetzt?"]
@@ -41,12 +40,11 @@ const NAPF_Z := -3.75
 const VOR_NAPF := {"strauss": 1.55, "troedel": 1.45, "pingu": 0.75, "schnabi": 1.0, "kueken": 0.95}
 const HAENGT := 1.7             # Struppi läuft so weit vor den Rädern
 const RAD := Vector3(0, 0, 1.1)
-## Runde 224: alle Wege hängen am Lagerplan. Winkel in Grad ums Lagerfeuer: 180 = Westen, 270 = Norden
-const LADEN := Vector3(0.0, 0, 180.6)    # vor dem Nordtor am Waldrand lädt er auf
-static var HALT := LP.bei(80.0, LP.PLATZ_LAUF)   # am Platz vor dem Holzhof lädt er ab
-static var WEG_KARRE := [_vor_weide(-2.6), _vor_weide(-5.4), LP.bei(243.0, 55.6), LP.bei(247.0, 55.5), _an_karre(0.6)]
-static var WEG_HOLZ := _weg_holz()
-static var WEG_FEUER := [_vor_weide(-2.6), _vor_weide(-5.4)] + Array(LP.weg(LP.ort("Tierweide"), Vector3(-30, 0, 270))).slice(1) + [Vector3(-16, 0, 270.2), Vector3(-11.5, 0, 271.0), Vector3(-8.0, 0, 272.2), Vector3(-5.6, 0, 273.8)]
+const WEG_KARRE := [Vector3(-62.7, 0, 258.6), Vector3(-62.7, 0, 260.9), Vector3(-65.4, 0, 261.35), Vector3(-67.9, 0, 261.5), Vector3(-68.0, 0, 263.0)]
+const WEG_HOLZ := [   # vor dem Zaun vom Ewigen Hain (x = -78) dreht er um
+	Vector3(-66.3, 0, 263.0), Vector3(-69.3, 0, 263.1), Vector3(-72.2, 0, 264.8), Vector3(-74.4, 0, 267.0), Vector3(-75.9, 0, 268.3), Vector3(-76.4, 0, 269.8), Vector3(-75.4, 0, 271.2), Vector3(-73.0, 0, 271.1), Vector3(-70.0, 0, 270.0),
+	Vector3(-40.0, 0, 270.0), Vector3(-22.5, 0, 270.4), Vector3(-18.6, 0, 270.7), Vector3(-16.4, 0, 270.0), Vector3(-17.2, 0, 268.6), Vector3(-20.0, 0, 268.9), Vector3(-26.0, 0, 270.0), Vector3(-57.0, 0, 270.0), Vector3(-61.3, 0, 268.0), Vector3(-61.8, 0, 265.2), Vector3(-63.6, 0, 263.2), Vector3(-66.3, 0, 263.0), Vector3(-68.0, 0, 263.0)]
+const WEG_FEUER := [Vector3(-62.7, 0, 258.6), Vector3(-62.7, 0, 263.0), Vector3(-60.0, 0, 268.2), Vector3(-55.0, 0, 270.0), Vector3(-16.0, 0, 270.2), Vector3(-11.5, 0, 271.0), Vector3(-8.0, 0, 272.2), Vector3(-5.6, 0, 273.8)]
 const BUEHNE := {"pingu": Vector3(-2.3, 0, 275.2), "troedel": Vector3(0.2, 0, 277.2), "schnabi": Vector3(2.4, 0, 274.9)}
 
 static var kurven := {}
@@ -134,31 +132,6 @@ func frisst(art: String) -> float:
 
 # ---------------------------------------------------------------- Wege: Ort zu jeder Sekunde, auf jedem Rechner gleich
 
-static func _vor_weide(z: float) -> Vector3:
-	return LP.ort("Tierweide") + Basis(Vector3.UP, LP.dreh("Tierweide")) * Vector3(0, 0, z)
-
-
-static func _an_karre(vor: float) -> Vector3:
-	return LP.ort("TierKarre") + Basis(Vector3.UP, LP.dreh("TierKarre")) * Vector3(0, 0, -vor)
-
-
-## Ringweg, Nordstraße hinaus zum Waldrand, einmal um den Platz am Holzhof vorbei und wieder heim. Kurz vor der Karre dreht er um
-static func _weg_holz() -> Array:
-	var w := [_an_karre(-1.1), _an_karre(2.0)]
-	for g in [252.0, 257.0, 262.0]:
-		w.append(LP.bei(g, 55.0))
-	w += [Vector3(-2.6, 0, 214.6), Vector3(0.6, 0, 211.5), Vector3(1.4, 0, 206), Vector3(1.4, 0, 196), Vector3(1.5, 0, 186), Vector3(1.5, 0, 182.4), LADEN, Vector3(-1.5, 0, 182.4),
-		Vector3(-1.4, 0, 186), Vector3(-1.4, 0, 196), Vector3(-1.4, 0, 216), Vector3(-1.6, 0, 236), Vector3(-2.6, 0, 245.5)]
-	for g in range(250, 79, -10):
-		w.append(HALT if g == 80 else LP.bei(float(g), LP.PLATZ_LAUF))
-	for g in range(70, -71, -10):
-		w.append(LP.bei(float(g), LP.PLATZ_LAUF))
-	w += [Vector3(2.6, 0, 245.5), Vector3(1.4, 0, 236), Vector3(1.0, 0, 224), Vector3(-1.4, 0, 219.4)]
-	for g in [264.0, 259.0, 254.0, 249.0, 245.0]:
-		w.append(LP.bei(g, 52.9))
-	return w + [LP.bei(242.2, 53.6), LP.bei(241.2, 55.2), LP.bei(242.3, 56.8), _an_karre(-1.1), _an_karre(0.6)]
-
-
 static func kurve(nm: String, pts: Array) -> Curve3D:
 	if not kurven.has(nm):
 		var c := Curve3D.new()
@@ -190,8 +163,8 @@ static func holzrunde(s: float) -> Dictionary:
 	if s < hin:
 		return _zur_karre(a, s * 2.2, 1.0)
 	s -= hin
-	var laden: float = b.get_closest_offset(LADEN) - HAENGT
-	var halt: float = b.get_closest_offset(HALT) - HAENGT
+	var laden: float = b.get_closest_offset(WEG_HOLZ[5]) - HAENGT
+	var halt: float = b.get_closest_offset(WEG_HOLZ[11]) - HAENGT
 	var ende := b.get_baked_length() - HAENGT
 	# [bis zu diesem Punkt der Räder, m/s, danach Pause, Stämme danach]
 	var r := 0.0
@@ -232,7 +205,7 @@ static func _zur_karre(c: Curve3D, s: float, ri: float) -> Dictionary:
 	if rest < 1.4:   # der letzte Meter ist ein Hüpfer über die Zugstange
 		o[0].y = sin(rest / 1.4 * PI) * 0.75
 	if rest < 0.7:
-		o[1] = lerp_angle(LP.dreh("TierKarre"), float(o[1]), rest / 0.7)
+		o[1] = lerp_angle(PI / 2, float(o[1]), rest / 0.7)
 	return {"p": o[0], "ry": float(o[1]) + (PI if ri < 0.0 and rest >= 0.7 else 0.0), "was": "", "tempo": 2.2}
 
 
@@ -384,7 +357,7 @@ func _holz_bringen() -> void:
 	main._fill_racks()
 	main._send_team(0, "Struppi hat %d Stämme aus dem Wald geholt. Sie liegen jetzt im Holzlager." % n)
 	if main.holzhof and main.holzhof.node:
-		main.holzhof.ankunft_fx.rpc(HALT, n, 0.0, n)
+		main.holzhof.ankunft_fx.rpc(WEG_HOLZ[11] + Vector3(-1.5, 0, 0), n, 0.0, n)
 
 
 func _kind_schauen(u: float) -> void:
@@ -801,7 +774,7 @@ func selbsttest() -> Array:
 		f.append("tierfutter Runde dauert %.0f s" % dauer)
 	for w in [["strauss", 0.0], ["troedel", 5.0], ["pingu", 5.0], ["schnabi", 5.0]]:
 		var war := Vector3.INF
-		for i in 1600:
+		for i in 900:
 			var r: Dictionary = holzrunde(w[1] + i * 0.1) if w[0] == "strauss" else kunstrunde(w[0], w[1] + i * 0.1)
 			if r.is_empty():
 				if war == Vector3.INF or war.distance_to(WEG_KARRE[0]) > 0.6:
@@ -864,12 +837,12 @@ func posen() -> void:
 	weide.call("t181_napf", Vector3(-2.9, 0.5, -6.6), Vector3(-2.9, 0.4, -3.0), -0.2, 0.4, FUTTER.keys(), -0.2, 5.5)
 	weide.call("t181_buddeln", Vector3(1.6, 0.3, -7.2), Vector3(0, 0.4, -3.5), -0.18, 0.4, ["kueken"], 20.0, 3.0)
 	weide.call("t181_baby", Vector3(0.4, 0.5, -3.7), Vector3(0.9, 0.2, 0), -0.3, 0.4, FUTTER.keys(), 300.0, 3.0)
-	for w in [["t181_karre_wald", 24.5, Vector3(5.0, 0.3, 186.5), Vector3(0.5, 0.7, 181.5)], ["t181_karre_voll", 33.0, Vector3(4.5, 0.3, 219.0), Vector3(-1.4, 0.7, 210.0)], ["t181_karre_parkt", 400.0, LP.bei(247.0, 51.5) + Vector3(0, 0.4, 0), LP.ort("TierKarre") + Vector3(0, 0.5, 0)]]:
+	for w in [["t181_karre_wald", 27.0, Vector3(-71.6, 0.3, 266.6), Vector3(-75.6, 0.7, 269.4)], ["t181_karre_voll", 35.3, Vector3(-46.0, 0.3, 266.6), Vector3(-52.0, 0.7, 270.0)], ["t181_karre_parkt", 400.0, Vector3(-63.5, 0.4, 266.4), Vector3(-67.0, 0.5, 262.8)]]:
 		ma.shot_posen.append([w[0], func():
 			los.call(0.45, ["strauss"], w[1])
 			ma._pose(w[2], w[3], -0.12)
 			await get_tree().create_timer(2.5).timeout])
 	ma.shot_posen.append(["t181_feuer", func():
-		los.call(KUNST_AB + 52.0 / ma.DAY_SECONDS, KUNST, 200.0)
+		los.call(KUNST_AB + 34.0 / ma.DAY_SECONDS, KUNST, 200.0)
 		ma._pose(Vector3(0.2, 0.3, 280.8), Vector3(0.2, 0.7, 275.5), -0.1)
 		await get_tree().create_timer(3.0).timeout])

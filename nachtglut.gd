@@ -239,7 +239,7 @@ func _gruppe(f: Vector2i, h: int) -> Array:
 		var dreh := rng.randf() * TAU
 		var ph := rng.randf()
 		var z: int = main.zone_at(o)
-		if z < 1 or z >= ZONE.size() or main._dist_c(o) < main.ZR[0] + 1.0 or main._on_trail(o, 1.9) or main._blocked(o, z) or not main._trees_near(o, 0.75).is_empty() or main.draussen.frei_halten(o) or fk.frei_halten(o):
+		if z < 1 or z >= ZONE.size() or main._dist_c(o) < main.ZR[0] + 1.0 or main._on_trail(o, 1.9) or main._blocked(o, z, true) or not main._trees_near(o, 0.75).is_empty() or main.draussen.frei_halten(o) or fk.frei_halten(o):
 			continue
 		out.append([ZONE[z][2 if art else 0], Transform3D(Basis(Vector3.UP, dreh).scaled(Vector3.ONE * gr), o), ZONE[z][3 if art else 1], ph])
 	return out

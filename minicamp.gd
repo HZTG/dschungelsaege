@@ -3,8 +3,8 @@ extends "res://spaetbau.gd"
 ## laufen genau dort, wo ihr gerade lauft. Tippt man ein Häuschen an, hüpft das echte Gebäude, und wer dort steht, wundert sich.
 
 const TISCH := 0.81
-const KLEIN := 1.0 / 30.0          # 85 m Dorf auf 2,83 m Tisch
-const REIHE := ["handwerk", "handel", "wohnen", "spass", "abenteuer", "helfer", "ruhe", "wiese"]
+const KLEIN := 1.0 / 26.5          # 75 m Camp auf 2,83 m Tisch
+const REIHE := ["handwerk", "handel", "wohnen", "spass", "abenteuer", "helfer"]
 const FARBEN := [Color(0.9, 0.3, 0.25), Color(0.25, 0.5, 0.95), Color(1.0, 0.8, 0.2), Color(0.4, 0.8, 0.35)]
 const PAUSE := 1.5
 
@@ -45,7 +45,7 @@ func klein(welt_ort: Vector3) -> Vector3:
 func namen() -> Array:
 	return main.LP.PLAN.keys().filter(func(nm):
 		var e: Array = main.LP.PLAN[nm]
-		return e[6] != "mitte" and e[3] * e[4] >= 9.0 and main.LP.ort(nm).distance_to(main.LP.MITTE) < 83.0 and nm != name)
+		return e[6] != "mitte" and e[3] * e[4] >= 9.0 and main.LP.ort(nm).distance_to(main.LP.MITTE) < 73.0 and nm != name)
 
 
 func _haeuser() -> void:
@@ -88,7 +88,7 @@ func _nah(delta: float) -> void:
 		return
 	var i := 0
 	for p in main.players_node.get_children():
-		if main._flat(p.global_position).distance_to(main.LP.MITTE) > 85.0:
+		if main._flat(p.global_position).distance_to(main.LP.MITTE) > 75.0:
 			continue
 		if leute.size() <= i:
 			var m := ding("MiniLeut")
