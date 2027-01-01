@@ -160,7 +160,7 @@ func _zelt(k: String, nr: int) -> Node3D:
 	n.set_meta("darf_rein", true)
 	node.add_child(n)
 	n.transform = main.baustellen._grund(k)[0]
-	fk.teil(n, BAU224, "Zelt%d" % (1 + nr % 3))
+	fk.teil(n, BAU224, "Zelt%d" % (1 + nr % 3), Vector3.ZERO)
 	fk.teil(n, BAU224, "ZeltFeuer", Vector3(2.1, 0, -1.9))
 	if nr % 2 == 0:
 		fk.teil(n, BAU224, "ZeltLeine", Vector3(-2.4, 0, 0.4), PI / 2)
@@ -200,7 +200,7 @@ func _tafel_bauen() -> void:
 	node.add_child(tafel)
 	tafel.position = best
 	tafel.rotation.y = PI + (0.25 if best.x > LP.MITTE.x else -0.25)   # zu denen, die aus dem Wald heimkommen
-	fk.teil(tafel, BAU224, "OrtsSchild")
+	fk.teil(tafel, BAU224, "OrtsSchild", Vector3.ZERO)
 	fk.kollision(tafel, [[Vector3(3.1, 2.3, 0.35), Vector3(0, 1.15, 0)]])
 	tafel_name = fk.schild(tafel, "", Vector3(0, 1.82, -0.13), 70, Color(0.3, 0.16, 0.06))
 	tafel_name.width = 640
@@ -220,7 +220,7 @@ func _mensch(i: int) -> Dictionary:
 	n.add_child(k)
 	stueck(nm, k)
 	var f := {"i": i, "n": n, "k": k, "kopf": stueck(nm + "Kopf", k), "arm_l": stueck(nm + "ArmL", k), "arm_r": stueck(nm + "ArmR", k), "beine": [stueck(nm + "BeinL", k), stueck(nm + "BeinR", k)],
-		"blase": fk.blase(n, 2.0 if i == 2 else 2.5), "rede": 0.0, "spruch": 6.0 + i * 5.0, "da": false, "jubel": 0.0}
+		"blase": fk.blase(n, 2.0 if i == 2 else 2.5), "rede": 0.0, "spruch": 6.0 + i * 5.0, "da": false, "jubel": 0.0, "schritt": 0.0}
 	n.position = _wohin(f)
 	main.laufregel.dazu(n, 1.3, {"aus": func(): return f.da})
 	return f
@@ -339,18 +339,32 @@ func selbsttest() -> Array:
 	return f
 
 
+var kamera: Camera3D
+func _von_oben(von: Vector3, zu: Vector3) -> void:
+	if kamera == null:
+		kamera = Camera3D.new()
+		kamera.fov = 60.0
+		main.add_child(kamera)
+	kamera.look_at_from_position(von, zu)
+	kamera.current = true
+
+
 func posen() -> void:
 	for s in [0, 1, 3, 5]:
 		main.shot_posen.append(["do_platz%d" % s, func():
 			zwang = s
 			main.day_time = 0.4
 			acc = 0.0
-			main._pose(LP.MITTE + Vector3(4.0, 9.0, 24.0), LP.MITTE + Vector3(0, 0.5, 2.0), 0.0)
+			main._pose(LP.MITTE + Vector3(4.0, 0.1, 24.0), LP.MITTE + Vector3(0, 0.5, 2.0), 0.0)
+			_von_oben(LP.MITTE + Vector3(10.0, 34.0, 52.0), LP.MITTE + Vector3(0, 0, 6.0))
 			await get_tree().create_timer(1.5).timeout])
 		main.shot_posen.append(["do_strasse%d" % s, func():
 			main._pose(LP.MITTE + Vector3(1.5, 0.1, LP.PLATZ_R + 22.0), LP.MITTE + Vector3(0, 1.5, 0), 0.0)
+			_von_oben(LP.MITTE + Vector3(1.0, 5.5, LP.PLATZ_R + 30.0), LP.MITTE + Vector3(0, 1.0, LP.PLATZ_R))
 			await get_tree().create_timer(1.0).timeout])
 		main.shot_posen.append(["do_schild%d" % s, func():
+			kamera.current = false
+			main.local_player.cam.make_current()
 			main._pose(tafel.global_transform * Vector3(0.8, 0.1, -4.6), tafel.global_transform * Vector3(0, 1.5, 0), 0.0)
 			await get_tree().create_timer(1.0).timeout])
 	main.shot_posen.append(["do_zelt", func():

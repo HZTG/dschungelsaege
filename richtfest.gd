@@ -111,7 +111,7 @@ func los(was: String) -> void:
 	node.add_child(tisch)
 	tisch.position = vorn(0.0, 2.3)
 	tisch.rotation.y = xf().basis.get_euler().y
-	fk.teil(tisch, BAU224, "RichtTisch")
+	fk.teil(tisch, BAU224, "RichtTisch", Vector3.ZERO)
 	if not headless:
 		tisch.scale = Vector3.ONE * 0.05
 		tisch.create_tween().tween_property(tisch, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -176,7 +176,7 @@ func _kranz(was: String) -> void:
 	n.name = "RichtKranz"
 	n.set_meta("darf_rein", true)
 	node.add_child(n)
-	fk.teil(n, BAU224, "RichtKranz").visibility_range_end = 160.0
+	fk.teil(n, BAU224, "RichtKranz", Vector3.ZERO).visibility_range_end = 160.0
 	kraenze[was] = [n, tag()]
 	var oben := dach(was) - Vector3(0, 0.25, 0)
 	n.position = oben
@@ -321,7 +321,7 @@ func prost_fx(was: String, wer: String, m: float, peer: int) -> void:
 	tw.tween_callback(_wurf.bind(kr))
 	if peer == main._my_id():
 		main.notify_local(tr("Prost! Der Baumeister steckt dir %s zu.") % main.fmt(m))
-	fk.bauchef.sag(tr("Zum Wohl, %s!") % wer)
+	fk.bauchef.sag(tr("Prost, %s!") % wer)
 
 
 # ---------------------------------------------------------------- Prüfen
