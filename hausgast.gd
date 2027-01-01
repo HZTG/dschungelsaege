@@ -674,10 +674,11 @@ func posen() -> void:
 		ma.shot_posen.append(["gast_will_" + w, func():
 			anfangen(h.index_von(nm), nm, "Frieda", w)
 			_neu(b.merged({"ph": "wartet"}, true))
-			schau.call(Vector3(0.3, 0.1, -4.6), Vector3(-0.3, 1.1, -2))
+			schau.call(Vector3(-0.9, 0.1, -4.5), Vector3(0.0, 1.1, -2))
 			await get_tree().create_timer(2.2).timeout
 			if w != "sofa":
 				herein()
+				b["dauer"] = 99.0
 				await get_tree().create_timer(2.0).timeout])
 	ma.shot_posen.append(["gast_schlaeft", func():
 		herein()

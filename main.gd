@@ -18379,6 +18379,7 @@ func req_deliver(oi: int, ding := "") -> void:
 			prog.kunden = {}
 		var before := kunde_lvl(int(o.k))
 		prog.kunden[ks] = int(prog.kunden.get(ks, 0)) + 1
+		funktionen.kundengeschichten.fertig(int(o.k), str(o.i))  # Update 224: morgen steht es im Dorf
 		var msg := "%s hat %s Auftrag erfüllt: +%s!" % [_pname(sender), KUNDEN[o.k].n, fmt(r)]
 		if kunde_lvl(int(o.k)) > before:
 			msg += "  %s ist jetzt Stammkunde Stufe %d (+10 %% Belohnung)." % [KUNDEN[o.k].n, kunde_lvl(int(o.k))]
@@ -18467,7 +18468,7 @@ func _fill_schreinerei() -> void:
 		var k: int = int(o.k)
 		var have := int(my_inv.get(o.i, 0))
 		var card: PanelContainer = guistil.kachel(overlay_body, "item_" + str(o.i), guistil.GOLD, "%d x %s" % [int(o.n), sache(o.i, int(o.n))],
-			("[b]Großauftrag[/b] von " if o.get("big", false) else "Für ") + "%s. Du hast %d.\nLohn: [b]%s Geld[/b]" % [KUNDEN[k].n, have, fmt(order_reward(o))],
+			("[b]Großauftrag[/b] von " if o.get("big", false) else "Für ") + "%s. Du hast %d.\nLohn: [b]%s Geld[/b]\n„%s“" % [KUNDEN[k].n, have, fmt(order_reward(o)), funktionen.kundengeschichten.grund(k, str(o.i))],
 			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi, str(o.i))]], "card_max" if o.get("big", false) else "card", -1, true)
 		guistil.balken(guistil.spalte(card), float(o.got), float(o.n), "%d / %d" % [int(o.got), int(o.n)])
 	guistil.hinweis(overlay_body, "Alle dürfen mitliefern. Treue Kunden zahlen jedes Mal 10 % mehr.")

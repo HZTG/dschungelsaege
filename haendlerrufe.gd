@@ -118,7 +118,7 @@ func selbsttest() -> Array:
 		var s: Array = STAENDE[k]
 		if not LP.PLAN.has(k):
 			f.append("haendlerrufe: %s steht nicht im Lagerplan" % k)
-		if not main.sfx.has(s[2]) or not main.sfx.has("br_" + str(s[0])):
+		if not headless and not (main.sfx.has(s[2]) and main.sfx.has("br_" + str(s[0]))):
 			f.append("haendlerrufe: Klang fehlt bei %s" % k)
 		stimmen["%s%s" % [s[2], s[3]]] = true
 	if stimmen.size() != STAENDE.size():
