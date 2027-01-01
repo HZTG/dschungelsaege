@@ -238,7 +238,7 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	var b: Node = fk.brunnen
-	for e in [[0, 2.3], [1, 2.2], [2, 2.2], [4, 1.6], [5, 1.9]]:
+	for e in [[0, 3.0], [1, 3.0], [2, 2.6], [4, 1.6], [5, 1.9]]:
 		main.shot_posen.append(["wunsch_%d" % e[0], func():
 			main.day_time = 0.45
 			main.open_overlay("")

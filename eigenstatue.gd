@@ -4,7 +4,7 @@ extends "res://zielmodul.gd"
 ## Daten: main.prog.statuen {Name: Camp-Zeit des letzten Putzens (Tage mit Bruchteil)}. Wie viele Kleckse, folgt daraus, alle sehen dasselbe
 
 const FIGUREN := preload("res://figuren.gd")
-const ORT := Vector3(1.25, 0, -4.0)     # auf dem Grundstück, vor dem Zaun vom Forst
+const ORT := Vector3(2.5, 0, -4.1)      # auf dem Grundstück, zwischen Bauschild vom Zaun und Gießkanne
 const SOCKEL := 0.5
 const JE_TAG := 3.0
 const MAX := 26
