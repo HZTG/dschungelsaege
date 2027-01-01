@@ -437,20 +437,22 @@ func posen() -> void:
 			n.rotation.y = PI
 			helfer({"node": n, "arm": n.get_node_or_null("arm"), "kind": kind, "state": 1, "t": 0.0}, n)
 		_blick(LP.MITTE + Vector3(0, 1.2, 11), Vector3(0.8, 0.6, 5.6))])
-	main.shot_posen.append(["regen_ruf", func():
+	main.shot_posen.append(["regen_ruf", func():   # rennt fürs Bild auf der Stelle, dort, wo sonst getanzt wird
 		process_mode = Node.PROCESS_MODE_INHERIT
-		schauer(5)
-		for k in 140:
-			await get_tree().create_timer(0.1).timeout
-			var wer: Array = leute.liste.filter(func(f): return f.n.visible and f.n.get_children().any(func(c): return c is Label3D and c.visible and c.text in RUFT + RUFT_EIMER))
-			wer = wer.filter(func(f):   # nichts zwischen Kamera und ihm
-				var o: Vector3 = f.n.position + Vector3(0, 1.4, 0)
-				return main.local_player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o - f.n.basis.z.normalized() * 3.6 + f.n.basis.x * 1.2 + Vector3(0, 1.0, 0), o - f.n.basis.z.normalized() * 0.8)).is_empty())
-			if not wer.is_empty():
-				wer.sort_custom(func(a, b): return a.n.position.distance_to(LP.MITTE) < b.n.position.distance_to(LP.MITTE))
-				var n: Node3D = wer[0].n
-				_blick(n.position + Vector3(0, 1.4, 0), -n.basis.z.normalized() * 3.6 + n.basis.x * 1.2 + Vector3(0, 1.0, 0))
-				return])
+		zeigen = true
+		main.world_event = "regen"
+		main.event_left = 900.0
+		main._pose(LP.MITTE + Vector3(0, 0.1, 12), LP.MITTE, 0.0)
+		await get_tree().create_timer(1.5).timeout
+		_taenzer_weg()
+		leute.leeren()
+		leute.tempo = 0.01
+		var rng := RandomNumberGenerator.new()
+		var o := _tanzplatz(rng)
+		var f: Dictionary = leute.dazu(0, o, o + (LP.MITTE - o).normalized() * 6.0)
+		_schutz(f, 0)
+		_blick(o + Vector3(0, 1.5, 0), (LP.MITTE - o).normalized().rotated(Vector3.UP, 0.4) * 4.5 + Vector3(0, 0.6, 0))
+		await get_tree().create_timer(1.5).timeout])
 	for dran in [true, false]:
 		main.shot_posen.append(["waesche_" + ("haengt" if dran else "rein"), func():
 			process_mode = Node.PROCESS_MODE_INHERIT

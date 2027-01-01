@@ -315,7 +315,7 @@ func _raus(k: int, o: Vector3, nr: int) -> void:
 		return
 	var r: float = clampf(main.tree_r(k), 0.3, 1.4)
 	var g := ding("Grube", main, ort, r * 1.5)
-	fort(g, 15.0)
+	_versinkt(g, 0.9)
 	_erde_fliegt(ort, r, 3 if main.mobile or nr > 6 else 6)
 	main.play_sfx("pop", ort, 2.0, 0.75 + 0.06 * (nr % 8))  # jeder ein bisschen höher
 	main.play_sfx("plumps", ort, -3.0, 0.8)
@@ -325,7 +325,17 @@ func _raus(k: int, o: Vector3, nr: int) -> void:
 	var hin := ort + weg * (r + 0.9) + Vector3(0, r * 0.7, 0)
 	bogen(st, ort + Vector3(0, 0.2, 0), hin, 2.4 + 0.3 * (nr % 3), 0.85, func(): main.play_sfx("plumps", hin, -4.0, 0.9))
 	st.create_tween().tween_property(st, "rotation", Vector3(2.2 + TAU, 0.5 * nr, 1.1), 0.85)
-	fort(st, 4.0 + 0.15 * nr)
+	_versinkt(st, 1.7)
+
+
+## Loch und Wurzeln nach dem Haken: weich in den Boden, nach gut 3 Sekunden ist die Wiese wieder glatt (Wunsch aus der Prüfung)
+func _versinkt(n: Node3D, nach: float) -> void:
+	if n == null:
+		return
+	var tw := n.create_tween().set_parallel()
+	tw.tween_property(n, "scale", n.scale * 0.3, 3.4 - nach).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN).set_delay(nach)
+	tw.tween_property(n, "position:y", -1.2, 3.4 - nach).as_relative().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN).set_delay(nach)
+	tw.chain().tween_callback(n.queue_free)
 
 
 ## Was nicht in die Rucksäcke passt: ein Bündel mit Seil, das allein Richtung Lager hüpft
@@ -697,7 +707,7 @@ func posen() -> void:
 			main._pose(main.tree_pos(i) + (o - main.tree_pos(i)).normalized() * 3.4, main.tree_pos(i), -0.25)
 			fund_fx(i, w, main._my_id(), 0, 0)
 			await get_tree().create_timer(2.2).timeout])
-	for bild in [["ramm", 0.2], ["zug", 0.88], ["raus", 1.75], ["buendel", 2.9]]:
+	for bild in [["ramm", 0.2], ["zug", 0.88], ["raus", 1.75], ["buendel", 2.9], ["glatt", 4.6]]:
 		main.shot_posen.append(["stumpf_haken_" + bild[0], func():
 			main.day_time = 0.45
 			main.draussen.klima.force = "trocken"

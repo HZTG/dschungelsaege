@@ -147,6 +147,14 @@ func _hinlegen(s: int) -> void:
 		l.rotation.x = PI / 2
 		var hin := st.to_global(Vector3(-0.29 * ((k % 3) + 0.5 * (k / 3)), 0.14 + 0.25 * (k / 3), 0))
 		bogen(l, p.global_position + Vector3(0, 1.2, 0), hin, 0.5, 0.3 + 0.07 * k, func(): main.play_sfx("plumps", hin, -8.0, 1.3))
+	var gepaeck: Dictionary = fk.stimmung.sack.wer.get(s, {})
+	if not gepaeck.is_empty() and is_instance_valid(gepaeck.sack) and gepaeck.z > fk.stimmung.sack.AB:  # der dicke Sack steht dahinter
+		var sack: Node3D = gepaeck.sack.duplicate()
+		st.add_child(sack)
+		sack.visible = true
+		sack.rotation = Vector3.ZERO
+		var ab_: Vector3 = st.to_global(Vector3(-0.5, 0.1 * sack.scale.y, 1.3))
+		bogen(sack, p.global_position + Vector3(0, 0.6, 0), ab_, 0.4, 0.45, func(): main.play_sfx("plumps", ab_, -4.0, 0.8))
 	bild[s] = [axt, st]
 	main.play_sfx("stoff", p.global_position, 0.0, 0.8)
 	if s == main._my_id() and Time.get_ticks_msec() > ruf_ms:
