@@ -255,6 +255,7 @@ func _netz(nm: String) -> ArrayMesh:
 func _teil(nm: String, eltern: Node3D) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _netz(nm)
+	mi.set_meta("umriss", true)  # interact.gd: der Haken in der Hand bekommt keinen Rand
 	mi.material_override = main.zonen.blick_stoff
 	eltern.add_child(mi)
 	return mi
