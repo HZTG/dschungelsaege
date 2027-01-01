@@ -220,7 +220,7 @@ func _holz_weg(s: int, o: Vector3, weit: float, n_stumpf: int) -> void:
 	if da.size() > lager.size():
 		main._tell(s, "Rucksack und Holzlager sind voll. Der Rest bleibt liegen.")
 	else:
-		main._tell(s, main.tr("Alles weg! %d Stümpfe, %d Stämme im Rucksack, %d im Lager.") % [n_stumpf, auf, lager.size()])
+		main._tell(s, "Alles weg! %d Stümpfe, %d Stämme im Rucksack, %d im Lager." % [n_stumpf, auf, lager.size()])
 
 
 func _netz(nm: String) -> ArrayMesh:
@@ -320,7 +320,8 @@ func _raus(k: int, o: Vector3, nr: int) -> void:
 	main.play_sfx("pop", ort, 2.0, 0.75 + 0.06 * (nr % 8))  # jeder ein bisschen höher
 	main.play_sfx("plumps", ort, -3.0, 0.8)
 	var st := ding("WurzelStumpf", main, ort, r * 1.7)
-	var weg: Vector3 = (ort - o).normalized() if ort.distance_to(o) > 0.5 else Vector3(1, 0, 0)
+	var ich: Vector3 = main._flat(main.local_player.global_position)
+	var weg: Vector3 = (ort - (o if ort.distance_to(o) > 0.5 else ich)).normalized()  # der am Haken fliegt von einem weg, nicht ins Gesicht
 	var hin := ort + weg * (r + 0.9) + Vector3(0, r * 0.7, 0)
 	bogen(st, ort + Vector3(0, 0.2, 0), hin, 2.4 + 0.3 * (nr % 3), 0.85, func(): main.play_sfx("plumps", hin, -4.0, 0.9))
 	st.create_tween().tween_property(st, "rotation", Vector3(2.2 + TAU, 0.5 * nr, 1.1), 0.85)

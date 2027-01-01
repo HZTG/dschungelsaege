@@ -44,6 +44,11 @@ func _stat(nm: String) -> void:
 	for x in m: su += x
 	print("PMESS %s Bilder %d, Skripte mittel %.2f ms, Median %.2f, 95%% %.2f, 99%% %.2f, max %.2f" % [nm, m.size(), su / m.size() / 1000.0, m[m.size() / 2] / 1000.0, m[int(m.size() * 0.95)] / 1000.0, m[int(m.size() * 0.99)] / 1000.0, m[-1] / 1000.0])
 
+func _taste(a: String, an_: bool) -> void:
+	var e := InputEventAction.new()
+	e.action = a; e.pressed = an_; e.strength = 1.0 if an_ else 0.0
+	Input.parse_input_event(e)
+
 func _weg(z: int, f := 0.5, k := 1) -> Vector3:
 	var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
 	return main._at_q(main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q))), q)
@@ -65,6 +70,8 @@ func los() -> void:
 	p = main.local_player
 	p.set_meta("reel", true)
 	main.cfg.tut = 99
+	get_viewport().scaling_3d_scale = 0.4 if teil != "nebel" else 0.7
+	main.sun.shadow_enabled = teil == "nebel"
 	await _w(6.0)
 	match teil:
 		"tempo": await _tempo()
@@ -83,27 +90,6 @@ func _klar(t := 0.45) -> void:
 
 func _tempo() -> void:
 	p.set_process_unhandled_input(false)
-	for z in [1, 2, 3]:
-		main.unlocked_zone = maxi(main.unlocked_zone, z)
-		for t in [["mittag", 0.45], ["morgen", 0.285]]:
-			_klar(t[1])
-			if main.funktionen.get("stimmung"):
-				while main.funktionen.stimmung.nebel.morgen(main.draussen.klima.tage()) < 1.0:
-					main.prog.get_or_add("klima", {})["tage"] = main.draussen.klima.tage() + 1
-			var o := _weg(z, 0.3)
-			main._pose(o + Vector3(0, 0.2, 0), _weg(z, 0.6), 0.0)
-			main.zonen.sofort(o)
-			await _w(8.0)
-			main.day_time = t[1]
-			Input.action_press("move_forward")
-			mess.clear(); an = true
-			var ms := Time.get_ticks_msec()
-			for k in 400:
-				if k % 40 == 0: main._pose(_weg(z, 0.3 + 0.3 * (k / 400.0)) + Vector3(0, 0.2, 0), _weg(z, 0.7), 0.0); main.day_time = t[1]
-				await get_tree().process_frame
-			print("PGANZ z%d %s %.1f ms je Bild" % [z, t[0], (Time.get_ticks_msec() - ms) / 400.0])
-			_stat("laufen z%d %s" % [z, t[0]])
-			Input.action_release("move_forward")
 	# viele Bäume fallen, dann viele Stümpfe auf einmal
 	_klar()
 	var o2 := _weg(2, 0.4)
@@ -119,7 +105,7 @@ func _tempo() -> void:
 	if main.funktionen.stumpf.has_method("req_haken"):
 		b = b.filter(func(i): return main.t_state[i] == 1)
 		print("P Stümpfe da: ", b.size(), " Stämme ", main.drops.size())
-		if b.is_empty(): return
+		if b.is_empty(): b = [0]
 		p.global_position = main.tree_pos(b[0]) + Vector3(1.6, 0.1, 0)
 		await _w(1.0)
 		mess.clear(); an = true
@@ -127,6 +113,27 @@ func _tempo() -> void:
 		main.funktionen.stumpf.req_haken(b[0])
 		await _w(5.0)
 		_stat("Haken")
+	for z in [1, 2, 3]:
+		main.unlocked_zone = maxi(main.unlocked_zone, z)
+		for t in [["mittag", 0.45], ["morgen", 0.285]]:
+			_klar(t[1])
+			if main.funktionen.get("stimmung"):
+				while main.funktionen.stimmung.nebel.morgen(main.draussen.klima.tage()) < 1.0:
+					main.prog.get_or_add("klima", {})["tage"] = main.draussen.klima.tage() + 1
+			var o := _weg(z, 0.3)
+			main._pose(o + Vector3(0, 0.2, 0), _weg(z, 0.6), 0.0)
+			main.zonen.sofort(o)
+			await _w(8.0)
+			main.day_time = t[1]
+			Input.action_press("move_forward")
+			mess.clear(); an = true
+			var ms := Time.get_ticks_msec()
+			for k in 120:
+				if k % 20 == 0: main._pose(_weg(z, 0.3 + 0.3 * (k / 120.0)) + Vector3(0, 0.2, 0), _weg(z, 0.7), 0.0); main.day_time = t[1]
+				await get_tree().process_frame
+			print("PGANZ z%d %s %.1f ms je Bild" % [z, t[0], (Time.get_ticks_msec() - ms) / 120.0])
+			_stat("laufen z%d %s" % [z, t[0]])
+			Input.action_release("move_forward")
 
 func _hacken() -> void:
 	# echt hacken: Schläge bis zum Fall, Zeit, und was danach im Gesicht ist
@@ -143,7 +150,7 @@ func _hacken() -> void:
 		var a := Time.get_ticks_msec()
 		await _w(1.2)
 		await _bild("hacken_z%d" % z)
-		while main.t_state[i] == 0 and Time.get_ticks_msec() - a < 60000:
+		while main.t_state[i] == 0 and Time.get_ticks_msec() - a < 110000:
 			await get_tree().process_frame
 		print("PHACK z%d Baum %d gefällt nach %.1f s, Fallzeit %.2f, Stämme vorher %d" % [z, i, (Time.get_ticks_msec() - a) / 1000.0, main.fall_time(i), main.drops.size()])
 		p.remove_meta("autochop")
@@ -199,7 +206,7 @@ func _haken() -> void:
 		main._interact()
 		await _w(0.5)
 		Input.action_release("interact")
-		await _reihe("haken_z%d" % z, 12, 0.3)
+		await _reihe("haken_z%d" % z, 24, 0.15)
 		print("P übrig: Stümpfe %d, Rucksack %d, Lager %d, Stämme nah %d" % [b.filter(func(i): return main.t_state[i] == 1).size(), main.carry.get(1, 0), main.wood_store, main.drops.values().filter(func(d): return d.node.global_position.distance_to(p.global_position) < 9.0).size()])
 		# kurz drücken muss sofort graben
 		var r: Array = main._trees_near(l[0], 30.0).filter(func(i): return main.t_state[i] == 0 and main.tree_r(i) > 0.25)
@@ -222,9 +229,9 @@ func _sitz() -> void:
 		main._set_carry_list(1, [[z, 1.0, 1], [z, 1.0, 1], [z, 1.0, 1], [z, 1.0, 1]])
 		_vor(b[0], l[0], 1.3, -0.45)
 		await _w(1.0)
-		Input.action_press("schleichen")
+		_taste("schleichen", true)
 		await _w(0.15)
-		Input.action_release("schleichen")
+		_taste("schleichen", false)
 		await _w(0.3)
 		print("P sitzt z%d: %s Höhe %.2f" % [z, main.funktionen.stumpfsitz.sitzt, p.global_position.y])
 		await _reihe("sitz_z%d" % z, 3, 0.5)
