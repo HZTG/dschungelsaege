@@ -130,6 +130,15 @@ func _bilder() -> void:
 		_pruef(g.taenzer.ort.snapped(Vector3.ONE * 0.1) == regen()[3], "er tanzt da, wo ihn auch die anderen sehen")
 		await _warte(2.0)
 		print("RUHEZWEI der Tänzer steht %s, Opa %s" % [g.taenzer.ort, main.geschichten.opa_pos()])
+		var bilder: Array = main.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.is_visible_in_tree() and main._flat(m.global_position).distance_to(heim) < 30.0 and m.mesh and m.mesh.get_aabb().size.y > 0.2)
+		var orte := {}
+		for nr in 40:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash(nr * 17 + 6)
+			var t: Vector3 = g._tanzplatz(rng).snapped(Vector3.ONE * 0.1)
+			if not orte.has(t):
+				orte[t] = bilder.filter(func(m): return not g.taenzer.f.n.is_ancestor_of(m) and main._flat(m.global_position).distance_to(t) < 1.3).map(func(m): return str(main.get_path_to(m)).right(60))
+				print("PLATZ %s %s" % [t, orte[t].slice(0, 4)])
 		for k in 3:
 			var w_: Vector3 = Vector3(3.6, 2.4, 0).rotated(Vector3.UP, TAU * k / 3.0)
 			await _knips("regen_%d" % k, g.taenzer.ort + w_, g.taenzer.ort + Vector3(0, 0.8, 0))
