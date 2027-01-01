@@ -33,7 +33,7 @@ func ich_sitze() -> bool:
 
 
 func axt_weg(peer: int) -> bool:
-	return sitzt.has(peer)
+	return sitzt.has(peer) or fk.stumpf.zieht.has(peer)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -126,7 +126,8 @@ func _hinlegen(s: int) -> void:
 	bogen(axt, p.global_position + Vector3(0, 1.3, 0), wo, 0.7, 0.35, func():
 		main.play_sfx("chop", wo, -2.0, 1.1)
 		main.chips(wo, Color(0.6, 0.42, 0.25), 8)
-		axt.create_tween().tween_property(axt, "rotation:z", 0.0, 0.5).from(0.16).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
+		var fest := axt.basis
+		axt.create_tween().tween_method(func(w: float): axt.basis = fest * Basis(Vector3.RIGHT, 0.14 * w * sin(w * 20.0)), 1.0, 0.0, 0.6))
 	var st := Node3D.new()
 	main.add_child(st)
 	st.global_transform = Transform3D(o.basis, main.tree_pos(i) - rechts * (r + 0.55))
