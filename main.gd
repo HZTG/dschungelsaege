@@ -951,6 +951,10 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
+		elif arg == "--seltenzwei":  # Update 223: Boss in alter Zone, Hutjagd, Wurzelhaken und Stumpf-Sitz zu zweit
+			var se2: Node = load("res://selten_zweit.gd").new()
+			se2.main = self
+			add_child(se2)
 		elif arg == "--gastzwei":  # Runde 217: ein ganz neuer Freund kommt in eine Welt, die schon läuft
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
@@ -13659,6 +13663,8 @@ func _shot() -> void:
 		if "=" in a132:
 			var nur := a132.get_slice("=", 1).split(",")
 			shot_posen = shot_posen.filter(func(po): return Array(nur).any(func(x): return str(po[0]).begins_with(x)))
+	if "--seltenbilder" in args and local_player and funktionen:  # Update 223: Plätze, an denen heute nichts steht
+		load("res://selten_zweit.gd").posen(self)
 	for a_spass in args:  # Kontrollbilder: --spass=wetterwette,brunnen,duell,flohmarkt,musikanten,messen
 		if a_spass.begins_with("--spass=") and local_player and funktionen:
 			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
