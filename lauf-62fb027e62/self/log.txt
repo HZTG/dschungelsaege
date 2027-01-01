@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 221
-Bäume: 222803  ms: 10327
-Welt gebaut in 21276 ms
+Bäume: 222799  ms: 7668
+Welt gebaut in 17590 ms
 money after sell=114.0
 ERROR: Attempt to call RPC with unknown peer ID: 987.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
@@ -16,8 +16,8 @@ MEGAZEIT zu viert 44 % davon
 SPAETZONEN z3 frei 24.6, z5 frei 25.0, z202 frei 4.2, z207 frei 15.4, z212 frei 25.0, z217 frei 25.0, z222 frei 25.0, z6 frei 25.0, z8 frei 25.0, z11 frei 25.0, z111 frei 25.0, z12 frei 25.0, z16 frei 25.0, z18 frei 25.0, z19 frei 25.0, z13 frei 25.0, z14 frei 25.0, z17 frei 25.0, z20 frei 25.0, z23 frei 25.0, z21 frei 25.0, z22 frei 25.0, z123 frei 25.0, z24 frei 25.0, z15 frei 25.0, z118 frei 25.0, z124 frei 25.0, z25 frei 5.0 Fehler: []
 JAHR Stellen: 404, im Camp 90
 INSEL Fehler: []
-LUECKEN 54 Stellen, noch 0 Bäume im Weg, 222803 Bäume insgesamt
-WALDZONEN Fehler: [] Riesen: { 4: 7326, 8: 25569, 12: 59160, 16: 99883, 20: 146057, 24: 198095 }
+LUECKEN 54 Stellen, noch 0 Bäume im Weg, 222799 Bäume insgesamt
+WALDZONEN Fehler: [] Riesen: { 4: 7322, 8: 25565, 12: 59156, 16: 99879, 20: 146053, 24: 198091 }
 ECKEN 50 Plätze, engster -1.2 m Luft, Fehler: ["ecken platz 1 z1 frei -1.2"]
 WALDNEU ["z4 frei -0.2 (-179.36, 0.0, 312.22) 0.000", "z9 frei 4.8 (-65.89, 0.0, -116.31) 4.451", "z15 frei 2.0 (657.92, 0.0, -139.25) 4.189", "z3 frei 0.7 (-70.78, 0.0, 164.74) 1.571"] Fehler: []
 HIMMEL Fehler: []
@@ -179,8 +179,8 @@ WARNING: Target object freed before starting, aborting Tweener.
      at: start (scene/animation/tween.cpp:594)
 WARNING: Target object freed before starting, aborting Tweener.
      at: start (scene/animation/tween.cpp:594)
-ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 5510
-KLANG erzeugt in 680 ms
+ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 4161
+KLANG erzeugt in 442 ms
 KLANG hk_holz_0_0    0.34 s  spitze 0.60  rms -22.7 dB
 KLANG hk_holz_0_1    0.34 s  spitze 0.58  rms -22.7 dB
 KLANG hk_holz_0_2    0.34 s  spitze 0.60  rms -22.7 dB
@@ -289,7 +289,7 @@ KLANG bett_wind      6.00 s  spitze 0.50  rms -20.2 dB
 KLANG bett_wasser    6.00 s  spitze 0.50  rms -19.1 dB
 KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
 KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
-HACKSPASS dicke 358 reißen im Schnitt 0.26 junge mit, Funde 2248 von 222803 Bäumen
+HACKSPASS dicke 355 reißen im Schnitt 0.26 junge mit, Funde 2209 von 222799 Bäumen
 HANDWERK selftest done
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
@@ -303,14 +303,14 @@ ERROR: Spielstand: Zahl ohne Wert (nan) nahe {"a":[nan,-inf,2.5],"b":{"c":nan},"
    at: push_error (core/variant/variant_utility.cpp:1098)
 ERROR: ConfigFile parse error at user://speicher_probe.cfg:2: Expected value, got 'EOF'.
    at: _parse (core/io/config_file.cpp:303)
-BEUTE selbsttest [] aexte 5 lvl-zone2 2 xp0 120.0
+BEUTE selbsttest [] aexte 6 lvl-zone2 2 xp0 120.0
 SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
 SELFTEST welt6 geprüft (6 Teile)
 INDUSTRIE selbsttest ok
 WERKBANK2 selbsttest ok
 SACHEN selbsttest ok
-MORGENROT 261 von 222803 Bäumen an Tag 3, in 24 Zonen
-WIESEN 4913 Büschel in 24 Blöcken, 16.0 ms je Block, Vorarbeit höchstens 2.2 ms
+MORGENROT 261 von 222799 Bäumen an Tag 3, in 24 Zonen
+WIESEN 4913 Büschel in 24 Blöcken, 11.5 ms je Block, Vorarbeit höchstens 1.5 ms
 ZONENLEUTE Platzsuche 0 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 1 Bäumen
@@ -369,15 +369,15 @@ ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-BOWLING gerade 10, schief 9, Rand 0, Zufall 4.7, alle zehn 20 von 200
+BOWLING gerade 10, schief 9, Rand 0, Zufall 5.2, alle zehn 21 von 200
 TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
-KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [5, 3]
+KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [2, 6]
 RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
-SCHNEEBALL Vorsprung im Schnitt: { "wirft": 8.66666666666667, "nichts": -6.0 }
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 10.0, "nichts": -7.66666666666667 }
 FERNORT momo Zone 12 (-553.6817, 0.0, 401.191) Bäume weg 0 Fehler: []
 FERNORT popcorn Zone 16 (185.0447, 0.0, -467.004) Bäume weg 0 Fehler: []
 FERNORT hatschi Zone 19 (-1126.908, 0.0, 428.8929) Bäume weg 0 Fehler: []
-WOLKENSCHAFE drin nach 29 s: 15
+WOLKENSCHAFE drin nach 27 s: 15
 FERNORT schafe Zone 20 (919.1783, 0.0, -125.276) Bäume weg 0 Fehler: []
 FERNORT kranich Zone 21 (618.6616, 0.0, 1209.189) Bäume weg 0 Fehler: []
 FERNORT vogelband Zone 7 (178.8581, 0.0, 582.1035) Bäume weg 0 Fehler: []
@@ -409,7 +409,7 @@ EINFALL Platz WintertalLogik (-35.18711, 0.0, 378.6153) Bäume 7
 EINFALL Platz YetiLogik (135.4444, 0.0, 319.4545) Bäume 0
 EINFALL Platz TagesBaumLogik (-4.389913, 0.0, 174.188) Bäume 7
 EINFALL Platz FernTelefon (108.6143, 0.0, 191.0782) Bäume 9
-EINFALL Platz FernMaulwurf (-89.77349, 0.0, 302.1684) Bäume 14
+EINFALL Platz FernMaulwurf (-89.77349, 0.0, 302.1684) Bäume 12
 EINFALL Platz FernWindrad (-118.0041, 0.0, 130.6668) Bäume 0
 EINFALL Platz FernPilzlift (53.83976, 0.0, 411.278) Bäume 0
 EINFALL Platz FernTreibsand (252.4708, 0.0, 418.4048) Bäume 0
@@ -513,7 +513,7 @@ BURG 46 Treffer allein
 WALDWUNSCH burg Zone 5 frei 4.2 []
 WUENSCHE ["ziel1 5.90 K", "ziel2 6.30 K", "ziel3 6.30 K", "tanzboden 1.70 K", "glitzerkugel 1.90 K", "tier_tukan 6.90 K", "tier_krokodil 6.90 K", "tier_affe 7.00 K", "tier_schildkroete 7.40 K", "seifenblasen 7.40 K", "regenbogen 5.30 K", "klopsine 6.50 K", "krabbe 3.40 K", "krabben_kinder 2.80 K", "krabben_hut 3.40 K", "blechdrache 3.90 K", "drachen_baby 4.10 K", "drachen_feuer 4.90 K", "schaukelstuhl 4.50 K", "riesen_katze 4.90 K", "riesen_lampe 4.90 K", "kettenflieger 6.50 K", "gluehglas 5.80 K", "pilz_kapelle 5.20 K", "sumo 6.40 K", "sumo_huhn 5.50 K", "blueten_kanone 10.0 K", "riesenrad 14.0 K", "rad_lichter 10.0 K", "rad_musik 11.9 K", "sternrakete 17.3 K", "feuer_stern 13.3 K", "feuer_kapi 17.6 K", "holzriese 30.2 K", "riese_hut 18.6 K", "riese_herz 18.6 K", "burg 412 K", "burg_turm 1.67 Mio", "burg_gang 2.09 Mio", "burg_saal 1.62 Mio", "burg_schleuder 445 K", "burg_drache 591 K"] Zonen-Preise ["7.83 K", "9.90 K", "12.5 K", "15.8 K", "20.9 K", "27.7 K", "36.6 K", "48.5 K", "64.1 K", "84.9 K", "112 K", "148 K", "196 K", "259 K", "343 K", "455 K", "602 K", "796 K", "1.05 Mio", "1.39 Mio"]
 CAMPBESUCH hängen: []
-KLAVIER 32.0 s Musik in 256 ms, 689 kB
+KLAVIER 32.0 s Musik in 187 ms, 689 kB
 FERNORT streit Zone 3 (135.8377, 0.0, 318.5351) Bäume weg 0 Fehler: []
 FERNORT netz Zone 5 (-119.5787, 0.0, 131.8999) Bäume weg 0 Fehler: []
 FERNORT schlange Zone 2 (111.8896, 0.0, 299.9361) Bäume weg 12 Fehler: []
@@ -530,7 +530,7 @@ GROSSTIER TanteEmma je freie Zone ab 3: [17, 18, 31, 38, 45, 66, 66]
 GROSSTIER TanteEmma: 66 m Weg, Zone 6 bis 8, engste Stelle 2.9 m (halbe Breite 2.6)
 GROSSTIER Wummbo je freie Zone ab 7: [30, 39, 39]
 GROSSTIER Wummbo: 39 m Weg, Zone 7 bis 7, engste Stelle 5.9 m (halbe Breite 5.0)
-DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 344 ms, längster 14 ms
+DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 259 ms, längster 10 ms
 FERNORT domino Zone 6 (223.5897, 0.0, 389.7235) Bäume weg 0 Fehler: []
 FERNORT tilda Zone 1 (65.16637, 0.0, 200.6568) Bäume weg 4 Fehler: []
 KULLERTAL Strecke 752 m, Abkürzung 106 statt 138 m
@@ -541,17 +541,17 @@ EISANGELN alle zehn nach 13 Zügen
 DACKELSCHLITTEN 46 m, ohne Wurst 57 s, mit Wurst 26 s
 BOBFAHRT 474 m, ohne Lenken [41.1, 3, 15.4], gut gelenkt [32.2, 0, 17.1] [Sekunden, umgekippt, m/s]
 EISHOCKEY Pinguine allein: Tor 1 nach 46 s
-SEIFENKISTE Zeiten { "[0, 0, 0, 0]": 45.0, "[1, 2, 0, 5]": 43.1, "[2, 0, 1, 2]": 44.1, "[3, 1, 2, 1]": 40.6, "[4, 3, 2, 4]": 42.6, "[3, 3, 2, 2]": 41.8 }
+SEIFENKISTE Zeiten { "[0, 0, 0, 0]": 45.0, "[1, 2, 0, 5]": 43.2, "[2, 0, 1, 2]": 44.0, "[3, 1, 2, 1]": 40.7, "[4, 3, 2, 4]": 42.9, "[3, 3, 2, 2]": 41.8 }
 YETI Zone 3, Socke 39 m weg
 FERNORT yeti Zone 3 (135.4444, 0.0, 319.4545) Bäume weg 0 Fehler: []
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-REGIE Zone 1: Platz in 22 von 30 Fällen
+REGIE Zone 1: Platz in 19 von 30 Fällen
 REGIE Zone 2: Platz in 27 von 30 Fällen
-REGIE Zone 3: Platz in 28 von 30 Fällen
+REGIE Zone 3: Platz in 27 von 30 Fällen
 REGIE Zone 6: Platz in 16 von 30 Fällen
 FERNORT telefon Zone 2 (108.6143, 0.0, 191.0782) Bäume weg 9 Fehler: []
-FERNORT maulwurf Zone 1 (-89.77349, 0.0, 302.1684) Bäume weg 14 Fehler: []
+FERNORT maulwurf Zone 1 (-89.77349, 0.0, 302.1684) Bäume weg 12 Fehler: []
 FERNORT windrad Zone 5 (-118.0041, 0.0, 130.6668) Bäume weg 0 Fehler: []
 FERNORT pilzlift Zone 3 (53.83976, 0.0, 411.278) Bäume weg 0 Fehler: []
 FERNORT treibsand Zone 7 (252.4708, 0.0, 418.4048) Bäume weg 0 Fehler: []
@@ -565,25 +565,25 @@ FERNORT krimi Zone 11 (-545.1646, 0.0, 362.0964) Bäume weg 0 Fehler: []
 FERNORT loch8 Zone 8 (-467.575, 0.0, 250.0381) Bäume weg 0 Fehler: []
 FERNORT loch10 Zone 10 (397.1431, 0.0, 433.4477) Bäume weg 0 Fehler: []
 FERNORT loch13 Zone 13 (568.3071, 0.0, 35.68153) Bäume weg 0 Fehler: []
-RIESEN217 ohne Platz: [], Suche je Zone 22 ms
+RIESEN217 ohne Platz: [], Suche je Zone 21 ms
 RIESEN217 reine Hackzeit: allein 105 s, zu zweit 178 s, zu viert 214 s
 LICHTUNG216 Platz gefunden: 8 von 8
-NACHTGLUT 131 Pflanzen, 25 Felder in 142.8 ms
+NACHTGLUT 133 Pflanzen, 25 Felder in 95.6 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 26.7 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 2.0 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 15.3 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 1.3 ms
+NACHTREGIE nachtparty Radius 4.0, Aufbau 0.0 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 10.7 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 1.2 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 26.0 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 1.8 ms
-NACHTREGIE nachtparty Radius 4.7, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 38.1 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 1.5 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 22.9 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 0.9 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.1, Aufbau 33.6 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 2.0 ms
-NACHTREGIE Platz gefunden: 12 von 12, im Schnitt 105 Bilder zu 1,5 ms
-WALDPLATZ { "stiefel": 25, "versteck": 70, "schwer": 50, "ding": 291, "zerhau": 165, "knochen": 12 }, Anfang 0 ms, längster Schritt 0 ms, Fehler: ["waldplatz Zone 1 zu wenig: [\"stiefel 1\", \"versteck 0\", \"schwer 2\", \"ding 1\", \"zerhau 3\", \"knochen 0\"]"]
-U125 SELBSTTEST 287 Module, Fehler: ["zq1 platz (71.92965, 0.0, 330.5855) dinge 4", "auf der Straße: InstrumentenStaender", "auf der Straße: Tanzboden", "auf der Straße: CampWurf", "waldplatz Zone 1 zu wenig: [\"stiefel 1\", \"versteck 0\", \"schwer 2\", \"ding 1\", \"zerhau 3\", \"knochen 0\"]"]
+NACHTREGIE mondleiter Radius 4.8, Aufbau 26.6 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 1.2 ms
+NACHTREGIE Platz gefunden: 12 von 12, im Schnitt 73 Bilder zu 1,5 ms
+WALDPLATZ { "stiefel": 25, "versteck": 70, "schwer": 50, "ding": 292, "zerhau": 164, "knochen": 12 }, Anfang 0 ms, längster Schritt 0 ms, Fehler: ["waldplatz Zone 1 zu wenig: [\"stiefel 1\", \"versteck 0\", \"schwer 2\", \"ding 2\", \"zerhau 2\", \"knochen 0\"]"]
+U125 SELBSTTEST 287 Module, Fehler: ["zq1 platz (-64.71272, 0.0, 206.7534) dinge 4", "waldregie: laubmonster findet keinen Platz", "riesen217 0 kommt nicht", "waldplatz Zone 1 zu wenig: [\"stiefel 1\", \"versteck 0\", \"schwer 2\", \"ding 2\", \"zerhau 2\", \"knochen 0\"]"]
 TIPPS passend in Zone 1, 3, 8, 25: [189, 299, 368, 451]
 ZIELKARTE 177 Zustände, Arten ["faellen", "leisten", "sparen", "zone", "waechter", "mega", "voll", "neu", "lumi", "wunder"]
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -711,69 +711,69 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -1243,8 +1243,8 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 FAEHIG selbsttest []
-U107 fenster+fabrik+minikarte geprueft, gemalt=360
-fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +288.391158001032 { "Bretter": 20, "Geld": 288.391158 }
+U107 fenster+fabrik+minikarte geprueft, gemalt=358
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +283.331663999707 { "Bretter": 20, "Geld": 283.331664 }
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 WARNING: incorrect header check
@@ -1253,8 +1253,8 @@ ERROR: Decompression failed.
    at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
 PROBE ENDE Zone 2
 PROBE ENDE Zone 2
-FAHRER Runde in 420 s, 8 Stämme, 0 Geld
-Figur: höchstens 6046 Dreiecke, 90 Netze gemerkt
+FAHRER Runde in 420 s, 8 Stämme, 1.85 K Geld
+Figur: höchstens 6076 Dreiecke, 90 Netze gemerkt
 ERROR: Attempt to call RPC with unknown peer ID: 71.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 72.
@@ -1264,7 +1264,7 @@ ERROR: Attempt to call RPC with unknown peer ID: 73.
 ERROR: Attempt to call RPC with unknown peer ID: 76.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 NEBELTAL selbsttest ok, Stufen 5 Äxte 8
-SELFTEST FAIL ["ecken platz 1 z1 frei -1.2", "zq1 platz (71.92965, 0.0, 330.5855) dinge 4", "auf der Straße: InstrumentenStaender", "auf der Straße: Tanzboden", "auf der Straße: CampWurf", "waldplatz Zone 1 zu wenig: [\"stiefel 1\", \"versteck 0\", \"schwer 2\", \"ding 1\", \"zerhau 3\", \"knochen 0\"]", "berufe120 [\"fahrer runde [0, 1, 2, 3]\", \"fahrer ladung 8, Rest 8, 0 Geld\", \"fahrer heim (-86.23757, 0.0, 290.4098) nach 420 s, im Weg: /root/Main/@Node3D@89322/@StaticBody3D@89325 (-84.78618, 0.0, 289.7622), frei false, steht false\"]"] id=1 players=1 money=1.10 Mio tool=0 trees=222803 alive=220619 drops=303 specials=2
+SELFTEST FAIL ["ecken platz 1 z1 frei -1.2", "zq1 platz (-64.71272, 0.0, 206.7534) dinge 4", "waldregie: laubmonster findet keinen Platz", "riesen217 0 kommt nicht", "waldplatz Zone 1 zu wenig: [\"stiefel 1\", \"versteck 0\", \"schwer 2\", \"ding 2\", \"zerhau 2\", \"knochen 0\"]", "berufe120 [\"fahrer runde [0, 1, 2, 3, 4, 5]\", \"fahrer heim (-52.95085, 0.0, 260.495) nach 420 s, im Weg: /root/Main/CampDekoKoerper (0.0, 0.0, 0.0), frei false, steht false\"]"] id=1 players=1 money=1.10 Mio tool=0 trees=222799 alive=220614 drops=210 specials=2
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
@@ -1302,4 +1302,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 38 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=487
+FERTIG code=0 sekunden=379
