@@ -121,12 +121,13 @@ func _hinlegen(s: int) -> void:
 	main.add_child(axt)
 	var wo: Vector3 = main.tree_pos(i) + oben + (o.origin - main.tree_pos(i)) * Vector3(0.3, 0, 0.3) + rechts * clampf(r - 0.05, 0.28, 0.6)
 	axt.rotation = Vector3(-PI / 2 - 0.75, o.basis.get_euler().y + PI / 2, 0)  # Klinge (-Z) nach unten, der Stiel zeigt schräg nach oben weg
+	var steckt := axt.basis    # nicht über rotation:z wackeln, bei mehr als 90 Grad dreht Godot die Axt dabei auf den Kopf
 	var kopf: AABB = axt.mesh.get_aabb()
 	wo -= axt.basis * Vector3(0, kopf.end.y - 0.12, kopf.position.z + 0.07)  # die Schneide steckt im Holz
 	bogen(axt, p.global_position + Vector3(0, 1.3, 0), wo, 0.7, 0.35, func():
 		main.play_sfx("chop", wo, -2.0, 1.1)
 		main.chips(wo, Color(0.6, 0.42, 0.25), 8)
-		axt.create_tween().tween_property(axt, "rotation:z", 0.0, 0.5).from(0.16).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
+		axt.create_tween().tween_method(func(z: float): axt.basis = steckt * Basis(Vector3.BACK, z), 0.16, 0.0, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
 	var st := Node3D.new()
 	main.add_child(st)
 	st.global_transform = Transform3D(o.basis, main.tree_pos(i) - rechts * (r + 0.55))

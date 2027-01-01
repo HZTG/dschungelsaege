@@ -107,7 +107,7 @@ func _bilder() -> void:
 	await _warte(3.0)
 	fk.stumpf.haken_fx(b0, 77, PackedInt32Array())
 	if fk.stumpf.zieht.has(77):
-		fk.stumpf.zieht[77][1] = Time.get_ticks_msec() - 300
+		fk.stumpf.zieht[77][1] = Time.get_ticks_msec() + 200   # beim Foto ist er mitten im Ruck
 	await _knips("haken", bo + Vector3(3.2, 1.8, 3.2), bo + Vector3(0, 0.8, 0.9))
 	var w: Vector3 = fk.stumpf.wegstelle(2, 1.0)
 	main.local_player.global_position = w + Vector3(5, 0.3, 3)
@@ -290,6 +290,8 @@ func _schlafen(cleo: int) -> void:
 	await _tu([ada], weg, "req_liegen", [true], s.wo(Vector3(0, 0.3, -3.2)))
 	await _gleich([cleo], "fk.schlafplatz.liege", s.liege, "wer liegt")
 	_pruef(s.liege.has(ada), "Ada schläft")
+	main.tutor.setze(main.tutor.basis)   # Lumi hat gerade einen Tipp offen: früher blieb die Nacht dann stehen
+	_pruef(not s.laeuft(), "beim Host ist ein Tipp offen")
 	OS.kill(pid[ada])
 	await _tu([cleo, 1], weg, "req_liegen", [true], s.wo(Vector3(0, 0.3, -3.2)))
 	_pruef(s.liege.has(1) and s.liege.has(cleo), "Host und Cleo liegen: %s" % [s.liege])
