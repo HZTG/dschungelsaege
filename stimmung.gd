@@ -4,14 +4,16 @@ extends "res://zielmodul.gd"
 ## nebel  morgennebel.gd   Morgennebel zwischen den Stämmen, Sonnenstrahlen darin
 ## spaene spaenebart.gd    Holzspäne bleiben im Bart hängen und werden herausgeschüttelt
 ## sack   vollsack.gd      ein voller Rucksack sieht voll aus
+## wach   aufwachen.gd     jeden Morgen wacht man anders auf
 
 const TEILE := [["atem", "res://waldatem.gd", "WaldAtem"], ["nebel", "res://morgennebel.gd", "MorgenNebel"], ["spaene", "res://spaenebart.gd", "SpaeneBart"],
-	["sack", "res://vollsack.gd", "VollSack"]]
+	["sack", "res://vollsack.gd", "VollSack"], ["wach", "res://aufwachen.gd", "Aufwachen"]]
 
 var atem: Node
 var nebel: Node
 var spaene: Node
 var sack: Node
+var wach: Node
 var teile: Array = []
 var kam: Camera3D          # nur für Bilder
 

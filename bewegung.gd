@@ -50,6 +50,7 @@ var _lage := 0
 var _takt := 0
 var extra := Vector3.ZERO       # Update 223: was Module in diesem Bild dazutun (stimmung.gd): Körper neigen x und z, Kopf x und y
 var extra_kopf := Vector2.ZERO
+var augen_zu := false
 var _dabei := {}               # Seite -> Sachen, die außer dem Werkzeug am Arm hängen
 var _hielt := Vector2.INF
 var _alt := []
@@ -71,6 +72,7 @@ func vor(delta: float, faehrt: bool) -> void:
 	_zu_kopf = Vector2.ZERO
 	extra = Vector3.ZERO
 	extra_kopf = Vector2.ZERO
+	augen_zu = false
 	elle = Vector2.ZERO
 	knie = Vector2.ZERO
 	var v: Vector3 = (p.position - ort) / maxf(delta, 0.0001)
@@ -342,7 +344,7 @@ func nach(delta: float, haltung: String, lage: int, fremd: bool) -> void:
 	redet = maxf(0.0, redet - delta)
 	if redet > 0.0:
 		mund = maxf(mund, absf(sin(t * 13.0)) * (0.55 + 0.45 * sin(t * 5.3)))
-	_setzen("Head", Vector4(-1.0 if p.schlaeft() or p.idle_kind == "gaehnen" and mund > 0.6 else phase, snappedf(mund, 0.05), bart.x, bart.y))
+	_setzen("Head", Vector4(-1.0 if augen_zu or p.schlaeft() or p.idle_kind == "gaehnen" and mund > 0.6 else phase, snappedf(mund, 0.05), bart.x, bart.y))
 	mund = move_toward(mund, 0.0, delta * 6.0)
 
 
