@@ -87,7 +87,13 @@ func los(p: Node3D, art := "") -> void:
 			l.append("mantel")
 		if im_camp and tag - int(heute.get("laster", -99)) >= SELTEN_TAGE and laster_frei():
 			l.append("laster")
+		l = main.ereignisse.waehle("wasch", l)
+		if l.is_empty():
+			return
 		art = l.pick_random()
+		if not main.ereignisse.darf("wasch:" + art):
+			naechst = 20.0
+			return
 	var nr := randi() % 1000
 	match art:
 		"hilfe":

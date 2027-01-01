@@ -19,6 +19,7 @@ const WER := "user://netz_wer.txt"
 ## static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
 static var KAMMER := {"h": [1, 1, 1, 1], "s": 4, "z": ""}
 static var FORM := {
+	"ereignisse": {"t": 0, "g": 0, "n": {"*": 0}},
 	"eck": {"w": {"*": ""}},
 	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3, "burg": 0, "hw": {"tag": 0, "art": 5, "n": 99, "f": 63, "ok": 1}},
 	"spaet": {"wd": {"*": [0, [0]]}, "kn": {"*": 1}, "zier": {"*": {"da": [7], "an": 0}}},
@@ -68,7 +69,7 @@ static var FORM := {
 	"stube": {"*": {"auf": 1, "tag": 0, "mt": 0, "mn": 0, "zt": 0, "zs": 5, "sk": 0, "st": 0}},
 	"look": {"*": preload("res://lookliste.gd").form()}, "look_da": {"*": [""]},
 	"riesen217": {"n": 0, "art": 3, "zone": 25, "x": 0, "z": 0, "ry": 0, "ph": 2, "an": 1, "tag": 0, "alter": 0, "k": 15, "zz": 2, "d": {"h": [2], "s": 0, "f": 1}},
-	"blick": {"*": 0},
+	"tagebuch223": {"*": [{"t": 0, "r": 1, "d": {"*": 0}}]},
 	"malaxt": {"*": [16777215, 16777215, 16777215, 8, 16777215]}, "beute": {"*": {"a": [{"id": 0, "m": 39, "s": 4, "z": 0, "st": 0, "w": 0, "t": {"*": 0}, "gast": 1}], "eq": 0, "n": 0, "opa_n": {"*": 0}}},
 }
 

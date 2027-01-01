@@ -4,7 +4,6 @@ extends Node
 ## Je naeher man zoomt, desto mehr steht drauf: Zonen-Namen, Stationen im Camp, Laster, Spezialbaeume,
 ## ganz nah sogar jeder einzelne Baum. Leertaste springt zurueck zu dir.
 
-var feder := preload("res://kartenfeder.gd").new()  # Update 225: zeichnet sich selbst, mit Opas Notizen
 var main: Node
 var layer: CanvasLayer
 var blatt: Control
@@ -33,8 +32,6 @@ func _process(delta: float) -> void:
 	if not offen:
 		return
 	acc += delta
-	if feder.tick(delta):
-		blatt.queue_redraw()
 	if acc > 0.25:  # Mitspieler wandern
 		acc = 0.0
 		blatt.queue_redraw()
@@ -60,7 +57,6 @@ func zeigen(an: bool) -> void:
 		_zu_mir()
 		zoom = 3.0
 		_bilder_frisch()
-		feder.los(self)
 		blatt.queue_redraw()
 
 
@@ -542,7 +538,7 @@ func _geheimnisse() -> void:
 		if zoom >= 4.0:
 			_schild(k[1], q + Vector2(0, -g * 0.6 - 3), 13, TINTE)
 	for w in main.funktionen.module:  # Update 168: Witze-Baum, Spiegel-Teich, Flaschen-Bach
-		if w.get("wild") and w.titel != "" and w.node and w.node.visible and (w == main.funktionen.riesen217 or main.draussen.ecken.war_dort(w)):
+		if w.get("wild") and w.titel != "" and w.node and w.node.visible and (not w.has_method("liegt_heute") or w.liegt_heute()) and (w == main.funktionen.riesen217 or main.draussen.ecken.war_dort(w)):
 			var q := _s(w.node.position)
 			blatt.draw_circle(q, 9.0, TINTE)
 			blatt.draw_circle(q, 7.0, Color(1, 0.78, 0.3))
@@ -714,7 +710,6 @@ func _malen() -> void:
 				if v != "mitte":
 					var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
 					_schild(str(m.LP.VIERTEL[v][0]), _s(m.CENTER + Vector3(cos(vw), 0, sin(vw)) * 50.0), 14, TINTE)
-	feder.malen(self)
 	_kompass(Vector2(sz.x - 70, 110))
 	_massstab(Vector2(40, sz.y - 70), sc)
 	_marken_leiste()

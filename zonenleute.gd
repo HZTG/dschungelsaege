@@ -426,7 +426,7 @@ func _nahe_zonen() -> void:
 		if not gebaut.has(z) and pp.distance_to(ort(z).p) < SICHT:
 			_figur(z)
 	for z in gebaut.keys():
-		if (pp.distance_to(ort(z).p) > SICHT + 25.0 or z > main.unlocked_zone) and z != main.zonenblick.film_z:
+		if pp.distance_to(ort(z).p) > SICHT + 25.0 or z > main.unlocked_zone:
 			gebaut[z].n.queue_free()
 			gebaut.erase(z)
 		else:

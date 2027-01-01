@@ -59,10 +59,10 @@ func waehlen() -> int:
 
 
 func _host() -> void:
-	if int(st().get("tag", -1)) == tag() or main.anfangs_ruhe() or not main.tutor.fertig():
+	if int(st().get("tag", -1)) == tag() or main.anfangs_ruhe() or not main.tutor.fertig() or main.ereignisse.ruht():
 		return
 	var i := waehlen()
-	if i < 0:
+	if i < 0 or not main.ereignisse.darf("tagesbaum"):
 		return
 	var vor := int(st().get("art", -1))
 	var a := posmod(vor + randi_range(1, ARTEN.size() - 2), ARTEN.size()) if vor >= 0 else randi() % ARTEN.size()
