@@ -45,6 +45,10 @@ var geprueft := false
 var t0 := 0.0
 
 
+func offen() -> bool:
+	return not main.baustellen.zu("schreinerei")
+
+
 static func grund(k: int, ding: String) -> String:
 	return str(GESCHICHTEN.get("%d_%s" % [k, ding], ["", ""])[0])
 

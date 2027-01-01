@@ -607,6 +607,8 @@ const SPASS_TIPPS := [
 	["mieter", "Tipp: An deinem Baum im Camp wohnt jetzt ein Affe. Klopf jeden Tag an, dann zahlt er Miete und richtet sich ein."],
 	["zumfreund", "Tipp: Dein Freund ist weit weg? Öffne die Karte und tippe ihn an. Maulwurf Berta zieht dich durch ihren Tunnel genau zu ihm."],
 	["schlafplatz", "Tipp: Im Schlafbaum hinter dem Rucksackladen hängen vier Hängematten. Schlafen nachts alle, wird es sofort Morgen."],
+	["kundengeschichten", "Tipp: Was du der Schreinerei lieferst, steht am nächsten Tag irgendwo im Dorf. Schau mal, wer es benutzt."],
+	["laternenlauf", "Tipp: Wenn es dunkel wird, zünden Mia und Tom alle Laternen an. Lauf doch mal mit!"],
 	["eigenstatue", "Tipp: Vor deinem Haus stehst du als Statue. Putz sie ab und zu, die Taube hat Verdauung."],
 	["hausmorgen", "Tipp: Stell dir ein Bett ins Haus. Dann schläfst du dort, und morgens liegt etwas Kleines vor der Tür."],
 	["faulpelz", "Tipp: Steh nicht zu lange herum! Sonst schläfst du ein, und dann bauen Vögel ein Nest auf deinem Kopf."],

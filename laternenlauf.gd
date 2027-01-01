@@ -24,6 +24,10 @@ var rede_s := [3.0, 7.0]
 var stand := [Vector3.INF, Vector3.INF]
 
 
+func offen() -> bool:
+	return true
+
+
 func dauer() -> float:
 	return (BIS - VON) * main.DAY_SECONDS
 
