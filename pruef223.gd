@@ -80,6 +80,7 @@ func los() -> void:
 		"hut": await _hut()
 		"hacken": await _hacken()
 		"nebel": await _nebel()
+		"faellt": await _faellt()
 	print("PRUEF223 ende ", teil)
 	get_tree().quit()
 
@@ -176,6 +177,24 @@ func _hacken() -> void:
 	await _bild("sack_hinten_runter")
 	Input.action_release("move_forward")
 	p.toggle_view()
+
+func _faellt() -> void:
+	for z in [1, 2, 3]:
+		main.unlocked_zone = maxi(main.unlocked_zone, z)
+		_klar()
+		var o := _weg(z, 0.45)
+		main.zonen.sofort(o)
+		p.global_position = o
+		await _w(4.0)
+		for g in [1, 2]:
+			var i := _baum(o, g, func(k): return g == 1 or main.funktionen.stimmung.atem.haelt(k))
+			if i < 0: continue
+			_vor(i, o, 5.0, 0.3)
+			await _w(1.0)
+			main.fell_tree(i, (o - main.tree_pos(i)).cross(Vector3.UP).normalized())
+			for k in 12:
+				await _w(0.2 if g == 1 else 0.3)
+				await _bild("faellt_z%d_%d_%02d" % [z, g, k])
 
 func _lichtung(z: int) -> Array:
 	main.unlocked_zone = maxi(main.unlocked_zone, z)
