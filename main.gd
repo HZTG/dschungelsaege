@@ -17755,6 +17755,7 @@ func _workers_visual(bild_dt: float) -> void:
 			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
 		if funktionen:
 			funktionen.marotten.visual(vi, v, n, delta)  # Update 213: jeder ist besonders
+			funktionen.stimmung.guss.helfer(v, n)  # Update 223: bei Regen ein Brett über dem Kopf
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
