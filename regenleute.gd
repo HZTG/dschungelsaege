@@ -371,7 +371,7 @@ func posen() -> void:
 	for w in ["brett", "blatt", "eimer"]:
 		main.shot_posen.append(["regen_" + w, func():
 			schauer(5)
-			set_process(false)   # fürs Bild von Hand weiterdrehen und dann anhalten
+			process_mode = Node.PROCESS_MODE_DISABLED   # fürs Bild von Hand weiterdrehen und dann anhalten
 			for i in 110:
 				leute.tick(0.05, 0.0, 0.0, true)
 				for f in leute.liste:
@@ -383,7 +383,7 @@ func posen() -> void:
 					break])
 	for dran in [true, false]:
 		main.shot_posen.append(["waesche_" + ("haengt" if dran else "rein"), func():
-			set_process(true)
+			process_mode = Node.PROCESS_MODE_INHERIT
 			if leinen.is_empty():
 				return
 			leinen.sort_custom(func(a, b): return a.xf.origin.distance_to(LP.MITTE) < b.xf.origin.distance_to(LP.MITTE))
