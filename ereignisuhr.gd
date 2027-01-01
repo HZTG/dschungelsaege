@@ -24,12 +24,16 @@ const SCHLAF := 60.0         # nach doch_nicht
 
 var main: Node
 ## Tests und Kontrollbilder starten alles direkt. Der Prüf-Spieler (--simbot) spielt wie ein echter
-var frei: bool = not OS.get_cmdline_user_args().is_empty() and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--simbot"))
+var frei: bool = pruefung()
 var uhr := 0.0
 var offen_s := 0.0
 var fragt := {}              # Gruppe -> [wann, Rang, Los]
 var schlaeft := {}           # Gruppe -> bis wann
 var letzte := {}             # für doch_nicht
+
+
+static func pruefung() -> bool:
+	return not OS.get_cmdline_user_args().is_empty() and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--simbot"))
 
 
 func stand() -> Dictionary:

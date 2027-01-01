@@ -571,6 +571,7 @@ var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
 var ereignisse := preload("res://ereignisuhr.gd").new()  # jedes Ereignis fragt hier zuerst: darf()
+var fundplan := preload("res://fundplan.gd").new()       # welche versteckte Sache heute im Wald liegt
 var grossmomente: Node         # Update 165: grossmomente.gd (seltene große Momente), hängt an draussen.gd
 var anfang: Node          # Update 158: anfang.gd (Holzfäller gestalten, Szene am Anfang, Opas Axt, erste Kettensäge)
 var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
@@ -2082,6 +2083,8 @@ func _build_world() -> void:
 	upgf.name = "UpgFenster"
 	upgf.main = self
 	add_child(upgf)
+	ereignisse.main = self
+	fundplan.main = self
 	draussen = preload("res://draussen.gd").new()  # Update 122
 	draussen.name = "Draussen"
 	draussen.main = self
@@ -12027,6 +12030,7 @@ func _selftest() -> void:
 			fails.append_array(draussen.selbsttest())
 			fails.append_array(await grossmomente.selbsttest())  # Update 165
 			fails.append_array(ereignisse.selbsttest())
+			fails.append_array(fundplan.selbsttest())
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())

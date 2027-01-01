@@ -151,7 +151,7 @@ func wege() -> Array:
 	if main.inseln_open():
 		l.append(["Floß zu den Inseln", main.FLOSS_POS])
 	for m in fk.module:
-		if m.get("titel") and m.node and m.node.visible and m.get("wild"):
+		if m.get("titel") and m.node and m.node.visible and m.get("wild") and (not m.has_method("steht") or m.steht()):
 			l.append([m.titel, m.node.global_position])
 	return l.slice(0, 13).map(func(e): return [e[0], main._flat(e[1]).distance_to(main._flat(ich)), _pfeil(e[1] - ich)])
 
