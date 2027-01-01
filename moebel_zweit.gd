@@ -59,7 +59,7 @@ func _host() -> void:
 	var holz: int = main.wood_store
 	# Update 195: das Fass vom Gastgeber kann der Gast nicht einpacken
 	var fass: int = main.next_piece
-	main.add_piece.rpc(fass, main.funktionen.aufstellen.typ("fass"), Vector3(-6, 0, 305), 0.0, "fass", "Lena")  # beide Spiele heißen hier gleich, darum ein anderer Name
+	main.add_piece.rpc(fass, main.funktionen.aufstellen.typ("fass"), Vector3(-12.5, 0, 239), 0.0, "fass", "Lena")  # beide Spiele heißen hier gleich, darum ein anderer Name
 	main._give(gast, "stuhl", 1)
 	var stand := false
 	while not has_meta("fertig") and t < 300.0:
@@ -78,7 +78,7 @@ func _gast() -> void:
 			break
 		await _warte(0.5)
 	_pruef(int(main.my_inv.get("stuhl", 0)) == 1, "Stuhl im Rucksack")
-	var platz := Vector3(-10, 0, 305)
+	var platz := Vector3(-16, 0, 239)
 	main.local_player.global_position = platz + Vector3(0, 0.5, 5)
 	await _warte(4.0)
 	a.los("stuhl")

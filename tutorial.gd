@@ -1771,7 +1771,7 @@ func selbsttest() -> Array:
 	for w in ["Holzhof", "Hebel", "viele Wege", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerberbank", "Fließbänder", "Schubkarre", "Baumeister", "Runen"]:
 		if not w in text:
 			f.append("buch ohne " + w)
-	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:
+	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 32.0:
 		f.append("pult")
 	if lt.size() != 8:
 		f.append("lehrling %d" % lt.size())

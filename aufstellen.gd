@@ -140,7 +140,7 @@ func selbsttest() -> Array:
 func posen() -> void:
 	main.my_inv = {"stuhl": 4, "tisch": 1, "fass": 2, "leiter": 1, "haengematte": 1}
 	main.inv[1] = main.my_inv.duplicate()
-	var ecke := Vector3(-10, 0, 305)
+	var ecke := Vector3(-16, 0, 239)
 	var lp = main.local_player
 	main.shot_posen.append(["aufstellen_rucksack", func():
 		main.funktionen.gepaeck.gewaehlt = "haengematte"

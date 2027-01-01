@@ -18,8 +18,8 @@ const DINGE := {
 	"muehle": ["Brennholz", "Bretter", "Saegebock", "Kisten"], "schreinerei": ["Bretter", "Werkzeugkiste"], "garage": ["Kisten", "Werkzeugkiste"],
 	"schmiede": ["Trog", "Blumenkasten"], "erfinder": ["Saegebock", "Bretter"], "Koehlerplatz": ["Brennholz"], "werkbank": ["Bretter"], "truhe": ["Brennholz"],
 	"HelferWerkplatz": ["Werkzeugkiste"], "Baumschule": ["Karre", "Kuebel"], "BerufsTafel": ["Bank"],
-	"Holzhof": ["Handkarren", "Brennholz"], "rucksack": ["Kisten", "Faesser"], "auktion": ["Kisten", "Faesser"], "Karawane": ["Heu", "Trog", "Handkarren"],
-	"Brot": ["Kisten", "Bank", "Blumenkasten"], "AffenStand": ["Faesser"], "Flohmarkt": ["Kisten"], "Laster": ["Brennholz"], "hafen": ["Kisten", "Faesser"],
+	"Holzhof": ["Handkarren", "Brennholz"], "rucksack": ["Kisten"], "auktion": ["Kisten", "Faesser"], "Karawane": ["Heu", "Trog", "Handkarren"],
+	"Brot": ["Kisten", "Bank", "Blumenkasten"], "AffenStand": ["Faesser"], "Flohmarkt": ["Kisten"], "hafen": ["Kisten", "Faesser"],
 	"Grundstueck0": ["Beet", "Bank", "Blumenkasten", "Waescheleine"], "Grundstueck1": ["Beet", "Kuebel", "Waescheleine", "Blumenkasten"], "Grundstueck2": ["Beet", "Bank", "Blumenkasten", "Waescheleine"], "Grundstueck3": ["Beet", "Kuebel", "Waescheleine", "Blumenkasten"],
 	"Gaertnerei": ["Huehnerstall", "Karre", "Beet"], "KapiStall": ["Heu", "Trog"], "GeschenkeBaum": ["Bank"],
 	"Halle": ["Kuebel", "Kuebel", "Blumenkasten"], "Taverne": ["Faesser", "Brennholz", "Kuebel", "Blumenkasten"], "Tierhaus": ["Waescheleine"], "huette": ["Blumenkasten"], "Museum": ["Kuebel", "Kuebel", "Staffelei", "Gartenbank"], "teich": ["Angelzeug", "Bank"],
@@ -28,7 +28,7 @@ const DINGE := {
 }
 const MODELL := {"Karre": "Schubkarre"}   # "Schubkarre" heißt in campcheck.gd die fahrbare: diese hier wird mitgeprüft
 const HOCH := {"Brennholz": 1.4, "Kisten": 1.0, "Faesser": 1.1, "Handkarren": 1.0, "Karre": 0.7, "Heu": 0.9, "Huehnerstall": 1.8, "Saegebock": 0.9, "Trog": 0.5, "Bretter": 0.6, "Bank": 0.5, "Beet": 0.5, "Kuebel": 0.8, "Werkzeugkiste": 0.6}
-const FAHNEN := [[15.0, 45.0], [15.0, 135.0], [15.0, -135.0], [15.0, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
+const FAHNEN := [[30.7, 54.0], [30.7, 123.0], [30.7, -117.0], [30.7, -48.0], [70.0, 57.0], [70.0, 126.0]]   # Abstand, Winkel
 const HUHN_N := 7
 const REIHE := ["Gartenbank", "Blumenkasten", "Blumenkasten"]   # so wechselt es sich an den Gassen und Straßen ab
 const REIHE_ABST := 8.0

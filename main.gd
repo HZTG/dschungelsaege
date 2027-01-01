@@ -2775,7 +2775,7 @@ func _on_trail(p: Vector3, w: float) -> bool:
 	var r := _eucl_c(p)
 	if r < ZR[0]:
 		return false
-	if r < LP.AUSSEN_R + 1.0 and LP.auf_strasse(p, w - 1.6):  # Update 132: Rundweg und Straßen vor den Toren
+	if r < LP.AUSSEN_R + 1.0 and LP.auf_strasse(p, w - 0.6):  # Update 132: Rundweg und Straßen vor den Toren
 		return true
 	var a := atan2(p.z - CENTER.z, p.x - CENTER.x)
 	for k in TRAILS:
@@ -11987,7 +11987,7 @@ func _selftest() -> void:
 		req_store()
 		if wood_store != 30:
 			fails.append("truhe")
-		var bp := Vector3(-10, 0, 305)  # freie Wiese hinter dem Platz
+		var bp := Vector3(-16, 0, 239)  # freie Wiese hinter dem Platz
 		req_place(1, bp, 0.0)
 		if pieces.size() != 1 or wood_store != 24:
 			fails.append("bauen:" + can_place(1, bp))
