@@ -124,14 +124,15 @@ func ziehen() -> String:
 
 
 func _los() -> String:
-	var gleich: bool = main.ereignisse.rest(true) < 600.0
-	var l: Array = main.ereignisse.waehle("welt", main.EVENTS.keys().filter(func(a): return not a in GROSS or gleich and (a != "ausbruch" or main.unlocked_zone >= main.VULKAN_ZONE)))
-	if gleich and not main.ereignisse.frei and l.any(func(a): return a in GROSS):
-		l = l.filter(func(a): return a in GROSS)
+	var alle: Array = main.EVENTS.keys().filter(func(a): return a != "ausbruch" or main.unlocked_zone >= main.VULKAN_ZONE)
+	var l := alle
+	if not main.ereignisse.frei:   # kurz vor ihrer Zeit gehen die großen vor, sonst ziehen nur die kleinen
+		l = main.ereignisse.waehle("welt", GROSS.filter(func(a): return a in alle)) if main.ereignisse.rest(true) < 600.0 else []
+		if l.is_empty():
+			l = main.ereignisse.waehle("welt", alle.filter(func(a): return not a in GROSS))
 	if l.is_empty():
 		return ""
-	var k: String = l.pick_random()
-	return k
+	return l.pick_random()
 
 
 func ereignis_in() -> float:
