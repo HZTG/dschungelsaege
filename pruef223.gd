@@ -96,7 +96,7 @@ func _tempo() -> void:
 	main._pose(o2, _weg(2, 0.5), 0.0)
 	await _w(4.0)
 	mess.clear(); an = true
-	var b: Array = main._trees_near(o2, 12.0).filter(func(i): return main.t_state[i] == 0).slice(0, 12)
+	var b: Array = main._trees_near(o2, 30.0).filter(func(i): return main.t_state[i] == 0).slice(0, 12)
 	for i in b:
 		main.fell_tree(i, Vector3(1, 0, 0))
 		await _w(0.25)
@@ -250,6 +250,15 @@ func _sitz() -> void:
 		p.toggle_view()
 		await _w(1.0)
 		await _bild("sitz_z%d_hinten" % z)
+		var st: Node = main.funktionen.stumpfsitz
+		var axt: Node3D = st.bild[1][0]
+		var sm: Vector3 = main.tree_pos(b[0]) + Vector3(0, st.hoehe(b[0]), 0)
+		print("P Axt z%d: Ort %s Stiel oben %s Kopf %s Stumpf oben %s sammel %s" % [z, axt.global_position, axt.to_global(Vector3.ZERO) , axt.to_global(Vector3(0, axt.mesh.get_aabb().end.y, axt.mesh.get_aabb().position.z)), sm, p.sammel.visible])
+		for w in 4:
+			st.aussen(sm + Vector3(sin(w * PI / 2 + 0.4) * 2.6, 0.9, cos(w * PI / 2 + 0.4) * 2.6), sm + Vector3(0, 0.3, 0))
+			await _w(0.2)
+			await _bild("sitz_z%d_aussen%d" % [z, w])
+		p.cam.current = true
 		p.toggle_view()
 		Input.action_press("move_forward")
 		await _w(0.6)
