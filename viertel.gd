@@ -552,7 +552,7 @@ func _lat_ok(p: Vector3, cw) -> bool:
 		return false
 	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 3.5 or drin(p, -1.0):
 		return false
-	if p.distance_to(main.LP.ort("auktion") + Basis(Vector3.UP, main.LP.dreh("auktion")) * Vector3(0, 0, -4.9)) < 4.5:  # dort stehen die Bänke der Tiere (spiel.gd)
+	if p.distance_to(main.LP.ort("auktion") + Basis(Vector3.UP, main.LP.dreh("auktion")) * Vector3(0, 0, -3.9)) < 4.5:  # dort stehen die Bänke der Tiere (spiel.gd)
 		return false
 	if cw.torfuesse().any(func(q): return q.distance_to(p) < 0.9):
 		return false

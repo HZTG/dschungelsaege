@@ -81,10 +81,10 @@ const PLAN := {
 	"muehle": [60.63, 288.54, 73.0, 26.2, 12.4, "Sägemühle", "handwerk"],
 	"Windrad": [66.5, 275.08, 0.0, 1.8, 1.8, "Windrad", "handwerk"],
 	"garage": [33.47, 300.14, -132.0, 11.8, 9.8, "Garage", "handwerk"],
-	"erfinder": [7.34, 329.79, 7.0, 5.4, 4.4, "Baumeister", "handwerk"],
+	"erfinder": [67.0, 303.3, -116.5, 5.4, 4.4, "Baumeister", "handwerk"],
 	"Koehlerplatz": [44.05, 312.54, 46.0, 9.2, 6.4, "Köhlerei", "handwerk"],
 	"Kohlenmeiler": [48.14, 328.44, -140.5, 5.6, 4.0, "Kohlenmeiler", "handwerk"],
-	"HolzTurm": [63.0, 264.16, -180.0, 2.6, 2.6, "Holzturm", "handwerk"],
+	"HolzTurm": [62.5, 264.16, -180.0, 2.6, 2.6, "Holzturm", "handwerk"],
 	"Uebungsstamm": [34.0, 274.8, 0.0, 3.5, 1.4, "Übungsstamm", "handwerk"],
 	"KarrenStand": [22.98, 288.79, 62.0, 5.2, 2.4, "Schubkarren", "handwerk"],
 	# Helfer-Hof
@@ -97,7 +97,7 @@ const PLAN := {
 	"Schattentheater": [55.15, 236.87, 121.0, 8.6, 12.6, "Schattentheater", "spass"],
 	"Fundbuero": [-57.07, 317.85, 130.0, 7.0, 6.4, "Fundbüro", "helfer"],
 	# Handel
-	"Holzhof": [9.49, 299.2, 18.0, 8.8, 7.0, "Holzhof", "handel"],
+	"Holzhof": [9.67, 299.77, 18.0, 8.8, 7.0, "Holzhof", "handel"],
 	"rucksack": [-27.81, 279.85, -70.5, 10.2, 5.8, "Rucksackladen", "handel"],
 	"auktion": [-17.7, 313.05, 159.5, 5.0, 3.0, "Holzauktion", "handel"],
 	"Karawane": [-40.44, 287.75, 113.7, 14.0, 11.5, "Karawanenmarkt", "handel"],
@@ -212,6 +212,11 @@ const PLAN := {
 	"MiniCamp": [-36.34, 320.03, -36.0, 7.6, 7.6, "Camp im Kleinen", "wiese"],
 	"Spieluhr": [57.52, 246.76, 112.0, 7.4, 8.0, "Riesenspieluhr", "spass"],
 	"Ableger": [20.34, 196.74, -15.5, 3.4, 3.4, "Ableger vom Mega-Baum", "abenteuer"],
+	"FreundesPlatz": [-7.9, 304.6, -90.0, 7.4, 6.8, "Treffpunkt für Freunde", "handel"],
+	"KapitelPlatz": [31.4, 334.2, -154.0, 7.0, 6.1, "Totempfahl", "wiese"],
+	"WaldRadio": [64.2, 257.3, -90.0, 3.5, 1.9, "Waldradio", "spass"],
+	"Zeitkapsel": [69.4, 294.6, -90.0, 4.0, 2.9, "Zeitkapsel", "handwerk"],
+	"Packtisch": [8.6, 306.2, 90.0, 1.8, 1.6, "Packtisch", "handwerk"],
 }
 ## Update 194: die Tafeln am Lagerfeuer stehen in vier Gruppen, jede mit Namensschild und Wimpeln (campmitte.gd, art/tafeln.py).
 ## Modell: [Name, Winkel, Höhe und Abstand vom Schild, was dort steht]. Winkel und Abstand wie in art/tafeln.py,
@@ -271,7 +276,7 @@ const SCHMUCK := {
 }
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
-	[67.27, 303.57, -116.5, 6.0, 5.0],
+	[7.64, 329.99, 7.0, 6.0, 5.0],
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {

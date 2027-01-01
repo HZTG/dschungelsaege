@@ -17,10 +17,10 @@ const TORE := [
 	["Zur Fabrik", "Camp", 0.0, LP.TOR_X, Color(0.95, 0.6, 0.25)],
 	["Holzfällerviertel", "Camp", 90.0, LP.TOR_R, Color(0.45, 0.85, 0.42)],
 	["Ewiger Hain", "Camp", 180.0, LP.TOR_X, Color(0.35, 0.62, 0.95)],
-	["Handwerk", "Dorfplatz", 0.0, 5.5, Color(0.95, 0.6, 0.25), LP.RING_R],  # die vier Eingänge vom Ringweg, an Nord- und Südstraße
-	["Handel", "Dorfplatz", 180.0, 5.5, Color(0.35, 0.62, 0.95), LP.RING_R],
-	["Spaß", "Dorfplatz", 0.0, 5.5, Color(0.7, 0.48, 0.92), -LP.RING_R],
-	["Wohnen", "Dorfplatz", 180.0, 5.5, Color(0.92, 0.42, 0.35), -LP.RING_R],
+	["Handwerk", "Dorfplatz", 0.0, 3.6, Color(0.95, 0.6, 0.25), LP.RING_R],  # die vier Eingänge vom Ringweg, an Nord- und Südstraße
+	["Handel", "Dorfplatz", 180.0, 3.6, Color(0.35, 0.62, 0.95), LP.RING_R],
+	["Spaß", "Dorfplatz", 0.0, 3.6, Color(0.7, 0.48, 0.92), -LP.RING_R],
+	["Wohnen", "Dorfplatz", 180.0, 3.6, Color(0.92, 0.42, 0.35), -LP.RING_R],
 ]                       # im Norden steht das Erkundungs-Tor
 var mehr := {}          # Update 109: Name -> Weltpunkt, weitere Ziele (viertel.gd)
 var wege: Array = []    # [von, bis, Abstand der Laternen von der Straßenmitte] (viertel.gd stellt Laternen daneben)

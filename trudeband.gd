@@ -37,7 +37,7 @@ func dabei() -> bool:
 	return main != null and fk.bandtour != null and fk.bandtour.phase != "" and offen() and wach()
 
 
-## So viele Meter auf der Strecke, daheim steht sie hinter dem Wagen auf der Südstraße
+## So viele Meter auf der Strecke, daheim steht sie hinter dem Wagen am Rundweg
 func meter() -> float:
 	var t: Node = fk.bandtour
 	match t.phase:
@@ -55,11 +55,10 @@ func punkt(m: float) -> Vector3:
 	if m >= 0.0:
 		return t.bei_m(m)
 	var h: Vector3 = t.strecke[0]
-	var zur: float = signf(main.CENTER.x - h.x)
-	if m >= -HINTER:
-		return h + Vector3(zur * -m, 0, 0)   # wartet neben dem Wagen
-	var k_ := -m - HINTER                  # vorher kommt sie die Straße vom Lagerfeuer her
-	return h + Vector3(zur * lerpf(HINTER, 5.0, minf(1.0, k_ / 6.0)), 0, -k_)
+	var c: Vector3 = main._flat(main.CENTER)
+	var vor: Vector3 = h - c                # sie kommt am Rundweg entlang von hinten an den Wagen heran
+	var seite: float = signf(vor.cross(t.strecke[1] - h).y)
+	return c + vor.rotated(Vector3.UP, seite * m / vor.length())
 
 
 func _bauen() -> void:
