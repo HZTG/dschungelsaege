@@ -65,6 +65,7 @@ func posen() -> void:
 	for i in range(ab, main.shot_posen.size()):
 		var f: Callable = main.shot_posen[i][1]
 		main.shot_posen[i][1] = func():
+			main.ui_root.visible = false
 			if kam:
 				kam.queue_free()
 				kam = null
