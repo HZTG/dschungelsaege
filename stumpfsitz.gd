@@ -33,7 +33,7 @@ func ich_sitze() -> bool:
 
 
 func axt_weg(peer: int) -> bool:
-	return sitzt.has(peer)
+	return sitzt.has(peer) or fk.stumpf.zieht.has(peer)
 
 
 @rpc("any_peer", "call_local", "reliable")

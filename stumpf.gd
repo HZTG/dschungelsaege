@@ -385,6 +385,9 @@ func _haken_bild(s: int) -> void:
 		if is_instance_valid(z[0]):
 			z[0].queue_free()
 		zieht.erase(s)
+		if p:  # die Axt kommt zurück in die Hand
+			p.shown_tier = -1
+			p.shown_sammel = -9
 		return
 	var h: Node3D = z[0]
 	var vor: Vector3 = (main._flat(z[2]) - main._flat(p.global_position)).normalized()
