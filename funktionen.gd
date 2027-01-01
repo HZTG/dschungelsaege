@@ -298,7 +298,7 @@ var haendler224: Node        # Update 224: Camp-Leben (Ideenwand)
 var haendlerrufe: Node       # Update 224
 var badedreck: Node          # Update 224
 var kundengeschichten: Node  # Update 224: Jeder Auftrag hat einen Grund, und das Ding steht später im Dorf
-var laternenlauf: Node  # Update 224: Mia und Tom zünden abends Laterne für Laterne an
+var laternenlauf: Node  # Update 224: vier Kinder zünden abends Laterne für Laterne an
 var gartenleben: Node  # Update 224: Pflanzen schießen hoch, Blumen winken, eine ist beleidigt
 var brunnenwunsch: Node  # Update 224: der Brunnen nimmt Wünsche wörtlich
 var gastbewertung: Node  # Update 224: Gäste bewerten die Gästehütte
@@ -608,7 +608,7 @@ const SPASS_TIPPS := [
 	["zumfreund", "Tipp: Dein Freund ist weit weg? Öffne die Karte und tippe ihn an. Maulwurf Berta zieht dich durch ihren Tunnel genau zu ihm."],
 	["schlafplatz", "Tipp: Im Schlafbaum hinter dem Rucksackladen hängen vier Hängematten. Schlafen nachts alle, wird es sofort Morgen."],
 	["kundengeschichten", "Tipp: Was du der Schreinerei lieferst, steht am nächsten Tag irgendwo im Dorf. Schau mal, wer es benutzt."],
-	["laternenlauf", "Tipp: Wenn es dunkel wird, zünden Mia und Tom alle Laternen an. Lauf doch mal mit!"],
+	["laternenlauf", "Tipp: Wenn es dunkel wird, zünden die Kinder alle Laternen an. Lauf doch mal mit!"],
 	["eigenstatue", "Tipp: Vor deinem Haus stehst du als Statue. Putz sie ab und zu, die Taube hat Verdauung."],
 	["hausmorgen", "Tipp: Stell dir ein Bett ins Haus. Dann schläfst du dort, und morgens liegt etwas Kleines vor der Tür."],
 	["faulpelz", "Tipp: Steh nicht zu lange herum! Sonst schläfst du ein, und dann bauen Vögel ein Nest auf deinem Kopf."],

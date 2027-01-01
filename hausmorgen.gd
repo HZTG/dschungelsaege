@@ -44,7 +44,7 @@ func heute(nm: String) -> Array:
 func wo(i: int) -> Vector3:
 	var g: Dictionary = main.haus.grund[i]
 	var st := int(g.st)
-	return main.haus._welt(i, main.haus.HAUS_POS + ORT + Vector3(0, main.haus.BODEN[3] if st == 3 else 0.0, -(fk.hausbesuch.WAND[st] if st >= 2 else 1.5)))
+	return main.haus._welt(i, main.haus.HAUS_POS + ORT + Vector3(0.0 if st == 3 else 0.4, main.haus.BODEN[3] if st == 3 else 0.0, -(fk.hausbesuch.WAND[st] if st >= 2 else 1.5)))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -248,7 +248,8 @@ func posen() -> void:
 			await get_tree().create_timer(2.5).timeout
 			fk.schlafplatz.ms.clear()
 			fk.schlafplatz.ruhig_s = -60.0
-			main._player(1).remove_meta("heim") if main._player(1).has_meta("heim") else null
+			if main._player(1).has_meta("heim"):
+				main._player(1).remove_meta("heim")
 			fk.schlafplatz.req_bett(true)
 			await get_tree().create_timer(1.6).timeout])
 	main.shot_posen.append(["haus_morgen", func():

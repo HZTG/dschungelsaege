@@ -163,6 +163,7 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	fk.orte_alle = true
 	var b := _bad()
 	for v in [["bad_dreck_dusche", Vector3(-0.9, 1.1, -4.6), Vector3(-0.8, 0.6, -0.4)], ["bad_dreck_zuber", Vector3(0.9, 1.5, -2.6), Vector3(1.3, 0.8, 0.2)], ["bad_dreck_wanne", Vector3(1.7, 1.3, -4.6), Vector3(1.55, 0.6, -2.2)]]:
 		b.pose(v[0], v[1], v[2], -0.1, func():

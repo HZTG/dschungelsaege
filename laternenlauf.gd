@@ -1,5 +1,5 @@
 extends "res://zielmodul.gd"
-## Update 224: Laternen gehen einzeln an. Wird es dunkel, rennen Mia (Westen) und Tom (Osten) mit ihren Zündstäben durchs Dorf, von Laterne zu Laterne.
+## Update 224: Laternen gehen einzeln an. Wird es dunkel, rennen vier Kinder (Mia, Tom und zwei Freunde) mit Zündstäben durchs Dorf, von Laterne zu Laterne.
 ## Jede brennt erst, wenn einer da war, danach wird es auch in den Fenstern warm. Die Lampen am Platz macht weiter der Laternen-Opa (dorf.gd).
 ## Alles hängt an der Tageszeit: jeder Rechner und jeder Nachzügler sieht dasselbe. viertel.gd fragt ordnen(), brennt() und glut().
 
@@ -10,18 +10,19 @@ const BIS := 0.865           # die letzte brennt
 const AUS := 0.25            # morgens gehen alle aus
 const HALT_S := 0.55         # so lange steht einer an der Laterne
 const LAENGE_MAX := 9.0      # so viele Meter Umweg probiert er um ein Haus herum
-const KINDER := ["Mia", "Tom"]
+const KINDER := ["Mia", "Tom", "Mia", "Tom"]   # je eins für ein Viertel vom Dorf
+const BUNT := [{}, {}, {"StoffRot": Color(0.25, 0.5, 0.75), "StoffGelb": Color(0.9, 0.5, 0.2)}, {"StoffGruen": Color(0.8, 0.55, 0.15), "StoffBlau": Color(0.5, 0.25, 0.4)}]   # die anderen zwei tragen andere Sachen
 const SAGT := [["Die nächste!", "Ich bin schneller als Tom!", "Brennst du? Ja, du brennst!", "Keine Angst, gleich ist es hell!", "Puh. So viele Laternen!"],
 	["Warte, ich komme!", "Mia schummelt!", "Zisch! Und an.", "Opa sagt, rennen verboten. Ups.", "Noch eine. Und noch eine!"]]
 const FERTIG := ["Fertig! Und wer macht sie morgen aus?", "Alle an! Ich hab gewonnen!"]
 
-var wege := [[], []]         # je Kind: [Punkt, Sekunde an, Sekunde ab, Laterne?]
+var wege := [[], [], [], []]         # je Kind: [Punkt, Sekunde an, Sekunde ab, Laterne?]
 var leute: Array = []
 var sek_an := {}             # Laternen-Ort (Vector2i in dm) -> Sekunde, in der sie angeht
-var letzte := [-1, -1]
+var letzte := [-1, -1, -1, -1]
 var gefragt := false
-var rede_s := [3.0, 7.0]
-var stand := [Vector3.INF, Vector3.INF]
+var rede_s := [3.0, 7.0, 5.0, 4.0]
+var stand := [Vector3.INF, Vector3.INF, Vector3.INF, Vector3.INF]
 
 
 func offen() -> bool:
@@ -82,17 +83,16 @@ func _strecke(a: Vector3, b: Vector3) -> Array:
 	return LP.strassenweg(b).slice(1) if a.distance_to(b) > 20.0 else [b]  # shortcut: durch ein Haus statt außen herum, wenn kein Bogen passt. Besser mit A*, falls man es sieht
 
 
-## Alle Laternen auf die zwei Kinder verteilen, immer die nächste zuerst
+## Alle Laternen auf die vier Kinder verteilen, jedes nimmt ein Viertel vom Dorf, immer die nächste zuerst
 func ordnen(xfs: Array) -> void:
 	sek_an = {}
-	wege = [[], []]
-	for kind in 2:
-		var seite := -1.0 if kind == 0 else 1.0
-		var start := LP.MITTE + Vector3(seite * LP.PLATZ_R * 0.8, 0, 1.2)
+	wege = [[], [], [], []]
+	for kind in 4:
+		var start := LP.MITTE + Vector3([-1.0, 1.0][kind % 2] * LP.PLATZ_R * 0.75, 0, -1.6 if kind < 2 else 1.6)
 		var offen := []
 		for x in xfs:
 			var o: Vector3 = main._flat(x.origin)
-			if o.distance_to(LP.MITTE) < LP.AUSSEN_R + 6.0 and (o.x < LP.MITTE.x) == (kind == 0):
+			if o.distance_to(LP.MITTE) < LP.AUSSEN_R + 6.0 and (o.x < LP.MITTE.x) == (kind % 2 == 0) and (o.z < LP.MITTE.z) == (kind < 2):
 				offen.append(o)
 		var p := start
 		var roh := []
@@ -156,14 +156,23 @@ func _process(delta: float) -> void:
 	if leute.is_empty():
 		if not da:
 			return
-		for nm in KINDER:
+		for k in KINDER.size():
 			var p: Node = PERSON.new()
-			p.aufstellen(self, nm, null, Vector3(0, -50, 0), 0.0, 2.1)
+			p.aufstellen(self, KINDER[k], null, Vector3(0, -50, 0), 0.0, 2.1)
 			p.w["stab"] = p.stueck("Zuendstab", p.w.arm_r)
 			p.w.stab.position = Vector3(0, -0.42, 0)
+			_umziehen(p.w.n, BUNT[k])
 			leute.append(p)
-	for k in 2:
+	for k in leute.size():
 		_kind(k, s, da, delta)
+
+
+func _umziehen(n: Node, farben: Dictionary) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count() if not farben.is_empty() else 0:
+			var m: Material = mi.mesh.surface_get_material(i)
+			if m and farben.has(m.resource_name):
+				mi.set_surface_override_material(i, fk.mat(farben[m.resource_name]))
 
 
 func _kind(k: int, s: float, da: bool, delta: float) -> void:
@@ -205,7 +214,7 @@ func _kind(k: int, s: float, da: bool, delta: float) -> void:
 		rede_s[k] = randf_range(7.0, 13.0)
 		if s > ende:
 			p.macht("freut", 3.0)
-		p.sag(tr(FERTIG[k] if s > ende else SAGT[k].pick_random()), 2.4)
+		p.sag(tr(FERTIG[k % 2] if s > ende else SAGT[k % 2].pick_random()), 2.4)
 	if s > ende and rede_s[k] > 4.0 and p.geste_t <= 0.0:
 		p.macht("freut", 3.0)
 	n.rotation.z = sin(t * 9.0) * 0.03 if lauft else 0.0
@@ -213,8 +222,8 @@ func _kind(k: int, s: float, da: bool, delta: float) -> void:
 
 func selbsttest() -> Array:
 	var f := []
-	if wege[0].size() < 10 or wege[1].size() < 10:
-		return ["laternenlauf ohne Wege %d %d" % [wege[0].size(), wege[1].size()]]
+	if wege.any(func(w): return w.size() < 5):
+		return ["laternenlauf ohne Wege %s" % [wege.map(func(w): return w.size())]]
 	var alt: float = main.day_time
 	var alle: Array = main.viertel.laternen_fest + main.viertel.laternen_weg
 	var n := func(d: float) -> int:
@@ -225,26 +234,27 @@ func selbsttest() -> Array:
 		f.append("laternenlauf Folge %s von %d" % [z, alle.size()])
 	main.day_time = alt
 	var schnell := 0.0
-	for k in 2:
+	for k in wege.size():
 		for i in range(1, wege[k].size()):
 			var ds: float = wege[k][i][1] - wege[k][i - 1][2]
 			if ds > 0.05:
 				schnell = maxf(schnell, wege[k][i][0].distance_to(wege[k][i - 1][0]) / ds)
 	print("LATERNENLAUF Laternen %d, Tempo %.1f m/s" % [alle.size(), schnell])
-	if schnell > 9.0:
+	if schnell > 7.5:
 		f.append("laternenlauf zu schnell %.1f" % schnell)
 	return f
 
 
 func posen() -> void:
-	for e in [["a", 0, 0.3], ["b", 1, 0.55], ["c", 0, 0.75]]:
+	for e in [["a", 0, 0.3], ["b", 1, 0.55], ["c", 2, 0.5], ["d", 3, 0.7]]:
 		main.shot_posen.append(["laternen_" + e[0], func():
 			main.meld.set_process(false)
 			var w: Array = wege[e[1]].filter(func(x): return x[3] != Vector3.INF)
 			var q: Array = w[int(w.size() * e[2])]
 			main.day_time = VON + (q[1] - 2.6) / main.DAY_SECONDS
 			main._pose(q[0] + (LP.MITTE - q[0]).normalized() * 5.5 + Vector3(0, 0.1, 0), q[0] + Vector3(0, 1.2, 0), 0.0)
-			await get_tree().create_timer(3.0).timeout])
+			await get_tree().create_timer(2.0).timeout
+			main.day_time = VON + (q[1] + 0.1) / main.DAY_SECONDS])
 	main.shot_posen.append(["laternen_strasse", func():
 		main.day_time = 0.79
 		main._pose(LP.MITTE + Vector3(2.0, 0.1, LP.PLATZ_R + 2.0), LP.MITTE + Vector3(0, 1.5, LP.PLATZ_R + 30.0), 0.0)

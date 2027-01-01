@@ -111,9 +111,9 @@ func genau_davor(p: Vector3) -> Vector3:
 	if wohin == Vector3.INF:
 		return wohin
 	var d := main._flat(wohin - p).normalized() as Vector3
-	for m in [DAVOR_M, 0.9, 0.6]:  # steht er dicht davor, quetscht sie sich dazwischen
+	for m in [DAVOR_M, 0.9, 0.6]:  # steht er dicht davor, quetscht sie sich dazwischen. "-": in einer Halle darf sie liegen
 		for dir in [d, d.rotated(Vector3.UP, 0.6), d.rotated(Vector3.UP, -0.6)]:
-			if main.lplan.flaeche(p + dir * m, "", 0.25) == "":
+			if main.lplan.flaeche(p + dir * m, "-", 0.25) == "":
 				return p + dir * m
 	return Vector3.INF
 
