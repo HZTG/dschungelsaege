@@ -103,10 +103,16 @@ func _ins_camp() -> void:
 	if d.is_empty() or main.baustellen == null or main.stationen.tische.is_empty():
 		return
 	main.baustellen.im_menue(d)
+	var kisten: Array = []  # alles Sichtbare am Platz, auch was in keinem Plan steht (Dach der Bühne, Marktstände)
+	for n: MeshInstance3D in main.find_children("*", "MeshInstance3D", true, false):
+		if n.mesh and n.is_visible_in_tree() and main._flat(n.global_position).distance_to(main._flat(main.FIRE_POS)) < 32.0:
+			var k: AABB = n.global_transform * n.get_aabb()
+			if k.size.y > 0.4 and k.get_volume() > 0.15 and maxf(k.size.x, k.size.z) < 25.0:
+				kisten.append(k)
 	var best := -INF
 	for i in 48:
 		var b := Basis(Vector3.UP, i * TAU / 48.0)
-		var w := platz_wert(Transform3D(b, main.FIRE_POS - b * CAMP_FEUER))
+		var w := platz_wert(Transform3D(b, main.FIRE_POS - b * CAMP_FEUER), kisten)
 		if w > best:
 			best = w
 			transform = Transform3D(b, main.FIRE_POS - b * CAMP_FEUER)
@@ -115,7 +121,7 @@ func _ins_camp() -> void:
 
 
 ## Wie gut steht die Bühne hier? Jeder Gegenstand auf einem Platz kostet viel, jedes Haus hinter dem Feuer zählt eins
-func platz_wert(tr_: Transform3D) -> float:
+func platz_wert(tr_: Transform3D, kisten: Array) -> float:
 	var da := []
 	for nm in LP.PLAN:
 		if not main.baustellen.zu(nm):
@@ -133,6 +139,15 @@ func platz_wert(tr_: Transform3D) -> float:
 		for s in pfosten:
 			if main._flat(s).distance_to(main._flat(q)) < 1.6:
 				w -= 50.0
+	var auge := tr_ * Vector3(0, 2.5, 0.5)
+	for k: AABB in kisten:
+		if k.grow(0.3).intersects_segment(auge, tr_ * Vector3(0, 3.8, 2.9)):
+			w -= 50.0
+		for z in [Vector3(0.5, 1.5, -5.5), Vector3(-3.2, 2.5, -7), Vector3(3.8, 2.5, -7), Vector3(-1.5, 4.6, -7), Vector3(2.5, 4.6, -7)]:  # freie Sicht in alle Ecken des Bilds
+			if k.intersects_segment(auge, tr_ * z):
+				w -= 12.0
+		if k.intersects_segment(tr_ * (KLOTZ + Vector3(0, 0.5, 0)), tr_ * (AFFE + Vector3(0, 0.5, 0))) or k.has_point(tr_ * Vector3(6.9, 0.5, -7.2)):
+			w -= 15.0
 	var vorn := -tr_.basis.z
 	for e in da:
 		var r: Vector3 = Vector3(e[0], 0, e[1]) - tr_.origin

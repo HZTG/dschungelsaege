@@ -201,7 +201,14 @@ func _nach() -> Array:
 	return best.a
 
 
+## Die allerersten Schritte: da zeigt Lumi alles selbst, und was es gebracht hat, steht unten groß im Bild (lehrfilm.gd)
+func _stumm() -> bool:
+	return _lernt() and main.tutor.lf != null and main.tutor.lf.voll() and main.overlay_kind == "" and Time.get_ticks_msec() - e_ms >= FRAGE_MS
+
+
 func klein(t: String) -> void:
+	if _stumm():
+		return
 	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _spaeter(t, [t]) or _gebremst(t):
 		return
 	_klein(t)
@@ -277,6 +284,8 @@ func _gross(t: String, unter: String, z: String, farbe: Color, icon: String, ton
 
 
 func zone(t: String, unter: String) -> void:
+	if _stumm():
+		return
 	schlange = schlange.filter(func(d): return d.art != "zone")  # nur der neueste Ort zählt
 	_dazu({"art": "zone", "titel": t, "text": unter, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
@@ -615,7 +624,7 @@ func selbsttest() -> Array:
 	klein("Neu im Sammelbuch: Test")
 	if not schlange.is_empty() and main.tutor:
 		f.append("meldungen: beim ersten Lernen redet noch jemand dazwischen")
-	main.cfg.tut = tut
+	main.cfg.tut = main.tutor.FERTIG if main.tutor else tut
 	var uz: int = main.unlocked_zone
 	main.unlocked_zone = 1
 	klein("ROLLE FÄLLER: Stufe 2!  +1 % Schaden")
@@ -704,6 +713,7 @@ func selbsttest() -> Array:
 	schlange = alt[0]
 	jetzt = alt[1]
 	main.unlocked_zone = uz
+	main.cfg.tut = tut
 	return f
 
 
