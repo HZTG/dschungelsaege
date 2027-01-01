@@ -721,6 +721,7 @@ var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
 var menu_buehne: Node3D
+var menue_camp := false    # Update 225: im Hauptmenü steht gerade dein echtes Camp
 var menu_dummy: Node3D
 var skin_pick: OptionButton
 var stats_panel: Control
