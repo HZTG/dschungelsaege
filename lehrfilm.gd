@@ -687,3 +687,98 @@ func _malen() -> void:
 	var y := 2.0 * KAPPE + 40.0
 	tasten.draw_string_outline(main.font_bold, Vector2(-100, y), t, HORIZONTAL_ALIGNMENT_CENTER, tasten.size.x + 200.0, 26, 8, Color(0.1, 0.06, 0.03))
 	tasten.draw_string(main.font_bold, Vector2(-100, y), t, HORIZONTAL_ALIGNMENT_CENTER, tasten.size.x + 200.0, 26, Color(1, 0.97, 0.88))
+
+
+# ================================================================ Prüfen
+
+func selbsttest() -> Array:
+	var f := []
+	for k in FILME:
+		if not has_method(FILME[k]):
+			f.append("lehrfilm: %s fehlt" % FILME[k])
+		if not tu.schritte.any(func(d): return d[3] == k or "%s:%s" % [d[2], d[3]] == k):
+			f.append("lehrfilm: kein Schritt für %s" % k)
+	var war := [main.cfg.tut, main.cfg.tutg, main.tool_level, main.money, main.prog.get("lager"), main.wood_store, tu.bau_k, main.cfg.get("tutk", false)]
+	main.cfg.tut = 0
+	main.cfg.tutk = false
+	main.prog.erase("lager")
+	if not voll() or main.baustellen.preis("schmiede") != 0.0 or main.funktionen.lagerhaus.preis() != 0.0 or main.baustellen.preis("rucksack") <= 0.0:
+		f.append("lehrfilm: Opa zahlt das Falsche")
+	if tu.darf_weg() and not main.mobile:
+		f.append("lehrfilm: wer neu ist, kann alles überspringen")
+	main.tool_level = 0
+	main.money = 0.0
+	tu.bau_k = ""
+	geschenkt = false
+	hilfe("tool")
+	var da: float = main.money
+	main.money = 0.0
+	hilfe("tool")
+	if da < main.tool_price() or main.money != 0.0:
+		f.append("lehrfilm: Opa legt für die Axt nicht genau einmal dazu")
+	gefuellt = 0
+	main.wood_store = 0
+	hilfe("ausbau")
+	if main.wood_store < main.funktionen.lagerhaus.HOLZ[1]:
+		f.append("lehrfilm: Übungsholz fehlt")
+	main.cfg.tut = tu.FERTIG
+	if voll() or main.baustellen.preis("schmiede") <= 0.0:
+		f.append("lehrfilm: Opa zahlt auch später noch")
+	main.cfg.tut = war[0]
+	main.cfg.tutg = war[1]
+	main.tool_level = war[2]
+	main.money = war[3]
+	if war[4] != null:
+		main.prog["lager"] = war[4]
+	main.wood_store = war[5]
+	tu.bau_k = war[6]
+	main.cfg.tutk = war[7]
+	neu()
+	return f
+
+
+## --bild225: Karte, Holzpfeil, Ladeszenen
+func posen() -> void:
+	var sp: Array = main.shot_posen
+	sp.append(["rat", func():
+		main.cfg.tut = tu.FERTIG
+		main._pose(tu.pult.global_transform * Vector3(0.6, 0.5, -4.6), tu.pult.global_position + Vector3(0, 1.5, 0), 0.0)
+		await get_tree().create_timer(4.0).timeout])
+	sp.append(["opa", func():
+		var o: Vector3 = main.geschichten.opa_pos()
+		var zu: Vector3 = main._flat(main.FIRE_POS - o).normalized().rotated(Vector3.UP, 0.9)
+		main._pose(o + zu * 9.5 + Vector3(0, 0.5, 0), o + Vector3(0, 1.4, 0), 0.0)
+		await get_tree().create_timer(1.5).timeout
+		main._pose(o + zu * 4.5 + Vector3(0, 0.5, 0), o + Vector3(0, 1.6, 0), 0.0)
+		await get_tree().create_timer(1.2).timeout])
+	for z in [1, 4]:
+		for ab in [0.35, 0.8, 9.0]:
+			sp.append(["karte%d_%d" % [z, int(ab * 100)], func():
+				main.unlocked_zone = z
+				main.ui_root.visible = true
+				if main.overlay_kind != "weltkarte":
+					main.karte.feder.zone_war = 0
+					main.open_overlay("weltkarte")
+					await get_tree().create_timer(2.5).timeout
+				main.karte.feder.t = ab * main.karte.feder.dauer
+				main.karte.set_process(false)
+				main.karte.blatt.queue_redraw()
+				await get_tree().create_timer(0.4).timeout])
+		sp.append(["karte%d_weit" % z, func():
+			main.karte.zoom = 1.0 if z > 1 else 6.0
+			main.karte.blatt.queue_redraw()
+			await get_tree().create_timer(0.4).timeout
+			main.karte.set_process(true)])
+		sp.append(["zu%d" % z, func(): main.open_overlay("")])
+	for i in 3:
+		var bild := {}
+		for s in [1.2, 3.4, 5.0]:
+			sp.append(["laden%d_%d" % [i, int(s * 10)], func():
+				if bild.is_empty():
+					main.ui_root.visible = true
+					bild["n"] = load("res://ladeszene.gd").neu(main, main.ui_root, i)
+					bild.n.set_process(false)
+				while bild.n.t < s:
+					bild.n._process(0.05)
+				await get_tree().create_timer(0.3).timeout])
+		sp.append(["ladenweg%d" % i, func(): bild.n.queue_free()])
