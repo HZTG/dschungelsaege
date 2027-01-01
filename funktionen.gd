@@ -809,7 +809,7 @@ const NEUORT_TIPPS := [
 	["rudi", "Tipp: Pumpel, das Eichhörnchen, hat Schulden. Fast jeden Camptag geht seine Geschichte weiter. Schau unter Was wartet auf dich."],
 	["campstreit", "Tipp: Am Vormittag zanken nördlich vom Feuer oft zwei Leute um ein Ding. Kitzle sie, dann vertragen sie sich."],
 	["marotten", "Tipp: Jeder Helfer hat eine Marotte. Schau dir die Bewerber auf der Bank an, bevor du einen einstellst."],
-	["campkatze", "Tipp: Fräulein Quer liegt immer dort, wo du gerade hinwillst. Sieh sie genau an, dann kannst du sie streicheln."],
+	["campkatze", "Tipp: Fräulein Quer liegt immer genau da, wo du etwas tun willst. Bitten hilft nicht. Streichle sie, dann macht sie Platz."],
 	["zucht", "Tipp: Aus zwei verschiedenen Samen wächst im Zuchtgarten ein Baum, den es sonst nirgends gibt."],
 ]
 
