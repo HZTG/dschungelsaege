@@ -26,13 +26,20 @@ const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGESBONUS", "Holzpreise:", "NEU 
 const AB_ZONE_2 := ["NEUER REKORD", "TAGESBONUS", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Holzqualität:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
 	"Freunde im selben WLAN", "ERFOLG:"]
-## Update 178: Nettes, das ständig passiert. Davon kommt alle drei Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
-const BEIWERK := ["NEUER REKORD", "Holzbank:", "Holzqualität:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
-	"Opas Axt hat sich", " fällt jetzt Bäume in Zone ", " und arbeitet etwas schneller", "Eure Axt", "Das Luftschiff fliegt weiter", " zerlegt: +", "Aus dem Fund werden Axtsplitter",
-	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
+## Update 178: Nettes, das ständig passiert. Davon kommt alle zehn Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
+const BEIWERK := ["Holzqualität:", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
+	"Opas Axt hat sich", " zerlegt: +", "Aus dem Fund werden Axtsplitter",
+	"Holzpreise:", "eingesammelt! [Tab] Rucksack", "-Samen! Bring ihn",
 	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "ERFOLG:", "TAGESBONUS", "längeren Bart!",
 	"Freunde im selben WLAN", "Tipp: "]
-const BEI_PAUSE := 180.0
+const BEI_PAUSE := 600.0   # Update 225: statt 180
+## Update 225 (Anfang wie ein Film: Leute und Dinge zeigen, was passiert): das sieht man in der Welt, dafür braucht es keinen Zettel.
+const GESEHEN := [" lässt bauen: ", " ist jetzt Stufe ", "Feierabend! Die Helfer", "Fritz spielt:", "Das Luftschiff fliegt weiter", " hat einen Affen K.O.", " hat dem Affen das Holz",
+	"Der Affe rennt mit dem Holz", "Der Affe lässt vor Schreck", "Deine Helfer kommen und", "Das Ereignis ist vorbei", "Das Camp wächst", " macht Pause.", " spielt wieder mit!", " fällt jetzt Bäume in Zone ",
+	"arbeitet etwas schneller", " lässt die Band wieder spielen", " hat die Band gestoppt", " wurde vom Baum plattgemacht", "Ein Regenbogen nach", " hat einen untoten Zwerg", "Eure Axt", "NEUER REKORD", "Holzbank:", "DOMINO x",
+	"Der Meiler ist durch", "Ein Affe bringt euch ein Geschenk"]
+## ... und das hier bleibt eine kleine Zeile statt der großen Tafel
+const NUR_KLEIN := ["FERTIG: ", "FERTIG GESÄGT: ", "NEUER BAUPLATZ: ", "NEU IM CAMP: ", "REGENZEIT", "TROCKENZEIT", "ES SCHNEIT", "ENTDECKT: ", "NEUES ANDENKEN"]
 const EILIG := ["Ein Affe hat", "Ein Tukan sitzt", "Ein Ferkel hat", "BÖRSENGLOCKE!"]  # sofort oder gar nicht, jede Art höchstens alle zehn Minuten
 const ART_PAUSE := 600.0
 
@@ -134,6 +141,8 @@ func _gebremst(t: String) -> bool:
 				return true
 			bei[a] = [int(b[0]) + 1, zeit + ART_PAUSE]
 			return false
+	if GESEHEN.any(func(s): return s in t or tr(s) in t):
+		return true
 	for a in BEIWERK:
 		if a in t:
 			wartet[a] = [t, zeit]
@@ -261,6 +270,9 @@ func gross(t: String, unter: String, z := "", farbe := GOLD, icon := "", ton := 
 
 
 func _gross(t: String, unter: String, z: String, farbe: Color, icon: String, ton: String) -> void:
+	if NUR_KLEIN.any(func(s): return t.begins_with(s) or t.begins_with(tr(s))):
+		_klein(tr(t))
+		return
 	_dazu({"art": "gross", "titel": t, "text": unter, "zeile": z, "farbe": farbe, "icon": icon, "ton": ton})
 
 
@@ -627,14 +639,15 @@ func selbsttest() -> Array:
 	if genug("Hihi"):
 		f.append("meldungen: Antwort auf [E] verschluckt")
 	e_ms = -99999
-	bei = {"NEUER REKORD": [5, 0.0]}
+	bei = {"ROLLE ": [5, 0.0]}
 	wartet = {}
 	zeit = 1000.0
 	bei_ab = 0.0
 	schlange = []
-	klein("NEUER REKORD!  Test")
+	klein("ROLLE FÄLLER: Stufe 2!")
 	klein("Horst fällt jetzt Bäume in Zone 3")
-	if not schlange.is_empty() or _beiwerk() != "Horst fällt jetzt Bäume in Zone 3" or _beiwerk() != "":
+	klein("Holzmarkt: Test")
+	if not schlange.is_empty() or _beiwerk() != "Holzmarkt: Test" or _beiwerk() != "":
 		f.append("meldungen: Beiwerk nicht gebremst oder Seltenes nicht zuerst")
 	klein("Der WÄCHTER von Zone 3 ist gefallen!")
 	klein("Ein Affe hat Mia ein Holz geklaut!")

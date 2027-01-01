@@ -691,7 +691,7 @@ func posen(liste: Array) -> void:
 		m.notify_local("Ein Affe klaut Holz am Lager!")])
 	liste.append(["hinweis", func():  # Update 197: Lumi zeigt etwas, das große Ziel bleibt stehen
 		lage.call(3, 4, 900.0, 4, 999, 0)
-		m.tutor.setze(m.tutor.n() - 12)
+		m.tutor.setze(m.tutor.basis)
 		m._pose(m.FIRE_POS + Vector3(0, 0.3, 11), m.FIRE_POS + Vector3(0, 1.5, 0), -0.05)
 		await get_tree().create_timer(3.0).timeout])
 	liste.append(["kaufen", func():

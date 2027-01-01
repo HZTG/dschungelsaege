@@ -21,8 +21,8 @@ const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
 const HILFE_S := 90.0             # so lange an einem Schritt: dann hilft [F4] weiter
 const ERSTE := 11                 # so viele erste Schritte stehen in SCHRITTE vorn
 const LEER_S := 6.0                # so lange darf Holz fehlen (es fällt noch), dann geht es einen Schritt zurück
-const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
-const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
+const RUHE := 150.0               # Sekunden zwischen zwei Hinweisen
+const FRECH_PAUSE := 40.0         # in den ersten Schritten, danach dreimal so lange
 const SEITE := Vector2(600, 800)  # eine Buchseite (buch.gd)
 const HANDY_LINKS := 124.0
 const HANDY_LEISTE := 124.0
@@ -32,7 +32,7 @@ const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfe
 const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Wissen"]
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling, Auslöser (nur bei Hinweisen)]
 const SCHRITTE := [
-	[0, "Na endlich wach! Ich bin Lumi. Beweg die Maus, dann schaust du dich um.", "", "schauen", "folgen"],
+	[0, "Na endlich wach! Ich bin Lumi. Beweg die Maus, schau dich um.", "", "schauen", "folgen"],
 	[0, "Und jetzt die Beine: Mit W, A, S und D läufst du.", "", "laufen", "folgen"],
 	[0, "Jetzt du! Hau den Baum um: [Linksklick]!", "baum", "felled", "hacken"],
 	[0, "Geht doch! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
@@ -47,18 +47,10 @@ const SCHRITTE := [
 	[1, "Du hast was Neues gefunden! Schau mit [Tab] in den Rucksack.", "", "inv", "folgen", "fund"],
 	[1, "Der Holzhof steht! Hier kommt jetzt alles Holz an.", "holzhof", "nah", "zeigen", "holzhof"],
 	[1, "Der Hebel hier: Verkaufen oder Einlagern. Such dir was aus.", "hebel", "hebel", "zeigen", "holzhof"],
-	[1, "Liefer auf vielen Wegen, dann gibt es einen Bonus!", "holzhof", "zeit", "zeigen", "holzhof"],
 	[2, "Das ist dein eigener Baum. Nicht fällen! Drück [E] für Upgrades.", "meinbaum", "upgbaum", "zeigen", "geld"],
-	[2, "Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?", "meinbaum", "zeit", "zeigen", "geld"],
 	[2, "Du hast einen freien Punkt! Drück [O] und verteil ihn.", "", "werte", "folgen", "werte"],
-	[2, "In der Baumeisterhütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
-	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln", "werkstatt"],
-	[2, "Ein Juwel! In der Schmiede machst du damit Runen für die Axt.", "schmiede", "nah", "zeigen", "juwel"],
 	[3, "An der Bank warten Bewerber. [E] stellt einen ein.", "bank", "nah", "zeigen", "huette"],
-	[3, "Setz den Helfer irgendwo ab. Genau da arbeitet er dann.", "werkplatz", "nah", "tragen", "helfer"],
 	[4, "Mit [B] baust du Fließbänder. Dann läuft das Holz selbst!", "", "bauen", "folgen", "zone2"],
-	[4, "Der Talentbaum! Für jedes goldene Sägeblatt lernst du hier etwas.", "talent", "nah", "zeigen", "altar"],
-	[4, "Ganz hinten im Wald steht der Mega-Baum. Opa träumt nachts von ihm.", "mega", "zeit", "folgen", "zone3"],
 	[4, "Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.", "buch", "nah", "zeigen", "spaeter"],
 ]
 ## Lumi, wenn etwas schiefgeht. Auslöser siehe _frech_tick

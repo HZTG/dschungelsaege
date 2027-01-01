@@ -366,7 +366,7 @@ func _f_verkaufen() -> void:
 				main.chips(kr.pos + Vector3(0, 1.6, 0), Color(1.0, 0.8, 0.25), 30)
 				main.float_text(kr.pos + Vector3(0, 2.9, 0), tr("+%s Geld" % main.fmt(main.zone_value(1))), Color(0.55, 1.0, 0.4), 72)
 	_szene("verkaufen", 6.4, _bogen(kr.pos + Vector3(0, 1.0, 0), 8.0, 3.6, raus.rotated(Vector3.UP, 0.8), 6.4),
-		[[0.5, "Hier wird Holz zu Geld. Einfach in den grünen Kreis laufen."], [4.0, "Holz weg, Geld da! Keine Taste, kein Papierkram."]], tick)
+		[[0.5, "Hier wird Holz zu Geld. Einfach in den grünen Kreis laufen."], [4.0, "Holz weg, Geld da! Ganz ohne Papierkram."]], tick)
 
 
 # ---------------------------------------------------------------- Holzlager
