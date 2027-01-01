@@ -181,7 +181,7 @@ func _neu_laden() -> void:
 	_pruef(b is Array and absf(b[0] - 0.35) < 0.01 and b.slice(1) == ["lichter", "haupt", lied], "Ben sieht dasselbe: %s" % [b])
 	# Nicht der Gastgeber, der den Lauf angefangen hat, sondern Ben geht als Erster weiter
 	b = await _sieht(ben, "[main.waechter.wartet(), main.waechter.prompt([\"waechter\", \"tor\"])]")
-	_pruef(w.wartet() and w.exp_ende <= 0.0 and b is Array and b[0] and "2" in b[1], "der Lauf wartet am Nebel-Tor, auch für Ben: %s" % [b])
+	_pruef(w.wartet() and w.exp_ende <= 0.0 and b is Array and b[0] and "2" in b[1], "der Lauf wartet am Nebeltor, auch für Ben: %s" % [b])
 	_pruef(main._player(1).has_node("Leuchten") and await _sieht(ben, LEUCHTET % [1, 1]) == true, "der Gastgeber leuchtet nach dem Laden weiter, auch bei Ben")
 	await _sieht(ben, TOR)
 	await _bis("Ben ist wieder im Nebeltal, der Gastgeber noch nicht", func(): return w.im_tal(ben) and not w.im_tal(1))

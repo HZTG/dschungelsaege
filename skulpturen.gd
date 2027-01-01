@@ -208,7 +208,7 @@ func fertig(s: int, fein: float, jetzt := -1.0) -> int:
 	pd().bock = {}
 	main.sync_prog.rpc(main.prog)
 	bw.wett.skulptur(s, q)
-	main._send_team(0, ("%s haben im Skulpturen-Park zusammen einen %s geschnitzt: %s (Qualität %d)" if zwei else "%s hat im Skulpturen-Park einen %s geschnitzt: %s (Qualität %d)") % [neu.von, NAMEN[neu.m], "★".repeat(sterne(q)), int(q)])
+	main._send_team(0, ("%s haben im Skulpturenpark zusammen einen %s geschnitzt: %s (Qualität %d)" if zwei else "%s hat im Skulpturenpark einen %s geschnitzt: %s (Qualität %d)") % [neu.von, NAMEN[neu.m], "★".repeat(sterne(q)), int(q)])
 	fertig_fx.rpc(slot)
 	return slot
 
@@ -283,7 +283,7 @@ func bauen() -> void:
 	_mi("ParkSchild", SCHILD, node, VIERTEL)
 	var sch := Label3D.new()
 	sch.font = main.font_bold
-	sch.text = "SKULPTUREN-PARK"
+	sch.text = "SKULPTURENPARK"
 	sch.font_size = 32
 	sch.pixel_size = 0.0045
 	sch.modulate = Color(0.3, 0.16, 0.06)
@@ -331,6 +331,7 @@ func bauen() -> void:
 		node.add_child(n)
 		var km := _mi("Besucher", Vector3.ZERO, n)
 		var bl: Label3D = preload("res://sprechblasen.gd").neu(n, 2.4)
+		main.laufregel.dazu(n, 1.4, {"fest": true})
 		besucher.append({"n": n, "k": km, "blase": bl, "i": k * 3, "halt": 0.0, "t": float(k), "pos": SCHILD + Vector3(0, 0, -1.5 - k * 2.0)})
 
 
@@ -611,7 +612,7 @@ func _karte() -> void:
 		wo = VORLAGEN + Vector3(-1.35 + m * 0.54, 1.7, 0)
 	elif _blick(BOCK + Vector3(0, 0.9, 0), 6.0, 0.85) > 0.0 or _blick(BOCK + DREH + Vector3(0, 0.9, 0), 6.0, 0.85) > 0.0:
 		s = "[b]Schnitzbock[/b]  ·  Motiv: %s\nRohling: %d Stämme (tragen oder aus dem Holzlager). Mehr Messer = schönere Figur, mehr Sterne." % [NAMEN[wahl], KOSTEN]
-		s += "\nPark-Bonus: [b]+%.2f %%[/b] Holzwert (+0,25 %% je Stern)" % ((geld_mult() - 1.0) * 100.0)
+		s += "\nParkbonus: [b]+%.2f %%[/b] Holzwert (+0,25 %% je Stern)" % ((geld_mult() - 1.0) * 100.0)
 		wo = BOCK + Vector3(-1.4, 1.9, 0)
 	else:
 		for i in figuren.size():

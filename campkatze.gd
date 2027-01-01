@@ -114,6 +114,7 @@ func _bauen() -> void:
 	for x in [Vector3(-0.1, -0.12, -0.2), Vector3(0.1, -0.12, -0.2), Vector3(-0.1, -0.12, 0.2), Vector3(0.1, -0.12, 0.2)]:
 		b.append(fk.teil(w.rumpf, GLB, "MiezeBein", x))
 	w["beine"] = b
+	main.laufregel.dazu(w.n, 0.9, {"fest": true, "huepft": true})   # sie macht selbst Platz (ausweichen), das hier ist nur der Rest
 
 
 func _process(delta: float) -> void:

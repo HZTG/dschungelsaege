@@ -35,7 +35,7 @@ const SCHIMPF := ["Unverschämtheit!", "Das gibt Ärger!", "Ich hab ZWEI Sterne 
 const TASCHEN := ["Hä? Wo ist mein ...", "DIEB! Dieb!", "Das war MEINS! Fast.", "Beklaut! Ich! Ein Profi!"]
 const ORBIT_RUF := ["Uuuaaaaaaaaah!", "Ich komm wiiieder!", "Grüßt mir die Bananen!", "Warum immer iiiich?"]
 const ORBIT_DAHEIM := ["Da oben gibt es KEINE Bananen!", "Von oben seid ihr alle winzig!", "Nochmal! Äh, ich meine: Frechheit!", "Ich hab den Mond gestreift!"]
-const JOB := ["He! Ich bin im Dienst!", "Finger weg, ich hab einen Vertrag!", "Am Schwanz ziehen kostet extra.", "Psst, der Chef guckt.", "Such dir einen Affen ohne Beruf!", "Das melde ich der Affen-Gewerkschaft!"]
+const JOB := ["He! Ich bin im Dienst!", "Finger weg, ich hab einen Vertrag!", "Am Schwanz ziehen kostet extra.", "Psst, der Chef guckt.", "Such dir einen Affen ohne Beruf!", "Das melde ich der Affengewerkschaft!"]
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"

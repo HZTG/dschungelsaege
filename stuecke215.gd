@@ -25,7 +25,7 @@ const STUECKE := [
 		["fluss", "Die Krabbe hatte etwas gesehen. Sie verriet es nur gegen Applaus. Lass sie zwicken!", "krabbe", "hund", 6, "regen", "Wir klatschen ja schon!"],
 		["berg", "Auf dem Berg stand der Hirsch. Mit Mütze! Sie hing am Geweih. Lass ihn röhren!", "hirsch", "hund", 4, "donner", "Da ist sie! Da oben!"],
 		["haus", "Ihm war nur kalt am Kopf. Da mussten alle lachen, sogar Opa. Aber nur kurz. Lass Opa schimpfen!", "opa", "hirsch", 6, "", "Er hat gelacht! Ich habe es gesehen!"]]],
-	["Das Schnecken-Rennen", "Die Schnecke hat gewonnen. Das Rennen war gestern zu Ende, aber das zählt.", [
+	["Das Schneckenrennen", "Die Schnecke hat gewonnen. Das Rennen war gestern zu Ende, aber das zählt.", [
 		["wald", "Heute ist das große Rennen: Hase gegen Schnecke! Lass den Hasen sich warm mümmeln!", "hase", "schnecke", 6, "", "Hase! Hase! Hase!"],
 		["wald", "Los! Der Hase ist weg. Die Schnecke auch, nur sieht man es noch nicht. Lass sie kriechen!", "schnecke", "vogel", 5, "", "Bewegt sie sich schon?"],
 		["fluss", "Am Fluss lag ein Krokodil. Es hielt sich für die Ziellinie. Lass es zuschnappen!", "krokodil", "hase", 6, "", "Falsches Ziel! Falsches Ziel!"],

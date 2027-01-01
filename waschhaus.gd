@@ -20,7 +20,7 @@ const STUFEN := [1, 3, 6, 10, 15, 21, 28, 36]
 const FAECHER := {"hut": ["Hut", "zk_hut", -1], "bl": ["Brille", "kn_lupe", 0], "ob": ["Hemd", "kl_ob9", 0], "ja": ["Jacke", "kl_ja8", 0],
 	"ho": ["Hose oder Rock", "kl_ho8", 0], "sc": ["Schuhe", "kl_sc10", 0], "ta": ["Tasche", "f_rucksack", 0], "hl": ["Hals", "kl_ha7", 0]}
 const FUNDE := ["Bertas Nudelholz", "Opas linke Socke", "Lumis zweite Lampe", "ein Pömpel mit Geschichte", "Fritz' Kissen (mit Fritz-Abdruck)", "ein Löffel, der Musik kann",
-	"Bongos Reserve-Banane", "das Schild 'Bitte nichts klauen'", "eine halbe Leiter", "Quakis Badehose", "eine Dose ohne Boden", "der Schlüssel zu nichts",
+	"Bongos Reservebanane", "das Schild 'Bitte nichts klauen'", "eine halbe Leiter", "Quakis Badehose", "eine Dose ohne Boden", "der Schlüssel zu nichts",
 	"eine Gans aus Gummi", "Kasimirs Kamm", "ein Pokal für den dritten Platz", "Opas Zähne (nur geliehen)", "ein Stuhl mit drei Meinungen", "die Einladung zu seinem Geburtstag",
 	"ein sehr müder Besen", "zwei linke Handschuhe", "ein Brief an jemand anderen", "ein Topf, der alles gesehen hat", "Rosis Notizbuch", "ein Stück vom Regenbogen (Handtuch)"]
 const DAHEIM_S := ["Nicht anfassen. Hab ich ehrlich geklaut.", "Das ist kein Müll. Das ist Sammlung.", "Ich habe nichts gemacht. Was fehlt denn?", "Anklopfen! Ach so. Keine Tür.", "Schöne Axt. Wäre schade drum.",
@@ -95,6 +95,7 @@ func _ort() -> void:
 	axt_n.visible = false
 	node.add_child(axt_n)
 	er = FIGUR.neu(main, node, look(), DAHEIM, 0.0)
+	main.laufregel.dazu(er, 1.1, {"aus": func(): return wer_hat != "tour" or fk.waschtour.ev.get("art", "") == "laster"})
 
 
 # ---------------------------------------------------------------- Wo ist er?

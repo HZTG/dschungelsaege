@@ -5,7 +5,7 @@ extends "res://spassort.gd"
 ## der Nächste. Kennt ihr aus dem Kapitel noch kein Lied, spielen wie immer die drei Affen. Alles rechnet jeder Rechner selbst aus Kapitel und Takt.
 
 const GLBK := "konzert198"
-const NAMEN := ["Wimpelfest", "Blütenfest", "Seifenblasen-Fest", "Glühwürmchen-Fest", "Sternenfest"]
+const NAMEN := ["Wimpelfest", "Blütenfest", "Seifenblasenfest", "Glühwürmchenfest", "Sternenfest"]
 const ORT := Vector3(-4.4, 0, -5.1)          # dort steht sonst der Affe mit dem Banjo
 const KOMMT_S := 4.0
 const TAKTE := 32                            # Schläge bis zur nächsten Überraschung

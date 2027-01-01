@@ -13,14 +13,14 @@ const ZELLE := 52.0
 const FELS_R := 0.95
 const RESPAWN := 300.0
 const ERZE := ["kupfer", "eisen", "gluterz", "kristall"]
-const ERZ_NAME := ["Kupfer-Fels", "Eisen-Fels", "Glut-Fels", "Kristall-Fels"]
+const ERZ_NAME := ["Kupferfels", "Eisenfels", "Glutfels", "Kristallfels"]
 const ERZ_STUFE := [0, 3, 7, 12]
 const MAX_STUFE := 20
 const UPG := {
 	"spitze": {"name": "Gehärtete Spitze", "txt": "+25 % Schaden an Erzfelsen", "max": 6, "ab": 0, "icon": "wz_spitzhacke"},
-	"nase": {"name": "Erz-Nase", "txt": "+12 % Chance auf doppeltes Erz", "max": 5, "ab": 2, "icon": "item_kupfer"},
-	"funke": {"name": "Glücks-Funke", "txt": "+3 % Chance auf ein Juwel", "max": 5, "ab": 5, "icon": "item_gluterz"},
-	"spuerer": {"name": "Schlüssel-Spürer", "txt": "+5 % Chance auf einen Kisten-Schlüssel", "max": 4, "ab": 3, "icon": "item_kiste"},
+	"nase": {"name": "Erznase", "txt": "+12 % Chance auf doppeltes Erz", "max": 5, "ab": 2, "icon": "item_kupfer"},
+	"funke": {"name": "Glücksfunke", "txt": "+3 % Chance auf ein Juwel", "max": 5, "ab": 5, "icon": "item_gluterz"},
+	"spuerer": {"name": "Schlüsselspürer", "txt": "+5 % Chance auf einen Kistenschlüssel", "max": 4, "ab": 3, "icon": "item_kiste"},
 }
 const BANK_PLATZ := AABB(Vector3(-1.4, 0.1, -0.9), Vector3(2.8, 2.6, 2.0))
 
@@ -107,9 +107,9 @@ func info(id: int) -> Dictionary:
 	var locked: bool = main.unlocked_zone < z
 	var hard := ""
 	if not (main.wz2 and main.wz2.hat("spitz")):
-		hard = "Erz knackst du nur mit der Spitzhacke (Werkzeug-Wand an der Schmiede)."
+		hard = "Erz knackst du nur mit der Spitzhacke (Werkzeugwand an der Schmiede)."
 	elif stufe() < ERZ_STUFE[t]:
-		hard = "%s braucht Hacken-Stufe %d (ihr habt %d). Erst leichtere Felsen hacken!" % [main.ITEMS[ERZE[t]].name, ERZ_STUFE[t], stufe()]
+		hard = "%s braucht Bergbaustufe %d (ihr habt %d). Erst leichtere Felsen hacken!" % [main.ITEMS[ERZE[t]].name, ERZ_STUFE[t], stufe()]
 	return {"name": ERZ_NAME[t], "pos": f.pos, "r": FELS_R, "h": 1.3, "hp": float(hp.get(id, fels_max(id))), "max": fels_max(id),
 		"alive": not tot.has(id), "locked": locked, "msg": "Diese Zone ist noch gesperrt." if locked else "", "hard": hard,
 		"color": main.ITEMS[ERZE[t]].color}
@@ -201,7 +201,7 @@ func req_hack(id: int, crit: bool) -> void:
 	if pl == null or main.unlocked_zone < main.zone_at(p) or main._flat(pl.global_position).distance_to(p) > 5.0:
 		return
 	if stufe() < ERZ_STUFE[t]:
-		main._tell(s, "Zu hart! %s braucht Hacken-Stufe %d." % [main.ITEMS[ERZE[t]].name, ERZ_STUFE[t]])
+		main._tell(s, "Zu hart! %s braucht Bergbaustufe %d." % [main.ITEMS[ERZE[t]].name, ERZ_STUFE[t]])
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(last_hit.get(s, 0)) < main.tool_cd() * 700.0:
@@ -220,7 +220,7 @@ func req_hack(id: int, crit: bool) -> void:
 	var n := 2 + t
 	if randf() < 0.12 * upg("nase"):
 		n *= 2
-		main._tell(s, "Erz-Nase: doppeltes Erz!")
+		main._tell(s, "Erznase: doppeltes Erz!")
 	for i in n:
 		main._server_spawn_drop(main._around(p, 1.3), ERZE[t], 0)
 	if randf() < 0.03 * upg("funke") + 0.02:
@@ -243,7 +243,7 @@ func xp_dazu(s: int, n: float) -> void:
 	h["xp"] = float(h.get("xp", 0.0)) + n
 	if stufe() > vor:
 		stufe_fx.rpc(stufe())
-		main._send_team(0, "Hacken-Stufe %d! %s" % [stufe(), _neu_text(stufe())])
+		main._send_team(0, "Bergbaustufe %d! %s" % [stufe(), _neu_text(stufe())])
 	w.senden()
 
 
@@ -253,14 +253,14 @@ func _neu_text(n: int) -> String:
 			return "Jetzt geht auch %s." % main.ITEMS[ERZE[t]].name
 	for k in UPG:
 		if int(UPG[k].ab) == n:
-			return "An der Erz-Bank gibt es jetzt: %s." % UPG[k].name
+			return "An der Erzbank gibt es jetzt: %s." % UPG[k].name
 	return "Die Spitzhacke liegt besser in der Hand."
 
 
 @rpc("authority", "call_local", "reliable")
 func stufe_fx(n: int) -> void:
 	if main.gh:
-		main.gh.banner("HACKEN-STUFE %d" % n, "Spitzhacke", _neu_text(n), Color(0.85, 0.65, 0.4), "wz_spitzhacke", "fanfare")
+		main.gh.banner("BERGBAUSTUFE %d" % n, "Spitzhacke", _neu_text(n), Color(0.85, 0.65, 0.4), "wz_spitzhacke", "fanfare")
 
 
 ## Host, aus welt6.sync_neu: wer dazukommt, sieht, welche Felsen schon zerbrochen oder angeschlagen sind
@@ -342,7 +342,7 @@ func target(pos: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Erz-Bank: Spitzhacke verbessern  (Hacken-Stufe %d)" % stufe()
+	return "[E] Erzbank: Spitzhacke verbessern  (Bergbaustufe %d)" % stufe()
 
 
 func use(_t: Array) -> void:
@@ -353,7 +353,7 @@ func blick() -> Array:
 	if bank == null or not w.schaut(bank.global_position + Vector3(0, 1.2, 0), 8.0, 0.88):
 		return []
 	var n := stufe()
-	var s := "[b]Erz-Bank[/b]  ·  Hacken-Stufe [b]%d[/b]" % n
+	var s := "[b]Erzbank[/b]  ·  Bergbaustufe [b]%d[/b]" % n
 	if n < MAX_STUFE:
 		s += "  (%d / %d Erfahrung)" % [int(xp()), int(xp_fuer(n + 1))]
 	s += "\nErzfelsen liegen im ganzen Wald. Jeder Schlag gibt Erfahrung."
@@ -362,7 +362,7 @@ func blick() -> Array:
 		erz.append(("[color=#2f7a1f]%s[/color]" if n >= ERZ_STUFE[t] else "[color=#9a3b1e]%s ab %d[/color]") % ([main.ITEMS[ERZE[t]].name] if n >= ERZ_STUFE[t] else [main.ITEMS[ERZE[t]].name, ERZ_STUFE[t]]))
 	s += "\n" + "  ·  ".join(erz)
 	if not (main.wz2 and main.wz2.hat("spitz")):
-		s += "\n[color=#9a3b1e]Erst die Spitzhacke an der Werkzeug-Wand kaufen.[/color]"
+		s += "\n[color=#9a3b1e]Erst die Spitzhacke an der Werkzeugwand kaufen.[/color]"
 	return [bank.global_position + Vector3(0, 1.8, 0) + bank.global_transform.basis.x * 1.6, main.icon_tex("wz_spitzhacke"), s]
 
 
@@ -391,9 +391,9 @@ func eintraege() -> Array:
 		if s >= int(u.max):
 			lock = "MAX"
 		elif not (main.wz2 and main.wz2.hat("spitz")):
-			lock = "Erst die Spitzhacke kaufen (Werkzeug-Wand)"
+			lock = "Erst die Spitzhacke kaufen (Werkzeugwand)"
 		elif stufe() < int(u.ab):
-			lock = "Ab Hacken-Stufe %d" % int(u.ab)
+			lock = "Ab Bergbaustufe %d" % int(u.ab)
 		var hat_erz := _erz_da(ek[0]) >= int(ek[1])
 		var kann: bool = main.money >= p and hat_erz
 		out.append({"id": "h_" + k, "icon": u.icon, "name": u.name, "stufe": s, "max": int(u.max), "effekt": "%s pro Stufe" % u.txt,

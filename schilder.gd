@@ -31,7 +31,7 @@ func bauen() -> void:
 		wm.vertex_color_use_as_albedo = true
 		wm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 		w.material = wm
-		wimpel = _mm("Schild-Wimpel", w, true)
+		wimpel = _mm("Schildwimpel", w, true)
 	setzen()
 
 

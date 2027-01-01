@@ -788,7 +788,7 @@ func _teil_fx(a: String, i: int) -> void:
 				for k in ([i, i + 5] if a == "baum" else [i]):
 					_kippt(a, k, 0.0 if k == i else 0.6)
 		"bernstein":
-			main.notify_local(["Im Bernstein steckt Opas alte Mütze!", "Im Bernstein steckt eine kleine Holz-Lok!", "Im Bernstein steckt eine winzige Axt. Die war bestimmt von Hauke!"][i])
+			main.notify_local(["Im Bernstein steckt Opas alte Mütze!", "Im Bernstein steckt eine kleine Holzlok!", "Im Bernstein steckt eine winzige Axt. Die war bestimmt von Hauke!"][i])
 			main.confetti_at(o)
 		"balken", "stufe", "lift", "heim":
 			ton("fanfare", o, -4.0, 1.2)

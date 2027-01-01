@@ -34,10 +34,10 @@ const QUATSCH := ["Nudelsieb", "Blumentopf", "Gummistiefel", "Eimer", "Lampensch
 const WITZ := ["Hält dicht. Fast.", "Bitte einmal am Tag gießen.", "Der linke. Der rechte ist noch in Benutzung.", "Für schlechtes Wetter und gute Laune.",
 	"Damit dir ein Licht aufgeht!", "Der Vogel wohnt noch drin. Sei nett.", "Frag nicht, wo der herkommt.", "Ganz frisch. Von letzter Woche."]
 const TIPPS := [
-	"Tipp: Gleich neben dem Affen-König liegt das Affen-Dorf. Dort ist ein Baumhaus eingestürzt. Bring Balduin Holz.",
+	"Tipp: Gleich neben dem Affenkönig liegt das Affendorf. Dort ist ein Baumhaus eingestürzt. Bring Balduin Holz.",
 	"Tipp: Hilfst du den Affen, werden viele von ihnen deine Freunde. Sie winken dir dann im Wald zu. Klauen tun sie trotzdem.",
-	"Tipp: Trudi im Affen-Versteck tauscht eine Banane gegen etwas viel Lustigeres. Du trägst es dann auf dem Kopf.",
-	"Tipp: Läute die Glocke am Affen-Theater. Die Affen spielen vor, was ihr gestern gemacht habt.",
+	"Tipp: Trudi im Affenversteck tauscht eine Banane gegen etwas viel Lustigeres. Du trägst es dann auf dem Kopf.",
+	"Tipp: Läute die Glocke am Affentheater. Die Affen spielen vor, was ihr gestern gemacht habt.",
 ]
 
 var main: Node
@@ -518,7 +518,7 @@ func _host(_dt: float) -> void:
 		return
 	if not st().has("ruf"):
 		daten()["ruf"] = true
-		main.notify.rpc("Es kracht im Wald! Beim Affen-König ist ein Baumhaus eingestürzt.")
+		main.notify.rpc("Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt.")
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	for peer in koepfe.keys():
 		if float(koepfe[peer][1]) < jetzt or main._player(peer) == null:
@@ -679,7 +679,7 @@ func req_tausch() -> void:
 		if hat.size() == 8:
 			var m: float = fk.preis(40.0)
 			main.money += m
-			main._send_team(0, "Alle acht Quatsch-Hüte stehen im Regal der Affen! Trudi ist gerührt und schenkt euch ihr Taschengeld.  +%s" % main.fmt(m))
+			main._send_team(0, "Alle acht Quatschhüte stehen im Regal der Affen! Trudi ist gerührt und schenkt euch ihr Taschengeld.  +%s" % main.fmt(m))
 	main.sync_prog.rpc(main.prog)
 	tausch_fx.rpc(s, i)
 	await get_tree().create_timer(2.3).timeout

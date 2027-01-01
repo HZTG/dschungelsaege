@@ -465,7 +465,7 @@ func selbsttest() -> Array:
 			var alt_l := liste
 			liste = [k]
 			if main.hud2.abgabe(k.pos + Vector3(1, 0, 1)).distance_to(k.pos) > R:
-				f.append("Ziel-Karte zeigt neben den Kreis zum Verkaufen")
+				f.append("Zielkarte zeigt neben den Kreis zum Verkaufen")
 			liste = alt_l
 		if main.carry.get(me, 0) != 0 or (id == "truhe" and main.wood_store != 2) or (id != "truhe" and main.money <= vor):
 			f.append("kreis %s nimmt nichts: holz %d lager %d geld %.1f" % [id, main.carry.get(me, 0), main.wood_store, main.money - vor])

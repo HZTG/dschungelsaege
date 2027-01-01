@@ -11,9 +11,9 @@ const TAFEL := Vector3(1.75, 0, 1.6)
 ## [Satz, Sache aus der Tasche oder "", Prompt, so oft drücken, Dank]
 const WUNSCH := [
 	["Kellner! Eine Banane, bitte. Gerührt, nicht geschüttelt!", "banane", "Eine Banane servieren", 1, "Mmmh! Sie schmeckt nach Urlaub!"],
-	["Mein Rücken brennt! Sonnencreme, bitte! Ich habe nur keinen Rücken ohne Fell.", "", "Sonnencreme auftragen", 6, "Aaah! Jetzt rieche ich wie ein Kokos-Kuchen."],
+	["Mein Rücken brennt! Sonnencreme, bitte! Ich habe nur keinen Rücken ohne Fell.", "", "Sonnencreme auftragen", 6, "Aaah! Jetzt rieche ich wie ein Kokoskuchen."],
 	["Es ist sooo heiß. Könnte mich jemand fächeln? Bitte? Danke!", "", "Luft zufächeln", 6, "Herrlich! Wie zu Hause auf dem Ast."],
-	["Ein Kokosnuss-Getränk! Mit Schirmchen! Und Schirmchen!", "kokos", "Eine Kokosnuss bringen", 1, "Das Schirmchen esse ich zuerst!"],
+	["Ein Kokosnussgetränk! Mit Schirmchen! Und Schirmchen!", "kokos", "Eine Kokosnuss bringen", 1, "Das Schirmchen esse ich zuerst!"],
 	["Das Meer ist zu weit weg. Könnten Sie es näher stellen?", "", "Meeresrauschen machen", 4, "Schhhh ... schhhh ... Ja! Jetzt höre ich es!"],
 	["Mein Kopfkissen ist zu laut. Bitte ausschütteln!", "", "Das Kissen ausschütteln", 5, "Viel besser. Jetzt flüstert es nur noch."],
 	["Animation! Ich will Animation! Tanzen Sie mal!", "", "Einen Tanz vorführen", 5, "Bravo! Peinlich, aber bravo!"],
@@ -149,7 +149,7 @@ func _process(delta: float) -> void:
 			main.play_sfx("kamera", kamera.global_position)
 			main.chips(kamera.global_position + Vector3(0, 0.3, 0), Color(1, 1, 0.9), 14)
 			if wunsch.is_empty() and danke_t <= 0.0:
-				_sagt(2, ["Bitte lächeln! Sagt mal: Banaaane!", "Noch eins! Diesmal mit weniger Gesicht!", "Das wird das neue Titelbild vom Affen-Blatt!"][randi() % 3], 3.5)
+				_sagt(2, ["Bitte lächeln! Sagt mal: Banaaane!", "Noch eins! Diesmal mit weniger Gesicht!", "Das wird das neue Titelbild vom Affenblatt!"][randi() % 3], 3.5)
 	if blase.visible and wunsch.is_empty() and danke_t <= 0.0:
 		blase.visible = false
 

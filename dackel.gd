@@ -22,11 +22,11 @@ const TAETER := [
 	["holz", "Martha", "SpStiefel", "SpFaden", false, 6, "Hut_koehler"], ["holz", "Jupp", "SpStiefel", "SpHonig", true, 7, "Hut_traeger"],
 	["affe", "Äffin Lola", "SpPfoten", "SpHonig", false, 0, ""], ["tukan", "Tukan Pablo", "SpKrallen", "SpFaden", true, 0, "Hut_saeger"]]
 const WURST := ["dackel", "Inspektor Wurst", "SpPfoten", "SpFaden", false, 0, ""]
-const SPUR := {"SpPfoten": ["Pfoten-Abdrücke", "Pfoten! Also jemand mit Pfoten. Ich bin gut."], "SpStiefel": ["Stiefel-Abdrücke", "Stiefel! Größe: ja."], "SpKrallen": ["Krallen-Abdrücke", "Drei Zehen vorn. Der Täter hat Vogelfüße!"],
+const SPUR := {"SpPfoten": ["Pfotenabdrücke", "Pfoten! Also jemand mit Pfoten. Ich bin gut."], "SpStiefel": ["Stiefelabdrücke", "Stiefel! Größe: ja."], "SpKrallen": ["Krallenabdrücke", "Drei Zehen vorn. Der Täter hat Vogelfüße!"],
 	"SpFeder": ["eine Feder", "Eine Feder. Sie kitzelt. Ha ... hatschi!"], "SpKruemel": ["Krümel", "Krümel! Ich habe sie gesichert. In meinem Bauch."], "SpKnopf": ["ein blauer Knopf", "Ein Knopf! Irgendwo rutscht jetzt eine Hose."],
-	"SpFaden": ["ein roter Faden", "Ein roter Faden! Endlich hat dieser Fall einen."], "SpFell": ["graues Fell", "Ein Büschel Fell. Grau. Riecht nach Seife."], "SpHonig": ["Honig-Tropfen", "Honig! Ich klebe fest. Bitte ziehen."]}
+	"SpFaden": ["ein roter Faden", "Ein roter Faden! Endlich hat dieser Fall einen."], "SpFell": ["graues Fell", "Ein Büschel Fell. Grau. Riecht nach Seife."], "SpHonig": ["Honigtropfen", "Honig! Ich klebe fest. Bitte ziehen."]}
 ## Diebesgut: [Modell in camp213, Name, wem es gehört]
-const DING := [["MarEnte", "die Gummi-Ente", "Rüdiger, der Ente"], ["MarKissen", "das Mittagsschlaf-Kissen", "dem Nachtwächter"], ["MarSchirm", "der Regenschirm", "dem Wetterfrosch"], ["MarTrommel", "die Trommel", "der Band"],
+const DING := [["MarEnte", "die Gummiente", "Rüdiger, der Ente"], ["MarKissen", "das Mittagsschlafkissen", "dem Nachtwächter"], ["MarSchirm", "der Regenschirm", "dem Wetterfrosch"], ["MarTrommel", "die Trommel", "der Band"],
 	["MarWecker", "der Wecker", "allen Frühaufstehern"], ["MarBuch", "das Kochbuch", "der Bäckerin"], ["MarKanne", "die Gießkanne", "dem Zimmerbaum"], ["MarTopf", "die Sonnenblume", "Opa Ewald"]]
 const AUSREDE_A := ["Zur Tatzeit habe ich mit offenen Augen geschlafen.", "Ich war den ganzen Tag im Baum. Im selben. Er war im Weg.", "Ich habe Kartoffeln gezählt. Es waren vier. Dann noch einmal vier.", "Ich habe meinem Schatten das Tanzen beigebracht.",
 	"Ich stand Schlange. Da war aber niemand vor mir.", "Ich habe mich versteckt. Vor mir selbst. Ich habe verloren!", "Ich war beim Friseur. Man sieht es nicht, ich weiß.", "Ich habe einen Pilz bewacht. Er ist nicht geflohen.",
@@ -37,7 +37,7 @@ const GRUND := ["Ich wollte es nur kurz ausleihen. Für immer!", "Es hat mich so
 	"Es lag da so allein herum. Neben seinem Besitzer.", "Ich wollte sehen, ob jemand ermittelt. Und ihr seid so gut!", "Ich sammle Sachen, die mit einem Buchstaben anfangen!"]
 const FALSCH := ["%s ist empört! Und unschuldig. Und jetzt beleidigt.", "%s lacht so laut, dass ein Vogel umfällt. Das war der Falsche.", "%s hat wirklich geschlafen. Man sieht noch den Abdruck vom Löffel auf der Backe.",
 	"%s möchte eine Entschuldigung. Und einen Keks. Den Keks zuerst."]
-const RANG := [[0, "Schnüffel-Lehrling"], [2, "Hilfs-Schnüffler"], [5, "Spürnase"], [10, "Ober-Spürnase"], [18, "Kommissar Bauchgefühl"], [30, "Legende mit Lupe"]]
+const RANG := [[0, "Schnüffellehrling"], [2, "Hilfsschnüffler"], [5, "Spürnase"], [10, "Oberspürnase"], [18, "Kommissar Bauchgefühl"], [30, "Legende mit Lupe"]]
 const RUHE := ["Der Fall ist gelöst. Ich esse jetzt die Beweise.", "Morgen verschwindet bestimmt wieder etwas. Hoffentlich nicht meine Wurst.", "Ich heiße Wurst. Nein, ich bin keine. Bitte nicht nachprüfen.", "Ein guter Detektiv schläft nie. Ich bin ein sehr guter ... chrrr."]
 const GESCHICHTE := "%s ist weg! Gestohlen von: noch unbekannt. Gehört: %s. Ich habe schon eine Spur. Ich sitze darauf."
 

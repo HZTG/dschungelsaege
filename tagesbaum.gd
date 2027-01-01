@@ -6,7 +6,7 @@ extends "res://wald216.gd"
 const ARTEN := [
 	["socken", "Socken-Baum", "Socke", "An einem Baum hängen heute lauter Socken. Keine zwei passen zusammen."],
 	["glocken", "Glocken-Baum", "BaumGlocke", "Ein Baum hängt heute voller Glocken. Hau darauf, dann spielt er ein Lied."],
-	["laternen", "Laternen-Baum", "BaumLampion", "Jemand hat einen Baum mit Lampions geschmückt. Sie gehen erst an, wenn man hackt."],
+	["laternen", "Laternenbaum", "BaumLampion", "Jemand hat einen Baum mit Lampions geschmückt. Sie gehen erst an, wenn man hackt."],
 	["popcorn", "Popcorn-Baum", "BaumPopcorn", "Einem Baum war gestern zu heiß. Jetzt wächst Popcorn daran."],
 	["schirme", "Regenschirm-Baum", "BaumSchirm", "Ein Baum hat Angst vor Regen. Er hat heute zwölf Regenschirme dabei."],
 	["herzen", "Verliebter Baum", "BaumHerz", "Ein Baum ist verliebt. Er sagt nicht, in wen. Aber er wird ganz rot."],

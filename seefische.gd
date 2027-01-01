@@ -15,8 +15,8 @@ const ARTEN := {
 	"tulpe": {"name": "Tulpine", "teil": "SfTulpe", "bild": "sf_tulpe", "g": [100, 800], "lang": 0.95, "wann": "Kommt nur im Frühling.", "satz": "Sie blüht auch unter Wasser."},
 	"sonne": {"name": "Sonnen-Siggi", "teil": "SfSonne", "bild": "sf_sonne", "g": [400, 2600], "lang": 1.05, "wann": "Kommt nur im Sommer, wenn es hell ist.", "satz": "Er macht hier eigentlich Urlaub."},
 	"laub": {"name": "Laubert", "teil": "SfLaub", "bild": "sf_laub", "g": [100, 700], "lang": 1.0, "wann": "Kommt nur im Herbst.", "satz": "Er denkt, er ist gut versteckt."},
-	"eis": {"name": "Bibber-Barsch", "teil": "SfEis", "bild": "sf_eis", "g": [300, 2200], "lang": 1.0, "wann": "Kommt nur im Winter.", "satz": "Den Schal hat er selbst gestrickt."},
-	"opa": {"name": "Opa Moos", "teil": "SfOpa", "bild": "sf_opa", "g": [8000, 25000], "lang": 1.5, "wann": "Kommt nur in Regen-Nächten. Sehr selten!", "satz": "Er war schon hier, bevor es Wasser gab."},
+	"eis": {"name": "Bibberbarsch", "teil": "SfEis", "bild": "sf_eis", "g": [300, 2200], "lang": 1.0, "wann": "Kommt nur im Winter.", "satz": "Den Schal hat er selbst gestrickt."},
+	"opa": {"name": "Opa Moos", "teil": "SfOpa", "bild": "sf_opa", "g": [8000, 25000], "lang": 1.5, "wann": "Kommt nur in Regennächten. Sehr selten!", "satz": "Er war schon hier, bevor es Wasser gab."},
 }
 const EXTRA := [
 	{"name": "Steg", "teil": "BiberSteg", "arten": ["klecks", "laterne"], "pos": Vector3(-6.15, 0, 0.75), "ry": -PI / 2, "satz": "Jetzt stehst du über dem Wasser und kommst besser an die Fische heran."},
@@ -50,7 +50,7 @@ var probe := ""                # nur Tests und Bilder: "tag regen jahr"
 
 func _init() -> void:
 	ab = 9
-	titel = "Fisch-Regal"
+	titel = "Fischregal"
 	neu_text = "Hier hängt der größte Fang von jeder Art aus dem Bibersee."
 	icon = "sf_klecks"
 	PLATZ = AABB(Vector3(-2.7, 0.1, -0.9), Vector3(5.4, 2.8, 1.8))
@@ -224,7 +224,7 @@ func fx(was: String, s: int, art: String, g: int) -> void:
 		return
 	if not fk.nah(fk.biber.node, 60.0):
 		if was == "rekord":
-			main._tell(main._my_id(), tr("%s hat einen neuen Fisch-Rekord: %s mit %s.") % [nm, tr(ARTEN[art].name), gewicht(g)])
+			main._tell(main._my_id(), tr("%s hat einen neuen Fischrekord: %s mit %s.") % [nm, tr(ARTEN[art].name), gewicht(g)])
 		return
 	var o := _schatten_ort(art)
 	_kescher(p, o)
@@ -246,9 +246,9 @@ func fx(was: String, s: int, art: String, g: int) -> void:
 	for b in fk.biber.tiere_:
 		b.freut = 4.0
 	if was == "neu":
-		main.show_banner(tr("NEUE ART: %s") % tr(ARTEN[art].name).to_upper(), "%s %s" % [tr(ARTEN[art].satz), tr("Er hängt jetzt im Fisch-Regal.")])
+		main.show_banner(tr("NEUE ART: %s") % tr(ARTEN[art].name).to_upper(), "%s %s" % [tr(ARTEN[art].satz), tr("Er hängt jetzt im Fischregal.")])
 	else:
-		main.show_banner("NEUER FISCH-REKORD", tr("%s hat %s gefangen: %s!") % [nm, tr(ARTEN[art].name), gewicht(g)])
+		main.show_banner("NEUER FISCHREKORD", tr("%s hat %s gefangen: %s!") % [nm, tr(ARTEN[art].name), gewicht(g)])
 
 
 ## Kescher fliegt kurz von der Hand zum Schatten und zurück
@@ -493,7 +493,7 @@ func target(_p: Vector3) -> Array:
 
 func prompt(z: Array) -> String:
 	match z[0]:
-		"regal": return "[E] Fisch-Regal ansehen"
+		"regal": return "[E] Fischregal ansehen"
 		"rutsche": return "[E] Rutschen"
 		"schatten": return "[E] Kescher auswerfen"
 	return "Schau auf einen Schatten im Wasser, dann wirfst du den Kescher aus."
@@ -640,7 +640,7 @@ func posen() -> void:
 			main._pose(fk.biber.welt(x[1]), fk.biber.welt(x[2]), x[4])
 			await get_tree().create_timer(2.5).timeout
 			if x[0] == "t179_fang":
-				main.show_banner("NEUER FISCH-REKORD", tr("%s hat %s gefangen: %s!") % ["Adrian", tr("Sonnen-Siggi"), gewicht(2100)])
+				main.show_banner("NEUER FISCHREKORD", tr("%s hat %s gefangen: %s!") % ["Adrian", tr("Sonnen-Siggi"), gewicht(2100)])
 				await get_tree().create_timer(0.8).timeout])
 	main.shot_posen.append(["t179_wunsch", func():
 		see.call({"r": viel.r, "hat": {}, "w": ["klecks", "laterne", "hecht"], "x": 1}, "tag 0 1")

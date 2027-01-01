@@ -382,7 +382,7 @@ func selbsttest() -> Array:
 
 # ================================================================ Kontrollbilder (--sprechblasen)
 
-const PROBE := ["Willkommen im Affen-Museum! Alles hier ist uralt. Von letzter Woche.", "HONK! Halt, wer da? Ach, du bist es.", "Kennst du noch Ada? Letzte Runde 402 Bäume! Die Bäume kennen Ada auch noch.",
+const PROBE := ["Willkommen im Affenmuseum! Alles hier ist uralt. Von letzter Woche.", "HONK! Halt, wer da? Ach, du bist es.", "Kennst du noch Ada? Letzte Runde 402 Bäume! Die Bäume kennen Ada auch noch.",
 	"Ein Affe hat Berta gewinkt. Danach fehlte ein Brot.", "So spät noch wach? Hut ab.", "Gesucht: ein linker Stiefel. Er riecht nach Käse.", "Das war alles! Der Eintritt kostet zwei Bananen. Ach was, hier, nehmt welche."]
 
 func posen() -> void:

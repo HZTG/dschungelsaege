@@ -378,8 +378,8 @@ func use(t: Array) -> void:
 	tw.tween_property(m, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
-const ENGPASS := {0: "Bretter-Lager voll: Trocken-Ofen ausbauen!", 1: "Pellet-Lager voll: der Ofen braucht mehr Tempo.",
-	2: "Trockenbretter-Lager voll: Schreinerei ausbauen!", 3: "Möbel-Lager voll: Verkaufskiste ausbauen!"}
+const ENGPASS := {0: "Bretterlager voll: Trockenofen ausbauen!", 1: "Pelletlager voll: der Ofen braucht mehr Tempo.",
+	2: "Trockenbretterlager voll: Schreinerei ausbauen!", 3: "Möbellager voll: Verkaufskiste ausbauen!"}
 const WARTET := {0: "wartet auf Stämme: wirf Holz in den Trichter", 1: "wartet auf Sägespäne (3 pro Pellet)",
 	2: "wartet auf Bretter von der Bandsäge", 3: "wartet auf Trockenbretter (3 pro Möbel)", 4: "wartet auf fertige Ware"}
 

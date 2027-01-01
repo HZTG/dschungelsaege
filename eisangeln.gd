@@ -7,13 +7,13 @@ extends "res://winterspiel.gd"
 ## [Name, was es sagt, was Pinkus dazu sagt]
 const FAENGE := [
 	["ein Wecker", "RIIING! Es ist zu früh! Es ist immer zu früh!", "Sechs Jahre habe ich verschlafen. Danke."],
-	["eine Teekanne", "Vorsicht, der Tee ist seit 1974 kalt.", "Mit Fisch-Geschmack. Gibt es nirgends sonst."],
+	["eine Teekanne", "Vorsicht, der Tee ist seit 1974 kalt.", "Mit Fischgeschmack. Gibt es nirgends sonst."],
 	["ein Rollschuh", "Hast du meinen Bruder gesehen? Er ist links.", "Der taugt hier nichts. Ich habe es probiert. Zweimal."],
 	["ein Brief vom Fisch", "Lieber Angler, wir ziehen um. Gruß, der Fisch.", "Sie schreiben mir auch. Nie etwas Nettes."],
 	["ein Telefon", "Hallo? Es ist für dich. Der Fisch ist dran.", "Leg auf. Er will nur wissen, ob du aufgegeben hast."],
 	["eine Unterhose", "Guck nicht so. Ich war auch mal neu.", "Die suche ich seit Dienstag! Ich meine: Die kenne ich nicht."],
 	["ein Klodeckel", "Endlich frische Luft!", "Glückwunsch. Jetzt fehlt nur noch der Rest vom Bad."],
-	["eine Quietsche-Ente", "QUAAAK! Ich habe da unten gewohnt!", "Setz sie zurück. Sie zahlt Miete."],
+	["eine Quietscheente", "QUAAAK! Ich habe da unten gewohnt!", "Setz sie zurück. Sie zahlt Miete."],
 	["ein Fahrradlenker", "Klingeling! Der Rest vom Rad kommt später.", "Ein Hai hat das Rad. Er kann nicht lenken."],
 	["ein echter Fisch", "Haben Sie einen Termin?", "Ein FISCH?! Wie peinlich. Wirf ihn weg, bevor es jemand sieht."],
 ]

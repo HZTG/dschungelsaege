@@ -11,18 +11,18 @@ const WECK_WEG := 11.0
 const GLB_W := "res://models/wunder.glb"  # art/wunder.py
 ## Zone -> [Name, was es kann, Farbe, Schild, Modell (leer = Blickfang der Zone)]
 const WUNDER := {
-	14: ["Wirbel-Laub", "Das Laub trägt euch: 6 % schneller laufen", Color(1.0, 0.6, 0.2), "Laub", ""],
-	15: ["Ufer-Frosch", "Frösche helfen tragen: 4 Stämme mehr im Rucksack", Color(0.5, 1.0, 0.45), "Frosch", "UferFrosch"],
-	16: ["Glut-Säulen", "Warme Rinde: Harz tropft doppelt so oft", Color(1.0, 0.45, 0.15), "Glut", ""],
+	14: ["Wirbellaub", "Das Laub trägt euch: 6 % schneller laufen", Color(1.0, 0.6, 0.2), "Laub", ""],
+	15: ["Uferfrosch", "Frösche helfen tragen: 4 Stämme mehr im Rucksack", Color(0.5, 1.0, 0.45), "Frosch", "UferFrosch"],
+	16: ["Glutsäulen", "Warme Rinde: Harz tropft doppelt so oft", Color(1.0, 0.45, 0.15), "Glut", ""],
 	17: ["Frischer Trieb", "Neues Leben: jeder zwölfte Baum gibt einen Stamm mehr", Color(0.65, 1.0, 0.35), "Trieb", ""],
-	18: ["Riesen-Geode", "Klarer Blick: Schläge genau im Takt treffen härter", Color(0.45, 0.85, 1.0), "Geode", ""],
-	19: ["Sprung-Pilz", "Federnde Füße: 15 % höher springen", Color(0.65, 0.5, 1.0), "Pilz", "Riesenpilz"],
-	20: ["Moos-Riese", "Langer Atem: die Combo wächst 20 Schläge weiter", Color(0.7, 0.95, 0.7), "Moos", "Moosstamm"],
+	18: ["Riesengeode", "Klarer Blick: Schläge genau im Takt treffen härter", Color(0.45, 0.85, 1.0), "Geode", ""],
+	19: ["Sprungpilz", "Federnde Füße: 15 % höher springen", Color(0.65, 0.5, 1.0), "Pilz", "Riesenpilz"],
+	20: ["Moosriese", "Langer Atem: die Combo wächst 20 Schläge weiter", Color(0.7, 0.95, 0.7), "Moos", "Moosstamm"],
 	21: ["Mondtor", "Blütenwind: Domino ist eine Stufe stärker", Color(1.0, 0.65, 0.8), "Mondtor", ""],
-	22: ["Goldene Axt", "Goldene Hände: 8 % mehr Geld beim Verkaufen", Color(1.0, 0.82, 0.25), "Gold-Axt", ""],
+	22: ["Goldene Axt", "Goldene Hände: 8 % mehr Geld beim Verkaufen", Color(1.0, 0.82, 0.25), "Goldaxt", ""],
 	23: ["Gefallener Stern", "Sternenlicht: nachts 10 % mehr Schaden", Color(0.75, 0.85, 1.0), "Stern", ""],
 	24: ["Singender Kristall", "Reiner Klang: kritische Treffer sind stärker", Color(0.85, 0.95, 1.0), "Kristall", "KristallGruppe"],
-	25: ["Runen-Tor", "Altes Wissen: ihr findet öfter neue Äxte", Color(0.75, 0.4, 1.0), "Runen", ""],
+	25: ["Runentor", "Altes Wissen: ihr findet öfter neue Äxte", Color(0.75, 0.4, 1.0), "Runen", ""],
 }
 
 var figuren := {}            # Zone -> MeshInstance3D auf dem Sockel
@@ -36,7 +36,7 @@ var ziel_land: Node3D        # Landmarke im Blick (lokal)
 
 func _init() -> void:
 	ab = VON
-	titel = "Wunder-Garten"
+	titel = "Wundergarten"
 	neu_text = "Zwölf Wunder schlafen in den fernen Zonen. Weckt sie!"
 	icon = "wu_22"
 	PLATZ = AABB(Vector3(-4.0, 0.1, -3.4), Vector3(8.0, 5.0, 6.9))
@@ -351,7 +351,7 @@ func _nah(delta: float) -> void:
 		(lampen[z] as Node3D).rotation.z = sin(t() * 1.3 + i) * 0.08
 		i += 1
 	if _ziel():
-		fk.karte(welt(Vector3(0, 2.4, 0.6)), icon, "[b]Wunder-Garten[/b]\n%d von %d Wundern sind wach" % [anzahl(), WUNDER.size()])
+		fk.karte(welt(Vector3(0, 2.4, 0.6)), icon, "[b]Wundergarten[/b]\n%d von %d Wundern sind wach" % [anzahl(), WUNDER.size()])
 
 
 func _land_ziel() -> bool:
@@ -392,7 +392,7 @@ func use(z_: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("WUNDER-GARTEN  %d / %d" % [anzahl(), WUNDER.size()], icon, "Fäll Bäume in der Zone, dann weck das Wunder an seinem Ort.")
+	kopf("WUNDERGARTEN  %d / %d" % [anzahl(), WUNDER.size()], icon, "Fäll Bäume in der Zone, dann weck das Wunder an seinem Ort.")
 	var ra: GridContainer = main.guistil.raster(main.overlay_body)
 	for z in WUNDER:
 		var w: Array = WUNDER[z]

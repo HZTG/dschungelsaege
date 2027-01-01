@@ -21,13 +21,13 @@ const BELAG := {
 	"moos": ["Moos", "ur_blatt", Color(0.36, 0.6, 0.22), -1, "Waldboden", "Schmeckt grün. Und ein bisschen nach Käfer.", ""],
 	"spaene": ["Sägespäne", "fab_trichter", Color(0.87, 0.68, 0.42), -2, "Sägewerk", "Knusprig. Sehr, sehr knusprig.", ""],
 	"kiesel": ["Kieselsteine", "hi_stein", Color(0.6, 0.62, 0.64), -3, "Steinbruch", "Knack. War das der Kiesel oder mein Zahn?", ""],
-	"pilz": ["Dschungel-Pilz", "item_pilz", Color(0.85, 0.15, 0.12), 2, "Pilzwald", "Der Pilz hat gezwinkert. Bestimmt.", "pilz"],
+	"pilz": ["Dschungelpilz", "item_pilz", Color(0.85, 0.15, 0.12), 2, "Pilzwald", "Der Pilz hat gezwinkert. Bestimmt.", "pilz"],
 	"banane": ["Banane", "item_banane", Color(1.0, 0.88, 0.2), 1, "Affenkönig", "Die Affen hinter dem Ofen klatschen.", "banane"],
 	"kokos": ["Kokosnuss", "item_kokos", Color(0.98, 0.95, 0.88), 1, "Palmenstrand", "Urlaub im Mund. Mit Schale.", "kokos"],
 	"grillfisch": ["Grillfisch", "item_grillfisch", Color(0.75, 0.48, 0.22), 2, "Hafen", "Der Fisch schaut dich an. Iss schneller.", "grillfisch"],
 	"harz": ["Harz", "item_harz", Color(0.85, 0.45, 0.06), -1, "Klebefest", "Mmmpf! Mmmpf mmmpf! (Der Mund klebt.)", "harz"],
 	"stiefel": ["Alter Stiefel", "item_stiefel", Color(0.4, 0.26, 0.15), -3, "Wanderer", "Zäh, aber mit viel Lebenserfahrung.", "stiefel"],
-	"ente": ["Gummi-Ente", "item_ente", Color(1.0, 0.85, 0.15), -2, "Badewanne", "Quietsch! Bei jedem Bissen: Quietsch!", "ente"],
+	"ente": ["Gummiente", "item_ente", Color(1.0, 0.85, 0.15), -2, "Badewanne", "Quietsch! Bei jedem Bissen: Quietsch!", "ente"],
 	"kohle": ["Holzkohle", "item_kohle", Color(0.15, 0.15, 0.15), -2, "Vulkan", "Gut durchgebacken. Seit letztem Jahr.", "kohle"],
 }
 const WER := ["Berta", "Alwin", "Direktor Zick", "Kasimir", "Das Huhn mit dem Helm"]
@@ -297,7 +297,7 @@ func _fertig() -> void:
 	else:
 		main._send_team(0, tr("Frisch aus dem Ofen: %s! Gebacken von %s. Der Tisch steht in der Köhlerei.") % [taufe(d.b), d.koch])
 	if war < BELAG.size() and alle.size() == BELAG.size():
-		main._send_team(0, "Ihr habt wirklich alles auf eine Pizza gelegt, was es gibt. Ihr seid jetzt Pizza-Meister, und die Affen schicken Raketen!")
+		main._send_team(0, "Ihr habt wirklich alles auf eine Pizza gelegt, was es gibt. Ihr seid jetzt Pizzameister, und die Affen schicken Raketen!")
 		for p in main.players_node.get_children():
 			main._give(p.peer_id, "feuerwerk", 2)
 	main.sync_prog.rpc(main.prog)

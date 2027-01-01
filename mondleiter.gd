@@ -17,7 +17,7 @@ const SITZ := [Vector3(-0.28, 0.12, 0.25), Vector3(0.28, 0.12, 0.25), Vector3(-0
 const HAUER := 52.0           # so viele Schläge braucht einer allein ohne ein einziges Stück Holz
 const DREH := 8               # Drehungen je Birne
 const FARBEN := [Color(1.0, 0.97, 0.86), Color(1.0, 0.62, 0.85), Color(0.55, 1.0, 0.9), Color(1.0, 0.8, 0.4)]
-const BIRNEN := ["Standard-Birne, vier Milliarden Jahre Garantie", "Birne in Rosa, war im Angebot", "Birne in Türkis, passt zu den Fröschen", "Birne in Gold, die gute für Besuch"]
+const BIRNEN := ["Standardbirne, vier Milliarden Jahre Garantie", "Birne in Rosa, war im Angebot", "Birne in Türkis, passt zu den Fröschen", "Birne in Gold, die gute für Besuch"]
 const HALLO := ["HALLO! Die Birne vom Mond ist durch!", "Ersatz habe ich. Aber keine Leiter. Und sehr kurze Beine."]
 ## ab so viel Prozent sagt der Hausmeister das einmal
 const HOEHE := [[12, "Schon höher als der Bär! Also, als der sitzende Bär."], [28, "Die Vögel haben sich beschwert. Sie wollen Fenster in der Leiter."], [45, "Wir haben gerade eine Wolke durchbohrt. Sie ist beleidigt."],

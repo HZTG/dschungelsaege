@@ -52,7 +52,7 @@ func liste(feld: int) -> Array:
 			a.append(["v%d" % i, vb.ORTE[i][4], "vb_%s" % ["stumpf", "dorf", "wurzel", "labyrinth", "garten", "murmel", "karussell"][VERBORGEN.find(i)], int(vb.ORTE[i][2]), vb.entdeckt(i),
 				h if h != "" else tr("Vier Stücke einer alten Karte liegen im Wald. Zusammen zeigen sie den Weg.")])
 		var af: Node = fk.affendorf
-		a.append(["a", "Affen-Dorf", "affenkoenig", af.AB_ZONE, af.q() > 0, tr("Im Wald gibt es ein Dorf, in dem nur Affen wohnen. Ihr Baumhaus ist kaputt.")])
+		a.append(["a", "Affendorf", "affenkoenig", af.AB_ZONE, af.q() > 0, tr("Im Wald gibt es ein Dorf, in dem nur Affen wohnen. Ihr Baumhaus ist kaputt.")])
 		for m in [fk.fern_mammut, fk.fern_popcorn, fk.fern_pilz, fk.fern_schafe, fk.fern_kranich, fk.fern_streit, fk.fern_netz, fk.fern_domino, fk.fern_tilda, fk.vogelband, fk.fern_schlange, fk.fern_ameisenbaer, fk.fern_kroko, fk.fern_maschine, fk.fern_axtbaum, fk.fern_zeit, fk.fern_karla, fk.fern_skelett]:  # Runde 210
 			a.append(["f%d" % m.wild, m.name_da, "sz_fern%d" % m.wild, m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
 		for m in [fk.kullertal, fk.yeti, fk.wintertal]:  # Runde 215, 217
@@ -62,7 +62,7 @@ func liste(feld: int) -> Array:
 				a.append(["g" + m.art, m.name_da, m.bild_name(), m.wild, m.entdeckt(), tr(m.ruf).trim_prefix("Lumi: ")])
 		var pr: Dictionary = main.prog   # Runde 216: was seit Runde 215 dazukam und nicht zu den Fern-Orten gehört
 		for e in [["x1", "Sockenland", "ein_sockenthron", 1, pr.get("stube", {}).values().any(func(d): return int(d.get("sk", 0)) > 0), "In deinem Haus fehlt immer eine Socke. Folge dem Gang unter deinem Haus."],
-			["x4", "Kopfüber-Höhle", "vb_hoehle", fk.kopfhoehle.ZONE, int(pr.get("hoehle", {}).get("f", 0)) > 0, "Irgendwo am Waldweg liegt ein Loch, in dem oben unten ist."],
+			["x4", "Kopfüberhöhle", "vb_hoehle", fk.kopfhoehle.ZONE, int(pr.get("hoehle", {}).get("f", 0)) > 0, "Irgendwo am Waldweg liegt ein Loch, in dem oben unten ist."],
 			["x7", "Ottokar im Bergsee", "otto216", 7, int(pr.get("verb", {}).get("otto", 0)) > 0, "Im versunkenen Dorf hängt eine Glocke an einer Boje. Läutet sie drei Mal."],
 			["x9", "Bibber-Ei", "ei216", 9, int(pr.get("riesenei", {}).get("s", 0)) + int(pr.get("riesenei", {}).get("o", 0)) > 0, "In Zone 9 klappert ein Ei mit den Zähnen. Ihm ist kalt."],
 			["x13", "Traum des Riesen", "traum216", 13, int(pr.get("traum", {}).get("n", 0)) > 0, "Lehnt euch an das Ohr des schlafenden Riesen in Zone 13."],
@@ -73,7 +73,7 @@ func liste(feld: int) -> Array:
 			["n5", "Längste Leiter der Welt", "nacht_mond", 2, _nachts("mondleiter"), "Eines Nachts geht dem Mond das Licht aus. Jemand muss die Birne wechseln."]]:
 			a.append([e[0], e[1], e[2], e[3], e[4], tr(e[5])])
 		if main.inseln_open():
-			a.append(["i", "Dschungel-Dorf", "insel", NICHT, main.prog.get("dorf199", {}).has("da"), tr("Auf der ersten Insel riecht es nach Suppe, und abends hört man Trommeln.")])
+			a.append(["i", "Dschungeldorf", "insel", NICHT, main.prog.get("dorf199", {}).has("da"), tr("Auf der ersten Insel riecht es nach Suppe, und abends hört man Trommeln.")])
 	elif feld == 1:
 		for z in range(1, 26):
 			a.append(["l%d" % z, fk.zonenleute.LEUTE[z].n, "zl_%d" % z, z, int(fk.zonenleute.daten(z)[0]) > 0, tr("Neben einem Weg in Zone %d wartet jemand auf dich.") % z])
@@ -320,7 +320,7 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Entdecker-Wand ansehen"
+	return "[E] Entdeckerwand ansehen"
 
 
 func use(_t: Array) -> void:
@@ -330,7 +330,7 @@ func use(_t: Array) -> void:
 func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
-	kopf("ENTDECKER-WAND", "Bunte Bilder habt ihr schon gefunden. Dunkle Umrisse warten noch auf euch.")
+	kopf("ENTDECKERWAND", "Bunte Bilder habt ihr schon gefunden. Dunkle Umrisse warten noch auf euch.")
 	g.reiter(body, FELDER, reiter, func(i: int):
 		reiter = i
 		main._fill_overlay())

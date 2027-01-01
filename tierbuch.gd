@@ -11,12 +11,12 @@ var node: Node3D              # bleibt null
 const ORDNER := "user://fotowand"
 ## Art -> [Name, Reichweite, Satz ins Buch, Hinweis, wenn es noch fehlt]
 const ARTEN := {
-	"affe": ["Klau-Affe", 25.0, "Lebt im Wald, mag Holz, das anderen gehört.", "Er will dein Holz."],
+	"affe": ["Klauaffe", 25.0, "Lebt im Wald, mag Holz, das anderen gehört.", "Er will dein Holz."],
 	"goldaffe": ["Goldaffe", 30.0, "Glänzt so sehr, dass er sich selbst nicht sehen kann.", "Ein Affe, der glänzt."],
 	"lothar": ["Langfinger Lothar", 25.0, "Trägt immer den letzten Hut, den er geklaut hat.", "Er hat deinen Hut auf."],
-	"koenig": ["Affen-König", 40.0, "Seine Krone besteht aus unseren Löffeln.", "Er sitzt auf einem Thron im Wald."],
-	"kruemel": ["Krümel", 15.0, "Bringt alles, nur kein Holz.", "Der Kleinste im Affen-Dorf."],
-	"katze": ["Camp-Katze", 14.0, "Arbeitet nie. Wird trotzdem gefüttert.", "Sie schläft im Camp."],
+	"koenig": ["Affenkönig", 40.0, "Seine Krone besteht aus unseren Löffeln.", "Er sitzt auf einem Thron im Wald."],
+	"kruemel": ["Krümel", 15.0, "Bringt alles, nur kein Holz.", "Der Kleinste im Affendorf."],
+	"katze": ["Campkatze", 14.0, "Arbeitet nie. Wird trotzdem gefüttert.", "Sie schläft im Camp."],
 	"waschbaer": ["Waschbär", 14.0, "Wäscht seine Beute. Und klaut die Seife.", "Er mag volle Tonnen."],
 	"kapi": ["Kapibara", 25.0, "Regt sich über nichts auf.", "Im Camp gibt es einen Stall für sie."],
 	"pfau": ["Pfau", 20.0, "Schlägt ein Rad, wenn man ihn lobt.", "Stolziert ums Tierhaus."],
@@ -26,10 +26,10 @@ const ARTEN := {
 	"faultier": ["Faultier Fritz", 20.0, "Hat für dieses Foto extra stillgehalten.", "Er spielt Gitarre."],
 	"ferkel": ["Wildes Ferkel", 25.0, "Rollt Stämme weg, um sie dann zu vergessen.", "Es rempelt im Wald."],
 	"tukan": ["Frecher Tukan", 25.0, "Pickt Späne von deinem Rucksack.", "Er landet gern auf Rucksäcken."],
-	"gans": ["Wach-Gans Gerda", 18.0, "Salutiert. Schreit. Salutiert.", "Sie bewacht etwas im Camp."],
+	"gans": ["Wachgans Gerda", 18.0, "Salutiert. Schreit. Salutiert.", "Sie bewacht etwas im Camp."],
 	"schildkroete": ["Schildkröte Moosi", 18.0, "Kommt heute noch an. Vielleicht.", "Sehr langsam und sehr grün."],
 	"tapir": ["Tapir", 25.0, "Nase wie ein Gartenschlauch.", "Er braucht vielleicht deine Hilfe."],
-	"kitz": ["Tapir-Kinder", 18.0, "Gestreift, damit man sie nicht sieht. Klappt nicht.", "Nur wer schleicht, sieht sie."],
+	"kitz": ["Tapirkinder", 18.0, "Gestreift, damit man sie nicht sieht. Klappt nicht.", "Nur wer schleicht, sieht sie."],
 	"biber": ["Biber", 20.0, "Findet Kettensägen übertrieben.", "Er hilft manchmal im Camp."],
 }
 
@@ -208,7 +208,7 @@ func tierbild(art: String, bytes: PackedByteArray) -> void:
 func oeffnen() -> void:
 	main.open_overlay("")
 	await get_tree().process_frame
-	fk.natur.buch.zeigen(Color(0.24, 0.42, 0.5), 1 + ARTEN.size(), _seite, [["Foto-Album", func():
+	fk.natur.buch.zeigen(Color(0.24, 0.42, 0.5), 1 + ARTEN.size(), _seite, [["Fotoalbum", func():
 		main.open_overlay("")
 		await get_tree().process_frame
 		fk.fotos.album_oeffnen()]])

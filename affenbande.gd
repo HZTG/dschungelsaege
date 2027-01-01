@@ -48,6 +48,7 @@ func bauen() -> void:
 	kind_ding.position = Vector3(0, 1.95, 0)
 	kind_ding.scale = Vector3.ONE * 1.3
 	kind.n.visible = false
+	main.laufregel.dazu(kind.n, 1.2)
 
 
 ## w_14 Ruhiger Modus: jeder meldet dem Host, ob er Ruhe will. Wer sie will, den beklaut keiner.
@@ -326,7 +327,7 @@ func _kind(delta: float) -> void:
 		kind_ding.set_meta("was", kind_was)
 	var alt := n.global_position
 	var weg: Vector3 = ziel - alt
-	n.global_position = ziel if weg.length() > 25.0 else alt + weg.limit_length(minf(weg.length(), delta * (4.5 if weg.length() < 3.0 else 8.5)))
+	n.global_position = ziel if weg.length() > 25.0 else main.lplan.geh(kind, alt, Vector3(ziel.x, alt.y, ziel.z), delta * (4.5 if weg.length() < 3.0 else 8.5), delta, true)
 	n.global_position.y = p.global_position.y if absf(p.global_position.y - alt.y) < 0.6 or p.is_on_floor() else alt.y
 	var lauf := main._flat(n.global_position - alt).length() > 0.004 as bool
 	if lauf:

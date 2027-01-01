@@ -42,7 +42,7 @@ func _init() -> void:
 	z = -12
 	ab = 10
 	plaetze = 5
-	titel = "Riesen-Elefant"
+	titel = "Riesenelefant"
 	neu_text = "Klettert hinauf und spritzt eure Freunde nass!"
 	icon = "wd_elefant"
 	PLATZ = AABB(Vector3(-3.4, 0.1, -3.9), Vector3(6.8, 7, 7.8))

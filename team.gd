@@ -7,10 +7,10 @@ extends Node
 
 const TIPPS := [
 	"Tipp: Stell dich neben einen Freund und drück [E]. Dann könnt ihr euch tragen, euch die Hand geben oder ihm den Hut klauen.",
-	"Tipp: Du magst keine Streiche? Im Team-Fenster schaltest du sie für dich aus.",
+	"Tipp: Du magst keine Streiche? Im Teamfenster schaltest du sie für dich aus.",
 	"Tipp: Stell dich neben einen Freund und drück [E]. So kannst du ihm alles aus deinem Rucksack schenken.",
 	"Tipp: Hat dir jemand einen Streich gespielt? Spring zweimal schnell hintereinander, dann ist er weg.",
-	"Tipp: Am Freundes-Platz im Camp stehen eine Wippe, eine Überraschungs-Kiste und ein Barbier.",
+	"Tipp: Am Treffpunkt im Camp stehen eine Wippe, eine Überraschungskiste und ein Barbier.",
 	"Tipp: Bleibt beim Hacken zusammen. Dann schlagt ihr etwas fester und findet öfter einen Stamm mehr.",
 	"Tipp: Auf der Holztafel rufst du deine Helfer. Sie kommen mit, warten oder gehen heim. Nachts haben sie frei.",
 	"Tipp: Helfer mit eigenem Bett, Lieblingshut und vollem Bauch arbeiten ein bisschen schneller. Auf der Holztafel siehst du ihre Wünsche."]
@@ -35,7 +35,7 @@ const AUFGABEN := [["baeume", "Fällt %d Bäume", [10, 25, 60]], ["holz", "Verka
 	["boss", "Trefft Bossbäume %d-mal", [10, 40, 120]], ["spezial", "Fällt %d besondere Bäume", [2, 3, 5]], ["beutel", "Holt %d Beutel vom hohen Pfahl", [1, 2, 3]],
 	["wuensche", "Erfüllt %d Wünsche der Helfer", [2, 3, 5]], ["gruppenfoto", "Macht %d Gruppenfotos", [2, 3, 4]]]
 ## [Kennung, Name, Erklärung, Bild, Streich?]
-const INHALT := [["affe", "Der Kasper-Affe", "Er springt mit lautem Boing heraus.", "affe", true], ["torte", "Sahnetorte", "Sie fliegt genau ins Gesicht.", "torte", true],
+const INHALT := [["affe", "Der Kasperaffe", "Er springt mit lautem Boing heraus.", "affe", true], ["torte", "Sahnetorte", "Sie fliegt genau ins Gesicht.", "torte", true],
 	["konfetti", "Konfetti", "Ein bunter Regen mit Fanfare.", "item_feuerwerk", false], ["frucht", "Drei Früchte", "Ein echtes Geschenk. Kostet dich drei gleiche Früchte.", "item_kokos", false]]
 const FORMEN := [["Natur", Vector3(1, 1, 1)], ["Spitz", Vector3(0.72, 1.18, 0.9)], ["Breit", Vector3(1.32, 0.86, 1.12)], ["Zauberer", Vector3(0.88, 1.45, 0.95)], ["Kugel", Vector3(1.2, 0.72, 1.35)]]
 const LAENGEN := ["Ganz kurz", "Kurz", "Mittel", "Voll"]
@@ -93,7 +93,7 @@ func bauen() -> void:
 	node.name = "FreundesPlatz"
 	main.add_child(node)
 	fk.teil(node, "tafeln", "FreundeSchild", SCHILD)
-	fk.schild(node, "FREUNDES-PLATZ", SCHILD + Vector3(0, 2.05, -0.14), 62, Color(0.3, 0.15, 0.05))
+	fk.schild(node, "TREFFPUNKT", SCHILD + Vector3(0, 2.05, -0.14), 62, Color(0.3, 0.15, 0.05))
 	fk.teil(node, GLB, "BuchPult", BUCH)
 	fk.teil(node, GLB, "BarbierStuhl", STUHL, PI)
 	fk.teil(node, GLB, "BarbierSpiegel", SPIEGEL)
@@ -171,7 +171,7 @@ func prompt(t: Array) -> String:
 		"barbier":
 			return "[E] Beim Barbier Platz nehmen" if stuhl == 0 else "Der Barbierstuhl ist gerade besetzt"
 		"kiste":
-			return "[E] An der Kurbel drehen" if kiste_voll() else "[E] Überraschungs-Kiste"
+			return "[E] An der Kurbel drehen" if kiste_voll() else "[E] Überraschungskiste"
 		"griff":
 			return "[E] Axtgriff schnitzen"
 		"wippe":
@@ -439,7 +439,7 @@ func kiste_rein(s: int, art: String) -> bool:
 		k.item = f
 	main.prog["kiste"] = k
 	main._stat(s, "kisten", 1)
-	main._send_team(0, "%s hat etwas in die Überraschungs-Kiste gesteckt. Wer traut sich an die Kurbel?" % main._pname(s))
+	main._send_team(0, "%s hat etwas in die Überraschungskiste gesteckt. Wer traut sich an die Kurbel?" % main._pname(s))
 	return true
 
 
@@ -518,7 +518,7 @@ func auf_fx(s: int, art: String, von: String) -> void:
 func _fill_kiste() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
-	main.overlay_title.text = "ÜBERRASCHUNGS-KISTE"
+	main.overlay_title.text = "ÜBERRASCHUNGSKISTE"
 	var k: Dictionary = main.prog.get("kiste", {})
 	if not k.is_empty():
 		g.kachel(body, "item_kiste", g.GOLD, "Deine Überraschung wartet", "Sobald ein Freund an der Kurbel dreht, geht es los. Mit %d Leuten im Spiel dauert das nicht lange." % main.players_node.get_child_count(), [["Selbst drehen", true, func(): req_kiste_auf.rpc_id(1)]], "card_max", -1, true)
@@ -837,7 +837,7 @@ func _klick() -> void:
 	img.resize(fk.fotos.BREITE, fk.fotos.HOEHE, Image.INTERPOLATE_BILINEAR)
 	fk.fotos.req_foto.rpc_id(1, img.save_jpg_to_buffer(0.85), "gruppe")
 	fk.fotos.blitz.rpc(stativ.global_position + Vector3(0, 1.6, 0))
-	main.notify_local("Klick! Das Gruppenfoto hängt an der Foto-Wand und klebt im Erinnerungsbuch.")
+	main.notify_local("Klick! Das Gruppenfoto hängt an der Fotowand und klebt im Erinnerungsbuch.")
 
 
 ## Host, aus fotos.req_foto: wer ist drauf?
@@ -859,7 +859,7 @@ func _fill_foto() -> void:
 	g.kachel(body, "ht_foto", g.GOLD, "Foto machen", "Nach 10 Sekunden wird geknipst. Stellt euch vor die Kamera, eure Figuren winken von allein.", [["Selbstauslöser", true, func(): req_stativ.rpc_id(1, "los")]], "card_max", -1, true)
 	g.kachel(body, "st_rucksack", g.GOLD, "Mitnehmen", "Trag die Kamera auf dem Rücken und stell sie auf, wo es schön ist.", [["Mitnehmen", true, func(): req_stativ.rpc_id(1, "nehmen")]], "card", -1, true)
 	if st.frei:
-		g.kachel(body, "ht_heim", g.GOLD, "Zurückbringen", "Die Kamera steht dann wieder am Freundes-Platz.", [["Zurückbringen", true, func():
+		g.kachel(body, "ht_heim", g.GOLD, "Zurückbringen", "Die Kamera steht dann wieder am Treffpunkt.", [["Zurückbringen", true, func():
 			req_stativ.rpc_id(1, "heim")
 			main.open_overlay("")]], "card", -1, true)
 
@@ -966,7 +966,7 @@ func brett_reiter(offen: int) -> void:
 func _fill_zettel() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
-	main.overlay_title.text = "ZETTEL-BRETT"
+	main.overlay_title.text = "SCHWARZES BRETT"
 	brett_reiter(0)
 	var l := zettel()
 	if not l.is_empty():
@@ -1096,7 +1096,7 @@ func an_neuen(id: int) -> void:
 			return
 		var n: int = zettel().filter(func(z): return not z.da and str(z.fuer) in ["", main._pname(id)] and str(z.von) != main._pname(id)).size()
 		if n > 0:
-			main._tell(id, "Am Zettel-Brett hängt 1 Zettel für dich." if n == 1 else "Am Zettel-Brett hängen %d Zettel für dich." % n))
+			main._tell(id, "Am Schwarzen Brett hängt 1 Zettel für dich." if n == 1 else "Am Schwarzen Brett hängen %d Zettel für dich." % n))
 
 
 # ================================================================ Prüfen
@@ -1172,7 +1172,7 @@ func selbsttest() -> Array:
 		if not fk.innen(node).is_empty():
 			f.append("team: Teile stecken ineinander %s" % str(fk.innen(node)))
 	else:
-		f.append("team: Freundes-Platz fehlt")
+		f.append("team: Treffpunkt fehlt")
 	letzte.clear()
 	main.prog = alt
 	main.stats = stats0

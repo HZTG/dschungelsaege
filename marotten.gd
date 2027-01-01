@@ -77,6 +77,7 @@ func dran(n: Node3D, nm: String) -> Node3D:
 		"MarEnte":   # läuft frei hinterher
 			m.top_level = true
 			m.global_position = main._flat(n.global_position)
+			main.laufregel.dazu(m, 1.0, {"huepft": true})
 	return m
 
 

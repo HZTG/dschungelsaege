@@ -187,7 +187,7 @@ static func _lagen(m: Node) -> Dictionary:
 			camp.call()
 			m.my_buffs = {"speed": Time.get_ticks_msec() + 60000, "tee": Time.get_ticks_msec() + 90000}
 			await warte.call(1.5)
-			m.hud2._karte_zeigen(["Kokos-Tempo", m.hud2.buff_text("speed") + "\nNoch 0:58 Minuten"], m.hud2.buffs.get_global_transform() * Vector2(17, 18)),
+			m.hud2._karte_zeigen(["Kokostempo", m.hud2.buff_text("speed") + "\nNoch 0:58 Minuten"], m.hud2.buffs.get_global_transform() * Vector2(17, 18)),
 		"stadt": func():
 			m._pose(m.SPAWN + Vector3(0, 1, 0), m.CENTER, -0.05)
 			m.hotbar.waehlen(2)

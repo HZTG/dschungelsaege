@@ -325,7 +325,7 @@ func _bahn_und_kampf() -> void:
 	_pruef(z is Array and not z[0].is_empty() and z[0][0][0] == "Ada" and z[0][0][1] >= 200 and z[1] >= 5 and z[2] == 11 and z[3] == STAMM_ZONE - 1 and z[4] >= z[1], "sie liest, was ohne sie passiert ist, und bekommt ihren Anteil: %s" % [z])
 	var be: Node = main.beute
 	var gast: Array = be.aexte_von(name_).filter(func(a): return a.has("gast"))
-	_pruef(gast.size() == 1 and int(gast[0].z) == 11 and be.tempo_dmg(gast[0]) <= be.tempo_dmg(be.axt(main._pname(1))), "ihre Gast-Axt passt wieder zur Zone, es bleibt eine: %s" % [gast])
+	_pruef(gast.size() == 1 and int(gast[0].z) == 11 and be.tempo_dmg(gast[0]) <= be.tempo_dmg(be.axt(main._pname(1))), "ihre Leihaxt passt wieder zur Zone, es bleibt eine: %s" % [gast])
 	print("VIERERZWEI Wiederkommen fertig nach %.0f s" % ((Time.get_ticks_msec() - halt) / 1000.0))
 
 

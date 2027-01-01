@@ -86,7 +86,7 @@ func bauen() -> void:
 	main.lager_platz(node, PLATZ)
 	fk.teil(node, GLB, "KlatschBrett", Vector3.ZERO)
 	fk.teil(node, "tafeln", "BrettTitel", Vector3(0, 2.17, -0.13))
-	fk.schild(node, "ZETTEL-BRETT", Vector3(0, 2.17, -0.175), 30, Color(0.25, 0.14, 0.05))
+	fk.schild(node, "SCHWARZES BRETT", Vector3(0, 2.17, -0.175), 30, Color(0.25, 0.14, 0.05))
 	fk.kollision(node, [[Vector3(2.2, 2.3, 0.25), Vector3(0, 1.15, 0)]])
 	for i in 6:
 		var x: float = [-0.62, 0.0, 0.62][i % 3]
@@ -592,7 +592,7 @@ func brief(nm: String) -> Array:
 			var m: Array = fk.musikanten.LEUTE[int(z)]
 			b.append([m[4], "%s, du hast mir zugehört! Das macht sonst nur ein Eichhörnchen. Seitdem spiele ich viel schöner." % nm])
 	if main.prog.get("tapir", {}).get("frei", false):
-		b.append(["Tapir Tupfi", "Quiek! (Darunter ist ein Pfoten-Abdruck, ein Matschfleck und ein angeknabbertes Blatt für %s.)" % nm])
+		b.append(["Tapir Tupfi", "Quiek! (Darunter ist ein Pfotenabdruck, ein Matschfleck und ein angeknabbertes Blatt für %s.)" % nm])
 	if b.is_empty():
 		return []
 	var alt: Array = main.prog.get("briefe", {}).get(nm, [])
@@ -641,7 +641,7 @@ func prompt(t: Array) -> String:
 			return "[E] Dem feinen Herrn aufhelfen" if t[1] else "[E] Guten Tag sagen"
 		"gast":
 			return "[E] Mit %s plaudern" % GAESTE[gast.i][1] if not gast.is_empty() else ""
-	return "[E] Zettel-Brett: Zettel und Klatsch"
+	return "[E] Schwarzes Brett: Zettel und Klatsch"
 
 
 func use(t: Array) -> void:
@@ -679,7 +679,7 @@ func fill() -> void:
 			for b in alt:
 				g.kachel(body, "f_brief", g.GOLD, str(b[0]), g.roh(str(b[1])), [], "card_off", -1, true)
 		return
-	main.overlay_title.text = "ZETTEL-BRETT"
+	main.overlay_title.text = "SCHWARZES BRETT"
 	fk.team.brett_reiter(1)
 	g.hinweis(body, "Das erzählt man sich im Camp über gestern.")
 	var ra: GridContainer = g.raster(body)
@@ -773,7 +773,7 @@ func posen() -> void:
 		fk.zeig_fenster(self, node.global_position)
 		await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["l_brief", func():
-		brief_da(["Tapir Tupfi", "Quiek! (Darunter ist ein Pfoten-Abdruck, ein Matschfleck und ein angeknabbertes Blatt für dich.)"], "Im Umschlag: 120 Geld")
+		brief_da(["Tapir Tupfi", "Quiek! (Darunter ist ein Pfotenabdruck, ein Matschfleck und ein angeknabbertes Blatt für dich.)"], "Im Umschlag: 120 Geld")
 		ma.overlay_layer.visible = true
 		await get_tree().create_timer(1.2).timeout])
 	for i in 2:

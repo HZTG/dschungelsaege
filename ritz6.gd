@@ -55,7 +55,7 @@ func prompt_text(idx: int) -> String:
 	if e == null:
 		return "[E] Deinen Namen in die Rinde ritzen (Holzgeld x2)"
 	var n := namen(e).size()
-	return "[E] Deinen Namen zu %s dazuritzen: Herz-Ritzung, Holzgeld x%s" % [" & ".join(namen(e)), main.SPRACHE.komma(str(MULT[mini(n + 1, MAX_NAMEN)]))]
+	return "[E] Deinen Namen zu %s dazuritzen: gibt ein Herz, Holzgeld x%s" % [" & ".join(namen(e)), main.SPRACHE.komma(str(MULT[mini(n + 1, MAX_NAMEN)]))]
 
 
 ## Ritzung an Baum oder Stumpf: Name(n), ab zwei Namen in einem Herz
@@ -94,7 +94,7 @@ func dazu(s: int, idx: int) -> Array:
 		return []
 	e.append(wer)
 	rz[str(idx)] = e
-	main._send_team(0, "%s hat sich zu %s in die Rinde geritzt: Herz-Baum, Holzgeld x%s!" % [wer, " & ".join(namen(e).slice(0, -1)), main.SPRACHE.komma(str(MULT[namen(e).size()]))])
+	main._send_team(0, "%s hat sich zu %s in die Rinde geritzt: Herzbaum, Holzgeld x%s!" % [wer, " & ".join(namen(e).slice(0, -1)), main.SPRACHE.komma(str(MULT[namen(e).size()]))])
 	return e
 
 
@@ -124,12 +124,12 @@ func gefaellt(idx: int, chopper: int, e: Array) -> void:
 				main.buffs[pid]["power"] = maxf(float(main.buffs[pid].get("power", 0.0)), jetzt + 120.0)
 				main._send_inv(pid)
 		herz_fx.rpc(main.tree_pos(idx))
-		main._send_team(0, "Herz-Baum gefällt! %s: 2 Minuten Herz-Kraft (doppelt hacken)." % " & ".join(nm))
+		main._send_team(0, "Herzbaum gefällt! %s: 2 Minuten Herzkraft (doppelt hacken)." % " & ".join(nm))
 	var n := int(dd.ritz_n)
 	if n in MEILEN:
 		var geld: float = main.zone_value(main.unlocked_zone) * 40.0 * float(MEILEN.find(n) + 1)
 		main.money += geld
-		main._send_team(0, "Ritz-Sammlung: %d Erinnerungsbäume! Bonus fürs Team: %s" % [n, main.fmt(geld)])
+		main._send_team(0, "Ritzsammlung: %d Erinnerungsbäume! Bonus fürs Team: %s" % [n, main.fmt(geld)])
 	w.senden()
 
 
@@ -158,7 +158,7 @@ func bauen() -> void:
 	tafel.name = "RitzTafel"
 	main.add_child(tafel)
 	w.modell("RitzTafel", tafel, Vector3.ZERO, AABB(Vector3(-1.9, 0, -0.2), Vector3(3.8, 3.1, 0.4)), w.PLATZ_GLB)
-	kopf = w.schild("RITZ-SAMMLUNG", Vector3(0, 2.72, -0.15), tafel, 30)
+	kopf = w.schild("RITZSAMMLUNG", Vector3(0, 2.72, -0.15), tafel, 30)
 	for i in PLAKETTEN:
 		var x := -1.32 + (i % 4) * 0.88
 		var y := 2.25 - (i / 4) * 0.5
@@ -267,11 +267,11 @@ func blick() -> Array:
 		if m > n:
 			naechste = m
 			break
-	var s := "[b]Ritz-Sammlung[/b]  ·  %d Erinnerungsbäume, %d Herz-Bäume" % [n, herz]
+	var s := "[b]Ritzsammlung[/b]  ·  %d Erinnerungsbäume, %d Herzbäume" % [n, herz]
 	s += "\nSchau einen Baum an, [E]: Namen ritzen (Holzgeld x2)."
-	s += "\nFreunde ritzen dazu: Herz-Ritzung, bis x3,5 und Herz-Kraft beim Fällen."
+	s += "\nFreunde ritzen dazu: gibt ein Herz, bis x3,5 und Herzkraft beim Fällen."
 	if naechste > 0:
-		s += "\n[color=#6b4a1e]Nächster Team-Bonus bei %d Bäumen[/color]" % naechste
+		s += "\n[color=#6b4a1e]Nächster Teambonus bei %d Bäumen[/color]" % naechste
 	return [tafel.global_position + Vector3(0, 2.0, 0) + tafel.global_transform.basis.x * 2.4, main.icon_tex("st_huette"), s]
 
 

@@ -279,7 +279,7 @@ func req_turm_auf() -> void:
 		for i in t.size():
 			var a := randf() * TAU
 			main._server_spawn_drop(tp + Vector3(cos(a), 0, sin(a)) * randf_range(2.5, 6.0), "holz", float(t[i][1]), int(t[i][0]))
-		main._send_team(0, "RUMMS! %s hat den Wackel-Turm bei %d Stämmen umgeworfen. Das Holz liegt jetzt überall rum." % [main._pname(s), n])
+		main._send_team(0, "RUMMS! %s hat den Holzturm bei %d Stämmen umgeworfen. Das Holz liegt jetzt überall rum." % [main._pname(s), n])
 		_turm_senden()
 		return
 	_turm_rekord(n, s)
@@ -291,7 +291,7 @@ func _turm_rekord(n: int, s: int) -> void:
 		main.prog["turm_rek"] = n
 		main.prog["turm_rek_von"] = main._pname(s)
 		if n > TURM_SICHER:
-			main.notify.rpc("Neuer Turm-Rekord: %d Stämme von %s!" % [n, main._pname(s)])
+			main.notify.rpc("Neuer Turmrekord: %d Stämme von %s!" % [n, main._pname(s)])
 
 
 func _turm_senden(to := 0) -> void:
@@ -330,7 +330,7 @@ func req_turm_verkauf() -> void:
 		main.sold_fx.rpc_id(s, earned)
 	main.saw_fx.rpc(mini(t.size(), 8))
 	turm_abbau.rpc()
-	main._send_team(0, "%s hat den Wackel-Turm (%d Stämme, x%.2f) verkauft: +%s" % [main._pname(s), t.size(), turm_bonus(t.size()), main.fmt(earned)])
+	main._send_team(0, "%s hat den Holzturm (%d Stämme, x%.2f) verkauft: +%s" % [main._pname(s), t.size(), turm_bonus(t.size()), main.fmt(earned)])
 	_turm_senden()
 
 
@@ -341,7 +341,7 @@ func turm_sync(zs: PackedByteArray, rek: int, von: String) -> void:
 	turm_rek = rek
 	_turm_zeigen(mehr)
 	if tafel:
-		tafel.text = "WACKEL-TURM\nJetzt: %d Stämme  (x%.2f)\nRekord: %d%s" % [zs.size(), turm_bonus(zs.size()), rek, ("  (%s)" % von) if von != "" else ""]
+		tafel.text = "HOLZTURM\nJetzt: %d Stämme  (x%.2f)\nRekord: %d%s" % [zs.size(), turm_bonus(zs.size()), rek, ("  (%s)" % von) if von != "" else ""]
 
 
 func _turm_zeigen(neu: bool) -> void:
@@ -589,7 +589,7 @@ func _riese_verkauf(id: int, wer: Array) -> void:
 			main.sold_fx.rpc_id(pid, earned)
 	main.saw_fx.rpc(8)
 	riese_weg.rpc(id, true)
-	main._send_team(0, "%s %s einen Riesenstamm zur Sägemühle gebracht: +%s%s" % [" und ".join(namen), "haben" if wer.size() >= 2 else "hat", main.fmt(earned), " (Teamwork-Bonus x1.25)" if wer.size() >= 2 else ""])
+	main._send_team(0, "%s %s einen Riesenstamm zur Sägemühle gebracht: +%s%s" % [" und ".join(namen), "haben" if wer.size() >= 2 else "hat", main.fmt(earned), " (Teamworkbonus x1.25)" if wer.size() >= 2 else ""])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1231,9 +1231,9 @@ func prompt(t: Array) -> String:
 		"turm_auf":
 			var n := turm_n() + 1
 			var r := _turm_risiko(n)
-			return "[E] Stamm auf den Wackel-Turm legen  (dann x%.2f%s)" % [turm_bonus(n), ", kipp-Gefahr %d %%" % int(r * 100.0) if r > 0.0 else ""]
+			return "[E] Stamm auf den Holzturm legen  (dann x%.2f%s)" % [turm_bonus(n), ", Kippgefahr %d %%" % int(r * 100.0) if r > 0.0 else ""]
 		"turm_verkauf":
-			return "[E] Wackel-Turm verkaufen: %d Stämme mit Bonus x%.2f" % [turm_n(), turm_bonus(turm_n())]
+			return "[E] Holzturm verkaufen: %d Stämme mit Bonus x%.2f" % [turm_n(), turm_bonus(turm_n())]
 		"schieben":
 			return "[E] Schubkarre schieben"
 		"holen":

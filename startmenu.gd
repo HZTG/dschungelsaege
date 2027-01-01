@@ -5,7 +5,7 @@ extends Node
 const GOLD := Color(1, 0.85, 0.4)
 const LEISE := Color(0.86, 0.88, 0.78)
 const TASTEN := [["", "laufen"], ["sprint", "rennen"], ["jump", "springen"], ["chop", "hacken"], ["shoot", "Waffe gegen Affen"], ["interact", "benutzen, kaufen"],
-	["stamm", "Stamm werfen"], ["inventory", "Rucksack"], ["weltkarte", "Karte"], ["aufgaben", "Aufgaben"], ["tagebuch", "Tagebuch"], ["build", "bauen"], ["view", "Ego-Sicht"], ["photo", "Fotos"], ["holztafel", "Holztafel"], ["affensache", "Affen-Sachen wechseln"], ["copy_ip", "deinen Code kopieren"], ["Esc", "Menü und Einstellungen"]]
+	["stamm", "Stamm werfen"], ["inventory", "Rucksack"], ["weltkarte", "Karte"], ["aufgaben", "Aufgaben"], ["tagebuch", "Tagebuch"], ["build", "bauen"], ["view", "Ego-Sicht"], ["photo", "Fotos"], ["holztafel", "Holztafel"], ["affensache", "Affenabwehr wechseln"], ["copy_ip", "deinen Code kopieren"], ["Esc", "Menü und Einstellungen"]]
 
 const SPEICHER := preload("res://speicher.gd")
 const WELTEN := preload("res://welten.gd")
@@ -1061,7 +1061,7 @@ func _eigener_code() -> void:
 	var an: bool = main.einladen.netz != null
 	netz_zeile.visible = platz
 	netz_knopf.text = "Über das Internet: an" if an else "Über das Internet: aus"
-	netz_hilfe.text = "So findet ihr euch von überall. Fremde Server verbinden euch und sehen dabei eure Internet-Adresse." if an else "Jetzt findet ihr euch nur zu Hause im selben WLAN. Für überall schaltet das an."
+	netz_hilfe.text = "So findet ihr euch von überall. Fremde Server verbinden euch und sehen dabei eure Internetadresse." if an else "Jetzt findet ihr euch nur zu Hause im selben WLAN. Für überall schaltet das an."
 	eigen_hilfe.text = ("Starte deine Welt und schick deinem Freund den Code." if main.einladen.netz else "Schick ihn deinen Freunden.") if code != "" else "Willst du einladen? Starte deine Welt, dein Code steht dann links unten im Spiel."
 
 

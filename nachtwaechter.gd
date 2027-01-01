@@ -77,6 +77,7 @@ func lage(dz: float) -> Dictionary:
 
 func _bauen() -> void:
 	mensch("Nachtwaechter", 2.95)
+	main.laufregel.dazu(w.n, 1.4)
 	w["laterne"] = fk.teil(w.arm_r, GLB, "NwLaterne", Vector3(0.01, -0.52, 0.0))
 	licht = OmniLight3D.new()
 	licht.light_color = Color(1.0, 0.76, 0.42)
@@ -206,7 +207,7 @@ func erzaehlen(a: Dictionary, b: Dictionary) -> Array:
 		var n: int = b[nm].baeume - int(vor.baeume)
 		alle += n
 		if b[nm].boss > int(vor.boss):
-			wahr.push_front(tr("%s hat im Dunkeln einen Boss-Baum umgelegt. Ich habe mir die Ohren zugehalten.") % nm)
+			wahr.push_front(tr("%s hat im Dunkeln einen Bossbaum umgelegt. Ich habe mir die Ohren zugehalten.") % nm)
 		if b[nm].hutklau > int(vor.hutklau):
 			wahr.append(tr("Ein Affe ist mit der Mütze von %s vorbeigerannt. Ich habe gewunken.") % nm)
 		if n > 0:

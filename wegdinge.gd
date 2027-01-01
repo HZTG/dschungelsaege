@@ -9,14 +9,14 @@ const PAUSE := 0.45
 const ARTEN := [
 	["Die Pusteblume anpusten", 1.2, 0.0, "glueck", 1, "Zwischen den Schirmchen hing eine Glückskarte."],
 	["Die Glockenblume anstupsen", 1.5, 0.0, "honig", 1, "In der Blüte hat eine Biene ein Glas Honig vergessen."],
-	["Das Steinmännchen antippen", 0.9, 0.5, "splitter", 2, "Unter dem Steinmännchen lagen 2 Axt-Splitter."],
+	["Das Steinmännchen antippen", 0.9, 0.5, "splitter", 2, "Unter dem Steinmännchen lagen 2 Axtsplitter."],
 	["Auf den Stamm trommeln", 0.8, 0.0, "kokos", 1, "Vom Trommeln ist eine Kokosnuss heruntergefallen."],
 	["Die Schnecke streicheln", 0.7, 0.0, "harz", 2, "Die Schnecke hatte 2 Harz am Haus kleben. Die schenkt sie dir."],
 	["Das Windrad anstoßen", 1.8, 0.2, "banane", 2, "Das Windrad hat 2 Bananen angeweht."],
 	["Am Vogelhaus klopfen", 1.6, 0.2, "kokos", 1, "Das Vögelchen rückt eine Kokosnuss heraus. Es war satt."],
 	["Pumpen", 1.0, 0.45, "fisch", 1, "Aus der Pumpe kommt Wasser. Und ein Fisch. Der wundert sich selbst."],
 	["Den Pilz kitzeln", 0.7, 0.0, "honig", 1, "Vor lauter Lachen lässt der Pilz ein Glas Honig fallen."],
-	["Die Spieldose aufziehen", 0.7, 0.55, "splitter", 3, "Unter dem Tänzer klemmten 3 Axt-Splitter."],
+	["Die Spieldose aufziehen", 0.7, 0.55, "splitter", 3, "Unter dem Tänzer klemmten 3 Axtsplitter."],
 	["Den Wegweiser drehen", 1.8, 0.35, "glueck", 1, "Hinter einem Schild steckte eine Glückskarte."],
 	["An der Schnur ziehen", 1.3, 0.25, "melone", 1, "Der Hampelmann hat dir eine Melone zugeworfen."],
 ]

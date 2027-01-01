@@ -201,7 +201,7 @@ func selbsttest() -> Array:
 		f.append("probe: das Ende kam nicht oder hat Geld gekostet")
 	m.kreativ.zone(m.MAX_ZONE)
 	if m.unlocked_zone != ENDE:
-		f.append("probe: Kreativ-Modus geht über die Grenze")
+		f.append("probe: Kreativmodus geht über die Grenze")
 	if darf(ENDE + 1) or not darf(ENDE) or tafel(ENDE + 1).is_empty() or not tafel(ENDE).is_empty():
 		f.append("probe: Grenze falsch")
 	hier = false

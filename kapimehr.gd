@@ -27,7 +27,7 @@ var stimme := 0.0
 
 func _init() -> void:
 	_init_216("kapimehr")
-	titel = "Kapi-Karren"
+	titel = "Kapikarren"
 
 
 func bauen() -> void:
@@ -73,7 +73,7 @@ func req_karren() -> void:
 	if not multiplayer.is_server() or not offen() or not spieler_nah(s, 6.0):
 		return
 	if main.kapi_lvl() < 1:
-		main._tell(s, "Der Karren braucht ein Kapi. Das gibt es nebenan im Kapi-Stall.")
+		main._tell(s, "Der Karren braucht ein Kapi. Das gibt es nebenan im Kapistall.")
 		return
 	var d: Dictionary = main.prog.get_or_add("kapimehr", {})
 	if not d.has("bau"):
@@ -83,12 +83,12 @@ func req_karren() -> void:
 		main.wood_store -= HOLZ
 		main._fill_racks()
 		d["bau"] = 1
-		main._send_team(0, "%s hat den Kapi-Karren gebaut! Jeder kann ihn an sein Kapi hängen." % main._pname(s))
+		main._send_team(0, "%s hat den Kapikarren gebaut! Jeder kann ihn an sein Kapi hängen." % main._pname(s))
 	var l: Array = d.get_or_add("an", [])
 	var nm: String = main._pname(s)
 	if nm in l:
 		l.erase(nm)
-		main._tell(s, "Der Karren steht wieder am Kapi-Stall.")
+		main._tell(s, "Der Karren steht wieder am Kapistall.")
 	else:
 		l.append(nm)
 		main._tell(s, "Dein Kapi zieht jetzt den Karren: Platz für %d Stämme mehr. Steig auf und los!" % PLATZ_MEHR if not main.mobile else "Dein Kapi zieht jetzt den Karren: Platz für %d Stämme mehr." % PLATZ_MEHR)
@@ -219,7 +219,7 @@ func _wagen(p: Node3D, delta: float) -> void:
 
 
 func _schild_text() -> void:
-	schild_.text = tr("KAPI-KARREN") if daten().has("bau") else tr("KAPI-KARREN") + "\n" + tr("%d Holz") % HOLZ
+	schild_.text = tr("KAPIKARREN") if daten().has("bau") else tr("KAPIKARREN") + "\n" + tr("%d Holz") % HOLZ
 	karre.visible = not zieht(ich_name())
 
 
@@ -272,7 +272,7 @@ func prompt(t: Array) -> String:
 	if t[0] == "fan":
 		return "[E] Kapi im Publikum kraulen"
 	if not daten().has("bau"):
-		return "[E] Kapi-Karren bauen (%d Holz)" % HOLZ
+		return "[E] Kapikarren bauen (%d Holz)" % HOLZ
 	return "[E] Karren wieder abstellen" if zieht(ich_name()) else "[E] Karren ans Kapi hängen"
 
 

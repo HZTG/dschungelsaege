@@ -15,13 +15,13 @@ const TIPP := 12.0               # Sekunden Geschenk-Tanz nach dem Anstupsen
 ## [Figur, Name, Hut, Haut, Geschenk, was er beim Schenken sagt]
 const GAESTE := [
 	["affe", "Kletter-Kati", "Hut_spaeher", 2, "Spiegelkugel", "Die hing ganz oben im höchsten Baum. Jetzt soll sie bei euch blinken!"],
-	["holz", "Gärtner Gustav", "Hut_pflanzer", 5, "Tanz-Kaktus", "Mein Kaktus tanzt nur zu guter Musik. Bei euch hört er nicht mehr auf!"],
+	["holz", "Gärtner Gustav", "Hut_pflanzer", 5, "Tanzkaktus", "Mein Kaktus tanzt nur zu guter Musik. Bei euch hört er nicht mehr auf!"],
 	["tukan", "Sängerin Selma", "", 0, "Goldenes Mikrofon", "Damit habe ich früher gesungen. Bei euch ist es richtig!"],
 	["holz", "Schuster Schorsch", "Hut_saeger", 7, "Tanzende Stiefel", "Die beiden laufen mir immer weg, sobald Musik spielt. Behaltet sie!"],
-	["affe", "Professor Pling", "Hut_koehler", 4, "Riesen-Metronom", "Tick, tack! Es geht genau. Meistens."],
-	["holz", "Lampen-Lotte", "", 3, "Blubber-Lampe", "Sie blubbert im Takt. Fragt mich nicht, warum!"],
+	["affe", "Professor Pling", "Hut_koehler", 4, "Riesenmetronom", "Tick, tack! Es geht genau. Meistens."],
+	["holz", "Lampen-Lotte", "", 3, "Blubberlampe", "Sie blubbert im Takt. Fragt mich nicht, warum!"],
 	["holz", "Tante Trude", "Hut_faeller", 9, "Grammofon", "Es hat vierzig Jahre geschwiegen. Eben hat es mitgesummt!"],
-	["tukan", "Fänger Flo", "", 0, "Trommel-Frosch", "Der kleine Kerl braucht eine Band. Ich glaube, er hat sie gefunden!"]]
+	["tukan", "Fänger Flo", "", 0, "Trommelfrosch", "Der kleine Kerl braucht eine Band. Ich glaube, er hat sie gefunden!"]]
 const RUFE := ["Spielt ihr mein Lied?", "Bitte, bitte, mein Lieblingslied!", "Kennt ihr das? Das ist so schön!", "Ein Wunsch! Ich habe einen Wunsch!"]
 const NOCHMAL := "Das war schön! Spielt ihr es noch einmal?"
 ## Wo die Geschenke am Bogen stehen (Koordinaten des Bogens, -Z zeigt zum Feuer) und welcher Ton zum Anstupsen gehört
@@ -126,7 +126,7 @@ func beginnen(n: int) -> void:
 	d["g"] = auswahl(d.get_or_add("da", []).map(func(x): return int(x)), n * 7919 + int(main.season), l.size()).map(func(w): return [w[0], str(l[w[1]]), 0])
 	next_i = -1
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "Wunsch-Abend! Drei Gäste stehen vor der Bühne und halten Schilder mit ihren Liedern hoch.")
+	main._send_team(0, "Wunschabend! Drei Gäste stehen vor der Bühne und halten Schilder mit ihren Liedern hoch.")
 
 
 ## Aus bandheld.ergebnis, für jeden Spieler einmal je Lied

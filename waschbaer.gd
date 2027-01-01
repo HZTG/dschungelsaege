@@ -259,7 +259,7 @@ func tick(c: Dictionary, p: Node3D, e: Dictionary, delta: float) -> void:
 	var alt := n.global_position
 	var weg := ziel - alt
 	var d: float = main._flat(weg).length()
-	var np := ziel if d > 25.0 else alt + weg.limit_length(minf(weg.length(), delta * (3.0 + d * 2.6)))
+	var np: Vector3 = ziel if d > 25.0 else main.lplan.geh(c, alt, Vector3(ziel.x, alt.y, ziel.z), minf(d, delta * (3.0 + d * 2.6)), delta, true)
 	np.y = lerpf(alt.y, p.global_position.y, minf(1.0, delta * 8.0)) if d < 25.0 else ziel.y
 	c.t = maxf(0.0, float(c.t) - delta)
 	n.global_position = np

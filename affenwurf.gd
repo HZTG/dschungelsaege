@@ -39,7 +39,7 @@ var nach := Vector3.ZERO
 
 func _init() -> void:
 	_init_216("affenwurf")
-	titel = "Affen-Weitwurf"
+	titel = "Affenweitwurf"
 
 
 func bauen() -> void:
@@ -50,7 +50,7 @@ func bauen() -> void:
 	neu("WurfTafel", TAFEL)
 	neu("WurfScheibe", SCHEIBE)
 	fk.kollision(node, [[Vector3(3.4, 3.0, 0.3), TAFEL + Vector3(0, 1.5, 0)]])
-	fk.schild(node, "AFFEN-WEITWURF", TAFEL + Vector3(0, 2.2, -0.075), 62, Color(1, 0.83, 0.35))
+	fk.schild(node, "AFFENWEITWURF", TAFEL + Vector3(0, 2.2, -0.075), 62, Color(1, 0.83, 0.35))
 	tafel = fk.schild(node, "", TAFEL + Vector3(0, 1.45, -0.075), 40, Color(0.97, 0.94, 0.85))
 	if headless:
 		return
@@ -148,7 +148,7 @@ func _ende() -> void:
 	var l := runde.keys()
 	l.sort_custom(func(x, y): return runde[x] > runde[y])
 	if l.size() > 1:
-		main._send_team(0, "Affen-Weitwurf: %s gewinnt mit %d Metern vor %s mit %d Metern!" % [l[0], roundi(runde[l[0]]), l[1], roundi(runde[l[1]])])
+		main._send_team(0, "Affenweitwurf: %s gewinnt mit %d Metern vor %s mit %d Metern!" % [l[0], roundi(runde[l[0]]), l[1], roundi(runde[l[1]])])
 		jubel_fx.rpc()
 	runde.clear()
 	gegner = ""

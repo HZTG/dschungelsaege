@@ -25,8 +25,9 @@ func dazu(i: int, von: Vector3, ziel: Vector3, warte := 0.0) -> Dictionary:
 	if art == "affe":
 		f.n.scale = Vector3.ONE * 0.85
 	f.n.visible = false
-	f.merge({"ziel": ziel, "da": false, "klatsch": 0.0, "warte": warte, "i": i})
+	f.merge({"ziel": ziel, "da": false, "klatsch": 0.0, "warte": warte, "i": i, "gang": {}})
 	liste.append(f)
+	main.laufregel.dazu(f.n, 1.4)
 	return f
 
 
@@ -71,7 +72,7 @@ func tick(delta: float, puls: float, laune: float, ruhig: bool) -> void:
 				continue
 			f.da = true
 		var u := d.normalized()
-		n.position += u * minf(d.length(), delta * TEMPO)
+		n.position = main.lplan.geh(f.gang, n.position, n.position + d, delta * TEMPO, delta, true)
 		n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 8.0))
 		var g: float = zeit * 10.0 + f.i
 		f.k.position.y = absf(sin(g)) * 0.1

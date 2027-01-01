@@ -22,7 +22,7 @@ var malt := 0.0
 
 func _init() -> void:
 	ab = 2
-	titel = "Axt-Malplatz"
+	titel = "Axtmalplatz"
 	neu_text = "Igel Klecks hat Farbe. Mal dir deine eigene Axt an!"
 	icon = "sa_39"
 	PLATZ = AABB(Vector3(-1.2, 0.1, -0.95), Vector3(2.4, 2.7, 1.9))
@@ -81,7 +81,7 @@ func _ort() -> void:
 	pinsel.position = Vector3(-0.2, 0.36, -0.12)
 	igel.add_child(pinsel)
 	figur = {"n": igel, "k": igel, "blase": fk.blase(node, 2.5)}
-	schild("AXT-MALPLATZ", Vector3(-0.35, 2.2, 0.025), 27)
+	schild("AXTMALPLATZ", Vector3(-0.35, 2.2, 0.025), 27)
 	_zeigen()
 
 
@@ -172,7 +172,7 @@ func use(_t: Array) -> void:
 func fuellen() -> void:
 	if wahl_.is_empty():
 		wahl_ = meine()
-	kopf("AXT-MALPLATZ", icon, "Such dir aus, was du anmalst, und dann die Farbe. Die Axt daneben zeigt es sofort.")
+	kopf("AXTMALPLATZ", icon, "Such dir aus, was du anmalst, und dann die Farbe. Die Axt daneben zeigt es sofort.")
 	var g: Node = main.guistil
 	var sp: Array = g.zwei_spalten(main.overlay_body, 250.0)   # Handy: das Fenster verdeckt die echte Axt, darum steht sie links noch einmal
 	var handy: bool = sp[0] != sp[1]

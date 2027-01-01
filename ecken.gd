@@ -22,12 +22,12 @@ const MARKEN_MAX := 40
 const MARKEN := ["fahne", "herz", "stern", "haus", "baum", "blume", "ausruf", "affe"]
 const ARTEN := {
 	"tuer": "Baum mit Tür", "gesicht": "Baum mit Gesicht", "schatz": "Vergrabener Schatz", "wasserfall": "Raum im Wasserfall", "hohl": "Hohler Riese",
-	"huegel": "Schlafender Hügel", "lager": "Karls altes Lager", "echo": "Echo-Schlucht", "seerosen": "Riesen-Seerosen", "ameisen": "Ameisenstraße",
-	"wanderer": "Verirrter Wanderer", "bruecke": "Stamm über der Schlucht", "papagei": "Papagei Plapper", "tiere": "Tapir-Kinder", "kegel": "Kegelhang",
+	"huegel": "Schlafender Hügel", "lager": "Karls altes Lager", "echo": "Echoschlucht", "seerosen": "Riesenseerosen", "ameisen": "Ameisenstraße",
+	"wanderer": "Verirrter Wanderer", "bruecke": "Stamm über der Schlucht", "papagei": "Papagei Plapper", "tiere": "Tapirkinder", "kegel": "Kegelhang",
 	"gold": "Goldener Baum", "regenbogen": "Ende vom Regenbogen", "unbekannt": "Lager vom Unbekannten",
-	"huhnhaus": "Haus auf Hühnerbeinen", "falter": "Schmetterlings-Baum", "glas": "Glas voller Glühwürmchen", "maulwurf": "Maulwurf Moritz", "katapult": "Melonen-Katapult",
-	"ballonigel": "Ballon-Igel", "froschchor": "Froschchor", "nachmacher": "Affe im Spiegel", "windrad": "Wiese der Windräder", "schnecken": "Schnecken-Rennbahn",
-	"schaukel": "Faultier-Schaukel", "elefant": "Elfriede badet", "riesenei": "Riesen-Ei", "turm": "Waschbär-Turm", "karussell": "Pilz-Karussell"}
+	"huhnhaus": "Haus auf Hühnerbeinen", "falter": "Schmetterlingsbaum", "glas": "Glas voller Glühwürmchen", "maulwurf": "Maulwurf Moritz", "katapult": "Melonenkatapult",
+	"ballonigel": "Ballonigel", "froschchor": "Froschchor", "nachmacher": "Affe im Spiegel", "windrad": "Wiese der Windräder", "schnecken": "Schneckenrennbahn",
+	"schaukel": "Faultierschaukel", "elefant": "Elfriede badet", "riesenei": "Riesenei", "turm": "Waschbärturm", "karussell": "Pilzkarussell"}
 const NEU := ["huhnhaus", "falter", "glas", "maulwurf", "katapult", "ballonigel", "froschchor", "nachmacher", "windrad", "schnecken", "schaukel", "elefant", "riesenei", "turm", "karussell"]
 const NEU_AB := 11            # Zone
 const SELTEN := ["gold", "regenbogen", "unbekannt"]
@@ -38,7 +38,7 @@ const TIPPS := [
 	"Tipp: Aus manchem frischen Stumpf tropft Harz. Mit [E] zapfst du es ab.",
 	"Tipp: Siehst du riesige Fußspuren am Waldweg? Geh ihnen nach. Sie führen durch vier Zonen.",
 	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. In fast jeder Zone wartet einer davon.",
-	"Tipp: Wer rennt, erschreckt die Tapir-Kinder. Schleich mit [Strg] oder bleib ganz still stehen.",
+	"Tipp: Wer rennt, erschreckt die Tapirkinder. Schleich mit [Strg] oder bleib ganz still stehen.",
 ]
 
 const Baum := preload("res://ecken_baum.gd")

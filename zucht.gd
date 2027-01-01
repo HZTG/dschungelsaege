@@ -5,7 +5,7 @@ extends "res://neuort.gd"
 ## Daten: main.prog.zucht {s: [Anzahl je Samen], t: [Topf links, Topf rechts] (-1 leer), b: [[Paar oder -1, Pflanzzeit] x6]}
 
 const ZGLB := "bienenzucht"
-const SAMEN := ["Kicher-Samen", "Leucht-Samen", "Flausch-Samen", "Klingel-Samen"]
+const SAMEN := ["Kichersamen", "Leuchtsamen", "Flauschsamen", "Klingelsamen"]
 ## Paar (a * 4 + b, a < b): [Name, Netz, Satz beim ersten Mal]
 const SORTEN := {
 	1: ["Regenbogenbaum", "ZBogen", "Ein Regenbogenbaum! Ganz ohne Regen."],

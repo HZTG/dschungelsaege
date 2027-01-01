@@ -164,6 +164,8 @@ func beenden() -> void:
 	if lp and is_instance_valid(lp) and lp.cam:
 		lp.cam.visible = true
 		lp.cam.current = true
+	else:  # die Welt ist schon weg: nicht auf dem letzten Bild stehen bleiben
+		kam.clear_current()
 	if main.upgf:
 		main.upgf.pause(false)
 	schluss.call()

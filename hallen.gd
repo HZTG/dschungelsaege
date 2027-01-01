@@ -11,11 +11,11 @@ const GLB2 := "res://models/werkhallen.glb"
 const NAH := 60.0  # nur so nah an der Kamera wird etwas bewegt
 ## Station -> [Name wie im Lagerplan und in den Tipps, was man dort macht]
 const BUCHT := {
-	"werkbank": ["WERKBANK", "Basteln und Camp ausbauen"], "AxtStaender": ["AXT-STÄNDER", "Axt wechseln und verbessern"],
-	"SaegeBank": ["KETTENSÄGEN-BANK", "Teile einbauen"], "ErzBank": ["ERZ-BANK", "Spitzhacke verbessern"], "WerkzeugWand": ["WERKZEUG-WAND", "Neue Werkzeuge kaufen"],
+	"werkbank": ["WERKBANK", "Basteln und Camp ausbauen"], "AxtStaender": ["AXTSTÄNDER", "Axt wechseln und verbessern"],
+	"SaegeBank": ["KETTENSÄGENBANK", "Teile einbauen"], "ErzBank": ["ERZBANK", "Spitzhacke verbessern"], "WerkzeugWand": ["WERKZEUGWAND", "Neue Werkzeuge kaufen"],
 	"truhe": ["HOLZLAGER", "Holz zum Bauen ablegen"], "RohstoffRegal": ["ROHSTOFFE", "Harz, Kohle und Erz ablegen"], "KarrenStand": ["SCHUBKARREN", "Karre nehmen, mehr tragen"],
-	"HolzKurs": ["TAGESANGEBOT", "Dieses Holz bringt heute mehr"], "auktion": ["HOLZ-AUKTION", "Holz versteigern, mit Glück"],
-	"AffenStand": ["AFFEN-STAND", "Sachen gegen Affen kaufen"], "Brot": ["BERTAS BROT", "Brot macht dich stärker"],
+	"HolzKurs": ["TAGESANGEBOT", "Dieses Holz bringt heute mehr"], "auktion": ["HOLZAUKTION", "Holz versteigern, mit Glück"],
+	"AffenStand": ["AFFENSTAND", "Sachen gegen Affen kaufen"], "Brot": ["BERTAS BROT", "Brot macht dich stärker"],
 }
 
 var main: Node
@@ -61,7 +61,7 @@ func bauen() -> void:
 			_wand(body, Vector3(0.32, 4.0, 0.32), Vector3(l.x + float(LP.PLAN[k][3]) * 0.5 + 0.6, 2.0, -t * 0.5 + 0.25))
 			_brett(n, BUCHT[k][0], Vector3(l.x, TRAUFE - 0.63, -t * 0.5 + 0.165), breit, 0.36, 28.0)
 			_brett(n, BUCHT[k][1], Vector3(l.x, TRAUFE - 0.99, -t * 0.5 + 0.165), breit, 0.23, 18.0)
-	_brett(main.station_nodes["rucksack"], "RUCKSACK-LADEN", Vector3(0, 4.5, -3.0), 3.1, 0.46, 60.0)
+	_brett(main.station_nodes["rucksack"], "RUCKSACKLADEN", Vector3(0, 4.5, -3.0), 3.1, 0.46, 60.0)
 	if not headless:
 		var hafen: Node3D = main.station_nodes["hafen"]
 		ballon = main.funktionen.teil(hafen, "handel", "HafenBallon", Vector3(-2.5, 0.3, 1.2))

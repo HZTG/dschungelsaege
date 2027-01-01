@@ -55,12 +55,12 @@ const TRAITS := {
 	"wucht": {"n": "Wucht", "a": "der Wucht", "lo": 0.2, "hi": 0.6, "f": "Kritische Treffer +%.1fx"},
 	"funken": {"n": "Funken", "a": "der Funken", "lo": 1.0, "hi": 1.0, "f": "Jeder 5. Schlag doppelt"},
 	"flink": {"n": "Flink", "a": "des Windes", "lo": 0.04, "hi": 0.1, "f": "%d %% schneller hacken"},
-	"riese": {"n": "Riesen-Spalter", "a": "der Riesen", "lo": 0.2, "hi": 0.5, "f": "+%d %% an dicken Bäumen"},
+	"riese": {"n": "Riesenspalter", "a": "der Riesen", "lo": 0.2, "hi": 0.5, "f": "+%d %% an dicken Bäumen"},
 	"haendler": {"n": "Händler", "a": "des Händlers", "lo": 0.04, "hi": 0.12, "f": "+%d %% Geld beim Verkaufen"},
-	"harz": {"n": "Harz-Tropfer", "a": "des Harzes", "lo": 0.5, "hi": 1.5, "f": "+%d %% Harz"},
+	"harz": {"n": "Harztropfer", "a": "des Harzes", "lo": 0.5, "hi": 1.5, "f": "+%d %% Harz"},
 	"glueck": {"n": "Glück", "a": "des Glücks", "lo": 0.2, "hi": 0.6, "f": "+%d %% Chance auf neue Äxte"},
 	"domino": {"n": "Domino", "a": "des Dominos", "lo": 1.0, "hi": 1.0, "f": "Fallende Bäume reißen einen mehr mit"},
-	"erz": {"n": "Fels-Brecher", "a": "", "lo": 1.0, "hi": 1.0, "f": "Erz in der Mine bricht doppelt so schnell"},  # ab hier nur Opas Axt (opaaxt.gd)
+	"erz": {"n": "Felsbrecher", "a": "", "lo": 1.0, "hi": 1.0, "f": "Erz in der Mine bricht doppelt so schnell"},  # ab hier nur Opas Axt (opaaxt.gd)
 	"blitz": {"n": "Donner", "a": "", "lo": 1.0, "hi": 1.0, "f": "Jeder 8. Schlag schickt einen Blitz in den nächsten Baum"},
 	"weich": {"n": "Spürnase", "a": "", "lo": 1.0, "hi": 1.0, "f": "Findet die weiche Stelle von selbst"},
 }
@@ -322,7 +322,7 @@ func _nochmal(peer: int, d: Dictionary, alt: Dictionary, a: Dictionary, pos: Vec
 		a["id"] = int(alt.id)
 		(d.a as Array)[(d.a as Array).find(alt)] = a
 	elif not still:
-		main._tell(peer, "Deine %s ist schon stärker. Aus dem Fund werden Axt-Splitter." % name_von(alt))
+		main._tell(peer, "Deine %s ist schon stärker. Aus dem Fund werden Axtsplitter." % name_von(alt))
 	main._send_team(0, "")
 	if besser and not still:
 		beute_fx.rpc(main._pname(peer), a, pos, quelle)
@@ -340,7 +340,7 @@ func beute_fx(pn: String, a: Dictionary, pos: Vector3, quelle: String) -> void:
 	_axt_aufsteigen(pos, a, c, pn)
 	if main.local_player and main.local_player.player_name == pn:
 		main.show_banner(("NEUE AXT!" if s < 3 else ("EPISCHE AXT!" if s == 3 else "LEGENDÄRE AXT!")),
-			"%s  (%s, %s)  ·  Deine Beute-Äxte hängen am Axt-Ständer" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
+			"%s  (%s, %s)  ·  Deine Beuteäxte hängen am Axtständer" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
 
 
 ## Die Axt steigt drehend aus dem Baum auf, mit Lichtsäule in Seltenheitsfarbe
@@ -455,7 +455,7 @@ func mithalten(peer: int) -> void:
 		l[l.find(alt[0])] = a
 	daten(pn)["eq"] = int(a.id)
 	main._send_team(0, "")
-	var satz: String = "Von %s für dich: eine gute Axt für Zone %d!" % [main._pname(1), int(a.z)] if alt.is_empty() else "Deine Gast-Axt wurde frisch geschliffen. Sie passt jetzt zu Zone %d." % int(a.z)
+	var satz: String = "Von %s für dich: eine gute Axt für Zone %d!" % [main._pname(1), int(a.z)] if alt.is_empty() else "Deine Leihaxt wurde frisch geschliffen. Sie passt jetzt zu Zone %d." % int(a.z)
 	await get_tree().create_timer(8.0).timeout   # erst ist das Ladebild weg
 	if main.in_game and main._player(peer):
 		main._tell(peer, satz)
@@ -520,7 +520,7 @@ func umschmieden_preis(a: Dictionary) -> Array:
 func _bezahlen(peer: int, p: Array) -> bool:
 	var inv: Dictionary = main.inv.get(peer, {})
 	if main.money < float(p[0]) or int(inv.get("splitter", 0)) < int(p[1]):
-		main._tell(peer, "Dafür fehlt noch etwas: %s Geld und %d Axt-Splitter" % [main.fmt(float(p[0])), int(p[1])])
+		main._tell(peer, "Dafür fehlt noch etwas: %s Geld und %d Axtsplitter" % [main.fmt(float(p[0])), int(p[1])])
 		return false
 	main.money -= float(p[0])
 	if int(p[1]) > 0:
@@ -564,7 +564,7 @@ func req_zerlegen(id: int) -> void:
 	var n: int = int(SELTEN[int(a.s)].spl) + int(a.st)
 	main._give(s, "splitter", n)
 	main._send_team(0, "")
-	main._tell(s, "%s zerlegt: +%d Axt-Splitter" % [name_von(a), n])
+	main._tell(s, "%s zerlegt: +%d Axtsplitter" % [name_von(a), n])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -609,7 +609,7 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var liste: Array = aexte_von(me)
-	main.overlay_title.text = "BEUTE-ÄXTE  %d / %d" % [liste.filter(func(x): return x.has("e") or int(x.m) >= verrueckt.AB).size(), SONDER.size() + verrueckt.N]
+	main.overlay_title.text = "BEUTEÄXTE  %d / %d" % [liste.filter(func(x): return x.has("e") or int(x.m) >= verrueckt.AB).size(), SONDER.size() + verrueckt.N]
 	if takt_id >= 0 and not finde(me, takt_id).is_empty():
 		_fill_takt(body, finde(me, takt_id))
 		return
@@ -710,7 +710,7 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 	g.absatz(v, z)
 	g.knopf(v, "In der Hand" if ist_eq else "In die Hand", not ist_eq, func(): req_ausruesten.rpc_id(1, aid))
 	var da := int(main.my_inv.get("splitter", 0))
-	g.absatz(v, "Du hast [b]%d Axt-Splitter[/b]." % da)
+	g.absatz(v, "Du hast [b]%d Axtsplitter[/b]." % da)
 	if int(a.st) < MAX_ST and int(a.m) < verrueckt.AB:
 		var vp := verbessern_preis(a)
 		g.knopf(v, "Stärker machen: %d Splitter" % int(vp[1]) if int(vp[1]) > 0 else "Stärker machen", da >= int(vp[1]), func():
@@ -814,7 +814,7 @@ func bauen() -> void:
 	cs.position.y = 1.0
 	body.add_child(cs)
 	staender.add_child(body)
-	var lbl: Label3D = main._label("Axt-Ständer", Vector3(0, 2.35, 0), staender, 30)
+	var lbl: Label3D = main._label("Axtständer", Vector3(0, 2.35, 0), staender, 30)
 	lbl.add_to_group("wname")
 	main.lager_platz.call_deferred(staender, PLATZ, true)  # sofort an seinen Platz in der Halle, nicht erst nach 15 s
 	get_tree().create_timer(15.0).timeout.connect(_platz)
@@ -877,7 +877,7 @@ func target(pos: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Beute-Äxte ansehen"
+	return "[E] Beuteäxte ansehen"
 
 
 func use(_t: Array) -> void:
