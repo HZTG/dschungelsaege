@@ -130,7 +130,7 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- Ausgraben
 
 func target(pos: Vector3) -> Array:
-	if main.zone_at(pos) < 1 or main.cave_of(pos) >= 0:
+	if fk.stumpfsitz.ich_sitze() or main.zone_at(pos) < 1 or main.cave_of(pos) >= 0:
 		return []
 	var best := -1
 	var bd := WEIT
