@@ -11,7 +11,7 @@ const ERST := [70.0, 130.0]      # so lange nach dem letzten fertigen Haus kommt
 const PAUSE := [600.0, 1000.0]   # danach schaut er sich ab und zu eins von den alten an
 const WARTET := 50.0
 const DAUER := {"misst": 13.0, "nagt": 5.0, "urteil": WARTET, "frisst": 5.5, "gut": 5.0, "schlecht": 5.0}
-const GLIEDER := 7
+const GLIEDER := 6
 const GLIED := 0.5
 const MAENGEL := ["Das Haus ist genau zwei Biber zu hoch!", "Die Tür geht von innen auf der falschen Seite auf!", "Das Dach ist oben. Sehr verdächtig!", "Hier fehlt ein Damm. Jedes Haus braucht einen Damm!",
 	"Ich habe 400 Nägel gezählt. Erlaubt sind 399!", "Das Holz schmeckt nicht nach Vorschrift!", "Die Wand steht gerade. Wer hat das erlaubt?"]
@@ -47,6 +47,7 @@ func bauen() -> void:
 	var halter := Node3D.new()
 	w.k.add_child(halter)
 	halter.position = Vector3(0.42, 0.55, -0.35)
+	halter.scale = Vector3.ONE * 1.5
 	var an: Node3D = halter
 	for i in GLIEDER:
 		var g: MeshInstance3D = fk.teil(an, BAU224, "AmtZoll", Vector3(0.0, 0.0 if i == 0 else GLIED, 0.02 * (i % 2)))

@@ -174,7 +174,7 @@ func _flaeche(nm: String) -> Array:
 func _grund(k: String) -> Array:
 	if k.begins_with("st:"):
 		var d: Node3D = main.stationen.tische[k.substr(3)].deko
-		return [d.global_transform * Transform3D(Basis(), Vector3(-0.6, 0, -0.1)), 5.9, 2.9]
+		return [d.global_transform.orthonormalized() * Transform3D(Basis(), Vector3(-0.6, 0, -0.1)), 5.9, 2.9]
 	var e := _flaeche(BAU[k][3][0])
 	return [Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[2]))), Vector3(e[0], 0, e[1])), float(e[3]), float(e[4])]
 
@@ -959,7 +959,7 @@ func _vorbilder(k: String, stufe := 0) -> Array:
 	if k.begins_with("st:"):
 		var st := k.substr(3)
 		var n: int = stufe if stufe > 0 else main.stationen.stufe(st) + 1
-		var d: Transform3D = (main.stationen.tische[st].deko as Node3D).global_transform
+		var d: Transform3D = (main.stationen.tische[st].deko as Node3D).global_transform.orthonormalized()   # auf Stufe 1 ist die Wand klein
 		if n >= 2 and n <= 5:
 			out.append([main.glb_mesh(GLB, "An_%s%d" % [st, n]), d, null])
 			out.append([main.glb_mesh(main.ausbau.GLB, main.ausbau.TEILE[st][n - 2][0]), d * Transform3D(Basis(), Vector3(main.ausbau.PLATZ_X[n - 2], 0, 0)), null])
