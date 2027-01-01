@@ -13,7 +13,7 @@ const STAENDE := {
 	"AffenStand": ["affe", 1.0, "schnatter", 1.1, 1, Vector3(0, 2.1, -0.4), ["Bananen! Heute nur einmal geklaut!", "Uh uh! Billig! Fast echt!", "Kauf, kauf! Sonst esse ich es selbst!"]],
 	"rucksack": ["hektisch", 0.95, "stoff", 0.8, 2, Vector3(0, 2.3, -3.2), ["Rucksäcke! Riesige Rucksäcke! Da passt deine Tante rein!", "Flicken, nähen, stopfen! Wer hat Löcher?", "Taschen! Taschen in Taschen!"]],
 	"auktion": ["mann", 1.15, "hammer", 0.8, 3, Vector3(0, 2.2, -1.4), ["Zum Ersten, zum Zweiten, wer will noch mal?", "Holz unterm Hammer! Wer bietet mehr?", "Nicht kratzen, sonst hast du geboten!"]],
-	"Holzhof": ["frau", 0.95, "klack", 0.7, 3, Vector3(2.45, 2.5, -0.45), ["Holz! Ich kaufe Holz! Krumm, gerade, egal!", "Her mit den Stämmen! Die Kasse juckt!", "Holz gegen Münzen! Gleich hier bei Hanne!"]],
+	"Holzhof": ["frau", 0.95, "klack", 0.7, 3, Vector3(1.3, 2.5, 0.9), ["Holz! Ich kaufe Holz! Krumm, gerade, egal!", "Her mit den Stämmen! Die Kasse juckt!", "Holz gegen Münzen! Gleich hier bei Hanne!"]],
 	"schmiede": ["brummig", 0.95, "amboss", 1.0, 3, Vector3(0, 2.3, -3.8), ["Äxte! Scharf, schärfer, autsch!", "Stumpfe Axt? Komm her, das tut mir in der Seele weh!", "Heißes Eisen! Bitte nicht ablecken!"]],
 	"huette": ["tief", 1.0, "trillerpfeife", 1.0, 1, Vector3(0, 2.3, -1.2), ["Helfer! Fleißige Helfer! Fast alle sind wach!", "Wer braucht starke Arme? Hier stehen sechs!", "Helfer zu haben! Sie essen auch nur ein bisschen viel!"]],
 	"Karawane": ["opa", 0.9, "schelle", 0.8, 3, Vector3(0, 2.5, 2.2), ["Seltene Sachen! Von so weit weg, dass ich es vergessen habe!", "Schätze! Gewürze! Ein müdes Lama!", "Aus fernen Ländern! Nur heute!"]],

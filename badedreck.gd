@@ -5,11 +5,11 @@ extends "res://zielmodul.gd"
 
 const L := "leben224"
 const KLAR_S := 110.0                   # so lange braucht das Wasser, bis es wieder klar ist
-const BRAUN := Color(0.36, 0.22, 0.1)
+const BRAUN := Color(0.27, 0.15, 0.06)
 const KLAR := Color(0.35, 0.7, 0.95)
 const SEIFE := Vector3(-0.45, 0.17, -1.3)
 ## Becken: [Mitte, halbe Breite, halbe Tiefe, ab Stufe, Blätter]. 0 Pfütze unter der Dusche, 1 zweite Wanne, 2 großer Zuber mit der Ente
-const BECKEN := [[Vector3(-1.2, 0.172, -0.75), 0.95, 0.8, 0, 4], [Vector3(1.55, 0.74, -2.2), 0.78, 0.24, 1, 5], [Vector3(1.3, 0.93, 0.2), 0.68, 0.68, 0, 7]]
+const BECKEN := [[Vector3(-1.2, 0.172, -0.75), 0.95, 0.8, 0, 4], [Vector3(1.62, 0.925, -2.2), 0.74, 0.27, 1, 5], [Vector3(1.3, 0.93, 0.2), 0.8, 0.8, 0, 7]]
 const AUA := ["Huuuiii!", "Wer hat hier Seife hingelegt?", "Mein Po!", "Das war Absicht!"]
 
 var dreck := [0.0, 0.0, 0.0]            # 0 klar, 1 Brühe
@@ -40,7 +40,8 @@ func _errichten() -> void:
 		b.node.add_child(n)
 		var m := StandardMaterial3D.new()
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.roughness = 0.35
+		m.roughness = 1.0
+		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED   # sonst spiegelt die Brühe den Himmel und sieht hell aus
 		var s: MeshInstance3D = fk.rolle(n, 1.0, 0.012, Vector3.ZERO, BRAUN, 18)
 		s.scale = Vector3(e[1], 1, e[2])
 		s.material_override = m
@@ -82,7 +83,7 @@ func _process(delta: float) -> void:
 		if not b.n.visible:
 			continue
 		var c := KLAR.lerp(BRAUN, clampf(dreck[i] * 1.6, 0.0, 1.0))
-		c.a = clampf(0.35 + dreck[i] * 1.1, 0.0, 0.93)
+		c.a = clampf(0.35 + dreck[i] * 1.1, 0.0, 0.96)
 		b.mat.albedo_color = c
 		if i == 0:  # die Pfütze läuft nach vorn heraus
 			b.n.scale = Vector3.ONE * clampf(0.35 + dreck[i], 0.35, 1.0)
