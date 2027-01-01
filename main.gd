@@ -47,6 +47,8 @@ uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  //
 uniform float nacht = 0.0;
 uniform vec4 rand_farbe = vec4(0.0);  // Update 159 Camp-Farben: Wegsteine (a = 0: Farbe vom Viertel)
 uniform float schnee = 0.0;  // Runde 215: Winter im Camp, die Wege sind freigeschaufelt (campjahr.gd)
+uniform float dorf_pflaster = 999.0;  // Runde 224: so weit vom Feuer ist gepflastert, wächst mit dem Dorf (dorfwuchs.gd)
+uniform float dorf_rand = 1.0;
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
@@ -187,6 +189,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
 			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, ringweg < 2.4 ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.86) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
 			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
+		pflaster *= step(d + hash(zi2 + 23.0) * 7.0, dorf_pflaster);
 		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
 		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
 		if (platz && (reihe == 4.0 || reihe == 9.0 || reihe == 17.0)) { platte *= vec3(0.98, 0.76, 0.62); }  // rötliche Zierringe
@@ -217,6 +220,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			vec3 rs = mix(vf, stein_c, 0.3) * (0.92 + 0.16 * st) * (0.92 + 0.14 * korn);
 			float frei = 1.0;
 			for (int i = 0; i < 5; i++) { frei *= step(2.1, length(pp - abgabe[i])); }
+			frei *= dorf_rand * step(d, dorf_pflaster);
 			col = mix(col, rs, step(0.14, fract(lauf)) * frei);
 		}
 	}
