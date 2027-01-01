@@ -317,6 +317,8 @@ func stand_von(i: int) -> int:
 
 ## Steht der Ort heute im Wald? (fundplan.gd)
 func steht(i: int) -> bool:
+	if i >= dinge.size():  # noch nicht gebaut
+		return false
 	return stand_von(i) == 1 or stand_von(i) == 0 and dinge[i].x() > 0 or Orte.ist_kette(dinge[i].art) or main.fundplan.da("ecke%d" % i, int(ort(i).z), ort(i).p)
 
 

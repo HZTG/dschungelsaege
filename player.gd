@@ -1010,7 +1010,7 @@ func _update_visuals(delta: float) -> void:
 		sid = SCHWERT_ID
 	elif main.wz2 and main.wz2.modus(self) == "spitz":  # Update 86: Spitzhacke am Steinbaum / an der Erzader
 		sid = SPITZ_ID
-	var fort: bool = main.handwerk != null and main.handwerk.axt_weg(peer_id)  # geworfen oder vom sturen Baum gefangen
+	var fort: bool = main.handwerk != null and main.handwerk.axt_weg(peer_id) or main.funktionen != null and main.funktionen.stumpfsitz.axt_weg(peer_id)  # geworfen oder vom sturen Baum gefangen
 	if sid != shown_sammel or (sid >= 0 and sammel.visible == bm and not fort):
 		shown_sammel = sid
 		if sid >= 0:
@@ -1060,7 +1060,7 @@ func _update_visuals(delta: float) -> void:
 	var faehrt := _faehrt_mit()
 	if faehrt:
 		moved = 0.0  # im Zug, im Laster und auf dem Floß steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
-	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or im_laster >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
+	var bank: bool = main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and (main.funktionen.hausbesuch.sitzt.has(peer_id) or main.funktionen.stumpfsitz.sitzt.has(peer_id)) or im_laster >= 0  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
 	bew.vor(delta, faehrt or bank)
 	var ride_y := grund_y() + (sitz_y if bank else 0.0) - sink
 	arm_l.scale = Vector3.ONE  # arm_zu macht sie an einem dicken Bauch länger
@@ -1195,6 +1195,7 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.sondertag.haltung(self, moved, delta)  # Update 213
 		main.funktionen.schattentheater.arme(self)
 		main.funktionen.stumpf.haltung(self)  # Update 223: der Wurzelhaken
+		main.funktionen.stumpfsitz.haltung(self)
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * float(bau.g) * form, min(1.0, delta * 15.0))
 	if gr < 1.0:
@@ -1276,7 +1277,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or _faehrt_mit() or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or _faehrt_mit() or main.funktionen and (main.funktionen.hausbesuch.sitzt.has(peer_id) or main.funktionen.stumpfsitz.sitzt.has(peer_id)) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		bew.jubeln(grund_y())
@@ -1363,7 +1364,7 @@ func _local_move(delta: float) -> void:
 		return
 	if main.funktionen and main.funktionen.bandtour.faehrt_mich(self, delta):  # Update 172: hinten auf dem Bandwagen
 		return
-	if main.funktionen and (main.funktionen.team.haelt(self, delta) or main.funktionen.festwiese.haelt(self) or main.funktionen.hausbesuch.haelt(self) or main.funktionen.schlafplatz.haelt(self)) \
+	if main.funktionen and (main.funktionen.team.haelt(self, delta) or main.funktionen.festwiese.haelt(self) or main.funktionen.hausbesuch.haelt(self) or main.funktionen.stumpfsitz.haelt(self) or main.funktionen.schlafplatz.haelt(self)) \
 			or main.draussen and main.draussen.insel.wrack.schwimmt(self, delta):  # Update 161: Huckepack, Wippe, Flug in den Teich; Update 166: tauchen
 		return
 	if main.kreativ.flug and ride_t < 0.0:
@@ -1574,7 +1575,7 @@ func _axt_frei() -> bool:
 		return false
 	if auge_k < 1.0:  # Update 165: Affenpfoten und Winzlinge halten keine Axt
 		return false
-	if main.funktionen and (main.funktionen.einrichten.hand != "" or not main.funktionen.hausbesuch.mein.is_empty()):  # Update 182: Möbel in der Hand oder auf dem Sofa
+	if main.funktionen and (main.funktionen.einrichten.hand != "" or not main.funktionen.hausbesuch.mein.is_empty() or main.funktionen.stumpfsitz.ich_sitze()):  # Update 182: Möbel in der Hand oder auf dem Sofa
 		return false
 	if main.build_mode or (main.dorf and main.dorf.modus != ""):  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 		return false

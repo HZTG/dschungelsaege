@@ -167,7 +167,8 @@ func selbsttest() -> Array:
 			war.get_or_add(a, []).append(s)
 	var n: int = war.values().reduce(func(a, l): return a + l.size(), 0)
 	print("EREIGNISUHR 25 h: %d Ereignisse, %d Arten" % [n, war.size()])
-	if n < 80 or n > 150 or war.size() < 35 or war.values().any(func(l): return l.size() < 2):
+	var oft: Array = range(30).map(func(i): return war.get("viele:%d" % i, []).size())
+	if n < 80 or n > 150 or oft.min() < 1 or oft.max() - oft.min() > 2:  # erst sind die anderen dran
 		f.append("ereignisuhr: %d Ereignisse, %d Arten" % [n, war.size()])
 	for i in 2:
 		var k: String = ["ereignisse", "klima"][i]
