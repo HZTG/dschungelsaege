@@ -1,5 +1,5 @@
 extends "res://spassort.gd"
-## Runde 217: Eis und Spuren. Auf dem See im Wintertal und auf dem Angelteich, der im Camp-Winter zufriert, rutscht man: langsam los, lange aus.
+## Runde 217: Eis und Spuren. Auf dem See im Wintertal und auf dem Angelteich, der im Camp-Winter zufriert, rutscht man: schnell los, kurz aus.
 ## An den Füßen wachsen Kufen, ein Sprung wird eine Pirouette. Dazu Fußspuren im Schnee und Kratzer im Eis (ein einziges Netz, nur im Winter da).
 
 const TEICH_R := 4.3
@@ -49,7 +49,7 @@ func loch() -> Vector3:
 
 ## player.gd: so träge läuft es sich auf dem Eis (gilt auch am Handy)
 static func gleiten(alt: Vector2, soll: Vector2, delta: float) -> Vector2:
-	return alt.move_toward(soll * 1.35, (6.5 if soll.length() > 0.5 else 1.7) * delta)
+	return alt.move_toward(soll * 1.25, (26.0 if soll.length() > 0.5 else 12.0) * delta)  # Update 222 (Adrian: "rutscht man richtig doof"): sofort lenken, nach gut einer Sekunde stehen
 
 
 func _process(delta: float) -> void:
@@ -226,13 +226,22 @@ func selbsttest() -> Array:
 	var f := []
 	var v := Vector2.ZERO
 	for i in 60:
-		v = gleiten(v, Vector2(7, 0), 1.0 / 60.0)
-	if v.x < 5.0 or v.x > 7.0:
+		v = gleiten(v, Vector2(10.5, 0), 1.0 / 60.0)
+	if absf(v.x - 13.125) > 0.01:
 		f.append("eis: nach einer Sekunde %.1f m/s" % v.x)
-	for i in 60:
+	for i in 35:
+		v = gleiten(v, Vector2(-10.5, 0), 1.0 / 60.0)
+	if v.x > 0.0:
+		f.append("eis: dreht zu träge um")
+	v = Vector2(13.125, 0)
+	for i in 30:
 		v = gleiten(v, Vector2.ZERO, 1.0 / 60.0)
 	if v.x < 3.0:
 		f.append("eis: hört zu früh auf zu rutschen")
+	for i in 45:
+		v = gleiten(v, Vector2.ZERO, 1.0 / 60.0)
+	if v.x > 0.0:
+		f.append("eis: rutscht zu lange weiter")
 	var war := winter
 	winter = true
 	_teich()
