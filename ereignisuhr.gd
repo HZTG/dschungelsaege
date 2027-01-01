@@ -117,6 +117,11 @@ func darf(k: String, gross := false) -> bool:
 	return true
 
 
+## Angefangenes geht vor: k kommt beim nächsten Mal zuerst dran und braucht keine zehn Tage Pause
+func zuerst(k: String) -> void:
+	stand().n[k] = -1000
+
+
 ## Es ging doch nicht: die Uhr bleibt offen, und die anderen kommen zuerst dran
 func doch_nicht(k: String) -> void:
 	if letzte.get("k", "") != k:
