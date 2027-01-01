@@ -27,7 +27,7 @@ static var KAPITEL := [
 	{"titel": "Lauter kleine Bäume", "neu": "Über Nacht sind im ganzen Camp kleine Bäume gewachsen, die niemand gepflanzt hat. Moment mal ...", "tratsch": "Überall kleine Bäume! Wer vergisst denn so viele Nüsse?", "wartet": "Rüttle an den zehn kleinen Bäumen im Camp.",
 		"ende": "Jede vergessene Nuss ist ein Baum geworden, und jeder Baum trägt Nüsse. Es sind genau 412! Und eine extra."},
 	{"titel": "Das Nussfest", "neu": "Heute zahlt Pumpel alles zurück, mit Zinsen! Kommt zum Nussfest auf die Oststraße!", "tratsch": "Er zahlt zurück! Mit Zinsen! Ich muss mich setzen. Ach, ich hänge ja.", "wartet": "Eröffne auf der Oststraße das Nussfest.",
-		"ende": "Pumpel hat keine Schulden mehr und wohnt jetzt in einer Eichel am Lagerfeuer. Er sagt, er leiht sich nie wieder etwas. Fast nie."},
+		"ende": "Pumpel hat keine Schulden mehr und wohnt jetzt in einer Eichel im Dorf. Er sagt, er leiht sich nie wieder etwas. Fast nie."},
 ]
 
 static var K1 := [["Schnief. Oh! Ein Mensch mit einem guten Herzen!", "Ich brauche nur drei Nüsse. Nur leihen! Morgen hast du sie zurück.", "Da drüben auf der Straße liegen welche. Ich kann leider nicht, ich weine gerade."],
