@@ -292,9 +292,10 @@ func fill() -> void:
 	main.overlay_title.text = "WUNSCHBRUNNEN"
 	var rest: int = maxi(0, wuerfe() - fk.heute_n(me, "brunnen"))
 	var p := preis(me)
-	g.kachel(body, "x_lichtung", Color(0.5, 0.75, 1.0), letzte if letzte != "" else ("Der erste Wurf ist frei!" if p <= 0.0 else "Noch ein Wunsch?"), "Noch %d Würfe heute." % rest if rest > 0 else "Nach der Nacht im Camp darfst du wieder werfen.", [], "card_max" if letzte != "" else "card", -1, true)
+	var kn := []
 	if rest > 0:
-		fk.brunnenwunsch.knoepfe(body, not dreht, p)  # Update 224: er nimmt dich wörtlich
+		kn = [["Es dreht sich ..." if dreht else "Münze werfen", not dreht, func(): req_wurf.rpc_id(1)] + ([p] if p > 0.0 else [])]
+	g.kachel(body, "x_lichtung", Color(0.5, 0.75, 1.0), letzte if letzte != "" else ("Der erste Wurf ist frei!" if p <= 0.0 else "Noch ein Wunsch?"), "Noch %d Würfe heute." % rest if rest > 0 else "Nach der Nacht im Camp darfst du wieder werfen.", kn, "card_max" if letzte != "" else "card", -1, true)
 	if main.PLATTFORM.harmlos():
 		g.hinweis(body, "Sag dem Brunnen einmal am Tag deinen Wunsch. Der Eimer bringt Früchte, Samen oder etwas ganz anderes.")
 		return

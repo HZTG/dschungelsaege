@@ -27,18 +27,6 @@ const GAESTE := {
 	"Kuno": ["Koch Kuno", GLB, "Hier riecht es nach Besuch. Ach, das bin ja ich.", "Ich hab dir meinen kleinsten Topf hingestellt. Für kleinen Hunger.", "Die Suppe ist mir unterwegs umgekippt.", "Mein Topf kocht über! Ich muss los."],
 	"Fritz": ["Faultier Fritz", "faultier", "Ich bin gestern losgegangen. Jetzt bin ich da.", "Draußen steht eine Blume. Beim Losgehen war sie noch ein Samen.", "Ich wollte was mitbringen. Dann bin ich eingeschlafen.", "Ich geh dann mal. Bis übermorgen bin ich zu Hause."],
 }
-## Update 224: wer klingelt, will etwas Kleines. Wunsch -> [Hinweis bei [E], Fragen an der Tür, was du dabei sagst, Danke, zum Abschied].
-## Der Dank liegt am nächsten Morgen vor der Tür (hausmorgen.gd).
-const WILL := {
-	"zucker": ["[E] Zucker geben", ["Hast du ein Schälchen Zucker? Ich kriege es bestimmt wieder nicht zurück.", "Mein Kuchen ist sauer auf mich. Hast du Zucker?", "Zucker leer, Laune leer. Hilfst du mir?"],
-		"Hier, mein letzter Zucker.", "Oh, danke! Den Löffel esse ich gleich so.", "Ich bring dir was vorbei! Irgendwann!"],
-	"mitleid": ["[E] Ooooch sagen", ["Ich hab mir den Zeh gestoßen. Sag mal Ooooch.", "Heute war keiner nett zu mir. Nur ganz kurz Mitleid, ja?", "Mein Brot ist runtergefallen. Auf die gute Seite. Sag was!"],
-		"Ooooch, du Armes!", "Ah, das tut gut! Gleich noch mal? Nein, reicht.", "Du machst das toll. Bis zum nächsten Zeh!"],
-	"sofa": ["[E] Schlafplatz geben", ["Mein Bett quietscht. Darf ich eine Nacht auf dein Sofa?", "In meinem Zelt wohnt ein Frosch. Hast du einen Platz für mich?", "Nur eine Nacht! Ich schnarche auch nur ein bisschen."],
-		"Na gut. Eine Nacht!", "Danke! Ich mache mich ganz klein.", "Gut geschlafen! Dein Kissen hab ich ein bisschen vollgesabbert."]}
-const ABEND := 0.62            # ab dieser Tageszeit fragt jemand nach dem Sofa
-const FREUT_S := 5.0
-const HAND := Vector3(0, -0.5, -0.12)
 ## Was der Besuch über ein Möbel sagt, das im Haus steht
 const SPRUCH := {
 	"hocker": "Ein Hocker! Der Stuhl hat wohl seine Lehne verloren.", "stuhl": "Der Stuhl wackelt gar nicht. Bist du sicher, dass du ihn gebaut hast?",
@@ -73,7 +61,6 @@ var t0 := 0                   # ms, da begann der Abschnitt
 var fig := {}                 # {n, rumpf, kopf, arm_l, arm_r, bein_l, bein_r, blase, wer}
 var daheim := {}              # Host: Name -> Sekunden im oder am Haus
 var acc := 0.0
-var schnarch := -1
 var baenke := {}              # Haus -> [Knoten, Inhalt]
 
 
@@ -219,36 +206,29 @@ func _suchen() -> void:
 			continue
 		daheim[nm] = float(daheim.get(nm, 0.0)) + 1.0
 		var d := _d(nm)
-		if daheim[nm] >= DAHEIM_S and faellig(d, _tag()) and not main.is_night() and not platz_suchen(i).is_empty():
-			var wer := _wer(d)
-			anfangen(i, nm, wer, "sofa" if main.day_time > ABEND else (["zucker", "mitleid"] if d.mit.has(wer) else ["zucker", "mitleid", "besuch", "besuch"]).pick_random())
+		if daheim[nm] >= DAHEIM_S and faellig(d, _tag()) and not main.is_night() and not platz_suchen(i).is_empty() and main.ereignisse.darf("hausgast"):
+			anfangen(i, nm, _wer(d))
 			return
 
 
-func anfangen(i: int, nm: String, wer: String, will := "besuch") -> void:
+func anfangen(i: int, nm: String, wer: String) -> void:
 	var d := _d(nm)
 	d["tag"] = _tag()
 	d["wer"] = wer
 	var weg := _draussen(i)
 	weg.reverse()
-	_neu({"i": i, "nm": nm, "wer": wer, "will": will, "gut": false, "ph": "anlauf", "weg": weg + [_tuer(i)], "s": [], "k": "", "neu": false})
+	_neu({"i": i, "nm": nm, "wer": wer, "ph": "anlauf", "weg": weg + [_tuer(i)], "s": [], "k": "", "neu": false})
 
 
 func _neu(d: Dictionary) -> void:
 	if not d.is_empty():
-		d["dauer"] = {"wartet": WARTET_S, "freut": FREUT_S, "sitzt": SITZT_S}.get(d.ph, _laenge(d.weg) / TEMPO + (HOPP_S if d.ph == "kommt" or d.ph == "geht" and d.s.size() == 3 else 0.0))
+		d["dauer"] = {"wartet": WARTET_S, "sitzt": SITZT_S}.get(d.ph, _laenge(d.weg) / TEMPO + (HOPP_S if d.ph == "kommt" or d.ph == "geht" and d.s.size() == 3 else 0.0))
 		d["alter"] = 0.0
 	stand.rpc(d)
 
 
 ## Hereinbitten: Platz und Möbel aussuchen, das Mitbringsel aufschreiben
 func herein() -> void:
-	if b.will != "besuch":
-		_d(b.nm)["dank"] = b.wer  # er vergisst dir das nicht
-		main.sync_prog.rpc(main.prog)
-	if b.will in ["zucker", "mitleid"]:
-		_neu(b.merged({"ph": "freut", "gut": true}, true))
-		return
 	var platz := platz_suchen(b.i)
 	if platz.is_empty():
 		_gehen()
@@ -263,7 +243,6 @@ func herein() -> void:
 		h.mit.append(b.wer)
 		main.sync_prog.rpc(main.prog)
 	d["ph"] = "kommt"
-	d["gut"] = true
 	d["weg"] = [_tuer(b.i), Vector3(0, 0, _tuer(b.i).z)] + platz[1]
 	d["s"] = platz[0]
 	d["k"] = l.pick_random()
@@ -288,16 +267,13 @@ func _weiter() -> void:
 		_neu({})  # das Grundstück hat gewechselt
 	elif b.ph in ["kommt", "sitzt"] and fk.hausbesuch.sitz_ort(b.s) == null:
 		_gehen()  # der Sitz ist weg
-	elif b.ph == "sitzt" and b.will == "sofa":
-		if _alter() > 15.0 and main.day_time > 0.27 and main.day_time < ABEND - 0.02:
-			_gehen()  # ausgeschlafen
 	elif _alter() >= b.dauer:
 		match b.ph:
 			"anlauf", "kommt":
 				var d := b.duplicate(true)
 				d["ph"] = "wartet" if b.ph == "anlauf" else "sitzt"
 				_neu(d)
-			"wartet", "freut", "sitzt": _gehen()
+			"wartet", "sitzt": _gehen()
 			_: _neu({})
 
 
@@ -323,8 +299,6 @@ func stand(d: Dictionary) -> void:
 	if d.ph in ["kommt", "sitzt"]:
 		hb.sitzt[PEER] = d.s
 	var jetzt := Time.get_ticks_msec()
-	if d.ph == "freut" and _alter() < 1.0 and not headless:
-		_geben()
 	if d.ph == "wartet" and _alter() < 2.0:
 		hb.klingel_fx(d.i, GAESTE[d.wer][0], false)
 	elif d.ph == "kommt" or d.ph == "geht" and d.s.size() == 3:
@@ -382,35 +356,9 @@ func _figur(i: int, wer: String) -> void:
 	_original(wer, false)
 
 
-## Du gibst ihm, was er will: das Schälchen fliegt ihm in die Hand, oder du sagst Ooooch
-func _geben() -> void:
-	var p: Node3D = null
-	for q in main.players_node.get_children():
-		if str(q.player_name) == b.nm:
-			p = q
-	if p == null or fig.is_empty():
-		return
-	fk.team.quatsch.sagen(p.peer_id, tr(WILL[b.will][2]), 2.6)
-	if b.will != "zucker":
-		return
-	var z: MeshInstance3D = fk.teil(fig.arm_r, "leben224", "Zucker", HAND)
-	var von: Vector3 = fig.arm_r.to_local(p.global_position + Vector3(0, 1.2, 0))
-	z.create_tween().tween_method(func(t: float): z.position = von.lerp(HAND, t) + Vector3(0, sin(t * PI) * 0.35, 0), 0.0, 1.0, 0.7)
-	main.play_sfx("pop", p.global_position, -6.0, 1.3)
-
-
 func _sagen() -> String:
 	var g: Array = GAESTE[b.wer]
 	var a := _alter()
-	if b.will != "besuch":
-		var w: Array = WILL[b.will]
-		match b.ph:
-			"wartet": return w[1][GAESTE.keys().find(b.wer) % w[1].size()] if a > 1.0 else ""
-			"freut": return w[3] if a > 0.9 else ""
-			"sitzt": return w[3] if a > 0.8 and a < 6.0 else "Zzz ..." if a > 9.0 and fmod(a, 7.0) < 2.4 else ""
-			"geht":
-				if b.gut:
-					return w[4] if a > 0.5 and a < 6.0 else ""
 	match b.ph:
 		"wartet": return g[2] if a > 1.0 else ""
 		"sitzt":
@@ -442,8 +390,6 @@ func _zeigen(delta: float) -> void:
 				var lp = main.local_player
 				var v: Vector3 = n.get_parent().to_local(lp.global_position) - n.position if lp else Vector3.FORWARD
 				ziel_y = atan2(-v.x, -v.z)
-		"freut":
-			p = _tuer(b.i)
 		"sitzt": sitz = 1.0
 		_:
 			var los := HOPP_S if b.ph == "geht" and b.s.size() == 3 else 0.0
@@ -483,17 +429,6 @@ func _zeigen(delta: float) -> void:
 	fig.arm_l.rotation.x = lerpf(-takt * 0.5, 0.35, sitz)
 	fig.arm_r.rotation.x = 2.5 + sin(t * 9.0) * 0.3 if b.ph == "wartet" and a < 4.0 else lerpf(takt * 0.5, 0.35 + (absf(sin(t * 3.0)) * 0.7 if redet else 0.0), sitz)
 	var kopf := Vector3(sin(t * 6.0) * 0.05 if redet else 0.0, 0, 0)
-	if b.ph == "freut":  # er hüpft vor Freude und zeigt das Schälchen
-		n.position.y += absf(sin(a * 7.0)) * 0.14 * smoothstep(0.7, 1.0, a)
-		fig.arm_r.rotation.x = 1.5
-		fig.arm_l.rotation.x = 2.4 + sin(a * 12.0) * 0.4 if a > 0.9 else 0.0
-	elif b.ph == "sitzt" and b.will == "sofa" and a > 7.0:  # er schläft im Sitzen: Kinn auf der Brust, der Atem geht langsam
-		var atem := sin(t * 1.7)
-		kopf = Vector3(-0.5 + atem * 0.06, 0, 0.28)
-		n.rotate_object_local(Vector3.RIGHT, atem * 0.02)
-		if int(t / 3.7) != schnarch and fk.nah(n, 9.0):
-			schnarch = int(t / 3.7)
-			main.play_sfx("gast_schnarch", n.global_position, -12.0, 1.1)
 	var m = main.haus.grund[b.i].moebel.get(b.k) if b.ph == "sitzt" and a < 10.0 else null
 	if is_instance_valid(m):  # er schaut hin, wovon er redet
 		var v: Vector3 = n.to_local(m.global_position)
@@ -557,9 +492,7 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	if b.is_empty():
-		return ""
-	return WILL[b.will][0] if b.will != "besuch" else "[E] %s hereinbitten" % GAESTE[b.wer][0]
+	return "[E] %s hereinbitten" % GAESTE[b.wer][0] if not b.is_empty() else ""
 
 
 func use(_t: Array) -> void:
@@ -618,27 +551,6 @@ func selbsttest() -> Array:
 		_weiter()
 		if b.ph != "sitzt":
 			f.append("hausgast sitzt")
-	var vor := b
-	# Update 224: Zucker und Mitleid gibt es an der Tür, aufs Sofa kommt er herein und bleibt bis zum Morgen
-	var zeit: float = main.day_time
-	for w in WILL:
-		anfangen(i, nm, "Opa", w)
-		_neu(b.merged({"ph": "wartet"}, true))
-		herein()
-		if b.ph != ("kommt" if w == "sofa" else "freut") or _d(nm).get("dank", "") != "Opa":
-			f.append("hausgast will %s %s" % [w, b.ph])
-	_neu(b.merged({"ph": "sitzt"}, true))
-	t0 -= 60000
-	main.day_time = 0.95
-	_weiter()
-	if b.ph != "sitzt":
-		f.append("hausgast schläft nicht durch")
-	main.day_time = 0.3
-	_weiter()
-	if b.ph != "geht":
-		f.append("hausgast steht nicht auf")
-	main.day_time = zeit
-	stand(vor)
 	main.prog.haus[nm].p[b.s[1]] = []  # der Sitz kommt in die Kiste: er geht
 	h.auffrischen()
 	_weiter()
@@ -670,28 +582,6 @@ func posen() -> void:
 		anfangen(h.index_von(nm), nm, "Opa")
 		_neu(b.merged({"ph": "wartet"}, true))
 		schau.call(Vector3(0.6, 0.1, -4.9), Vector3(0.2, 1.2, -2))])
-	for w in WILL:
-		ma.shot_posen.append(["gast_will_" + w, func():
-			anfangen(h.index_von(nm), nm, "Frieda", w)
-			_neu(b.merged({"ph": "wartet"}, true))
-			schau.call(Vector3(-0.9, 0.1, -4.5), Vector3(0.0, 1.1, -2))
-			await get_tree().create_timer(2.2).timeout
-			if w != "sofa":
-				herein()
-				b["dauer"] = 99.0
-				await get_tree().create_timer(2.0).timeout])
-	ma.shot_posen.append(["gast_schlaeft", func():
-		herein()
-		_neu(b.merged({"ph": "sitzt"}, true))
-		t0 -= 10500
-		ma.day_time = 0.9
-		var o: Transform3D = _im_haus(b.i, b.s)
-		schau.call(o * Vector3(0.5, 0, -1.7) * Vector3(1, 0, 1) + Vector3(0, 0.2, 0), o.origin)
-		await get_tree().create_timer(0.6).timeout])
-	ma.shot_posen.append(["gast_tuer2", func():
-		ma.day_time = 0.45
-		anfangen(h.index_von(nm), nm, "Opa")
-		_neu(b.merged({"ph": "wartet"}, true))])
 	ma.shot_posen.append(["gast_kommt", func():
 		herein()
 		schau.call(Vector3(1.0, 0.2, 0.6), Vector3(0, 1.0, -2))])

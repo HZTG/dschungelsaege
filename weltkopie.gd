@@ -19,6 +19,7 @@ const WER := "user://netz_wer.txt"
 ## static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
 static var KAMMER := {"h": [1, 1, 1, 1], "s": 4, "z": ""}
 static var FORM := {
+	"ereignisse": {"t": 0, "g": 0, "n": {"*": 0}},
 	"eck": {"w": {"*": ""}},
 	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3, "burg": 0, "hw": {"tag": 0, "art": 5, "n": 99, "f": 63, "ok": 1}},
 	"spaet": {"wd": {"*": [0, [0]]}, "kn": {"*": 1}, "zier": {"*": {"da": [7], "an": 0}}},
@@ -40,7 +41,6 @@ static var FORM := {
 	"tagesgabe": {"tag": "", "ding": "", "n": 2, "wer": [""], "geld": 0},
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
 	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
-	"hausmorgen": {"*": 0}, "statuen": {"*": 0}, "hausgast": {"*": {"tag": 0, "wer": "", "mit": [""], "dank": ""}}, "auftragwelt": {"*": {"i": "", "n": "", "t": 0, "x": 0, "z": 0, "r": 0}},   # Update 224
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
 	"mieter": {"*": [3, 0, 0]},
 	"bettbaum": {"*": {"tag": 0, "n": 0, "w": 0}},
@@ -69,6 +69,7 @@ static var FORM := {
 	"stube": {"*": {"auf": 1, "tag": 0, "mt": 0, "mn": 0, "zt": 0, "zs": 5, "sk": 0, "st": 0}},
 	"look": {"*": preload("res://lookliste.gd").form()}, "look_da": {"*": [""]},
 	"riesen217": {"n": 0, "art": 3, "zone": 25, "x": 0, "z": 0, "ry": 0, "ph": 2, "an": 1, "tag": 0, "alter": 0, "k": 15, "zz": 2, "d": {"h": [2], "s": 0, "f": 1}},
+	"tagebuch223": {"*": [{"t": 0, "r": 1, "d": {"*": 0}}]},
 	"malaxt": {"*": [16777215, 16777215, 16777215, 8, 16777215]}, "beute": {"*": {"a": [{"id": 0, "m": 39, "s": 4, "z": 0, "st": 0, "w": 0, "t": {"*": 0}, "gast": 1}], "eq": 0, "n": 0, "opa_n": {"*": 0}}},
 }
 

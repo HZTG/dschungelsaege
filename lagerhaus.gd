@@ -21,18 +21,6 @@ var teile: Array = []          # je Stufe die Teile im Camp
 var haken: Node3D
 var zeiger: Node3D
 var gezeigt := -1              # Stufe, die gerade zu sehen ist
-## Update 224 (Ideenwand "Holzlager zum Zusehen"): jeder neue Stamm rollt von vorn hinein und stößt an die anderen
-const ROLL_MAX := 12           # kommt auf einmal mehr, liegt es gleich da
-const KNARRT := 0.85           # ab so voll knarrt und schwankt das Gestell
-var regal: MultiMesh
-var lagen: Array[Transform3D] = []
-var drin := -1                 # so viel Holz ist eingeräumt oder unterwegs
-var fest := 0                  # so viele Stämme liegen schon
-var wartet: Array = []         # Plätze der Stämme, die noch rollen (-1 = rutscht in eine Lücke)
-var lose: Array = []           # Stämme, die gerade rollen
-var roll_t := 0.0
-var roll_stufe := -1
-var knarr_t := 0.0
 
 
 func stand() -> Dictionary:
@@ -179,7 +167,6 @@ func _process(_delta: float) -> void:
 	if not teile.is_empty() and gezeigt != stufe():  # Update 204: nach dem Laden und bei Gästen kommt der Stand erst nach dem Bauen
 		auffrischen()
 		main._fill_racks()
-	_rollen(_delta)
 	if haken == null or stufe() < 3 or main.local_player == null or main.local_player.global_position.distance_squared_to(haken.global_position) > 1600.0:
 		return
 	var z := Time.get_ticks_msec() / 1000.0
@@ -199,114 +186,15 @@ func stapel(wie_voll: float, camp := true) -> Array[Transform3D]:
 	var st := stufe() if camp else 0  # selbst gebaute Lager wachsen nicht mit
 	var lage := Basis(Vector3(0, 0, 1), PI / 2.0) * Basis.from_scale(Vector3(1, 2.0, 1))
 	for i in 30 if st == 1 else 25:
-		alle.append(Transform3D(lage, Vector3(_wackel(i), 0.55 + i / 5 * 0.36, 0.72 - i % 5 * 0.36 + (0.18 if i / 5 % 2 else 0.0) - (0.09 if st > 0 else 0.0))))  # hinten zuerst, von vorn rollt es dagegen
+		alle.append(Transform3D(lage, Vector3(_wackel(i), 0.55 + i / 5 * 0.36, -0.72 + i % 5 * 0.36 + (0.18 if i / 5 % 2 else 0.0) - (0.09 if st > 0 else 0.0))))
 	if st >= 2:  # das hohe Gestell dahinter
 		for i in 32:
-			alle.append(Transform3D(lage, Vector3(_wackel(i + 40), 0.55 + i / 4 * 0.36, 2.68 - i % 4 * 0.36 + (0.12 if i / 4 % 2 else 0.0))))
+			alle.append(Transform3D(lage, Vector3(_wackel(i + 40), 0.55 + i / 4 * 0.36, 1.6 + i % 4 * 0.36 + (0.12 if i / 4 % 2 else 0.0))))
 	return alle.slice(0, ceili(alle.size() * wie_voll))
 
 
 func _wackel(i: int) -> float:
 	return sin(i * 7.3) * 0.08
-
-
-# ---------------------------------------------------------------- Einräumen zum Zusehen (main._fill_racks)
-
-func einraeumen(mm: MultiMesh, neu: Array[Transform3D], holz: int) -> void:
-	regal = mm
-	var dazu := holz - drin
-	if dazu == 0 and roll_stufe == stufe() and neu.size() == lagen.size():
-		return
-	var sofort: bool = headless or drin < 0 or dazu <= 0 or dazu > ROLL_MAX or roll_stufe != stufe() or not main.in_game or not fk.nah(main.station_nodes.truhe, 45.0)
-	var geplant := lagen.size()
-	drin = holz
-	roll_stufe = stufe()
-	lagen = neu
-	mm.instance_count = lagen.size()
-	for i in lagen.size():
-		mm.set_instance_transform(i, lagen[i])
-	if sofort:
-		for l in lose:
-			if is_instance_valid(l):
-				l.queue_free()
-		lose.clear()
-		wartet.clear()
-		fest = lagen.size()
-	else:
-		for i in dazu:
-			wartet.append(geplant + i if geplant + i < lagen.size() else -1)
-	mm.visible_instance_count = fest
-
-
-func _rollen(delta: float) -> void:
-	knarr_t = maxf(0.0, knarr_t - delta)
-	roll_t -= delta
-	if wartet.is_empty() or roll_t > 0.0:
-		return
-	roll_t = 0.45
-	_roll(int(wartet.pop_front()))
-
-
-## Ein Stamm springt von vorn aufs Gestell, rollt nach hinten und stößt an. Ohne eigenen Platz sackt er in die Lücke darunter
-func _roll(platz_nr: int) -> void:
-	var nr := platz_nr if platz_nr >= 0 else fest - 1
-	if nr < 0 or nr >= lagen.size():
-		return
-	var l := MeshInstance3D.new()
-	l.mesh = main.log_mesh
-	l.material_override = main.log_mat
-	main.station_nodes.truhe.add_child(l)
-	lose.append(l)
-	var ziel: Vector3 = lagen[nr].origin + (Vector3.ZERO if platz_nr >= 0 else Vector3(0, 0.34, 0))
-	var kante := Vector3(ziel.x, ziel.y + 0.04, minf(ziel.z, 1.3 if nr >= 30 or ziel.z > 1.4 else -1.15))
-	var start := Vector3(ziel.x, 1.0, -2.7)
-	var oben := Vector3(ziel.x, kante.y + 1.1 + maxf(0.0, kante.z), (start.z + kante.z) * 0.5)
-	var lage := func(p: Vector3, rollen: float) -> void:
-		l.transform = Transform3D(Basis(Vector3.RIGHT, rollen) * lagen[0].basis, p)
-	lage.call(start, 0.0)
-	var weg := ziel.z - kante.z
-	var tw := l.create_tween()
-	tw.tween_method(func(t: float): lage.call(start.lerp(oben, t).lerp(oben.lerp(kante, t), t), t * 3.0), 0.0, 1.0, 0.5)
-	tw.tween_callback(func(): main.play_sfx("klack", l.global_position, -8.0, 0.7))
-	tw.tween_method(func(t: float): lage.call(kante.lerp(ziel, t), 3.0 + weg * t / 0.18), 0.0, 1.0, 0.15 + weg * 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tw.tween_callback(_stoss.bind(nr, platz_nr >= 0))
-	if platz_nr < 0:
-		tw.tween_method(func(t: float): lage.call(ziel - Vector3(0, 0.34 * t, 0), 3.0 + weg / 0.18), 0.0, 1.0, 0.3)
-	tw.tween_callback(func():
-		lose.erase(l)
-		l.queue_free())
-
-
-## Er stößt an: die Stämme in seiner Reihe wackeln nach hinten und zurück. Fast voll: das ganze Gestell knarrt
-func _stoss(nr: int, liegt: bool) -> void:
-	if regal == null or nr >= regal.instance_count:
-		return
-	if liegt:
-		fest = maxi(fest, nr + 1)
-		regal.visible_instance_count = fest
-	var ort: Vector3 = main.station_nodes.truhe.global_transform * lagen[nr].origin
-	main.play_sfx("kiste", ort, -4.0, 1.25)
-	main.chips(ort, Color(0.55, 0.38, 0.22), 4)
-	var z0 := lagen[nr].origin.z
-	var reihe := range(regal.instance_count).filter(func(i): return i != nr and absf(lagen[i].origin.y - lagen[nr].origin.y) < 0.1 and lagen[i].origin.z > z0 and lagen[i].origin.z < z0 + 1.6)
-	var tw := create_tween()
-	tw.tween_method(func(t: float):
-		for i in reihe:
-			if i < regal.instance_count and i < lagen.size():
-				regal.set_instance_transform(i, lagen[i].translated(Vector3(0, 0, 0.07 * sin(t * PI) * (1.0 - t)))), 0.0, 1.0, 0.35)
-	if voll() >= KNARRT and knarr_t <= 0.0:
-		knarren()
-
-
-func knarren() -> void:
-	knarr_t = 1.6
-	var sn: Node3D = main.station_nodes.truhe
-	main.play_sfx("creak", sn.global_position + Vector3(0, 1.5, 0), 2.0, 0.75)
-	var holz := sn.get_children().filter(func(c): return (c is MeshInstance3D and not c in lose) or c.name == "rack_logs" or str(c.name).begins_with("LagerStufe"))
-	create_tween().tween_method(func(t: float):
-		for c in holz:
-			if is_instance_valid(c):
-				c.rotation.z = sin(t * 22.0) * 0.022 * (1.0 - t), 0.0, 1.0, 1.5)
 
 
 # ---------------------------------------------------------------- Fenster (main._fill_truhe)
@@ -380,20 +268,6 @@ func selbsttest() -> Array:
 	if anteil(4) != 0 or main._hw_delivery(main._flat(main.FIRE_POS)) == ort:
 		f.append("lagerhaus voll, Helfer bringen trotzdem")
 	main.prog.erase("hof")
-	var mm := MultiMesh.new()  # Update 224: vier Stämme mehr, das Regal zeigt am Ende genau den Füllstand
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var alt := [regal, drin, lagen, fest]
-	drin = -1
-	for h in [10, 14, 9]:
-		einraeumen(mm, stapel(h / 40.0), h)
-		while not wartet.is_empty():
-			_stoss(maxi(0, int(wartet.pop_front())), true)
-		if mm.instance_count != stapel(h / 40.0).size() or mm.visible_instance_count != mm.instance_count:
-			f.append("lagerhaus einräumen %d: %d von %d" % [h, mm.visible_instance_count, mm.instance_count])
-	regal = alt[0]
-	drin = alt[1]
-	lagen = alt[2]
-	fest = alt[3]
 	if war[0] == null:
 		main.prog.erase("lager")
 	else:
@@ -416,22 +290,6 @@ func posen() -> void:
 			if zeiger:
 				zeiger.position.y = 0.6 + 1.8 * voll()
 			main._pose(sn.global_transform * Vector3(-0.9, 0.5, -5.4), sn.global_transform * Vector3(0.1, 1.7, 0), 0.05)])
-	for k in 3:  # Update 224: drei Stämme rollen hinein, das volle Gestell knarrt
-		main.shot_posen.append(["lager_rollt%d" % k, func():
-			main.open_overlay("")
-			main.prog["lager"] = {"st": 1}
-			auffrischen()
-			if k < 2:
-				main.wood_store = 60
-				main._fill_racks()
-				main.wood_store = 66
-			else:
-				main.wood_store = 146
-				main._fill_racks()
-				main.wood_store = 150
-			main._pose(sn.global_transform * Vector3(-3.4, 0.6, -4.4), sn.global_transform * Vector3(0.0, 1.5, 0), 0.05)
-			main._fill_racks()
-			await main.get_tree().create_timer([0.35, 1.0, 1.5][k]).timeout])
 	main.shot_posen.append(["lager_fenster", func():
 		main.prog["lager"] = {"st": 2}
 		main.wood_store = 270

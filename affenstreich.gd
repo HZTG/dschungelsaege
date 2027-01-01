@@ -22,6 +22,7 @@ var baerte := {}                   # Nummer -> MeshInstance3D (oder null ohne Bi
 var sack := 0                      # wer den Affen trägt
 var affe := {}
 var hopser := 0
+var bart_heute := false
 var hops_t := 0.0
 var sagt_t := 3.0
 var schilder: Array = []           # [Label3D, richtig, falsch]
@@ -37,7 +38,10 @@ func _host(delta: float) -> void:
 	if main.tutor and not main.tutor.fertig() or main.unlocked_zone < 2:
 		return
 	var heute_: int = main.draussen.klima.tage()
-	if tag >= 0 and heute_ != tag and randf() < BART_CHANCE:
+	if heute_ != tag:
+		bart_heute = tag >= 0 and randf() < BART_CHANCE
+	if bart_heute and (main.day_time > 0.4 or main.ereignisse.darf("affe:bart")):   # am Morgen
+		bart_heute = false
 		var l: Array = main.players_node.get_children().filter(func(p): return not baerte.has(p.peer_id))
 		if not l.is_empty():
 			bart_fx.rpc(l.pick_random().peer_id, true)
@@ -59,8 +63,14 @@ func _host(delta: float) -> void:
 	var camp: Array = main.players_node.get_children().filter(func(p): return main._dist_c(p.global_position) < 70.0)
 	var wald := im_wald().filter(func(p): return not p.riding)
 	if not camp.is_empty() and (wald.is_empty() or randf() < 0.5) and main.unlocked_zone >= 3:
+		if not main.ereignisse.darf("affe:schild"):
+			uhr = 20.0
+			return
 		schild_fx.rpc()
 	elif not wald.is_empty():
+		if not main.ereignisse.darf("affe:sack"):
+			uhr = 20.0
+			return
 		bis["sack"] = SACK_S
 		sack_fx.rpc(wald.pick_random().peer_id)
 	else:
