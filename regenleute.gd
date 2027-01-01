@@ -283,10 +283,11 @@ func _in(s: float, f: Callable) -> void:
 
 func _tanzplatz(rng: RandomNumberGenerator) -> Vector3:
 	var a := rng.randf() * TAU
+	var besetzt: Array = [main.dorf.spot_pos(), main.geschichten.opa_pos(), main.hmarkt.bank.global_position, LP.MITTE + main.anfang.ZELT_ORT, LP.MITTE + main.anfang.MEISTER_ORT]
 	for k in 60:
 		var r := 8.0 + 0.25 * k
 		var p: Vector3 = LP.MITTE + Vector3(cos(a + k * 0.7), 0, sin(a + k * 0.7)) * r
-		if p.distance_to(main._flat(main.drum_p)) > 9.0 and p.distance_to(main._flat(main.dorf.spot_pos())) > 3.0 and main.lplan.flaeche(p, "", 1.3) == "" and not main.lplan.deko_nah(p, 1.6) and not LP.kreis_nah(p, 1.8) and main.lplan.frei_bis(p + Vector3(1.2, 0, 0), p - Vector3(1.2, 0, 0)) and main.lplan.frei_bis(p + Vector3(0, 0, 1.2), p - Vector3(0, 0, 1.2)):
+		if p.distance_to(main._flat(main.drum_p)) > 9.0 and besetzt.all(func(b): return p.distance_to(main._flat(b)) > 3.0) and main.lplan.flaeche(p, "", 1.3) == "" and not main.lplan.deko_nah(p, 1.6) and not LP.kreis_nah(p, 1.8) and main.lplan.frei_bis(p + Vector3(1.2, 0, 0), p - Vector3(1.2, 0, 0)) and main.lplan.frei_bis(p + Vector3(0, 0, 1.2), p - Vector3(0, 0, 1.2)):
 			return p
 	return Vector3.INF
 
