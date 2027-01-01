@@ -54,6 +54,8 @@ func da(k: String) -> bool:
 		return main.draussen.karawane.offen()
 	if k == "Eisdiele":
 		return fk.eisdiele.node != null
+	if k == "Harzkueche":
+		return fk.harzkueche.node != null
 	return true
 
 
@@ -127,6 +129,7 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	fk.orte_alle = true
 	for k in ["Brot", "AffenStand", "rucksack", "auktion", "schmiede", "huette", "Flohmarkt", "KleinerLaden", "Taverne", "Eisdiele", "Harzkueche", "hafen"]:
 		main.shot_posen.append(["ruf_" + k.to_lower(), func():
 			main.day_time = 0.45
