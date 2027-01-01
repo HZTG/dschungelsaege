@@ -6,7 +6,7 @@ extends Node
 ## - Wo man ihn absetzt, das ist seine Arbeit: an einem Sitz eines Arbeitsorts (helfersitze.gd), im Wald (Fäller),
 ##   am Feuer (Pause). Sonst hat er keine Arbeit und wartet am Feuer. Zur Bank tragen + [E] = entlassen.
 ## - Alle Helfer-Arten sind gleich stark (die Art ist nur das Aussehen), der Preis hängt an der Crew-Größe.
-## - Crew-Plätze: 2 am Anfang, jeder Ausbau des Helfer-Markts gibt einen mehr, bis 6.
+## - Crew-Plätze: 2 am Anfang, jeder Ausbau des Helfer-Markts (Baumeister-Hütte) gibt einen mehr, bis 6.
 ## Daten (Host): prog.hw = Crew [{n, xp, mood, task, tr, k, beruf?, post?, exp?}], prog.bew = Bewerber [{k, n, tr, gold}],
 ## prog.bew_t Zeit des letzten Bewerbers, prog.crew_v Migration (1 = Update 77, 2 = Helfer-Plan).
 
@@ -191,7 +191,7 @@ func req_hire(i: int) -> void:
 	if i < 0 or i >= bew.size():
 		return
 	if crew().size() >= plaetze():
-		main._tell(s, "Die Crew ist voll (%d Plätze). Bau den Helfermarkt aus oder entlass jemanden." % plaetze())
+		main._tell(s, "Die Crew ist voll (%d Plätze). Bau den Helfermarkt in der Baumeisterhütte aus oder entlass jemanden." % plaetze())
 		return
 	var c: Dictionary = bew[i]
 	var p := preis(c)
@@ -390,7 +390,7 @@ func use(tg: Array) -> void:
 
 ## Kopf im Fenster des Helfer-Markts
 func fill_kopf(body: Control) -> void:
-	var k: PanelContainer = main.guistil.kachel(body, "helfer0", Color(0.6, 0.85, 0.5), "Deine Crew", "Mehr Plätze: Bau den Helfermarkt aus." if plaetze() < MAX_PLAETZE else "Alle Plätze gebaut!", [], "card_max")
+	var k: PanelContainer = main.guistil.kachel(body, "helfer0", Color(0.6, 0.85, 0.5), "Deine Crew", "Mehr Plätze: Helfermarkt in der Baumeisterhütte ausbauen." if plaetze() < MAX_PLAETZE else "Alle Plätze gebaut!", [], "card_max")
 	main.guistil.balken(main.guistil.spalte(k), crew().size(), plaetze(), "%d / %d Plätze" % [crew().size(), plaetze()])
 
 

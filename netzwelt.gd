@@ -668,7 +668,7 @@ func willkommen(name: String) -> void:
 	_sag("WILLKOMMEN bei %s" % name)
 	while not main.tutor.fertig() or main.overlay_kind != "":
 		await get_tree().create_timer(1.0).timeout
-	main.freunde.unwrap_fx(main._my_id(), "3 Melonen", "Opa")
+	main.freunde.unwrap_fx(main._my_id(), "3 Melonen", "Opa", -1, [["melone", 3]])
 	main.notify_local("Opa: „Noch so ein Hungriger. Da, drei Melonen. Und jetzt hilf mit!“")
 
 

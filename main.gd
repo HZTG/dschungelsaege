@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 221  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 222  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -47,8 +47,6 @@ uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  //
 uniform float nacht = 0.0;
 uniform vec4 rand_farbe = vec4(0.0);  // Update 159 Camp-Farben: Wegsteine (a = 0: Farbe vom Viertel)
 uniform float schnee = 0.0;  // Runde 215: Winter im Camp, die Wege sind freigeschaufelt (campjahr.gd)
-uniform float dorf_pflaster = 999.0;  // Runde 224: so weit vom Feuer ist gepflastert, wächst mit dem Dorf (dorfwuchs.gd)
-uniform float dorf_rand = 1.0;
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
@@ -189,7 +187,6 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
 			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, ringweg < 2.4 ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.86) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
 			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
-		pflaster *= step(d + hash(zi2 + 23.0) * 7.0, dorf_pflaster);
 		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
 		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
 		if (platz && (reihe == 4.0 || reihe == 9.0 || reihe == 17.0)) { platte *= vec3(0.98, 0.76, 0.62); }  // rötliche Zierringe
@@ -220,7 +217,6 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			vec3 rs = mix(vf, stein_c, 0.3) * (0.92 + 0.16 * st) * (0.92 + 0.14 * korn);
 			float frei = 1.0;
 			for (int i = 0; i < 5; i++) { frei *= step(2.1, length(pp - abgabe[i])); }
-			frei *= dorf_rand * step(d, dorf_pflaster);
 			col = mix(col, rs, step(0.14, fract(lauf)) * frei);
 		}
 	}
@@ -367,7 +363,7 @@ const BUILDINGS := {
 	"hafen": {"name": "Landeplatz fürs Luftschiff"},
 	"altar": {"name": "Steinaltar"},
 	"teich": {"name": "Angelteich"},
-	"erfinder": {"name": "Baumeister"},
+	"erfinder": {"name": "Baumeisterhütte"},
 	"schreinerei": {"name": "Schreinerei"},  # Update 87: in die Handwerker-Gasse (vorher 29, 263)
 }
 # Helfer-Arten: nur noch das Aussehen (Helfer-Plan: alle gleich stark, die Eigenschaft macht den Unterschied).
@@ -574,6 +570,8 @@ var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var ereignisse := preload("res://ereignisuhr.gd").new()  # jedes Ereignis fragt hier zuerst: darf()
+var fundplan := preload("res://fundplan.gd").new()       # welche versteckte Sache heute im Wald liegt
 var grossmomente: Node         # Update 165: grossmomente.gd (seltene große Momente), hängt an draussen.gd
 var anfang: Node          # Update 158: anfang.gd (Holzfäller gestalten, Szene am Anfang, Opas Axt, erste Kettensäge)
 var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
@@ -2085,6 +2083,8 @@ func _build_world() -> void:
 	upgf.name = "UpgFenster"
 	upgf.main = self
 	add_child(upgf)
+	ereignisse.main = self
+	fundplan.main = self
 	draussen = preload("res://draussen.gd").new()  # Update 122
 	draussen.name = "Draussen"
 	draussen.main = self
@@ -4045,10 +4045,11 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			book_add("goldbaum")
 			prog_event("special", 1.0)
 		"boss":
-			var bonus := zone_value(z) * 80.0 * lohn_mult()
+			var wz := int(s.get("wert", z))
+			var bonus := zone_value(wz) * 80.0 * lohn_mult()
 			money += bonus
 			for k in 25:
-				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
+				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(wz) * 3.0, z)
 			for k in 3:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), BOSSES[s.boss].item, 0)
 			_send_team(0, "%s ist gefallen! Letzter Schlag: %s. Teambonus +%s Geld und ganz viel Holz!" % [BOSSES[s.boss].name, who, fmt(bonus)])
@@ -4115,6 +4116,8 @@ func _specials_tick(delta: float) -> void:
 		boss_acc = randf_range(900.0, 1200.0)
 		if bosses < 1:
 			_spawn_random_special("boss")
+			boss_alt = Vector3.INF
+			boss_will_alt = randf() < BOSS_ALT
 	if unlocked_zone >= 3:
 		juwel_acc -= delta
 	if juwel_acc <= 0.0:
@@ -4146,10 +4149,10 @@ func _specials_tick(delta: float) -> void:
 
 ## Zufälliger Ort für einen besonderen Baum in den Zonen ab bis zur letzten offenen. Runde 201: Vorher stand etwa jeder zwölfte in einem
 ## Holzlaster, einem Außenposten oder hinter der Hecke der nächsten Zone, weil ihn weg_vom_ort nur einmal zur Seite schob
-func _besonderer_platz(ab: int, luft: float, versuche := 60) -> Vector3:
+func _besonderer_platz(ab: int, luft: float, versuche := 60, bis := unlocked_zone) -> Vector3:
 	var pos := Vector3.ZERO
 	for versuch in versuche:
-		var z := randi_range(ab, unlocked_zone)
+		var z := randi_range(ab, bis)
 		pos = _polar(z, randf() * TAU, randf_range(0.25, 0.75))
 		if zonen:
 			pos = zonen.weg_vom_ort(pos, luft)
@@ -4162,9 +4165,16 @@ func _besonderer_platz(ab: int, luft: float, versuche := 60) -> Vector3:
 ## Vorrat, einen Versuch alle halbe Sekunde, groß genug für jeden Baum
 func _vorrat_tick(delta: float) -> void:
 	vorrat_t += delta
-	if vorrat_t < 0.5 or vorrat != Vector3.INF:
+	if vorrat_t < 0.5:
 		return
 	vorrat_t = 0.0
+	if boss_will_alt and boss_alt == Vector3.INF and unlocked_zone > 3:
+		var alt := _besonderer_platz(1, VORRAT_LUFT, 1, unlocked_zone - 3)
+		if _besonderer_frei(alt, VORRAT_LUFT, zone_at(alt)):
+			boss_alt = alt
+		return
+	if vorrat != Vector3.INF:
+		return
 	var pos := _besonderer_platz(maxi(1, unlocked_zone - 2), VORRAT_LUFT, 1)
 	if zone_at(pos) <= unlocked_zone and _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):  # weg_vom_ort kann über die Zonengrenze schieben
 		vorrat = pos
@@ -4179,6 +4189,9 @@ func _vorrat_nehmen(ab: int, luft: float) -> Vector3:
 
 
 const VORRAT_LUFT := 12.0
+const BOSS_ALT := 0.34         # Anteil der Bossbäume, die in einer alten Zone aufwachen (Wunsch Adrian)
+var boss_will_alt := randf() < BOSS_ALT
+var boss_alt := Vector3.INF    # Host: Platz dafür, auf Vorrat gesucht
 var vorrat := Vector3.INF
 var vorrat_t := 0.0
 
@@ -4194,16 +4207,19 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var r := _special_size(type).x
 	var luft := r + (7.0 if type == "boss" else 3.0)
 	var pos := near
-	if near == Vector3.INF:
+	if type == "boss" and near == Vector3.INF and boss_alt != Vector3.INF and _besonderer_frei(boss_alt, luft, zone_at(boss_alt)):
+		pos = boss_alt
+	elif near == Vector3.INF:
 		pos = _vorrat_nehmen(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), luft)
 	elif zonen:
 		pos = zonen.weg_vom_ort(pos, luft)  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
 	var z := zone_at(pos)
+	var wert := maxi(z, unlocked_zone - 1) if type == "boss" and pos == boss_alt else z   # in alten Zonen zäh und wertvoll wie eine Zone vor der letzten
 	var boss := 0
 	if type == "boss":
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
-	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ANFANG.get(z, 1.0) if type == "waechter" else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
+	var mx := zone_hp(wert) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ANFANG.get(z, 1.0) if type == "waechter" else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
@@ -4215,6 +4231,8 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var id := next_special
 	next_special += 1
 	spawn_special.rpc(id, type, boss, pos, mx, mx)
+	if specials.has(id):
+		specials[id]["wert"] = wert
 	if type == "gold":
 		notify.rpc("Ein GOLDBAUM ist in Zone %d erschienen! Folgt dem goldenen Lichtstrahl!" % z)
 	elif type == "ent":
@@ -4224,7 +4242,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	elif type == "juwel":
 		notify.rpc("Ein JUWELENBAUM ist in Zone %d aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!" % z)
 	else:
-		notify.rpc("BOSSALARM! %s ist in Zone %d erwacht! Alle hin, sonst heilt er sich!" % [BOSSES[boss].name, z])
+		notify.rpc("BOSSALARM in einer alten Zone! %s ist in Zone %d aufgewacht. Er ist zäh, aber er lohnt sich!" % [BOSSES[boss].name, z] if wert != z else "BOSSALARM! %s ist in Zone %d erwacht! Alle hin, sonst heilt er sich!" % [BOSSES[boss].name, z])
 	return id
 
 
@@ -4595,7 +4613,7 @@ func _build_camp() -> void:
 	water_wheel.mesh = glb_mesh("res://models/saegewerk.glb", "Wasserrad")
 	water_wheel.position = glb_pos("res://models/saegewerk.glb", "Wasserrad")
 	st.add_child(water_wheel)
-	eigenklang.dauer("l_rad", water_wheel, Vector3.ZERO, -4.0, func(): return stationen.stufe("muehle") > 1)
+	eigenklang.dauer("l_rad", water_wheel, Vector3.ZERO, -4.0)
 	eigenklang.dauer("l_werk", water_wheel, Vector3.ZERO, -5.0, func(): return saw_busy > 0.0)
 	sawdust_pile = _mesh(_cyl(0.0, 1.5, 0.9, 7), o + Vector3(1.6, 0.45, -2.2), Color(0.93, 0.8, 0.55), st)  # v30 Saegemehl-Berg waechst mit
 	sawdust_pile.scale = Vector3.ONE * 0.6
@@ -4715,7 +4733,19 @@ func _build_camp() -> void:
 	_build_minen()
 	_build_lichtungen()
 	var est := _station("erfinder", camp)
-	est.visible = false  # Runde 224: hier baut bauchef.gd die Bude vom Baumeister
+	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
+	var col := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(4.6, 3.4, 3.6)
+	cs.shape = bs
+	cs.position = Vector3(0, 1.7, 0)
+	col.add_child(cs)
+	est.add_child(col)
+	var elb := _label("BAUMEISTERHÜTTE\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
+	elb.name = "lbl"
+	est.visible = false  # Update 95 (Adrian: Erfinder-Werkstatt gefiel ihm nicht); Update 99: stationen.gd baut hier die Baumeister-Hütte
+	col.queue_free()
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(FIRE_POS, camp)
 	for a in 4:
@@ -5950,7 +5980,7 @@ func _fill_overlay_inner() -> void:
 		_fill_teich()
 		return
 	if overlay_kind == "erfinder":
-		funktionen.bauchef.fill()
+		_fill_upgrades()
 		return
 	if overlay_kind == "fritz":
 		_fill_fritz()
@@ -6065,8 +6095,6 @@ func _fill_overlay_inner() -> void:
 		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper()
-	if overlay_kind in ["werkbank", "huette", "trophaeen"]:  # Runde 224: ausgebaut wird an der Station selbst
-		stationen.kachel(overlay_body, overlay_kind)
 	match overlay_kind:
 		"truhe":
 			_fill_truhe()
@@ -6626,6 +6654,8 @@ func _interact_prompt() -> String:
 			return holz2.prompt(t)
 		"w6":
 			return welt6.prompt(t)
+		"st":
+			return stationen.prompt(t)
 		"tb":
 			return tbaum.prompt(t)
 		"wb":
@@ -6790,6 +6820,8 @@ func _interact() -> void:
 			holz2.use(t)
 		"w6":
 			welt6.use(t)
+		"st":
+			stationen.use(t)
 		"tb":
 			tbaum.use(t)
 		"wb":
@@ -8429,6 +8461,7 @@ func _server_tick(delta: float) -> void:
 					break
 	_specials_tick(delta)
 	_koenig_tick(delta)
+	ereignisse.tick(delta)
 	_event_tick(delta)
 	_parrot_tick(delta)
 	_interest_tick(delta)
@@ -11648,6 +11681,18 @@ func _selftest() -> void:
 		await get_tree().create_timer(0.5).timeout
 		if specials.has(bid):
 			fails.append("boss-faellen")
+		var offen_war := unlocked_zone  # Update 223: Boss in einer alten Zone
+		unlocked_zone = 9
+		for k in 300:
+			boss_alt = _besonderer_platz(1, VORRAT_LUFT, 1, unlocked_zone - 3)
+			if _besonderer_frei(boss_alt, VORRAT_LUFT, zone_at(boss_alt)):
+				break
+		var aid := _spawn_random_special("boss")
+		if int(specials[aid].zone) > 6 or int(specials[aid].wert) != 8:
+			fails.append("boss in alter Zone %s %s" % [specials[aid].zone, specials[aid].wert])
+		remove_special(aid)
+		boss_alt = Vector3.INF
+		unlocked_zone = offen_war
 		money = 1000
 		req_buy("tool")
 		if tool_level != 1:  # Schleifen: 0 -> 1
@@ -11860,7 +11905,7 @@ func _selftest() -> void:
 		if lv95 == 1 and (stationen.stufe("schmiede") != 2 or wood_store != w95 - stationen.ST_HOLZ[2] or stationen.cap("schaerfe") <= cap95):
 			fails.append("station-ausbau %d" % stationen.stufe("schmiede"))
 		if stationen.tische.size() < 7 or stationen.hut == null:
-			fails.append("anbau-plaetze %d" % stationen.tische.size())
+			fails.append("modelltische %d" % stationen.tische.size())
 		_give(1, "melone", 1)
 		var mel0: int = my_inv.get("melone", 0)
 		req_item("melone", "use")
@@ -12014,6 +12059,8 @@ func _selftest() -> void:
 		if draussen:  # Update 122: Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane
 			fails.append_array(draussen.selbsttest())
 			fails.append_array(await grossmomente.selbsttest())  # Update 165
+			fails.append_array(ereignisse.selbsttest())
+			fails.append_array(fundplan.selbsttest())
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())
@@ -13460,9 +13507,9 @@ func _shot() -> void:
 			stationen.migrieren()
 			prog.st_lvl[v95[0]] = int(v95[1]) if v95.size() > 1 else 1
 			stationen.sig = ""
-			var bn: Node3D = stationen.tische[v95[0]].deko
-			local_player.position = bn.global_transform * Vector3(-0.5, 0.5, -7.5)
-			var zu95: Vector3 = bn.global_transform * Vector3(-0.5, 1.5, 0) - local_player.position
+			var bn: Node3D = stationen.tische[v95[0]].node
+			local_player.position = bn.global_transform * Vector3(0.3, 0.5, -1.6)
+			var zu95: Vector3 = bn.global_transform * Vector3(0, 0.95, 0) - local_player.position
 			local_player.yaw = atan2(-zu95.x, -zu95.z)
 			local_player.pitch = -0.3
 			if not local_player.first_person:
@@ -14226,6 +14273,17 @@ func _shot() -> void:
 		for z in tbaum.pruef():
 			print("U100CHECK ", z.get_path(), " ", z.global_position)
 		print("U100CHECK platz ", tbaum.node.global_position, " altar ", station_pos.altar)
+	if "--u99" in args and local_player and stationen and stationen.hut:  # Update 99: Kontrollbilder Baumeister-Hütte (mit --snap-Lauf)
+		var h99: Node3D = stationen.hut
+		shot_posen.append(["innen", func(): _pose(h99.global_transform * Vector3(0, 0.5, -2.2), h99.global_transform * Vector3(0, 1.0, 1.5), -0.25)])
+		shot_posen.append(["aussen", func(): _pose(h99.global_transform * Vector3(2.5, 0.5, -11.0), h99.global_transform * Vector3(0, 1.0, 1.5), -0.05)])
+		shot_posen.append(["deko", func():
+			stationen.migrieren()
+			prog.st_lvl["schmiede"] = 5
+			stationen.sig = ""
+			await get_tree().create_timer(0.6).timeout
+			var d99: Node3D = stationen.tische["schmiede"].deko
+			_pose(d99.global_transform * Vector3(-0.5, 0.5, -7.5), d99.global_transform * Vector3(-0.5, 1.5, 0), -0.05)])
 	if "--u95check" in args and stationen:
 		await get_tree().create_timer(4.0).timeout
 		for z in stationen.pruef():
@@ -15754,7 +15812,7 @@ func _combo_tick(delta: float) -> void:
 			combo_label.visible = false
 
 
-# ---------------------------------------------------------------- Welt-Ereignisse (alle 6-10 Minuten)
+# ---------------------------------------------------------------- Welt-Ereignisse (wann: ereignisuhr.gd)
 
 const EVENTS := {
 	"rausch": {"name": "HOLZRAUSCH", "text": "60 Sekunden lang ist alles Holz DOPPELT so viel wert!", "secs": 60.0},
@@ -15783,8 +15841,10 @@ func _event_tick(delta: float) -> void:
 		if unlocked_zone >= 2:  # Update 178: erst ankommen, dann Ereignisse
 			event_acc -= delta
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
+			var k: String = funktionen.wetterhaus.ziehen()  # Wetterstation kennt es schon vorher
+			if k == "":  # die Ereignis-Uhr sagt noch nein, oder die Wetterglocke läutet erst
+				return
 			event_acc = randf_range(360.0, 600.0)
-			var k: String = funktionen.wetterhaus.ziehen() if funktionen else EVENTS.keys()[randi() % EVENTS.size()]  # Wetterstation kennt es schon vorher
 			if k == "ausbruch" and unlocked_zone < VULKAN_ZONE:  # Update 37: Vulkan erst ab seiner Zone
 				k = "erdbeben"
 			if k == "finsternis" and is_night():  # Update 66: nur am Tag
@@ -16501,6 +16561,7 @@ const UPGRADES := {
 }
 const ERFOLG_REICH := 5e6  # Prüf-Spieler: 7,3 Mio verdient, wenn der Mega-Baum fällt
 const MILESTONES := [1e3, 1e4, 1e5, 1e6, 2e6, 3e6, 5e6, 7.5e6, 1e7]
+var upg_tab := 0
 var xp_bar: ProgressBar
 var xp_label: Label
 var interest_acc := 60.0
@@ -16567,6 +16628,34 @@ func req_upg(k: String) -> void:
 	gh.upg_moment.rpc(k, u(k))  # Update 81: grosser Moment mit Vorher -> Nachher
 	if u(k) % 5 == 0:
 		gh.karten_start()
+
+
+func _fill_upgrades() -> void:
+	overlay_title.text = "BAUMEISTERHÜTTE"
+	var namen := []
+	for i in UPG_CATS.size():
+		var can := 0
+		for k in UPGRADES:
+			can += 1 if int(UPGRADES[k][0]) == i and upg_lock(k) == "" and money >= upg_price(k) else 0
+		namen.append(str(UPG_CATS[i]) + ("  %d" % can if can > 0 else ""))
+	guistil.reiter(overlay_body, namen, upg_tab, func(i: int):
+		upg_tab = i
+		_fill_overlay())
+	var grid: GridContainer = guistil.raster(overlay_body)
+	for k in UPGRADES:
+		var d: Array = UPGRADES[k]
+		if int(d[0]) != upg_tab:
+			continue
+		var lock := upg_lock(k)
+		var jd: Array = upgf._jetzt_danach(d[2], u(k))
+		var txt := "%s\n" % d[2]
+		if lock == "":
+			txt += "%s → [color=#2f7a1f][b]%s[/b][/color]" % [jd[0], jd[1]]
+		elif lock == "MAX":
+			txt += "[color=#2f7a1f][b]Fertig ausgebaut: %s[/b][/color]" % jd[0]
+		else:
+			txt += "[color=#9a3b1e]%s[/color]" % lock
+		guistil.kachel(grid, d[3], guistil.GOLD, d[1], txt, [["Kaufen", true, func(): req_upg.rpc_id(1, k), upg_price(k)]] if lock == "" else [], "card_max" if lock == "MAX" else ("card" if lock == "" else "card_off"), u(k))
 
 
 ## Update 115: Holzfäller-Level 1 bis 50 (Team, intern prog.lvl 0..49). XP = gefällte Bäume. Jede Zone braucht ein Level.
@@ -16726,6 +16815,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"hafen": "Das Luftschiff zahlt mehr als die Sägemühle.",
 	"altar": "Fangt neu an und werdet für immer reicher.",
 	"teich": "Auswerfen, warten, schnell ziehen!",
+	"erfinder": "Diese Upgrades gelten fürs ganze Team.",
 	"fabrik": "Holz rein, wertvolle Ware raus.",
 	"schreinerei": "Aus Holz werden Möbel. Die bringen mehr Geld.",
 	"weltkarte": "Hier siehst du alle Zonen und deine Freunde.",
@@ -17704,6 +17794,7 @@ func _workers_visual(bild_dt: float) -> void:
 			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
 		if funktionen:
 			funktionen.marotten.visual(vi, v, n, delta)  # Update 213: jeder ist besonders
+			funktionen.stimmung.guss.helfer(v, n)  # Update 223: bei Regen ein Brett über dem Kopf
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -19893,6 +19984,8 @@ func fall_time(idx: int) -> float:
 		return stur.FALL
 	if hs.ms.faellt_langsam(idx):
 		return hs.ms.FALL
+	if funktionen and funktionen.stimmung.atem.haelt(idx):
+		return funktionen.stimmung.atem.FALL  # Update 223: der Wald hält die Luft an
 	return 1.7 if is_giant(idx) else FALL_ZEIT[t_size[idx]]
 
 

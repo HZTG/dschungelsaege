@@ -2,7 +2,7 @@ extends Node
 ## Update 102 (Adrian 21:27: "jeder spieler seinen eigenen ... der dadurch wächst durch diese upgrades und die upgrades
 ## sollen im baum angezeigt werden in einem ast oder angedeutet vieleicht mit chrystallen"; Karte: Team kauft, Baum zeigt deins).
 ## Neben dem Talent-Baum steht für jeden Spieler ein eigener Baum. Jede Station (Upgrade-Gruppe) ist ein Ast,
-## jedes Upgrade, das DU kaufst, lässt dort Kristalle in der Farbe der Gruppe wachsen.
+## jedes Upgrade, das DU in der Baumeister-Hütte kaufst, lässt dort Kristalle in der Farbe der Gruppe wachsen.
 ## Der ganze Baum wird mit deinen Käufen größer. Daten: main.prog.upg_von {Name: {Upgrade: Stufen}} (Host zählt in req_upg).
 ## Update 132 (Designer: "Die Upgrade-Bäume sind hässlich"): echter Zauberbaum (art/upgbaum.py) mit dickem Stamm,
 ## Wurzeln und geschwungenen Ästen. Jedes Upgrade hängt an seinem Ast: gekauft = leuchtende Frucht (wächst mit

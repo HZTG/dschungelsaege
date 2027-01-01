@@ -70,7 +70,7 @@ func _umschauen() -> void:
 	var lp: Vector3 = main._flat(main.local_player.global_position)
 	var z: int = main.zone_at(lp)
 	for k in da.keys():
-		if lp.distance_to(da[k].o[0]) > SICHT + 10.0 or weg_da(k) or da[k].z > int(main.unlocked_zone) or fk.waldplatz.belegt(da[k].o[0], da[k].o[2]):
+		if lp.distance_to(da[k].o[0]) > SICHT + 10.0 or weg_da(k) or da[k].z > int(main.unlocked_zone) or fk.waldplatz.belegt(da[k].o[0], da[k].o[2]) or lp.distance_to(da[k].o[0]) > NAH * 1.6 and not main.fundplan.klein(k, da[k].z, da[k].was):
 			abbau(k)
 	for y in range(maxi(1, z - 1), mini(int(main.unlocked_zone), z + 1) + 1):
 		if not fk.waldplatz.fertig(y):
@@ -78,7 +78,7 @@ func _umschauen() -> void:
 		for was in arten:
 			var l: Dictionary = fk.waldplatz.liste(y, was)
 			for k in l:
-				if not da.has(k) and lp.distance_to(l[k][0]) < SICHT and not weg_da(k) and not fk.waldplatz.belegt(l[k][0], l[k][2]):
+				if not da.has(k) and lp.distance_to(l[k][0]) < SICHT and not weg_da(k) and main.fundplan.klein(k, y, was) and not fk.waldplatz.belegt(l[k][0], l[k][2]):
 					hin(k, y, was, l[k])
 
 

@@ -103,7 +103,7 @@ func _knoten_box(n: Node3D) -> AABB:
 func _modelle(n: Node3D) -> Array:
 	var out: Array = [n] if n is MeshInstance3D and n.mesh else []
 	for c in n.find_children("*", "MeshInstance3D", true, false):
-		if c.mesh and c.layers and c.is_visible_in_tree():  # layers 0: auf Stufe 1 ausgeblendet (stationswuchs.gd)
+		if c.mesh and c.is_visible_in_tree():
 			out.append(c)
 	return out
 

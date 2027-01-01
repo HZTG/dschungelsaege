@@ -141,15 +141,15 @@ func _stationen() -> void:
 		var h: Node = m.stufen
 		if m.node and h.sperre() == "":
 			_dazu("haus_%s%d" % [h.key, h.stufe()], h.icon, "%s ausbauen" % h.titel, h.NEU[h.stufe() + 1], h.preis(), h.titel, m.node.global_position, FAST_SO_GUT, h.HOLZ[h.stufe() + 1])
-	if _station("erfinder") == Vector3.INF:
+	pos = _station("erfinder")
+	if pos == Vector3.INF:
 		return
-	for st in main.stationen.KAT_ST:  # Runde 224: gebaut wird gleich dort
-		pos = _station(st)
-		if pos == Vector3.INF or main.stationen.ausbau_lock(st) != "":
+	for st in main.stationen.KAT_ST:
+		if main.stationen.ausbau_lock(st) != "":
 			continue
 		var n: int = main.stationen.stufe(st) + 1
 		var holz: int = main.stationen.ST_HOLZ[n]
-		_dazu("ausbau_%s%d" % [st, n], "st_werkstatt" if st == "garage" else "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), str(main.BUILDINGS[st].name), pos, WICHTIG.ausbau, holz)
+		_dazu("ausbau_%s%d" % [st, n], "st_werkstatt" if st == "garage" else "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), "Baumeisterhütte", pos, WICHTIG.ausbau, holz)
 
 
 func _plaetze() -> void:

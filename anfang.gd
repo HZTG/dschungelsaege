@@ -3,7 +3,7 @@ extends Node
 ## - Neue Welt: erst den eigenen Holzfäller gestalten (große Tafel, echte Figur daneben), dann eine Szene von 20 Sekunden:
 ##   Opa, seine alte Axt und ganz hinten der Mega-Baum. Danach steht man direkt vor dem ersten Baum am Waldrand.
 ## - Der erste dicke Baum: Opa kommt angestapft und drückt einem brummig seine Axt in die Hand (Stufe 1 von 5, Beute-Axt OPA_M).
-## - Am Anfang stehen ein kleines Zelt und der Baumeister am Lagerfeuer, bis seine Bude steht (bauchef.gd).
+## - Am Anfang stehen ein kleines Zelt und der Baumeister am Lagerfeuer, bis seine Hütte gebaut ist.
 ## - Die erste Kettensäge bekommt ihre eigene große Szene (aus saegebau.gd).
 ## Alle Szenen laufen nur beim Spieler selbst (film.gd), die Welt der anderen läuft weiter. Prüfung: --anfang (auch mit --host).
 ## Daten: prog.anfang {da: [Namen, die den Anfang gesehen haben], offen: neue Mitspieler sehen ihn noch}, prog.beute[Name].opa = true
@@ -43,6 +43,7 @@ var gang := {}              # Opa bringt die Axt: {t, peer, von, y, film}
 var affe_t := AFFE_AB
 var riese: Node3D
 var lager: Node3D
+var meister := {}
 
 
 func _ready() -> void:
@@ -72,6 +73,10 @@ func _process(delta: float) -> void:
 		_brett_groesse()
 	if not gang.is_empty():
 		_opa_tick(delta)
+	if meister.has("arm_r") and lager.visible:
+		var t := Time.get_ticks_msec() * 0.001
+		(meister.arm_r as Node3D).rotation.x = 1.0 + sin(t * 2.0) * 0.18
+		(meister.kopf as Node3D).rotation.y = sin(t * 0.7) * 0.45
 
 
 # ================================================================ Wer sieht den Anfang?
@@ -705,9 +710,15 @@ func _lager() -> void:
 		zelt.position = ZELT_ORT
 		zelt.rotation.y = atan2(ZELT_ORT.x, ZELT_ORT.z)  # Eingang zum Feuer
 		lager.add_child(zelt)
+		var s := {"n": lager, "leute": []}
+		main.baustellen._arbeiter(s, "holz", MEISTER_ORT, atan2(MEISTER_ORT.x, MEISTER_ORT.z), 3)
+		meister = s.leute[0]
 	elif not da and lager:
 		lager.queue_free()
 		lager = null
+		meister = {}
+	if lager:
+		meister.n.visible = main.baustellen.offen().is_empty()
 
 
 # ================================================================ Die erste Kettensäge

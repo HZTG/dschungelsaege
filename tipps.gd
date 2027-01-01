@@ -77,9 +77,8 @@ const TIPPS := {
 		"Tipp: Vor der Bühne leuchtet ein Platz. Stell dich drauf, such dir ein Instrument aus, und schon spielst du mit der Band im Nachtdschungel!",
 	],
 	"erfinder": [
-		"Tipp: Drück [E] beim Baumeister und sag ihm, was er bauen soll. Steht er nicht in seiner Bude, hämmert er gerade irgendwo.",
-		"Tipp: Am Anfang ist jede Station winzig. Mit jedem Stern wächst sie. Ausbauen kannst du sie direkt dort mit [E] oder beim Baumeister.",
-		"Tipp: Der Biber mit dem Zollstock ist vom Bauamt. Er findet immer einen Fehler, außer du steckst ihm fünf Stämme zu.",
+		"Tipp: In der Baumeisterhütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.",
+		"Tipp: Jede Station wächst mit ihren Sternen: neue Anbauten, höhere Dächer und am Ende ein Turm. Das Modell auf dem Tisch in der Baumeisterhütte wächst mit.",
 	],
 	"lager": [
 		"Tipp: Neben dem Holzlager steht das Regal Rohstoffe. Räum Harz, Erze und Juwelen ein: Amboss und Zwergenschmiede nehmen von dort, was dir fehlt.",
@@ -156,7 +155,7 @@ const TIPPS := {
 		"Tipp: Schau einen Helfer an und drück [Z]: dann gibst du ihm auf der Holztafel eine Arbeit.",
 		"Tipp: An der Bank am Lagerfeuer warten bis zu 3 Bewerber. Alle 2 Minuten kommt ein neuer, wenn Platz ist.",
 		"Tipp: Jeder Arbeitsort hat Holzpflöcke als Sitze. Ein Fähnchen heißt: besetzt. Gute Laune macht Helfer schneller!",
-		"Tipp: Die Crew ist voll? Bau den Helfermarkt aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
+		"Tipp: Die Crew ist voll? Bau den Helfermarkt in der Baumeisterhütte aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
 		"Tipp: Wo du einen Helfer absetzt, arbeitet er: Wald = Fäller, Regal = Träger, Sägebock = Säger, Baumschule = Pflanzer, Meiler = Köhler, Ausguck = Späher, Holzlaster = Fahrer.",
 		"Tipp: Helfer steigen durch Arbeit bis Level 10. Die Farbe vom Halstuch zeigt es: weiß, grün, blau, gold.",
 	],

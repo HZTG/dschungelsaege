@@ -533,8 +533,6 @@ func _stapel_zeigen() -> void:
 func muehle_fx(n: int) -> bool:
 	if mst == null:
 		return false
-	if main.funktionen.stationswuchs and main.funktionen.stationswuchs.saegen(n):
-		return true   # Stufe 1: nur der Sägebock
 	var ang := atan2(RAMPE_B.y - RAMPE_A.y, RAMPE_B.x - RAMPE_A.x)
 	for i in n:
 		var lg := MeshInstance3D.new()

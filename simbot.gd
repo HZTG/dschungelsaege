@@ -106,6 +106,7 @@ func _process(delta: float) -> void:
 	meld_n[int(uhr / 600.0)] = main.meld.gezaehlt
 	Engine.time_scale = lerpf(Engine.time_scale, clampf(SCHRITT * Engine.time_scale / maxf(delta, 0.0001), 5.0, MAX_SCALE), 0.1)
 	_buchen()
+	_laeuft()
 	if main.unlocked_zone != zone_alt:
 		zone_alt = main.unlocked_zone
 		zonen_t[zone_alt] = uhr / 3600.0
@@ -767,3 +768,62 @@ func _aexte() -> void:
 	var p: Array = b.verbessern_preis(best)
 	if int(best.st) < b.MAX_ST and main.money >= float(p[0]) * 3.0 and int(main.inv.get(1, {}).get("splitter", 0)) >= int(p[1]):
 		b.req_verbessern(int(best.id), 0.7)
+
+
+var _l_alt := {}
+var _l_t := 0.0
+var _topf_tag := -1
+func _laeuft() -> void:
+	if uhr < _l_t:
+		return
+	_l_t = uhr + 5.0
+	var fk: Node = main.funktionen
+	var jetzt_ := {}
+	if main.world_event != "":
+		jetzt_["welt:" + main.world_event] = 1
+	if main.grossmomente and main.grossmomente.laeuft():
+		jetzt_["gross:" + str(main.grossmomente.akt.get("k", ""))] = 1
+	if main.grossmomente and main.grossmomente.belegt() and not main.grossmomente.laeuft():
+		jetzt_["(grossmomente belegt, laeuft nicht)"] = 1
+	if fk.riesenspecht.t >= 0.0:
+		jetzt_["riesenspecht"] = 1
+	if fk.wanderer.da():
+		jetzt_["wanderer"] = 1
+	if not fk.hutwind.st.is_empty():
+		jetzt_["hutwind"] = 1
+	if fk.ringnacht.an():
+		jetzt_["ringnacht"] = 1
+	for m in fk.module:
+		var nm: String = str(m.get_script().resource_path).get_file().get_basename()
+		if nm == "nachtregie" and m.dran != "":
+			jetzt_["nacht:" + m.dran] = 1
+		elif nm == "hausgast" and not m.b.is_empty():
+			jetzt_["hausgast"] = 1
+		elif nm == "schwein" and not m.p.is_empty():
+			jetzt_["schwein"] = 1
+		elif nm == "kasduell" and m.phase != "":
+			jetzt_["kasduell"] = 1
+		elif nm == "ufo" and m.phase != "":
+			jetzt_["ufo"] = 1
+		elif nm == "campbesuch" and not m.gaeste.is_empty():
+			jetzt_["gast"] = 1
+		elif nm == "riesen217" and m.has_method("ph") and int(m.ph()) > 0:
+			jetzt_["riese"] = 1
+	if not main.prog.get("haendler", {}).is_empty():
+		jetzt_["haendler"] = 1
+	for id in main.specials:
+		var s: Dictionary = main.specials[id]
+		if s.type in ["boss", "gold", "juwel", "ent"]:
+			jetzt_["%s %d Zone %d wert %d" % [s.type, id, int(s.get("zone", -1)), int(s.get("wert", -1))]] = 1
+	var tag: int = main.draussen.klima.tage()
+	for k in jetzt_:
+		if not _l_alt.has(k):
+			print("LAUF + %.1f min Tag %d Zone %d %s" % [uhr / 60.0, tag, main.unlocked_zone, k])
+			_l_alt[k] = uhr
+	for k in _l_alt.keys():
+		if not jetzt_.has(k):
+			print("LAUF - %.1f min %s (%.1f min)" % [uhr / 60.0, k, (uhr - _l_alt[k]) / 60.0])
+			_l_alt.erase(k)
+	if tag != _topf_tag:
+		_topf_tag = tag
+		print("VERSTECKT Tag %d %.1f min: %s" % [tag, uhr / 60.0, range(1, main.unlocked_zone + 1).map(func(z): return main.fundplan.wahl(z))])
