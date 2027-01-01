@@ -1,1 +1,1 @@
-[{"name":"ruhe","bild":true,"minuten":20,"args":"--host --port=7000 --ruhezwei"}]
+[{"name":"ruhe","bild":true,"minuten":20,"args":"--host --port=7000 --ruhezwei"},{"name":"ruheohne","bild":false,"minuten":25,"args":"--host --port=7000 --ruhezwei"}]
