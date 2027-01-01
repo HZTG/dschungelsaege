@@ -115,12 +115,12 @@ func _meiden_in(z: int) -> Array:
 
 func _frei(p: Vector3, r: float, z: int) -> bool:
 	for m in _nah.get(z, []):
-		if p.distance_to(m[0]) < ABSTAND + r:
+		if p.distance_to(m[0]) < (ABSTAND if z > 1 else 4.5) + r:
 			return false
 	for m in _meiden[z]:
 		if m[0] != Vector3.INF and p.distance_to(main._flat(m[0])) < float(m[1]) + r + 0.5:
 			return false
-	if main._blocked(p, z) or main._dist_c(p) < main.LP.AUSSEN_R - 0.5 or main._on_trail(p, r + 1.5):
+	if main._blocked(p, z) or main._dist_c(p) < main.LP.AUSSEN_R - 1.5 or main._on_trail(p, r + 1.5):
 		return false
 	# zone_at an den Rändern: der Schlüssel (gerundet) muss in derselben Zone liegen
 	if main.zone_at(Vector3(roundi(p.x), 0, roundi(p.z))) != z or main.zone_at(p) != z or not _baum_frei(p, r):
