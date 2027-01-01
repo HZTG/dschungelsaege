@@ -6,7 +6,7 @@ extends "res://wald216.gd"
 const TIER := preload("res://tierfigur.gd")
 const HOPSER := 2
 const DAUER := 80.0
-const TIERE := ["kapi", "kueken", "strauss", "pingu"]
+const TIERE := ["kapi", "kueken", "pingu"]
 const REDE := [
 	["Den Hut? Den habe ICH gefunden. Der kam vom Himmel!", "Na gut, ich tausche. Gegen drei Stämme!", "Zwei? Hm. Schau doch mal, wie gut er mir steht.", "Also schön. Ein Stamm. Und du sagst, dass ich hübsch bin."],
 	["Pssst. Ich bin gar nicht da. Ich bin ein Hut.", "Woher weißt du das? Hüte können sehr wohl reden.", "Und wenn ich ihn nur sonntags trage?", "Na gut. Aber ein Stamm muss drin sein. Hüte sind teuer."],
@@ -100,7 +100,7 @@ func _kopf(s: int) -> void:
 
 func _sagt(text: String) -> void:
 	if tier and is_instance_valid(tier):
-		sagt(figur, 1.9 if st.tier != "strauss" else 2.5, text, 3.6)
+		sagt(figur, 2.7 if st.tier == "kueken" else 1.9, text, 3.6)
 		main.play_sfx("grunz", tier.global_position, -2.0, 1.3)
 
 
@@ -243,7 +243,7 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	for w in [["flug", "", 0, 0.45], ["liegt", "", 2, 2.0], ["kapi", "kapi", 2, 2.6], ["kueken", "kueken", 2, 2.6], ["strauss", "strauss", 2, 2.6], ["pingu", "pingu", 2, 2.6]]:
+	for w in [["flug", "", 0, 0.45], ["liegt", "", 2, 2.0], ["kapi", "kapi", 2, 2.6], ["kueken", "kueken", 2, 2.6], ["pingu", "pingu", 2, 2.6]]:
 		main.shot_posen.append(["hutwind_" + w[0], func():
 			main.day_time = 0.45
 			main.unlocked_zone = maxi(3, main.unlocked_zone)

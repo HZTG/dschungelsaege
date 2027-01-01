@@ -689,7 +689,7 @@ func posen() -> void:
 			main._pose(main.tree_pos(i) + (o - main.tree_pos(i)).normalized() * 3.4, main.tree_pos(i), -0.25)
 			fund_fx(i, w, main._my_id(), 0, 0)
 			await get_tree().create_timer(2.2).timeout])
-	for bild in [["ramm", 0.5], ["zug", 1.0], ["raus", 1.75], ["buendel", 2.9]]:
+	for bild in [["ramm", 0.2], ["zug", 0.88], ["raus", 1.75], ["buendel", 2.9]]:
 		main.shot_posen.append(["stumpf_haken_" + bild[0], func():
 			main.day_time = 0.45
 			main.draussen.klima.force = "trocken"
@@ -706,6 +706,13 @@ func posen() -> void:
 			aussen(hin + (o - hin).normalized().rotated(Vector3.UP, 1.0) * (4.6 if bild[0] in ["ramm", "zug"] else 7.5) + Vector3(0, 2.0 if bild[0] in ["ramm", "zug"] else 3.4, 0), hin + Vector3(0, 0.6, 0))
 			ms.clear()
 			zieht.clear()
+			if bild[1] < 1.2:  # anhalten, sonst ist er beim Foto schon fertig
+				haken_fx(b[0], main._my_id(), PackedInt32Array())
+				for k in 40:
+					if zieht.has(main._my_id()):
+						zieht[main._my_id()][1] = Time.get_ticks_msec() - int(bild[1] * 1000.0)
+					await get_tree().process_frame
+				return
 			req_haken(b[0])
 			await get_tree().create_timer(bild[1]).timeout])
 	main.shot_posen.append(["stumpf_wachsen", func():
