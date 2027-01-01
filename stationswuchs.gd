@@ -11,6 +11,7 @@ const GROESSE := {  # Stufe 1 bis 5
 const STAND := ["schmiede", "muehle", "garage"]
 const SAEGE := Vector3(0.0, 0, 0.9)     # da steht der Sägebock auf Stufe 1
 const DAUER := 1.1
+const WAND := [0.62, 1.0, 1.0, 1.0, 1.0]   # die Ausbau-Wand daneben ist am Anfang auch klein
 
 var da := {}          # Station -> Stufe, die gerade dasteht
 var stand := {}       # Station -> Knoten mit dem kleinen Stand
@@ -49,7 +50,7 @@ func _stand(st: String) -> Node3D:
 			teil.call("StandSaege", SAEGE)
 			blatt = teil.call("StandBlatt", SAEGE + Vector3(0, 0.95, 0))
 			teil.call("StandPlaneGruen", SAEGE)
-			_schild(n, "SÄGEMÜHLE", Vector3(2.7, 0, -0.6))
+			_schild(n, "SÄGEMÜHLE", Vector3(-3.0, 0, -0.5))
 			fk.kollision(n, [[Vector3(2.4, 1.1, 0.9), SAEGE + Vector3(0, 0.55, 0)]])
 		"garage":
 			teil.call("StandPlaneGelb", Vector3(0, 0, 1.6))
@@ -70,8 +71,8 @@ func stufe(st: String) -> int:
 
 ## Was auf Stufe 1 stehen bleibt: alles vor dem Haus, und in der Schmiede Esse, Amboss und Schleifstein
 func _bleibt(st: String, p: Vector3) -> bool:
-	if st == "schmiede" and main.stationen.ARBEIT.any(func(b): return b.grow(0.3).has_point(p)):
-		return true
+	if st == "schmiede":
+		return main.stationen.ARBEIT.any(func(b): return b.grow(0.3).has_point(p))
 	return p.z < -1.3 and p.y < 3.0
 
 
@@ -112,9 +113,9 @@ func setzen(st: String, lv: int, zeigen := false) -> void:
 
 func _skala(s: float, st: String) -> void:
 	main.station_nodes[st].scale = Vector3.ONE * s
-	if deko_t.has(st):  # die Anbauten daneben bleiben, wo und wie sie sind
+	if deko_t.has(st):  # die Anbauten daneben wachsen nicht mit dem Haus, sie bleiben an ihrem Platz
 		var t: Transform3D = deko_t[st]
-		main.stationen.tische[st].deko.transform = Transform3D(t.basis.scaled(Vector3.ONE / s), t.origin / s)
+		main.stationen.tische[st].deko.transform = Transform3D(t.basis.scaled(Vector3.ONE / s * float(WAND[da.get(st, 5) - 1])), t.origin / s)
 
 
 ## Kiste, auf die man schaut, neu messen
@@ -139,6 +140,8 @@ func _klein(st: String, an: bool) -> void:
 	var inv := sn.global_transform.affine_inverse()
 	var l := []
 	for c in sn.find_children("*", "Node3D", true, false):
+		if st == "muehle" and main.price_title and main.price_title.get_parent().is_ancestor_of(c):
+			continue   # die Holzpreise liest man immer
 		if stand[st].is_ancestor_of(c) or main.stationen.tische[st].deko.is_ancestor_of(c):
 			continue
 		if c is GeometryInstance3D:
@@ -240,7 +243,7 @@ func selbsttest() -> Array:
 		var vor := deko.global_position
 		for lv in [1, 2, 5]:
 			setzen(st, lv)
-			if absf(sn.scale.x - float(GROESSE[st][lv - 1])) > 0.01 or deko.global_position.distance_to(vor) > 0.05 or absf(deko.global_basis.x.length() - 1.0) > 0.01:
+			if absf(sn.scale.x - float(GROESSE[st][lv - 1])) > 0.01 or deko.global_position.distance_to(vor) > 0.05 or absf(deko.global_basis.x.length() - float(WAND[lv - 1])) > 0.01:
 				f.append("wuchs %s Stufe %d" % [st, lv])
 		if aus.has(st) or (stand.has(st) and stand[st].visible):
 			f.append("wuchs %s bleibt klein" % st)

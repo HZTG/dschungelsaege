@@ -79,6 +79,7 @@ const TIPPS := {
 	"erfinder": [
 		"Tipp: Drück [E] beim Baumeister und sag ihm, was er bauen soll. Steht er nicht in seiner Bude, hämmert er gerade irgendwo.",
 		"Tipp: Am Anfang ist jede Station winzig. Mit jedem Stern wächst sie. Ausbauen kannst du sie direkt dort mit [E] oder beim Baumeister.",
+		"Tipp: Der Biber mit dem Zollstock ist vom Bauamt. Er findet immer einen Fehler, außer du steckst ihm fünf Stämme zu.",
 	],
 	"lager": [
 		"Tipp: Neben dem Holzlager steht das Regal Rohstoffe. Räum Harz, Erze und Juwelen ein: Amboss und Zwergenschmiede nehmen von dort, was dir fehlt.",
