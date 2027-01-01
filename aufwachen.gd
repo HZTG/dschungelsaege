@@ -43,18 +43,26 @@ func los(p: Node3D, art: int) -> void:
 	fk.team.quatsch.tun[p.peer_id] = {"art": "fn", "t": 0.0, "dauer": DAUER, "f": _pose, "wach": true}
 	if headless:
 		return
+	if ohne_hut(p.peer_id):
+		main.look._apply(p)
 	_dinge(p, wer[p.peer_id])
 	if p == main.local_player:
 		wer[p.peer_id].ego = p.first_person
 		if p.first_person:
 			p.toggle_view()
-		_kamera(p)
+		_kamera(p, ARTEN[art] in ["plumps", "eimer"])
+
+
+## look.aussehen: Nachtmütze und Huhn sitzen statt des Huts auf dem Kopf, sonst stecken sie darin
+func ohne_hut(peer: int) -> bool:
+	return wer.has(peer) and ARTEN[wer[peer].art] in ["huhn", "muetze"]
 
 
 func ende(peer: int) -> void:
 	if not wer.has(peer):
 		return
 	var w: Dictionary = wer[peer]
+	var nackt := ohne_hut(peer)
 	wer.erase(peer)
 	for d in w.dinge:
 		if is_instance_valid(d):
@@ -69,6 +77,8 @@ func ende(peer: int) -> void:
 	p.leg_l.rotation = Vector3.ZERO
 	p.leg_r.rotation = Vector3.ZERO
 	p.weapon_pivot.visible = true
+	if nackt and not headless:
+		main.look._apply(p)
 	if p == main.local_player and is_instance_valid(kam):
 		kam.queue_free()
 		p.cam.make_current()
@@ -86,11 +96,11 @@ func _process(delta: float) -> void:
 			ende(peer)
 
 
-## Von vorn, da wo Platz ist
-func _kamera(p: Node3D) -> void:
+## Von vorn, da wo Platz ist. Wer hinfällt, liegt zur Kamera hin: dann von der Seite, sonst sieht man nur die Mütze
+func _kamera(p: Node3D, seite := false) -> void:
 	var o: Vector3 = p.global_position + Vector3(0, 1.1, 0)
 	var best := Vector3.ZERO
-	for w in [0.25, -0.35, 0.8, -0.9, 1.5, -1.6, 2.4]:
+	for w in [1.25, -1.25, 0.9, -0.9, 1.7, -1.7, 0.25] if seite else [0.25, -0.35, 0.8, -0.9, 1.5, -1.6, 2.4]:
 		var ziel: Vector3 = o + Vector3(-sin(p.yaw + w), 0.14, -cos(p.yaw + w)) * 3.4
 		var q := PhysicsRayQueryParameters3D.create(o, ziel, 1, [p.get_rid()])
 		var hit := p.get_world_3d().direct_space_state.intersect_ray(q)
@@ -103,7 +113,7 @@ func _kamera(p: Node3D) -> void:
 	kam = Camera3D.new()
 	main.add_child(kam)
 	kam.fov = 52.0
-	kam.look_at_from_position(best, o - Vector3(0, 0.1, 0))
+	kam.look_at_from_position(best, o - Vector3(0, 0.1, 0) + (_vorn(p) * 0.6 - Vector3(0, 0.35, 0) if seite else Vector3.ZERO))
 	kam.make_current()
 
 
@@ -165,7 +175,7 @@ func _ding(was: String, eltern: Node3D, pos: Vector3, w: Dictionary) -> MeshInst
 func _dinge(p: Node3D, w: Dictionary) -> void:
 	match ARTEN[w.art]:
 		"huhn":
-			_ding("huhn", p.head, Vector3(0, 0.33, 0.02), w)
+			_ding("huhn", p.head, Vector3(0, 0.33, 0.02), w).scale = Vector3.ONE * 1.5
 		"decke":
 			_ding("decke", p.model, Vector3.ZERO, w)
 		"muetze":
@@ -173,9 +183,11 @@ func _dinge(p: Node3D, w: Dictionary) -> void:
 		"eimer":
 			_ding("eimer", p.model, Vector3(0, 0, -0.72), w)
 		"holz":
-			_ding("holz", p.model, Vector3(0, 1.0, -0.42), w).rotation.z = 0.25
+			_ding("holz", p.model, Vector3(0, 1.0, -0.42), w).rotation = Vector3(0, PI - 0.5, 0.25)  # das gemalte Gesicht schaut in die Kamera
 		"putzen":
-			_ding("zweig", p.arm_r, p.tool_pivot.position, w).rotation = Vector3(-PI / 2, 0, 0.9)
+			var bu := _ding("zweig", p.arm_r, p.tool_pivot.position, w)
+			bu.rotation = Vector3(-PI / 2, 0, 0.9)
+			bu.scale = Vector3.ONE * 2.0
 
 
 # ---------------------------------------------------------------- Bewegung

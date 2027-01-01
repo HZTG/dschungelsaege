@@ -12,12 +12,17 @@ const NAH := 46.0              # so weit von der Mitte sind die Türen, zwischen
 const WEIT := 130.0            # weiter weg vom Camp passiert nichts
 const TEMPO := 6.2
 const TANZ_S := 75.0
+## Jeder dritte ruft beim Rennen etwas. Der unter dem Eimer hat seine eigenen Sorgen
+const RUFT := ["Ich bin aus Zucker!", "Meine Frisur! Ach nee, hab ja keine.", "Wer hat den Himmel angelassen?", "Ich dusche nur sonntags!", "Nicht von oben! Da bin ich kitzlig!"]
+const RUFT_EIMER := ["Wer hat das Licht ausgemacht?", "Bin ich schon da?"]
+const RUFT_WAESCHE := "Rettet die Unterhosen!"
 
 var leute: RefCounted
 var taenzer := {}              # {f, t, ort, pfuetze}
 var leinen: Array = []         # [{n: Wäsche, xf}]
 var drin := false              # die Wäsche ist drin
 var nass := false
+var nr_ := 0
 var takt := 0.0
 var gesucht := false           # Leinen schon gesucht?
 var zeigen := false            # nur für Bilder: es regnet auf jeden Fall
@@ -106,6 +111,7 @@ func _process(delta: float) -> void:
 func schauer(nr: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(nr * 17 + 5)
+	nr_ = nr
 	if leute:
 		leute.leeren()
 	leute = PASSANTEN.new(main)
@@ -190,6 +196,17 @@ func _schutz(f: Dictionary, i: int) -> void:
 	mi.position = Vector3(0, oben + 0.05, 0) if was != "eimer" else Vector3(0, oben - 0.42, 0)
 	f.k.add_child(mi)
 	f["schutz"] = was
+	if was == "eimer" or i % 3 == 0:
+		_ruft(f, (RUFT_EIMER if was == "eimer" else RUFT)[(nr_ + i) % (2 if was == "eimer" else RUFT.size())], 1.2 + i * 0.9)
+
+
+## Eine Blase über seinem Kopf, in Sekunde s, für 3 Sekunden
+func _ruft(f: Dictionary, satz: String, s: float) -> void:
+	_in(s, func():
+		if is_instance_valid(f.n) and f.n.visible:
+			var b: Label3D = fk.blase(f.n, 2.6)
+			b.text = satz
+			b.create_tween().tween_callback(b.queue_free).set_delay(3.0))
 
 
 func _haelt(f: Dictionary) -> void:
@@ -252,6 +269,8 @@ func _waesche_rein(rng: RandomNumberGenerator) -> void:
 			if not t.is_empty():
 				var f: Dictionary = leute.dazu(k, t[0], vor, 0.5)
 				var heim: Vector3 = t[0]
+				if k == 0:
+					_ruft(f, RUFT_WAESCHE, 1.0)
 				spaet = 0.8 + t[0].distance_to(vor) / TEMPO
 				_in(spaet + 1.0, func():
 					if leute and is_instance_valid(f.n):
@@ -381,6 +400,16 @@ func posen() -> void:
 					var n: Node3D = wer[0].n
 					_blick(n.position + Vector3(0, 1.0, 0), -n.basis.z.normalized() * 4.2 + n.basis.x * 1.4 + Vector3(0, 0.8, 0))
 					break])
+	main.shot_posen.append(["regen_ruf", func():
+		set_process(true)
+		schauer(5)
+		for k in 40:
+			await get_tree().create_timer(0.1).timeout
+			var wer: Array = leute.liste.filter(func(f): return f.n.visible and f.n.get_children().any(func(c): return c is Label3D and c.visible and c.text in RUFT + RUFT_EIMER))
+			if not wer.is_empty():
+				var n: Node3D = wer[0].n
+				_blick(n.position + Vector3(0, 1.4, 0), -n.basis.z.normalized() * 6.0 + n.basis.x * 2.0 + Vector3(0, 0.8, 0))
+				return])
 	for dran in [true, false]:
 		main.shot_posen.append(["waesche_" + ("haengt" if dran else "rein"), func():
 			set_process(true)
