@@ -111,9 +111,10 @@ func genau_davor(p: Vector3) -> Vector3:
 	if wohin == Vector3.INF:
 		return wohin
 	var d := main._flat(wohin - p).normalized() as Vector3
-	for dir in [d, d.rotated(Vector3.UP, 0.6), d.rotated(Vector3.UP, -0.6)]:
-		if main.lplan.flaeche(p + dir * DAVOR_M, "", 0.25) == "":
-			return p + dir * DAVOR_M
+	for m in [DAVOR_M, 0.9, 0.6]:  # steht er dicht davor, quetscht sie sich dazwischen
+		for dir in [d, d.rotated(Vector3.UP, 0.6), d.rotated(Vector3.UP, -0.6)]:
+			if main.lplan.flaeche(p + dir * m, "", 0.25) == "":
+				return p + dir * m
 	return Vector3.INF
 
 
@@ -299,10 +300,10 @@ func selbsttest() -> Array:
 		f.append("campkatze vorhersage %s" % z)
 	if vorhersage(LP.MITTE + Vector3(26, 0, 3000), Vector3.RIGHT) != Vector3.INF:
 		f.append("campkatze sieht Orte, wo keine sind")
-	main.baustellen.alle = war
 	var dav := genau_davor(vorne("werkbank"))  # Update 224: wer davorsteht, hat sie vor den Füßen
 	if dav == Vector3.INF or dav.distance_to(vorne("werkbank")) > DAVOR_M + 0.1 or genau_davor(LP.MITTE + Vector3(0, 0, 3000)) != Vector3.INF:
 		f.append("campkatze liegt nicht genau davor %s" % dav)
+	main.baustellen.alle = war
 	var a := ausweichen(LP.MITTE + Vector3(30, 0, 0), LP.MITTE + Vector3(28.6, 0, 0.2), Vector3.RIGHT)
 	if absf(a.z - LP.MITTE.z) < 1.5:
 		f.append("campkatze weicht nicht aus %s" % a)
@@ -316,7 +317,7 @@ func posen() -> void:
 		hin(genau_davor(z))
 		pos = ziel
 		ruhe = -60.0
-		main._pose(z, LP.ort("werkbank") + Vector3(0, 0.3, 0), -0.35)
+		main._pose(z + main._flat(z - LP.ort("werkbank")).normalized() * 1.6, LP.ort("werkbank"), -0.3)
 		await get_tree().create_timer(5.6).timeout])
 	for lauf in [false, true]:
 		main.shot_posen.append(["campkatze_" + ("laeuft" if lauf else "liegt"), func():

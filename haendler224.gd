@@ -169,7 +169,7 @@ func posen() -> void:
 			main.shot_posen.append(["haendler_%s_%d" % [LEUTE[i].wer.to_lower(), q], func():
 				main.day_time = 0.45
 				var o := _eltern(i)
-				main._pose(o.global_transform * (LEUTE[i].kasse + Vector3(-1.2, 0.5, -3.4)), o.global_transform * (LEUTE[i].kasse + Vector3(0.2, 0.9, 0)), 0.02)
+				main._pose(o.global_transform * (LEUTE[i].kasse + Vector3(-1.0, 0.1, -4.0)), o.global_transform * (LEUTE[i].kasse + Vector3(0.1, 0.9, 0)), -0.2)
 				await main.get_tree().create_timer(1.0).timeout
 				kasse_fx(i, 4 + q * 3, q)
 				await main.get_tree().create_timer(1.1).timeout])

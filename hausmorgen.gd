@@ -245,7 +245,8 @@ func posen() -> void:
 		main.shot_posen.append(["haus_bett%d" % st, func():
 			fk.schlafplatz.aufstehen()
 			main.prog["haus"] = {nm: {"st": st, "holz": 50.0, "m": {"bett": 1}}}
-			await get_tree().create_timer(1.0).timeout
+			await get_tree().create_timer(2.5).timeout
+			fk.schlafplatz.ms.clear()
 			fk.schlafplatz.ruhig_s = -60.0
 			main._player(1).remove_meta("heim") if main._player(1).has_meta("heim") else null
 			fk.schlafplatz.req_bett(true)
@@ -255,9 +256,9 @@ func posen() -> void:
 		main.prog["haus"] = {nm: {"st": 3, "holz": 50.0, "m": {"bett": 1}}}
 		main.prog["hausgast"] = {nm: {"tag": 99, "wer": "", "mit": [], "dank": "Frieda"}}
 		await get_tree().create_timer(1.6).timeout
-		schau.call(Vector3(0.5, 0.15, -5.2), Vector3(0.5, 0.2, -2.9))])
+		schau.call(Vector3(-0.7, 0.1, -4.8), Vector3(0.2, 0.2, -2.9))])
 	main.shot_posen.append(["haus_zwerg", func():
 		main.prog["hausgast"] = {}
 		main.prog["haus"] = {nm: {"st": 2, "holz": 50.0, "m": {"bett": 1}}}
 		await get_tree().create_timer(1.6).timeout
-		schau.call(Vector3(0.5, 0.1, -4.6), Vector3(0.5, 0.2, -2.6))])
+		schau.call(Vector3(-0.7, 0.1, -4.4), Vector3(0.2, 0.2, -2.6))])
