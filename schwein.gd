@@ -37,10 +37,7 @@ func _host(delta: float) -> void:
 		if l.is_empty():
 			uhr = 30.0
 			return
-		if not main.ereignisse.darf("schwein"):
-			uhr = 20.0
-		elif not kommen(l.pick_random()):
-			main.ereignisse.doch_nicht("schwein")
+		if not kommen(l.pick_random()):
 			uhr = 20.0
 		return
 	p.t = float(p.t) - delta

@@ -75,12 +75,10 @@ func _host() -> void:
 	if warte > 0.0:
 		return
 	warte = 8.0
-	if main.day_time > 0.1 and main.day_time < 0.8 or stoert() or main.ereignisse.ruht():   # so kurz vor dem Morgen fängt nichts mehr an
+	if main.day_time > 0.1 and main.day_time < 0.8 or stoert():   # so kurz vor dem Morgen fängt nichts mehr an
 		return
 	if such.is_empty():
 		var nm := aussuchen()
-		if nm == "":
-			return
 		such = {"nm": nm, "r": modul_(nm).radius_n, "v": 0}
 
 
@@ -90,10 +88,8 @@ func stoert() -> bool:
 
 func aussuchen() -> String:
 	var d := stand("nacht")
-	var l := REIHE_N.filter(func(a): return int(main.unlocked_zone) >= int(AB_ZONE[a]) and main.ereignisse.reif("nacht:" + a))
-	if l.is_empty():
-		return ""
-	if int(d.get("leiter", 0)) > 0 and "mondleiter" in l and randf() < 0.5:       # die angefangene Leiter wartet
+	var l := REIHE_N.filter(func(a): return int(main.unlocked_zone) >= int(AB_ZONE[a]))
+	if int(d.get("leiter", 0)) > 0 and randf() < 0.5:       # die angefangene Leiter wartet
 		return "mondleiter"
 	for a in l:
 		if int(d.get(a, 0)) == 0 and int(d.get("weg_" + a, 0)) < 2:   # zweimal ist keiner hingegangen: dann kommt erst etwas anderes
@@ -184,10 +180,9 @@ func _weitersuchen() -> void:
 	var m := modul_(nm)
 	m.platz_r = such.r
 	such = {}
-	if gewesen or dran != "" or not main.is_night() or stoert() or not main.ereignisse.darf("nacht:" + nm):
+	if gewesen or dran != "" or not main.is_night() or stoert():
 		return
-	if not _beginn(nm, o):
-		main.ereignisse.doch_nicht("nacht:" + nm)
+	_beginn(nm, o)
 
 
 func vorbei(nm: String) -> void:

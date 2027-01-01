@@ -371,8 +371,6 @@ func speed_mult() -> float:
 # ---------------------------------------------------------------- Wurzelstoecke sprengen
 
 func target(pos: Vector3) -> Array:
-	if main.funktionen and main.funktionen.stumpfsitz.ich_sitze():  # Update 223: nicht unter dem eigenen Hintern
-		return []
 	var best := -1
 	var bd := 99.0
 	for cx in range(floori((pos.x - 5.0) / main.CHUNK), floori((pos.x + 5.0) / main.CHUNK) + 1):  # nur Kacheln, die 5 m weit reichen

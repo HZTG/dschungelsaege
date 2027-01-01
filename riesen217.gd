@@ -65,7 +65,6 @@ var dorf: Node
 var gemeldet := 0
 # Host
 var naechst := ERST_S
-var darf_ := false
 var such := {}                 # läuft die Suche nach einem Platz: {z, v: Versuche, m: Meide-Kreise}
 var last_ms := {}
 var hackt := {}               # Spieler -> ms des letzten Hiebs
@@ -218,11 +217,9 @@ func _host(delta: float) -> void:
 		0:
 			if main.tutor.fertig() and not main.anfangs_ruhe():
 				naechst -= delta
-			if naechst <= 0.0 and (darf_ or main.ereignisse.darf("riese:%d" % posmod(int(st().get("art", -1)) + 1, NAMEN.size()), true)):
-				darf_ = true   # die Platzsuche dauert, die Ereignis-Uhr hat aber schon ja gesagt
+			if naechst <= 0.0:
 				var f := weiter_suchen()
 				if not f.is_empty() and kommen(int(f.z), -1, f):
-					darf_ = false
 					print("RIESEN217 steht in Zone %d" % int(st().zone))
 					main._send_team(0, main.tr("In Zone %d steht ein Riese am Weg: %s! Die Weltkarte zeigt ihn.") % [int(st().zone), main.tr(NAMEN[art()])])
 		1:

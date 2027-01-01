@@ -1,7 +1,7 @@
 extends Node
 ## Update 115 Die letzten Fenster ohne Ort bekommen einen Platz in der Welt (Pyramiden-Prinzip: hinschauen -> Karte daneben,
 ## Fenster nur, wenn man wirklich blättern muss):
-## - Lesepult mit dem offenen Tagebuch: Karte zeigt Seiten und Erfolge, [E] schlägt dein Tagebuch auf (tageblatt.gd), Legende und Erfolge sind ein Lesezeichen weiter.
+## - Lesepult mit dem offenen Tagebuch (Legende + Erfolge, sonst Taste J): Karte zeigt Seiten und Erfolge, [E] blättert.
 ## - Kartentisch mit dem Relief aller Zonen-Ringe (sonst Taste M): kleine Pins zeigen live, wo jeder gerade ist.
 ## - Team-Brett (sonst Taste T): auf jedem Zettel steht ein Mitspieler mit Ort und Rucksack, [E] für Emotes/Geschenke.
 
@@ -150,13 +150,10 @@ func target(pos: Vector3) -> Array:
 
 
 func prompt(t: Array) -> String:
-	return {"pult": "[E] Dein Tagebuch lesen", "karte": "[E] Weltkarte groß ansehen", "brett": "[E] Teambrett: winken, Geschenke"}.get(str(t[2]), "")
+	return {"pult": "[E] Im Tagebuch blättern (Legende, Erfolge)", "karte": "[E] Weltkarte groß ansehen", "brett": "[E] Teambrett: winken, Geschenke"}.get(str(t[2]), "")
 
 
 func use(t: Array) -> void:
-	if str(t[2]) == "pult":  # Update 223: eine Seite je Tag, die Erfolge sind ein Lesezeichen weiter
-		main.funktionen.stimmung.blatt.auf()
-		return
 	main.open_overlay(FENSTER.get(str(t[2]), ""))
 
 
