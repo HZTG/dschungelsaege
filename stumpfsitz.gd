@@ -216,5 +216,6 @@ func posen() -> void:
 			main._set_carry_list(main._my_id(), range(int(w[2])).map(func(_k): return [2, 1.0, 1]))
 			ms.clear()
 			req_sitz(i)
-			main.local_player.set_meta("front", true)
+			var v: Vector3 = (o - main.tree_pos(i)).normalized()
+			aussen(main.tree_pos(i) + v.rotated(Vector3.UP, 0.6) * (main.tree_r(i) + 4.2) + Vector3(0, 1.8, 0), main.tree_pos(i) + Vector3(0, 0.8, 0))
 			await get_tree().create_timer(1.6).timeout])

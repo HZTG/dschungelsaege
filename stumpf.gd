@@ -644,7 +644,7 @@ func selbsttest() -> Array:
 	var trug: Array = main.carry_list.get(1, []).duplicate()
 	main._set_carry_list(1, [])
 	main.drop_val[990001] = 10.0
-	_holz_weg(1, main.tree_pos(i), ZUG_WEIT, 1)
+	_holz_weg(1, main.tree_pos(i), 2.4, 1)  # klein, sonst füllen andere Stämme den Rucksack
 	if main.drops.has(990001) or int(main.carry.get(1, 0)) < 1:
 		f.append("stumpf: Haken lässt Stämme liegen")
 	main._set_carry_list(1, trug)
@@ -694,14 +694,16 @@ func posen() -> void:
 			main.day_time = 0.45
 			main.draussen.klima.force = "trocken"
 			var o: Vector3 = main._at_q(main.trail_angle(1, lerpf(main.ZR[1], main.ZR[2], 0.4)), lerpf(main.ZR[1], main.ZR[2], 0.4))
-			var b: Array = main._trees_near(o, 14.0)
+			var b: Array = main._trees_near(o, 45.0)
 			b.sort_custom(func(a, c): return main.tree_pos(a).distance_squared_to(o) < main.tree_pos(c).distance_squared_to(o))
+			b = b.filter(func(k): return main.tree_pos(k).distance_to(main.tree_pos(b[0])) < 11.0)
 			main.set_tree_states(PackedInt32Array(b), 1)
 			main._pose(main.tree_pos(b[0]) + (o - main.tree_pos(b[0])).normalized() * 1.9, main.tree_pos(b[0]), -0.3)
 			for k in 9:
 				main.spawn_drop(980000 + k, main.tree_pos(b[k % b.size()]) + Vector3(1.2, 0.3, 0.6 * (k % 3)), "holz", 2, 1)
 			main.wood_store = 0
-			main.local_player.model.visible = true
+			var hin: Vector3 = main.tree_pos(b[0])
+			aussen(hin + (o - hin).normalized().rotated(Vector3.UP, 1.0) * 7.5 + Vector3(0, 3.4, 0), hin + Vector3(0, 0.6, 0))
 			ms.clear()
 			zieht.clear()
 			req_haken(b[0])

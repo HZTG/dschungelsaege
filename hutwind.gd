@@ -253,6 +253,7 @@ func posen() -> void:
 			main.welt3.boe_dir = Vector3.RIGHT
 			var hin := buehne(o, 4.5, 6.0, 1.2)
 			main._pose(o, hin, -0.15)
-			p.set_meta("front", false)
+			var quer := (hin - o).normalized().cross(Vector3.UP)
+			aussen((o + hin) * 0.5 + quer * 6.0 + Vector3(0, 2.2, 0), (o + hin) * 0.5 + Vector3(0, 0.9, 0))
 			flug(main._my_id(), o + Vector3(0, 1.9, 0), hin, int(w[2]), w[1], 0)
 			await get_tree().create_timer(w[3]).timeout])
