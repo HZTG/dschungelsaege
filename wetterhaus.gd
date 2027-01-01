@@ -109,6 +109,7 @@ func ziehen() -> String:
 	var k: String = str(main.prog.get("wetterstation", {}).get("k", ""))
 	if not main.EVENTS.has(k):
 		k = _los()
+		daten("wetterstation")["k"] = k   # was die Uhr erlaubt, kommt auch
 	if not fest and not main.ereignisse.frei:
 		main.event_acc = 10.0
 		if k != "" and not (k == "finsternis" and (main.day_time < 0.27 or main.day_time > 0.72)) and main.ereignisse.darf("welt:" + k, k in GROSS):
