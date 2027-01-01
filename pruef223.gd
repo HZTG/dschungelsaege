@@ -366,6 +366,7 @@ var bilder: Array = []
 var jetzt := {}
 var ruf := 0
 var an2 := false
+var nach_skript := false
 var neu := {}
 
 func _name(n: Node) -> String:
@@ -411,8 +412,8 @@ func _bericht(nm: String) -> void:
 	g.sort()
 	print("PROFIL %s Bilder %d, Median %.1f ms, 95%% %.1f, max %.1f" % [nm, g.size(), g[g.size() / 2] / 1000.0, g[int(g.size() * 0.95)] / 1000.0, g[-1] / 1000.0])
 	var l := bilder.duplicate()
-	l.sort_custom(func(a, b): return a["_ganz"] > b["_ganz"])
-	for b in l.slice(0, 14):
+	l.sort_custom(func(a, b): return a["_ganz"] - (a["_malen"] if nach_skript else 0) > b["_ganz"] - (b["_malen"] if nach_skript else 0))
+	for b in l.slice(0, 30 if nach_skript else 14):
 		var k: Array = b.keys().filter(func(x): return x != "_ganz")
 		k.sort_custom(func(x, y): return b[x] > b[y])
 		print("PROFIL   Bild %d: %.1f ms: %s" % [bilder.find(b), b["_ganz"] / 1000.0, ", ".join(k.slice(0, 7).map(func(x): return "%s %.1f" % [x, b[x] / 1000.0]))])
@@ -466,6 +467,21 @@ func _profil() -> void:
 			await _w(0.25)
 		await _w(6.0)
 		_bericht(runde)
+	# ganz normal spielen: laufen und hacken
+	nach_skript = true
+	p.set_meta("autochop", true)
+	Input.action_press("move_forward")
+	for k in 60:
+		if k % 3 == 0:
+			main._pose(_weg(1 + k / 20 % 2, 0.1 + 0.8 * (k / 60.0)) + Vector3(0, 0.2, 0), _weg(1 + k / 20 % 2, 0.95), 0.0)
+		if k % 2 == 0:
+			var nb: Array = main._trees_near(p.global_position, 12.0)
+			if not nb.is_empty(): main._damage_tree(1, nb[0], 1e9, p.global_position)
+		await _w(1.0)
+	Input.action_release("move_forward")
+	p.remove_meta("autochop")
+	_bericht("spielen")
+	nach_skript = false
 	# einzeln, was im letzten Schlag und im Aufschlag steckt
 	var c: Array = main._trees_near(o, 60.0).filter(func(i): return main.t_state[i] == 0 and main.t_zone[i] > 0)
 	for i in c.slice(0, 4):
@@ -538,7 +554,7 @@ func _kind() -> void:
 	for i in t.size():
 		if t[i].begins_with("BILDENDE"):
 			var w := t[i].split(" ")
-			if int(w[2]) > 45000 or int(w[3]) > 15000:
+			if int(w[3]) > 30000 or int(w[2]) > 260000:
 				print("KIND ", t[i])
 				for k in range(ab, mini(ab + 90, i)): print("K  ", t[k])
 			ab = i + 1

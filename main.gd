@@ -301,6 +301,7 @@ const WELT149 := "res://models/welt149.glb"  # art/welt149.py: Bauteile, Zäune,
 const HAIN_HALF := 13.0
 const HAIN_PRICE := 25000.0
 const SIZE_R := [0.75, 1.0, 1.4]     # klein, mittel, dick
+const BAUM_R_MAX := 4.0              # dicker wird kein Baum (Zone 25, dick, Riese: 3,5), für die Suche in _tree_near
 const SIZE_HP := [0.6, 1.0, 2.2]
 const SIZE_WOOD := [1, 2, 3]
 # Zonen: Gebiet, Holzart, Rinde, Blaetter, Kronenform
@@ -9321,13 +9322,16 @@ func _new_piece_node(type: int, pos: Vector3, rot: float, collide: bool) -> Node
 
 
 func _tree_near(p: Vector3, r: float) -> bool:
-	var key := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
 	var q := Vector2(p.x, p.z)
-	for dx in [-1, 0, 1]:
-		for dz in [-1, 0, 1]:
-			var ids: PackedInt32Array = chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array())
+	var weit := r + BAUM_R_MAX
+	# Update 223: nur die Blöcke in Reichweite und erst der billige Abstand. Vorher rechnete jede Frage die Dicke von rund 800 Bäumen aus,
+	# Opas Film (1300 Fragen) hielt das Bild eine halbe Sekunde an
+	for cx in range(floori((q.x - weit) / CHUNK), floori((q.x + weit) / CHUNK) + 1):
+		for cz in range(floori((q.y - weit) / CHUNK), floori((q.y + weit) / CHUNK) + 1):
+			var ids: PackedInt32Array = chunk_trees.get(Vector2i(cx, cz), PackedInt32Array())
 			for i in ids:
-				if t_state[i] == 0 and q.distance_to(t_pos[i]) < r + tree_r(i):
+				var ab := q.distance_to(t_pos[i])
+				if ab < weit and t_state[i] == 0 and ab < r + tree_r(i):
 					return true
 	return false
 
