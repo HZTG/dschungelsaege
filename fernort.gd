@@ -52,7 +52,7 @@ func offen() -> bool:
 
 
 ## Steht der Ort heute im Wald? (fundplan.gd, nur die fern_*.gd)
-func steht() -> bool:
+func liegt_heute() -> bool:
 	return alle or not str(get_script().resource_path).begins_with("res://fern_") or main.fundplan.da("fern_" + art, wild, node.position)
 
 
@@ -135,7 +135,7 @@ func lohn(wer: Array, item: String, n: int, satz: String) -> void:
 # ---------------------------------------------------------------- Ablauf
 
 func _process(delta: float) -> void:
-	if not ort_da() or main.local_player == null or not offen() or not steht():
+	if not ort_da() or main.local_player == null or not offen() or not liegt_heute():
 		if drin:
 			_abbau()
 		return

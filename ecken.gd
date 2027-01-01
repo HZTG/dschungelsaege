@@ -32,12 +32,12 @@ const NEU := ["huhnhaus", "falter", "glas", "maulwurf", "katapult", "ballonigel"
 const NEU_AB := 11            # Zone
 const SELTEN := ["gold", "regenbogen", "unbekannt"]
 const TIPPS := [
-	"Tipp: In jeder Zone liegen zwei geheime Orte am Waldweg. Kein Pfeil führt dich hin, also halt die Augen offen!",
+	"Tipp: Geheime Orte sind nur an manchen Tagen da, am Waldweg und jedes Mal woanders. Kein Pfeil führt dich hin, also halt die Augen offen!",
 	"Tipp: Schau durch ein Fernrohr über den Wald. Geheime Orte, die du siehst, kommen als Fragezeichen auf die Karte.",
 	"Tipp: Auf der Weltkarte [M] kannst du rechts ein Zeichen aussuchen und selbst auf die Karte setzen. Dein Team sieht es auch.",
 	"Tipp: Aus manchem frischen Stumpf tropft Harz. Mit [E] zapfst du es ab.",
 	"Tipp: Siehst du riesige Fußspuren am Waldweg? Geh ihnen nach. Sie führen durch vier Zonen.",
-	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. In fast jeder Zone wartet einer davon.",
+	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. Aber nicht jeden Tag.",
 	"Tipp: Wer rennt, erschreckt die Tapirkinder. Schleich mit [Strg] oder bleib ganz still stehen.",
 ]
 
@@ -416,7 +416,7 @@ func _physics_process(delta: float) -> void:
 func _nah_sehen() -> void:
 	var neu := false
 	for w in main.funktionen.module:
-		if not w.get("wild") or not w.node or not w.node.visible or war_dort(w) or w.has_method("steht") and not w.steht():
+		if not w.get("wild") or not w.node or not w.node.visible or war_dort(w) or w.has_method("liegt_heute") and not w.liegt_heute():
 			continue
 		for p in main.players_node.get_children():
 			if main.cave_of(p.global_position) < 0 and main._flat(p.global_position).distance_to(main._flat(w.node.position)) < float(w.get("radius") if w.get("radius") else 3.0) + WILD_NAH:

@@ -1194,6 +1194,7 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
 		main.funktionen.sondertag.haltung(self, moved, delta)  # Update 213
 		main.funktionen.schattentheater.arme(self)
+		main.funktionen.stumpf.haltung(self)  # Update 223: der Wurzelhaken
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr * float(bau.g) * form, min(1.0, delta * 15.0))
 	if gr < 1.0:

@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},{"name":"sim","bild":false,"minuten":60,"args":"--host --port=7000 --simbot=3"}]
+[{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},{"name":"sim","bild":false,"minuten":60,"args":"--host --port=7000 --simbot=3"},{"name":"haken","bild":true,"minuten":20,"args":"--shot --host --port=7000 --nohud --spass=stumpf"}]
