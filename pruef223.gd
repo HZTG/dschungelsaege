@@ -83,6 +83,7 @@ func los() -> void:
 		"faellt": await _faellt()
 		"profil": await _profil()
 		"affe": await _affe()
+		"kind": _kind()
 	print("PRUEF223 ende ", teil)
 	get_tree().quit()
 
@@ -365,6 +366,7 @@ var bilder: Array = []
 var jetzt := {}
 var ruf := 0
 var an2 := false
+var neu := {}
 
 func _name(n: Node) -> String:
 	return n.get_script().resource_path.get_file() if n.get_script().resource_path != "" else n.get_class() + "@" + str(n.get_parent().name)
@@ -375,7 +377,15 @@ class Fahrer extends Node:
 	func _process(d: float) -> void:
 		if not o.an2: return
 		var a := Time.get_ticks_usec()
+		if EngineDebugger.is_active():
+			if vor > 0:
+				EngineDebugger.profiler_enable("scripts", false)
+				print("BILDENDE %d %d %d" % [o.bilder.size(), a - vor, o.t_v - o.t_b])
+			EngineDebugger.profiler_enable("scripts", true)
 		if vor > 0:
+			if a - vor > 60000:
+				print("PNEU %.1f ms, 3D %s: %s" % [(a - vor) / 1000.0, not o.get_viewport().disable_3d, o.neu])
+			o.neu = {}
 			o.jetzt["_ganz"] = a - vor
 			o.jetzt["_physik"] = o.ph
 			o.jetzt["_ruf"] = o.ruf
@@ -436,6 +446,12 @@ func _profil() -> void:
 	u = Uhr.new(); u.o = self; u.ende = true; u.process_priority = 999999; u.process_physics_priority = 999999; add_child(u)
 	RenderingServer.frame_pre_draw.connect(func(): t_v = Time.get_ticks_usec())
 	RenderingServer.frame_post_draw.connect(func(): t_n = Time.get_ticks_usec())
+	main.get_tree().node_added.connect(func(n: Node):
+		if not an2: return
+		var k := n.get_class() + "/" + str(n.get_parent().name).rstrip("0123456789@") + "/" + str(n.name).rstrip("0123456789@")
+		neu[k] = int(neu.get(k, 0)) + 1)
+	for v in main.get_tree().root.find_children("*", "SubViewport", true, false):
+		print("PSUB %s Größe %s, malt %d, 3D %s, Kinder %d, sichtbar %s" % [v.get_path(), v.size, v.render_target_update_mode, not v.disable_3d, v.get_child_count(), v.get_parent().is_visible_in_tree() if v.get_parent() is CanvasItem else "?"])
 	an2 = true
 	await _w(6.0)
 	_bericht("ruhe")
@@ -510,3 +526,20 @@ func _affe() -> void:
 		for sz in s.szenen: sz.t = 99.0
 		n += 1
 		await _w(1.0)
+
+
+## dasselbe noch einmal in einem Kind mit Skript-Profil (-d), nur die langen Bilder zeigen
+func _kind() -> void:
+	var exe := OS.get_executable_path()
+	OS.execute("bash", ["-c", "yes c | timeout 1300 '%s' -d --rendering-driver opengl3 --resolution 960x540 --path . -- --shot --host --port=7010 --campschau=pruef223 --pteil=profil > /tmp/kind.txt 2>&1" % exe])
+	var t := FileAccess.get_file_as_string("/tmp/kind.txt").split("\n")
+	print("KIND Zeilen ", t.size())
+	var ab := 0
+	for i in t.size():
+		if t[i].begins_with("BILDENDE"):
+			var w := t[i].split(" ")
+			if int(w[2]) > 45000 or int(w[3]) > 15000:
+				print("KIND ", t[i])
+				for k in range(ab, mini(ab + 90, i)): print("K  ", t[k])
+			ab = i + 1
+		elif t[i].begins_with("P") or "SCRIPT ERROR" in t[i]: print("K> ", t[i])
