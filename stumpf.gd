@@ -38,6 +38,7 @@ var e_i := -1                  # an diesem Stumpf halte ich gerade [E]
 var e_ms := 0
 var zieht := {}                # Spieler -> [Haken, Beginn in ms, Stumpf-Ort]: auf jedem Rechner
 var netze := {}
+var foto := -1.0               # nur für Bilder: hier bleibt der Haken stehen
 
 
 # ---------------------------------------------------------------- Wachsen
@@ -379,7 +380,7 @@ func buendel_fx(o: Vector3, ids: PackedInt32Array) -> void:
 func _haken_bild(s: int) -> void:
 	var z: Array = zieht[s]
 	var p = main._player(s)
-	var t := (Time.get_ticks_msec() - int(z[1])) / 1000.0
+	var t := _zeit(z)
 	if p == null or t > 1.75:
 		if is_instance_valid(z[0]):
 			z[0].queue_free()
@@ -399,6 +400,10 @@ func _haken_bild(s: int) -> void:
 	h.scale = Vector3.ONE * (1.0 - smoothstep(1.6, 1.75, t) * 0.95)
 
 
+func _zeit(z: Array) -> float:
+	return foto if foto >= 0.0 else (Time.get_ticks_msec() - int(z[1])) / 1000.0
+
+
 static func _zug(t: float) -> float:
 	return 0.0 if t < 0.4 or t > 1.35 else absf(sin((t - 0.4) / 0.32 * PI)) * 0.6 + 0.4
 
@@ -407,7 +412,7 @@ static func _zug(t: float) -> float:
 func haltung(p: Node3D) -> void:
 	if not zieht.has(p.peer_id) or not is_instance_valid(zieht[p.peer_id][0]):
 		return
-	var t := (Time.get_ticks_msec() - int(zieht[p.peer_id][1])) / 1000.0
+	var t := _zeit(zieht[p.peer_id])
 	var h: Node3D = zieht[p.peer_id][0]
 	p.model.rotation.x = -0.34 * _zug(t) if t > 0.34 else 0.22
 	var lang: float = h.get_child(0).scale.z
@@ -709,11 +714,10 @@ func posen() -> void:
 			zieht.clear()
 			if bild[1] < 1.2:  # anhalten, sonst ist er beim Foto schon fertig
 				haken_fx(b[0], main._my_id(), PackedInt32Array())
-				for k in 40:
-					if zieht.has(main._my_id()):
-						zieht[main._my_id()][1] = Time.get_ticks_msec() - int(bild[1] * 1000.0)
-					await get_tree().process_frame
+				foto = bild[1]
+				await get_tree().create_timer(1.0).timeout
 				return
+			foto = -1.0
 			req_haken(b[0])
 			await get_tree().create_timer(bild[1]).timeout])
 	main.shot_posen.append(["stumpf_wachsen", func():

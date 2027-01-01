@@ -1,1 +1,1 @@
-[{"name":"haken","bild":true,"minuten":20,"args":"--shot --host --port=7000 --nohud --spass=stumpf"},{"name":"sitz","bild":true,"minuten":20,"args":"--shot --host --port=7000 --nohud --spass=stumpfsitz"}]
+[{"name":"haken","bild":true,"minuten":20,"args":"--shot --host --port=7000 --nohud --spass=stumpf"},{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"}]
