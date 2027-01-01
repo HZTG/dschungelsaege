@@ -19,7 +19,7 @@ const BAU := {
 	"lager": ["Holzlager", 1, 0.15, ["Lagerhalle"], "Holz lagern, Schubkarre holen"],
 	"rucksack": ["Rucksackladen", 1, 0.25, ["rucksack"], "Mehr Holz auf einmal tragen"],
 	"muehle": ["Sägemühle", 1, 0.35, ["muehle", "HolzTurm", "Windrad", "MessTafel"], "Dein Holz wird mehr wert"],
-	"erfinder": ["Baumeisterhütte", 1, 0.45, ["erfinder"], "Hier baust du Stationen aus"],
+	"erfinder": ["Baumeisterbude", 1, 0.45, ["erfinder"], "Hier wohnt er und macht Stationen größer"],
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
 	"huette": ["Helfermarkt", 2, 0.45, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
@@ -99,6 +99,7 @@ var zu_flaechen: Array = []  # [Fläche, Schlüssel]: noch nicht gebaut
 var versteckt := {}        # Schlüssel -> {Knoten: war sichtbar}
 var kollision := {}        # Schlüssel -> {Körper: Ebene}
 var orte := {}             # Knoten -> letzter Ort (was läuft, wird nie versteckt)
+var film_k := ""           # Runde 224: dieses Gebäude wird gerade im Film gezeigt
 var filme: Array = []      # [Schlüssel, Stufe]: noch nicht gezeigt, weil man weit weg war
 var bock: Node3D
 var acc := 0.0
@@ -224,12 +225,13 @@ func _migrieren() -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func req_bauen(k: String) -> void:
+func req_bauen(k: String, beim_chef := false) -> void:
 	if not multiplayer.is_server() or not BAU.has(k) or steht(k) or offen().has(k) or main.unlocked_zone < int(BAU[k][1]):
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
-	if p == null or main._flat(p.global_position).distance_to(main._flat(tafel_ort(k))) > 12.0:
+	if p == null or not beim_chef and main._flat(p.global_position).distance_to(main._flat(tafel_ort(k))) > 12.0 \
+			or beim_chef and (not k in dran() or main._flat(p.global_position).distance_to(LP.MITTE) > LP.AUSSEN_R + 20.0):  # Runde 224: bestellt beim Baumeister, überall im Camp
 		return
 	if main.money < preis(k):
 		main._tell(s, main.geld_fehlt(preis(k)))
@@ -367,8 +369,6 @@ func _process(delta: float) -> void:
 	else:
 		for k in offen():
 			offen()[k][0] = maxf(0.0, float(offen()[k][0]) - delta)
-	if not headless:
-		_meister(delta)
 	if alle and offen().is_empty() and stellen.is_empty() and filme.is_empty():
 		return
 	acc -= delta
@@ -495,24 +495,6 @@ func _abgleich() -> void:
 				_aufdecken(k)
 				main.schilder.setzen()
 	_bock()
-
-
-## Der Baumeister wartet vor seiner Hütte und klopft an seinem Hammer, solange er auf keiner Baustelle steht
-var meister := {}
-func _meister(delta: float) -> void:
-	var hut: Node3D = main.stationen.hut
-	if hut == null:
-		return
-	if meister.is_empty():
-		var s := {"leute": [], "n": hut}
-		_arbeiter(s, "holz", Vector3(-1.5, 0, -3.3), 0.25, 3)
-		meister = s.leute[0]
-	meister.n.visible = offen().is_empty()
-	if not meister.n.visible or not hut.is_visible_in_tree():
-		return
-	meister.phase += delta * 2.0
-	(meister.arm_r as Node3D).rotation.x = 1.0 + sin(meister.phase) * 0.18
-	(meister.kopf as Node3D).rotation.y = sin(meister.phase * 0.35) * 0.45
 
 
 ## Sägebock mit Kasse: hier verkauft man, bis die Sägemühle steht
@@ -755,7 +737,6 @@ func _neu(k: String, art: String) -> Dictionary:
 	_geruest(s, b, t)
 	_teil(n, "Baumaterial", Vector3(clampf(tl.x + 3.4, -b * 0.5 + 4.4, b * 0.5 - 1.2), 0, -t * 0.5 - 0.9), 0.15) if b > 5.0 else null
 	s["leute"] = []
-	_arbeiter(s, "holz", Vector3(tl.x + 1.9, 0, -t * 0.5 - 0.25), PI, 3)
 	_arbeiter(s, "affe", Vector3(b * 0.5 + 0.15, 0, 0.0), PI / 2, 0)
 	if b > 9.0:
 		_saeger(s, Vector3(b * 0.5 - 1.7, 0, -t * 0.5 - 1.35))
@@ -1225,7 +1206,8 @@ func zeigen(k: String, g: Array) -> void:
 	main.add_child(s.n)
 	s.n.global_transform = g[0]
 	_geruest(s, g[1], g[2])
-	_arbeiter(s, "holz", Vector3(-g[1] * 0.25, 0, -g[2] * 0.5 - 0.3), PI, 3)
+	s.leute.append(main.funktionen.bauchef.figur(s.n, Vector3(-g[1] * 0.25, 0, -g[2] * 0.5 - 0.3), PI))
+	film_k = k
 	_arbeiter(s, "affe", Vector3(g[1] * 0.2, 0, -g[2] * 0.5 - 0.3), PI, 0)
 	var merk := {"zu": 0.0, "fertig": false}
 	var tick := func(t: float) -> void:
@@ -1242,6 +1224,7 @@ func zeigen(k: String, g: Array) -> void:
 			for fg in s.leute:
 				(fg.k as Node3D).create_tween().set_loops(4).tween_property(fg.k, "position:y", 0.35, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var ende := func() -> void:
+		film_k = ""
 		s.puppe.n.queue_free()
 		s.n.queue_free()
 		for e in echte:
