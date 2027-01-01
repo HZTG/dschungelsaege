@@ -17794,6 +17794,7 @@ func _workers_visual(bild_dt: float) -> void:
 			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
 		if funktionen:
 			funktionen.marotten.visual(vi, v, n, delta)  # Update 213: jeder ist besonders
+			funktionen.stimmung.guss.helfer(v, n)  # Update 223: bei Regen ein Brett über dem Kopf
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -19983,6 +19984,8 @@ func fall_time(idx: int) -> float:
 		return stur.FALL
 	if hs.ms.faellt_langsam(idx):
 		return hs.ms.FALL
+	if funktionen and funktionen.stimmung.atem.haelt(idx):
+		return funktionen.stimmung.atem.FALL  # Update 223: der Wald hält die Luft an
 	return 1.7 if is_giant(idx) else FALL_ZEIT[t_size[idx]]
 
 

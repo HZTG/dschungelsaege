@@ -11,6 +11,7 @@ var fk: Node
 var liste: Array = []
 var hin := Vector3.ZERO       # dorthin schauen sie
 var zeit := 0.0
+var tempo := TEMPO
 
 
 func _init(m: Node) -> void:
@@ -72,9 +73,9 @@ func tick(delta: float, puls: float, laune: float, ruhig: bool) -> void:
 				continue
 			f.da = true
 		var u := d.normalized()
-		n.position = main.lplan.geh(f.gang, n.position, n.position + d, delta * TEMPO, delta, true)
+		n.position = main.lplan.geh(f.gang, n.position, n.position + d, delta * tempo, delta, true)
 		n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 8.0))
-		var g: float = zeit * 10.0 + f.i
+		var g: float = zeit * 10.0 * (1.0 + 0.35 * (tempo / TEMPO - 1.0)) + f.i
 		f.k.position.y = absf(sin(g)) * 0.1
 		f.k.rotation = Vector3.ZERO
 		if f.has("bein_l"):
