@@ -217,7 +217,9 @@ func posen() -> void:
 			main._pose(main.tree_pos(i) + v * (main.tree_r(i) + 1.2), main.tree_pos(i), -0.25)
 			main._set_carry_list(main._my_id(), range(int(w[2])).map(func(_k): return [2, 1.0, 1]))
 			aussen(main.tree_pos(i) + v.rotated(Vector3.UP, 0.6) * (main.tree_r(i) + 4.2) + Vector3(0, 1.8, 0), main.tree_pos(i) + Vector3(0, 0.8, 0))
-			await get_tree().create_timer(1.5).timeout  # erst fertig umdrehen
+			await get_tree().create_timer(1.5).timeout
+			main.local_player.global_position = main.tree_pos(i) + v * (main.tree_r(i) + 1.0) + Vector3(0, 0.1, 0)
 			ms.clear()
 			req_sitz(i)
+			print("SITZ ", sitzt, " ", main.t_state[i], " ", hoehe(i), " ", main.local_player.riding)
 			await get_tree().create_timer(1.6).timeout])

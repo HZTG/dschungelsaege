@@ -158,6 +158,11 @@ func aussen(von: Vector3, auf: Vector3) -> void:
 		k.name = "AussenKamera"
 		main.add_child(k)
 	k.fov = 60.0
+	for v in 8:  # Büsche und Häuser im Weg: einmal ringsum probieren
+		var q := auf + (von - auf).rotated(Vector3.UP, TAU * v / 8.0)
+		if main.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(auf + Vector3(0, 1.0, 0), q)).is_empty():
+			von = q
+			break
 	k.look_at_from_position(von, auf)
 	k.current = true
 

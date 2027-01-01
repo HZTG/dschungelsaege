@@ -703,7 +703,7 @@ func posen() -> void:
 				main.spawn_drop(980000 + k, main.tree_pos(b[k % b.size()]) + Vector3(1.2, 0.3, 0.6 * (k % 3)), "holz", 2, 1)
 			main.wood_store = 0
 			var hin: Vector3 = main.tree_pos(b[0])
-			aussen(hin + (o - hin).normalized().rotated(Vector3.UP, 1.0) * 7.5 + Vector3(0, 3.4, 0), hin + Vector3(0, 0.6, 0))
+			aussen(hin + (o - hin).normalized().rotated(Vector3.UP, 1.0) * (4.6 if bild[0] in ["ramm", "zug"] else 7.5) + Vector3(0, 2.0 if bild[0] in ["ramm", "zug"] else 3.4, 0), hin + Vector3(0, 0.6, 0))
 			ms.clear()
 			zieht.clear()
 			req_haken(b[0])
