@@ -1,6 +1,7 @@
 extends "res://sonder_zweit.gd"
 ## Update 223 mit Freunden: --host --port=7000 --ruhezwei startet Ada und Ben, später kommt Cleo dazu. Sieht jeder dasselbe? Wer spät kommt, auch?
-## Was passiert, wenn jemand mittendrin verschwindet? Mit Bild (ohne --headless) knipst der Host seine Freunde (snap_ruhe_*.png).
+## Was passiert, wenn jemand mittendrin verschwindet? Mit Bild (ohne --headless) stattdessen: eine Figur
+## steht für Ada da, und der Host knipst, was er von ihr sieht (snap_ruhe_*.png). Mit echten Gästen ist das Malen ohne Grafikkarte zu langsam.
 
 
 func _init() -> void:
@@ -56,17 +57,92 @@ func hacke(baum: int) -> void:
 
 
 func _knips(name_: String, von: Vector3, zu: Vector3) -> void:
-	if DisplayServer.get_name() == "headless":
-		return
 	main.ui_root.visible = false
 	fk.stimmung.kamera(von, zu)
-	await _warte(0.8)
+	await _warte(0.4)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("user://snap_ruhe_%s.png" % name_)
 	fk.stimmung.kam.queue_free()
 	fk.stimmung.kam = null
 	main.local_player.cam.make_current()
-	main.ui_root.visible = true
+
+
+## Nur mit Bild: der Freund, von außen gesehen
+func _bilder() -> void:
+	var ada: CharacterBody3D = main._spawn_player(77)
+	ada.player_name = "Ada"
+	ada.skin = 4
+	ada.stille = -1.0   # meldet sich nie, fliegt aber auch nicht hinaus
+	main.look._apply(ada)
+	var hin := func(p: Vector3, blick: float) -> void:
+		ada.global_position = p
+		ada.target_pos = p
+		ada.yaw = blick
+		ada.target_yaw = blick
+	var o: Vector3 = fk.stumpf.wegstelle(1, 1.0)
+	var nah: Array = main._trees_near(o, 30.0).filter(func(i): return main.t_state[i] == 0 and main.t_zone[i] == 1)
+	nah.sort_custom(func(a, b): return main.tree_r(a) * minf(0.9, main.tree_h(a) * 0.12) > main.tree_r(b) * minf(0.9, main.tree_h(b) * 0.12))
+	var b0: int = nah[0]
+	var bo: Vector3 = main.tree_pos(b0)
+	main.local_player.global_position = bo + Vector3(5, 0.3, 5)
+	hin.call(bo + Vector3(0, 0, 3.0), 0.0)
+	main._set_carry_list(77, range(main.bag_cap(77)).map(func(_k): return [1, 5.0, 1]))
+	await _warte(4.0)
+	await _knips("sack", bo + Vector3(2.0, 1.8, 6.0), bo + Vector3(0, 1.0, 3.0))
+	ada.chopping = true
+	var s: Node = fk.stimmung.spaene
+	await _bis("Späne hängen in Adas Bart", func(): return s.wer.get(77, {}).get("n", 0) >= 5, 60.0)
+	await _knips("spaene", bo + Vector3(0.5, 1.8, 0.9), bo + Vector3(0, 1.5, 3.0))
+	ada.chopping = false
+	await _bis("und fliegen wieder weg", func(): return s.wer[77].n == 0, 40.0)
+	main.set_tree_states(PackedInt32Array(nah), 1)
+	fk.stumpfsitz.sitzt[77] = [b0, 0.0]
+	hin.call(fk.stumpfsitz.ort([b0, 0.0]).origin, PI)
+	await _warte(4.0)
+	_pruef(not fk.stimmung.sack.wer[77].sack.visible and fk.stumpfsitz.bild.has(77), "im Sitzen liegt alles daneben, nichts auf dem Rücken")
+	await _knips("sitzt", bo + Vector3(2.8, 1.8, 3.6), bo + Vector3(0, 0.6, 0.4))
+	await _knips("sitzt_hinten", bo + Vector3(-2.6, 1.9, -2.8), bo + Vector3(0, 0.7, 0.2))
+	fk.stumpfsitz.sitzt.erase(77)
+	hin.call(bo + Vector3(0, 0, main.tree_r(b0) + 1.2), 0.0)
+	await _warte(3.0)
+	fk.stumpf.haken_fx(b0, 77, PackedInt32Array())
+	if fk.stumpf.zieht.has(77):
+		fk.stumpf.zieht[77][1] = Time.get_ticks_msec() - 300
+	await _knips("haken", bo + Vector3(3.2, 1.8, 3.2), bo + Vector3(0, 0.8, 0.9))
+	var w: Vector3 = fk.stumpf.wegstelle(2, 1.0)
+	main.local_player.global_position = w + Vector3(5, 0.3, 3)
+	hin.call(w + Vector3(1.6, 0, 0), PI / 2)
+	await _warte(3.0)
+	fk.hutwind.flug(77, w + Vector3(0, 1.9, 0), w, 2, "kapi", 0)
+	await _warte(5.0)
+	await _knips("hut", w + Vector3(1.2, 1.9, 4.4), w + Vector3(0.7, 0.9, 0))
+	fk.hutwind.zurueck(0)
+	var g: Node = fk.stimmung.guss
+	var heim: Vector3 = g.LP.MITTE
+	main.local_player.global_position = heim + Vector3(260, 0.3, 0)
+	await _warte(2.0)
+	main.set_event.rpc("regen", 300.0)
+	await _bis("es regnet", func(): return g.nass, 20.0)
+	_pruef(g.taenzer.is_empty(), "weit weg passiert nichts")
+	main.local_player.global_position = heim + Vector3(3, 0.3, 3)
+	await _bis("wer im Regen heimkommt, sieht den Tänzer", func(): return not g.taenzer.is_empty(), 20.0)
+	if not g.taenzer.is_empty():
+		_pruef(g.taenzer.ort.snapped(Vector3.ONE * 0.1) == regen()[3], "er tanzt da, wo ihn auch die anderen sehen")
+		await _warte(2.0)
+		await _knips("regen", g.taenzer.ort + Vector3(6, 3.5, 8), g.taenzer.ort + Vector3(0, 0.8, 0))
+	main.set_event.rpc("", 0.0)
+	main.day_time = 0.3
+	var b: Node = fk.schlafplatz
+	b.node.visible = true
+	var p: Vector3 = b.neben(0)
+	main.local_player.global_position = p + Vector3(4, 0.3, 4)
+	var ab: Vector3 = (p - b.node.global_position) * Vector3(1, 0, 1)
+	hin.call(p, atan2(-ab.x, -ab.z))
+	await _warte(3.0)
+	for art in [3, 10]:
+		fk.stimmung.wach.los(ada, art)
+		await _warte(1.2)
+		await _knips("morgen_%d" % art, p + ab.normalized().rotated(Vector3.UP, 0.5) * 3.6 + Vector3(0, 1.7, 0), p + Vector3(0, 0.8, 0))
 
 
 func _gleich(wer: Array, ausdruck: String, soll: Variant, was: String) -> void:
@@ -84,6 +160,9 @@ func _host() -> void:
 	main.draussen.klima.force = "trocken"
 	main.stoerer.aus = true
 	main._send_team(0, "")
+	if DisplayServer.get_name() != "headless":
+		await _bilder()
+		return
 	_starten("ada", "Ada", 1)
 	_starten("ben", "Ben", 2)
 	await _bis("Ada und Ben sind da", func(): return _nr("Ada") != 0 and _nr("Ben") != 0 and pid.size() == 2, 240.0)
@@ -114,7 +193,6 @@ func _host() -> void:
 	await _sieht(ada, "main.local_player.set(\"global_position\", %s)" % var_to_str(bo + Vector3(0, 0.3, 3.0)))
 	await _warte(2.0)
 	_pruef(await _sieht(ben, "fk.stimmung.sack.voll(%d)" % ada) == 1.0, "Ben sieht Adas vollen Rucksack")
-	await _knips("sack", bo + Vector3(1.8, 1.8, 6.0), bo + Vector3(0, 0.9, 3.0))
 	var weg := str(main.get_path_to(fk.stumpfsitz))
 	await _tu([ada], weg, "req_sitz", [b0], bo + Vector3(0, 0.3, main.tree_r(b0) + 0.9))
 	_pruef(fk.stumpfsitz.sitzt.has(ada), "Ada sitzt: %s" % [fk.stumpfsitz.sitzt])
@@ -122,9 +200,6 @@ func _host() -> void:
 	await _warte(1.0)
 	var p = main._player(ada)
 	_pruef(p.global_position.distance_to(fk.stumpfsitz.ort(fk.stumpfsitz.sitzt[ada]).origin) < 0.3, "Ada sitzt beim Host auf dem Stumpf")
-	if DisplayServer.get_name() != "headless":
-		_pruef(not fk.stimmung.sack.wer[ada].sack.visible and fk.stumpfsitz.bild.has(ada), "im Sitzen liegt alles neben ihr, nichts auf dem Rücken")
-	await _knips("sitzt", bo + Vector3(2.6, 1.7, 3.6), bo + Vector3(0, 0.6, 0.4))
 	# Bens Hut fliegt, ein Tier setzt ihn auf, da kommt Cleo
 	await _sieht(ben, "main.local_player.set(\"global_position\", %s)" % var_to_str(fk.stumpf.wegstelle(2, 1.0) + Vector3(0, 0.3, 0)))
 	await _warte(2.0)
@@ -139,7 +214,6 @@ func _host() -> void:
 	await _gleich([ada, ben], "hutlage()", hutlage(), "der Hut")
 	main.local_player.global_position = hut.st.o + Vector3(6, 0.3, 2)
 	await _warte(1.5)
-	await _knips("hut", hut.st.o + Vector3(3.0, 1.8, 3.0), hut.st.o + Vector3(0, 0.8, 0))
 	var cleo: int = await _dazu("cleo", "Cleo", 3)
 	if cleo == 0:
 		return
@@ -166,10 +240,6 @@ func _host() -> void:
 func _spaene(wer: int, baum: int) -> void:
 	await _sieht(wer, "hacke(%d)" % baum)
 	await _bis("Ada hackt auch beim Host", func(): return main._player(wer).chopping, 10.0)
-	if DisplayServer.get_name() != "headless":
-		await _bis("Späne hängen beim Host in Adas Bart", func(): return fk.stimmung.spaene.wer.get(wer, {}).get("n", 0) >= 3, 15.0)
-		var k: Vector3 = main._player(wer).global_position + Vector3(0, 1.5, 0)
-		await _knips("spaene", k + Vector3(-0.6, 0.3, 2.2), k)
 	await _sieht(wer, "main.local_player.remove_meta(\"autochop\")")
 	await _warte(1.0)
 	_pruef(not main._player(wer).chopping, "und hört beim Host auch wieder auf")
@@ -186,7 +256,6 @@ func _haken(cleo: int, b0: int, gruppe: Array) -> void:
 	var lager: int = main.wood_store
 	los.rpc_id(cleo, str(main.get_path_to(fk.stumpf)), "req_haken", [b0], bo + Vector3(0, 0.3, main.tree_r(b0) + 1.2))
 	await _bis("Cleos Haken greift beim Host", func(): return main.t_state[b0] == 3 or fk.stumpf.zieht.has(cleo), 5.0)
-	await _knips("haken", bo + Vector3(4.5, 2.2, 4.5), bo + Vector3(0, 0.8, 0.8))
 	await _warte(4.0)
 	_pruef(stuempfe(gruppe).count(3) >= 3, "die Stümpfe sind draußen: %s" % [stuempfe(gruppe)])
 	_pruef(int(main.carry.get(cleo, 0)) == main.bag_cap(cleo), "Cleos Rucksack ist voll: %d, Lager +%d" % [main.carry.get(cleo, 0), main.wood_store - lager])
@@ -201,13 +270,6 @@ func _regen(cleo: int) -> void:
 	main.set_event.rpc("regen", 90.0)
 	await _warte(1.5)
 	await _gleich([cleo], "regen()", regen(), "Regen, Nummer, Türen und Tanzplatz")
-	if DisplayServer.get_name() != "headless":
-		_pruef(g.nass and g.taenzer.is_empty(), "weit weg passiert nichts")
-		main.local_player.global_position = heim + Vector3(3, 0.3, 3)
-		await _bis("wer im Regen heimkommt, sieht den Tänzer", func(): return not g.taenzer.is_empty(), 5.0)
-		if not g.taenzer.is_empty():
-			_pruef(g.taenzer.ort.snapped(Vector3.ONE * 0.1) == regen()[3], "er tanzt da, wo ihn auch Cleo sieht")
-			await _knips("regen", g.taenzer.ort + Vector3(6, 3.5, 8), g.taenzer.ort + Vector3(0, 0.8, 0))
 	main.set_event.rpc("", 0.0)
 
 
@@ -222,6 +284,7 @@ func _schlafen(cleo: int) -> void:
 	main.sync_time.rpc(main.day_time, main.zeit())
 	var tage: int = main.draussen.klima.tage()
 	s.node.visible = true
+	main.grossmomente.daten()["bett"] = 9   # heute wacht keiner als Affe auf
 	var weg := str(main.get_path_to(s))
 	await _gleich([cleo, ada], "morgen()", morgen(), "wer wie aufwacht")
 	await _tu([ada], weg, "req_liegen", [true], s.wo(Vector3(0, 0.3, -3.2)))
@@ -231,14 +294,10 @@ func _schlafen(cleo: int) -> void:
 	await _tu([cleo, 1], weg, "req_liegen", [true], s.wo(Vector3(0, 0.3, -3.2)))
 	_pruef(s.liege.has(1) and s.liege.has(cleo), "Host und Cleo liegen: %s" % [s.liege])
 	await _bis("die Nacht rauscht vorbei, obwohl Ada im Schlaf verschwunden ist", func(): return not s.rausch.is_empty(), ABSTURZ_S + 10.0)
+	print("RUHEZWEI Lumi beim Host: Schritt %d von %d, läuft %s, alle im Bett seit %.1f s" % [main.tutor.schritt(), main.tutor.n(), s.laeuft(), s.ruhig_s])
 	var nr: int = s.rausch.get("nr", -1)
 	_pruef(await _sieht(cleo, "fk.schlafplatz.rausch.get(\"nr\", -2)") == nr, "derselbe Morgen bei beiden: %d" % nr)
 	await _bis("Morgen", func(): return s.rausch.is_empty(), 15.0)
-	if DisplayServer.get_name() != "headless":
-		_pruef(fk.stimmung.wach.wer.has(cleo), "Host sieht, wie Cleo aufwacht")
-		var k: Vector3 = main._player(cleo).global_position
-		var ab: Vector3 = (k - s.node.global_position) * Vector3(1, 0, 1)
-		await _knips("morgen", k + ab.normalized().rotated(Vector3.UP, 0.5) * 3.6 + Vector3(0, 1.7, 0), k + Vector3(0, 0.8, 0))
 	await _warte(2.0)
 	var z = await _sieht(cleo, "[main.day_time, main.draussen.klima.tage(), fk.schlafplatz.liege.size()]")
 	_pruef(z is Array and absf(z[0] - main.day_time) < 0.01 and z.slice(1) == [tage + 1, 0] and main.draussen.klima.tage() == tage + 1 and s.liege.is_empty(), "beide sind wach, derselbe Tag und dieselbe Uhr: %s, Host %.3f Tag %d" % [z, main.day_time, main.draussen.klima.tage()])
