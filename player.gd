@@ -1182,6 +1182,8 @@ func _update_visuals(delta: float) -> void:
 		for l in back_logs:
 			l.scale.y = (1.0 + 0.16 * sin(ruck_t * PI))
 	main.hs.ms.haltung(self)  # Update 222: Meisterschlag
+	if main.funktionen:
+		main.funktionen.stimmung.haltung(self, moved, delta)  # Update 223: Späne im Bart, voller Rucksack
 	bew.merken()
 	var nick := model.rotation
 	if has_meta("foto_pose") and main.funktionen:

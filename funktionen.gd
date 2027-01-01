@@ -245,6 +245,7 @@ var waldplatz := preload("res://waldplatz.gd").new()  # Update 214: Plätze für
 var wegdinge: Node            # Update 214
 var sternaffe: Node            # Update 214
 var letzter: Node            # Update 214
+var stimmung: Node           # Update 223: Ruhiger Wald (stimmung.gd hält die Teile)
 var hackwunder: Node            # Update 214
 var zerhau: Node            # Update 214
 var verstecke: Node            # Update 214
@@ -370,6 +371,7 @@ func _ready() -> void:
 			["wegdinge", "res://wegdinge.gd", "WegDinge"],
 			["sternaffe", "res://sternaffe.gd", "SternAffe"],
 			["letzter", "res://letzter.gd", "LetzterSchlag"],
+			["stimmung", "res://stimmung.gd", "Stimmung223"],
 			["hackwunder", "res://hackwunder.gd", "HackWunder"],
 			["zerhau", "res://zerhau.gd", "Zerhau"],
 			["verstecke", "res://verstecke.gd", "Verstecke"],
@@ -651,6 +653,8 @@ const SPASS_TIPPS := [
 	["wegdinge", "Tipp: An den Waldwegen stehen komische Sachen. Fass sie ruhig mehrmals an, beim dritten Mal passiert oft etwas Besonderes."],
 	["sternaffe", "Tipp: Schleuderst du einen Affen lange genug, fliegt er bis zu den Sternen. Er bringt dir etwas mit und winkt später nachts vom Himmel."],
 	["letzter", "Tipp: Dicke Bäume verabschieden sich in jeder Zone anders. Bambus klingt wie ein Xylophon, und aus dem Nebelholz steigt ein Waldgeist."],
+	["stimmung", "Tipp: Wird der Wald auf einmal ganz still, fällt gleich ein richtig dicker Baum. Geh lieber einen Schritt zurück."],
+	["stimmung", "Tipp: Am Lesepult auf dem Platz liegt dein Tagebuch. Für jeden Tag steht darin, was du angestellt hast. Du darfst auch bei den anderen schnüffeln."],
 	["hackwunder", "Tipp: Hackst du eine Weile, wacht im Baum manchmal jemand auf. Schau ruhig genau hin, wer da herauskommt."],
 	["zerhau", "Tipp: Deine Axt kann mehr als Bäume. Kisten, Fässer, alte Zäune, Felsen, Melonen und Kürbisse am Weg zerspringen nach ein paar Hieben."],
 	["zerhau", "Tipp: Was du zerhackst, steht am nächsten Camptag wieder da."],
@@ -1185,10 +1189,10 @@ func frei_halten(p: Vector3) -> bool:
 
 
 ## Pflanzen rund um einen neuen Ort neu setzen lassen (main baut fehlende Blöcke in der Nähe von selbst wieder auf)
-func pflanzen_neu(p: Vector3) -> void:
+func pflanzen_neu(p: Vector3, r := 6.0) -> void:
 	main.pflanz_stand += 1
-	for x in [-6.0, 6.0]:
-		for z in [-6.0, 6.0]:
+	for x in [-r, r]:
+		for z in [-r, r]:
 			var k := Vector2i(floori((p.x + x) / main.CHUNK), floori((p.z + z) / main.CHUNK))
 			for mmi in main.plant_vis.get(k, []):
 				mmi.queue_free()
@@ -1270,7 +1274,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen", "fuhrpark"]:
+		if not s in SPASS and not s in LEBEN and not s in EINFALL and not s in ["wuensche", "spassrekorde", "museum", "aufstellen", "fuhrpark", "stimmung"]:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()

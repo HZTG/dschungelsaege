@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 221  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 222  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -951,6 +951,10 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
+		elif arg == "--seltenzwei":  # Update 223: Boss in alter Zone, Hutjagd, Wurzelhaken und Stumpf-Sitz zu zweit
+			var se2: Node = load("res://selten_zweit.gd").new()
+			se2.main = self
+			add_child(se2)
 		elif arg == "--gastzwei":  # Runde 217: ein ganz neuer Freund kommt in eine Welt, die schon läuft
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
@@ -13659,6 +13663,8 @@ func _shot() -> void:
 		if "=" in a132:
 			var nur := a132.get_slice("=", 1).split(",")
 			shot_posen = shot_posen.filter(func(po): return Array(nur).any(func(x): return str(po[0]).begins_with(x)))
+	if "--seltenbilder" in args and local_player and funktionen:  # Update 223: Plätze, an denen heute nichts steht
+		load("res://selten_zweit.gd").posen(self)
 	for a_spass in args:  # Kontrollbilder: --spass=wetterwette,brunnen,duell,flohmarkt,musikanten,messen
 		if a_spass.begins_with("--spass=") and local_player and funktionen:
 			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
@@ -17794,6 +17800,7 @@ func _workers_visual(bild_dt: float) -> void:
 			v.arm.rotation.x = clampf(v.arm.rotation.x, -0.3, 1.0) * 0.35
 		if funktionen:
 			funktionen.marotten.visual(vi, v, n, delta)  # Update 213: jeder ist besonders
+			funktionen.stimmung.guss.helfer(v, n)  # Update 223: bei Regen ein Brett über dem Kopf
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -19983,6 +19990,8 @@ func fall_time(idx: int) -> float:
 		return stur.FALL
 	if hs.ms.faellt_langsam(idx):
 		return hs.ms.FALL
+	if funktionen and funktionen.stimmung.atem.haelt(idx):
+		return funktionen.stimmung.atem.FALL  # Update 223: der Wald hält die Luft an
 	return 1.7 if is_giant(idx) else FALL_ZEIT[t_size[idx]]
 
 

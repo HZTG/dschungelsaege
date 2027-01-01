@@ -153,6 +153,11 @@ func kreise() -> Array:
 	return plaetze().map(func(o): return [o.p, R + 0.5])
 
 
+## Update 223: diese Plätze sind heute leer, da darf das Unterholz wachsen (unterholz.gd)
+func leere() -> Array:
+	return range(plaetze().size()).filter(func(i): return not steht(i)).map(func(i): return plaetze()[i].p)
+
+
 # ---------------------------------------------------------------- Mischen
 
 ## Welche Art steht auf welchem Platz? Hängt nur von der Mischung ab, alle rechnen dasselbe aus.
@@ -475,6 +480,7 @@ func errichten(i: int) -> void:
 	n.lichter = []
 	n.bauen()
 	n.zeigen()
+	main.unterholz.platz_da(plaetze()[i].p, R)
 
 
 func abreissen(i: int) -> void:
