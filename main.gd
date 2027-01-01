@@ -4045,10 +4045,11 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			book_add("goldbaum")
 			prog_event("special", 1.0)
 		"boss":
-			var bonus := zone_value(z) * 80.0 * lohn_mult()
+			var wz := int(s.get("wert", z))
+			var bonus := zone_value(wz) * 80.0 * lohn_mult()
 			money += bonus
 			for k in 25:
-				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
+				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(wz) * 3.0, z)
 			for k in 3:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), BOSSES[s.boss].item, 0)
 			_send_team(0, "%s ist gefallen! Letzter Schlag: %s. Teambonus +%s Geld und ganz viel Holz!" % [BOSSES[s.boss].name, who, fmt(bonus)])
@@ -4115,6 +4116,8 @@ func _specials_tick(delta: float) -> void:
 		boss_acc = randf_range(900.0, 1200.0)
 		if bosses < 1:
 			_spawn_random_special("boss")
+			boss_alt = Vector3.INF
+			boss_will_alt = randf() < BOSS_ALT
 	if unlocked_zone >= 3:
 		juwel_acc -= delta
 	if juwel_acc <= 0.0:
@@ -4146,10 +4149,10 @@ func _specials_tick(delta: float) -> void:
 
 ## Zufälliger Ort für einen besonderen Baum in den Zonen ab bis zur letzten offenen. Runde 201: Vorher stand etwa jeder zwölfte in einem
 ## Holzlaster, einem Außenposten oder hinter der Hecke der nächsten Zone, weil ihn weg_vom_ort nur einmal zur Seite schob
-func _besonderer_platz(ab: int, luft: float, versuche := 60) -> Vector3:
+func _besonderer_platz(ab: int, luft: float, versuche := 60, bis := unlocked_zone) -> Vector3:
 	var pos := Vector3.ZERO
 	for versuch in versuche:
-		var z := randi_range(ab, unlocked_zone)
+		var z := randi_range(ab, bis)
 		pos = _polar(z, randf() * TAU, randf_range(0.25, 0.75))
 		if zonen:
 			pos = zonen.weg_vom_ort(pos, luft)
@@ -4162,9 +4165,16 @@ func _besonderer_platz(ab: int, luft: float, versuche := 60) -> Vector3:
 ## Vorrat, einen Versuch alle halbe Sekunde, groß genug für jeden Baum
 func _vorrat_tick(delta: float) -> void:
 	vorrat_t += delta
-	if vorrat_t < 0.5 or vorrat != Vector3.INF:
+	if vorrat_t < 0.5:
 		return
 	vorrat_t = 0.0
+	if boss_will_alt and boss_alt == Vector3.INF and unlocked_zone > 3:
+		var alt := _besonderer_platz(1, VORRAT_LUFT, 1, unlocked_zone - 3)
+		if _besonderer_frei(alt, VORRAT_LUFT, zone_at(alt)):
+			boss_alt = alt
+		return
+	if vorrat != Vector3.INF:
+		return
 	var pos := _besonderer_platz(maxi(1, unlocked_zone - 2), VORRAT_LUFT, 1)
 	if zone_at(pos) <= unlocked_zone and _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):  # weg_vom_ort kann über die Zonengrenze schieben
 		vorrat = pos
@@ -4179,6 +4189,9 @@ func _vorrat_nehmen(ab: int, luft: float) -> Vector3:
 
 
 const VORRAT_LUFT := 12.0
+const BOSS_ALT := 0.34         # Anteil der Bossbäume, die in einer alten Zone aufwachen (Wunsch Adrian)
+var boss_will_alt := randf() < BOSS_ALT
+var boss_alt := Vector3.INF    # Host: Platz dafür, auf Vorrat gesucht
 var vorrat := Vector3.INF
 var vorrat_t := 0.0
 
@@ -4194,16 +4207,19 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var r := _special_size(type).x
 	var luft := r + (7.0 if type == "boss" else 3.0)
 	var pos := near
-	if near == Vector3.INF:
+	if type == "boss" and near == Vector3.INF and boss_alt != Vector3.INF and _besonderer_frei(boss_alt, luft, zone_at(boss_alt)):
+		pos = boss_alt
+	elif near == Vector3.INF:
 		pos = _vorrat_nehmen(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), luft)
 	elif zonen:
 		pos = zonen.weg_vom_ort(pos, luft)  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
 	var z := zone_at(pos)
+	var wert := maxi(z, unlocked_zone - 1) if type == "boss" and pos == boss_alt else z   # in alten Zonen zäh und wertvoll wie eine Zone vor der letzten
 	var boss := 0
 	if type == "boss":
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
-	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ANFANG.get(z, 1.0) if type == "waechter" else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
+	var mx := zone_hp(wert) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ANFANG.get(z, 1.0) if type == "waechter" else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
@@ -4215,6 +4231,8 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var id := next_special
 	next_special += 1
 	spawn_special.rpc(id, type, boss, pos, mx, mx)
+	if specials.has(id):
+		specials[id]["wert"] = wert
 	if type == "gold":
 		notify.rpc("Ein GOLDBAUM ist in Zone %d erschienen! Folgt dem goldenen Lichtstrahl!" % z)
 	elif type == "ent":
@@ -4224,7 +4242,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	elif type == "juwel":
 		notify.rpc("Ein JUWELENBAUM ist in Zone %d aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!" % z)
 	else:
-		notify.rpc("BOSSALARM! %s ist in Zone %d erwacht! Alle hin, sonst heilt er sich!" % [BOSSES[boss].name, z])
+		notify.rpc("BOSSALARM in einer alten Zone! %s ist in Zone %d aufgewacht. Er ist zäh, aber er lohnt sich!" % [BOSSES[boss].name, z] if wert != z else "BOSSALARM! %s ist in Zone %d erwacht! Alle hin, sonst heilt er sich!" % [BOSSES[boss].name, z])
 	return id
 
 
@@ -11663,6 +11681,18 @@ func _selftest() -> void:
 		await get_tree().create_timer(0.5).timeout
 		if specials.has(bid):
 			fails.append("boss-faellen")
+		var offen_war := unlocked_zone  # Update 223: Boss in einer alten Zone
+		unlocked_zone = 9
+		for k in 300:
+			boss_alt = _besonderer_platz(1, VORRAT_LUFT, 1, unlocked_zone - 3)
+			if _besonderer_frei(boss_alt, VORRAT_LUFT, zone_at(boss_alt)):
+				break
+		var aid := _spawn_random_special("boss")
+		if int(specials[aid].zone) > 6 or int(specials[aid].wert) != 8:
+			fails.append("boss in alter Zone %s %s" % [specials[aid].zone, specials[aid].wert])
+		remove_special(aid)
+		boss_alt = Vector3.INF
+		unlocked_zone = offen_war
 		money = 1000
 		req_buy("tool")
 		if tool_level != 1:  # Schleifen: 0 -> 1

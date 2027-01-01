@@ -817,7 +817,7 @@ func spass_zu() -> Array:
 
 func spass_tipps() -> Array:
 	var t: Array = SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
-	t.append_array(NEUORT_TIPPS.filter(func(x): return get(x[0]).offen()).map(func(x): return x[1]))
+	t.append_array(NEUORT_TIPPS.filter(func(x): return get(x[0]).offen() and (not str(x[0]).begins_with("fern_") or get(x[0]).steht())).map(func(x): return x[1]))
 	if not tierlehre.eintrag(ich()).is_empty():
 		t.append("Tipp: Auch dein Begleiter lernt dazu. Die Katze übt am Teich, das Kapi und die Eule im Wald, das Äffchen beim Hacken.")
 	if inseldorf.offen():

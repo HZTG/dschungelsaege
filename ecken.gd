@@ -32,12 +32,12 @@ const NEU := ["huhnhaus", "falter", "glas", "maulwurf", "katapult", "ballonigel"
 const NEU_AB := 11            # Zone
 const SELTEN := ["gold", "regenbogen", "unbekannt"]
 const TIPPS := [
-	"Tipp: In jeder Zone liegen zwei geheime Orte am Waldweg. Kein Pfeil führt dich hin, also halt die Augen offen!",
+	"Tipp: Geheime Orte sind nur an manchen Tagen da, am Waldweg und jedes Mal woanders. Kein Pfeil führt dich hin, also halt die Augen offen!",
 	"Tipp: Schau durch ein Fernrohr über den Wald. Geheime Orte, die du siehst, kommen als Fragezeichen auf die Karte.",
 	"Tipp: Auf der Weltkarte [M] kannst du rechts ein Zeichen aussuchen und selbst auf die Karte setzen. Dein Team sieht es auch.",
 	"Tipp: Aus manchem frischen Stumpf tropft Harz. Mit [E] zapfst du es ab.",
 	"Tipp: Siehst du riesige Fußspuren am Waldweg? Geh ihnen nach. Sie führen durch vier Zonen.",
-	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. In fast jeder Zone wartet einer davon.",
+	"Tipp: Ab Zone 11 stehen im Wald geheime Orte, die es weiter vorne nicht gibt. Aber nicht jeden Tag.",
 	"Tipp: Wer rennt, erschreckt die Tapirkinder. Schleich mit [Strg] oder bleib ganz still stehen.",
 ]
 
