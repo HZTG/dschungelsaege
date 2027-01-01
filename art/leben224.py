@@ -37,6 +37,15 @@ fig("Hanne", BLAU, ROT, pm("SkinWarm"), hanne, ROT, 1.04, dict(bauch=0.12, brust
     haar=pm("HairRot"), haarstil="zopf", blick="freundlich", mund="grinsen", wangen=True, frau=True, breit=1.06)
 
 
+# ---- Sägemüller Otto: dünn, riesiger grauer Schnauzer, Schiebermütze, Hosenträger, Bleistift hinterm Ohr
+def otto(f):
+    f.add("Torso", *traeger(f, LEDER)); f.add("Torso", box((0.05, 0.03, 0.2), (-0.17, 0.27, 0.98), GELB, 0.006, rot=(0.05, 0, 0.1)))
+    f.add("Head", dreh([(0.0, H + 0.13), (0.29, H + 0.12), (0.33, H + 0.19), (0.27, H + 0.28), (0.0, H + 0.31)], BLAU, 11), keil((0.34, 0.2, 0.03), (0, 0.3, H + 0.15), BLAU, (0.8, 0.9), rot=(-0.15, 0, 0)))
+    f.add("Head", rohr([(0.26, -0.1, H + 0.05), (0.25, 0.2, H + 0.1)], [0.016, 0.014], GELB, 5))
+fig("Otto", mat("HoseBeige", (0.7, 0.6, 0.42)), WEISS, pm("SkinHell"), otto, WEISS, 1.06, dict(schulter=0.28, brust=0.27, taille=0.24, huefte=0.23), art="gekrempelt", haar=pm("HairGrau"), haarstil="kurz",
+    bart=pm("HairGrau"), bartstil="zwirbel", blick="schlau", mund="laecheln", alt=True, nase=1.5)
+
+
 # ---- Lichterkinder: klein, dicke Schals, Zipfelmützen
 def kind(stoff, rand):
     def e(f):
@@ -112,12 +121,50 @@ parts.append(join([blatt((-0.14, 0, 0.0), (1, 0, 0.04), 0.3, 0.14, HERBST, 0.05)
 parts.append(join([blatt((-0.12, 0, 0.0), (1, 0, 0.04), 0.26, 0.15, LAUB, 0.05)], "BadBlatt1"))
 parts.append(join([dreh([(0.0, 0.0), (0.08, 0.0), (0.15, 0.07), (0.165, 0.13), (0.14, 0.13), (0.0, 0.1)], mat("Keramik", (0.35, 0.55, 0.72)), 12), dreh([(0.13, 0.12), (0.07, 0.19), (0.0, 0.21)], WEISS, 10)], "Zucker"))
 parts.append(join([box((0.08, 0.3, 0.05), (0, 0, 0.06), WL, 0.012), box((0.07, 0.28, 0.07), (0, 0, 0.0), GELB), rohr([(0, -0.14, 0.07), (0, -0.4, 0.14)], [0.022, 0.018], WL, 6)], "Buerste"))
+# ---- Bettdecke: gewölbt über Bauch und Beinen, oben umgeschlagen. Ursprung = Matratze, Kopf bei Blender -Y
+def decke():
+    o = []
+    for i in range(6):
+        y0, y1 = 0.86 - i * 0.18, 0.86 - (i + 1) * 0.18
+        h0, h1 = [0.16, 0.34, 0.31, 0.33, 0.36, 0.38, 0.37][i:i + 2]
+        o.append(huelle([Vector((x * 0.46, y, z)) for y, h in ((y0, h0), (y1, h1)) for x, z in ((-1, -0.12), (-1, h * 0.45), (-0.6, h * 0.92), (0, h), (0.6, h * 0.92), (1, h * 0.45), (1, -0.12))], ROT))
+    return o
+parts.append(join(decke(), "Bettdecke"))
+# ---- Umkleide am Kleiderschrank: Stange im Halbkreis (Ursprung = Mitte des Bogens), Vorhang in schmalen Bahnen (Ursprung oben)
+R = 1.35
+parts.append(join([rohr([(math.cos(a * pi / 12) * R, math.sin(a * pi / 12) * R, 0) for a in range(13)], [0.03] * 13, GOLD, 7)]
+                  + [kugel((s * R, 0, 0), 0.06, GOLD, 1) for s in (-1, 1)] + [rohr([(s * R, 0, 0), (s * 1.18, -0.12, 0), (s * 1.12, -0.3, 0)], [0.03] * 3, GOLD, 6) for s in (-1, 1)], "VorhangStange"))
+def bahn(a, b):
+    o = []
+    for i, m in enumerate((a, b, a, b)):
+        x0 = -0.19 + i * 0.095
+        y = 0.045 * (1 if i % 2 else -1)
+        o.append(huelle([Vector((x0 + dx, yy, z)) for z in (-0.03, -2.12) for dx, yy in ((0, -y), (0.095, y), (0, -y - 0.025), (0.095, y - 0.025))], m))
+    return o + [dreh([(0.035, 0.03), (0.05, 0.0), (0.035, -0.03)], GOLD, 8)]
+parts.append(join(bahn(ROT, mat("VorhangTief", (0.62, 0.14, 0.14))), "VorhangBahn"))
+# ---- Was beim Umziehen herausfliegt (Ursprung Mitte, liegt flach)
+parts.append(join([box((0.42, 0.5, 0.06), (0, 0, 0), BLAU, 0.02), box((0.2, 0.18, 0.055), (-0.28, 0.14, 0), BLAU, 0.02, rot=(0, 0, 0.5)), box((0.2, 0.18, 0.055), (0.28, 0.14, 0), BLAU, 0.02, rot=(0, 0, -0.5)),
+                   box((0.43, 0.06, 0.064), (0, 0.06, 0), WEISS), box((0.43, 0.06, 0.064), (0, -0.1, 0), WEISS)], "WurfHemd"))
+parts.append(join([box((0.34, 0.14, 0.07), (0, 0.24, 0), GRUEN, 0.02), box((0.15, 0.46, 0.065), (-0.1, -0.03, 0), GRUEN, 0.02, rot=(0, 0, 0.1)), box((0.15, 0.46, 0.065), (0.1, -0.03, 0), GRUEN, 0.02, rot=(0, 0, -0.1)), box((0.1, 0.1, 0.072), (-0.1, -0.08, 0), GELB)], "WurfHose"))
+parts.append(join([box((0.13, 0.3, 0.06), (0, 0.08, 0), WEISS, 0.02), box((0.13, 0.13, 0.065), (0.06, -0.1, 0), ROT, 0.03), box((0.135, 0.05, 0.065), (0, 0.16, 0), ROT), box((0.135, 0.05, 0.065), (0, 0.05, 0), ROT)], "WurfSocke"))
+parts.append(join([rohr([(-0.4, 0.06, 0), (-0.15, -0.06, 0.02), (0.15, 0.07, 0), (0.4, -0.05, 0.02)], [0.06] * 4, GELB, 6)] + [box((0.05, 0.02, 0.02), (s * 0.43, 0.06 * -s + dy, 0.01), ROT) for s in (-1, 1) for dy in (-0.04, 0, 0.04)], "WurfSchal"))
+# ---- Tafel der Gästehütte: zwei Pfosten, Brett, kleines Dach, fünf Nägel für Sterne
+parts.append(join([cyl(0.06, 1.95, (s * 0.72, 0, 0.97), WD, 8) for s in (-1, 1)] + [box((1.5, 0.07, 1.0), (0, 0, 1.25), WM, 0.02), box((1.36, 0.02, 0.86), (0, 0.04, 1.25), mat("PapierHell", (0.95, 0.9, 0.78)), 0.01),
+                   box((1.8, 0.26, 0.06), (0, 0.06, 1.92), ROT, 0.015, rot=(-0.35, 0, 0)), box((1.8, 0.24, 0.06), (0, -0.14, 1.9), ROT, 0.015, rot=(0.35, 0, 0))], "GastTafel"))
+def stern(m):
+    a = [(math.sin(i * pi / 5) * (0.1 if i % 2 == 0 else 0.045), math.cos(i * pi / 5) * (0.1 if i % 2 == 0 else 0.045)) for i in range(10)]
+    return [huelle([Vector((0, y, 0)) for y in (0, 0.03)] + [Vector((x * k, y, z * k)) for x, z in (a[i], a[(i + 1) % 10]) for k, y in ((1, 0), (0.9, 0.02))], m) for i in range(10)]
+parts.append(join(stern(GOLD), "SternVoll"))
+parts.append(join(stern(mat("SternGrau", (0.55, 0.52, 0.46))), "SternLeer"))
+# ---- Torte und Krone für die Auftrags-Geschichten
+parts.append(join([dreh([(0, 0), (0.26, 0), (0.26, 0.02), (0.22, 0.03), (0.22, 0.13), (0.0, 0.13)], WEISS, 14), dreh([(0.225, 0.1), (0.225, 0.14), (0.15, 0.15), (0.15, 0.24), (0.0, 0.24)], ROSA, 14)] + [kugel((math.cos(a * pi / 4) * 0.17, math.sin(a * pi / 4) * 0.17, 0.16), 0.03, ROT, 1) for a in range(8)], "Torte"))
+parts.append(join([dreh([(0.1, 0), (0.11, 0.06), (0.095, 0.06), (0.085, 0)], GOLD, 10)] + [huelle([Vector((math.cos(a * 2 * pi / 5 + d) * 0.105, math.sin(a * 2 * pi / 5 + d) * 0.105, z)) for d, z in ((-0.35, 0.05), (0.35, 0.05), (0, 0.15))] + [Vector((math.cos(a * 2 * pi / 5) * 0.085, math.sin(a * 2 * pi / 5) * 0.085, 0.05))], GOLD) for a in range(5)], "Krone"))
 for p in parts: dreiecke(p)
 weg = [p for p in parts if p.name == "KasseWeg"]
 parts = [p for p in parts if p.name != "KasseWeg"]
 export(os.path.join(M, "leben224.glb"), parts)
 if len(sys.argv) > 1:
     T = {p.name: p for p in parts}
-    for n in ("Hanne", "Mia", "Tom"): render_icon(sys.argv[-1] + "/%s.png" % n, [v for k, v in T.items() if k.startswith(n)], 320, cam_dir=(0.5, 1.7, 0.3))
-    for n in ("Zuendstab", "Kasse", "KasseDeckel", "KasseBerg", "WinkeStiel", "WinkeKopf", "WinkeArm", "ZickeStiel", "ZickeKopf", "Klecks0", "Klecks1", "BadBlatt0", "Zucker", "Buerste"):
+    for n in ("Hanne", "Otto", "Mia", "Tom"): render_icon(sys.argv[-1] + "/%s.png" % n, [v for k, v in T.items() if k.startswith(n)], 320, cam_dir=(0.5, 1.7, 0.3))
+    for n in ("Zuendstab", "Kasse", "KasseDeckel", "KasseBerg", "WinkeStiel", "WinkeKopf", "WinkeArm", "ZickeStiel", "ZickeKopf", "Klecks0", "Klecks1", "BadBlatt0", "Zucker", "Buerste", "Bettdecke", "VorhangStange", "VorhangBahn", "WurfHemd", "WurfHose", "WurfSocke", "WurfSchal", "GastTafel", "SternVoll", "SternLeer", "Torte", "Krone"):
         render_icon(sys.argv[-1] + "/%s.png" % n, [T[n]], 200, cam_dir=(0.5, 1.7, 0.7))

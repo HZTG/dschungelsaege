@@ -21,6 +21,15 @@ var liegt := 0.0                # 0 steht, 1 liegt
 var dreh := 0.0
 var schnurrt := 0.0
 var seufz_t := 0.0
+## Update 224: bleibst du stehen, legt sie sich genau vor dich. Bitten hilft nicht, streicheln schon
+const DAVOR_M := 1.2                    # so dicht vor dir liegt sie
+const ZUFRIEDEN_S := 45.0               # gestreichelt lässt sie euch so lange in Ruhe
+const BITTE := ["Rückst du mal ein Stück, bitte?", "Kätzchen? Ich müsste da mal ran.", "Darf ich mal? Nur ganz kurz?"]
+const NEIN := ["Nö.", "Mau. Das heißt Nein.", "Hier liegt schon jemand. Ich."]
+var zufrieden := 0.0                    # Host
+var steht := {}                         # Host: peer -> so lange steht er schon still
+var bitte_t := 0.0
+var wartet_t := 0.0
 var letzt_ms := 0
 
 
@@ -39,11 +48,18 @@ func _host(delta: float) -> void:
 	if ziel == Vector3.INF:
 		_schicken(LP.MITTE + Vector3(-3.4, 0, 9.4))
 		return
-	if ruhe < 1.6:
+	zufrieden = maxf(0.0, zufrieden - 0.4)
+	if ruhe < 1.6 or zufrieden > 0.0:
 		return
 	for p in main.players_node.get_children():
 		var v := Vector3(p.velocity.x, 0, p.velocity.z) if p == main.local_player else _tempo(p)
 		var id := int(str(p.name))
+		steht[id] = float(steht.get(id, 0.0)) + 0.4 if v.length() < 0.4 else 0.0
+		if steht[id] > 1.0 and steht[id] < 20.0:
+			var g := genau_davor(main._flat(p.global_position))
+			if g != Vector3.INF and g.distance_to(ziel) > 0.9 and ziel.distance_to(p.global_position) < 30.0:
+				_schicken(g)
+				return
 		var alt: Array = laeufer.get(id, [0.0, Vector3.ZERO])
 		var d := v.normalized()
 		laeufer[id] = [alt[0] + 0.4 if v.length() > 1.5 and d.dot(alt[1]) > 0.9 else 0.0, d]
@@ -79,6 +95,26 @@ func vorhersage(p: Vector3, d: Vector3) -> Vector3:
 			bw = wert
 			best = q
 	return best
+
+
+## Er steht an einem Ort: der Platz zwischen ihm und dem Ding, mit dem er etwas tun will. INF = er steht nur so herum
+func genau_davor(p: Vector3) -> Vector3:
+	var nah := 2.2
+	var wohin := Vector3.INF
+	for k in LP.PLAN:
+		if main.baustellen.zu(k):
+			continue
+		var w := vorne(k).distance_to(p)
+		if w < nah:
+			nah = w
+			wohin = LP.ort(k)
+	if wohin == Vector3.INF:
+		return wohin
+	var d := main._flat(wohin - p).normalized() as Vector3
+	for dir in [d, d.rotated(Vector3.UP, 0.6), d.rotated(Vector3.UP, -0.6)]:
+		if main.lplan.flaeche(p + dir * DAVOR_M, "", 0.25) == "":
+			return p + dir * DAVOR_M
+	return Vector3.INF
 
 
 static func vorne(k: String) -> Vector3:
@@ -153,8 +189,24 @@ func _process(delta: float) -> void:
 	elif liegt < 0.4:   # sie legt sich quer vor den, der kommt
 		dreh = lerp_angle(dreh, atan2(-vom.x, -vom.z) + PI * 0.5, minf(1.0, delta * 3.0))
 	liegt = move_toward(liegt, 0.0 if laeuft else 1.0, delta * (6.0 if laeuft else 1.4))
+	_bitten(delta, vom.length())
 	_haltung(delta, laeuft)
 	rede_tick(delta)
+
+
+## Du stehst vor ihr und bittest höflich. Sie dreht nur den Kopf weg
+func _bitten(delta: float, weit: float) -> void:
+	bitte_t -= delta
+	var lp = main.local_player
+	wartet_t = wartet_t + delta if weit < 2.2 and liegt > 0.9 and schnurrt <= 0.0 and lp.velocity.length() < 0.4 and main.overlay_kind == "" else 0.0
+	if wartet_t < 2.2 or bitte_t > 0.0:
+		return
+	bitte_t = 60.0
+	fk.team.quatsch.sagen(main._my_id(), tr(BITTE.pick_random()), 2.4)
+	get_tree().create_timer(2.6).timeout.connect(func():
+		if not w.is_empty() and schnurrt <= 0.0:
+			main.play_sfx("schnurr", pos, -6.0, 1.7)
+			sag(tr(NEIN.pick_random()), 2.6))
 
 
 ## Zur Seite, weg von der Laufrichtung des Spielers, und nie in eine Wand oder auf eine fremde Fläche
@@ -210,6 +262,12 @@ func req_streicheln() -> void:
 		return
 	letzt_ms = Time.get_ticks_msec()
 	schnurren.rpc()
+	zufrieden = ZUFRIEDEN_S
+	var p = main._player(main._sender())
+	if p:  # erst schnurrt sie, dann macht sie Platz
+		var weg := main._flat(ziel - p.global_position).normalized() as Vector3
+		var ziel_weg := ausweichen(ziel, main._flat(p.global_position), weg if weg != Vector3.ZERO else Vector3.BACK)
+		get_tree().create_timer(3.2).timeout.connect(func(): _schicken(ziel_weg))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -242,6 +300,9 @@ func selbsttest() -> Array:
 	if vorhersage(LP.MITTE + Vector3(26, 0, 3000), Vector3.RIGHT) != Vector3.INF:
 		f.append("campkatze sieht Orte, wo keine sind")
 	main.baustellen.alle = war
+	var dav := genau_davor(vorne("werkbank"))  # Update 224: wer davorsteht, hat sie vor den Füßen
+	if dav == Vector3.INF or dav.distance_to(vorne("werkbank")) > DAVOR_M + 0.1 or genau_davor(LP.MITTE + Vector3(0, 0, 3000)) != Vector3.INF:
+		f.append("campkatze liegt nicht genau davor %s" % dav)
 	var a := ausweichen(LP.MITTE + Vector3(30, 0, 0), LP.MITTE + Vector3(28.6, 0, 0.2), Vector3.RIGHT)
 	if absf(a.z - LP.MITTE.z) < 1.5:
 		f.append("campkatze weicht nicht aus %s" % a)
@@ -249,6 +310,14 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	main.shot_posen.append(["campkatze_davor", func():
+		main.day_time = 0.45
+		var z := vorne("werkbank")
+		hin(genau_davor(z))
+		pos = ziel
+		ruhe = -60.0
+		main._pose(z, LP.ort("werkbank") + Vector3(0, 0.3, 0), -0.35)
+		await get_tree().create_timer(5.6).timeout])
 	for lauf in [false, true]:
 		main.shot_posen.append(["campkatze_" + ("laeuft" if lauf else "liegt"), func():
 			main.day_time = 0.45

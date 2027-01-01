@@ -2,6 +2,7 @@ extends "res://freunde217.gd"
 ## Runde 217: der Schlafbaum mit vier Hängematten. [E] = hineinlegen, loslaufen = aufstehen. Schlafen nachts alle, die im Spiel sind, rauscht die Nacht
 ## vorbei und es wird hell. Allein geht das sofort. Ist noch jemand wach, holt ihn eine Eule ins Bett: Sie steht mit ihrem Schild vor ihm auf dem Boden und meckert. Sie fliegt nicht und läuft nicht hinterher.
 ## Der Host vergibt die Plätze (liege = {Spieler: Platz}) und zählt. Belohnung gibt es keine, nur einen Traum.
+## Update 224: im eigenen Bett schläft und erwacht man genauso. Platz ZUHAUSE + Nummer des Grundstücks (haus.gd)
 
 const PLATZ := AABB(Vector3(-2.7, 0.1, -2.7), Vector3(5.4, 5.0, 5.4))
 const RINGE := []
@@ -10,6 +11,7 @@ const AB := 1.58              # Mitte der Matte bis zum Stamm
 const VON := 0.8              # Nacht wie main.is_night, aber ohne Sonnenfinsternis
 const MORGEN := 0.262
 const RAUSCH_S := 5.0
+const ZUHAUSE := 100
 const TRAUM := ["Du hast geträumt, du wärst ein Brett. Alle haben dich gut behandelt.", "Du hast geträumt, die Affen räumen auf. Dann bist du lieber aufgewacht.",
 	"Du hast von einem Baum geträumt. Er hat von dir geträumt. Peinlich.", "Du hast im Traum Bäume gefällt. Zählt leider nicht.", "Du hast geschnarcht. Zwei Bäume sind umgefallen."]
 const RUF := ["Schuhu! %s, ab ins Bett!", "Schuhu! Alle schlafen, nur %s nicht!", "%s! Deine Hängematte weint schon!", "Ich bin die Eule. ICH darf wach sein. Du nicht, %s!"]
@@ -95,6 +97,8 @@ func _process(delta: float) -> void:
 	if headless:
 		return
 	_eulen(delta, spieler)
+	if liege.get(ich_id(), 0) >= ZUHAUSE:
+		schau_zeigen(true, 620.0, 96.0)
 	if not da or not hier(40.0):
 		return
 	for k in 4:
@@ -114,7 +118,8 @@ func _process(delta: float) -> void:
 			ton("sz_schnarch", wo(Vector3(0, 1.5, 0)), -6.0, randf_range(0.8, 1.3))
 		elif fk.nah(node, 9.0):
 			sagt({"n": node, "blase": _eulenblase()}, 3.6, tr(GAEHN.pick_random()), 3.6)
-	schau_zeigen(liege.has(ich_id()), 620.0, 96.0)
+	if liege.get(ich_id(), 0) < ZUHAUSE:
+		schau_zeigen(liege.has(ich_id()), 620.0, 96.0)
 
 
 var _ebl: Label3D
@@ -142,7 +147,7 @@ func _host(delta: float) -> void:
 	ruhig_s = ruhig_s + delta if nacht() and not liege.is_empty() and wache().is_empty() else 0.0
 	if ruhig_s > 2.2:
 		ruhig_s = 0.0
-		nacht_fx.rpc(main.day_time, fposmod(MORGEN - main.day_time, 1.0), -1 if main.grossmomente.affenmorgen() else randi() % TRAUM.size())
+		nacht_fx.rpc(main.day_time, fposmod(MORGEN - main.day_time, 1.0), -1 if liege.values().all(func(k): return k < ZUHAUSE) and main.grossmomente.affenmorgen() else randi() % TRAUM.size())
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -168,6 +173,35 @@ func req_liegen(an: bool) -> void:
 	main._tell(s, "Alle Hängematten sind voll. Die Eule bietet dir einen Ast an.")
 
 
+## Host: ins eigene Bett. heim = gerade erst ins Spiel gekommen, dann darf er von überall dort aufwachen (einmal)
+@rpc("any_peer", "call_local", "reliable")
+func req_bett(heim: bool) -> void:
+	var s: int = main._sender()
+	if not multiplayer.is_server() or liege.has(s):
+		return
+	var i: int = main.haus.index_von(main._pname(s))
+	var p = main._player(s)
+	if i < 0 or p == null or bett(i) == null or fk.bettbaum.steht(main._pname(s)):
+		return
+	if heim and not p.has_meta("heim"):
+		p.set_meta("heim", true)
+	elif not darf(s, bett(i).global_position, 4.5, 500):
+		return
+	liege[s] = ZUHAUSE + i
+	stand_fx.rpc(liege, s)
+	var w := wache()
+	if nacht() and not w.is_empty():
+		main._send_team(0, "%s liegt zu Hause im Bett. Noch wach: %s." % [main._pname(s), ", ".join(w.map(func(k): return main._pname(k)))])
+
+
+## Das Bett im Haus auf Grundstück i, null = keins
+func bett(i: int) -> Node3D:
+	if main.haus == null or i < 0 or i >= main.haus.grund.size():
+		return null
+	var n = main.haus.grund[i].moebel.get("bett")
+	return n if is_instance_valid(n) and not str(n.get_meta("art", "u")).begins_with("u") else null
+
+
 func fuer_neue(id: int) -> void:
 	if not liege.is_empty():
 		stand_fx.rpc_id(id, liege, 0)
@@ -182,7 +216,8 @@ func stand_fx(d: Dictionary, wer: int) -> void:
 		_muetze(i, liege.has(i))
 	if headless or wer == 0:
 		return
-	ton("creak" if liege.has(wer) else "boing", wo(Vector3(0, 1.4, 0)), -6.0, 1.2)
+	var pw = main._player(wer)
+	ton("creak" if liege.has(wer) else "boing", pw.global_position if pw else wo(Vector3(0, 1.4, 0)), -6.0, 1.2)
 
 
 func _muetze(i: int, an: bool) -> void:
@@ -195,6 +230,11 @@ func _muetze(i: int, an: bool) -> void:
 			return
 		if not headless:
 			muetzen[i] = ding("Nachtmuetze", p.head, Vector3(0, 0.24, 0.02), 1.25)
+			if liege[i] >= ZUHAUSE and bett(liege[i] - ZUHAUSE):  # unter der eigenen Decke
+				var b := bett(liege[i] - ZUHAUSE)
+				var de: Node3D = fk.teil(b, "leben224", "Bettdecke", Vector3(0, 0.55, 0))
+				de.material_override = fk.mat(main.haus.DECKE[(liege[i] - ZUHAUSE) % 4])
+				muetzen[i].tree_exiting.connect(func(): if is_instance_valid(de): de.queue_free())
 		fk.team.quatsch.tun[i] = {"art": "fn", "t": 0.0, "dauer": 1e9, "f": _liegt}
 		return
 	var m = muetzen[i]
@@ -217,11 +257,12 @@ func _muetze(i: int, an: bool) -> void:
 func _liegt(p: Node3D, t: float) -> void:
 	if not liege.has(p.peer_id):
 		return
-	var d: Vector3 = (node.global_basis * richtung(liege[p.peer_id])).normalized()
-	var hoch := Vector3.UP.rotated(d, 0.09 * sin(uhr * 1.3 + liege[p.peer_id]))
+	var daheim: bool = liege[p.peer_id] >= ZUHAUSE
+	var d := kopf_zu(liege[p.peer_id])
+	var hoch := Vector3.UP if daheim else Vector3.UP.rotated(d, 0.09 * sin(uhr * 1.3 + liege[p.peer_id]))
 	var s: Vector3 = p.model.scale
 	p.model.global_basis = Basis(d.cross(-hoch) * s.x, d * s.y, -hoch * s.z)
-	p.model.global_position = liegt_wo(liege[p.peer_id]) + Vector3(0, HOCH - 0.2, 0)
+	p.model.global_position = liegt_wo(liege[p.peer_id]) + Vector3(0, 0.76 if daheim else HOCH - 0.2, 0)
 	p.leg_l.rotation = Vector3(0.22, 0, -0.08)
 	p.leg_r.rotation = Vector3(0.12, 0, 0.08)
 	p.arm_l.rotation = Vector3(0.75 + 0.05 * sin(t * 1.6), 0, 0.42)
@@ -242,12 +283,24 @@ func haelt(p: CharacterBody3D) -> bool:
 	return true
 
 
+## Dahin zeigt der Kopf
+func kopf_zu(k: int) -> Vector3:
+	if k >= ZUHAUSE and bett(k - ZUHAUSE):
+		return bett(k - ZUHAUSE).global_basis.z.normalized()
+	return (node.global_basis * richtung(k % ZUHAUSE)).normalized()
+
+
 func liegt_wo(k: int) -> Vector3:
+	if k >= ZUHAUSE and bett(k - ZUHAUSE):
+		return bett(k - ZUHAUSE).global_position - kopf_zu(k) * 0.98
 	return node.global_position + (node.global_basis * richtung(k)).normalized() * (AB - 0.92)
 
 
 ## Boden neben der Matte: hier steigt man aus
 func neben(k: int) -> Vector3:
+	if k >= ZUHAUSE and bett(k - ZUHAUSE):  # auf der Seite, auf der mehr Stube ist
+		var b := bett(k - ZUHAUSE)
+		return b.global_transform * Vector3(0.85 if (b.transform * Vector3(1, 0, 0)).length() < (b.transform * Vector3(-1, 0, 0)).length() else -0.85, 0.05, -0.2)
 	return node.global_position + (node.global_basis * richtung(k).rotated(Vector3.UP, 0.62)).normalized() * 2.0 + Vector3(0, 0.1, 0)
 
 
@@ -270,6 +323,8 @@ func _kamera(an: bool) -> void:
 		kam.fov = 58.0
 		main.add_child(kam)
 		kam.look_at_from_position(wo(Vector3(1.6, 4.0, -5.4)), wo(Vector3(0, 0.9, 0)))
+		if mein_platz >= ZUHAUSE and bett(mein_platz - ZUHAUSE):
+			_stubenblick(mein_platz - ZUHAUSE)
 		kam.make_current()
 	elif is_instance_valid(kam):
 		kam.queue_free()
@@ -278,6 +333,19 @@ func _kamera(an: bool) -> void:
 			lp.toggle_view()
 	if not an:
 		schau_zeigen(false)
+
+
+## Im Haus: aus der Ecke gegenüber auf das Kopfkissen, im Zelt durch den Eingang
+func _stubenblick(i: int) -> void:
+	var b := bett(i)
+	var st := int(main.haus.grund[i].st)
+	var g: float = main.haus.INNEN[st] - 0.25
+	var von: Vector3 = b.position - b.basis.z * 2.6
+	von.x = -signf(b.position.x) * 0.9
+	von = Vector3(0.35, 1.25, -2.7) if st < 2 else Vector3(clampf(von.x, -g, g), 2.05, clampf(von.z, -g, g))
+	var h: Transform3D = main.haus.grund[i].haus.global_transform
+	kam.fov = 66.0
+	kam.look_at_from_position(h * von, b.global_transform * Vector3(0, 0.75, 0.25))
 
 
 ## Die Nacht rauscht vorbei: jeder Rechner dreht selbst an der Uhr, am Ende sagt der Host die genaue Zeit
@@ -376,12 +444,17 @@ func target(p: Vector3) -> Array:
 	return ["rein"]
 
 
-func prompt(_t: Array) -> String:
+func prompt(t: Array) -> String:
+	if t[0] == "bett" and not nacht():
+		return "[E] Ins Bett legen"
 	return "[E] Schlafen, bis es hell wird" if nacht() else "[E] In die Hängematte legen"
 
 
-func use(_t: Array) -> void:
-	req_liegen.rpc_id(1, true)
+func use(t: Array) -> void:
+	if t[0] == "bett":
+		req_bett.rpc_id(1, false)
+	else:
+		req_liegen.rpc_id(1, true)
 
 
 func selbsttest() -> Array:

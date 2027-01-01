@@ -137,7 +137,7 @@ func seife() -> int:
 
 ## wo: 0 Dusche, 1 zweite Wanne (ab Stufe 1)
 @rpc("any_peer", "call_local", "reliable")
-func req_dusche(wo := 0) -> void:
+func req_dusche(wo := 0, schmutz := 0.0) -> void:
 	if not multiplayer.is_server() or wo < 0 or wo > 1 or wo == 1 and stufen.stufe() < 1:
 		return
 	var s: int = main._sender()
@@ -153,7 +153,7 @@ func req_dusche(wo := 0) -> void:
 		main.prog.harzkueche["seife"] = seife() - 1
 	var sek := dauer(warm, mit)
 	main._send_team(0, "")
-	dusche_fx.rpc(s, warm, wo)
+	dusche_fx.rpc(s, warm, wo, clampf(schmutz, 0.0, 1.0) if is_finite(schmutz) else 0.0)
 	await get_tree().create_timer(DAUER).timeout
 	if main._player(s) == null or wer[wo] != s:
 		return
@@ -166,11 +166,12 @@ func dauer(warm: bool, mit_seife: bool) -> float:
 
 
 @rpc("authority", "call_local", "reliable")
-func dusche_fx(peer: int, warm: bool, wo := 0) -> void:
+func dusche_fx(peer: int, warm: bool, wo := 0, schmutz := 0.0) -> void:
 	wer[wo] = peer
 	lauf[wo] = DAUER
 	if headless or node == null:
 		return
+	fk.badedreck.badet(wo, schmutz)  # Update 224: das Wasser wird braun
 	an(rauch, warm)
 	dampf.amount = 34 if warm else 10
 	main.play_sfx("spritz", welt(ORTE[wo]), -8.0, 0.9)
@@ -354,9 +355,9 @@ func prompt(z: Array) -> String:
 func use(z: Array) -> void:
 	match str(z[0]):
 		"dusche":
-			req_dusche.rpc_id(1, 0)
+			req_dusche.rpc_id(1, 0, dreck())
 		"wanne":
-			req_dusche.rpc_id(1, 1)
+			req_dusche.rpc_id(1, 1, dreck())
 		"rad":
 			req_dampf.rpc_id(1)
 		"kette":
