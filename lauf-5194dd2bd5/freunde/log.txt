@@ -1,13 +1,13 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 222
-Bäume: 223350  ms: 11209
-Welt gebaut in 23844 ms
+Bäume: 223350  ms: 11677
+Welt gebaut in 24861 ms
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 222
-Bäume: 223350  ms: 11550
-Welt gebaut in 24957 ms
+Bäume: 223350  ms: 12464
+Welt gebaut in 26063 ms
 FREUNDEZWEI Gast ok   tagwahl steht beim Gast
 FREUNDEZWEI Gast ok   schlafplatz steht beim Gast
 FREUNDEZWEI Gast ok   macher steht beim Gast
@@ -29,22 +29,22 @@ FREUNDEZWEI Gast ok   zu nah: kein Tunnel
 FREUNDEZWEI Gast ok   gerade erst gelandet: der Host sagt nein
 RIESEN217 steht in Zone 6
 FREUNDEZWEI Gast ok   schläft ein und bekommt ein Nest
-FREUNDEZWEI Gast ok   beim Host genauso { 1662677829: 2 }
+FREUNDEZWEI Gast ok   beim Host genauso { 854865395: 2 }
 FREUNDEZWEI Gast ok   beim Bewegen vorbei
 FREUNDEZWEI Gast ok   der Macher macht auf
 FREUNDEZWEI Lage beim Host: ph '', Fest { "tag": 20819, "bis": 0, "art": "kapi", "wer": {  } }, Gast an (-1.0, 0.000486, 2.600006)
 FREUNDEZWEI Gast ok   kapi: Start, Ziel 10
 FREUNDEZWEI Gast ok   kapi geschafft, 10 von 10 in 95 s
-FREUNDEZWEI Gast ok   kapi: Lohn für beide { "Lumberjack21": 20819, "Lumberjack10": 20819 }
+FREUNDEZWEI Gast ok   kapi: Lohn für beide { "Lumberjack1": 20819, "Lumberjack62": 20819 }
 FREUNDEZWEI Lage beim Host: ph '', Fest { "tag": 20819, "bis": 0, "art": "tafel", "wer": {  } }, Gast an (-1.000061, 0.000486, 2.599884)
 FREUNDEZWEI Gast ok   tafel: Start, Ziel 13
 FREUNDEZWEI Gast ok   tafel geschafft, 13 von 13 in 105 s
-FREUNDEZWEI Gast ok   tafel: Lohn für beide { "Lumberjack21": 20819, "Lumberjack10": 20819 }
+FREUNDEZWEI Gast ok   tafel: Lohn für beide { "Lumberjack1": 20819, "Lumberjack62": 20819 }
 FREUNDEZWEI Lage beim Host: ph '', Fest { "tag": 20819, "bis": 0, "art": "huhn", "wer": {  } }, Gast an (-1.000015, 0.000486, 2.599854)
 FREUNDEZWEI Gast ok   huhn: Start, Ziel 9
 FREUNDEZWEI Gast ok   huhn geschafft, 9 von 9 in 110 s
-FREUNDEZWEI Gast ok   huhn: Lohn für beide { "Lumberjack21": 20819, "Lumberjack10": 20819 }
-FREUNDEZWEI Gast ok   gleicher Stand am Ende (Geld 475.0 und 474.7) { "tag": 20819, "bis": 0, "art": "huhn", "wer": { "Lumberjack21": 20819, "Lumberjack10": 20819 } } | { "tag": 20819, "bis": 0, "art": "huhn", "wer": { "Lumberjack21": 20819, "Lumberjack10": 20819 } }
+FREUNDEZWEI Gast ok   huhn: Lohn für beide { "Lumberjack1": 20819, "Lumberjack62": 20819 }
+FREUNDEZWEI Gast ok   gleicher Stand am Ende (Geld 447.0 und 447.2) { "tag": 20819, "bis": 0, "art": "huhn", "wer": { "Lumberjack1": 20819, "Lumberjack62": 20819 } } | { "tag": 20819, "bis": 0, "art": "huhn", "wer": { "Lumberjack1": 20819, "Lumberjack62": 20819 } }
 FREUNDEZWEI Host ok   Gast ist fertig geworden
 FREUNDEZWEI ENDE OK
 WARNING: 1 RID of type "CanvasItem" was leaked.
@@ -59,3 +59,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=232
