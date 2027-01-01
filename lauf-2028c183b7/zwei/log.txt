@@ -1,0 +1,106 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 222
+Bäume: 223350  ms: 11105
+Welt gebaut in 21916 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 222
+Bäume: 223350  ms: 11399
+Welt gebaut in 22812 ms
+SELTENZWEI Host ok   Ada ist da
+SELTENZWEI Host ok   ein Platz in einer alten Zone findet sich
+SELTENZWEI Host ok   er wacht auf
+SELTENZWEI Host ok   alte Zone 4, wertvoll wie Zone 8
+SELTENZWEI Host ok   Ada sieht ihn und liest: [true, "[[\"Ada gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.\", 29230], [\"ERFOLG: Zusammen stark!  +13\", 30355], [\"Opa: „Noch so ein Hungriger. Da, drei Melonen. Und jetzt hilf mit!“\", 33916], [\"Von Lumberjack50 für dich: eine gute Axt für Zone 1!\", 37440], [\"BOSSALARM in einer alten Zone! Kokoskanone ist in Zone 4 aufgewacht. Er ist zäh, aber er lohnt sich!\", 42916]]"]
+SELTENZWEI Host ok   ich lese: ["Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp.", "Ada gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.", "Ada ist neu hier. Sagt Hallo und fällt zusammen einen Baum!", "ERFOLG: Zusammen stark!  +13", "BOSSALARM in einer alten Zone! Kokoskanone ist in Zone 4 aufgewacht. Er ist zäh, aber er lohnt sich!"]
+SELTENZWEI Host ok   gefällt, Lohn 34.0761089102329 (Zone 8: 34.0761089102329, hier wären es 1.83213678381194)
+SELTENZWEI Host ok   bei Ada ist er auch weg, das Geld stimmt: [false, 118.11041955383]
+SELTENZWEI Host ok   der nächste kommt erst in 18 Minuten
+EREIGNIS 1.3 min klein stoerer:ferkel
+EREIGNIS zurueck stoerer:ferkel
+EREIGNIS 2.8 min klein stoerer:tukan
+EREIGNIS zurueck stoerer:tukan
+SELTENZWEI Host FEHLT im Sturm klaut der Wind einen Hut (Wind 0.0, Uhr { "t": 0.0, "g": 3509.98813433399, "n": {  } }, stört true ["", false, false, false, -1.0, false, {  }, false])
+SELTENZWEI Host FEHLT danach ist erst einmal Ruhe: 0.0 s
+SELTENZWEI Host ok   Ada sieht denselben Hut, der Kopf ist nackt: [(47.99222, 0.0, 383.4977), 0, true]
+SELTENZWEI Host ok   Ada sieht denselben Hut, der Kopf ist nackt: [(51.9089, 0.0, 376.3628), 1, true]
+SELTENZWEI Host ok   Ada sieht denselben Hut, der Kopf ist nackt: [(58.31323, 0.0, 373.2263), 2, true]
+SELTENZWEI Host ok   der andere fängt den Hut
+SELTENZWEI Host ok   bei Ada ist die Jagd auch vorbei
+RIESEN217 steht in Zone 8
+SELTENZWEI Host ok   Adas Hut fliegt
+SELTENZWEI Host ok   Ada handelt ihn für einen Stamm zurück: {  }, 1 Holz
+SELTENZWEI Host FEHLT zu zweit 12 m: 66 Stümpfe weg, 22 weiter draußen bleiben
+SELTENZWEI Host FEHLT bei Ada sind dieselben Stümpfe weg: [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+SELTENZWEI Host ok   alle 14 Stämme sind da: ich 5, Ada 5, Lager 4 (Ada sieht [59, 5, 4])
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+Menü: 
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+Dschungelsäge Version 222
+Bäume: 223350  ms: 11568
+Welt gebaut in 14321 ms
+ERROR: Clipboard is not supported by this display server.
+   at: clipboard_get (servers/display_server.cpp:536)
+ERROR: Clipboard is not supported by this display server.
+   at: clipboard_get (servers/display_server.cpp:536)
+ERROR: Attempt to call RPC with unknown peer ID: 46599756.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+SELTENZWEI Host FEHLT Ada allein 9 m: 36 Stümpfe weg, 52 weiter draußen bleiben
+ERROR: Attempt to call RPC with unknown peer ID: 46599756.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+SELTENZWEI Host FEHLT Ada antwortet: KEINE ANTWORT
+ERROR: Attempt to call RPC with unknown peer ID: 46599756.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 46599756.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 46599756.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+SELTENZWEI Host FEHLT zwei auf einem dicken Stumpf: KEINE ANTWORT
+ERROR: Attempt to call RPC with unknown peer ID: 46599756.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+SCRIPT ERROR: Invalid operands 'String' and 'Array' in operator '=='.
+          at: _sitzen (res://selten_zweit.gd:304)
+ERROR: Attempt to call RPC with unknown peer ID: 46599756.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+SELTENZWEI Host FEHLT wer geht, steht auch vom Stumpf auf
+SELTENZWEI ENDE FAIL ["im Sturm klaut der Wind einen Hut (Wind 0.0, Uhr { \"t\": 0.0, \"g\": 3509.98813433399, \"n\": {  } }, stört true [\"\", false, false, false, -1.0, false, {  }, false])", "danach ist erst einmal Ruhe: 0.0 s", "zu zweit 12 m: 66 Stümpfe weg, 22 weiter draußen bleiben", "bei Ada sind dieselben Stümpfe weg: [0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]", "Ada allein 9 m: 36 Stümpfe weg, 52 weiter draußen bleiben", "Ada antwortet: KEINE ANTWORT", "zwei auf einem dicken Stumpf: KEINE ANTWORT", "wer geht, steht auch vom Stumpf auf"]
+Menü: 
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+Dschungelsäge Version 222
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=389
