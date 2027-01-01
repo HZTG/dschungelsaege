@@ -37,6 +37,10 @@ static func posen(main: Node, teil: String) -> void:
 				pose.call("ring%d" % w, LP.bei(w, LP.RING_R) + Vector3(0, 1.7, 0), LP.bei(w + 24.0, LP.RING_R) + Vector3(0, 1.8, 0))
 		return
 	if teil == "dorf":
+		main.cfg.tut = 999   # ohne Blase von der Waldfee
+		flug.environment = main.get_viewport().world_3d.environment.duplicate()   # von oben ohne Dunst
+		flug.environment.fog_enabled = false
+		flug.environment.volumetric_fog_enabled = false
 		_dorf(main, luft)
 		return
 	if teil == "laut":

@@ -353,8 +353,8 @@ const TIPPS := {
 		"Tipp: Spring von oben in einen Laubhaufen! Mit Anlauf in ein Schlammloch: Schlammrutschen. Den Matsch wäschst du am Waschbach ab, frisch gewaschen läufst du schneller.",
 	],
 	"platz": [
-		"Psst... nachts flattern Nachtfalter um die Lichter und im Wald wachsen Leuchtpilze. Alles kommt in den Falterkasten in der Erinnerungsecke am Lagerfeuer.",
-		"Tipp: Die Tafeln am Lagerfeuer stehen in vier Gruppen: Teamwand, Aufgabenwand, Erinnerungsecke und Postecke. Die Schilder darüber zeigen dir, wo du bist.",
+		"Psst... nachts flattern Nachtfalter um die Lichter und im Wald wachsen Leuchtpilze. Alles kommt in den Falterkasten in der Erinnerungsecke im Westen vom Dorf.",
+		"Tipp: Die Tafeln im Dorf stehen in vier Gruppen: Teamwand, Aufgabenwand, Erinnerungsecke und Postecke. Die Schilder darüber zeigen dir, wo du bist.",
 		"Tipp: Hast du einen Stuhl, einen Tisch, ein Fass, eine Leiter oder eine Hängematte im Rucksack? Wähl das Stück im Rucksack aus und stell es im Camp auf.",
 	],
 }

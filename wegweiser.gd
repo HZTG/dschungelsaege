@@ -28,7 +28,7 @@ func _camp_post(k: int) -> Vector3:
 	var a: float = main.trail_angle(k, r)
 	var p: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
 	var quer := Vector3(-sin(a), 0, cos(a)) * 3.2
-	return p - quer if main.in_hain(p + quer + (main.HAIN_POS - p - quer).limit_length(3.0)) else p + quer  # nicht im Hain-Zaun
+	return p - quer if k == preload("res://fahrer_weg.gd").PFAD or main.in_hain(p + quer + (main.HAIN_POS - p - quer).limit_length(3.0)) else p + quer  # nicht im Hain-Zaun und nicht, wo der Laster abbiegt
 
 
 func frei_halten(p: Vector3) -> bool:

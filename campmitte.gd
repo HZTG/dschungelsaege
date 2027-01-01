@@ -57,7 +57,7 @@ const WOZU := {"FreundesPlatz": "Hier trefft ihr euch, mit Frisör und Wippe", "
 	"Aufgaben": "Neue Aufträge für das Team", "TippsPult": "Alles zum Nachlesen", "Kartentisch": "Die Weltkarte zum Anfassen", "RitzTafel": "Namen, die ihr in Bäume geritzt habt", "VorherHeute": "Das Camp am ersten Tag und jetzt", "Schaukasten": "Falter und Leuchtpilze",
 	"Lesepult": "Euer Tagebuch", "Erinnerungstruhe": "Andenken an alte Runden", "Post": "Jeden Tag ein neuer Brief", "SuchPfahl": "Hier findest du jeden Ort", "Farbtoepfe": "Fahnen und Tore anmalen", "Radio": "Musik an oder aus", "Ente": "Wie viele Gummienten habt ihr?",
 	"RundenChor": "Alte Runden singen ein Lied", "GastPlatz": "Abends sitzt hier ein Gast", "Karaoke": "Singen mit der Band", "Ableger": "Ein Kind vom Mega-Baum", "ErinnerungsEcke": "Hier hängt, was ihr alles gefunden habt", "EntdeckerWand": "Bilder vom ganzen Wald, und was noch fehlt",
-	"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Lagerfeuer", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
+	"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Abend", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
 	"HelferWerkplatz": "Hier arbeiten die Helfer", "BerufsTafel": "Helfer lernen Berufe", "ZunftTafel": "Zünfte der Helfer", "Kohlenmeiler": "Aus Holz wird Kohle", "Laster": "Fährt dein Holz weg", "Abschiedstafel": "Neu anfangen mit Sternen",
 	"EichelHaus": "Hier wohnt Pumpel, ganz ohne Schulden", "ErfinderBuehne": "Werde selbst Erfinder. Fast nichts klappt", "Eisdiele": "Eis mit Harz, Moos und Affe", "RonnysBude": "Hier wohnt der Waschbär mit allem, was dir fehlt", "AxtMalplatz": "Mal deine eigene Axt an", "Traubogen": "Hier wird geheiratet, mit Ringen aus Holz", "Detektei": "Inspektor Wurst löst jeden Tag einen Fall",
@@ -578,6 +578,15 @@ func selbsttest() -> Array:
 		tafeln += g[4]
 		if g[4].any(func(k): return str(LP.PLAN[k][6]) != ("ruhe" if g[0] == "Erinnerungsecke" else "mitte") or LP.gruppe(k) != g[0]):
 			f.append("tafel-gruppe %s" % g[0])
+	for m in fk.module:  # Runde 224: auch wer sich seinen Platz selbst sucht, steht nicht auf einer Straße
+		var n: Node3D = m.get("node")
+		if n == null or not n.is_inside_tree() or not n.visible or m.get("PLATZ") == null or n.global_position.distance_to(LP.MITTE) > LP.RUND_R + 4.0:
+			continue
+		var pb: AABB = m.PLATZ
+		for e in [Vector2(0, 0), Vector2(0.5, 0.5), Vector2(0, 1), Vector2(1, 0), Vector2(1, 1)]:
+			if LP.strasse_abst(n.global_transform * (pb.position + Vector3(pb.size.x * e.x, 0, pb.size.z * e.y))) < -0.3:
+				f.append("auf der Straße: %s" % n.name)
+				break
 	for p in LP.gruppen_pfosten():
 		for k in LP.PLAN:
 			if LP._drin(LP.PLAN[k], p, 0.05):
