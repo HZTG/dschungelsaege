@@ -12637,10 +12637,13 @@ func _selftest() -> void:
 		prog.hw[0].task = "faellen"
 		prog.hw[0].mood = 100.0
 		var hg54 := helfer_geld
+		var tag54 := day_time
+		day_time = 0.3  # nachts schlafen alle: die Uhr darf hier nicht mitreden
 		for w54 in 240:  # ein Träumer braucht länger als ein flinker Helfer
 			await get_tree().create_timer(1.0).timeout
 			if float(prog.get("post_earned", 0.0)) > 0.0 and helfer_geld > hg54:
 				break
+		day_time = tag54
 		if float(prog.get("post_earned", 0.0)) <= 0.0 or helfer_geld <= hg54:
 			fails.append("posten-geld %s %s %s Spieler %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", workers[0].get("pos") if workers.size() > 0 else "-", prog.hw[0], local_player.global_position])
 		req_hw_post(0, Vector3.INF)

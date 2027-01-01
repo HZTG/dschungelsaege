@@ -10,6 +10,9 @@ func messen() -> void:
 	main.cfg.auto_q = false
 	main.cfg.spar = 0
 	print("MESS start_ms=%d lade_ms=%d speicher=%.0f MB hoechstens=%.0f MB" % [int(Engine.get_meta("start_ms", 0)), int(Engine.get_meta("lade_ms", 0)), OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0])
+	if "--vergleich" in OS.get_cmdline_user_args():
+		await _vergleich()
+		return
 	if "--campab" in OS.get_cmdline_user_args():
 		await _campab()
 		return
@@ -1518,3 +1521,104 @@ func _oben(je: Dictionary, n: int) -> String:
 	var ks := je.keys()
 	ks.sort_custom(func(a, b): return je[a] > je[b])
 	return ", ".join(ks.slice(0, n).map(func(k): return "%s %d" % [k, je[k]]))
+
+
+## Update 223 (--host --shot --handymess --vergleich): zwei Versionen vergleichen, je Ort Skript-Zeit je Bild (jeder Knoten einzeln, µs), teuerste
+## Bilder, Zeichen-Aufrufe und Knoten: Zone 1 am Morgen, Dorf im Regen, sechs Bäume fallen mit vollem Rucksack
+func _vergleich() -> void:
+	main.unlocked_zone = 9
+	await _warte(40.0)
+	var b: Array = main.zonen.bild_pose(1, "weg")
+	var morgen: Node = main.funktionen.stimmung.nebel if main.funktionen.get("stimmung") else null
+	while morgen and morgen.morgen(main.draussen.klima.tage()) < 1.0:
+		main.prog.get_or_add("klima", {})["tage"] = main.draussen.klima.tage() + 1
+	for o in [["wald_morgen", 0.28, "", b[0], b[1]], ["dorf_regen", 0.5, "regen", main.CENTER + Vector3(0, 0, 14), main.CENTER], ["baeume_fallen", 0.5, "", b[0], b[1]]]:
+		if not _dran(o[0]):
+			continue
+		main.cfg.quality = 2
+		main._apply_settings()
+		main.zonen.sofort(o[3])
+		main.world_event = ""
+		main._pose(o[3] + Vector3(0, 0.1, 0), o[4], 0.0)
+		await _warte(12.0)
+		main.day_time = o[1]
+		main.world_event = o[2]
+		main.event_left = 900.0
+		main.open_overlay("")
+		get_viewport().disable_3d = true
+		await get_tree().create_timer(0.1 if o[2] != "" else 6.0).timeout
+		var nah: Array = []
+		if o[0] == "baeume_fallen":
+			main.carry[main._my_id()] = main.bag_cap(main._my_id())
+			nah = Array(main._trees_near(o[3], 30.0)).filter(func(i): return main.t_state[i] == 0)
+			nah.sort_custom(func(x, y): return main.tree_pos(x).distance_to(o[3]) < main.tree_pos(y).distance_to(o[3]))
+		await _vergleich_lauf(o, nah)
+		get_viewport().disable_3d = false
+		for i in 6:
+			await get_tree().process_frame
+		for q in [2, 0]:
+			main.cfg.quality = q
+			main._apply_settings()
+			main.day_time = o[1]
+			await get_tree().create_timer(4.0).timeout
+			for an in ([true, false] if morgen and o[0] == "wald_morgen" else [true]):
+				if morgen and not an:
+					morgen.set_process(false)
+					morgen.schwaden.visible = false
+				for i in 4:
+					await get_tree().process_frame
+				var t := Time.get_ticks_usec()
+				for i in TAKTE:
+					await get_tree().process_frame
+				print("VERGLEICH %s q%d%s aufrufe=%d dreiecke=%d knoten=%d bild_ms=%.1f" % [o[0], q, "" if an else " ohne Nebel", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), (Time.get_ticks_usec() - t) / 1000.0 / TAKTE])
+			if morgen:
+				morgen.set_process(true)
+	print("VERGLEICH ende")
+
+
+func _vergleich_lauf(o: Array, nah: Array) -> void:
+	var knoten: Array = []
+	for n: Node in [main] + main.find_children("*", "", true, false):
+		if n != self and n.get_script() and n.is_processing() and n.has_method("_process"):
+			n.set_process(false)
+			knoten.append([n, (n.get_script() as Script).resource_path.get_file()])
+	var summe := {}
+	var bilder: Array = []
+	var vor := Time.get_ticks_usec()
+	var ab := vor
+	while vor - ab < 12000000:
+		await get_tree().process_frame
+		var jetzt := Time.get_ticks_usec()
+		var dt := minf((jetzt - vor) / 1000000.0, 0.05)
+		vor = jetzt
+		var je := {}
+		if nah and bilder.size() % 20 == 5 and bilder.size() < 120:
+			var i: int = nah.pop_front()
+			main.t_state[i] = 1
+			main.fell_tree.rpc(i, Vector3(1, 0, 0))
+			je["fell_tree"] = Time.get_ticks_usec() - jetzt
+		for k in knoten:
+			if is_instance_valid(k[0]) and k[0].is_inside_tree() and k[0].can_process():
+				var t := Time.get_ticks_usec()
+				k[0]._process(dt)
+				je[k[1]] = int(je.get(k[1], 0)) + Time.get_ticks_usec() - t
+		var ganz := 0
+		for k in je:
+			ganz += je[k]
+			summe[k] = int(summe.get(k, 0)) + je[k]
+		bilder.append([ganz, je, (jetzt - ab) / 1000000.0])
+	for k in knoten:
+		if is_instance_valid(k[0]):
+			k[0].set_process(true)
+	var alles := 0
+	for k in summe:
+		alles += summe[k]
+		summe[k] = roundi(float(summe[k]) / bilder.size())
+	var zeiten := bilder.map(func(x): return x[0])
+	zeiten.sort()
+	print("VERGLEICH %s skript_us=%d mitte=%d p99=%d laengstes=%d bilder=%d" % [o[0], alles / bilder.size(), zeiten[zeiten.size() / 2], zeiten[int(zeiten.size() * 0.99)], zeiten[-1], bilder.size()])
+	print("VERGLEICHWER %s %s" % [o[0], _oben(summe, 400)])
+	bilder.sort_custom(func(x, y): return x[0] > y[0])
+	for x in bilder.slice(0, 8):
+		print("VERGLEICHSPITZE %s %d us bei %.1fs: %s" % [o[0], x[0], x[2], _oben(x[1], 5)])
