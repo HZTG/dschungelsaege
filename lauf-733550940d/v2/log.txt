@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 222
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 16666
-Welt gebaut in 31755 ms
+Bäume: 223350  ms: 9849
+Welt gebaut in 21573 ms
 WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
      at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
 WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
@@ -615,341 +615,15 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS start_ms=38293 lade_ms=23867 speicher=622 MB hoechstens=622 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS start_ms=27576 lade_ms=15376 speicher=626 MB hoechstens=626 MB
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-VERGLEICH wald_morgen skript_us=10918 mitte=10828 p99=19109 laengstes=26871 bilder=286
-VERGLEICHWER wald_morgen main.gd 2274, netze.gd 489, hud2.gd 443, meinbaum.gd 413, kreise.gd 244, schrift.gd 203, ecken.gd 163, dorf.gd 154, spaetzonen.gd 154, leben.gd 145, kunden.gd 112, camptiere.gd 104, raten.gd 99, fern_tilda.gd 97, zonen.gd 89, wettbewerb.gd 89, tutorial.gd 89, bauwerk.gd 84, talentbaum.gd 84, stammkunden.gd 83, koehlerei.gd 80, helfermarkt.gd 78, tiere.gd 76, waldzonen.gd 75, fern_streit.gd 70, zonenleute.gd 68, halle.gd 67, holz2.gd 67, welt3.gd 66, schleichen.gd 64, tierstimme.gd 63, affen.gd 62, welt2.gd 59, feierabend.gd 55, fern_schlange.gd 55, campleute.gd 54, yeti.gd 54, waechter.gd 53, faehig.gd 52, gasthuette.gd 51, feste.gd 49, waldneu.gd 48, meldungen.gd 46, welt6.gd 45, klima.gd 44, werkstatt.gd 43, spiel.gd 41, komfort.gd 40, posten.gd 40, hotbar.gd 38, skulpturen.gd 38, campmusik.gd 38, kullertal.gd 37, fern_maulwurf.gd 36, minen2.gd 34, rudi.gd 29, gerede.gd 29, unwetter.gd 29, fern_ameisenbaer.gd 28, rucksack3d.gd 28, kurs.gd 28, laster.gd 26, fern_domino.gd 26, tierfutter.gd 26, schlafplatz.gd 26, waschhaus.gd 26, haende.gd 25, berufe.gd 25, laufregel.gd 25, look.gd 25, waldregie.gd 25, sprechblasen.gd 24, totems.gd 24, baustellen.gd 24, vogelband.gd 24, huhnchef.gd 23, eigenklang.gd 23, holzhof.gd 23, spiel6.gd 22, wochenende.gd 22, tierhof.gd 21, forst.gd 21, werkbank2.gd 20, haus.gd 20, schatzkarte.gd 20, gitarre.gd 20, wegdinge.gd 20, quatsch.gd 20, amboss.gd 20, wintertal.gd 20, beute.gd 19, karaoke.gd 19, stubenwerk.gd 19, hackgefuehl.gd 19, wuensche.gd 19, taverne.gd 19, foerder.gd 18, werkzeuge2.gd 18, fern_loch.gd 18, axtmalplatz.gd 18, handwerk.gd 18, fern_telefon.gd 18, affenurlaub.gd 18, bandshow.gd 17, verborgen.gd 17, riesenspecht.gd 17, campkatze.gd 16, bretter.gd 16, funktionen.gd 16, freunde.gd 16, netzwelt.gd 16, inseldorf.gd 16, finale.gd 16, wippe.gd 16, waldradio.gd 16, hochzeit.gd 16, rueckkehr.gd 16, affenbande.gd 15, hausbesuch.gd 15, eis.gd 15, riesen217.gd 15, wildtiere.gd 15, leuchtturm.gd 15, bandbuch.gd 15, badehaus.gd 15, lustig.gd 15, stationen.gd 15, rauchen.gd 15, ausbau.gd 15, ufo.gd 14, wiesen.gd 14, tagwahl.gd 14, nachtleben.gd 13, bandzauber.gd 13, waschbande.gd 13, aufhieb.gd 13, affendorf.gd 13, jukebox.gd 13, tipps.gd 13, wachhund.gd 12, mieter.gd 12, team.gd 12, fern_netz.gd 12, fern_maschine.gd 12, fern_pilzlift.gd 12, karawane.gd 12, andenken.gd 12, wetterwette.gd 12, itemkarte.gd 12, duell.gd 12, pakete.gd 12, flohzirkus.gd 11, kapistall.gd 11, affenstreich.gd 11, spassrekorde.gd 11, schattentheater.gd 11, fotos.gd 11, campjahr.gd 11, regal.gd 11, fahrer.gd 11, fern_windrad.gd 11, schmuckplatz.gd 11, museum.gd 11, campmitte.gd 11, geschichten.gd 11, fuhrpark.gd 11, strassenmusik.gd 11, wummbo.gd 11, wetterhaus.gd 11, wegweiser.gd 10, zerhau.gd 10, morgenrot.gd 10, karussell.gd 10, stoerer.gd 10, kapitel.gd 10, wassergrotte.gd 10, seefische.gd 10, bahn.gd 9, waldlieder.gd 9, helfer2.gd 9, nachtwaechter.gd 9, kasduell.gd 9, fern_skelett.gd 9, runde.gd 9, inselkonzert.gd 9, schleife.gd 9, macher.gd 9, industrie.gd 9, holztafel.gd 9, fern_klettern9.gd 9, fern_klettern.gd 9, fern_brief.gd 9, fern_hecken.gd 9, papier.gd 9, saegebau.gd 9, handy.gd 9, rangtafel.gd 9, fern_treibsand.gd 9, musikanten.gd 9, postschild.gd 9, flohmarkt.gd 9, glutaxt.gd 9, tanzboden.gd 8, ui_seele.gd 8, affentheater.gd 8, campstreit.gd 8, zeitkapsel.gd 8, vogelscheuche.gd 8, hackton.gd 8, zielkarte.gd 8, schildinsel.gd 8, klausi.gd 8, zweisaege.gd 8, campbesuch.gd 8, zunft.gd 8, waldzufall.gd 8, fern_froesche.gd 8, fern_mammut.gd 8, pizza.gd 8, flagge.gd 8, minikarte.gd 8, zonentor.gd 8, bandheld_pruef.gd 8, sternaffe.gd 8, entdeckerwand.gd 7, erfahrung.gd 7, affenteam.gd 7, emma.gd 7, dackel.gd 7, schneeberg.gd 7, kopfhoehle.gd 7, interact.gd 7, affennest.gd 7, fern_zeit.gd 7, hallen.gd 7, kleiderschrank.gd 7, verstecke.gd 7, himmel.gd 7, eisdiele.gd 7, waechter_trick.gd 7, campschmuck.gd 7, gespenst.gd 7, dorffest.gd 7, fundbuero.gd 7, erfinder215.gd 7, ringnacht.gd 7, hausstufen.gd 7, klangholz.gd 7, helferherz.gd 7, bandtour.gd 7, harzkueche.gd 7, campfest.gd 7, mond.gd 7, lagerhaus.gd 7, bandmehr.gd 7, abschied.gd 7, helfersitze.gd 7, polaroid.gd 6, bowling.gd 6, zumfreund.gd 6, hacke6.gd 6, tukanpost.gd 6, einrichten.gd 6, wackelturm.gd 6, affenwurf.gd 6, viertel.gd 6, trudeband.gd 6, spiegelteich.gd 6, witzbaum.gd 6, bandwahl.gd 6, gaertner.gd 6, grossmomente.gd 6, bandkampf.gd 6, fotoraetsel.gd 6, sternbilder.gd 6, drachen.gd 6, konzert.gd 6, megagesicht.gd 6, riesenei.gd 6, brunnen.gd 6, stumpf.gd 6, messen.gd 6, chamaeleon.gd 6, otterbach.gd 6, schnecken.gd 6, riesen.gd 6, lichtung216.gd 6, ruhebank.gd 6, trupp.gd 5, notizbuch.gd 5, insel_ort.gd 5, riesentraum.gd 5, hauke_tag.gd 5, waldtanz.gd 5, wunschabend.gd 5, abenteuer.gd 5, bandhut.gd 5, wanderstempel.gd 5, flasche.gd 5, luecken.gd 5, bandsuche.gd 5, waschraub.gd 5, waschtour.gd 5, sturbaum.gd 5, sockenland.gd 5, auftrag.gd 5, rodeln.gd 5, bonsai.gd 5, namensschild.gd 5, aufgabenzettel.gd 5, teamtag.gd 5, garten.gd 5, tiefe.gd 5, kuerbisball.gd 5, sternwarte.gd 5, meisterschlag.gd 5, schenken.gd 5, bienen.gd 5, fern_loch10.gd 5, kisten6.gd 5, fern_loch13.gd 5, stempelheft.gd 5, fotowett.gd 5, mitspieler.gd 5, tagesbaum.gd 5, bandfrage.gd 5, tauziehen.gd 5, tierlehre.gd 5, anfang.gd 5, konzertplakat.gd 5, mausprobe.gd 5, schwein.gd 4, megawelt.gd 4, schneeball.gd 4, opaspur.gd 4, hausgast.gd 4, rueckblick.gd 4, eisangeln.gd 4, waschbaer.gd 4, stiefel.gd 4, radiospur.gd 4, begegnung.gd 4, wegblick.gd 4, ritz6.gd 4, zeitung.gd 4, banddschungel.gd 4, krabbe.gd 4, natur.gd 4, kapimehr.gd 4, gaensehaut.gd 4, zeigen.gd 4, film.gd 4, sondertag.gd 4, hackspass.gd 4, campwurf.gd 4, bettbaum.gd 4, rueckspulen.gd 4, buehne.gd 4, konzertschau.gd 4, ausguck.gd 4, wegvogel.gd 4, polarlicht.gd 4, runde_jahr.gd 4, nachtregie.gd 4, nachtglut.gd 4, sammler.gd 4, welten.gd 3, pause.gd 3, aexte217.gd 3, opaaxt.gd 3, orte6.gd 3, bau6.gd 3, haenger.gd 3, fern_klettern13.gd 3,  3, streiche.gd 3, campwege.gd 3, frage.gd 3, erkundung.gd 3, mondleiter.gd 3, faulpelz.gd 3, nachtparty.gd 3, schlafwandler.gd 3, insel.gd 3, feld.gd 3, wrack.gd 3, knochen.gd 3, fern_axtbaum.gd 3, pech.gd 3, runde_chor.gd 3, fern_kroko.gd 3, abendfeuer.gd 3, statue.gd 3, autogramm.gd 3, viersaiten.gd 3, bandkleid.gd 3, wettkampf.gd 3, riesenkunst.gd 3, rueckgabe.gd 3, burg.gd 3
-VERGLEICHSPITZE wald_morgen 26871 us bei 1.7s: netze.gd 17644, tiere.gd 1266, main.gd 1015, meinbaum.gd 397, hud2.gd 231
-VERGLEICHSPITZE wald_morgen 20053 us bei 8.4s: netze.gd 5881, main.gd 3696, schrift.gd 2074, hud2.gd 1199, meinbaum.gd 398
-VERGLEICHSPITZE wald_morgen 19109 us bei 6.3s: main.gd 4383, schrift.gd 2069, gerede.gd 1913, hud2.gd 1597, klima.gd 899
-VERGLEICHSPITZE wald_morgen 18880 us bei 10.7s: main.gd 6274, raten.gd 1002, netze.gd 737, meinbaum.gd 556, kreise.gd 429
-VERGLEICHSPITZE wald_morgen 17013 us bei 1.9s: main.gd 3784, schrift.gd 2045, hud2.gd 1197, meinbaum.gd 682, ecken.gd 642
-VERGLEICHSPITZE wald_morgen 16603 us bei 0.1s: main.gd 5230, gerede.gd 1951, netze.gd 419, meinbaum.gd 417, hud2.gd 281
-VERGLEICHSPITZE wald_morgen 16437 us bei 3.3s: main.gd 4251, schrift.gd 2023, hud2.gd 1106, netze.gd 408, meinbaum.gd 382
-VERGLEICHSPITZE wald_morgen 16115 us bei 0.2s: main.gd 3816, schrift.gd 2075, hud2.gd 1326, tierstimme.gd 451, meinbaum.gd 397
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-VERGLEICH wald_morgen q2 aufrufe=1451 dreiecke=1549154 knoten=16952 bild_ms=944.8
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-VERGLEICH wald_morgen q0 aufrufe=1240 dreiecke=964102 knoten=16954 bild_ms=509.6
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -990,19 +664,254 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+VERGLEICH wald_morgen skript_us=6780 mitte=6128 p99=11725 laengstes=69426 bilder=426
+VERGLEICHWER wald_morgen main.gd 1277, hud2.gd 311, netze.gd 310, meinbaum.gd 202, emma.gd 150, kreise.gd 147, schrift.gd 140, ecken.gd 115, spaetzonen.gd 99, dorf.gd 98, leben.gd 79, jukebox.gd 77, wettbewerb.gd 69, kunden.gd 65, helfermarkt.gd 58, camptiere.gd 58, bauwerk.gd 57, raten.gd 57, fern_tilda.gd 56, zonen.gd 55, koehlerei.gd 53, tiere.gd 52, tutorial.gd 52, holz2.gd 51, fern_streit.gd 50, stammkunden.gd 49, zonenleute.gd 45, talentbaum.gd 44, meldungen.gd 42, waldzonen.gd 41, feierabend.gd 39, halle.gd 38, schleichen.gd 35, tierstimme.gd 35, welt3.gd 34, affen.gd 34, welt2.gd 33, yeti.gd 32, campleute.gd 31, komfort.gd 31, fern_schlange.gd 30, waechter.gd 30, feste.gd 30, gasthuette.gd 29, rudi.gd 29, hotbar.gd 29, waldneu.gd 29, faehig.gd 28, welt6.gd 26, werkstatt.gd 24, fern_maulwurf.gd 23, kullertal.gd 23, posten.gd 23, klima.gd 22, spiel.gd 22, fern_ameisenbaer.gd 21, campmusik.gd 20, skulpturen.gd 20, minen2.gd 20, rucksack3d.gd 17, vogelband.gd 17, fern_domino.gd 17, laufregel.gd 16, waldregie.gd 16, quatsch.gd 16, gerede.gd 16, sprechblasen.gd 16, kurs.gd 16, waschhaus.gd 16, schlafplatz.gd 15, tierfutter.gd 15, look.gd 15, laster.gd 15, berufe.gd 14, baustellen.gd 14, haende.gd 14, schatzkarte.gd 14, eigenklang.gd 14, huhnchef.gd 14, amboss.gd 13, totems.gd 13, wochenende.gd 13, wintertal.gd 13, gitarre.gd 13, beute.gd 13, holzhof.gd 13, forst.gd 13, chamaeleon.gd 13, haus.gd 12, wuensche.gd 12, taverne.gd 12, handwerk.gd 12, nachtwaechter.gd 12, wegdinge.gd 12, tierhof.gd 12, spiel6.gd 12, unwetter.gd 12, fern_telefon.gd 12, bretter.gd 11, riesenspecht.gd 11, affenurlaub.gd 11, fern_loch.gd 11, bandshow.gd 11, karaoke.gd 11, stubenwerk.gd 11, werkbank2.gd 11, werkzeuge2.gd 10, inseldorf.gd 10, axtmalplatz.gd 10, wippe.gd 10, foerder.gd 10, waldradio.gd 10, leuchtturm.gd 10, freunde.gd 10, hackgefuehl.gd 10, fern_netz.gd 10, finale.gd 9, hochzeit.gd 9, eis.gd 9, verborgen.gd 9, itemkarte.gd 9, affenbande.gd 9, fern_froesche.gd 9, hausbesuch.gd 9, bandbuch.gd 9, wildtiere.gd 9, lustig.gd 9, rueckkehr.gd 9, funktionen.gd 9, ufo.gd 8, tagwahl.gd 8, badehaus.gd 8, tagesding.gd 8, campkatze.gd 8, rauchen.gd 8, aufhieb.gd 8, morgennebel.gd 8, campmitte.gd 8, netzwelt.gd 8, fern_windrad.gd 8, fern_pilzlift.gd 8, ausbau.gd 8, mieter.gd 8, riesen217.gd 8, karawane.gd 8, nachtleben.gd 8, wiesen.gd 8, stationen.gd 8, fern_maschine.gd 8, fern_treibsand.gd 7, fern_klettern.gd 7, fern_klettern9.gd 7, team.gd 7, campstreit.gd 7, fuhrpark.gd 7, affendorf.gd 7, campjahr.gd 7, spassrekorde.gd 7, wachhund.gd 7, andenken.gd 7, waschbande.gd 7, pakete.gd 7, bandzauber.gd 7, geschichten.gd 7, affenstreich.gd 6, kapitel.gd 6, strassenmusik.gd 6, seefische.gd 6, schattentheater.gd 6, zerhau.gd 6, flohzirkus.gd 6, schmuckplatz.gd 6, karussell.gd 6, kapistall.gd 6, fotos.gd 6, museum.gd 6, morgenrot.gd 6, wetterwette.gd 6, fahrer.gd 6, stoerer.gd 6, duell.gd 6, tipps.gd 6, bahn.gd 6, wetterhaus.gd 6, fern_hecken.gd 6, fern_brief.gd 6, regal.gd 6, handy.gd 6, wegweiser.gd 6, tanzboden.gd 5, saegebau.gd 5, fern_skelett.gd 5, interact.gd 5, kasduell.gd 5, zielkarte.gd 5, wassergrotte.gd 5, vogelscheuche.gd 5, industrie.gd 5, holztafel.gd 5, rangtafel.gd 5, minikarte.gd 5, helfer2.gd 5, zweisaege.gd 5, hackton.gd 5, pizza.gd 5, schildinsel.gd 5, erfahrung.gd 5, schleife.gd 5, zonentor.gd 5, zeitkapsel.gd 5, runde.gd 5, klausi.gd 5, postschild.gd 5, macher.gd 5, musikanten.gd 5, inselkonzert.gd 5, papier.gd 5, gaertner.gd 5, flohmarkt.gd 5, bandheld_pruef.gd 5, glutaxt.gd 5, flagge.gd 5, waldlieder.gd 5, wummbo.gd 5, messen.gd 4, hallen.gd 4, himmel.gd 4, ui_seele.gd 4, kopfhoehle.gd 4, witzbaum.gd 4, affentheater.gd 4, campfest.gd 4, waechter_trick.gd 4, affennest.gd 4, megagesicht.gd 4, eisdiele.gd 4, campbesuch.gd 4, dackel.gd 4, erfinder215.gd 4, entdeckerwand.gd 4, kleiderschrank.gd 4, ringnacht.gd 4, fern_mammut.gd 4, schneeberg.gd 4, fundbuero.gd 4, dorffest.gd 4, bandtour.gd 4, hausstufen.gd 4, gespenst.gd 4, fern_zeit.gd 4, bandmehr.gd 4, klangholz.gd 4, helfersitze.gd 4, viertel.gd 4, wackelturm.gd 4, mond.gd 4, sternaffe.gd 4, campschmuck.gd 4, zunft.gd 4, lagerhaus.gd 4, abschied.gd 4, verstecke.gd 4, trudeband.gd 4, waldzufall.gd 4, affenteam.gd 4, abenteuer.gd 3, namensschild.gd 3, tierlehre.gd 3, tagesbaum.gd 3, lichtung216.gd 3, sternbilder.gd 3, konzertplakat.gd 3, fern_loch13.gd 3, fern_loch10.gd 3, riesenei.gd 3, riesentraum.gd 3, aufgabenzettel.gd 3, bettbaum.gd 3, stempelheft.gd 3, stumpfsitz.gd 3, stumpf.gd 3, mausprobe.gd 3, zumfreund.gd 3, waschraub.gd 3, hacke6.gd 3, sockenland.gd 3, ritz6.gd 3, kisten6.gd 3, regenleute.gd 3, anfang.gd 3, bowling.gd 3, hausgast.gd 3, einrichten.gd 3, schenken.gd 3, bandfrage.gd 3, helferherz.gd 3, affenwurf.gd 3, tukanpost.gd 3, schnecken.gd 3, otterbach.gd 3, fotoraetsel.gd 3, polaroid.gd 3, harzkueche.gd 3, zeitung.gd 3, tiefe.gd 3, brunnen.gd 3, bonsai.gd 3, ruhebank.gd 3, schwein.gd 3, drachen.gd 3, spiegelteich.gd 3, notizbuch.gd 3, waldtanz.gd 3, rodeln.gd 3, konzert.gd 3, bandsuche.gd 3, wanderstempel.gd 3, kuerbisball.gd 3, bandhut.gd 3, bandwahl.gd 3, tauziehen.gd 3, bandkampf.gd 3, auftrag.gd 3, teamtag.gd 3, hauke_tag.gd 3, garten.gd 3, sternwarte.gd 3, mitspieler.gd 3, riesen.gd 3, grossmomente.gd 3, sturbaum.gd 3, meisterschlag.gd 3, insel_ort.gd 2, wanderer.gd 2, bau6.gd 2, fotowett.gd 2, orte6.gd 2, insel.gd 2, opaspur.gd 2, hutwind.gd 2, mega_fall.gd 2, megawelt.gd 2, sammler.gd 2, trupp.gd 2, schneeball.gd 2, gaensehaut.gd 2, flasche.gd 2, begegnung.gd 2, seifenkiste.gd 2, pause.gd 2, natur.gd 2, faulpelz.gd 2, nachtglut.gd 2, nachtregie.gd 2, schlafwandler.gd 2, polarlicht.gd 2, waschbaer.gd 2, streiche.gd 2, nachtparty.gd 2, mondleiter.gd 2, film.gd 2, rueckblick.gd 2, hackspass.gd 2, rueckgabe.gd 2, wegblick.gd 2, luecken.gd 2, ausguck.gd 2, runde_jahr.gd 2, wrack.gd 2, knochen.gd 2, viersaiten.gd 2, bandkleid.gd 2, fern_axtbaum.gd 2, banddschungel.gd 2, fern_kroko.gd 2, tageblatt.gd 2, kapimehr.gd 2, zeigen.gd 2, gepaeck.gd 2, wegvogel.gd 2, rueckspulen.gd 2, elefant.gd 2, krabbe.gd 2, waschtour.gd 2, burg.gd 2, statue.gd 2, campwurf.gd 2, sondertag.gd 2, radiospur.gd 2, bienen.gd 2, wettkampf.gd 2, autogramm.gd 2, wunschabend.gd 2, pech.gd 2, buehne.gd 2, konzertschau.gd 2, stiefel.gd 2, eisangeln.gd 2, abendfeuer.gd 2, karte.gd 1
+VERGLEICHSPITZE wald_morgen 69426 us bei 9.1s: emma.gd 61671, main.gd 2548, hud2.gd 505, netze.gd 331, meinbaum.gd 246
+VERGLEICHSPITZE wald_morgen 37868 us bei 0.2s: main.gd 25843, schrift.gd 2196, hud2.gd 1195, ecken.gd 796, meinbaum.gd 516
+VERGLEICHSPITZE wald_morgen 13110 us bei 4.4s: main.gd 2630, schrift.gd 2125, hud2.gd 1125, ecken.gd 710, meinbaum.gd 396
+VERGLEICHSPITZE wald_morgen 12943 us bei 11.8s: netze.gd 5258, main.gd 2816, welt3.gd 493, hud2.gd 247, meinbaum.gd 219
+VERGLEICHSPITZE wald_morgen 11725 us bei 6.0s: main.gd 3218, schrift.gd 2102, hud2.gd 1140, netze.gd 247, meinbaum.gd 181
+VERGLEICHSPITZE wald_morgen 11531 us bei 2.3s: schrift.gd 2079, hud2.gd 1069, main.gd 732, ecken.gd 730, meinbaum.gd 413
+VERGLEICHSPITZE wald_morgen 11491 us bei 10.6s: main.gd 2808, schrift.gd 2167, hud2.gd 1436, netze.gd 273, meinbaum.gd 207
+VERGLEICHSPITZE wald_morgen 10532 us bei 7.3s: main.gd 2305, schrift.gd 2146, hud2.gd 1150, netze.gd 273, meinbaum.gd 166
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+VERGLEICH wald_morgen q2 aufrufe=1468 dreiecke=1528650 knoten=17110 bild_ms=671.6
+VERGLEICH wald_morgen q2 ohne Nebel aufrufe=1466 dreiecke=1528594 knoten=17110 bild_ms=670.4
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+VERGLEICH wald_morgen q0 aufrufe=1279 dreiecke=946112 knoten=17111 bild_ms=328.0
+VERGLEICH wald_morgen q0 ohne Nebel aufrufe=1278 dreiecke=946098 knoten=17111 bild_ms=333.9
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
-VERGLEICH dorf_regen skript_us=11423 mitte=11278 p99=16367 laengstes=18499 bilder=397
-VERGLEICHWER dorf_regen main.gd 2160, netze.gd 426, meinbaum.gd 405, hud2.gd 392, sprechblasen.gd 270, kreise.gd 231, ecken.gd 173, schrift.gd 159, leben.gd 151, spaetzonen.gd 150, dorf.gd 145, taverne.gd 141, camptiere.gd 115, kunden.gd 111, helfermarkt.gd 98, jukebox.gd 96, tiere.gd 92, campstreit.gd 92, tutorial.gd 89, wettbewerb.gd 88, bauwerk.gd 84, talentbaum.gd 83, koehlerei.gd 80, meldungen.gd 79, fern_tilda.gd 75, raten.gd 74, zonen.gd 74, feierabend.gd 71, fern_streit.gd 69, zonenleute.gd 69, holz2.gd 68, welt6.gd 67, badehaus.gd 64, halle.gd 62, duell.gd 62, waldzonen.gd 61, tierstimme.gd 59, schleichen.gd 58, huhnchef.gd 58, welt3.gd 57, affen.gd 57, yeti.gd 54, garten.gd 52, waechter.gd 52, campleute.gd 51, faehig.gd 51, laufregel.gd 49, klausi.gd 48, feste.gd 48, campmusik.gd 47, welt2.gd 47, fern_schlange.gd 46, waldneu.gd 46, gasthuette.gd 44, werkstatt.gd 43, hotbar.gd 42, posten.gd 41, spiel.gd 41, komfort.gd 40, kapitel.gd 39, papier.gd 39, eigenklang.gd 38, campkatze.gd 38, skulpturen.gd 38, flohzirkus.gd 36, schlafplatz.gd 35, minen2.gd 33, stammkunden.gd 31, vogelscheuche.gd 30, fern_brief.gd 30, harzkueche.gd 30, unwetter.gd 29, flohmarkt.gd 29, rudi.gd 29, kurs.gd 28, fern_ameisenbaer.gd 28, rucksack3d.gd 28, tierfutter.gd 26, laster.gd 26, waschhaus.gd 26, berufe.gd 25, fern_domino.gd 25, baustellen.gd 24, vogelband.gd 24, holzhof.gd 24, kapistall.gd 24, haende.gd 24, wuensche.gd 23, gerede.gd 23, totems.gd 22, fundbuero.gd 22, look.gd 22, kullertal.gd 21, schatzkarte.gd 21, tierhof.gd 21, leuchtturm.gd 21, amboss.gd 20, wintertal.gd 20, nachtleben.gd 20, werkbank2.gd 20, gitarre.gd 20, quatsch.gd 20, fern_maulwurf.gd 20, haus.gd 19, karaoke.gd 19, handwerk.gd 19, wachhund.gd 19, bandshow.gd 19, hackgefuehl.gd 19, beute.gd 19, forst.gd 18, foerder.gd 18, fern_loch.gd 18, waldregie.gd 18, stubenwerk.gd 18, spiel6.gd 18, freunde.gd 17, fern_telefon.gd 17, bandbuch.gd 17, affenurlaub.gd 17, wildtiere.gd 17, verborgen.gd 17, hochzeit.gd 16, inseldorf.gd 16, bretter.gd 16, waldradio.gd 16, funktionen.gd 16, werkzeuge2.gd 15, wummbo.gd 15, eis.gd 15, wippe.gd 15, hausbesuch.gd 15, stationen.gd 15, netzwelt.gd 15, rauchen.gd 15, finale.gd 15, klima.gd 15, ufo.gd 14, affenbande.gd 14, riesen217.gd 14, karawane.gd 14, tagwahl.gd 14, schattentheater.gd 13, affendorf.gd 13, mieter.gd 13, bandzauber.gd 13, waschbande.gd 13, lustig.gd 13, fern_maschine.gd 12, andenken.gd 12, fern_netz.gd 12, fotos.gd 12, schmuckplatz.gd 12, wiesen.gd 12, itemkarte.gd 12, fern_pilzlift.gd 12, aufhieb.gd 12, wetterwette.gd 12, fuhrpark.gd 11, strassenmusik.gd 11, team.gd 11, riesenspecht.gd 11, brunnen.gd 11, pakete.gd 11, affenstreich.gd 11, museum.gd 11, campmitte.gd 11, ausbau.gd 11, regal.gd 11, fahrer.gd 11, fern_windrad.gd 10, holztafel.gd 10, wetterhaus.gd 10, seefische.gd 10, campjahr.gd 10, karussell.gd 10, stoerer.gd 10, wassergrotte.gd 10, fern_klettern.gd 9, handy.gd 9, waldlieder.gd 9, industrie.gd 9, nachtwaechter.gd 9, schleife.gd 9, geschichten.gd 9, spassrekorde.gd 9, fern_treibsand.gd 9, macher.gd 9, postschild.gd 9, saegebau.gd 9, fern_skelett.gd 9, fern_klettern9.gd 9, musikanten.gd 9, glutaxt.gd 9, runde.gd 9, hallen.gd 9, tanzboden.gd 8, bahn.gd 8, emma.gd 8, rangtafel.gd 8, minikarte.gd 8, zunft.gd 8, wegweiser.gd 8, lagerhaus.gd 8, zielkarte.gd 8, affenwurf.gd 8, sternaffe.gd 8, zweisaege.gd 8, kasduell.gd 8, zeitkapsel.gd 8, orte6.gd 8, fern_hecken.gd 8, fern_froesche.gd 8, schildinsel.gd 8, wochenende.gd 8, inselkonzert.gd 8, fern_mammut.gd 8, pizza.gd 8, waldzufall.gd 8, bandheld_pruef.gd 8, hackton.gd 8, helfer2.gd 8, campbesuch.gd 8, abschied.gd 7, eisdiele.gd 7, polaroid.gd 7, erfahrung.gd 7, zonentor.gd 7, ui_seele.gd 7, campfest.gd 7, affennest.gd 7, mond.gd 7, affentheater.gd 7, erfinder215.gd 7, interact.gd 7, waechter_trick.gd 7, kleiderschrank.gd 7, dackel.gd 7, fern_zeit.gd 7, gespenst.gd 7, bandmehr.gd 7, bandtour.gd 7, klangholz.gd 7, ringnacht.gd 7, flagge.gd 7, dorffest.gd 7, entdeckerwand.gd 7, affenteam.gd 7, sternbilder.gd 6, viertel.gd 6, konzertplakat.gd 6, campschmuck.gd 6, bowling.gd 6, morgenrot.gd 6, einrichten.gd 6, helferherz.gd 6, rodeln.gd 6, tipps.gd 6, megagesicht.gd 6, schneeberg.gd 6, stumpf.gd 6, witzbaum.gd 6, spiegelteich.gd 6, drachen.gd 6, ruhebank.gd 6, konzert.gd 6, helfersitze.gd 6, otterbach.gd 6, schnecken.gd 6, tukanpost.gd 6, wackelturm.gd 6, rueckkehr.gd 6, himmel.gd 6, kopfhoehle.gd 6, bandkampf.gd 6, bandwahl.gd 6, gaertner.gd 6, trudeband.gd 6, zerhau.gd 5, grossmomente.gd 5, wegdinge.gd 5, stempelheft.gd 5, fern_loch13.gd 5, chamaeleon.gd 5, axtmalplatz.gd 5, waschraub.gd 5, waschtour.gd 5, tierlehre.gd 5, zumfreund.gd 5, meisterschlag.gd 5, sturbaum.gd 5, fern_loch10.gd 5, wanderstempel.gd 5, bandsuche.gd 5, waldtanz.gd 5, notizbuch.gd 5, flasche.gd 5, namensschild.gd 5, kuerbisball.gd 5, fotowett.gd 5, tauziehen.gd 5, auftrag.gd 5, teamtag.gd 5, bonsai.gd 5, schenken.gd 5, insel_ort.gd 5, messen.gd 5, tiefe.gd 5, hauke_tag.gd 5, sockenland.gd 5, lichtung216.gd 5, riesentraum.gd 5, bienen.gd 5, riesenei.gd 5, anfang.gd 5, trupp.gd 5, luecken.gd 5, kisten6.gd 5, riesen.gd 5, hacke6.gd 5, mausprobe.gd 5, fotoraetsel.gd 5, mitspieler.gd 5, hausstufen.gd 5, banddschungel.gd 5, bandfrage.gd 5, sternwarte.gd 5, runde_jahr.gd 4, tagesbaum.gd 4, abenteuer.gd 4, eisangeln.gd 4, konzertschau.gd 4, buehne.gd 4, bandhut.gd 4, wunschabend.gd 4, kapimehr.gd 4, natur.gd 4, zeigen.gd 4, wegvogel.gd 4, begegnung.gd 4, ritz6.gd 4, krabbe.gd 4, schwein.gd 4, gaensehaut.gd 4, aufgabenzettel.gd 4, sammler.gd 4, zeitung.gd 4, wegblick.gd 4, bettbaum.gd 4, campwurf.gd 4, sondertag.gd 4, megawelt.gd 4, waschbaer.gd 4, nachtregie.gd 4, polarlicht.gd 4, hausgast.gd 4, schneeball.gd 4, film.gd 4, insel.gd 3, wanderer.gd 3, welten.gd 3, pause.gd 3, aexte217.gd 3, haenger.gd 3, bau6.gd 3,  3, opaspur.gd 3, campwege.gd 3, frage.gd 3, mondleiter.gd 3, nachtparty.gd 3, schlafwandler.gd 3, nachtglut.gd 3, faulpelz.gd 3, fundwerk.gd 3, mega_fall.gd 3, pech.gd 3, fern_kroko.gd 3, verstecke.gd 3, abendfeuer.gd 3, rueckgabe.gd 3, hackspass.gd 3, statue.gd 3, autogramm.gd 3, viersaiten.gd 3, bandkleid.gd 3, gepaeck.gd 3, rueckspulen.gd 3, wettkampf.gd 3, tagesding.gd 3, erkundung.gd 3, elefant.gd 3, radiospur.gd 3, burg.gd 3, opaaxt.gd 3, streiche.gd 3, rueckblick.gd 3, seifenkiste.gd 3, runde_chor.gd 3, feld.gd 3
-VERGLEICHSPITZE dorf_regen 18499 us bei 6.1s: main.gd 4962, ecken.gd 920, meinbaum.gd 823, kreise.gd 579, netze.gd 493
-VERGLEICHSPITZE dorf_regen 17608 us bei 5.0s: netze.gd 5339, main.gd 4056, sprechblasen.gd 699, meinbaum.gd 373, hud2.gd 254
-VERGLEICHSPITZE dorf_regen 17332 us bei 7.9s: main.gd 5125, schrift.gd 2069, hud2.gd 1269, sprechblasen.gd 657, meinbaum.gd 376
-VERGLEICHSPITZE dorf_regen 16367 us bei 9.1s: main.gd 4460, jukebox.gd 1171, ecken.gd 725, meinbaum.gd 672, netze.gd 416
-VERGLEICHSPITZE dorf_regen 16313 us bei 3.3s: schrift.gd 2063, wildtiere.gd 1880, main.gd 1338, hud2.gd 1281, sprechblasen.gd 645
-VERGLEICHSPITZE dorf_regen 16259 us bei 8.9s: main.gd 5304, jukebox.gd 937, sprechblasen.gd 707, hud2.gd 571, meinbaum.gd 383
-VERGLEICHSPITZE dorf_regen 16041 us bei 9.7s: main.gd 5220, welt3.gd 880, netze.gd 421, meinbaum.gd 371, wachhund.gd 308
-VERGLEICHSPITZE dorf_regen 16031 us bei 6.6s: main.gd 3985, schrift.gd 2053, hud2.gd 1208, raten.gd 507, meinbaum.gd 373
-VERGLEICH dorf_regen q2 aufrufe=1236 dreiecke=1862876 knoten=16937 bild_ms=699.3
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -1127,8 +1036,141 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-VERGLEICH dorf_regen q0 aufrufe=938 dreiecke=1333908 knoten=16908 bild_ms=485.9
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+VERGLEICH dorf_regen skript_us=6040 mitte=5621 p99=9612 laengstes=10798 bilder=725
+VERGLEICHWER dorf_regen main.gd 838, netze.gd 258, hud2.gd 232, regenleute.gd 186, meinbaum.gd 172, kreise.gd 151, sprechblasen.gd 107, ecken.gd 98, spaetzonen.gd 89, dorf.gd 89, taverne.gd 78, leben.gd 75, schrift.gd 72, helfermarkt.gd 64, camptiere.gd 60, kunden.gd 60, wettbewerb.gd 60, campstreit.gd 56, tiere.gd 51, koehlerei.gd 49, tutorial.gd 49, fern_streit.gd 49, holz2.gd 48, bauwerk.gd 48, feierabend.gd 47, rudi.gd 44, zonen.gd 41, welt6.gd 41, meldungen.gd 41, zonenleute.gd 41, talentbaum.gd 40, fern_tilda.gd 38, waldzonen.gd 35, badehaus.gd 35, huhnchef.gd 33, duell.gd 31, halle.gd 30, raten.gd 30, yeti.gd 30, komfort.gd 29, laufregel.gd 28, waechter.gd 28, campleute.gd 27, hotbar.gd 27, affen.gd 27, welt3.gd 26, feste.gd 26, tierstimme.gd 26, faehig.gd 26, garten.gd 25, welt2.gd 25, campmusik.gd 25, schleichen.gd 24, eigenklang.gd 24, gasthuette.gd 23, klausi.gd 23, waldneu.gd 23, posten.gd 22, spiel.gd 21, werkstatt.gd 21, fern_schlange.gd 21, schlafplatz.gd 20, papier.gd 20, campkatze.gd 20, fern_ameisenbaer.gd 19, skulpturen.gd 19, kapitel.gd 19, minen2.gd 19, flohzirkus.gd 19, fern_brief.gd 18, stammkunden.gd 17, vogelband.gd 17, fern_domino.gd 16, rucksack3d.gd 16, vogelscheuche.gd 16, quatsch.gd 15, waschhaus.gd 15, jukebox.gd 15, kurs.gd 15, laster.gd 14, tierfutter.gd 14, harzkueche.gd 14, baustellen.gd 13, kapistall.gd 13, haende.gd 13, schatzkarte.gd 13, flohmarkt.gd 13, unwetter.gd 12, amboss.gd 12, gitarre.gd 12, handwerk.gd 12, holzhof.gd 12, berufe.gd 12, wintertal.gd 12, leuchtturm.gd 12, fern_maulwurf.gd 12, kullertal.gd 12, fundbuero.gd 12, beute.gd 12, tierhof.gd 11, emma.gd 11, werkbank2.gd 11, nachtleben.gd 11, fern_telefon.gd 11, totems.gd 10, bandshow.gd 10, affenurlaub.gd 10, fern_loch.gd 10, look.gd 10, stubenwerk.gd 10, wuensche.gd 10, fern_netz.gd 10, bretter.gd 10, haus.gd 10, waldregie.gd 10, nachtwaechter.gd 10, karaoke.gd 10, wippe.gd 9, inseldorf.gd 9, waldradio.gd 9, bandbuch.gd 9, gerede.gd 9, wildtiere.gd 9, funktionen.gd 9, freunde.gd 9, forst.gd 9, hackgefuehl.gd 9, foerder.gd 9, wachhund.gd 9, hochzeit.gd 9, tagwahl.gd 8, hausbesuch.gd 8, mieter.gd 8, karawane.gd 8, spiel6.gd 8, rauchen.gd 8, fern_maschine.gd 8, netzwelt.gd 8, finale.gd 8, itemkarte.gd 8, eis.gd 8, waschbande.gd 7, affendorf.gd 7, riesen217.gd 7, lustig.gd 7, fern_froesche.gd 7, schattentheater.gd 7, wummbo.gd 7, verborgen.gd 7, klima.gd 7, fern_pilzlift.gd 7, fern_windrad.gd 7, tagesding.gd 7, bandzauber.gd 7, stationen.gd 7, pakete.gd 7, ufo.gd 7, schmuckplatz.gd 6, regal.gd 6, andenken.gd 6, seefische.gd 6, team.gd 6, werkzeuge2.gd 6, fern_hecken.gd 6, fern_klettern.gd 6, wetterwette.gd 6, fern_klettern9.gd 6, fern_treibsand.gd 6, fotos.gd 6, wetterhaus.gd 6, fuhrpark.gd 6, fahrer.gd 6, museum.gd 6, riesenspecht.gd 6, affenbande.gd 6, brunnen.gd 5, saegebau.gd 5, handy.gd 5, kasduell.gd 5, wassergrotte.gd 5, karussell.gd 5, bandheld_pruef.gd 5, wiesen.gd 5, stoerer.gd 5, affenstreich.gd 5, waldlieder.gd 5, strassenmusik.gd 5, aufhieb.gd 5, campmitte.gd 5, hallen.gd 5, wegweiser.gd 5, pizza.gd 5, macher.gd 5, holztafel.gd 5, glutaxt.gd 5, campjahr.gd 5, wochenende.gd 4, eisdiele.gd 4, affenwurf.gd 4, sternaffe.gd 4, zweisaege.gd 4, erfinder215.gd 4, zielkarte.gd 4, gaertner.gd 4, ui_seele.gd 4, affenteam.gd 4, megagesicht.gd 4, morgennebel.gd 4, ringnacht.gd 4, zeitkapsel.gd 4, postschild.gd 4, dorffest.gd 4, spassrekorde.gd 4, erfahrung.gd 4, entdeckerwand.gd 4, campbesuch.gd 4, fern_skelett.gd 4, fern_zeit.gd 4, dackel.gd 4, waldzufall.gd 4, ausbau.gd 4, interact.gd 4, bandtour.gd 4, tipps.gd 4, industrie.gd 4, affennest.gd 4, hackton.gd 4, inselkonzert.gd 4, fern_mammut.gd 4, schleife.gd 4, begegnung.gd 4, geschichten.gd 4, runde.gd 4, campfest.gd 4, schildinsel.gd 4, tanzboden.gd 4, zunft.gd 4, rangtafel.gd 4, lagerhaus.gd 4, bahn.gd 4, musikanten.gd 4, minikarte.gd 4, abschied.gd 4, waechter_trick.gd 4, helfer2.gd 4, orte6.gd 3, zumfreund.gd 3, witzbaum.gd 3, spiegelteich.gd 3, chamaeleon.gd 3, kleiderschrank.gd 3, kopfhoehle.gd 3, bowling.gd 3, morgenrot.gd 3, tauziehen.gd 3, bonsai.gd 3, sternbilder.gd 3, einrichten.gd 3, flagge.gd 3, hausstufen.gd 3, schenken.gd 3, kuerbisball.gd 3, konzertplakat.gd 3, rodeln.gd 3, helferherz.gd 3, gespenst.gd 3, mausprobe.gd 3, helfersitze.gd 3, riesenei.gd 3, riesentraum.gd 3, lichtung216.gd 3, waschraub.gd 3, klangholz.gd 3, polaroid.gd 3, tageblatt.gd 3, fotoraetsel.gd 3, trudeband.gd 3, otterbach.gd 3, schnecken.gd 3, tukanpost.gd 3, wackelturm.gd 3, grossmomente.gd 3, himmel.gd 3, rueckkehr.gd 3, bandfrage.gd 3, bandmehr.gd 3, zerhau.gd 3, bandwahl.gd 3, fern_loch10.gd 3, bandkampf.gd 3, campschmuck.gd 3, drachen.gd 3, ruhebank.gd 3, zonentor.gd 3, schneeberg.gd 3, namensschild.gd 3, stumpf.gd 3, stumpfsitz.gd 3, affentheater.gd 3, viertel.gd 3, mond.gd 3, notizbuch.gd 3, waldtanz.gd 3, konzert.gd 3, bandsuche.gd 3, meisterschlag.gd 3, messen.gd 2, fern_kroko.gd 2, insel_ort.gd 2, zeitung.gd 2, nachtparty.gd 2, tiefe.gd 2, fern_loch13.gd 2, luecken.gd 2, stempelheft.gd 2, riesen.gd 2, wegblick.gd 2, rueckgabe.gd 2, ausguck.gd 2, wanderer.gd 2, tagesbaum.gd 2, sturbaum.gd 2, hutwind.gd 2, sockenland.gd 2, seifenkiste.gd 2, runde_jahr.gd 2, faulpelz.gd 2, wrack.gd 2, hauke_tag.gd 2, nachtglut.gd 2, nachtregie.gd 2, eisangeln.gd 2, mitspieler.gd 2, stiefel.gd 2, natur.gd 2, polarlicht.gd 2, abenteuer.gd 2, ritz6.gd 2, sammler.gd 2, hacke6.gd 2, trupp.gd 2, bienen.gd 2, radiospur.gd 2, flasche.gd 2, gaensehaut.gd 2, schwein.gd 2, aufgabenzettel.gd 2, sternwarte.gd 2, krabbe.gd 2, elefant.gd 2, pech.gd 2, rueckspulen.gd 2, wegvogel.gd 2, gepaeck.gd 2, zeigen.gd 2, wanderstempel.gd 2, kapimehr.gd 2, konzertschau.gd 2, buehne.gd 2, bandhut.gd 2, banddschungel.gd 2, bandkleid.gd 2, wunschabend.gd 2, viersaiten.gd 2, pause.gd 2, hausgast.gd 2, teamtag.gd 2, rueckblick.gd 2, auftrag.gd 2, statue.gd 2, bettbaum.gd 2, streiche.gd 2, fotowett.gd 2, campwurf.gd 2, mega_fall.gd 2, waschtour.gd 2, axtmalplatz.gd 2, sondertag.gd 2, waschbaer.gd 2, schneeball.gd 2, tierlehre.gd 2, wegdinge.gd 2, opaspur.gd 2, anfang.gd 2, megawelt.gd 2, film.gd 2, kisten6.gd 2, wettkampf.gd 2, mondleiter.gd 1, fundwerk.gd 1, welten.gd 1, insel.gd 1, aexte.gd 1, aexte217.gd 1, haenger.gd 1, bandhart.gd 1,  1, campwege.gd 1, karte.gd 1, runde_chor.gd 1
+VERGLEICHSPITZE dorf_regen 10798 us bei 0.6s: schrift.gd 1905, main.gd 1021, karawane.gd 810, welt3.gd 616, wachhund.gd 261
+VERGLEICHSPITZE dorf_regen 10778 us bei 9.6s: netze.gd 4142, main.gd 1854, hud2.gd 393, regenleute.gd 205, meinbaum.gd 148
+VERGLEICHSPITZE dorf_regen 10548 us bei 8.0s: main.gd 1868, schrift.gd 1551, ecken.gd 562, meinbaum.gd 358, kreise.gd 306
+VERGLEICHSPITZE dorf_regen 10535 us bei 3.9s: main.gd 3039, ecken.gd 684, sprechblasen.gd 366, meinbaum.gd 365, kreise.gd 302
+VERGLEICHSPITZE dorf_regen 10269 us bei 1.9s: main.gd 1883, ecken.gd 688, sprechblasen.gd 618, meinbaum.gd 370, kreise.gd 322
+VERGLEICHSPITZE dorf_regen 10205 us bei 10.0s: schrift.gd 1829, main.gd 706, ecken.gd 675, meinbaum.gd 394, kreise.gd 338
+VERGLEICHSPITZE dorf_regen 9713 us bei 10.8s: main.gd 2317, schrift.gd 1993, regenleute.gd 469, netze.gd 232, meinbaum.gd 160
+VERGLEICHSPITZE dorf_regen 9612 us bei 1.0s: main.gd 2383, schrift.gd 1926, netze.gd 226, klausi.gd 218, regenleute.gd 166
+VERGLEICH dorf_regen q2 aufrufe=1299 dreiecke=1835342 knoten=17008 bild_ms=495.1
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 RIESEN217 steht in Zone 8
+VERGLEICH dorf_regen q0 aufrufe=989 dreiecke=1312306 knoten=17015 bild_ms=344.2
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -1137,26 +1179,40 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-VERGLEICH baeume_fallen skript_us=11145 mitte=11088 p99=15945 laengstes=17689 bilder=301
-VERGLEICHWER baeume_fallen main.gd 2555, netze.gd 458, hud2.gd 419, meinbaum.gd 413, kreise.gd 210, schrift.gd 194, ecken.gd 167, spaetzonen.gd 157, dorf.gd 156, leben.gd 152, kunden.gd 113, camptiere.gd 103, raten.gd 95, wettbewerb.gd 90, tutorial.gd 90, zonen.gd 89, bauwerk.gd 86, talentbaum.gd 84, koehlerei.gd 82, tiere.gd 81, helfermarkt.gd 80, fern_tilda.gd 75, fern_streit.gd 71, zonenleute.gd 71, holz2.gd 70, waldzonen.gd 69, haende.gd 68, halle.gd 66, tierstimme.gd 63, schleichen.gd 63, welt3.gd 62, affen.gd 61, welt2.gd 57, yeti.gd 55, feierabend.gd 55, fern_schlange.gd 54, campleute.gd 54, waechter.gd 53, waldregie.gd 52, unwetter.gd 51, faehig.gd 51, waldneu.gd 48, welt6.gd 46, gasthuette.gd 45, werkstatt.gd 43, feste.gd 43, hotbar.gd 42, spiel.gd 42, komfort.gd 42, eigenklang.gd 42, klima.gd 41, posten.gd 41, campmusik.gd 39, skulpturen.gd 38, meldungen.gd 37, hackgefuehl.gd 36, minen2.gd 33, stammkunden.gd 32, rudi.gd 30, fern_ameisenbaer.gd 29, rucksack3d.gd 28, huhnchef.gd 28, kurs.gd 28, gerede.gd 28, laster.gd 26, look.gd 26, tierfutter.gd 26, waschhaus.gd 26, fern_domino.gd 26, schlafplatz.gd 26, baustellen.gd 25, berufe.gd 25, vogelband.gd 24, holzhof.gd 24, sprechblasen.gd 24, laufregel.gd 24, totems.gd 23, kullertal.gd 22, wochenende.gd 22, tierhof.gd 21, forst.gd 21, schatzkarte.gd 21, quatsch.gd 21, amboss.gd 21, haus.gd 21, wintertal.gd 21, gitarre.gd 20, spiel6.gd 20, riesen217.gd 20, wegdinge.gd 20, werkbank2.gd 20, fern_maulwurf.gd 20, handwerk.gd 19, wuensche.gd 19, taverne.gd 19, beute.gd 19, karaoke.gd 19, fern_loch.gd 18, fern_telefon.gd 18, stubenwerk.gd 18, axtmalplatz.gd 18, affenurlaub.gd 18, wildtiere.gd 18, werkzeuge2.gd 18, riesenspecht.gd 18, foerder.gd 18, leuchtturm.gd 17, bandshow.gd 17, flohzirkus.gd 17, freunde.gd 17, verborgen.gd 17, waldradio.gd 16, tipps.gd 16, hochzeit.gd 16, inseldorf.gd 16, funktionen.gd 16, wummbo.gd 16, bretter.gd 16, finale.gd 16, campkatze.gd 16, campstreit.gd 16, lustig.gd 15, eis.gd 15, affenbande.gd 15, netzwelt.gd 15, stationen.gd 15, wippe.gd 15, rauchen.gd 15, hausbesuch.gd 15, badehaus.gd 15, tagwahl.gd 14, ausbau.gd 14, ufo.gd 14, bandbuch.gd 14, wiesen.gd 14, bandzauber.gd 13, aufhieb.gd 13, jukebox.gd 13, nachtleben.gd 13, waschbande.gd 13, affendorf.gd 13, fell_tree 12, fern_pilzlift.gd 12, campmitte.gd 12, team.gd 12, fern_maschine.gd 12, andenken.gd 12, pakete.gd 12, fern_netz.gd 12, itemkarte.gd 12, mieter.gd 12, karawane.gd 12, wachhund.gd 12, wetterwette.gd 12, fotos.gd 12, fahrer.gd 11, duell.gd 11, museum.gd 11, fern_windrad.gd 11, strassenmusik.gd 11, regal.gd 11, affenstreich.gd 11, geschichten.gd 11, fuhrpark.gd 11, campjahr.gd 11, spassrekorde.gd 11, schattentheater.gd 11, kapistall.gd 11, schmuckplatz.gd 10, wetterhaus.gd 10, wassergrotte.gd 10, wegweiser.gd 10, stoerer.gd 10, zerhau.gd 10, karussell.gd 10, seefische.gd 10, industrie.gd 9, waldlieder.gd 9, nachtwaechter.gd 9, postschild.gd 9, rangtafel.gd 9, runde.gd 9, glutaxt.gd 9, holztafel.gd 9, kasduell.gd 9, kapitel.gd 9, fern_treibsand.gd 9, fern_hecken.gd 9, fern_brief.gd 9, fern_klettern.gd 9, fern_klettern9.gd 9, fern_froesche.gd 9, schleife.gd 9, macher.gd 9, handy.gd 9, saegebau.gd 9, papier.gd 9, fern_skelett.gd 9, musikanten.gd 9, flohmarkt.gd 9, flagge.gd 8, zunft.gd 8, sternaffe.gd 8, bahn.gd 8, schildinsel.gd 8, campbesuch.gd 8, affenwurf.gd 8, hackton.gd 8, emma.gd 8, zweisaege.gd 8, affentheater.gd 8, zielkarte.gd 8, zeitkapsel.gd 8, ui_seele.gd 8, klausi.gd 8, bandheld_pruef.gd 8, pizza.gd 8, inselkonzert.gd 8, waldzufall.gd 8, fundbuero.gd 8, zonentor.gd 8, helfer2.gd 8, tanzboden.gd 8, minikarte.gd 8, vogelscheuche.gd 8, harzkueche.gd 7, affennest.gd 7, campfest.gd 7, lagerhaus.gd 7, hausstufen.gd 7, gespenst.gd 7, ringnacht.gd 7, erfahrung.gd 7, mond.gd 7, erfinder215.gd 7, waechter_trick.gd 7, affenteam.gd 7, interact.gd 7, fern_zeit.gd 7, kopfhoehle.gd 7, abschied.gd 7, dackel.gd 7, fern_mammut.gd 7, kleiderschrank.gd 7, bandmehr.gd 7, bandtour.gd 7, helfersitze.gd 7, klangholz.gd 7, verstecke.gd 7, eisdiele.gd 7, entdeckerwand.gd 7, himmel.gd 7, dorffest.gd 7, hallen.gd 7, riesenei.gd 6, stumpf.gd 6, chamaeleon.gd 6, sternbilder.gd 6, gaertner.gd 6, riesen.gd 6, bandkampf.gd 6, morgenrot.gd 6, bandwahl.gd 6, hacke6.gd 6, brunnen.gd 6, witzbaum.gd 6, spiegelteich.gd 6, bowling.gd 6, campschmuck.gd 6, rueckkehr.gd 6, viertel.gd 6, wackelturm.gd 6, tukanpost.gd 6, schnecken.gd 6, otterbach.gd 6, fotoraetsel.gd 6, drachen.gd 6, ruhebank.gd 6, helferherz.gd 6, trudeband.gd 6, schneeberg.gd 6, megagesicht.gd 6, messen.gd 6, konzert.gd 6, polaroid.gd 6, flasche.gd 5, luecken.gd 5, notizbuch.gd 5, rodeln.gd 5, waldtanz.gd 5, waschtour.gd 5, waschraub.gd 5, mausprobe.gd 5, kuerbisball.gd 5, tauziehen.gd 5, sturbaum.gd 5, auftrag.gd 5, sternwarte.gd 5, einrichten.gd 5, meisterschlag.gd 5, schenken.gd 5, grossmomente.gd 5, namensschild.gd 5, tiefe.gd 5, abenteuer.gd 5, riesentraum.gd 5, zumfreund.gd 5, garten.gd 5, stempelheft.gd 5, fern_loch13.gd 5, fern_loch10.gd 5, lichtung216.gd 5, mitspieler.gd 5, kapimehr.gd 5, insel_ort.gd 5, bandfrage.gd 5, bienen.gd 5, hauke_tag.gd 5, tagesbaum.gd 5, anfang.gd 5, bonsai.gd 5, sockenland.gd 5, wunschabend.gd 5, tierlehre.gd 5, bandhut.gd 5, bandsuche.gd 5, trupp.gd 5, wanderstempel.gd 5, konzertplakat.gd 5, eisangeln.gd 4, begegnung.gd 4, opaspur.gd 4, ausguck.gd 4, kisten6.gd 4, wegblick.gd 4, ritz6.gd 4, nachtregie.gd 4, polarlicht.gd 4, megawelt.gd 4, gaensehaut.gd 4, aufgabenzettel.gd 4, film.gd 4, runde_jahr.gd 4, wanderer.gd 4, sammler.gd 4, banddschungel.gd 4, natur.gd 4, sondertag.gd 4, buehne.gd 4, zeigen.gd 4, konzertschau.gd 4, wegvogel.gd 4, schwein.gd 4, radiospur.gd 4, rueckspulen.gd 4, schneeball.gd 4, campwurf.gd 4, bettbaum.gd 4, fotowett.gd 4, teamtag.gd 4, hausgast.gd 4, waschbaer.gd 4, krabbe.gd 4, zeitung.gd 4, hackspass.gd 4, burg.gd 3, fundwerk.gd 3, mondleiter.gd 3, nachtparty.gd 3, mega_fall.gd 3, gepaeck.gd 3, schlafwandler.gd 3, faulpelz.gd 3, nachtglut.gd 3, elefant.gd 3, tagesding.gd 3, pause.gd 3, welten.gd 3, aexte217.gd 3, opaaxt.gd 3, streiche.gd 3, rueckblick.gd 3, haenger.gd 3,  3, orte6.gd 3, bau6.gd 3, pech.gd 3, abendfeuer.gd 3, campwege.gd 3, frage.gd 3, autogramm.gd 3, viersaiten.gd 3, bandkleid.gd 3, runde_chor.gd 3, seifenkiste.gd 3, wettkampf.gd 3, wrack.gd 3, statue.gd 3, insel.gd 3, feld.gd 3
-VERGLEICHSPITZE baeume_fallen 17689 us bei 6.5s: netze.gd 6277, main.gd 3442, welt3.gd 641, hud2.gd 586, meinbaum.gd 379
-VERGLEICHSPITZE baeume_fallen 16796 us bei 0.7s: netze.gd 6233, main.gd 3365, hud2.gd 598, meinbaum.gd 390, kreise.gd 189
-VERGLEICHSPITZE baeume_fallen 16247 us bei 1.0s: main.gd 4042, schrift.gd 1986, hud2.gd 1196, fell_tree 732, meinbaum.gd 389
-VERGLEICHSPITZE baeume_fallen 15945 us bei 3.2s: main.gd 4619, ecken.gd 731, meinbaum.gd 681, hud2.gd 551, kreise.gd 450
-VERGLEICHSPITZE baeume_fallen 15711 us bei 10.0s: main.gd 3981, schrift.gd 2057, hud2.gd 1218, netze.gd 450, meinbaum.gd 407
-VERGLEICHSPITZE baeume_fallen 15626 us bei 2.3s: main.gd 4193, schrift.gd 2051, hud2.gd 1219, netze.gd 421, meinbaum.gd 391
-VERGLEICHSPITZE baeume_fallen 15614 us bei 5.3s: main.gd 4104, schrift.gd 2022, hud2.gd 1246, netze.gd 425, tierstimme.gd 389
-VERGLEICHSPITZE baeume_fallen 15595 us bei 4.0s: main.gd 4103, schrift.gd 2154, hud2.gd 1333, meinbaum.gd 398, netze.gd 398
+VERGLEICH baeume_fallen skript_us=6164 mitte=5601 p99=10690 laengstes=12072 bilder=551
+VERGLEICHWER baeume_fallen main.gd 1190, netze.gd 283, hud2.gd 273, meinbaum.gd 185, kreise.gd 144, schrift.gd 111, ecken.gd 107, dorf.gd 100, spaetzonen.gd 96, leben.gd 79, wettbewerb.gd 73, kunden.gd 64, helfermarkt.gd 59, camptiere.gd 56, koehlerei.gd 55, bauwerk.gd 54, tutorial.gd 52, zonen.gd 51, holz2.gd 50, fern_streit.gd 49, raten.gd 46, zonenleute.gd 45, haende.gd 43, talentbaum.gd 42, fern_tilda.gd 41, waldzonen.gd 40, tiere.gd 40, feierabend.gd 39, halle.gd 35, welt2.gd 32, yeti.gd 32, affen.gd 32, schleichen.gd 31, komfort.gd 30, campleute.gd 30, welt3.gd 30, tierstimme.gd 29, rudi.gd 29, waechter.gd 29, hotbar.gd 28, faehig.gd 27, feste.gd 26, waldneu.gd 26, fern_schlange.gd 26, gasthuette.gd 25, welt6.gd 25, meldungen.gd 25, hackgefuehl.gd 23, posten.gd 23, werkstatt.gd 22, spiel.gd 22, fern_ameisenbaer.gd 20, skulpturen.gd 20, minen2.gd 20, campmusik.gd 20, vogelband.gd 18, stammkunden.gd 18, klima.gd 17, rucksack3d.gd 17, kurs.gd 16, fern_domino.gd 16, huhnchef.gd 16, waldregie.gd 16, waschhaus.gd 15, tierfutter.gd 15, quatsch.gd 15, laster.gd 15, sprechblasen.gd 15, laufregel.gd 14, baustellen.gd 14, schlafplatz.gd 14, eigenklang.gd 13, emma.gd 13, look.gd 13, chamaeleon.gd 13, berufe.gd 13, gerede.gd 13, kullertal.gd 13, wintertal.gd 13, schatzkarte.gd 13, fern_maulwurf.gd 13, amboss.gd 13, gitarre.gd 13, holzhof.gd 13, tierhof.gd 12, fern_telefon.gd 12, handwerk.gd 12, forst.gd 12, unwetter.gd 12, taverne.gd 12, wochenende.gd 12, beute.gd 12, totems.gd 12, campstreit.gd 12, fern_loch.gd 11, werkbank2.gd 11, riesenspecht.gd 11, haus.gd 11, spiel6.gd 11, wegdinge.gd 11, karaoke.gd 11, leuchtturm.gd 11, fern_netz.gd 10, funktionen.gd 10, affenurlaub.gd 10, axtmalplatz.gd 10, tipps.gd 10, stubenwerk.gd 10, nachtwaechter.gd 10, bretter.gd 10, wuensche.gd 10, riesen217.gd 10, wildtiere.gd 10, foerder.gd 10, bandshow.gd 10, freunde.gd 10, inseldorf.gd 9, wippe.gd 9, waldradio.gd 9, hausbesuch.gd 9, werkzeuge2.gd 9, fern_froesche.gd 9, hochzeit.gd 9, flohzirkus.gd 9, tagwahl.gd 8, badehaus.gd 8, karawane.gd 8, rauchen.gd 8, stationen.gd 8, lustig.gd 8, fern_pilzlift.gd 8, affenbande.gd 8, campkatze.gd 8, verborgen.gd 8, fern_maschine.gd 8, bandbuch.gd 8, mieter.gd 8, eis.gd 8, itemkarte.gd 8, finale.gd 8, netzwelt.gd 8, jukebox.gd 7, affendorf.gd 7, wachhund.gd 7, bandzauber.gd 7, ausbau.gd 7, andenken.gd 7, tagesding.gd 7, wummbo.gd 7, waschbande.gd 7, nachtleben.gd 7, ufo.gd 7, wiesen.gd 7, fern_windrad.gd 7, fern_treibsand.gd 7, fern_klettern.gd 7, fern_klettern9.gd 7, fahrer.gd 7, pakete.gd 7, aufhieb.gd 7, spassrekorde.gd 6, fern_brief.gd 6, handy.gd 6, fern_hecken.gd 6, seefische.gd 6, affenstreich.gd 6, strassenmusik.gd 6, karussell.gd 6, schattentheater.gd 6, fell_tree 6, wetterwette.gd 6, team.gd 6, stoerer.gd 6, campjahr.gd 6, wegweiser.gd 6, regal.gd 6, museum.gd 6, duell.gd 6, kapistall.gd 6, campmitte.gd 6, geschichten.gd 6, fotos.gd 6, fuhrpark.gd 6, kasduell.gd 5, minikarte.gd 5, kapitel.gd 5, bandheld_pruef.gd 5, flohmarkt.gd 5, rangtafel.gd 5, industrie.gd 5, zerhau.gd 5, vogelscheuche.gd 5, schmuckplatz.gd 5, waldlieder.gd 5, tanzboden.gd 5, pizza.gd 5, ui_seele.gd 5, zielkarte.gd 5, papier.gd 5, wassergrotte.gd 5, saegebau.gd 5, wetterhaus.gd 5, holztafel.gd 5, macher.gd 5, schleife.gd 5, gaertner.gd 5, runde.gd 5, bahn.gd 5, schildinsel.gd 5, glutaxt.gd 5, musikanten.gd 5, postschild.gd 5, hackton.gd 5, erfahrung.gd 4, klausi.gd 4, dorffest.gd 4, entdeckerwand.gd 4, fundbuero.gd 4, campbesuch.gd 4, ringnacht.gd 4, zeitkapsel.gd 4, interact.gd 4, megagesicht.gd 4, schneeberg.gd 4, waechter_trick.gd 4, affennest.gd 4, zonentor.gd 4, dackel.gd 4, kopfhoehle.gd 4, hallen.gd 4, zunft.gd 4, abschied.gd 4, helfer2.gd 4, affenteam.gd 4, fern_skelett.gd 4, fern_zeit.gd 4, morgennebel.gd 4, sternaffe.gd 4, helfersitze.gd 4, hausstufen.gd 4, eisdiele.gd 4, erfinder215.gd 4, lagerhaus.gd 4, inselkonzert.gd 4, witzbaum.gd 4, campfest.gd 4, affenwurf.gd 4, affentheater.gd 4, trudeband.gd 4, flagge.gd 4, bandtour.gd 4, klangholz.gd 4, zweisaege.gd 4, waldzufall.gd 4, mond.gd 4, fern_mammut.gd 4, bandwahl.gd 3, gespenst.gd 3, bandkampf.gd 3, drachen.gd 3, sternbilder.gd 3, spiegelteich.gd 3, bandmehr.gd 3, ritz6.gd 3, campschmuck.gd 3, konzertplakat.gd 3, bandfrage.gd 3, bonsai.gd 3, morgenrot.gd 3, grossmomente.gd 3, hacke6.gd 3, brunnen.gd 3, anfang.gd 3, konzert.gd 3, sturbaum.gd 3, waldtanz.gd 3, kuerbisball.gd 3, bandsuche.gd 3, notizbuch.gd 3, mausprobe.gd 3, verstecke.gd 3, ruhebank.gd 3, riesentraum.gd 3, meisterschlag.gd 3, regenleute.gd 3, wanderstempel.gd 3, riesenei.gd 3, viertel.gd 3, mitspieler.gd 3, bandhut.gd 3, waschraub.gd 3, garten.gd 3, lichtung216.gd 3, sternwarte.gd 3, riesen.gd 3, bowling.gd 3, otterbach.gd 3, messen.gd 3, tiefe.gd 3, namensschild.gd 3, helferherz.gd 3, rodeln.gd 3, hauke_tag.gd 3, fern_loch10.gd 3, einrichten.gd 3, fotoraetsel.gd 3, polaroid.gd 3, zeitung.gd 3, harzkueche.gd 3, zumfreund.gd 3, schenken.gd 3, wackelturm.gd 3, kleiderschrank.gd 3, tukanpost.gd 3, himmel.gd 3, auftrag.gd 3, rueckkehr.gd 3, tauziehen.gd 3, schnecken.gd 3, stumpfsitz.gd 3, stumpf.gd 3, stempelheft.gd 2, hutwind.gd 2, stiefel.gd 2, insel_ort.gd 2, fern_loch13.gd 2, insel.gd 2, pech.gd 2, schneeball.gd 2, tagesbaum.gd 2, wrack.gd 2, fern_klettern13.gd 2, sockenland.gd 2, nachtregie.gd 2, streiche.gd 2, schlafwandler.gd 2, nachtglut.gd 2, luecken.gd 2, polarlicht.gd 2, nachtparty.gd 2, seifenkiste.gd 2, mondleiter.gd 2, ausguck.gd 2, rueckgabe.gd 2, flasche.gd 2, mega_fall.gd 2, wanderer.gd 2, eisangeln.gd 2, schwein.gd 2, runde_jahr.gd 2, hackspass.gd 2, opaspur.gd 2, wegblick.gd 2, faulpelz.gd 2, campwurf.gd 2, kisten6.gd 2, sondertag.gd 2, tierlehre.gd 2, banddschungel.gd 2, bau6.gd 2, wettkampf.gd 2, orte6.gd 2, bienen.gd 2, radiospur.gd 2, teamtag.gd 2, aufgabenzettel.gd 2, burg.gd 2, rueckblick.gd 2, hausgast.gd 2, begegnung.gd 2, krabbe.gd 2, elefant.gd 2, kapimehr.gd 2, rueckspulen.gd 2, wegvogel.gd 2, gepaeck.gd 2, pause.gd 2, zeigen.gd 2, abendfeuer.gd 2, abenteuer.gd 2, knochen.gd 2, film.gd 2, megawelt.gd 2, fern_kroko.gd 2, tageblatt.gd 2, fotowett.gd 2, sammler.gd 2, konzertschau.gd 2, buehne.gd 2, waschtour.gd 2, bandkleid.gd 2, bettbaum.gd 2, statue.gd 2, natur.gd 2, waschbaer.gd 2, viersaiten.gd 2, gaensehaut.gd 2, trupp.gd 2, wunschabend.gd 2, juwelen.gd 1
+VERGLEICHSPITZE baeume_fallen 12072 us bei 10.5s: main.gd 3346, schrift.gd 2193, hud2.gd 1511, netze.gd 283, meinbaum.gd 190
+VERGLEICHSPITZE baeume_fallen 11801 us bei 0.6s: main.gd 2913, schrift.gd 2313, hud2.gd 1199, netze.gd 279, meinbaum.gd 197
+VERGLEICHSPITZE baeume_fallen 11121 us bei 8.0s: main.gd 2744, schrift.gd 2177, hud2.gd 1494, netze.gd 231, meinbaum.gd 160
+VERGLEICHSPITZE baeume_fallen 10997 us bei 3.4s: netze.gd 4486, main.gd 2495, hud2.gd 206, meinbaum.gd 166, kreise.gd 142
+VERGLEICHSPITZE baeume_fallen 10926 us bei 3.1s: main.gd 2612, schrift.gd 2151, hud2.gd 1462, netze.gd 258, meinbaum.gd 189
+VERGLEICHSPITZE baeume_fallen 10690 us bei 7.7s: main.gd 3177, ecken.gd 765, hud2.gd 453, meinbaum.gd 420, kreise.gd 321
+VERGLEICHSPITZE baeume_fallen 10677 us bei 2.2s: main.gd 2463, schrift.gd 1967, hud2.gd 1146, netze.gd 282, meinbaum.gd 183
+VERGLEICHSPITZE baeume_fallen 10601 us bei 9.2s: main.gd 2674, schrift.gd 1913, hud2.gd 1147, netze.gd 274, meinbaum.gd 190
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-VERGLEICH baeume_fallen q2 aufrufe=1484 dreiecke=1508486 knoten=17064 bild_ms=914.4
+VERGLEICH baeume_fallen q2 aufrufe=1529 dreiecke=1488962 knoten=17152 bild_ms=610.4
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-VERGLEICH baeume_fallen q0 aufrufe=1266 dreiecke=967754 knoten=17064 bild_ms=521.8
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+VERGLEICH baeume_fallen q0 aufrufe=1378 dreiecke=948714 knoten=17188 bild_ms=351.7
 VERGLEICH ende
 KONTRAST mess ok
 SNAP mess
@@ -1171,4 +1227,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=718
+FERTIG code=0 sekunden=542
