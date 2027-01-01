@@ -17,6 +17,7 @@ const PAUSE_S := 2.6                       # danach liegt es da und ein neuer ko
 const TAGESZEIT := [[5, 0.255], [10, 0.745], [21, 0.86]]   # ab Stunde -> day_time. Runde 218 (Adrian: "das helle im Menü gefällt mir nicht"): nie heller als Dämmerung
 
 var main: Node
+var steht := false
 var camp := false          # steht im echten Camp
 var hoehe := 1.75          # Kamera
 var ich: Node3D
@@ -103,9 +104,15 @@ func _ins_camp() -> void:
 	if d.is_empty() or main.baustellen == null or main.stationen.tische.is_empty():
 		return
 	main.baustellen.im_menue(d)
+	camp = true
+	hoehe = 2.5
+	_stellen()
+
+
+func _stellen() -> void:
 	var kisten: Array = []  # alles Sichtbare am Platz, auch was in keinem Plan steht (Dach der Bühne, Marktstände)
 	for n: MeshInstance3D in main.find_children("*", "MeshInstance3D", true, false):
-		if n.mesh and n.is_visible_in_tree() and main._flat(n.global_position).distance_to(main._flat(main.FIRE_POS)) < 32.0:
+		if n.mesh and n.is_visible_in_tree() and not is_ancestor_of(n) and main._flat(n.global_position).distance_to(main._flat(main.FIRE_POS)) < 32.0:
 			var k: AABB = n.global_transform * n.get_aabb()
 			if k.size.y > 0.4 and k.get_volume() > 0.15 and maxf(k.size.x, k.size.z) < 25.0:
 				kisten.append(k)
@@ -116,8 +123,6 @@ func _ins_camp() -> void:
 		if w > best:
 			best = w
 			transform = Transform3D(b, main.FIRE_POS - b * CAMP_FEUER)
-	camp = true
-	hoehe = 2.5
 
 
 ## Wie gut steht die Bühne hier? Jeder Gegenstand auf einem Platz kostet viel, jedes Haus hinter dem Feuer zählt eins
@@ -186,6 +191,12 @@ func _affe() -> void:
 ## Jedes Bild aus main._animate_menu
 func bild(delta: float) -> void:
 	t += delta
+	if camp and not steht and t > 0.4:  # manches im Dorf (Konzert-Bogen, Stände) entsteht erst kurz nach der Welt: jetzt noch einmal richtig
+		steht = true
+		main.baustellen._verstecken()
+		main.baustellen._gang(1000000000)
+		_stellen()
+		t = 0.0
 	_kamera(delta)
 	_hacken(delta)
 	main.affen.rast(affe, delta)
