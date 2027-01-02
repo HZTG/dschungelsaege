@@ -19402,7 +19402,12 @@ func _found_page(sender: int) -> void:
 	sync_prog.rpc(prog)
 	if not prog.book.has("item_seite"):
 		prog.book["item_seite"] = 0
-	_send_team(0, "%s hat eine Tagebuchseite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
+	var fund := "%s hat eine Tagebuchseite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()]
+	if players_node.get_child_count() > 1:
+		_send_team(0, fund)
+	else:  # allein sagt es schon das Banner, sonst kommt dasselbe zweimal
+		funktionen.zeitung.ereignis(fund)
+		_send_team(0, "")
 	page_fx.rpc(b.size())
 
 
@@ -19410,7 +19415,7 @@ func _found_page(sender: int) -> void:
 func page_fx(n: int) -> void:
 	tb_tab = TB_TABS.size() - 1  # [J] schlägt gleich die Legende auf, vor Zone 3 im Tagebuch, danach in Opas Notizbuch
 	funktionen.notizbuch.letzte = 4
-	show_banner("TAGEBUCHSEITE %d" % n, "Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
+	show_banner("TAGEBUCHSEITE %d" % n, "+1 % Geld für immer. Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
 	play_fanfare()
 
 

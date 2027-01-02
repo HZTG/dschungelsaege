@@ -205,7 +205,7 @@ func _handeln(delta: float) -> void:
 		_geh(main.hud2.abgabe(lp.global_position), 0.6, delta)
 	elif _sammeln(delta, hat):
 		pass
-	elif (schritt in ["nah", "karre", "hebel", "upgbaum", "tool", "store"] or schritt == "bau" and tu.ziel != Vector3.INF) and tu.ziel != Vector3.INF and not tu.weit_weg() and int(leer.get(schritt + str(tu.ziel), 0)) < 3:
+	elif (schritt in ["nah", "karre", "hebel", "upgbaum", "tool", "store", "freund"] or schritt == "bau" and tu.ziel != Vector3.INF) and tu.ziel != Vector3.INF and not tu.weit_weg() and int(leer.get(schritt + str(tu.ziel), 0)) < 3:
 		_wechsel("lumi " + schritt)
 		_ziel_tun(tu.ziel, schritt + str(tu.ziel), delta, "tool" if schritt == "tool" else "")
 	elif z.get("wichtig", false) and z.pos != Vector3.INF and z.id != "faellen" and not str(z.id).begins_with("lumi") and int(leer.get(z.id, 0)) < 3:
@@ -324,6 +324,7 @@ func _sammeln(delta: float, hat: int) -> bool:
 	_geh(best, 0.4, delta)
 	if tat_t > 25.0:
 		leer["drop%d" % war.drop] = 1
+		sag("UNERREICHBAR %s %s, ich %s" % [main.drops[war.drop].type, main.drops[war.drop].node.global_position, lp.global_position] if main.drops.has(war.drop) else "UNERREICHBAR weg")
 		tat_t = 0.0
 	return true
 
@@ -334,7 +335,8 @@ func _waechter(delta: float) -> void:
 
 
 func _hau(o: Vector3, delta: float) -> void:
-	_blick(o + Vector3(0, 1.3, 0), delta, main.local_player.cam.global_position)  # die Kamera steht neben der Schulter
+	var lp = main.local_player
+	_blick(lp.weak.global_position if is_instance_valid(lp.weak) and lp.weak.visible and lp.weak.global_position.distance_to(o) < 4.0 else o + Vector3(0, 1.3, 0), delta, main.local_player.cam.global_position)  # die Kamera steht neben der Schulter
 	main.local_player.set_meta("autochop", true)
 	Input.action_press("chop")
 
