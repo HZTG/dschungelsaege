@@ -7867,7 +7867,7 @@ func _server_take(sender: int, id: int) -> void:
 func _tell(peer: int, msg: String) -> void:
 	if peer == 1:
 		notify_local(msg)
-	else:
+	elif peer in multiplayer.get_peers():   # er kann inzwischen gegangen sein
 		notify.rpc_id(peer, msg)
 
 
@@ -7927,7 +7927,7 @@ func _send_inv(peer: int) -> void:
 		rem[b] = maxf(0.0, float(buffs[peer][b]) - now)
 	if peer == 1:
 		set_inv(inv.get(peer, {}), rem, neu)
-	else:
+	elif peer in multiplayer.get_peers():
 		set_inv.rpc_id(peer, inv.get(peer, {}), rem, neu)
 
 
@@ -18254,7 +18254,7 @@ func _radio_out_tick() -> void:
 		if radio_out.is_empty():
 			return
 		var c: Array = radio_out.pop_front()
-		if c[0] == 1 and multiplayer.is_server():
+		if not c[0] in multiplayer.get_peers():   # ich selbst, oder er ist mitten im Schicken gegangen
 			continue
 		radio_chunk.rpc_id(c[0], c[1], c[2], c[3], c[4])
 
