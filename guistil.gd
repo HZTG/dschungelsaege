@@ -227,7 +227,7 @@ func lesbar(n: Node, unten: Color) -> void:
 				c.add_theme_color_override("default_color", neu)
 			var t := bunt(c.text, u)
 			if t != c.text:
-				c.text = t
+				c.text = bunt(c.tr(c.text), u)   # erst übersetzen, siehe absatz()
 		lesbar(c, u)
 
 
@@ -265,6 +265,8 @@ func grund(n: Node) -> Color:
 
 
 func _grund_mit(c: Node, unten: Color) -> Color:
+	if c.has_meta("grund"):   # selbst gemaltes Brett (startmenu._brett)
+		return c.get_meta("grund")
 	var sb: StyleBox
 	if c is PanelContainer or c is Panel:
 		sb = c.get_theme_stylebox("panel")
@@ -852,7 +854,7 @@ func absatz(parent: Node, text: String, gr := 17) -> RichTextLabel:
 	tx.add_theme_color_override("default_color", INK)
 	tx.add_theme_font_size_override("normal_font_size", gr)
 	tx.add_theme_font_size_override("bold_font_size", gr + 1)
-	tx.text = bunt(text)
+	tx.text = bunt(tr(text))   # erst übersetzen: mit getauschter Farbe findet das Wörterbuch den Satz nicht mehr
 	parent.add_child(tx)
 	return tx
 

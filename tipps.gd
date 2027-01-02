@@ -52,7 +52,7 @@ const TIPPS := {
 		"Tipp: Hör auf deine Schritte. Im Camp klingt Erde, auf dem Steg Holz und in der Höhle Stein.",
 		"Tipp: Triffst du mit der Band fast alles, wird die Bahn voller. Dann gibt es auch mehr Trinkgeld.",
 		"Tipp: Spielt ihr zu dritt oder mehr in der Band, darf bei jeder goldenen Stelle einer danebenhauen. Der Bandzauber klappt trotzdem.",
-		"Tipp: Fritz und seine Band spielen zehn eigene Lieder. Das erste kennst du schon aus dem Startmenü.",
+		"Tipp: Fritz und seine Band lernen mit der Zeit 55 Lieder. Das erste kennst du schon aus dem Startmenü.",
 		"Tipp: Eigene MP3s ins Spielfenster ziehen und am Radio abspielen: alle Freunde hören mit.",
 		"Tipp: Baumkisten fallen mit dem Baum und bleiben liegen. Die Farbe am Beschlag zeigt, wie selten sie ist. Verschlossene brauchen einen Schlüssel aus Laub, Erz oder Holzkisten.",
 		"Tipp: Jeder Spieler hat im Camp seinen eigenen Baum. Jedes Upgrade, das du kaufst, lässt dort einen Kristall wachsen.",

@@ -5682,6 +5682,8 @@ const OHNE_BLATT := ["juwel", "rucksack3d", "tippbuch", "holztafel"]
 
 
 func open_overlay(kind: String) -> void:
+	for o in overlay_body.find_children("*", "OptionButton", true, false):  # offene Auswahl erst zuklappen: mitsamt dem Fenster gelöscht, stürzt Godot ab
+		o.get_popup().hide()
 	var was := overlay_kind
 	overlay_kind = kind
 	if kind != was:
@@ -6258,7 +6260,7 @@ func _shop_icon(kind: String) -> String:
 
 func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	var can := money >= price
-	var t: String = guistil.roh(desc).replace("->", "→")
+	var t := tr(desc).replace("->", "→")
 	var pfeil := t.find("→")  # Update 39: der neue Wert grün und fett
 	if pfeil >= 0:
 		var ende := t.find(".", pfeil)
