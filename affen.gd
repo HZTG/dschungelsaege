@@ -667,7 +667,7 @@ func _ego_bauen() -> void:
 	ego = Node3D.new()
 	ego.position = Vector3(-0.36, -0.4, -0.7)
 	ego.rotation = Vector3(0.1, -0.3, 0)
-	lp.cam.add_child(ego)
+	lp.nah.add_child(ego)
 	for t in [["topf", "Topf"], ["kelle", "Kelle"], ["rohr", "SpritzeRohr"], ["kolben", "SpritzeKolben"], ["koeder", "Koeder"]]:
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.glb_mesh(GLB, t[1])
