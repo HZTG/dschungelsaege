@@ -6,6 +6,7 @@ extends Node
 var main: Node
 var headless := false
 
+const LADESZENE := preload("res://ladeszene.gd")
 const HOLD_S := 0.6
 ## Fenster-Ton je Station (leichte Einfaerbung des Holzrahmens)
 const STIL := {
@@ -227,9 +228,12 @@ func ladebild() -> void:
 	add_child(cl)
 	var gr: float = maxf(1.0, get_viewport().get_visible_rect().size.y / 720.0)  # auf großen Bildschirmen größere Schrift
 	var bg := _titelbild(cl)
+	var szene: Control = null if main.mobile else LADESZENE.neu(main, bg)  # Update 225
+	if szene:
+		bg.move_child(szene, 1)  # vor das stille Titelbild, hinter Namensschild und Brett
 	var foto: Texture2D = main.welten.lade_bild() if main.welten and multiplayer.is_server() else null  # Update 158: eigenes Foto statt Bildchen
 	if foto:  # wie ein Abzug auf Papier, das Titelbild dahinter etwas dunkler
-		bg.get_child(0).modulate = Color(0.72, 0.72, 0.74)
+		(szene if szene else bg.get_child(0)).modulate = Color(0.72, 0.72, 0.74)
 		var hoch := get_viewport().get_visible_rect().size.y
 		var papier := PanelContainer.new()
 		papier.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))

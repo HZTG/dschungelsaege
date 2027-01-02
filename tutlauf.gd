@@ -1,9 +1,12 @@
 extends Node
 ## Prüfung (Update 151): spielt das Tutorial am Handy von vorn bis hinten durch, nur mit Fingern auf dem Bildschirm (touch.gd).
 ## godot --path . -- --host --port=7000 --mobile --tutlauf [--vonoben] [--tutbild]   (frischer Spielstand: eigenes XDG_DATA_HOME)
+## Update 225, am PC wie ein neuer Spieler, mit allen Filmen und ohne Abkürzung beim Geld: -- --host --port=7000 --anfang --tutlauf --tutspiel
 ## Abgekürzt wird nur das Warten: weite Wege springt die Figur, Geld und die nächste Zone kommen, wenn Lumi darauf wartet.
 
 const ZEIT := 700.0        # Sekunden, dann gilt der Lauf als hängen geblieben
+const PC_ZEIT := 900.0
+const PC_SCHRITT := 100.0
 const SCHRITT_ZEIT := 45.0   # bei einem Bild pro Sekunde (Bilder ohne Grafikkarte) zu knapp, dort nur einzelne Schritte mit --ab=NUMMER prüfen
 
 var main: Node
@@ -12,11 +15,16 @@ var versuch := 0
 var fehler := []
 var alt_fenster := ""
 var alt_meldung := " | "
+var film_nr := 0
+var film_war := 0.0
 
 
 func _ready() -> void:
 	var tu: Node = main.tutor
 	main.get_window().size = Vector2i(1200, 540)
+	if "--tutspiel" in OS.get_cmdline_user_args():
+		await _pc()
+		return
 	await _warte(4.0)
 	tu.von_vorn()
 	for a in OS.get_cmdline_user_args():
@@ -63,7 +71,7 @@ func _ready() -> void:
 			tu.setze(i + 1)
 		if bed_ohne_karre(str(d[3])):
 			await _tipp("benutzen")  # Schubkarre abstellen, sonst ist der Knopf vergeben
-		if main.overlay_kind != "" and not (d[3] in ["tool"]):
+		if main.overlay_kind != "" and not (d[3] in ["tool", "ausbau"]):
 			await _tipp("zurueck")
 		elif tu.bau_k != "":
 			await _bauen(tu.bau_k)
@@ -89,6 +97,13 @@ func bed_ohne_karre(bed: String) -> bool:
 
 func _process(delta: float) -> void:
 	t += delta
+	if "--tutspiel" in OS.get_cmdline_user_args() and main.film and main.film.an:  # aus jedem Film ein paar Bilder
+		if main.film.t < film_war:
+			film_nr += 1
+			film_war = 0.0
+		if int(main.film.t / 1.6) != int(film_war / 1.6):
+			_bild("film%02d_%03d" % [film_nr, int(main.film.t * 10)])
+		film_war = main.film.t
 	# Protokoll: welche Fenster und Meldungen kommen in den ersten Minuten (Update 162)
 	var f: String = main.overlay_kind + ("+film" if main.film and main.film.an else "")
 	if f != alt_fenster:
@@ -101,10 +116,152 @@ func _process(delta: float) -> void:
 			print("TUTMELDUNG %5.0f s  %s  (%d warten)" % [t, m, main.meld.schlange.size()])
 
 
+## Maus und Tastatur. Jeder Schritt muss ohne Mogeln klappen: kein geschenktes Geld, kein Überspringen
+func _pc() -> void:
+	var tu: Node = main.tutor
+	var lp = main.local_player
+	if DisplayServer.get_name() == "headless":  # ohne Fenster lässt sich die Maus nicht fangen
+		Engine.set_meta("tutspiel", true)
+	Engine.time_scale = 1.0 if DisplayServer.get_name() == "headless" else 0.5  # ohne Grafikkarte nur wenige Bilder pro Sekunde
+	while main.anfang.phase != "" or main.anfang.neu:
+		if main.anfang.phase == "figur":
+			await _warte(1.0)
+			await _bild("figur")
+			main.anfang._figur_zu()
+		await _warte(0.5)
+	var alt := -1
+	var ab := t
+	var raus := false
+	while t < PC_ZEIT and int(main.cfg.tut) < tu.basis:
+		await _warte(0.25)
+		if main.film.an or main.anfang.aktiv():
+			ab = t
+			continue
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if main.overlay_kind == "" else Input.MOUSE_MODE_VISIBLE
+		var i: int = tu.schritt()
+		if i >= tu.basis:
+			break
+		var d: Array = tu.schritte[i]
+		if i != alt:
+			alt = i
+			ab = t
+			print("TUTSPIEL %5.0f s  Schritt %d/%d  %s  Ziel %s  Geld %.0f" % [t, i + 1, tu.basis, tr(tu.bau_satz if tu.bau_k != "" else tu._satz()), tu.ziel, main.money])
+			await _bild("%02d" % (i + 1))
+		if t - ab > PC_SCHRITT:
+			fehler.append("Schritt %d (%s %s) hängt: Figur %s, Ziel %s, Hinweis '%s', Fenster '%s'" % [i + 1, d[3], tu.bau_k, lp.global_position, tu.ziel, main.interact.text, main.overlay_kind])
+			await _bild("haengt")
+			tu.setze(i + 1)
+		if str(d[3]) == "carry" and not raus:  # wegrennen: das Seil hält
+			raus = true
+			var weit: float = tu.lf.weit
+			lp.global_position = tu.lf.mitte + Vector3(0.707, 0, 0.707) * (weit - 1.0) + Vector3(0, 0.5, 0)
+			lp.yaw = atan2(-0.7, -0.7)
+			Input.action_press("move_forward")
+			await _warte(1.5)
+			await _bild("seil")
+			Input.action_release("move_forward")
+			if main._flat(lp.global_position).distance_to(tu.lf.mitte) > tu.lf.weit + 1.0:
+				fehler.append("das Seil hält nicht: %.1f von %.1f" % [main._flat(lp.global_position).distance_to(tu.lf.mitte), tu.lf.weit])
+		if main.schmiede2.aktiv():
+			main.schmiede2.klick()
+			continue
+		if tu.bau_k != "":
+			await _pc_e(tu.ziel, 3.0)
+			continue
+		match str(d[3]):
+			"schauen":
+				lp.yaw += 0.2
+			"laufen", "rennen":
+				await _pc_vor(0.8)
+			"felled", "dick":
+				if tu.ziel_baum >= 0:
+					await _pc_hack(tu.ziel_baum)
+			"carry", "sold", "store":
+				if tu.ziel != Vector3.INF:
+					_hin(tu.ziel, 3.0, versuch * 1.1)
+					versuch += 1
+					await _pc_vor(0.9)
+			"tool":
+				if main.overlay_kind == "":
+					await _pc_e(tu.ziel, 2.4)
+				else:
+					await _bild("schmiedefenster")
+					_pc_knopf("VERBESSERN")
+					await _warte(0.5)
+					main.open_overlay("")
+			"ausbau":
+				if main.overlay_kind == "":
+					await _pc_e(tu.ziel, 4.2)
+				else:
+					await _bild("lagerfenster")
+					_pc_knopf("Ausbauen")
+					await _warte(0.5)
+	for f in main.tutor.lf.filmzeit:
+		print("TUTSPIEL Film %s %.1f s" % f)
+	if int(main.cfg.tut) < tu.basis:
+		fehler.append("nicht fertig nach %d s" % t)
+	await _warte(2.0)
+	await _bild("ende")
+	print("TUTSPIEL OK in %d s, Axt %d, Holzlager Stufe %d, Geld %.0f" % [t, main.tool_level, main.funktionen.lagerhaus.stufe(), main.money] if fehler.is_empty() else "TUTSPIEL FAIL " + str(fehler))
+	get_tree().quit(0 if fehler.is_empty() else 1)
+
+
+func _pc_vor(s: float) -> void:
+	Input.action_press("move_forward")
+	await _warte(s)
+	Input.action_release("move_forward")
+
+
+func _pc_hack(baum: int) -> void:
+	var lp = main.local_player
+	_hin(main.tree_pos(baum), main.tree_r(baum) + 1.5, versuch * 0.8)
+	versuch += 1
+	lp.pitch = -0.1
+	await _warte(0.4)
+	for w in [0.0, 0.15, 0.3, -0.15, -0.3]:
+		lp.yaw += w
+		await _warte(0.3)
+		if main.aim_info.get("near", false):
+			break
+	Input.action_press("chop")
+	var bis := t + 14.0
+	while t < bis and main.t_state[baum] == 0 and not main.film.an:
+		await _warte(0.3)
+	Input.action_release("chop")
+
+
+## davor stellen, hinschauen, [E]
+func _pc_e(z: Vector3, abstand: float) -> void:
+	if z == Vector3.INF:
+		return
+	_hin(z, abstand, versuch * TAU / 6.0)
+	versuch += 1
+	await _warte(0.5)
+	if main.interact.ziel.is_empty():
+		return
+	for i in 12 if main.tutor.bau_k != "" and main.baustellen.offen().has(main.tutor.bau_k) else 1:
+		for an in [true, false]:
+			var e := InputEventAction.new()
+			e.action = "interact"
+			e.pressed = an
+			Input.parse_input_event(e)
+		await _warte(0.3)
+	await _bild("e_" + str(main.tutor.schritt()) + main.tutor.bau_k)
+
+
+func _pc_knopf(text: String) -> void:
+	for b: Button in main.get_tree().root.find_children("*", "Button", true, false):
+		if is_instance_valid(b) and b.is_visible_in_tree() and not b.disabled and (b.text.begins_with(text) or tr(b.text).begins_with(tr(text))):
+			b.pressed.emit()
+			return
+
+
 ## nur mit --tutbild: Kontrollbilder
 func _bild(nm: String) -> void:
 	if "--tutbild" in OS.get_cmdline_user_args():
-		await _warte(3.0)
+		if not "--tutspiel" in OS.get_cmdline_user_args():
+			await _warte(3.0)
+		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("user://snap_tut_%s.png" % nm)
 
 
@@ -133,6 +290,12 @@ func _tu(bed: String, zk: String) -> void:
 		"felled", "dick":
 			if tu.ziel != Vector3.INF:
 				await _hacken(tu.ziel_baum)
+		"ausbau":
+			if main.overlay_kind == "":
+				await _benutzen(tu.ziel)
+			else:
+				_pc_knopf("Ausbauen")
+				await _warte(0.5)
 		"carry", "sold", "store", "nah", "hebel":
 			if bed in ["sold", "store"] and int(main.carry.get(main._my_id(), 0)) == 0:  # wieder Holz holen
 				if tu.ziel_pos("stamm") == Vector3.INF:

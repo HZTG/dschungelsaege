@@ -47,7 +47,10 @@ const BEIWERK := ["NEUER REKORD", "Holzqualität:", "DOMINO x", "ROLLE ", "Holzm
 	"Freunde im selben WLAN", "Tipp: ", "RUHMESHALLE:", "ist vieles billiger", "Neues Thema beim", "hängt ein neues Plakat", "ist zurück und hat ins Regal", "Die Baukapis sind bereit", "Mega-Baum hat sich gerührt"]
 const BEI_PAUSE := 300.0
 ## Update 224: das sieht man sowieso (im Regal, am Geldzähler, am Himmel, am Helfer selbst), darum sagt es keiner mehr
-const SIEHT_MAN := [" Rohstoffe ins Regal geräumt", "Holzbank: +", "Das Ereignis ist vorbei", "Das Luftschiff fliegt weiter", " fällt jetzt Bäume in Zone "]
+const SIEHT_MAN := [" hat einen Affen K.O.", " hat dem Affen das Holz", "Der Affe rennt mit dem Holz", "Der Affe lässt vor Schreck", "Deine Helfer kommen und", " macht Pause.",
+	" spielt wieder mit!", " lässt die Band wieder spielen", " hat die Band gestoppt", " wurde vom Baum plattgemacht", "Ein Regenbogen nach", " hat einen untoten Zwerg", " Rohstoffe ins Regal geräumt", "Holzbank: +", "Das Ereignis ist vorbei", "Das Luftschiff fliegt weiter", " fällt jetzt Bäume in Zone "]
+## ... und das hier bleibt eine kleine Zeile statt der großen Tafel
+const NUR_KLEIN := ["FERTIG: ", "FERTIG GESÄGT: ", "NEUER BAUPLATZ: ", "NEU IM CAMP: ", "REGENZEIT", "TROCKENZEIT", "ES SCHNEIT", "ENTDECKT: ", "NEUES ANDENKEN"]
 const EILIG := ["Ein Affe hat", "Ein Tukan sitzt", "Ein Ferkel hat", "BÖRSENGLOCKE!"]  # sofort oder gar nicht, jede Art höchstens alle zehn Minuten
 const ART_PAUSE := 600.0
 
@@ -288,7 +291,14 @@ func _nach() -> Array:
 	return best.a
 
 
+## Die allerersten Schritte: da zeigt Lumi alles selbst, und was es gebracht hat, steht unten groß im Bild (lehrfilm.gd)
+func _stumm() -> bool:
+	return _lernt() and main.tutor.lf != null and main.tutor.lf.voll() and main.overlay_kind == "" and Time.get_ticks_msec() - e_ms >= FRAGE_MS
+
+
 func klein(t: String) -> void:
+	if _stumm():
+		return
 	if _selbst_gekauft(t) or SIEHT_MAN.any(func(n): return n in t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _spaeter(t, [t]) or _gebremst(t):
 		return
 	_klein(t)
@@ -382,10 +392,15 @@ func gross(t: String, unter: String, z := "", farbe := GOLD, icon := "", ton := 
 
 
 func _gross(t: String, unter: String, z: String, farbe: Color, icon: String, ton: String) -> void:
+	if NUR_KLEIN.any(func(s): return t.begins_with(s) or t.begins_with(tr(s))):
+		_klein(tr(t))
+		return
 	_dazu({"art": "gross", "titel": t, "text": unter, "zeile": z, "farbe": farbe, "icon": icon, "ton": ton})
 
 
 func zone(t: String, unter: String) -> void:
+	if _stumm():
+		return
 	schlange = schlange.filter(func(d): return d.art != "zone")  # nur der neueste Ort zählt
 	_dazu({"art": "zone", "titel": t, "text": unter, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
@@ -751,7 +766,7 @@ func selbsttest() -> Array:
 	klein("Neu im Sammelbuch: Test")
 	if not schlange.is_empty() and main.tutor:
 		f.append("meldungen: beim ersten Lernen redet noch jemand dazwischen")
-	main.cfg.tut = tut
+	main.cfg.tut = main.tutor.FERTIG if main.tutor else tut
 	var uz: int = main.unlocked_zone
 	main.unlocked_zone = 1
 	klein("ROLLE FÄLLER: Stufe 2!  +1 % Schaden")
@@ -775,7 +790,7 @@ func selbsttest() -> Array:
 	if genug("Hihi"):
 		f.append("meldungen: Antwort auf [E] verschluckt")
 	e_ms = -99999
-	bei = {"NEUER REKORD": [5, 0.0]}
+	bei = {"ROLLE ": [5, 0.0]}
 	wartet = {}
 	zeit = 1000.0
 	bei_ab = 0.0
@@ -867,6 +882,7 @@ func selbsttest() -> Array:
 	jetzt = alt[1]
 	liste = alt[2]
 	main.unlocked_zone = uz
+	main.cfg.tut = tut
 	return f
 
 

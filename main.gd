@@ -536,6 +536,8 @@ var zunft: Node  # Update 113: zunft.gd (Rollen-Karriere, Abzeichen, Zunft-Tafel
 var handwerk: Node  # Update 113: handwerk.gd (Axt zurückrufen, Riesenbäume, Kettensägen-Pflege, Handgriffe)
 var campleben: Node  # Update 114: campleben.gd (Stammkunden, Feierabend am Feuer, Nachtleben, Abschied beim Neustart)
 var helfer2: Node  # Update 106: helfer2.gd (Werkplatz am Sägebock, Namen beim Hinschauen, Gesichter)
+var zonenblick: Node  # Update 225: erster Blick in jede neue Zone
+var rat: Node  # Update 225: Opas Satz und der Holzpfeil am Lesepult
 var tutor: Node  # Update 108: tutorial.gd (Lumi-Tutorial ohne Textwand, Lehrling, Tipps-Buch)
 var guistil: Node  # Update 107: guistil.gd (Holz-Stil für die alten Fenster, Fabrik-Fenster)
 var minikarte: Node  # Update 107: minikarte.gd (kleine Karte unten rechts)
@@ -725,6 +727,7 @@ var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
 var menu_buehne: Node3D
+var menue_camp := false    # Update 225: im Hauptmenü steht gerade dein echtes Camp
 var menu_dummy: Node3D
 var skin_pick: OptionButton
 var stats_panel: Control
@@ -2424,6 +2427,13 @@ func _build_world() -> void:
 	campleben.bauen()  # Update 114
 	helfer2.bauen()
 	tutor.bauen()
+	zonenblick = preload("res://zonenblick.gd").new()
+	zonenblick.name = "ZonenBlick"
+	rat = preload("res://rat.gd").new()
+	rat.name = "Rat"
+	for n225 in [zonenblick, rat]:
+		n225.main = self
+		add_child(n225)
 	rangtafel.bauen()  # Update 106
 	laster.bauen()
 	schmiede2.bauen()  # Update 106
@@ -10867,7 +10877,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "maus_tipp": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "tage": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "tier_stumm": [], "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "maus_tipp": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "tage": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "tutk": false, "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "tier_stumm": [], "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -12244,6 +12254,10 @@ func _selftest() -> void:
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in await tutor.selbsttest():
 				fails.append("tutorial " + str(f108))
+			fails.append_array(tutor.lf.selbsttest())
+		fails.append_array(zonenblick.selbsttest())
+		fails.append_array(rat.selbsttest())
+		fails.append_array(karte.feder.selbsttest(karte))
 		_selftest112(fails)  # Update 106: Laster, Ranglisten-Tafel, Pokal-Regal, Radio
 		# Update 115: Äxte als Beute (würfeln, geben, ausrüsten, verbessern, umschmieden, zerlegen, Schläge-Zielwert)
 		var f115: String = beute.selbsttest(1)
@@ -13943,6 +13957,11 @@ func _shot() -> void:
 		print("U106CHECK done")
 	if "--posen=frage" in " ".join(args):  # ihr Fenster und der zweite Spieler standen sonst in allen Bildern danach
 		frage.posen()
+	for a225 in args:
+		if a225.begins_with("--blickbild="):
+			zonenblick.posen(Array(a225.split("=")[1].split(",")).map(func(x): return int(x)))
+		elif a225 == "--bild225":
+			tutor.lf.posen()
 	if "--startbild" in args and local_player and tutor:
 		tutor.start_posen()
 	if "--u108tut" in args and local_player and tutor:  # Update 108: Kontrollbilder Tutorial
@@ -14287,7 +14306,7 @@ func _shot() -> void:
 			preload("res://weltschau.gd").posen(self, ar.get_slice("=", 1))
 		elif ar == "--camp0" and "--anfangbild" in args:
 			anfang.posen(shot_posen)
-		elif ar == "--camp0":
+		elif ar == "--camp0" and local_player:
 			baustellen.posen(shot_posen)
 	if "--tafelbild" in args and local_player:
 		holztafel.posen()
@@ -20113,7 +20132,7 @@ func im_rand(ebene: CanvasLayer) -> Control:
 
 ## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen
 func steuert() -> bool:
-	return (in_game and overlay_kind == "") if mobile else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return (in_game and overlay_kind == "") if mobile or Engine.has_meta("tutspiel") else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func von_oben() -> bool:

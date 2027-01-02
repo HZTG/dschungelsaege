@@ -61,6 +61,8 @@ func sagen(txt: String) -> void:
 
 
 func _los(titel: String, unter: String, tick: Callable, ende: Callable) -> void:
+	if schicht:  # läuft schon ein Film, blieben sonst sein Schild und seine Balken für immer stehen
+		schicht.queue_free()
 	an = true
 	t = 0.0
 	takt = tick
