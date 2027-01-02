@@ -503,7 +503,7 @@ func puste(s: Dictionary) -> void:
 	var lp: Node3D = main.local_player
 	var f: Node3D = s.face
 	if lp and main._flat(lp.global_position).distance_to(main._flat(s.pos)) < 40.0:
-		main.meld.warnung("Der Wächter holt tief Luft! Geh neben ihn, sonst pustet er dich weg.")
+		main.meld.warnung("Geh zur Seite! Der Wächter holt tief Luft.")
 	main.play_sfx("z_wind", s.pos + Vector3(0, 6, 0), 2.0, 0.8)
 	var mund: Node3D = f.get_node_or_null("mouth")
 	if mund:

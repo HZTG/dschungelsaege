@@ -326,7 +326,7 @@ func _schritt_loesen(sid: int) -> void:
 					await _warte(0.15)
 			else:
 				var w: float = hin - 0.5 * signf(angle_difference(hin, float(tk.x[0])))
-				await _gehen(s.pos + Vector3(sin(w), 0, cos(w)) * (float(s.r) + 3.6), 0.5, 0.2)
+				await _gehen(s.pos + Vector3(sin(w), 0, cos(w)) * (float(s.r) + 2.9), 0.5, 0.2)
 		"wolke":
 			var w: float = tk._winkel(s, lp) + 0.5
 			await _gehen(s.pos + Vector3(sin(w), 0, cos(w)) * (float(s.r) + 5.0), 0.5, 0.2)

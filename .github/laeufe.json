@@ -1,6 +1,6 @@
-[{"name":"k1","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf1"},
-{"name":"k23","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf3"},
-{"name":"k2","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf2"},
-{"name":"fern","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --zonenschau=ort5-19 --posen=11_fern_axtbaum,07_vogelband,19_fern_pilz,05_tor"},
+[{"name":"mega","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --letzte=25 --posen=letzte_25,letzte_25_tor,letzte_25_hoehle,letzte_25_winde,letzte_25_harz,letzte_25_bernstein,letzte_25_stadt,letzte_25_bruecke,letzte_25_astwald,letzte_25_ring,letzte_25_krone,letzte_25_geheimnis,letzte_25_kerbe,letzte_25_saege,letzte_25_stumpf,letzte_25_wahl,letzte_25_wharz,letzte_25_wboe,letzte_25_whatschi,letzte_25_kippt,letzte_25_bumst"},
 {"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},
-{"name":"wzwei","bild":false,"minuten":40,"args":"--host --port=7000 --waechterzwei"}]
+{"name":"mob","bild":false,"minuten":30,"args":"--host --port=7000 --mobile --selftest"},
+{"name":"wzwei","bild":false,"minuten":40,"args":"--host --port=7000 --waechterzwei"},
+{"name":"koop","bild":false,"minuten":40,"args":"--host --port=7000 --koopzwei"},
+{"name":"vier","bild":false,"minuten":40,"args":"--host --port=7000 --viererzwei"}]
