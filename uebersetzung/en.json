@@ -20826,5 +20826,12 @@
 "Nachlesen": "Read again",
 "Nachlesen: %d neu": "Read again: %d new",
 "Hier steht später alles, was dir jemand gesagt hat.": "Everything people told you will show up here later.",
-"neu": "new"
+"neu": "new",
+"Halten: überspringen": "Hold: skip",
+"[Leertaste] halten: überspringen": "Hold [Space]: skip",
+"Lumi  %d/%d   ·   [F4] nochmal, halten: überspringen": "Lumi  %d/%d   ·   [F4] again, hold: skip",
+"Lumi   ·   [F4] nochmal, halten: überspringen": "Lumi   ·   [F4] again, hold: skip",
+"Alle Tipps stehen im Buch am Lagerfeuer.": "All tips are in the book at the campfire.",
+"Lumi nochmal (halten: überspringen)": "Lumi again (hold: skip)",
+"Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] zeigt meinen letzten Satz noch einmal, [F4] halten überspringt.": "Talk to me with [E] when you are stuck. At first I only say the most important things, the rest comes when you need it. [F4] shows my last line again, hold [F4] to skip."
 }
