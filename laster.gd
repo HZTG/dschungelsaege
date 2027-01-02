@@ -345,7 +345,8 @@ func steckt(t: Transform3D) -> bool:
 	for h in space.intersect_shape(q, 8):
 		var co = h.get("collider")
 		if co and not (co is CharacterBody3D) and not (co is Area3D):
-			im_weg = "%s %s" % [co.get_path(), co.global_position]
+			var form: Node3D = co.shape_owner_get_owner(co.shape_find_owner(int(h.shape))) if co is CollisionObject3D else co
+			im_weg = "%s %s" % [co.get_path(), form.global_position]
 			return true
 	return false
 

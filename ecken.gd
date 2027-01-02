@@ -94,7 +94,7 @@ func _suche(z: int, i: int) -> Dictionary:
 	var best := {}
 	for dk in main.TRAILS:
 		var k: int = (z * 2 + i * 3 + dk) % main.TRAILS
-		for f in [0.5, 0.4, 0.6] if z > 1 else [0.5, 0.6, 0.55, 0.65, 0.7, 0.45]:   # Runde 224: Zone 1 ist schmaler, dort sucht er feiner
+		for f in [0.5, 0.4, 0.6] if z > 1 else [0.5, 0.52, 0.55, 0.48, 0.58, 0.6, 0.45, 0.65, 0.7, 0.42]:   # Runde 224: Zone 1 ist schmaler, dort sucht er feiner
 			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
 			var a: float = main.trail_angle(k, q)
 			for w in 3:
