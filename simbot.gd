@@ -48,12 +48,12 @@ var kampf := [0.0, 0.0, 0.0, 0.0, 0]  # Update 224: Weg, Stamm, Knoten, Tricks i
 var letzter_ort := Vector3.ZERO
 ## Update 224: so schnell wie ein normaler Mensch, nicht wie ein perfekter. Vorher holte er Stämme ohne Weg, kaufte im Vorbeigehen und stand nie still,
 ## das waren 7,7 Bäume in der Minute. Der Prüfer mit Beinen (mensch.gd, läuft, sammelt und kauft wirklich) ist die Bremse nach unten.
-const KRIT := 0.2       # so oft trifft man den leuchtenden Ring
-const ZIELEN := 1.5     # Sekunden je Baum: hinstellen, hinschauen, um den Stamm herum
+const KRIT := 0.25      # so oft trifft man den leuchtenden Ring
+const ZIELEN := 1.0     # Sekunden je Baum: hinstellen, hinschauen, um den Stamm herum
 const STAMM := 0.7      # je Stamm, den man holt
-const LADEN := 10.0     # am Verkaufs-Kreis: hinein, schauen, was es gab, wieder los
-const KAUF := 8.0       # je Kauf: durchs Lager zum Gebäude, lesen, drücken
-const PAUSE := 1.15     # Lumi zuhören, Meldungen, sich umsehen
+const LADEN := 8.0     # am Verkaufs-Kreis: hinein, schauen, was es gab, wieder los
+const KAUF := 6.0       # je Kauf: durchs Lager zum Gebäude, lesen, drücken
+const PAUSE := 1.1     # Lumi zuhören, Meldungen, sich umsehen
 const AUSWEICHEN := 1.25  # am Wächter: Wellen und Nüssen aus dem Weg gehen
 const SCHRITT := 0.4     # so viel Spielzeit rechnet ein Bild
 const MAX_SCALE := 150.0
