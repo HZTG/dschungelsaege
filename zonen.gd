@@ -508,17 +508,25 @@ func _process(delta: float) -> void:
 	var in_hoehle: bool = main.cave_of(pp) >= 0
 	var z: int = 0 if in_hoehle else main.zone_at(pp)
 	var weg: float = main._dist_c(pp)
+	var __wechsel := Time.get_ticks_usec()
 	_zone_wechsel(z, weg > main.ZR[0] and weg < main.ZR[main.MAX_ZONE])
+	if Time.get_ticks_usec() - __wechsel > 6000: print("RKTEIL zonen wechsel ", (Time.get_ticks_usec() - __wechsel) / 1000.0, " ", main.local_player.global_position)
 	scan_t -= delta
 	if scan_t <= 0.0:
 		scan_t = 0.15
 		_stream(pp, in_hoehle)
+	var __klang := Time.get_ticks_usec()
 	_klang(delta, pp, z, in_hoehle)
+	if Time.get_ticks_usec() - __klang > 6000: print("RKTEIL zonen klang ", (Time.get_ticks_usec() - __klang) / 1000.0, " ", main.local_player.global_position)
+	var __anim := Time.get_ticks_usec()
 	_anim(delta, pp)
+	if Time.get_ticks_usec() - __anim > 6000: print("RKTEIL zonen anim ", (Time.get_ticks_usec() - __anim) / 1000.0, " ", main.local_player.global_position)
 	glueh_t -= delta
 	if glueh_t <= 0.0:
 		glueh_t = 1.5
+		var __glueh := Time.get_ticks_usec()
 		_glueh_pfad(pp, z)
+		if Time.get_ticks_usec() - __glueh > 6000: print("RKTEIL zonen glueh ", (Time.get_ticks_usec() - __glueh) / 1000.0, " ", main.local_player.global_position)
 		var nacht: float = 1.0 - clampf(-cos(main.day_time * TAU) * 2.0 + 0.5, 0.0, 1.0)
 		for m in glow_mats:
 			m.emission_energy_multiplier = lerpf(0.5, 4.0, nacht)
@@ -585,10 +593,14 @@ func _abbau(k: Vector2i) -> void:
 
 
 func _bau_block(key: Vector2i) -> Node3D:
+	var __masse := Time.get_ticks_usec()
 	var m := masse(key)
+	if Time.get_ticks_usec() - __masse > 6000: print("RKTEIL zonen masse ", (Time.get_ticks_usec() - __masse) / 1000.0, " ", main.local_player.global_position)
 	var s := site(key)
+	var __besetzt := Time.get_ticks_usec()
 	if not s.is_empty() and s[1] == "blick" and _besetzt(s[0]):
 		s = []  # hier steht schon etwas (Musikant, Bauwerk ...)
+	if Time.get_ticks_usec() - __besetzt > 6000: print("RKTEIL zonen besetzt ", (Time.get_ticks_usec() - __besetzt) / 1000.0, " ", main.local_player.global_position)
 	if m.is_empty() and s.is_empty():
 		return null
 	var n := Node3D.new()
@@ -622,7 +634,9 @@ func _bau_block(key: Vector2i) -> Node3D:
 		if oz >= 14:  # hier schläft ein Wunder (wunder.gd)
 			o.set_meta("zone", oz)
 			o.add_to_group("landmarke")
+		var __ort := Time.get_ticks_usec()
 		call("_ort_" + str(s[1]), o)
+		if Time.get_ticks_usec() - __ort > 6000: print("RKTEIL zonen ort ", (Time.get_ticks_usec() - __ort) / 1000.0, " ", main.local_player.global_position)
 	return n
 
 

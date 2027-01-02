@@ -96,6 +96,9 @@ func _bilder_frisch() -> void:
 	bild_sig = main.unlocked_zone
 	malt = true
 	ende_us = Time.get_ticks_usec() + _schritt()
+	for i in main.MAX_ZONE + 1:
+		_umriss(i)
+		await _pause()
 	await _grundrisse()
 	for b in [bilder[1], bilder[2], bilder[0]]:  # eins pro Bild, das nötigste zuerst: kein langer Hänger
 		if b.art == "welt" and welt_alt:
@@ -129,7 +132,13 @@ func _grundrisse() -> void:
 	var neu := []
 	var rmax: float = float(main.ZR[main.MAX_ZONE]) * 1.06
 	var c0 := Vector2(main.CENTER.x, main.CENTER.z)
-	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	var alle := []
+	for kind in main.get_children():  # Stück für Stück: alle auf einmal suchen dauert 15 ms
+		if is_instance_valid(kind):
+			if kind is MeshInstance3D:
+				alle.append(kind)
+			alle.append_array(kind.find_children("*", "MeshInstance3D", true, false))
+		await _pause()
 	for nr in alle.size():
 		if nr % 16 == 0 and Time.get_ticks_usec() > ende_us:
 			await _pause()
@@ -157,6 +166,29 @@ func _grundrisse() -> void:
 	fuss.sort_custom(func(x, y): return x[2] < y[2])  # Hohes liegt oben, wie von oben gesehen
 
 
+var umrisse := {}             # Zone -> Rand in der Welt (x, z), einmal gerechnet
+
+func _umriss(i: int) -> PackedVector2Array:
+	if not umrisse.has(i):
+		var n := 360 if i > 0 else 180
+		var p := PackedVector2Array()
+		for q in n:
+			var w: Vector3 = main.grenze(TAU * q / n, float(main.ZR[i]))
+			p.append(Vector2(w.x, w.z))
+		umrisse[i] = p
+	return umrisse[i]
+
+
+## Zone als Fächer um die Mitte: draw_colored_polygon zerlegt so lange Umrisse viel langsamer
+func _fuellen(c: Control, rand: PackedVector2Array, mitte: Vector2, farbe: Color) -> void:
+	var punkte := rand.duplicate()
+	punkte.append(mitte)
+	var ecken := PackedInt32Array()
+	for q in rand.size():
+		ecken.append_array([rand.size(), q, (q + 1) % rand.size()])
+	RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), ecken, punkte, PackedColorArray([farbe]))
+
+
 func _bild_malen(c: Control, b: Dictionary) -> void:
 	var m = main
 	var k: float = BILD_N / (2.0 * float(b.rad))
@@ -164,6 +196,7 @@ func _bild_malen(c: Control, b: Dictionary) -> void:
 	var art: String = b.art
 	var halb := Vector2(BILD_N, BILD_N) * 0.5
 	var zu := func(p: Vector3) -> Vector2: return (Vector2(p.x, p.z) - mitte) * k + halb
+	var lage := Transform2D(0.0, Vector2(k, k), 0.0, halb - mitte * k)  # dasselbe für ganze Umrisse
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 128
 	# Papier mit Körnung
@@ -175,17 +208,13 @@ func _bild_malen(c: Control, b: Dictionary) -> void:
 		var col: Color = m.ZONES[i].leaf.darkened(0.2).lerp(PAPIER, 0.45)
 		if i > m.unlocked_zone:
 			col = m.ZONES[i].leaf.lerp(PAPIER.darkened(0.12), 0.82)
-		var poly := PackedVector2Array()
-		for q in 360:
-			poly.append(zu.call(m.grenze(TAU * q / 360.0, float(m.ZR[i]))))
-		c.draw_colored_polygon(poly, col)
+		var poly: PackedVector2Array = lage * _umriss(i)
+		_fuellen(c, poly, zu.call(m.CENTER), col)
 		poly.append(poly[0])
 		c.draw_polyline(poly, Color(TINTE, 0.6), maxf(2.0, 0.5 * k))
 		c.draw_polyline(poly, Color(TINTE, 0.18), maxf(6.0, 1.6 * k))
-	var camp := PackedVector2Array()
-	for q in 180:
-		camp.append(zu.call(m.grenze(TAU * q / 180.0, float(m.ZR[0]))))
-	c.draw_colored_polygon(camp, Color(0.72, 0.74, 0.48))
+	var camp: PackedVector2Array = lage * _umriss(0)
+	_fuellen(c, camp, zu.call(m.CENTER), Color(0.72, 0.74, 0.48))
 	camp.append(camp[0])
 	c.draw_polyline(camp, Color(TINTE, 0.5), maxf(2.0, 0.4 * k))
 	# Update 132: vier Viertel leicht gefärbt, Grundstücke, Straßen und der Platz am Lagerfeuer

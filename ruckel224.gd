@@ -180,6 +180,8 @@ func _fenster() -> void:
 			if not aus.has(f[0]): aus[f[0]] = []
 			aus[f[0]].append(s)
 	main.open_overlay("")
+	_zeichen()
+	_fuss()
 	for runde in 2:
 		var n: Array = aus.keys()
 		n.sort_custom(func(x, y): return aus[x][runde]["_ganz"] > aus[y][runde]["_ganz"])
@@ -276,3 +278,40 @@ func _rest() -> void:
 		await get_tree().process_frame
 	l.sort_custom(func(x, y): return x[0] > y[0])
 	print("RKMODELLE fehlten %d von %d, zusammen %d ms: %s" % [l.size(), main._glb_cache.size(), su / 1000, ", ".join(l.slice(0, 60).map(func(x): return "%s %d(%d)" % [x[1], x[0] / 1000, x[2] / 1000]))])
+
+
+func _zeichen() -> void:
+	for f in [["nackt", main.font_med.duplicate()], ["mit", main.font_med.duplicate()]]:
+		if f[0] == "mit":
+			_tu("zeichen suchen", func():
+				var l: Array = []
+				var da := {}
+				for z in "→✓★◀▶○☆▼♪●✕▸◆▲♫✉►♥⌫":
+					var w := OS.get_system_font_path_for_text("Fredoka", z)
+					print("RK ZEICHEN ", z, " ", w)
+					if not w.is_empty() and not da.has(w[0]):
+						var x := FontFile.new()
+						x.load_dynamic_font(w[0])
+						da[w[0]] = x
+						l.append(x)
+				var y: Array[Font] = []
+				y.assign(l)
+				f[1].fallbacks = y)
+		for t in ["abcdef", "★★★★★", "✓ Los", "→"]:
+			_tu("20x %s %s" % [f[0], t], func():
+				for i in 20:
+					var z := TextLine.new()
+					z.add_string(t + str(i), f[1], 17)
+					z.get_size())
+
+
+func _fuss() -> void:
+	_tu("20x fuss ganz", func():
+		for i in 20:
+			for k in main.foot_last: main.foot_last[k] = p.global_position + Vector3(3, 0, 0)
+			main._footprints_tick())
+	var d: Node3D = main.foot_pool[0]
+	for f in [["sichtbar", func(i): d.visible = i % 2 == 0], ["ort", func(i): d.global_position = p.global_position + Vector3(i, 0, 0)], ["farbe", func(i): d.modulate = Color(1, 1, 1, 0.01 * i)],
+			["tween", func(_i): d.create_tween().tween_interval(0.01)]]:
+		_tu("20x fuss " + f[0], func():
+			for i in 20: f[1].call(i))
