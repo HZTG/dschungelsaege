@@ -165,6 +165,9 @@ func _pc() -> void:
 		if main.schmiede2.aktiv():
 			main.schmiede2.klick()
 			continue
+		if main.overlay_kind != "" and not str(d[3]) in ["tool", "ausbau"]:  # das Fenster vom letzten Schritt
+			main.open_overlay("")
+			continue
 		if tu.bau_k != "":
 			await _pc_e(tu.ziel, 3.0)
 			continue

@@ -790,7 +790,7 @@ func selbsttest() -> Array:
 	if genug("Hihi"):
 		f.append("meldungen: Antwort auf [E] verschluckt")
 	e_ms = -99999
-	bei = {"ROLLE ": [5, 0.0]}
+	bei = {"NEUER REKORD": [5, 0.0]}
 	wartet = {}
 	zeit = 1000.0
 	bei_ab = 0.0
