@@ -719,18 +719,18 @@ func _netz(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float, m
 	if n.weg.is_empty():
 		if not _wand(o, (z - o) / l, minf(FUEHLER, l)):
 			return von + (z - o).limit_length(weit)
-		return _fragen(d, n, von, ziel, muss)
+		return _fragen(d, n, von, ziel, muss, weit, dt)
 	if n.sicht <= 0.0:
 		n.sicht = 0.25
 		if frei_bis(o, z):
 			n.weg = []
 			return von + (z - o).limit_length(weit)
 		if n.alt > 0.7 and main.wegnetz.zelle(ziel) != n.zelle:
-			return _fragen(d, n, von, ziel, muss)
+			return _fragen(d, n, von, ziel, muss, weit, dt)
 		var v: Vector3 = n.weg[0] - o
 		if n.alt > 0.7 and v.length() > 0.1 and _wand(o, v.normalized(), minf(FUEHLER, v.length())):   # hier steht etwas Neues
 			main.wegnetz.neu_bei(o + v.limit_length(0.8))
-			return _fragen(d, n, von, ziel, muss)
+			return _fragen(d, n, von, ziel, muss, weit, dt)
 	var hin: Vector3 = n.weg[0] - o
 	if hin.length() <= weit + 0.02:
 		n.weg.pop_front()
@@ -739,9 +739,11 @@ func _netz(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float, m
 	return von + hin.limit_length(weit)
 
 
-func _fragen(d: Dictionary, n: Dictionary, von: Vector3, ziel: Vector3, muss: bool) -> Vector3:
+func _fragen(d: Dictionary, n: Dictionary, von: Vector3, ziel: Vector3, muss: bool, weit: float, dt: float) -> Vector3:
 	if not main.wegnetz.darf_fragen():
-		return von               # nächstes Bild
+		var p := schritt(d, von, ziel, weit, dt)   # nächstes Bild ist er dran, so lange tastet er sich an der Wand entlang
+		d["fest"] = false
+		return p
 	n.weg = main.wegnetz.weg(von, ziel)
 	n.zelle = main.wegnetz.zelle(ziel)
 	n.alt = 0.0
