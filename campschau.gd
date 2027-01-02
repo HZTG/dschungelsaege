@@ -468,14 +468,18 @@ static func _gang(main: Node, teil: String) -> void:
 		kam.fov = 62.0
 		kam.far = 420.0
 		main.add_child(kam)
-		for b in [["01_ankunft", 0.42, Vector3(2.0, 2.6, 92), Vector3(0, 3.0, 20)], ["02_dorfplatz", 0.45, Vector3(-17, 5.5, 20), Vector3(4, 0.8, -6)],
-				["03_werkstatt", 0.5, Vector3(3.0, 3.2, 62), Vector3(21, 2.4, 41)], ["04_handwerk", 0.4, Vector3(30, 4.5, 18), Vector3(52, 1.5, 12)],
-				["05_markthalle", 0.55, Vector3(-5.0, 3.2, 60), Vector3(-19, 2.4, 41)], ["06_wohnen", 0.42, Vector3(-24, 6.0, -12), Vector3(-44, 0.5, -32)],
-				["07_ruhe", 0.6, Vector3(-56, 4.0, 2), Vector3(-68, 1.0, 18)], ["08_museum", 0.55, Vector3(33, 4.0, -58), Vector3(50, 2.0, -40)],
+		for b in [["01_ankunft", 0.42, Vector3(2.2, 3.4, 73), Vector3(0, 2.6, 20)], ["02_dorfplatz", 0.45, Vector3(-17, 5.5, 20), Vector3(4, 0.8, -6)],
+				["03_werkstatt", 0.5, Vector3(33, 3.4, 50), Vector3(14, 2.6, 45)], ["04_handwerk", 0.4, Vector3(54.5, 3.2, 6), Vector3(45, 2.5, 11)],
+				["05_markthalle", 0.55, Vector3(-5.0, 3.2, 60), Vector3(-19, 2.4, 41)], ["06_wohnen", 0.42, Vector3(-18, 3.2, -59), Vector3(-12, 3.4, -44)],
+				["07_ruhe", 0.6, Vector3(-54.5, 3.6, 4.5), Vector3(-64, 1.0, 13)], ["08_museum", 0.55, Vector3(35.5, 3.0, -33), Vector3(48, 3.2, -44)],
 				["09_abend_platz", 0.765, Vector3(-14, 4.5, -18), Vector3(5, 1.0, 6)], ["10_taverne", 0.775, Vector3(3.5, 3.4, -13), Vector3(13, 1.8, -33)],
 				["11_von_oben", 0.5, Vector3(0, 74, 84), Vector3(0, 0, 4)]]:
 			main.shot_posen.append(["schoen_" + b[0], func():
 				main.day_time = float(b[1])
+				main.ui_root.visible = false
+				main.prog["st_lvl"] = {}
+				for st in main.funktionen.stationswuchs.GROESSE:
+					main.prog.st_lvl[st] = 4
 				main.open_overlay("")
 				if main.tutor.tafel:
 					main.tutor.tafel.modulate.a = 0.0
@@ -508,6 +512,7 @@ static func _gang(main: Node, teil: String) -> void:
 		for k in ["schmiede", "muehle", "garage", "taverne", "badehaus"]:
 			main.shot_posen.append(["gang5_" + k, func():
 				main.day_time = zeit
+				main.baustellen.s_wurzeln[k] = main.funktionen.richtfest._haus(k)
 				main.baustellen.zeigen(k, main.baustellen._grund(k))
 				await main.get_tree().create_timer(1.6).timeout])
 			main.shot_posen.append(["gang5_%s_danach" % k, func(): await main.get_tree().create_timer(9.0).timeout])
