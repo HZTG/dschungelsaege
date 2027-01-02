@@ -4306,7 +4306,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	elif type == "ent":
 		notify.rpc("Ein WALD-ENT stapft durch Zone %d! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl)." % z)
 	elif type == "waechter":
-		notify.rpc("Ein uralter WÄCHTERBAUM bewacht den Weg in Zone %d! Erst wenn er fällt, geht es weiter (Kompass: Wächter)." % (z + 1))
+		pass  # angesagt wird er erst, wenn es auf ihn zugeht (waechter.gd)
 	elif type == "juwel":
 		notify.rpc("Ein JUWELENBAUM ist in Zone %d aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!" % z)
 	else:

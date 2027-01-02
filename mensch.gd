@@ -332,7 +332,8 @@ func _geh(o: Vector3, nah: float, delta: float) -> bool:
 		stand = -45.0
 		sag("KOMMT NICHT WEG bei %s auf dem Weg nach %s, Tempo %s, Boden %s, spielt %s" % [lp.global_position, o.snapped(Vector3.ONE), lp.velocity, lp.is_on_floor(), lp._playing()])
 		_stoesst(lp)
-		sag("  ZUSTAND squash %s ride %s kipp %s haken %s platt %s lauf %s push %s laster %s sitz %s liege %s eis %s karre %s flug %s form %s" % [lp.squash_t, lp.ride_t, lp.kipp_t, lp.hook_t, lp.get_platform_velocity(), lp.lauf, lp.push, main.laster.platz_von(main._my_id()), main.funktionen.stumpfsitz.sitzt, main.funktionen.schlafplatz.liege, main.funktionen.eis.auf_eis(lp.global_position), main.holz2.schiebe_ich(), main.kreativ.flug, lp.auge_k])
+		var fk: Node = main.funktionen
+		sag("  ZUSTAND platt %s ride %s kipp %s haken %s boden %s lauf %s push %s laster %s hält %s eis %s flug %s form %s achse %s" % [lp.squash_t, lp.ride_t, lp.kipp_t, lp.hook_t, lp.get_platform_velocity(), lp.lauf, lp.push, main.laster.platz_von(main._my_id()), [fk.team.haelt(lp, 0.0), fk.festwiese.haelt(lp), fk.hausbesuch.mein, fk.stumpfsitz.sitzt, fk.schlafplatz.liege], fk.eis.auf_eis(lp.global_position), main.kreativ.flug, lp.auge_k, Input.get_vector("move_left", "move_right", "move_forward", "move_back")])
 		_foto()
 	if lp.global_position.distance_to(stand_ort) > 1.5:
 		stand = 0.0

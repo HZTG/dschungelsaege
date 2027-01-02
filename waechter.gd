@@ -12,6 +12,7 @@ var headless := false
 const GLB := "res://models/waechter.glb"  # art/waechter.py
 const AB_ZONE := 3              # Zone 2 bleibt frei (Tutorial)
 const ATTACK_S := 11.0
+const NAH_BAEUME := 20          # so viele Bäume vor dem nötigen Level wird er angesagt, sonst erst, wenn jemand vor ihm steht
 const TOR_POS := Vector3(-31, 0, 181)  # eigene kleine Lichtung nordwestlich vom Camp (lagerplan.gd "Waechter")
 const EXP_POS := Vector3(-3000, 0, 0)   # weit weg von der Karte, eigener Boden
 const EXP_R := 70.0
@@ -35,6 +36,7 @@ const STEIN_POS := Vector3(-31, 0, 188)  # vor dem Tor, die Steine stehen links 
 var atk_acc := 0.0
 var atk_n := 0
 var spawn_acc := 0.0
+var angesagt := 0               # Host: für diese Zone kam die Ansage schon
 var exp_ende := 0.0             # Host + Clients: wann die Expedition endet (0 = keine)
 var truhe_auf := false
 var truhe_los := false      # Update 222: sie ist gerade aufgegangen, gleich geht es heim
@@ -172,6 +174,9 @@ func _host_tick(delta: float) -> void:
 		if nz <= main.MAX_ZONE and blockiert(nz) and _waechter_id() < 0:
 			_weiterkaempfen(main._spawn_random_special("waechter", waechter_pos(nz)), nz)
 	var wid := _waechter_id()
+	if wid >= 0 and angesagt != nz and (main.lvl_fehlt(nz) == 0 or main.season < 2 and main.baeume_fehlen(nz) <= NAH_BAEUME or not trick._leute(main.specials[wid], 40.0).is_empty()):
+		angesagt = nz
+		main.notify.rpc("Ein uralter WÄCHTERBAUM bewacht den Weg in Zone %d! Erst wenn er fällt, geht es weiter (Kompass: Wächter)." % nz)
 	if wid >= 0 and main.specials[wid].has("wartet") and not trick._leute(main.specials[wid], 40.0).is_empty():
 		main.specials[wid].erase("wartet")
 		main.specials[wid].last = Time.get_ticks_msec()
