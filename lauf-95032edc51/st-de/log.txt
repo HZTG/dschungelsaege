@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 223
-Bäume: 223350  ms: 8518
-Welt gebaut in 18932 ms
+Bäume: 223350  ms: 16882
+Welt gebaut in 30882 ms
 money after sell=114.0
 SPAET Trude: 160 m Weg, engste Stelle 2.8 m ([(363.6528, 0.0, 416.4955), 9.0])
 SPAET Wal: tiefster Punkt über dem Wald 33.6 m, bis 68 m weit
@@ -175,483 +175,807 @@ WARNING: Target object freed before starting, aborting Tweener.
      at: start (scene/animation/tween.cpp:594)
 WARNING: Target object freed before starting, aborting Tweener.
      at: start (scene/animation/tween.cpp:594)
-EREIGNIS 5.2 min klein wanderer:0
-EREIGNIS 17.0 min klein viele:0
-EREIGNIS 28.2 min klein wanderer:1
-EREIGNIS 40.0 min klein platzlos
+EREIGNIS 5.2 min klein eins
+EREIGNIS 21.8 min klein nacht:0
+EREIGNIS 34.3 min klein nacht:1
+EREIGNIS 47.8 min klein nacht:2
+EREIGNIS 61.7 min GROSS gross:0
+EREIGNIS 75.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 40.0 min klein wanderer:2
-EREIGNIS 57.8 min klein nacht:0
-EREIGNIS 68.7 min GROSS gross:0
-EREIGNIS 83.5 min klein nacht:1
-EREIGNIS 97.8 min klein wanderer:3
-EREIGNIS 109.0 min klein eins
-EREIGNIS 125.0 min klein viele:1
-EREIGNIS 138.2 min GROSS gross:1
-EREIGNIS 153.8 min klein nacht:2
-EREIGNIS 167.2 min klein nacht:3
-EREIGNIS 181.0 min klein nachts
-EREIGNIS 193.0 min klein viele:2
-EREIGNIS 204.7 min GROSS gross:2
-EREIGNIS 217.0 min klein wanderer:4
-EREIGNIS 233.0 min klein viele:3
-EREIGNIS 245.3 min klein platzlos
+EREIGNIS 75.2 min klein wanderer:0
+EREIGNIS 89.0 min klein viele:0
+EREIGNIS 105.8 min klein nacht:3
+EREIGNIS 119.3 min klein nacht:4
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 133.8 min GROSS gross:1
+EREIGNIS 148.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 245.3 min klein wanderer:5
-EREIGNIS 261.8 min klein nacht:4
-EREIGNIS 275.3 min GROSS gross:0
-EREIGNIS 290.5 min klein platzlos
+EREIGNIS 148.7 min klein wanderer:1
+EREIGNIS 161.0 min klein viele:1
+EREIGNIS 177.8 min klein nacht:0
+EREIGNIS 189.8 min klein nacht:1
+EREIGNIS 204.2 min GROSS gross:2
+EREIGNIS 215.5 min klein nacht:2
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 229.0 min klein viele:2
+EREIGNIS 241.2 min klein nachts
+EREIGNIS 256.5 min klein wanderer:2
+EREIGNIS 271.8 min GROSS gross:0
+EREIGNIS 285.8 min klein nacht:3
+EREIGNIS 301.0 min klein viele:3
+EREIGNIS 316.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 290.5 min klein wanderer:6
-EREIGNIS 305.0 min klein viele:4
-EREIGNIS 315.5 min klein wanderer:7
-EREIGNIS 333.8 min klein nacht:0
-EREIGNIS 345.7 min GROSS gross:1
-EREIGNIS 358.7 min klein nacht:1
-EREIGNIS 373.0 min klein viele:5
-EREIGNIS 385.0 min klein viele:6
-EREIGNIS 399.5 min klein wanderer:8
-EREIGNIS 413.0 min klein viele:7
-EREIGNIS 425.5 min GROSS gross:2
-EREIGNIS 437.5 min klein wanderer:9
-EREIGNIS 453.8 min klein nacht:2
-EREIGNIS 465.8 min klein nacht:3
-EREIGNIS 478.8 min klein nacht:4
-EREIGNIS 493.0 min GROSS gross:0
-EREIGNIS 508.0 min klein platzlos
+EREIGNIS 316.2 min klein wanderer:3
+EREIGNIS 328.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 508.0 min klein wanderer:10
-EREIGNIS 521.0 min klein viele:8
-EREIGNIS 537.8 min klein nacht:0
-EREIGNIS 553.0 min klein viele:9
-EREIGNIS 563.5 min GROSS gross:1
-EREIGNIS 578.5 min klein platzlos
+EREIGNIS 328.3 min klein wanderer:4
+EREIGNIS 341.7 min GROSS gross:1
+EREIGNIS 357.8 min klein nacht:4
+EREIGNIS 371.8 min klein nacht:0
+EREIGNIS 387.2 min klein viele:4
+EREIGNIS 401.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 578.5 min klein wanderer:11
-EREIGNIS 593.0 min klein viele:10
-EREIGNIS 605.2 min klein wanderer:12
-EREIGNIS 616.8 min klein platzlos
+EREIGNIS 401.3 min klein wanderer:5
+EREIGNIS 413.0 min klein viele:5
+EREIGNIS 427.8 min GROSS gross:2
+EREIGNIS 441.8 min klein nacht:1
+EREIGNIS 457.0 min klein viele:6
+EREIGNIS 471.0 min klein wanderer:6
+EREIGNIS 485.0 min klein viele:7
+EREIGNIS 497.3 min GROSS gross:0
+EREIGNIS 508.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 616.8 min klein wanderer:0
-EREIGNIS 630.7 min GROSS gross:2
-EREIGNIS 645.8 min klein nacht:1
-EREIGNIS 661.0 min klein viele:11
-EREIGNIS 674.3 min klein platzlos
+EREIGNIS 508.3 min klein wanderer:7
+EREIGNIS 525.8 min klein nacht:2
+EREIGNIS 541.0 min klein viele:8
+EREIGNIS 557.0 min klein viele:9
+EREIGNIS 570.5 min GROSS gross:1
+EREIGNIS 585.8 min klein nacht:3
+EREIGNIS 597.8 min klein nacht:4
+EREIGNIS 610.0 min klein nacht:0
+EREIGNIS 622.0 min klein nacht:1
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 637.3 min GROSS gross:2
+EREIGNIS 650.7 min klein wanderer:8
+EREIGNIS 665.0 min klein viele:10
+EREIGNIS 676.3 min klein viele:11
+EREIGNIS 693.8 min klein nacht:2
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 707.0 min GROSS gross:0
+EREIGNIS 721.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 674.3 min klein wanderer:1
-EREIGNIS 686.7 min klein platzlos
+EREIGNIS 721.2 min klein wanderer:9
+EREIGNIS 733.0 min klein viele:12
+EREIGNIS 746.0 min klein wanderer:10
+EREIGNIS 761.2 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 686.7 min klein wanderer:2
-EREIGNIS 701.0 min klein viele:12
-EREIGNIS 713.0 min GROSS gross:0
-EREIGNIS 725.3 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 725.3 min klein wanderer:3
-EREIGNIS 741.8 min klein nacht:2
-EREIGNIS 755.3 min klein nacht:3
-EREIGNIS 766.7 min klein nacht:4
-EREIGNIS 778.2 min GROSS gross:1
-EREIGNIS 793.5 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 793.5 min klein wanderer:4
-EREIGNIS 809.0 min klein viele:13
-EREIGNIS 821.3 min klein viele:14
-EREIGNIS 837.8 min klein nacht:0
-EREIGNIS 850.2 min GROSS gross:2
-EREIGNIS 862.2 min klein nacht:1
+EREIGNIS 761.2 min klein wanderer:11
+EREIGNIS 775.7 min GROSS gross:1
+EREIGNIS 790.7 min klein nacht:3
+EREIGNIS 801.8 min klein nacht:4
+EREIGNIS 813.8 min klein nacht:0
+EREIGNIS 827.7 min klein nacht:1
+EREIGNIS 845.0 min klein viele:13
+EREIGNIS 859.8 min GROSS gross:2
 EREIGNIS 873.8 min klein nacht:2
-EREIGNIS 887.7 min klein nacht:3
-EREIGNIS 903.0 min klein wanderer:5
-EREIGNIS 918.2 min GROSS gross:0
-EREIGNIS 929.3 min klein platzlos
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 889.0 min klein viele:14
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 903.5 min klein wanderer:12
+EREIGNIS 917.0 min klein viele:15
+EREIGNIS 931.7 min GROSS gross:0
+EREIGNIS 945.8 min klein nacht:3
+EREIGNIS 961.0 min klein viele:16
+EREIGNIS 971.8 min klein nacht:4
+EREIGNIS 985.0 min klein viele:17
+EREIGNIS 997.3 min GROSS gross:1
+EREIGNIS 1010.7 min klein wanderer:0
+EREIGNIS 1025.7 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 929.3 min klein wanderer:6
-EREIGNIS 939.8 min klein viele:15
-EREIGNIS 953.0 min klein viele:16
-EREIGNIS 969.8 min klein nacht:4
-EREIGNIS 982.7 min GROSS gross:1
-EREIGNIS 993.8 min klein nacht:0
-EREIGNIS 1005.8 min klein nacht:1
-EREIGNIS 1021.0 min klein viele:17
-EREIGNIS 1033.0 min klein viele:18
-EREIGNIS 1043.5 min GROSS gross:2
-EREIGNIS 1055.5 min klein nacht:2
-EREIGNIS 1069.0 min klein viele:19
-EREIGNIS 1082.7 min klein wanderer:7
-EREIGNIS 1097.0 min klein viele:0
-EREIGNIS 1110.8 min GROSS gross:0
-EREIGNIS 1125.8 min klein nacht:3
-EREIGNIS 1141.2 min klein platzlos
+EREIGNIS 1025.7 min klein wanderer:1
+EREIGNIS 1041.8 min klein nacht:0
+EREIGNIS 1057.0 min klein viele:18
+EREIGNIS 1072.3 min GROSS gross:2
+EREIGNIS 1083.0 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1141.2 min klein wanderer:8
-EREIGNIS 1151.8 min klein nacht:4
-EREIGNIS 1165.0 min klein viele:1
-EREIGNIS 1176.8 min GROSS gross:1
-EREIGNIS 1187.3 min klein nacht:0
-EREIGNIS 1198.2 min klein nacht:1
-EREIGNIS 1210.8 min klein nacht:2
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-EREIGNIS 1225.0 min klein viele:2
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-EREIGNIS 1241.0 min klein viele:3
-EREIGNIS 1251.8 min GROSS gross:2
-EREIGNIS 1265.0 min klein platzlos
+EREIGNIS 1083.0 min klein wanderer:2
+EREIGNIS 1097.0 min klein viele:19
+EREIGNIS 1109.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1265.0 min klein wanderer:9
-EREIGNIS 1281.8 min klein nacht:3
-EREIGNIS 1294.5 min klein nacht:4
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-EREIGNIS 1306.3 min klein nacht:0
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-EREIGNIS 1317.5 min GROSS gross:0
-EREIGNIS 1330.5 min klein nacht:1
-EREIGNIS 1345.0 min klein viele:4
-EREIGNIS 1357.0 min klein viele:5
-EREIGNIS 1370.7 min klein wanderer:10
-EREIGNIS 1385.0 min klein viele:6
-EREIGNIS 1395.7 min GROSS gross:1
-EREIGNIS 1409.0 min klein platzlos
+EREIGNIS 1109.3 min klein wanderer:3
+EREIGNIS 1125.8 min klein nacht:1
+EREIGNIS 1139.5 min GROSS gross:0
+EREIGNIS 1151.8 min klein nacht:2
+EREIGNIS 1169.0 min klein viele:0
+EREIGNIS 1185.8 min klein nacht:3
+EREIGNIS 1199.2 min klein nacht:4
+EREIGNIS 1211.8 min GROSS gross:1
+EREIGNIS 1226.8 min klein wanderer:4
+EREIGNIS 1241.0 min klein viele:1
+EREIGNIS 1257.8 min klein nacht:0
+EREIGNIS 1271.7 min klein nacht:1
+EREIGNIS 1285.3 min GROSS gross:2
+EREIGNIS 1300.3 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1409.0 min klein wanderer:11
-EREIGNIS 1425.8 min klein nacht:2
-EREIGNIS 1441.0 min klein viele:7
-EREIGNIS 1457.0 min klein viele:8
-EREIGNIS 1472.2 min GROSS gross:2
-EREIGNIS 1487.3 min klein nacht:3
-EREIGNISUHR 25 h: 111 Ereignisse, 43 Arten
+EREIGNIS 1300.3 min klein wanderer:5
+EREIGNIS 1313.2 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1313.2 min klein wanderer:6
+EREIGNIS 1325.2 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1325.2 min klein wanderer:7
+EREIGNIS 1337.8 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1337.8 min klein wanderer:8
+EREIGNIS 1350.5 min GROSS gross:0
+EREIGNIS 1365.8 min klein nacht:2
+EREIGNIS 1381.0 min klein viele:2
+EREIGNIS 1395.0 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1395.0 min klein wanderer:9
+EREIGNIS 1408.7 min klein platzlos
+EREIGNIS zurueck platzlos
+EREIGNIS 1408.7 min klein wanderer:10
+EREIGNIS 1423.3 min GROSS gross:1
+EREIGNIS 1437.8 min klein nacht:3
+EREIGNIS 1453.0 min klein viele:3
+EREIGNIS 1465.0 min klein viele:4
+EREIGNIS 1477.0 min klein viele:5
+EREIGNIS 1493.0 min klein viele:6
+EREIGNISUHR 25 h: 107 Ereignisse, 43 Arten
 FUNDPLAN früher 179 Sachen auf einmal, jetzt im Schnitt 18.2
-ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 4285
-KLANG erzeugt in 594 ms
+ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 7760
+KLANG erzeugt in 1153 ms
 KLANG hk_holz_0_0    0.34 s  spitze 0.60  rms -22.7 dB
 KLANG hk_holz_0_1    0.34 s  spitze 0.58  rms -22.7 dB
 KLANG hk_holz_0_2    0.34 s  spitze 0.60  rms -22.7 dB
@@ -785,7 +1109,7 @@ INDUSTRIE selbsttest ok
 WERKBANK2 selbsttest ok
 SACHEN selbsttest ok
 MORGENROT 260 von 223350 Bäumen an Tag 3, in 24 Zonen
-WIESEN 4990 Büschel in 24 Blöcken, 11.4 ms je Block, Vorarbeit höchstens 1.7 ms
+WIESEN 4990 Büschel in 24 Blöcken, 21.8 ms je Block, Vorarbeit höchstens 3.6 ms
 ZONENLEUTE Platzsuche 0 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 2 Bäumen
@@ -796,19 +1120,19 @@ ERROR: Decompression failed.
 U163 KRUEMEL (125.3276, 0.0, 459.1031) Abstand Dorf 94
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-BOWLING gerade 10, schief 9, Rand 0, Zufall 5.2, alle zehn 21 von 200
+BOWLING gerade 10, schief 9, Rand 0, Zufall 5.6, alle zehn 29 von 200
 TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
-KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [3, 5]
+KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [1, 7]
 RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
-SCHNEEBALL Vorsprung im Schnitt: { "wirft": 11.0, "nichts": -7.66666666666667 }
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 9.33333333333333, "nichts": -7.33333333333333 }
 FERNORT momo Zone 12 (-553.6817, 0.0, 401.191) Bäume weg 0 Fehler: []
 FERNORT popcorn Zone 16 (185.0447, 0.0, -467.004) Bäume weg 0 Fehler: []
 FERNORT hatschi Zone 19 (-1126.908, 0.0, 428.8929) Bäume weg 0 Fehler: []
-WOLKENSCHAFE drin nach 30 s: 15
+WOLKENSCHAFE drin nach 23 s: 15
 FERNORT schafe Zone 20 (919.1783, 0.0, -125.276) Bäume weg 0 Fehler: []
 FERNORT kranich Zone 21 (618.6616, 0.0, 1209.189) Bäume weg 0 Fehler: []
 FERNORT vogelband Zone 7 (178.8581, 0.0, 582.1035) Bäume weg 0 Fehler: []
-INSELKONZERT 24 Gäste, Fehler: []
+INSELKONZERT 60 Gäste, Fehler: []
 EINFALL Platz FernMomoLogik (-553.6817, 0.0, 401.191) Bäume 0
 EINFALL Platz FernPopcornLogik (185.0447, 0.0, -467.004) Bäume 0
 EINFALL Platz FernHatschiLogik (-1126.908, 0.0, 428.8929) Bäume 0
@@ -892,7 +1216,7 @@ BURG 46 Treffer allein
 WALDWUNSCH burg Zone 5 frei 4.2 []
 WUENSCHE ["ziel1 2.50 K", "ziel2 3.80 K", "ziel3 3.00 K", "tanzboden 700", "glitzerkugel 1.10 K", "tier_tukan 4.10 K", "tier_krokodil 3.50 K", "tier_affe 3.00 K", "tier_schildkroete 2.40 K", "seifenblasen 2.80 K", "regenbogen 2.00 K", "klopsine 2.80 K", "krabbe 2.30 K", "krabben_kinder 1.80 K", "krabben_hut 1.90 K", "blechdrache 2.20 K", "drachen_baby 2.30 K", "drachen_feuer 3.20 K", "schaukelstuhl 2.50 K", "riesen_katze 2.80 K", "riesen_lampe 3.30 K", "kettenflieger 4.30 K", "gluehglas 3.90 K", "pilz_kapelle 2.60 K", "sumo 4.60 K", "sumo_huhn 3.90 K", "blueten_kanone 6.00 K", "riesenrad 8.40 K", "rad_lichter 6.00 K", "rad_musik 7.20 K", "sternrakete 10.4 K", "feuer_stern 8.00 K", "feuer_kapi 5.30 K", "holzriese 18.1 K", "riese_hut 11.2 K", "riese_herz 11.2 K", "burg 247 K", "burg_turm 1.00 Mio", "burg_gang 897 K", "burg_saal 692 K", "burg_schleuder 254 K", "burg_drache 295 K"] Zonen-Preise ["7.83 K", "9.90 K", "12.5 K", "15.8 K", "20.9 K", "27.7 K", "36.6 K", "48.5 K", "64.1 K", "84.9 K", "112 K", "148 K", "196 K", "259 K", "343 K", "455 K", "602 K", "796 K", "1.05 Mio", "1.39 Mio"]
 CAMPBESUCH hängen: []
-KLAVIER 32.0 s Musik in 166 ms, 689 kB
+KLAVIER 32.0 s Musik in 352 ms, 689 kB
 FERNORT streit Zone 3 (135.8377, 0.0, 318.5351) Bäume weg 0 Fehler: []
 FERNORT netz Zone 5 (-119.5787, 0.0, 131.8999) Bäume weg 0 Fehler: []
 FERNORT schlange Zone 2 (111.8896, 0.0, 299.9361) Bäume weg 12 Fehler: []
@@ -909,7 +1233,7 @@ GROSSTIER TanteEmma je freie Zone ab 3: [17, 18, 31, 38, 45, 66, 66]
 GROSSTIER TanteEmma: 66 m Weg, Zone 6 bis 8, engste Stelle 2.9 m (halbe Breite 2.6)
 GROSSTIER Wummbo je freie Zone ab 7: [30, 39, 39]
 GROSSTIER Wummbo: 39 m Weg, Zone 7 bis 7, engste Stelle 5.9 m (halbe Breite 5.0)
-DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 254 ms, längster 10 ms
+DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 474 ms, längster 19 ms
 FERNORT domino Zone 6 (223.5897, 0.0, 389.7235) Bäume weg 0 Fehler: []
 FERNORT tilda Zone 1 (-82.38013, 0.0, 299.2738) Bäume weg 6 Fehler: []
 KULLERTAL Strecke 752 m, Abkürzung 106 statt 138 m
@@ -920,13 +1244,13 @@ EISANGELN alle zehn nach 13 Zügen
 DACKELSCHLITTEN 46 m, ohne Wurst 57 s, mit Wurst 26 s
 BOBFAHRT 474 m, ohne Lenken [41.1, 3, 15.4], gut gelenkt [32.2, 0, 17.1] [Sekunden, umgekippt, m/s]
 EISHOCKEY Pinguine allein: Tor 1 nach 46 s
-SEIFENKISTE Zeiten { "[0, 0, 0, 0]": 45.1, "[1, 2, 0, 5]": 43.2, "[2, 0, 1, 2]": 44.1, "[3, 1, 2, 1]": 40.9, "[4, 3, 2, 4]": 42.7, "[3, 3, 2, 2]": 41.8 }
+SEIFENKISTE Zeiten { "[0, 0, 0, 0]": 45.0, "[1, 2, 0, 5]": 43.2, "[2, 0, 1, 2]": 44.2, "[3, 1, 2, 1]": 40.6, "[4, 3, 2, 4]": 42.3, "[3, 3, 2, 2]": 41.8 }
 YETI Zone 3, Socke 39 m weg
 FERNORT yeti Zone 3 (135.4444, 0.0, 319.4545) Bäume weg 0 Fehler: []
-REGIE Zone 1: Platz in 21 von 30 Fällen
-REGIE Zone 2: Platz in 27 von 30 Fällen
+REGIE Zone 1: Platz in 26 von 30 Fällen
+REGIE Zone 2: Platz in 25 von 30 Fällen
 REGIE Zone 3: Platz in 28 von 30 Fällen
-REGIE Zone 6: Platz in 16 von 30 Fällen
+REGIE Zone 6: Platz in 15 von 30 Fällen
 FERNORT telefon Zone 2 (108.6143, 0.0, 191.0782) Bäume weg 9 Fehler: []
 FERNORT maulwurf Zone 1 (63.8928, 0.0, 195.7791) Bäume weg 8 Fehler: []
 FERNORT windrad Zone 5 (-118.0041, 0.0, 130.6668) Bäume weg 0 Fehler: []
@@ -942,51 +1266,26 @@ FERNORT krimi Zone 11 (-545.1646, 0.0, 362.0964) Bäume weg 0 Fehler: []
 FERNORT loch8 Zone 8 (-467.575, 0.0, 250.0381) Bäume weg 0 Fehler: []
 FERNORT loch10 Zone 10 (397.1431, 0.0, 433.4477) Bäume weg 0 Fehler: []
 FERNORT loch13 Zone 13 (568.3071, 0.0, 35.68153) Bäume weg 0 Fehler: []
-RIESEN217 ohne Platz: [], Suche je Zone 8 ms
+RIESEN217 ohne Platz: [], Suche je Zone 17 ms
 RIESEN217 reine Hackzeit: allein 105 s, zu zweit 178 s, zu viert 214 s
 LICHTUNG216 Platz gefunden: 8 von 8
-NACHTGLUT 85 Pflanzen, 25 Felder in 13.3 ms
+NACHTGLUT 183 Pflanzen, 25 Felder in 58.5 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.1, Aufbau 2.4 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 0.2 ms
+NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 8.5 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 0.2 ms
+NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 5.8 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 0.2 ms
+NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 5.6 ms
 NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
-NACHTREGIE nachtparty Radius 4.7, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 3.8 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
-NACHTREGIE nachtparty Radius 4.7, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 1.2 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
-NACHTREGIE nachtparty Radius 4.0, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 5.1 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
-NACHTREGIE Platz gefunden: 12 von 12, im Schnitt 12 Bilder zu 1,5 ms
+NACHTREGIE Platz gefunden: 11 von 12, im Schnitt 19 Bilder zu 1,5 ms
 WALDPLATZ { "stiefel": 25, "versteck": 71, "schwer": 50, "ding": 292, "zerhau": 165, "knochen": 12 }, Anfang 0 ms, längster Schritt 0 ms, Fehler: []
 U125 SELBSTTEST 290 Module, Fehler: []
-TIPPS passend in Zone 1, 3, 8, 25: [199, 308, 377, 459]
-ZIELKARTE 181 Zustände, Arten ["faellen", "leisten", "sparen", "zone", "waechter", "mega", "voll", "neu", "lumi", "wunder"]
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+TIPPS passend in Zone 1, 3, 8, 25: [195, 304, 373, 455]
+ZIELKARTE 177 Zustände, Arten ["faellen", "leisten", "sparen", "zone", "waechter", "mega", "voll", "neu", "lumi", "wunder"]
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -997,20 +1296,6 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -1042,25 +1327,9 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -1073,52 +1342,6 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -1162,17 +1385,9 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -1180,137 +1395,7 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -1324,33 +1409,11 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -1412,6 +1475,16 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
@@ -1423,6 +1496,176 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -1494,6 +1737,92 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
@@ -1611,22 +1940,21 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 FAEHIG selbsttest []
-U107 fenster+fabrik+minikarte geprueft, gemalt=0
+U107 fenster+fabrik+minikarte geprueft, gemalt=366
 fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +257.574239999522 { "Bretter": 20, "Geld": 257.57424 }
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 WARNING: incorrect header check
      at: decompress_dynamic (core/io/compression.cpp:323)
 ERROR: Decompression failed.
    at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
 PROBE ENDE Zone 2
 PROBE ENDE Zone 2
-RIESEN217 steht in Zone 5
-FAHRER Runde in 127 s, 8 Stämme, 1.64 K Geld
-Figur: höchstens 6238 Dreiecke, 90 Netze gemerkt
+FAHRER Runde in 127 s, 8 Stämme, 1.70 K Geld
+Figur: höchstens 6460 Dreiecke, 90 Netze gemerkt
 ERROR: Attempt to call RPC with unknown peer ID: 71.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 72.
@@ -1635,13 +1963,13 @@ ERROR: Attempt to call RPC with unknown peer ID: 73.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 76.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-NEBELTAL selbsttest ok, Stufen 5 Äxte 10
-SELFTEST FAIL ["fingertext tipps.gd:20: Tipp: [Karte] öffnet die große Weltkarte. Mit dem Mausrad zoomst du, bis du jeden Baum und jedes Gebäude im Camp siehst.", "fingertext tipps.gd:76: Tipp: Der Knopf oben rechts wechselt die Ansicht, das Mausrad zoomt.", "fingertext en.json: Tip: [Map] opens the big world map. Zoom in with the mouse wheel until you see every tree and every building in camp.", "fingertext en.json: Tip: The button at the top right switches the view, the mouse wheel zooms."] id=1 players=1 money=1.10 Mio tool=0 trees=223350 alive=220943 drops=268 specials=2
+NEBELTAL selbsttest ok, Stufen 5 Äxte 11
+SELFTEST OK [] id=1 players=1 money=1.10 Mio tool=0 trees=223350 alive=221029 drops=209 specials=2
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-ERROR: 6 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
 ERROR: 12 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
 WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
      at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
@@ -1667,11 +1995,11 @@ WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted 
      at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
 WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
      at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
-ERROR: 20 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
-ERROR: 5 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 18 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
 ERROR: 12 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 40 resources still in use at exit (run with --verbose for details).
+ERROR: 38 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=410
+FERTIG code=0 sekunden=495
