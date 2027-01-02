@@ -382,11 +382,10 @@ func _lade_ruhig(ab: int, ziel: float, hoechstens := LADE_MAX_MS) -> void:
 
 ## Update 196: Sichtweiten und große Netze gleich hinter dem Ladebild (vorher eine Minute lang nebenbei, am Handy ruckelte es so lange)
 func _welt_aufraeumen() -> void:
-	if main.mobile:  # was sonst mitten im Laufen lädt und das Bild anhält
-		for z in range(maxi(1, main.unlocked_zone - 2), mini(main.MAX_ZONE, main.unlocked_zone + 1) + 1):
-			if main.funktionen:
-				main.funktionen.zonenleute.ort(z)
-			await get_tree().process_frame
+	for z in range(maxi(1, main.unlocked_zone - 2) if main.mobile else 1, mini(main.MAX_ZONE, main.unlocked_zone + (1 if main.mobile else 3)) + 1):  # was sonst mitten im Laufen rechnet und das Bild anhält, je Zone bis 40 ms
+		if main.funktionen:
+			main.funktionen.zonenleute.ort(z)
+		await get_tree().process_frame
 	main.perf_us = main.netze.SCHRITT_EILIG_HANDY if main.mobile else main.netze.SCHRITT_EILIG  # vor dem Warten: ein Durchgang aus dem Menü läuft sonst mit 1,5 ms je Bild zu Ende
 	while main.perf_laeuft:
 		await get_tree().process_frame
