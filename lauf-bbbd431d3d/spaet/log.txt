@@ -1,14 +1,14 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 223
-Bäume: 222799  ms: 15604
-Welt gebaut in 30823 ms
+Bäume: 222700  ms: 11131
+Welt gebaut in 26182 ms
 SPAETZWEI Host ok   Duellplatz steht
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 223
-Bäume: 222799  ms: 16260
-Welt gebaut in 32708 ms
+Bäume: 222700  ms: 11396
+Welt gebaut in 27241 ms
 OFFEN Tree\'s a Crowd
 OFFEN Tiki
 OFFEN Quaki
@@ -18,16 +18,18 @@ OFFEN Kunz
 OFFEN WASD
 OFFEN Shift
 OFFEN Tab
-OFFEN Lumberjack2
+OFFEN Lumberjack0
 OFFEN The caravan arrives
 OFFEN in 12 minutes.
+OFFEN Hilde
 OFFEN Kalle
-OFFEN Wilma
-OFFEN Lumberjack2 2
-OFFEN Welcome to Lumberjack2!
+OFFEN Gustav
+OFFEN Lumberjack0 2
+OFFEN Welcome to Lumberjack0!
 OFFEN Follow the arrows and say hello!
 OFFEN in 10 minutes.
 OFFEN residents
+SPAETZWEI Gast ok   225 Stationen stehen gewachsen da
 SPAETZWEI Gast ok   14 Freund sitzt am Feuer { 1: 2 }
 SPAETZWEI Gast ok   15 Steinbaum ist zerbrochen
 SPAETZWEI Gast ok   15 Erzfels ist zerbrochen
@@ -49,20 +51,24 @@ SPAETZWEI Gast ok   23 Dafür braucht ihr 6 Scheite. Ihr habt 2. Fäll Bäume hi
 SPAETZWEI Gast ok   23 Das gehört Mia. Nur der Besitzer oder der Gastgeber kann es einpacken. -> This belongs to Mia. Only the owner or the host can pack it up.
 OFFEN statt
 SPAETZWEI Gast ok   23 In dieser Runde gilt: Die Affen haben die Äxte, Alles doppelt so groß, Nur Nacht, Tauschen statt Geld. -> Rules in this round: The monkeys have the axes, Everything twice as big, Night only, Trade statt money.
+OFFEN Bobo
+SPAETZWEI Host ok   225 beim Beitreten: Dorf 3/3, Stationen { "schmiede": 3, "muehle": 2, "garage": 5, "rucksack": 1, "huette": 1, "trophaeen": 1, "werkbank": 1 }/{ "schmiede": 3, "muehle": 2, "garage": 5, "rucksack": 1, "huette": 1, "trophaeen": 1, "werkbank": 1 }
 SPAETZWEI Host ok   Gast hat nachgesehen
 SPAETZWEI Host ok   Runen des Gastes
 SPAETZWEI Host ok   Kokosnuss am Gürtel des Gastes
-OFFEN Bobo
-OFFEN Fritz
+SPAETZWEI Gast ok   225 Mühle wächst beim Gast mit
 SPAETZWEI Gast ok   Schritt band
+SPAETZWEI Host FEHLT 225 danach: Dorf 3/3, Stationen { "schmiede": 3, "muehle": 4, "garage": 5, "rucksack": 1, "huette": 1, "trophaeen": 1, "werkbank": 1 }/{ "schmiede": 3, "muehle": 2, "garage": 5, "rucksack": 1, "huette": 1, "trophaeen": 1, "werkbank": 1 }
 OFFEN zusammen
 SPAETZWEI Host ok   Host übt an der Bahn
-SPAETZWEI Host ok   Gast steht an der zweiten Bahn
 SPAETZWEI Gast ok   28 Gast übt mit
+SPAETZWEI Host ok   Gast steht an der zweiten Bahn
+OFFEN The village has grown
+OFFEN TIMBER VILLAGE!
 SPAETZWEI Gast ok   Schritt zirkus
 SPAETZWEI Gast ok   29 Auftritt läuft
 SPAETZWEI Host ok   Gast klatscht
-OFFEN ◀ Lumberjack2
+OFFEN ◀ Lumberjack0
 SPAETZWEI Gast ok   Schritt dosen
 SPAETZWEI Host ok   Gast stellt sich an
 SPAETZWEI Host ok   Gast ist als Nächster dran
@@ -83,7 +89,7 @@ SPAETZWEI Host ok   Tageslohn genau einmal
 SPAETZWEI Gast ok   Schritt ende
 SPAETZWEI Gast ok   33 Ziel für heute bezahlt, eine Goldene Frucht 0 -> 1
 SPAETZWEI Host ok   Gast hat alles gesehen
-SPAETZWEI ENDE OK
+SPAETZWEI ENDE FAIL ["225 danach: Dorf 3/3, Stationen { \"schmiede\": 3, \"muehle\": 4, \"garage\": 5, \"rucksack\": 1, \"huette\": 1, \"trophaeen\": 1, \"werkbank\": 1 }/{ \"schmiede\": 3, \"muehle\": 2, \"garage\": 5, \"rucksack\": 1, \"huette\": 1, \"trophaeen\": 1, \"werkbank\": 1 }"]
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
@@ -96,4 +102,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=118
+FERTIG code=0 sekunden=106
