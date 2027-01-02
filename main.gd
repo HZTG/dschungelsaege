@@ -5685,6 +5685,8 @@ const OHNE_BLATT := ["juwel", "rucksack3d", "tippbuch", "holztafel"]
 
 
 func open_overlay(kind: String) -> void:
+	for o in overlay_body.find_children("*", "OptionButton", true, false):  # offene Auswahl erst zuklappen: mitsamt dem Fenster gelöscht, stürzt Godot ab
+		o.get_popup().hide()
 	var was := overlay_kind
 	overlay_kind = kind
 	if kind != was:
@@ -6261,7 +6263,7 @@ func _shop_icon(kind: String) -> String:
 
 func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	var can := money >= price
-	var t: String = guistil.roh(desc).replace("->", "→")
+	var t := tr(desc).replace("->", "→")
 	var pfeil := t.find("→")  # Update 39: der neue Wert grün und fett
 	if pfeil >= 0:
 		var ende := t.find(".", pfeil)
@@ -12230,8 +12232,11 @@ func _selftest() -> void:
 		var sp: String = SPRACHE.new().selbsttest()
 		if sp != "":
 			fails.append("sprache " + sp)
+		var nf: bool = SPRACHE.nur_finger
+		SPRACHE.nur_finger = false
 		var englisch: Translation = SPRACHE.new()
-		if not SPRACHE.nur_finger:  # Namen, die in Sätze eingesetzt werden, brauchen einen eigenen Eintrag
+		SPRACHE.nur_finger = nf
+		if not mobile:  # Namen, die in Sätze eingesetzt werden, brauchen einen eigenen Eintrag
 			var namen: Array = ZONES.slice(1).map(func(e): return e.wood) + funktionen.campmusik.TITEL
 			for liste in [ZONES.slice(1), PIECES, BOSSES, ITEMS.values(), BUILDINGS.values()]:
 				namen += liste.map(func(e): return e.name)
