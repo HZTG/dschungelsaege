@@ -1469,8 +1469,10 @@ func posen(sp: Array) -> void:
 				main.film.beenden()
 			main.local_player.position = tafel_ort(k) + Vector3(0, 0.5, -4)
 			await warte.call(0.3)
+			main.prog.baustelle.clear()
+			for alt in stellen.keys():
+				_weg(alt)
 			main.prog.gebaut[k] = true
-			_weg(k)
 			zeigen(k, _grund(k))
 			while main.film.an and main.film.t < 3.4:
 				await get_tree().process_frame

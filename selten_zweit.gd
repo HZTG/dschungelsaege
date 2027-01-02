@@ -242,6 +242,8 @@ func _stuempfe(z: int) -> Array:
 
 
 func _haken(ada: int) -> void:
+	main.stoerer.aus = true       # Tukan, Waschbär und Ferkel nehmen auch Stämme
+	main.stoerer.alle.clear()
 	for wer in [1, ada]:  # erst ich und Ada hilft, dann Ada allein
 		var l := _stuempfe(2 if wer == 1 else 3)
 		var i: int = l[0]
@@ -250,7 +252,7 @@ func _haken(ada: int) -> void:
 		main.wood_store = 0
 		for p in [1, ada]:
 			main._set_carry_list(p, [])
-			main.klau_zeit[p] = float(main.prog.get("spielzeit", 0.0)) + 600.0   # kein Affe zählt hier mit
+			main.klau_zeit[p] = float(main.prog.get("spielzeit", 0.0)) + 60.0   # kein Affe klaut hier mit (_gerade_beklaut gilt nur bis NEU_RUHE voraus)
 		for k in 14:
 			main._server_spawn_drop(o + Vector3(2.0 + 0.4 * (k % 5), 0.3, 0.5 * (k / 5)), "holz", 10.0, 2)
 		var neben: Vector3 = o + Vector3(0, 0.2, main.tree_r(i) + 1.0)

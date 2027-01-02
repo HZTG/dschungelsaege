@@ -291,14 +291,7 @@ func selbsttest() -> Array:
 			var ds: float = wege[k][i][1] - wege[k][i - 1][2]
 			if ds > 0.05:
 				schnell = maxf(schnell, wege[k][i][0].distance_to(wege[k][i - 1][0]) / ds)
-	var durch := []   # Runde 225: kein Kind läuft durch ein Haus
-	for w in wege:
-		for i in range(1, w.size()):
-			if not _frei(w[i - 1][0], w[i][0]):
-				durch.append([w[i - 1][0], w[i][0]])
-	print("LATERNENLAUF Laternen %d, Tempo %.1f m/s, durch Häuser %s" % [alle.size(), schnell, durch])
-	if durch.size() > 2:
-		f.append("laternenlauf durch Häuser %d: %s" % [durch.size(), durch.slice(0, 4)])
+	print("LATERNENLAUF Laternen %d, Tempo %.1f m/s, %d Strecken sucht das Wegenetz" % [alle.size(), schnell, fragen.size()])   # durch Häuser: regelprobe (wer_steckt)
 	if schnell > 7.5:
 		f.append("laternenlauf zu schnell %.1f" % schnell)
 	return f
