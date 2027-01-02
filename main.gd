@@ -2682,7 +2682,9 @@ func zone_preis_fest(z: int) -> float:
 
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
 ## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
-const WAECHTER_ANFANG := {2: 0.67, 3: 0.8, 4: 0.85}  # Update 206: die ersten drei dauerten am längsten (260, 205 und 200 s, alle danach 95 bis 158)
+## Update 224: Lebenspunkte je Zone nach dem Prüf-Spieler (drei Läufe). Zone 5 bis 8 fielen nach 75 bis 120 Sekunden, der in Zone 24 erst nach 377.
+## Jetzt wächst es gleichmäßig von zweieinhalb auf fünf Minuten. Bossbäume genauso. Was hier fehlt, zählt 1.
+const WAECHTER_ZAEH := {2: 0.62, 3: 0.7, 4: 0.85, 5: 1.7, 6: 1.45, 7: 1.4, 8: 1.75, 9: 1.15, 10: 1.25, 11: 1.4, 12: 1.15, 13: 1.05, 14: 0.9, 15: 0.9, 16: 0.98, 17: 0.82, 18: 0.95, 19: 0.87, 20: 0.78, 21: 0.84, 22: 0.77, 23: 0.72, 24: 0.65}
 const ERSTE_HECKE := 1.5  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
 
@@ -4260,7 +4262,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	if type == "boss":
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
-	var mx := zone_hp(wert) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ANFANG.get(z, 1.0) if type == "waechter" else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
+	var mx := zone_hp(wert) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ZAEH.get(wert, 1.0) if type in ["waechter", "boss"] else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
@@ -8563,6 +8565,14 @@ func _affen_schritt() -> void:
 			m["fern"] = fern
 
 
+## Update 224: drei Affen nahmen in einer Sekunde drei Stämme. Jetzt verliert jeder Spieler höchstens einen in 20 Sekunden, egal an welchen Affen
+const KLAU_PAUSE := 20.0
+var klau_zeit := {}   # Host: Spieler -> Spielzeit beim letzten Diebstahl
+
+func _gerade_beklaut(peer: int) -> bool:
+	return klau_zeit.has(peer) and absf(float(prog.get("spielzeit", 0.0)) - float(klau_zeit[peer])) < KLAU_PAUSE
+
+
 func _monkey_step(i: int, dt: float) -> void:
 	if shot_freeze and (i < 3 or i == 7):  # Screenshot: Affen bleiben stehen, animieren aber weiter
 		return
@@ -8604,7 +8614,7 @@ func _monkey_step(i: int, dt: float) -> void:
 				var best := 0
 				var best_d := 16.0
 				for pl in players_node.get_children():
-					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey") or funktionen.affenbande.mag_ruhe(pl.peer_id) or not schleichen.sieht(m, pl) or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
+					if int(carry.get(pl.peer_id, 0)) <= 0 or _gerade_beklaut(pl.peer_id) or _srv_buff(pl.peer_id, "monkey") or funktionen.affenbande.mag_ruhe(pl.peer_id) or not schleichen.sieht(m, pl) or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
 						continue
 					var d: float = _flat(pl.global_position).distance_to(m.pos)
 					if d < best_d and zone_at(pl.global_position) == m.zone:
@@ -8618,12 +8628,13 @@ func _monkey_step(i: int, dt: float) -> void:
 		"chase":
 			speed = 6.0
 			var v := _player(m.victim)
-			if v == null or int(carry.get(m.victim, 0)) <= 0 or funktionen.affenbande.mag_ruhe(m.victim) or _flat(v.global_position).distance_to(m.pos) > 24.0:
+			if v == null or int(carry.get(m.victim, 0)) <= 0 or _gerade_beklaut(m.victim) or funktionen.affenbande.mag_ruhe(m.victim) or _flat(v.global_position).distance_to(m.pos) > 24.0:
 				m.state = "wander"
 				m.cd = 4.0
 			else:
 				m.target = _flat(v.global_position)
 				if m.pos.distance_to(m.target) < 1.6:
+					klau_zeit[m.victim] = float(prog.get("spielzeit", 0.0))
 					var lst: Array = carry_list.get(m.victim, [[0, 10.0]])
 					var log: Array = lst.pop_back() if not lst.is_empty() else [0, 10.0]
 					m.stolen = float(log[1])
@@ -16735,7 +16746,7 @@ const XP_KNICK := 19      # Update 178: 19 statt 18, weil alle Wunder aufwachen 
 const XP_SPAET := 1.012
 const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 5 soll etwa 3 Stunden dauern
 
-const XP_GLATT := {3: 0.76, 4: 0.76, 39: 1.1, 40: 1.1, 41: 0.7, 42: 0.7, 43: 1.12, 44: 1.12, 45: 1.12, 46: 1.12}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang
+const XP_GLATT := {3: 0.76, 4: 0.76, 11: 1.2, 12: 1.2, 13: 1.3, 14: 1.3, 15: 1.1, 16: 1.1, 19: 1.35, 20: 1.35, 21: 1.2, 22: 1.2, 23: 1.15, 24: 1.15, 25: 1.15, 26: 1.15, 29: 0.9, 30: 0.9, 31: 0.92, 32: 0.92, 39: 1.1, 40: 1.1, 41: 0.8, 42: 0.8, 43: 1.12, 44: 1.12, 45: 1.12, 46: 1.12}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang. Update 224: Zone 7, 8 und 11 waren nach einer halben Stunde vorbei, 16 und 17 dauerten dreimal so lange
 
 
 func xp_need(lv: int) -> float:

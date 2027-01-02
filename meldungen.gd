@@ -26,13 +26,15 @@ const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGESBONUS", "Holzpreise:", "NEU 
 const AB_ZONE_2 := ["NEUER REKORD", "TAGESBONUS", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Holzqualität:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
 	"Freunde im selben WLAN", "ERFOLG:"]
-## Update 178: Nettes, das ständig passiert. Davon kommt alle drei Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
-const BEIWERK := ["NEUER REKORD", "Holzbank:", "Holzqualität:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
-	"Opas Axt hat sich", " fällt jetzt Bäume in Zone ", " und arbeitet etwas schneller", "Eure Axt", "Das Luftschiff fliegt weiter", " zerlegt: +", "Aus dem Fund werden Axtsplitter",
-	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
+## Update 178: Nettes, das ständig passiert. Davon kommt alle fünf Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
+const BEIWERK := ["NEUER REKORD", "Holzqualität:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
+	"Opas Axt hat sich", " und arbeitet etwas schneller", "Eure Axt", " zerlegt: +", "Aus dem Fund werden Axtsplitter",
+	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "-Samen! Bring ihn",
 	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "ERFOLG:", "TAGESBONUS", "längeren Bart!",
-	"Freunde im selben WLAN", "Tipp: "]
-const BEI_PAUSE := 180.0
+	"Freunde im selben WLAN", "Tipp: ", "RUHMESHALLE:", "ist vieles billiger", "Neues Thema beim", "hängt ein neues Plakat", "ist zurück und hat ins Regal", "Die Baukapis sind bereit", "Mega-Baum hat sich gerührt"]
+const BEI_PAUSE := 300.0
+## Update 224: das sieht man sowieso (im Regal, am Geldzähler, am Himmel, am Helfer selbst), darum sagt es keiner mehr
+const SIEHT_MAN := [" Rohstoffe ins Regal geräumt", "Holzbank: +", "Das Ereignis ist vorbei", "Das Luftschiff fliegt weiter", " fällt jetzt Bäume in Zone "]
 const EILIG := ["Ein Affe hat", "Ein Tukan sitzt", "Ein Ferkel hat", "BÖRSENGLOCKE!"]  # sofort oder gar nicht, jede Art höchstens alle zehn Minuten
 const ART_PAUSE := 600.0
 
@@ -117,9 +119,12 @@ func _teile(t: String) -> Array:
 	return teile if not teile.is_empty() else [t]
 
 
-## Update 178: was man selbst kauft, sieht man schon im Fenster. Nur die Freunde bekommen es gesagt.
+## Update 178: was man selbst kauft, sieht man schon im Fenster. Nur die Freunde bekommen es gesagt. Update 224: genauso, was man selbst ausbaut,
+## am Holzbrett bezahlt oder verkauft
 func _selbst_gekauft(t: String) -> bool:
 	var ich: String = main._pname(main._my_id())
+	if t.begins_with(ich + " hat ") and (" hat Teil " in t or " Holz verkauft: +" in t or "ausgebaut" in t or " hat etwas für alle gekauft" in t):
+		return true
 	return (t.begins_with(ich + ": ") and " Stufe " in t) or t.begins_with(ich + " lässt bauen: ") or (t.begins_with(ich + " hat ") and t.ends_with(" gekauft!"))
 
 
@@ -193,7 +198,7 @@ func _nach() -> Array:
 
 
 func klein(t: String) -> void:
-	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _spaeter(t, [t]) or _gebremst(t):
+	if _selbst_gekauft(t) or SIEHT_MAN.any(func(n): return n in t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _spaeter(t, [t]) or _gebremst(t):
 		return
 	_klein(t)
 
@@ -645,8 +650,10 @@ func selbsttest() -> Array:
 	bei_ab = 0.0
 	schlange = []
 	klein("NEUER REKORD!  Test")
-	klein("Horst fällt jetzt Bäume in Zone 3")
-	if not schlange.is_empty() or _beiwerk() != "Horst fällt jetzt Bäume in Zone 3" or _beiwerk() != "":
+	klein("Horst ist jetzt Level 3 und arbeitet etwas schneller.")
+	klein("Horst hat 9 Rohstoffe ins Regal geräumt.")
+	klein(main._pname(main._my_id()) + " hat 9 Holz verkauft: +5 Geld")
+	if not schlange.is_empty() or _beiwerk() != "Horst ist jetzt Level 3 und arbeitet etwas schneller." or _beiwerk() != "":
 		f.append("meldungen: Beiwerk nicht gebremst oder Seltenes nicht zuerst")
 	klein("Der WÄCHTER von Zone 3 ist gefallen!")
 	klein("Ein Affe hat Mia ein Holz geklaut!")
