@@ -79,6 +79,11 @@ func phase() -> String:
 	return "geht"
 
 
+## Update 224: kommt sie in höchstens s Sekunden oder zieht gerade ein? Dann fängt nichts anderes an (ereignisuhr.gd)
+func zieht_ein(s: float) -> bool:
+	return besuchstag() and not main.baustellen.zu("Karawane") and _t() > KOMMT - s / main.DAY_SECONDS and _t() < OFFEN
+
+
 func offen() -> bool:
 	return phase() == "offen"
 
