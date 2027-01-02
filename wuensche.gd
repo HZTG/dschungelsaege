@@ -553,7 +553,7 @@ func selbsttest() -> Array:
 			req_kaufen(id)
 			main.money += preis(id)
 			req_kaufen(id)  # die Bau-Kapis arbeiten noch
-			if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or id in offen() or bau_min(wo) != 12:
+			if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or id in offen() or bau_min(wo) != roundi(BAUZEIT / 60.0):
 				f.append("wunsch %s Teil %d" % [id, n + 1])
 			_bauen(BAUZEIT)
 			if bau_min(wo) > 0 or not id in offen():
