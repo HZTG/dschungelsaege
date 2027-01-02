@@ -204,7 +204,7 @@ func fund_fx() -> void:
 
 ## Ist in der Zone sonst alles gefunden, macht Lumi neugierig
 func _rufen(delta: float) -> void:
-	if gerufen == int(main.season) or entdeckt():
+	if gerufen == int(main.season) or entdeckt() or main.anfangs_ruhe():  # Lumi hat in den ersten zehn Minuten genug zu sagen
 		return
 	var pp: Vector3 = main.local_player.global_position
 	if main.cave_of(pp) >= 0 or main.zone_at(pp) != wild:

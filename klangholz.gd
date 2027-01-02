@@ -126,15 +126,16 @@ static func welle(z: int) -> AudioStreamWAV:
 	return a
 
 
-func _rechne(z: int) -> void:
-	_neu[z] = welle(z)
+func _rechne(z: int, hin: Array) -> void:
+	hin.append(welle(z))
 
 
 func vorbereiten(i: int) -> void:
 	var z := i - AB
 	if headless or z < 1 or z > N or klaenge.has(z) or arbeit.has(z):
 		return
-	arbeit[z] = WorkerThreadPool.add_task(_rechne.bind(z))
+	_neu[z] = []  # für jede Aufgabe eine eigene Liste: zwei zugleich in dieselbe zu schreiben, ließ Godot abstürzen
+	arbeit[z] = WorkerThreadPool.add_task(_rechne.bind(z, _neu[z]))
 
 
 ## Der Klang für campmusik.klinge oder null, solange noch gerechnet wird
@@ -270,7 +271,8 @@ func _process(delta: float) -> void:
 		if WorkerThreadPool.is_task_completed(arbeit[z]):
 			WorkerThreadPool.wait_for_task_completion(arbeit[z])
 			arbeit.erase(z)
-			klaenge[z] = _neu[z]
+			klaenge[z] = _neu[z][0]
+			_neu.erase(z)
 	if not ort_da() or headless:
 		return
 	_regal()

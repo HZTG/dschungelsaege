@@ -15,6 +15,7 @@ const ZIPFEL := 16.0
 const FERN := 11.0            # ab hier kleinere Schrift
 const TAKT := 0.1
 const HART := INF
+const KURZ := 18              # "HONK!" darf gleich wieder weg und steht nicht unter Nachlesen
 
 var main: Node
 var flaeche: Control
@@ -91,10 +92,10 @@ static func weite(b: Label3D) -> float:
 func _suchen(cam: Camera3D) -> void:
 	var kand := []
 	for b: Label3D in get_tree().get_nodes_in_group(GRUPPE):
-		if not b.visible or b.text == "":
+		if (not b.visible or b.text == "") and not _haelt(b):
 			continue
 		var d := b.global_position.distance_to(cam.global_position)
-		if d < weite(b) and b.is_visible_in_tree() and not cam.is_position_behind(b.global_position):
+		if d < weite(b) and (b.is_visible_in_tree() or _haelt(b)) and not cam.is_position_behind(b.global_position):
 			kand.append([d - (2.0 if an.has(b) else 0.0), b])
 	kand.sort_custom(func(x, y): return x[0] < y[0])
 	var soll := {}
@@ -108,6 +109,21 @@ func _suchen(cam: Camera3D) -> void:
 		an[b].zu = not soll.has(b)
 		if not an[b].zu:
 			brabbeln.neu(b, b.global_position.distance_to(cam.global_position))
+
+
+## Update 224: Figuren nehmen ihren Satz oft weg, bevor man fertig ist. Dann bleibt er stehen, bis man ihn gelesen hat.
+## Nicht, wenn man selbst weitergedrückt hat, die Figur weg ist oder nur eine Zahl weiterzählt
+func _haelt(b: Label3D) -> bool:
+	var e: Dictionary = an.get(b, {})
+	if float(e.get("lese", 0.0)) <= 0.0 or Time.get_ticks_msec() - main.meld.e_ms < main.meld.FRAGE_MS:
+		return false
+	var p := b.get_parent() as Node3D
+	if p == null or not p.is_visible_in_tree() or b.global_position.distance_to(e.ort) > 6.0:
+		return false
+	if not b.visible or b.text == "" or b.modulate.a < 0.99:
+		return true
+	var neu_: String = b.atr(b.text)
+	return neu_ != e.satz and main.meld.ziffern.sub(neu_, "#", true) != main.meld.ziffern.sub(e.satz, "#", true)
 
 
 ## Steht eine Wand oder ein Stamm dazwischen? Was dicht vor der Figur ist, zählt nicht: das ist meist sie selbst
@@ -170,7 +186,7 @@ func _verboten(cam: Camera3D) -> Array:
 		if r.has_area():
 			aus.append([r, HART if r.size.y > 20.0 and r.get_area() < flaeche.size.x * flaeche.size.y * 0.2 else 16.0])
 	if main.ui_root.visible:
-		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar, main.minikarte.karte if main.minikarte else null]
+		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar, main.minikarte.karte if main.minikarte else null, main.overlay, main.holztafel.wurzel if main.holztafel else null]
 		teile.append_array(get_tree().get_nodes_in_group("schau"))   # Spieltafeln (spassort.schau_zeigen)
 		if main.hud2:
 			teile.append_array([main.hud2.pill, main.hud2.quests.kasten])
@@ -198,12 +214,18 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 			_mund(b, e, 0.0, true)
 			an.erase(b)
 			continue
-		var weg: bool = e.zu or not b.is_visible_in_tree() or b.text == ""
+		var haelt := _haelt(b)
+		var weg: bool = e.zu or (not haelt and (not b.is_visible_in_tree() or b.text == ""))
+		if e.a > 0.5 and not main.meld.fliegt() and main.overlay_kind == "" and e.has("lese") and e.r.has_area() and not e.get("draussen", true):
+			e.lese -= delta
+			if e.lese <= 0.0 and not e.fertig:
+				e.fertig = true
+				main.meld.gelesen("", e.satz)
 		e.a = move_toward(e.a, 0.0 if weg else 1.0, delta * 7.0)
 		if weg and (e.a <= 0.0 or not e.has("tp")):
 			an.erase(b)
 			continue
-		if not weg:
+		if not weg and not haelt:
 			_text(b, e, b.global_position.distance_to(cam.global_position))
 		_mund(b, e, delta, weg)
 		e.s = _punkt(cam, b.global_position - Vector3(0, 0.22, 0))
@@ -288,6 +310,11 @@ func _text(b: Label3D, e: Dictionary, d: float) -> void:
 	if e.get("satz", "") != s:
 		e.satz = s
 		e.mund = 0.4 + s.length() * 0.05  # so lange redet er
+		e.ort = b.global_position
+		e.lese = main.meld.lesezeit(s.length()) if s.length() >= KURZ else 0.0
+		e.fertig = s.length() < KURZ
+		if s.length() >= KURZ:
+			main.meld.merken("leute", "", s, true)
 	e.key = key
 	e.gr = gross
 	var tp := TextParagraph.new()
@@ -317,7 +344,7 @@ func _malen() -> void:
 		return
 	for b in an:
 		var e: Dictionary = an[b]
-		var a: float = e.a * (b.modulate.a if is_instance_valid(b) else 0.0)
+		var a: float = e.a * (0.0 if not is_instance_valid(b) else 1.0 if _haelt(b) else b.modulate.a)
 		if a <= 0.01 or e.get("draussen", true) or not e.r.has_area() or not e.has("tp"):
 			continue
 		var r := Rect2(e.s + e.v, e.g)

@@ -484,6 +484,18 @@ func bester(punkte: Array, wer: Object = null) -> int:
 
 
 ## Das eine Ziel für Anzeige und [E]
+## Update 224: Mit einem Helfer auf der Schulter setzte [E] ihn vor jeder Kasse und Hecke nur ab. Wo er keine Arbeit bekommt oder im Wald,
+## gilt das, was man genau ansieht: kaufen, bauen, abgeben, die Hecke, der Wächter, Opa
+const MIT_HELFER := ["weg", "portal", "st", "tb", "bst", "bw", "amboss", "truhe", "regal", "waechter", "meinbaum", "gesch"]
+
+func _trotz_helfer(z: Array, pos: Vector3) -> Dictionary:
+	if z[0] != "hwt" or not main.hmarkt.absetz_art(pos, int(z[2]))[0] in ["nichts", "wald"]:
+		return {}
+	var kand := _kandidaten(pos).filter(func(k): return k.kreuz and (k.key[0] in MIT_HELFER or main.station_pos.has(k.key[0])) and (k.spot.is_empty() or _frei(k.p, k.spot)))
+	kand.sort_custom(func(a, b): return a.w < b.w)
+	return {} if kand.is_empty() else kand[0]
+
+
 func suche() -> Array:
 	var lp = main.local_player
 	if lp == null or not is_instance_valid(lp) or lp.cam == null:
@@ -492,7 +504,8 @@ func suche() -> Array:
 	var pos: Vector3 = lp.global_position
 	var z := _zustand(pos)
 	if not z.is_empty():
-		_setze({"key": z, "w": -9.0, "p": Vector3.INF, "kreuz": false, "spot": {}})
+		var statt := _trotz_helfer(z, pos)
+		_setze({"key": z, "w": -9.0, "p": Vector3.INF, "kreuz": false, "spot": {}} if statt.is_empty() else statt)
 		return ziel
 	var kand := _kandidaten(pos)
 	var lernt := _lernt()
@@ -1031,6 +1044,16 @@ func selftest(fails: Array) -> void:
 		if _grund() == "":
 			fails.append("interact_grund %s" % str(g))
 	_setze({"key": []})
+	lp.global_position = main.station_nodes.rucksack.global_position - fw * 2.5  # Runde 224: mit einem Helfer auf der Schulter geht der Laden trotzdem
+	lp.force_update_transform()
+	nah_ms = -9999
+	var tr_alt: Dictionary = main.hmarkt.traeger
+	main.hmarkt.traeger = {0: main._my_id()}
+	if main.hmarkt.absetz_art(lp.global_position, 0)[0] == "nichts" and _trotz_helfer(["hwt", "ab", 0], lp.global_position).is_empty():
+		fails.append("interact_helfer_laden")
+	if not _trotz_helfer(["hwt", "ab", 0], main.FIRE_POS).is_empty():
+		fails.append("interact_helfer_feuer")
+	main.hmarkt.traeger = tr_alt
 	var fenster: String = main.overlay_kind  # Runde 212: auf mehrere Bilder verteilt gefragt kommt dasselbe Ziel heraus
 	main.overlay_kind = ""
 	var gefunden := 0

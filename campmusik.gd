@@ -306,9 +306,15 @@ func _leiste_zeigen() -> void:
 	if leiste == null:
 		_leiste_bauen()
 	leiste.visible = true
+	_leiste_platz()   # gleich, sonst liegt sie ein Bild lang auf der Leiste mit der Axt
 	for k in 8:
 		(tasten[k] as Button).text = ("%d" % (k + 1)) if ich == TROMMEL else ("%s" % NOTEN_NAME[k] if main.mobile else "%d\n%s" % [k + 1, NOTEN_NAME[k]])
 	_status()
+
+
+func _leiste_platz() -> void:
+	# schmales Handy, Tablet: über Joystick und [Weglegen]
+	leiste.offset_bottom = -250.0 if main.mobile and main.ui_root.size.x < 1400.0 else -120.0
 
 
 func _leiste_bauen() -> void:
@@ -623,8 +629,7 @@ func _ich_tick() -> void:
 		weglegen()
 		return
 	leiste.visible = main.overlay_kind == ""
-	# schmales Handy, Tablet: über Joystick und [Weglegen]
-	leiste.offset_bottom = -250.0 if main.mobile and main.ui_root.size.x < 1400.0 else -120.0
+	_leiste_platz()
 	if auf:
 		var s := floori((Time.get_ticks_msec() - auf_ms) / (ACHTEL * 2.0))
 		if s != auf_schlag:
@@ -667,9 +672,11 @@ func _tanzen(delta: float, lp: Vector3) -> void:
 		if d.length() > 0.15:  # kommt oder geht: hüpft den Weg entlang
 			if soll:
 				n.visible = true
-			var u := d.normalized()
-			n.position += u * minf(d.length(), delta * (3.6 if soll else 2.6))
-			n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 9.0))
+			var vor := n.position
+			n.position = main.lplan.geh(f, vor, vor + d, delta * (3.6 if soll else 2.6), delta, true)   # um Häuser herum statt hindurch
+			var u := n.position - vor
+			if u.length_squared() > 0.000001:
+				n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 9.0))
 			var g := Time.get_ticks_msec() * 0.012 + k
 			f.k.position.y = absf(sin(g)) * 0.12
 			if f.has("bein_l"):

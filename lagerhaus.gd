@@ -5,7 +5,7 @@ extends Node
 ## Ihr Holz läuft weiter über holzhof.ankunft, hier steht nur, wie viel davon bleibt und wohin sie laufen (main._hw_delivery).
 
 const PLATZ := [40, 150, 350, 800, 2200, 6500]     # reicht immer für die nächsten Ausbauten (stationen.ST_HOLZ, main.BASE_LEVELS)
-const HOLZ := [0, 30, 100, 250, 600, 1800]         # Holz für Stufe i
+const HOLZ := [0, 20, 65, 160, 380, 1150]         # Holz für Stufe i
 const ZONE := [0, 1, 3, 5, 8, 14]                  # Zone, ab der Stufe i gebaut werden kann
 const TEIL := 0.15                                 # Preis: so viel von dem, was die nächste Zone kostet
 const NEU := ["", "Höheres Gestell", "Zweites Gestell dahinter", "Kran mit Haken", "Laternen und Füllstand", "Gold und das große Sägeblatt"]

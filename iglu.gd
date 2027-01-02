@@ -163,6 +163,12 @@ func trag_fx(s: int, an: bool) -> void:
 		ton("schnee", STAPEL, 0.0, 0.9)
 
 
+## Wer dazukommt, sieht auch die Blöcke, die gerade getragen werden
+func fuer_neue(id: int) -> void:
+	for s in traegt:
+		trag_fx.rpc_id(id, s, true)
+
+
 @rpc("authority", "call_local", "reliable")
 func setz_fx(s: int, stand_: int) -> void:
 	if headless or node == null:

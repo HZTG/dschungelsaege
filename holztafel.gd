@@ -127,6 +127,13 @@ func _zeigen(an: bool) -> void:
 		main.play_sfx("klack", null, -12.0, 0.6)
 
 
+## Hinter dem Ladebild (netze.laden): das erste Aufklappen hielt sonst das Bild an
+func vorab() -> void:
+	if wurzel == null and main.local_player:
+		_bauen()
+		fuellen()
+
+
 func _bauen() -> void:
 	wurzel = Control.new()
 	wurzel.name = "Holztafel"
@@ -255,8 +262,7 @@ func _lage() -> void:
 	if fein != schrift_fein:
 		schrift_fein = fein
 		for f in [schrift, schrift_fett]:
-			if f is FontFile:
-				f.oversampling = fein
+			main.ZEICHEN.scharf(f, fein)
 	if vp:
 		var px := Vector2i((GR * s * main.get_window().content_scale_factor).ceil()).clamp(Vector2i(64, 64), Vector2i(2400, 3180))
 		if vp.size != px:
@@ -270,7 +276,9 @@ func _signatur() -> String:
 	var s := seite + wer + str(blatt) + ("%.2f" % groesse() if main.mobile else "")
 	match seite:
 		"":
-			s += str(main.raten.moeglich()) + "p%d" % main.pstat_free(main._my_id()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
+			s += str(main.raten.moeglich()) + "p%d" % main.pstat_free(main._my_id()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis) + "l%d" % main.meld.ungelesen()
+		"lesen":
+			s += str(main.meld.liste.map(func(e): return e.key + e.uhr))
 		"besser":
 			s += main.fmt(main.money) + str(main.raten.liste.slice(0, BESSER_ZEILEN).map(func(e): return [e.id, e.fehlt]))
 		"helfer":
@@ -339,10 +347,12 @@ func _seite(v: VBoxContainer, stelle: int) -> void:
 	b.add_theme_constant_override("separation", 10)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	(_rollen(p, stelle) if main.mobile else p).add_child(b)
+	(_rollen(p, stelle) if main.mobile or seite == "lesen" else p).add_child(b)
 	match seite:
 		"fotos":
 			_fotos(b)
+		"lesen":
+			_lesen(b)
 		"besser":
 			_besser(b)
 		"helfer":
@@ -423,7 +433,7 @@ func _start(v: VBoxContainer) -> void:
 	var geht: int = main.raten.moeglich()
 	var frei: int = main.pstat_free(main._my_id())  # Update 196
 	var oben: Node = v
-	if main.mobile and frei > 0:  # beide nebeneinander: mit Knöpfen in Fingergröße passt sonst die letzte Reihe nicht auf die Tafel
+	if main.mobile:  # alle nebeneinander: mit Knöpfen in Fingergröße passt sonst die letzte Reihe nicht auf die Tafel
 		oben = HBoxContainer.new()
 		oben.add_theme_constant_override("separation", 12)
 		v.add_child(oben)
@@ -432,6 +442,8 @@ func _start(v: VBoxContainer) -> void:
 		_knopf(oben, "Werte: %d Punkte frei" % frei if frei > 1 else "Werte: 1 Punkt frei", true, func():
 			main.inv_tab = 1
 			main.open_overlay("inventar"))
+	var neu: int = main.meld.ungelesen()
+	_knopf(oben, "Nachlesen: %d neu" % neu if neu > 0 else "Nachlesen", true, gehe.bind("lesen"))
 	if oben != v:
 		for b: Button in oben.get_children():
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -513,12 +525,36 @@ func _kopf(v: VBoxContainer) -> void:
 				name = a[1]
 		if seite == "besser":
 			name = "Verbessern"
+		if seite == "lesen":
+			name = "Nachlesen"
 	_text(_schild(h, 0), name, 36, INK, true)
 
 
 # ---------------------------------------------------------------- Verbessern (raten.gd rechnet)
 
 const BESSER_ZEILEN := 7
+
+## Update 224: was zuletzt auf dem Bildschirm stand (meldungen.gd merkt es sich). Der helle Punkt: das hast du noch nicht gelesen
+func _lesen(b: VBoxContainer) -> void:
+	if main.meld.liste.is_empty():
+		_text(b, "Hier steht später alles, was dir jemand gesagt hat.", 24)
+	for e in main.meld.liste:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		b.add_child(h)
+		_bild(h, main.meld.BILDER[e.art], 46).size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.add_theme_constant_override("separation", 0)
+		h.add_child(v)
+		var kopf := str(e.uhr) + (" · " + str(e.titel) if e.titel != "" else "")
+		for z in [[kopf + ("  ● " + tr("neu") if e.neu else ""), 20, GRUEN if e.neu else Color(INK, 0.75)], [e.text, 24, INK]]:
+			if z[0] != "":
+				var l := _text(v, z[0], z[1], z[2], e.neu and z[1] == 20, false)
+				l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	for e in main.meld.liste:  # einmal gesehen ist gelesen
+		e.neu = false
+
 
 func _besser(b: VBoxContainer) -> void:
 	if main.raten.liste.is_empty():
@@ -1248,7 +1284,7 @@ func selbsttest() -> Array:
 	main._workers_tick(0.0)
 	umschalten()
 	await get_tree().process_frame
-	for a in APPS.slice(0, 6) + [["besser"]]:
+	for a in APPS.slice(0, 6) + [["besser"], ["lesen"]]:
 		gehe(a[0])
 		if flaeche.get_child_count() == 0 or main.overlay_kind != "holztafel":
 			f.append("seite " + a[0])
@@ -1349,10 +1385,19 @@ func posen() -> void:
 	main.shot_posen.append(["ht_start", func():
 		main._pose(main._flat(main.SPAWN) + Vector3(0, 0.4, 2), main.FIRE_POS, -0.1)
 		main.local_player.toggle_view()
+		for i in 2:
+			main.meld.merken("klein", "", "Probe" + "ab"[i], true)
+			main.meld.liste[0].ms -= 99999
 		await hin.call("")])
 	for s in ["helfer", "preise", "heim", "fotos"]:
 		main.shot_posen.append(["ht_" + s, hin.bind(s)])
 	main.shot_posen.append(["ht_besser", hin.bind("besser")])
+	main.shot_posen.append(["ht_lesen", func():
+		for z in [["zone", "FARNSENKE", "Junge Bäume sind hier großzügig. Jeder fünfte gibt einen Stamm extra."], ["leute", "", "Kennst du noch Ada? Letzte Runde 402 Bäume! Die Bäume kennen Ada auch noch."], ["lumi", "Lumi", "Da vorne klappert etwas zwischen den Farnen."],
+				["tipp", "", "Tipp: In Laubhaufen liegt manchmal etwas. Einfach durchlaufen!"], ["erfolg", "", "ERFOLG: Hundert Stämme!  +1,94 K Geld"], ["waechter", "", "Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 7! Erst wenn er fällt, geht es weiter."], ["klein", "", "Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6)."]]:
+			main.meld.merken(z[0], z[1], z[2], z[0] in ["klein", "tipp"])
+			main.meld.liste[0].ms -= 99999
+		await hin.call("lesen")])
 	main.shot_posen.append(["ht_weg", func():  # echter Klick auf die dritte Zeile
 		await hin.call("besser")
 		var zeile: Button = get_tree().get_nodes_in_group("weg_knopf").filter(func(k): return k.is_visible_in_tree())[2]

@@ -45,10 +45,12 @@ func _process(delta: float) -> void:
 # ================================================================ Weiche Stelle, Meisterschlag (Host, aus main.req_chop)
 
 func schlag(sender: int, idx: int, dmg: float, crit: bool, perfect: bool, combo: int) -> float:
+	if ms.host.values().any(func(h): return h[0] == idx):
+		return 0.0  # gleich kommt der große Hieb: auch ein Freund fällt ihm den Baum nicht weg
 	if not crit or main.t_size[idx] != 2:
 		return dmg
 	if ms.host.has(sender):
-		return 0.0  # der große Hieb kommt gerade
+		return 0.0
 	var von: Vector3 = main._player(sender).global_position
 	if (perfect or combo >= 15) and main.t_hp[idx] > main.tree_max_hp(idx) * 0.35 and idx != main.stur.baum and main.funktionen and main.funktionen.heute_frei(sender, "meister", 1):
 		main.funktionen.heute_plus(sender, "meister")
@@ -337,8 +339,9 @@ func selbsttest() -> Array:
 	main.prog["tag_limit"] = {}
 	var a := schlag(1, dick, 1.0, true, true, 0)
 	var b := schlag(1, dick, 1.0, true, true, 0)
-	if a != 0.0 or b != 0.0 or not ms.host.has(1):
-		f.append("meister %.0f %.0f" % [a, b])
+	var c := schlag(77, dick, 1.0, false, false, 0)   # ein Freund haut mit, kurz bevor der große Hieb kommt
+	if a != 0.0 or b != 0.0 or c != 0.0 or not ms.host.has(1):
+		f.append("meister %.0f %.0f, Freund %.0f" % [a, b, c])
 	ms.host.clear()
 	b = schlag(1, dick, 1.0, true, true, 0)
 	main.prog["meister"] = {"tag": main.funktionen.heute(), "von": "Rolf", "holz": ""}

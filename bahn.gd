@@ -756,7 +756,7 @@ func _sitz_wechsel(k: int) -> void:
 		var x := sitz_xf(k)
 		cam_alt = [lp.spring.spring_length, lp.spring.position.x, x.basis.get_euler().y]
 		for b in zug.koerper:
-			lp.spring.add_excluded_object(b.get_rid())
+			lp.arm_ausser(b.get_rid(), true)
 		lp.spring.spring_length = 7.5
 		lp.spring.position.x = 0.0
 		lp.yaw = cam_alt[2]
@@ -768,7 +768,7 @@ func _sitz_wechsel(k: int) -> void:
 	if cam_alt.size() > 1:
 		lp.kamera_normal()
 	for b in zug.koerper:
-		lp.spring.remove_excluded_object(b.get_rid())
+		lp.arm_ausser(b.get_rid(), false)
 	var w: Transform3D = zug.wagen_xf(PLAETZE[alt][0])
 	var seite := 1.0  # zum Bahnsteig hin, der liegt Richtung Wald rechts
 	for i in range(0, n + 1):

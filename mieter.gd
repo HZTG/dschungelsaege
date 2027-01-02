@@ -259,9 +259,11 @@ func _platzt(s: Dictionary) -> void:
 
 
 func laufen(f: Dictionary, nach: Vector3, tempo: float, delta: float) -> void:
-	var d: Vector3 = main._flat(nach - f.n.position)
-	dreht(f, d, delta, 10.0)
-	f.n.position += d.normalized() * minf(d.length(), tempo * delta)
+	var vor: Vector3 = f.n.position
+	f.n.position = main.lplan.geh(f, vor, vor + main._flat(nach - vor), tempo * delta, delta, true)   # um Häuser und Bäume herum
+	var d: Vector3 = f.n.position - vor
+	if d.length_squared() > 0.000001:
+		dreht(f, d, delta, 10.0)
 	f.n.position.y = lerpf(f.n.position.y, main._ground_y(f.n.position, 0.0), minf(1.0, delta * 9.0))
 	f["weg"] = float(f.get("weg", 0.0)) + tempo * delta
 	var g := sin(float(f.weg) * 4.5)

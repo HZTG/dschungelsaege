@@ -81,14 +81,21 @@ func _rand_neu() -> void:
 		halter.position.y = einpassen(halter)
 
 
-## Eine Buchseite als Bild, so fein wie der Bildschirm: gerechnet wird immer mit 600 x 800
-func _vp() -> SubViewport:
+## Schrift fürs Buch, so fein wie der Bildschirm. menues.gd ruft das schon beim Laden auf, beim ersten Aufschlagen hielt es das Bild an
+func schriften() -> float:
 	var fein := clampf(ceilf(main.get_window().size.y * 0.85 / SEITE.y * 2.0) * 0.5, 1.0, 3.0)
 	if schrift == null:
-		schrift = main.font_med.duplicate()
-		schrift_fett = main.font_bold.duplicate()
-	schrift.oversampling = fein
-	schrift_fett.oversampling = fein
+		schrift = main.ZEICHEN.an(main.font_med.duplicate())
+		schrift_fett = main.ZEICHEN.an(main.font_bold.duplicate())
+	for f in [schrift, schrift_fett]:
+		main.ZEICHEN.scharf(f, fein)
+		f.get_string_size("Aa", HORIZONTAL_ALIGNMENT_LEFT, -1, 25)
+	return fein
+
+
+## Eine Buchseite als Bild, so fein wie der Bildschirm: gerechnet wird immer mit 600 x 800
+func _vp() -> SubViewport:
+	var fein := schriften()
 	var v := SubViewport.new()
 	v.size = Vector2i(SEITE * fein)
 	v.size_2d_override = Vector2i(SEITE)
@@ -150,11 +157,16 @@ func _passend(s: String, r: Rect2, gr: int, f: Font) -> int:
 	if r.size.y <= 0.0:
 		return gr
 	var t := tr(s)
-	for g in range(int(gr * 1.25), int(gr * 0.6), -1):
-		var m := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, g, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
-		if m.x <= r.size.x and m.y <= r.size.y * (1.0 if g > gr else 1.3):  # enge einzeilige Felder: die Schrift darf oben und unten etwas überstehen
-			return g
-	return int(gr * 0.6)
+	var g := int(gr * 0.6)
+	var zu_gross := int(gr * 1.25) + 1
+	while zu_gross - g > 1:  # halbieren statt jede Größe zu messen: eine volle Seite hielt das Bild 100 ms an
+		var n := (g + zu_gross) / 2
+		var m := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, n, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+		if m.x <= r.size.x and m.y <= r.size.y * (1.0 if n > gr else 1.3):  # enge einzeilige Felder: die Schrift darf oben und unten etwas überstehen
+			g = n
+		else:
+			zu_gross = n
+	return g
 
 
 ## Schrift auf einer Seite (Rechteck in Seiten-Pixeln, 600 x 800)
