@@ -126,7 +126,7 @@ func aussehen(who: String, skin := 0, p: Node = null, dazu := {}) -> Dictionary:
 	var kopf := Transform3D(Basis.from_scale(Vector3.ONE * KOPF), Vector3(0, (0.2 + KOPF_TIEF) * KOPF - KOPF_TIEF, 0))
 	if not menue and main.funktionen:
 		var tm: Node = main.funktionen.team
-		if p and (tm.quatsch.geklaut.has(p.peer_id) or main.funktionen.hutwind.ohne_hut(p.peer_id)):   # Update 161: den trägt gerade ein Freund, Update 223: oder der Wind
+		if p and (tm.quatsch.geklaut.has(p.peer_id) or main.funktionen.hutwind.ohne_hut(p.peer_id) or main.funktionen.stimmung.wach.ohne_hut(p.peer_id)):   # Update 161: den trägt gerade ein Freund, Update 223: oder der Wind
 			a.hut = -2
 		elif main.funktionen.kasduell.wir_tragen():  # Update 179: gegen Kasimir verloren
 			a["narr"] = true

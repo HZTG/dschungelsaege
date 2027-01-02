@@ -159,6 +159,7 @@ func _process(delta: float) -> void:
 		drin = Node3D.new()
 		node.add_child(drin)
 		aufbau()
+		main.unterholz.platz_da(node.position, radius)
 	elif drin and weit > SICHT + 30.0:
 		_abbau()
 	if drin:

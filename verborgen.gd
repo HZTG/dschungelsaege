@@ -142,6 +142,11 @@ func kreise() -> Array:
 	return [] if _rechnet else range(GANG).map(func(i): return [ort(i).p, float(ORTE[i][3]) + 0.5])
 
 
+## Update 223: heute leer (unterholz.gd)
+func leere() -> Array:
+	return [] if _rechnet else range(GANG).filter(func(i): return not steht(i)).map(func(i): return ort(i).p)
+
+
 # ---------------------------------------------------------------- Stand
 
 func daten() -> Dictionary:
@@ -337,6 +342,8 @@ func errichten(i: int) -> void:
 	n.lichter = []
 	n.bauen()
 	n.zeigen()
+	if i < GANG:
+		main.unterholz.platz_da(ort(i).p, float(ORTE[i][3]))
 
 
 func abreissen(i: int) -> void:

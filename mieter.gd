@@ -145,7 +145,7 @@ func raus_fx(peer: int, stumpf: Vector3, akt: int) -> void:
 	var zu: Vector3 = main._flat(p.global_position - stumpf)
 	zu = zu.normalized() if zu.length() > 0.3 else Vector3.BACK
 	var land := Vector3.INF
-	for w in [0.75, -0.75, 1.2, -1.2, 0.3, 1.7, -1.7]:  # vor dem Spieler, aber nicht in einem Baum
+	for w in [2.2, -2.2, 1.7, -1.7, 1.2, -1.2]:  # schräg hinter dem Stumpf: ganz zu sehen, nie durchs Gesicht, nicht in einem Baum
 		land = main._flat(stumpf) + zu.rotated(Vector3.UP, w) * 3.0
 		if not main._tree_near(land, 0.6):
 			break
