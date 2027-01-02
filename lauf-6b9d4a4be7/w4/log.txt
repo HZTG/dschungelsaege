@@ -1,9 +1,9 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 223
-Bäume: 223350  ms: 11296
-Welt gebaut in 22108 ms
-WALDPLATZ { "stiefel": 25, "versteck": 71, "schwer": 50, "ding": 292, "zerhau": 165, "knochen": 12 }, Anfang 71 ms, längster Schritt 4 ms, Fehler: []
+Bäume: 223350  ms: 8754
+Welt gebaut in 18063 ms
+WALDPLATZ { "stiefel": 25, "versteck": 71, "schwer": 50, "ding": 292, "zerhau": 165, "knochen": 12 }, Anfang 55 ms, längster Schritt 3 ms, Fehler: []
 WALDTEST ringnacht []
 WALDTEST wegdinge []
 WALDTEST sternaffe []
@@ -15,7 +15,7 @@ FERNORT streit Zone 3 (135.8377, 0.0, 318.5351) Bäume weg 0 Fehler: []
 WALDTEST fern_streit []
 FERNORT netz Zone 5 (-119.5787, 0.0, 131.8999) Bäume weg 0 Fehler: []
 WALDTEST fern_netz []
-DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 341 ms, längster 14 ms
+DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 274 ms, längster 11 ms
 FERNORT domino Zone 6 (223.5897, 0.0, 389.7235) Bäume weg 0 Fehler: []
 WALDTEST fern_domino []
 FERNORT tilda Zone 1 (-82.38013, 0.0, 299.2738) Bäume weg 6 Fehler: []
@@ -24,10 +24,10 @@ WALDTEST stiefel []
 WALDTEST riesenspecht []
 WALDTEST glutaxt []
 WALDTEST stumpf []
-REGIE Zone 1: Platz in 20 von 30 Fällen
-REGIE Zone 2: Platz in 27 von 30 Fällen
+REGIE Zone 1: Platz in 26 von 30 Fällen
+REGIE Zone 2: Platz in 26 von 30 Fällen
 REGIE Zone 3: Platz in 29 von 30 Fällen
-REGIE Zone 6: Platz in 16 von 30 Fällen
+REGIE Zone 6: Platz in 17 von 30 Fällen
 WALDTEST waldregie []
 WALDTEST tagesbaum []
 WALDTEST wanderer []
@@ -67,30 +67,28 @@ WALDTEST aufhieb []
 WALDTEST gaertner []
 LICHTUNG216 Platz gefunden: 8 von 8
 WALDTEST lichtung216 []
-NACHTGLUT 231 Pflanzen, 25 Felder in 38.2 ms
+NACHTGLUT 231 Pflanzen, 25 Felder in 30.7 ms
 WALDTEST nachtglut []
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 2.7 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 3.7 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
+NACHTREGIE nachtparty Radius 4.7, Aufbau 0.0 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 2.8 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
+NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 4.5 ms
 NACHTREGIE gespenst Radius 3.2, Aufbau 0.2 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
 NACHTREGIE mondleiter Radius 4.8, Aufbau 4.2 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
-NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.1, Aufbau 5.0 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
-NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 2.8 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 0.0 ms
 NACHTREGIE Platz gefunden: 12 von 12, im Schnitt 10 Bilder zu 1,5 ms
 WALDTEST nachtregie []
 WALDTEST Plätze: 42 Orte
-WALDTEST FAIL ["Lauf 2: kein Platz für FernTelefon in Zone 2"]
+WALDTEST OK
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
-   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=1 sekunden=44
+FERTIG code=0 sekunden=37
