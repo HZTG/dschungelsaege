@@ -2674,7 +2674,7 @@ func zone_preis_fest(z: int) -> float:
 ## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
 ## Update 224: Lebenspunkte je Zone nach dem Prüf-Spieler (drei Läufe). Zone 5 bis 8 fielen nach 75 bis 120 Sekunden, der in Zone 24 erst nach 377.
 ## Jetzt wächst es gleichmäßig von zweieinhalb auf fünf Minuten. Bossbäume genauso. Was hier fehlt, zählt 1.
-const WAECHTER_ZAEH := {2: 0.56, 3: 0.7, 4: 0.85, 5: 1.35, 6: 1.25, 7: 1.35, 8: 1.3, 10: 1.25, 11: 1.2, 12: 1.07, 13: 1.15, 14: 0.85, 15: 0.95, 16: 1.05, 17: 0.95, 18: 0.88, 20: 0.87, 21: 0.87, 22: 0.9, 23: 0.92, 24: 0.8}
+const WAECHTER_ZAEH := {2: 0.62, 3: 0.7, 4: 0.85, 5: 1.7, 6: 1.45, 7: 1.4, 8: 1.75, 9: 1.15, 10: 1.25, 11: 1.4, 12: 1.15, 13: 1.05, 14: 0.9, 15: 0.9, 16: 0.98, 17: 0.82, 18: 0.95, 19: 0.87, 20: 0.78, 21: 0.84, 22: 0.77, 23: 0.72, 24: 0.65}
 const ERSTE_HECKE := 1.5  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
 

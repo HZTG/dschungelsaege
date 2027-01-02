@@ -25,9 +25,9 @@ const NEBEN := 100.0         # so weit sind Goldbaum, Boss und Luftschiff mindes
 
 ## Update 224: nachts kam nur etwa ein Abenteuer in 24 Stunden, Wanderer noch seltener: meist hatte sich die Uhr kurz vorher etwas anderes genommen.
 ## Wer so viele Camp-Tage nicht da war, hat Vorrang. Die anderen warten dann höchstens HALTEN Sekunden. Zeitfenster als Tageszeit, über 1 = nach Mitternacht
-const VORRANG := {"nacht": [3, 0.5, 1.08], "wanderer": [7, 0.1, 0.45]}
+const VORRANG := {"nacht": [2, 0.5, 1.08], "wanderer": [5, 0.1, 0.45]}
 const HALTEN := 330.0
-const HALTEN_GROSS := 720.0  # ein Camp-Tag: die großen Momente gehen nur zu ihrer Tageszeit
+const HALTEN_GROSS := 1800.0  # die großen Momente gehen nur zu ihrer Tageszeit und brauchen viel Platz
 
 var main: Node
 ## Tests und Kontrollbilder starten alles direkt. Der Prüf-Spieler (--simbot) spielt wie ein echter
@@ -107,8 +107,12 @@ func vorrang() -> String:
 func _wartet(g: String, gross: bool) -> bool:
 	if main.draussen.karawane.zieht_ein(300.0 if gross else 120.0):
 		return true
-	if gross:  # Update 224: große Momente und die anderen Großen wechseln sich ab, sonst kamen Ufo und Riesen fast jedes Mal
-		return g != "gross" and stand().get("gl", "") != "gross" and offen_g < HALTEN_GROSS and main.grossmomente and main.grossmomente.faellig()
+	# Update 224: große Momente und die anderen Großen wechseln sich ab, sonst kamen Ufo und Riesen fast jedes Mal
+	var moment: bool = g != "gross" and float(stand().g) <= 0.0 and stand().get("gl", "") != "gross" and offen_g < HALTEN_GROSS and main.grossmomente and main.grossmomente.faellig()
+	if gross:
+		return moment
+	if moment and offen_s < HALTEN and main.grossmomente.bald():
+		return true
 	var v := vorrang()
 	return v != "" and v != g
 
@@ -227,7 +231,7 @@ func selbsttest() -> Array:
 	var n: int = war.values().reduce(func(a, l): return a + l.size(), 0)
 	print("EREIGNISUHR 25 h: %d Ereignisse, %d Arten" % [n, war.size()])
 	var zahl := func(g: String) -> int: return war.keys().filter(func(k): return k.begins_with(g)).reduce(func(a, k): return a + war[k].size(), 0)
-	if zahl.call("nacht:") < 25 or zahl.call("nacht:") > 42 or zahl.call("wanderer:") < 10:
+	if zahl.call("nacht:") < 25 or zahl.call("nacht:") > 55 or zahl.call("wanderer:") < 10:
 		f.append("ereignisuhr: %d Nächte mit Abenteuer, %d Wanderer" % [zahl.call("nacht:"), zahl.call("wanderer:")])
 	var oft: Array = range(30).map(func(i): return war.get("viele:%d" % i, []).size())
 	if n < 80 or n > 150 or oft.min() < 1 or oft.max() - oft.min() > 2:  # erst sind die anderen dran
