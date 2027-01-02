@@ -40,12 +40,6 @@ static func posen(main: Node, teil: String) -> void:
 	if teil == "dorf":
 		_dorf(main, luft)
 		return
-	if teil == "ruckel224":
-		var pr: Node = load("res://ruckel224.gd").new()
-		pr.main = main
-		main.add_child(pr)
-		sp.append(["pruef", func(): await pr.los()])
-		return
 	if teil == "laut":
 		sp.append(["laut", func(): await _laut(main)])
 		return
