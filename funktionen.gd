@@ -1012,14 +1012,15 @@ func nah(n: Node3D, r: float) -> bool:
 ## Freien Platz im Camp suchen: nichts darf ineinander stecken, auch nicht mit den anderen Orten von hier.
 ## Der Host sucht einmal (endgueltig) und merkt sich den Platz in prog.fk_platz: alle sehen dasselbe, auch nach dem Laden.
 ## Bäume auf dem Bauplatz werden gerodet (der Host), der Ewige Hain bleibt frei.
-func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF, grosse := false) -> void:
+## stueck: nach so vielen µs erst im nächsten Bild weiter. INF = alles sofort
+func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF, grosse := false, stueck := INF) -> void:
 	var __a := Time.get_ticks_usec()
-	_x_platz(n, p, ringe, endgueltig, mitte, grosse)
+	_x_platz(n, p, ringe, endgueltig, mitte, grosse, stueck)
 	var __k := Time.get_ticks_usec() - __a
 	if __k > 800 and "mt_log" in main: main.mt_log["  funktionen.platz"] = int(main.mt_log.get("  funktionen.platz", 0)) + __k
 
 
-func _x_platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF, grosse := false) -> void:
+func _x_platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF, grosse := false, stueck := INF) -> void:
 	if main.lager_platz(n, p, true):  # Update 132: fester Platz oder freier Bauplatz aus dem Lagerplan
 		return
 	var fest: Array = main.prog.get("fk_platz", {}).get(n.name, [])
@@ -1036,7 +1037,14 @@ func _x_platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Ve
 		var o: Node3D = m.get("node")
 		if o and o != n and o.is_inside_tree():
 			andere.append(o.global_transform * m.PLATZ)
+	if stueck < INF:
+		await get_tree().process_frame
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	if stueck < INF:
+		await get_tree().process_frame
+		alle = alle.filter(func(mi): return is_instance_valid(mi) and mi.mesh and mi.is_visible_in_tree())
+		await get_tree().process_frame
+		alle = alle.filter(func(mi): return is_instance_valid(mi))
 	if grosse:  # lange Stege und Bäche (über 8 m) übersieht _treffer
 		for mi in alle:
 			if mi.mesh and mi.is_visible_in_tree() and not n.is_ancestor_of(mi):
@@ -1050,8 +1058,15 @@ func _x_platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Ve
 	var best := 1e12
 	var wahl := c
 	var dw := 0.0
+	var los := 0  # erster Platz: gleich ins nächste Bild
 	for abst in ringe:
 		for w in 24:
+			if Time.get_ticks_usec() - los > stueck:
+				n.position.y = -60.0  # so lange wieder unter den Boden
+				await get_tree().process_frame
+				los = Time.get_ticks_usec()
+				if main.stationen._tc_n == n and is_same(main.stationen._tc_src, alle):
+					main.stationen._tc_frame = Engine.get_process_frames()  # seine Kisten gelten für die ganze Suche
 			var ang := w * TAU / 24.0
 			var q: Vector3 = c + Vector3(cos(ang), 0, sin(ang)) * float(abst)
 			q.y = 0
@@ -1146,6 +1161,7 @@ func _process(_delta: float) -> void:
 
 # ---------------------------------------------------------------- Spaß-Ecke: gemeinsame Helfer
 
+var sucht := false              # gerade sucht ein Ort seinen Platz
 var _alter := {}                # Modul -> Sekunden im Spiel
 var schritt := 0.0              # handytempo.gd: so viel Zeit ist vergangen, wenn ein ferner Ort nur jedes vierte Bild dran ist
 
@@ -1154,6 +1170,7 @@ var schritt := 0.0              # handytempo.gd: so viel Zeit ist vergangen, wen
 func verstecken(m: Node) -> void:
 	m.node.position.y = -60.0
 	m.node.visible = false
+	m.node.remove_meta("gesetzt")
 
 
 ## Jeden Frame: Platz suchen (Host, einmal, nach t Sekunden, wenn das ganze Camp steht) und dann zeigen
@@ -1168,12 +1185,20 @@ func _x_setzen(m: Node, t: float) -> void:
 	var n: Node3D = m.node
 	if n.visible:
 		return
+	if n.has_meta("gesetzt"):
+		print("GESETZT wieder ", n.name, " ", main.baustellen.versteckt.keys().filter(func(k): return main.baustellen.versteckt[k].has(n)))
+		n.visible = true
+		return
 	_alter[m] = float(_alter.get(m, 0.0)) + (schritt if schritt > 0.0 else get_process_delta_time())
 	var da: bool = main.prog.get("fk_platz", {}).get(n.name, []).size() == 4
 	if multiplayer.is_server():
 		if not da and float(_alter[m]) < t or main.prog.is_empty():
 			return
-		platz(n, m.PLATZ, m.RINGE, true, Vector3.INF, true)
+		if sucht:  # einer nach dem anderen
+			return
+		sucht = true  # am Stück hielt die Suche das Bild 90 ms an, mitten beim Fällen
+		await platz(n, m.PLATZ, m.RINGE, true, Vector3.INF, true, 2000.0)
+		sucht = false
 		var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
 		var hier := [snappedf(n.position.x, 0.01), snappedf(n.position.z, 0.01), snappedf(n.rotation.y, 0.0001), 113]
 		if fp.get(n.name, []) != hier:  # Update 161: auch Orte aus dem Lagerplan melden, sonst sehen Gäste sie nie
@@ -1181,6 +1206,7 @@ func _x_setzen(m: Node, t: float) -> void:
 			main.sync_prog.rpc(main.prog)
 		n.visible = true
 		main.baustellen.wiese_neu = true  # jetzt liegt hier auch Kies
+		n.set_meta("gesetzt", true)
 		pflanzen_neu(n.position)
 	elif da:
 		var f: Array = main.prog.fk_platz[n.name]
@@ -1188,6 +1214,7 @@ func _x_setzen(m: Node, t: float) -> void:
 		n.rotation.y = float(f[2])
 		n.visible = true
 		main.baustellen.wiese_neu = true  # jetzt liegt hier auch Kies
+		n.set_meta("gesetzt", true)
 		pflanzen_neu(n.position)
 
 

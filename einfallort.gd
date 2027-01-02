@@ -61,6 +61,7 @@ func _finden(sofort := false) -> bool:
 
 ## Jedes Bild ein Stück: am Stück hielt die Suche das Bild 40 ms an, wenn eine neue Zone aufging
 func _such_sanft() -> void:
+	await fk.zonenleute.ort_vorab(wild)
 	var meiden := _meide(wild)
 	var best := {}
 	for reihe in REIHEN:

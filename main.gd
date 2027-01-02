@@ -646,6 +646,7 @@ var t_pos := PackedVector2Array()
 var t_zone := PackedByteArray()      # 0 = Ewiger Hain
 var t_size := PackedByteArray()
 var t_rot := PackedFloat32Array()
+var hain_ids := PackedInt32Array()  # Bäume vom Hain und den Inseln: beim Öffnen einer Zone alle 222 000 durchzugehen hielt das Bild 40 ms an
 var t_hp := PackedFloat32Array()
 var t_state := PackedByteArray()     # 0 steht, 1 Stumpf, 2 weg (Platz fuer Bossbaum)
 var chunk_trees := {}                # Vector2i -> PackedInt32Array
@@ -3185,6 +3186,10 @@ func _build_trees() -> void:
 	if not OS.has_feature("template") or not _baumliste_lesen():  # beim Entwickeln immer frisch rechnen
 		_baeume_rechnen()
 		hp_alt = _hp_tabelle()
+	hain_ids.clear()
+	for i in t_zone.size():
+		if t_zone[i] == 0 or t_zone[i] > MAX_ZONE:
+			hain_ids.append(i)
 	print("Bäume: ", t_pos.size(), "  ms: ", Time.get_ticks_msec() - t_start)
 
 
@@ -7483,8 +7488,8 @@ func _x_sync_team(data: Array, msg: String) -> void:
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
-		for i in t_pos.size():
-			if (t_zone[i] == 0 or t_zone[i] > MAX_ZONE) and t_state[i] == 0:
+		for i in hain_ids:
+			if t_state[i] == 0:
 				t_hp[i] = tree_max_hp(i)
 	_rebuild_zone_stuff(zone)
 	magnet_level = clampi(int(data[5]), 0, 10)

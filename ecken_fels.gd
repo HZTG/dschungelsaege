@@ -246,6 +246,13 @@ class Huegel extends "res://ecke.gd":
 	var schau := 0
 	var n_ := 0
 	var ruck := 0.0
+	static var fertig_: ConvexPolygonShape3D
+
+	## einmal beim Laden (ecken.gd): mitten im Wald hielt das Rechnen das Bild 50 ms an
+	func huelle() -> ConvexPolygonShape3D:
+		if fertig_ == null:
+			fertig_ = main.glb_mesh(EGLB, "Huegel").create_convex_shape(true, true)
+		return fertig_
 
 	func bauen() -> void:
 		h = gelenk(Vector3.ZERO)
@@ -256,8 +263,7 @@ class Huegel extends "res://ecke.gd":
 			zu.append(teil("HuegelZu", Vector3(s, 1.78, -3.75), 0.0, h))
 			auf_.append(teil("HuegelAuf", Vector3(s, 1.72, -3.32), 0.0, h))
 			auf_[-1].scale = Vector3.ONE * 0.9
-		var sh: ConvexPolygonShape3D = main.glb_mesh(EGLB, "Huegel").create_convex_shape(true, true)
-		form(sh)
+		form(huelle())
 
 	func nah(delta: float) -> void:
 		wach_t = maxf(0.0, wach_t - delta)
