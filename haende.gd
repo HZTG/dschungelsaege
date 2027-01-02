@@ -471,7 +471,7 @@ func _trage_zustand() -> String:
 				return "riese"
 		if h2.schiebe_ich():
 			return "karre"
-	if int(main.carry.get(me, 0)) > 0:
+	if int(main.carry.get(me, 0)) > 0 and not (main.funktionen and main.funktionen.stumpfsitz.ich_sitze()):  # Update 223: auf dem Stumpf liegt alles daneben
 		return "rucksack"
 	return ""
 

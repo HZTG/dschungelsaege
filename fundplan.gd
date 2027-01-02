@@ -8,6 +8,7 @@ extends RefCounted
 const LEER := 3              # auf so viele Sachen kommt ein leerer Tag
 const NAH := 175.0           # wer so nah ist, sieht nichts verschwinden
 const DING_TEIL := 5
+const REIHE_TAGE := 3        # Stiefel (25) und Knochen (12): nach dem ersten Fund liegt der aus dieser Zone jeden dritten Tag da, sonst bekäme man sie nie zusammen
 
 var main: Node
 ## Tests und Kontrollbilder sehen alles. Der Prüf-Spieler spielt wie ein echter
@@ -83,11 +84,15 @@ func klein(k: Vector2i, zone: int, was: String) -> bool:
 		return true
 	if was == "ding":
 		return posmod(hash([k.x, k.y, tag()]), DING_TEIL) == 0
-	if wahl(zone) != was:
+	if wahl(zone) != was and not (posmod(tag() + zone, REIHE_TAGE) == 0 and angefangen(was)):
 		return false
 	var l: Array = main.funktionen.waldplatz.liste(zone, was).keys()
 	l.sort()
 	return k == l[posmod(tag() * 7, l.size())]
+
+
+func angefangen(was: String) -> bool:
+	return was == "stiefel" and main.funktionen.stiefel.zahl() > 0 or was == "knochen" and not main.funktionen.knochen.da_zonen().is_empty()
 
 
 func selbsttest() -> Array:
@@ -106,6 +111,26 @@ func selbsttest() -> Array:
 		if kam.size() != l.size() or kam.values().max() != 1:
 			f.append("fundplan: Zone %d bringt nicht alles genau einmal %s" % [zone, kam])
 		da_ += kam.size() / float(runde)
+	var alt := [main.prog.get("stiefel214"), main.prog.get("klima"), frei]   # angefangen: Tilda bleibt, der Stiefel jeder Zone kommt spätestens jeden dritten Tag
+	main.prog["stiefel214"] = [1]
+	frei = false
+	var l2: Array = main.funktionen.waldplatz.liste(2, "stiefel").keys()
+	var tage := 0
+	for t in 30:
+		main.prog["klima"] = {"tage": t}
+		tage += int(l2.any(func(k): return klein(k, 2, "stiefel")))
+	if tage < 10 or tage > 16 or not main.funktionen.fern_tilda.wartet():
+		f.append("fundplan: Tildas Stiefel in Zone 2 an %d von 30 Tagen (%d Plätze)" % [tage, l2.size()])
+	main.prog["stiefel214"] = [main.funktionen.stiefel.ENDE]
+	if main.funktionen.fern_tilda.wartet():
+		f.append("fundplan: Tilda wartet noch am Ende")
+	for i in 2:
+		var k: String = ["stiefel214", "klima"][i]
+		if alt[i] == null:
+			main.prog.erase(k)
+		else:
+			main.prog[k] = alt[i]
+	frei = alt[2]
 	print("FUNDPLAN früher %d Sachen auf einmal, jetzt im Schnitt %.1f" % [vorher, da_])
 	if da_ > vorher / 5.0:
 		f.append("fundplan: immer noch zu viel")

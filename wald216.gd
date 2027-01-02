@@ -102,11 +102,9 @@ func lohn(s: int, was: String, hoechstens: int, geld: float, item: String, n: in
 ## Der Wald-Grund an dieser Stelle frei? Stümpfe und Bäume im Umkreis
 func baeume_um(o: Vector3, r: float, zustand: int) -> Array:
 	var out := []
-	var c := Vector2i(floori(o.x / main.CHUNK), floori(o.z / main.CHUNK))
-	var n := ceili(r / main.CHUNK)
-	for dx in range(-n, n + 1):
-		for dz in range(-n, n + 1):
-			for i in main.chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+	for cx in range(floori((o.x - r) / main.CHUNK), floori((o.x + r) / main.CHUNK) + 1):  # nur die Blöcke in Reichweite
+		for cz in range(floori((o.z - r) / main.CHUNK), floori((o.z + r) / main.CHUNK) + 1):
+			for i in main.chunk_trees.get(Vector2i(cx, cz), PackedInt32Array()):
 				if main.t_state[i] == zustand and main._flat(o).distance_to(main.tree_pos(i)) < r:
 					out.append(i)
 	return out

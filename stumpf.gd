@@ -131,7 +131,7 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- Ausgraben
 
 func target(pos: Vector3) -> Array:
-	if main.zone_at(pos) < 1 or main.cave_of(pos) >= 0:
+	if main.zone_at(pos) < 1 or main.cave_of(pos) >= 0 or fk.stumpfsitz.ich_sitze():
 		return []
 	var best := -1
 	var bd := WEIT
@@ -150,7 +150,7 @@ func _grabbar(i: int) -> bool:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Stumpf ausgraben   [E] halten: ringsum alles wegräumen   [Strg] hinsetzen"
+	return "[E] Stumpf ausgraben   halten: alles wegräumen   [Strg] sitzen"
 
 
 func use(t: Array) -> void:
@@ -189,7 +189,7 @@ func req_haken(i: int) -> void:
 				graben.erase(k)
 				tief.erase(k)
 				weg_[k] = Time.get_ticks_msec() + int(NEU_S * 1000.0))
-	in_sek(ZUG_AB + weit * ZUG_JE_M, func(): _holz_weg(s, o, weit, l.size()))
+	in_sek(ZUG_AB + weit * ZUG_JE_M, func(): _holz_weg(s, o, weit))
 
 
 func _zug_zeit(o: Vector3, hin: Vector3) -> float:
@@ -197,17 +197,15 @@ func _zug_zeit(o: Vector3, hin: Vector3) -> float:
 
 
 ## Host: liegende Stämme erst in den Rucksack vom Haken-Mann, dann in die der anderen ringsum, dann als Bündel ins Lager. Kein Geld, nur aufgehoben
-func _holz_weg(s: int, o: Vector3, weit: float, n_stumpf: int) -> void:
+func _holz_weg(s: int, o: Vector3, weit: float) -> void:
 	var da: Array = main.drops.keys().filter(func(id): return main.drops[id].type == "holz" and main._flat(main.drops[id].node.global_position).distance_to(o) < weit)
 	var wer: Array = main.players_node.get_children().filter(func(p): return main._flat(p.global_position).distance_to(o) < weit + 6.0).map(func(p): return p.peer_id)
 	wer.sort_custom(func(a, _b): return a == s)
-	var auf := 0
 	for id in da.duplicate():
 		for p in wer:
 			if int(main.carry.get(p, 0)) < main.bag_cap(p):
 				main._server_take(p, id)
 				da.erase(id)
-				auf += 1
 				break
 	var lager: Array = da.slice(0, maxi(0, main.wood_cap() - main.wood_store))
 	if not lager.is_empty():
@@ -218,10 +216,12 @@ func _holz_weg(s: int, o: Vector3, weit: float, n_stumpf: int) -> void:
 		main.wood_store += lager.size()
 		main._send_team(0, "")
 		buendel_fx.rpc(o, PackedInt32Array(lager))
+	if main._player(s) == null:   # mitten im Zug gegangen
+		return
 	if da.size() > lager.size():
 		main._tell(s, "Rucksack und Holzlager sind voll. Der Rest bleibt liegen.")
-	else:
-		main._tell(s, main.tr("Alles weg! %d Stümpfe, %d Stämme im Rucksack, %d im Lager.") % [n_stumpf, auf, lager.size()])
+	elif not lager.is_empty():  # alles andere sieht man
+		main._tell(s, "Rucksack voll! Der Rest hüpft allein ins Holzlager.")
 
 
 func _netz(nm: String) -> ArrayMesh:
@@ -317,16 +317,27 @@ func _raus(k: int, o: Vector3, nr: int) -> void:
 		return
 	var r: float = clampf(main.tree_r(k), 0.3, 1.4)
 	var g := ding("Grube", main, ort, r * 1.5)
-	fort(g, 15.0)
+	_versinkt(g, 0.9)
 	_erde_fliegt(ort, r, 3 if main.mobile or nr > 6 else 6)
 	main.play_sfx("pop", ort, 2.0, 0.75 + 0.06 * (nr % 8))  # jeder ein bisschen höher
 	main.play_sfx("plumps", ort, -3.0, 0.8)
 	var st := ding("WurzelStumpf", main, ort, r * 1.7)
-	var weg: Vector3 = (ort - o).normalized() if ort.distance_to(o) > 0.5 else Vector3(1, 0, 0)
+	var ich: Vector3 = main._flat(main.local_player.global_position)
+	var weg: Vector3 = (ort - (o if ort.distance_to(o) > 0.5 else ich)).normalized()  # der am Haken fliegt von einem weg, nicht ins Gesicht
 	var hin := ort + weg * (r + 0.9) + Vector3(0, r * 0.7, 0)
 	bogen(st, ort + Vector3(0, 0.2, 0), hin, 2.4 + 0.3 * (nr % 3), 0.85, func(): main.play_sfx("plumps", hin, -4.0, 0.9))
 	st.create_tween().tween_property(st, "rotation", Vector3(2.2 + TAU, 0.5 * nr, 1.1), 0.85)
-	fort(st, 4.0 + 0.15 * nr)
+	_versinkt(st, 1.7)
+
+
+## Loch und Wurzeln nach dem Haken: weich in den Boden, nach gut 3 Sekunden ist die Wiese wieder glatt (Wunsch aus der Prüfung)
+func _versinkt(n: Node3D, nach: float) -> void:
+	if n == null:
+		return
+	var tw := n.create_tween().set_parallel()
+	tw.tween_property(n, "scale", n.scale * 0.3, 3.4 - nach).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN).set_delay(nach)
+	tw.tween_property(n, "position:y", -1.2, 3.4 - nach).as_relative().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN).set_delay(nach)
+	tw.chain().tween_callback(n.queue_free)
 
 
 ## Was nicht in die Rucksäcke passt: ein Bündel mit Seil, das allein Richtung Lager hüpft
@@ -652,7 +663,7 @@ func selbsttest() -> Array:
 	var trug: Array = main.carry_list.get(1, []).duplicate()
 	main._set_carry_list(1, [])
 	main.drop_val[990001] = 10.0
-	_holz_weg(1, main.tree_pos(i), 2.4, 1)  # klein, sonst füllen andere Stämme den Rucksack
+	_holz_weg(1, main.tree_pos(i), 2.4)  # klein, sonst füllen andere Stämme den Rucksack
 	if main.drops.has(990001) or int(main.carry.get(1, 0)) < 1:
 		f.append("stumpf: Haken lässt Stämme liegen")
 	main._set_carry_list(1, trug)
@@ -698,7 +709,7 @@ func posen() -> void:
 			main._pose(main.tree_pos(i) + (o - main.tree_pos(i)).normalized() * 3.4, main.tree_pos(i), -0.25)
 			fund_fx(i, w, main._my_id(), 0, 0)
 			await get_tree().create_timer(2.2).timeout])
-	for bild in [["ramm", 0.2], ["zug", 0.88], ["raus", 1.75], ["buendel", 2.9]]:
+	for bild in [["ramm", 0.2], ["zug", 0.88], ["raus", 1.75], ["buendel", 2.9], ["glatt", 4.6]]:
 		main.shot_posen.append(["stumpf_haken_" + bild[0], func():
 			main.day_time = 0.45
 			main.draussen.klima.force = "trocken"

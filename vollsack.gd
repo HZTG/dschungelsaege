@@ -27,7 +27,7 @@ func haltung(p: Node3D, moved: float, delta: float) -> void:
 	if w.n != n or w.takt <= 0:  # bag_cap rechnet über viele Module, das reicht ab und zu
 		w.n = n
 		w.takt = 60
-		w.ziel = voll(p.peer_id) if n > 0 else 0.0
+		w.ziel = voll(p.peer_id) if n > 0 and not main.funktionen.stumpfsitz.sitzt.has(p.peer_id) else 0.0  # beim Sitzen liegen die Stämme daneben
 	w.takt -= 1
 	w.z = lerpf(w.z, w.ziel, minf(1.0, delta * 6.0))
 	var s: Node3D = w.sack

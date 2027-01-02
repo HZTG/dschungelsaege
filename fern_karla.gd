@@ -58,6 +58,10 @@ func _wolle_ort(n: int, k: int) -> Vector3:
 	return q + quer * (0.55 * (1 if k % 2 == 0 else -1) if k > 0 and k < SCHUB else 0.0) + Vector3(0, R, 0)
 
 
+func wartet() -> bool:
+	return x("n") > 0 and x("n") < STREIFEN * 2
+
+
 func aufbau() -> void:
 	arme = []
 	nadeln = []
