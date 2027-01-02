@@ -119,9 +119,10 @@ func _fenster_frei() -> void:
 		w.append(m.upgf.panel.get_global_rect())
 	if not w.is_empty() and m.meld.karte and m.meld.karte.visible:
 		w.append(m.meld.karte.get_global_rect())
+	var tafel: Rect2 = m.holztafel.wurzel.get_global_rect() if m.overlay_kind == "holztafel" and m.holztafel.wurzel else Rect2()   # ihr Dach ragt nur ein Stück vor den Kompass
 	for c: Control in [m.compass, m.stats_panel, m.info_label, m.hotbar.bar, quests.kasten, uhr, code_lbl]:
 		var r := c.get_global_rect()
-		c.modulate.a = 0.0 if w.any(func(f): return f.intersects(r)) else 1.0
+		c.modulate.a = 0.0 if w.any(func(f): return f.intersects(r)) or c != m.compass and tafel.intersects(r) else 1.0
 	for c: Control in [leiste, m.komfort.save_lbl]:  # modulate gehört hier schon dem Ausblenden
 		if c:
 			c.self_modulate.a = 0.0 if w.any(func(f): return f.intersects(c.get_global_rect())) else 1.0
