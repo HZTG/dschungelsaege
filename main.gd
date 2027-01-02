@@ -47,6 +47,8 @@ uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  //
 uniform float nacht = 0.0;
 uniform vec4 rand_farbe = vec4(0.0);  // Update 159 Camp-Farben: Wegsteine (a = 0: Farbe vom Viertel)
 uniform float schnee = 0.0;  // Runde 215: Winter im Camp, die Wege sind freigeschaufelt (campjahr.gd)
+uniform float dorf_pflaster = 999.0;  // Runde 224: so weit vom Feuer ist gepflastert, wächst mit dem Dorf (dorfwuchs.gd)
+uniform float dorf_rand = 1.0;
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
@@ -188,6 +190,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		float pflaster = platz ? step(2.8, d)
 			: gasse ? step(abs(sq.x) + hash(zi2 + 0.5) * 1.1, rundweg ? 1.9 : 2.3) * step(hash(zi2 + 11.0), 0.86) * step(length((zf2 - 0.5) * vec2(1.0, 1.1)), 0.5)
 			: step(max(d - 88.0, abs(rel.x) - 80.0), 0.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
+		pflaster *= step(d + hash(zi2 + 23.0) * 7.0, dorf_pflaster);
 		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
 		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
 		if (platz) {  // Runde 224: rötliche Zierringe, dazwischen ein Stern aus hellen Steinen, am Rand ein dunkler Saum
@@ -228,6 +231,7 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 			vec3 rs = mix(vf, stein_c, 0.3) * (0.92 + 0.16 * st) * (0.92 + 0.14 * korn);
 			float frei = 1.0;
 			for (int i = 0; i < 5; i++) { frei *= step(2.1, length(pp - abgabe[i])); }
+			frei *= dorf_rand * step(d, dorf_pflaster);
 			col = mix(col, rs, step(0.14, fract(lauf)) * frei);
 		}
 	}
@@ -375,7 +379,7 @@ const BUILDINGS := {
 	"hafen": {"name": "Landeplatz fürs Luftschiff"},
 	"altar": {"name": "Steinaltar"},
 	"teich": {"name": "Angelteich"},
-	"erfinder": {"name": "Baumeisterhütte"},
+	"erfinder": {"name": "Baumeister"},
 	"schreinerei": {"name": "Schreinerei"},  # Update 87: in die Handwerker-Gasse (vorher 29, 263)
 }
 # Helfer-Arten: nur noch das Aussehen (Helfer-Plan: alle gleich stark, die Eigenschaft macht den Unterschied).
@@ -4703,7 +4707,7 @@ func _build_camp() -> void:
 	water_wheel.mesh = glb_mesh("res://models/saegewerk.glb", "Wasserrad")
 	water_wheel.position = glb_pos("res://models/saegewerk.glb", "Wasserrad")
 	st.add_child(water_wheel)
-	eigenklang.dauer("l_rad", water_wheel, Vector3.ZERO, -4.0)
+	eigenklang.dauer("l_rad", water_wheel, Vector3.ZERO, -4.0, func(): return stationen.stufe("muehle") > 1)
 	eigenklang.dauer("l_werk", water_wheel, Vector3.ZERO, -5.0, func(): return saw_busy > 0.0)
 	sawdust_pile = _mesh(_cyl(0.0, 1.5, 0.9, 7), o + Vector3(1.6, 0.45, -2.2), Color(0.93, 0.8, 0.55), st)  # v30 Saegemehl-Berg waechst mit
 	sawdust_pile.scale = Vector3.ONE * 0.6
@@ -4823,19 +4827,7 @@ func _build_camp() -> void:
 	_build_minen()
 	_build_lichtungen()
 	var est := _station("erfinder", camp)
-	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
-	var col := StaticBody3D.new()
-	var cs := CollisionShape3D.new()
-	var bs := BoxShape3D.new()
-	bs.size = Vector3(4.6, 3.4, 3.6)
-	cs.shape = bs
-	cs.position = Vector3(0, 1.7, 0)
-	col.add_child(cs)
-	est.add_child(col)
-	var elb := _label("BAUMEISTERHÜTTE\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
-	elb.name = "lbl"
-	est.visible = false  # Update 95 (Adrian: Erfinder-Werkstatt gefiel ihm nicht); Update 99: stationen.gd baut hier die Baumeister-Hütte
-	col.queue_free()
+	est.visible = false  # Runde 224: hier baut bauchef.gd die Bude vom Baumeister
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(FIRE_POS, camp)
 	for a in 4:
@@ -6079,7 +6071,7 @@ func _fill_overlay_inner() -> void:
 		_fill_teich()
 		return
 	if overlay_kind == "erfinder":
-		_fill_upgrades()
+		funktionen.bauchef.fill()
 		return
 	if overlay_kind == "fritz":
 		_fill_fritz()
@@ -6194,6 +6186,8 @@ func _fill_overlay_inner() -> void:
 		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper()
+	if overlay_kind in ["werkbank", "huette", "trophaeen"]:  # Runde 224: ausgebaut wird an der Station selbst
+		stationen.kachel(overlay_body, overlay_kind)
 	match overlay_kind:
 		"truhe":
 			_fill_truhe()
@@ -6753,8 +6747,6 @@ func _interact_prompt() -> String:
 			return holz2.prompt(t)
 		"w6":
 			return welt6.prompt(t)
-		"st":
-			return stationen.prompt(t)
 		"tb":
 			return tbaum.prompt(t)
 		"wb":
@@ -6919,8 +6911,6 @@ func _interact() -> void:
 			holz2.use(t)
 		"w6":
 			welt6.use(t)
-		"st":
-			stationen.use(t)
 		"tb":
 			tbaum.use(t)
 		"wb":
@@ -12057,7 +12047,7 @@ func _selftest() -> void:
 		if lv95 == 1 and (stationen.stufe("schmiede") != 2 or wood_store != w95 - stationen.ST_HOLZ[2] or stationen.cap("schaerfe") <= cap95):
 			fails.append("station-ausbau %d" % stationen.stufe("schmiede"))
 		if stationen.tische.size() < 7 or stationen.hut == null:
-			fails.append("modelltische %d" % stationen.tische.size())
+			fails.append("anbau-plaetze %d" % stationen.tische.size())
 		_give(1, "melone", 1)
 		var mel0: int = my_inv.get("melone", 0)
 		req_item("melone", "use")
@@ -13668,9 +13658,9 @@ func _shot() -> void:
 			stationen.migrieren()
 			prog.st_lvl[v95[0]] = int(v95[1]) if v95.size() > 1 else 1
 			stationen.sig = ""
-			var bn: Node3D = stationen.tische[v95[0]].node
-			local_player.position = bn.global_transform * Vector3(0.3, 0.5, -1.6)
-			var zu95: Vector3 = bn.global_transform * Vector3(0, 0.95, 0) - local_player.position
+			var bn: Node3D = stationen.tische[v95[0]].deko
+			local_player.position = bn.global_transform * Vector3(-0.5, 0.5, -7.5)
+			var zu95: Vector3 = bn.global_transform * Vector3(-0.5, 1.5, 0) - local_player.position
 			local_player.yaw = atan2(-zu95.x, -zu95.z)
 			local_player.pitch = -0.3
 			if not local_player.first_person:
@@ -14438,17 +14428,6 @@ func _shot() -> void:
 		for z in tbaum.pruef():
 			print("U100CHECK ", z.get_path(), " ", z.global_position)
 		print("U100CHECK platz ", tbaum.node.global_position, " altar ", station_pos.altar)
-	if "--u99" in args and local_player and stationen and stationen.hut:  # Update 99: Kontrollbilder Baumeister-Hütte (mit --snap-Lauf)
-		var h99: Node3D = stationen.hut
-		shot_posen.append(["innen", func(): _pose(h99.global_transform * Vector3(0, 0.5, -2.2), h99.global_transform * Vector3(0, 1.0, 1.5), -0.25)])
-		shot_posen.append(["aussen", func(): _pose(h99.global_transform * Vector3(2.5, 0.5, -11.0), h99.global_transform * Vector3(0, 1.0, 1.5), -0.05)])
-		shot_posen.append(["deko", func():
-			stationen.migrieren()
-			prog.st_lvl["schmiede"] = 5
-			stationen.sig = ""
-			await get_tree().create_timer(0.6).timeout
-			var d99: Node3D = stationen.tische["schmiede"].deko
-			_pose(d99.global_transform * Vector3(-0.5, 0.5, -7.5), d99.global_transform * Vector3(-0.5, 1.5, 0), -0.05)])
 	if "--u95check" in args and stationen:
 		await get_tree().create_timer(4.0).timeout
 		for z in stationen.pruef():
@@ -16726,7 +16705,6 @@ const UPGRADES := {
 }
 const ERFOLG_REICH := 5e6  # Prüf-Spieler: 7,3 Mio verdient, wenn der Mega-Baum fällt
 const MILESTONES := [1e3, 1e4, 1e5, 1e6, 2e6, 3e6, 5e6, 7.5e6, 1e7]
-var upg_tab := 0
 var xp_bar: ProgressBar
 var xp_label: Label
 var interest_acc := 60.0
@@ -16793,34 +16771,6 @@ func req_upg(k: String) -> void:
 	gh.upg_moment.rpc(k, u(k))  # Update 81: grosser Moment mit Vorher -> Nachher
 	if u(k) % 5 == 0:
 		gh.karten_start()
-
-
-func _fill_upgrades() -> void:
-	overlay_title.text = "BAUMEISTERHÜTTE"
-	var namen := []
-	for i in UPG_CATS.size():
-		var can := 0
-		for k in UPGRADES:
-			can += 1 if int(UPGRADES[k][0]) == i and upg_lock(k) == "" and money >= upg_price(k) else 0
-		namen.append(str(UPG_CATS[i]) + ("  %d" % can if can > 0 else ""))
-	guistil.reiter(overlay_body, namen, upg_tab, func(i: int):
-		upg_tab = i
-		_fill_overlay())
-	var grid: GridContainer = guistil.raster(overlay_body)
-	for k in UPGRADES:
-		var d: Array = UPGRADES[k]
-		if int(d[0]) != upg_tab:
-			continue
-		var lock := upg_lock(k)
-		var jd: Array = upgf._jetzt_danach(d[2], u(k))
-		var txt := "%s\n" % d[2]
-		if lock == "":
-			txt += "%s → [color=#2f7a1f][b]%s[/b][/color]" % [jd[0], jd[1]]
-		elif lock == "MAX":
-			txt += "[color=#2f7a1f][b]Fertig ausgebaut: %s[/b][/color]" % jd[0]
-		else:
-			txt += "[color=#9a3b1e]%s[/color]" % lock
-		guistil.kachel(grid, d[3], guistil.GOLD, d[1], txt, [["Kaufen", true, func(): req_upg.rpc_id(1, k), upg_price(k)]] if lock == "" else [], "card_max" if lock == "MAX" else ("card" if lock == "" else "card_off"), u(k))
 
 
 ## Update 115: Holzfäller-Level 1 bis 50 (Team, intern prog.lvl 0..49). XP = gefällte Bäume. Jede Zone braucht ein Level.
@@ -16985,7 +16935,6 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"hafen": "Das Luftschiff zahlt mehr als die Sägemühle.",
 	"altar": "Fangt neu an und werdet für immer reicher.",
 	"teich": "Auswerfen, warten, schnell ziehen!",
-	"erfinder": "Diese Upgrades gelten fürs ganze Team.",
 	"fabrik": "Holz rein, wertvolle Ware raus.",
 	"schreinerei": "Aus Holz werden Möbel. Die bringen mehr Geld.",
 	"weltkarte": "Hier siehst du alle Zonen und deine Freunde.",

@@ -48,8 +48,9 @@ const TIPPS := {
 		"Tipp: F3 zeigt die wichtigsten Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht. Mit dem Mausrad zoomst du die Kamera.",
 	],
 	"erfinder": [
-		"Tipp: In der Baumeisterhütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.",
-		"Tipp: Jede Station wächst mit ihren Sternen: erst neue Anbauten, dann höhere Dächer und am Ende ein Turm.",
+		"Tipp: Drück [E] beim Baumeister und sag ihm, was er bauen soll. Steht er nicht in seiner Bude, hämmert er gerade irgendwo.",
+		"Tipp: Am Anfang ist jede Station winzig. Mit jedem Stern wächst sie. Ausbauen kannst du sie direkt dort mit [E] oder beim Baumeister.",
+		"Tipp: Der Biber mit dem Zollstock ist vom Bauamt. Er findet immer einen Fehler, außer du steckst ihm fünf Stämme zu.",
 	],
 	"lager": [
 		"Tipp: Für viele Ausbauten brauchst du auch Holz im Lager. Trag Stämme in den Kreis vor dem Holzlager, die Zielkarte sagt dir, wie viel noch fehlt.",
@@ -153,7 +154,7 @@ const TIPPS := {
 		"Tipp: Schau einen Helfer an und drück [Z]: dann gibst du ihm auf der Holztafel eine Arbeit.",
 		"Tipp: An der Bank am Lagerfeuer warten bis zu 3 Bewerber. Alle 2 Minuten kommt ein neuer, wenn Platz ist.",
 		"Tipp: Jeder Arbeitsort hat Holzpflöcke als Sitze. Ein Fähnchen heißt: besetzt. Gute Laune macht Helfer schneller!",
-		"Tipp: Die Crew ist voll? Bau den Helfermarkt in der Baumeisterhütte aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
+		"Tipp: Die Crew ist voll? Bau den Helfermarkt aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
 		"Tipp: Wo du einen Helfer absetzt, arbeitet er: Wald = Fäller, Regal = Träger, Sägebock = Säger, Baumschule = Pflanzer, Meiler = Köhler, Ausguck = Späher, Holzlaster = Fahrer.",
 		"Tipp: Helfer steigen durch Arbeit bis Level 10. Die Farbe vom Halstuch zeigt es: weiß, grün, blau, gold.",
 	],
