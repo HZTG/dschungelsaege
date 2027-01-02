@@ -39,6 +39,7 @@ func ort_da() -> bool:
 		fk._roden(node, get("PLATZ"))
 	node.visible = true
 	fk.pflanzen_neu(node.position)
+	main.zonen.neu_um(node.position)
 	return true
 
 

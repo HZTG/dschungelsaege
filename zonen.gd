@@ -584,10 +584,24 @@ func _abbau(k: Vector2i) -> void:
 	n.queue_free()
 
 
+## Update 224: die Orte aus prog.fk_platz (Goldschnäbel, Riesenpilz ...) sucht der Host erst später, sie standen manchmal halb in einer Landmarke
+func _verdeckt(s: Array) -> bool:
+	return main.funktionen != null and s[3].any(func(c): return main.funktionen.waldplatz.belegt(c[0], float(c[1]) - 1.5))
+
+
+## einfallort.ort_da: ein neuer Ort steht jetzt, die Blöcke ringsum gleich noch einmal bauen
+func neu_um(p: Vector3) -> void:
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var k := Vector2i(floori(p.x / CELL) + dx, floori(p.z / CELL) + dz)
+			if bloecke.has(k):
+				_abbau(k)
+
+
 func _bau_block(key: Vector2i) -> Node3D:
 	var m := masse(key)
 	var s := site(key)
-	if not s.is_empty() and s[1] == "blick" and _besetzt(s[0]):
+	if not s.is_empty() and (s[1] == "blick" and _besetzt(s[0]) or _verdeckt(s)):
 		s = []  # hier steht schon etwas (Musikant, Bauwerk ...)
 	if m.is_empty() and s.is_empty():
 		return null
@@ -1145,7 +1159,7 @@ func ort_von(art: String, zone := 0) -> Array:
 			if absi(main.zone_at(mitte) - zone) > 1:
 				continue
 			var s := site(Vector2i(kx, kz))
-			if s.is_empty() or s[1] != art or main.zone_at(s[0]) != zone:
+			if s.is_empty() or s[1] != art or main.zone_at(s[0]) != zone or _verdeckt(s):
 				continue
 			if irgend.is_empty():
 				irgend = s

@@ -213,6 +213,18 @@ func sofort(t: String) -> void:
 	_naechste()
 
 
+## Gleich passiert dir etwas (Wächter): ganz nach vorn, eine kleine Meldung macht dafür Platz. Nach OFT Mal kennt man es (genug)
+func warnung(t: String) -> void:
+	main.notify_local(t)
+	var i := schlange.find_custom(func(d): return d.text == t)
+	if i < 0:
+		return
+	schlange.push_front(schlange.pop_at(i))
+	if jetzt.is_empty() or jetzt.art == "klein":
+		jetzt = {}
+		_naechste()
+
+
 func _fern() -> bool:
 	return main != null and main.draussen != null and main.draussen.insel != null and main.draussen.insel.winterlich()
 
