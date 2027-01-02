@@ -272,16 +272,16 @@ const ZONE_GROUND := [
 	[Color(0.38, 0.58, 0.26), Color(0.6, 0.58, 0.5), 0.26],     # Bambus-Schlucht: heller Stein
 	[Color(0.58, 0.44, 0.18), Color(0.82, 0.38, 0.14), 0.4],    # Herbst-Ahornwald: Laub
 	[Color(0.6, 0.57, 0.36), Color(0.3, 0.48, 0.25), 0.3],      # Mangroven-Ufer: Sand mit Gras
-	[Color(0.42, 0.32, 0.28), Color(0.66, 0.26, 0.13), 0.16],     # Vulkanhang: Kohle, Glutrisse
+	[Color(0.5, 0.38, 0.32), Color(0.66, 0.26, 0.13), 0.16],     # Vulkanhang: Kohle, Glutrisse
 	[Color(0.42, 0.42, 0.4), Color(0.3, 0.3, 0.3), 0.32],       # Aschewald: Asche
 	[Color(0.38, 0.48, 0.56), Color(0.62, 0.8, 0.92), 0.16],    # Kristallgrotte: Kristallsplitter
-	[Color(0.2, 0.3, 0.38), Color(0.36, 0.42, 0.78), 0.2],      # Leuchtpilz-Wald: Indigo-Moos
+	[Color(0.28, 0.42, 0.52), Color(0.4, 0.46, 0.84), 0.2],      # Leuchtpilz-Wald: Indigo-Moos
 	[Color(0.52, 0.66, 0.56), Color(0.8, 0.85, 0.82), 0.26],    # Wolkenwald: Nebel-Moos
 	[Color(0.42, 0.6, 0.3), Color(0.94, 0.68, 0.78), 0.34],     # Kirschbluetengarten: Blueten
 	[Color(0.66, 0.58, 0.24), Color(0.88, 0.74, 0.3), 0.32],    # Goldener Hain
-	[Color(0.26, 0.32, 0.5), Color(0.38, 0.4, 0.72), 0.22],     # Sternenwald
+	[Color(0.33, 0.41, 0.63), Color(0.44, 0.46, 0.82), 0.22],     # Sternenwald
 	[Color(0.58, 0.72, 0.7), Color(0.74, 0.7, 0.92), 0.24],     # Kristall-Hain: Prismen
-	[Color(0.4, 0.3, 0.44), Color(0.55, 0.36, 0.68), 0.26],     # Uralt-Grenze
+	[Color(0.5, 0.39, 0.57), Color(0.6, 0.4, 0.74), 0.26],     # Uralt-Grenze
 ]
 ## Licht und Farbstil machen Farben kraeftiger: Bodenfarben vorher etwas entsaettigen (nicht zu bunt)
 func _ground_mild(c: Color) -> Color:
@@ -2359,6 +2359,9 @@ func _build_world() -> void:
 		var lg := gras_satt(_ground_mild(g)).srgb_to_linear()  # Shader rechnet linear (grass_a/b sind source_color)
 		tints.append(Vector3(lg.r, lg.g, lg.b))
 		var lp: Color = _ground_mild(gb[1]).srgb_to_linear()
+		if lp.get_luminance() < lg.get_luminance():  # Update 224: dunkle Flecken sahen wie braune und schwarze Löcher im Gras aus
+			lp = lp.lerp(lg, 0.5)
+			lp *= lg.get_luminance() * 0.92 / lp.get_luminance()
 		patches.append(Color(lp.r, lp.g, lp.b, gb[2]))
 	gmat.set_shader_parameter("ztint", tints)
 	gmat.set_shader_parameter("zpatch", patches)
@@ -14154,6 +14157,8 @@ func _shot() -> void:
 	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
 		if ar.begins_with("--campschau=") and local_player:
 			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
+		if ar.begins_with("--zonenschau=") and local_player:  # Update 224: Rundgang durch alle Zonen (zonenschau.gd)
+			preload("res://zonenschau.gd").posen(self, ar.get_slice("=", 1))
 		if ar.begins_with("--weltschau=") and local_player:
 			preload("res://weltschau.gd").posen(self, ar.get_slice("=", 1))
 		elif ar == "--camp0" and "--anfangbild" in args:
