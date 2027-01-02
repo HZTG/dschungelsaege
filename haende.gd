@@ -18,6 +18,7 @@ var l_griff: MeshInstance3D
 var l_offen: MeshInstance3D
 var r_griff: MeshInstance3D  # zweite rechte Hand: nur beim Tragen mit beiden Händen
 var frucht: MeshInstance3D
+var frucht_gr := 0.13
 var muenzen: Array = []
 var paket: MeshInstance3D
 var nagel: MeshInstance3D
@@ -112,7 +113,7 @@ func _aermel(hand: Mesh) -> ArrayMesh:
 
 # ---------------------------------------------------------------- Runde 222: nackter Unterarm mit Tattoo
 
-const ARM := [[0.14, 0.09, 0.03], [0.26, 0.2, 0.03], [0.75, 0.262, 0.035], [1.25, 0.285, 0.045], [3.2, 0.31, 0.05]]   # hinter der Hand: [wie weit, Dicke, Höhe der Mitte]
+const ARM := [[0.25, 0.0, 0.05], [0.28, 0.12, 0.05], [0.36, 0.2, 0.05], [0.5, 0.25, 0.05], [0.75, 0.262, 0.035], [1.25, 0.285, 0.045], [3.2, 0.31, 0.05]]   # hinter der Hand: [wie weit, Dicke, Höhe der Mitte]. Vorn rund um den Drehpunkt in ellbogen(), sonst steht beim Zuschlagen ein Armstumpf heraus
 const TAT_WINKEL := [2.3, 4.9]   # Mitte vom Tattoo: oben, etwas zum Daumen hin. Und innen, sonst sieht man es mit offener Hand nie
 const TAT_ORT := 0.72
 var arm_haut := Color.WHITE
@@ -300,7 +301,8 @@ func essen(item: String) -> void:
 		return
 	if rig == null or rig.get_parent() != cam:
 		_neu_an(cam)
-	frucht.mesh = main.glb_mesh("res://models/items.glb", item)
+	main.item_modell(frucht, item, 0.13)
+	frucht_gr = frucht.scale.x
 	farbe = main.ITEMS[item].color if main.ITEMS.has(item) else Color(0.8, 0.5, 0.3)
 	anim = "essen"
 	at = 0.0
@@ -513,7 +515,7 @@ func _essen(t: float) -> void:
 		main.chips(rig.global_transform * Vector3(-0.02, -0.18, -0.3), farbe, 4)
 	frucht.visible = rest > 0.05
 	frucht.position = p + Vector3(0.02, 0.0, -0.06)
-	frucht.basis = Basis.from_euler(Vector3(0.4, 0.6, 0)).scaled(Vector3.ONE * 0.13 * rest)
+	frucht.basis = Basis.from_euler(Vector3(0.4, 0.6, 0)).scaled(Vector3.ONE * frucht_gr * rest)
 
 
 func _kaufen(t: float) -> void:

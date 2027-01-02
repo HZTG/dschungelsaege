@@ -29,6 +29,7 @@ func los() -> void:
 	get_tree().quit()
 
 func _foto(n: String) -> void:
+	get_viewport().disable_3d = false
 	for i in 2:
 		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png("user://snap_%s.png" % n)
@@ -66,7 +67,12 @@ func _hand() -> void:
 	l.append(["zhammer", -2, null, "", false])
 	for k in main.ITEMS:
 		l.append(["i_" + k, -3, null, k, false])
+	if teil == "waffe":
+		await _waffen()
+		return
 	for e in l:
+		if teil == "ich" and not e[0] in ["t00", "t01", "t05", "t09", "t14", "a22", "a29", "a34"] and not e[0].begins_with("i_"):
+			continue
 		for i in p.tools.size():
 			p.tools[i].visible = i == e[1]
 			p.view_tools[i].visible = i == e[1]
@@ -98,6 +104,40 @@ func _hand() -> void:
 				continue
 			await _foto("%s_%s_%s" % [teil, e[0], h[0]])
 
+func _waffen() -> void:
+	var af: Node = main.affen
+	af.set_process(false)
+	for w in main.WEAPONS.size():
+		main.weapon_level = w + 1
+		main.hotbar.wahl = 1
+		main.hotbar._in_hand(p, "#waffe")
+		for z in [["0", "", 2.0], ["holt", "wurf", 0.2], ["leer", "wurf", 0.28], ["neu", "wurf", 0.5]]:
+			af.ego_art = z[1]
+			af.ego_halt = z[2]
+			for i in 30:
+				p._viewmodel(0.04, 0.0, false, false)
+				af._ego(0.04)
+			await _foto("w_%d_%s" % [w, z[0]])
+	main.hotbar.wahl = 0
+	main.hotbar._in_hand(p, "")
+	for w in ["topf", "spritze", "koeder"]:
+		af.hand = w
+		for z in [["0", "", 2.0], ["tut", w, 0.1], ["tut2", w, 0.3]]:
+			af.ego_art = z[1]
+			af.ego_halt = z[2]
+			for i in 30:
+				p._viewmodel(0.04, 0.0, false, false)
+				af._ego(0.04)
+			await _foto("w_%s_%s" % [w, z[0]])
+	af.hand = ""
+	p.chopping = true    # Waffe links geworfen, Axt rechts
+	af.ego_art = "wurf"
+	af.ego_halt = 0.2
+	for i in 30:
+		p._viewmodel(0.04, 0.0, false, false)
+		af._ego(0.04)
+	await _foto("w_links")
+
 ## Mit dem Rücken zur Wand: wo steckt die Kamera in etwas Festem oder zu nah davor?
 func _kam() -> void:
 	var w: PhysicsDirectSpaceState3D = p.get_world_3d().direct_space_state
@@ -108,8 +148,8 @@ func _kam() -> void:
 	for n in LP.PLAN:
 		mitten.append(LP.ort(n))
 	for m in mitten:
-		for i in 8:
-			var d := Vector3(sin(i * TAU / 8), 0, cos(i * TAU / 8))
+		for i in 4:
+			var d := Vector3(sin(i * TAU / 4), 0, cos(i * TAU / 4))
 			for rein in [true, false]:
 				var von: Vector3 = m + d * 14.0 if rein else m
 				var q := PhysicsRayQueryParameters3D.create(von + Vector3(0, 1.3, 0), (m if rein else m + d * 20.0) + Vector3(0, 1.3, 0), 1)
@@ -122,6 +162,7 @@ func _kam() -> void:
 	if p.first_person:
 		p.toggle_view()
 	var schlimm := 0
+	get_viewport().disable_3d = true
 	var kugel := SphereShape3D.new()
 	kugel.radius = 0.12
 	for n in orte.size():
@@ -131,7 +172,7 @@ func _kam() -> void:
 			p.position = e[0] + Vector3(0, 0.1, 0)
 			p.yaw = atan2(-e[1].x, -e[1].z) + bl
 			p.pitch = -0.1
-			for i in 10:
+			for i in 6:
 				await get_tree().physics_frame
 			await get_tree().process_frame
 			var qs := PhysicsShapeQueryParameters3D.new()
@@ -148,6 +189,7 @@ func _kam() -> void:
 				print("KAM %d_%.1f %s abstand %.2f hoehe %.2f steckt %s sichtbar %s" % [n, bl, e[2], abst, boden, t.map(func(x): return str(x.collider.get_parent().name)), p.model.visible])
 				if schlimm < 40 or n % 12 == 0:
 					await _foto("kam_%03d_%d" % [n, int(bl)])
+					get_viewport().disable_3d = true
 	print("KAM schlimm ", schlimm, " von ", orte.size() * 2)
 	# Ich-Sicht dicht vor der Wand
 	p.toggle_view()

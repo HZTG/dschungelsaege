@@ -73,6 +73,7 @@ var vm_dreh := Vector3(0.15, 0.35, 0.0)     # Grundhaltung beim Hacken
 var vm_ruhe := [Vector3(0.52, -0.6, -0.7), Vector3(-0.3, 0.65, 0.25)]   # Runde 218: am PC sonst unten rechts in der Ecke, Stiel schräg, Klinge nach vorn: der Blick zur Mitte bleibt frei
 var _vm_halt := 1.0          # 1 = Ruhe, 0 = Hacken
 var vm_ort := Vector3(0.38, -0.42, -0.65)   # Hand mit Werkzeug vor der Kamera. Handy: kleiner und weiter innen, neben den Knöpfen
+const VM_DING := Vector3(0.36, -0.36, -0.68)   # Gegenstand aus der Leiste in der Hand
 var view_tools: Array = []
 var chop_timer := 0.0
 var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
@@ -1242,6 +1243,10 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var ruht := smoothstep(0.0, 1.0, _vm_halt)
 	var ort: Vector3 = vm_ort.lerp(vm_ruhe[0], ruht)
 	var dreh: Vector3 = vm_dreh.lerp(vm_ruhe[1], ruht)
+	var ding := view_pivot.get_node_or_null("LeisteHand") as Node3D
+	if ding and ding.visible and not main.mobile:   # Update 224: Banane, Trank und Kleinkram lagen wie die ruhende Axt fast ganz unter dem Bildrand
+		ort = VM_DING
+		dreh = Vector3(0.1, 0.3, 0.0)
 	var f: float = minf(1.0, delta * 9.0)
 	var rx: float = dreh.x + sin(_vm_t * 1.6) * 0.012  # ruhiges Atmen
 	var aus := 0.0   # ausgeholt
