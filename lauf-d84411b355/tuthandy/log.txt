@@ -1,0 +1,88 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 225
+Bäume: 222700  ms: 9550
+Welt gebaut in 21712 ms
+TUTLAUF     4 s  Schritt 1/22    Na endlich wach! Ich bin Lumi. Zieh links, dann läufst du.
+TUTLAUF     8 s  Schritt 2/22    Wisch rechts über den Bildschirm: So schaust du dich um.
+TUTLAUF    12 s  Schritt 3/22    Jetzt fäll den Baum: Geh nah hin und tipp auf die Axt.
+TUTLAUF    16 s  Schritt 4/22    Geht doch! Lauf über die Stämme, dann trägst du sie.
+TUTLAUF    23 s  Schritt 5/22    Zieh ganz weit über den Kreis hinaus, dann rennst du.
+TUTLAUF    24 s  Schritt 6/22    Rucksack voll? Ab in den grünen Kreis am Sägebock!
+TUTLAUF    31 s  Schritt 7/22  schmiede  Das Geld reicht! Drück [Benutzen] an der Bautafel, dann entsteht hier: Schmiede.
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Schmiede bauen lassen (Opa zahlt)
+TUTLAUF   Baumeister fängt an: schmiede
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Schmiede: noch 19 s)
+TUTLAUF   Mithämmern: 18.6 -> 4.5 s
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Schmiede: noch 3 s)
+TUTMELDUNG    39 s   | Fertig gebaut: Schmiede!  (0 warten)
+TUTLAUF    43 s  Schritt 7/22    Schleif die Axt am Amboss mit [Benutzen]. Nicht den Finger!
+TUTFENSTER    43 s  schmiede
+TUTLAUF   [Benutzen]: ["schmiede"] [E] Schmiede
+TUTFENSTER    45 s  zu
+TUTLAUF   Knopf angetippt: VERBESSERN  Axt-Stufe 1
+TUTLAUF    46 s  Schritt 8/22    Jetzt der Dicke da! Mit der scharfen Axt geht das ruckzuck.
+TUTLAUF    68 s  Schritt 9/22    Oh oh, da kommt Opa. Steh gerade und lächle!
+TUTLAUF    78 s  Schritt 10/22  lager  Das Geld reicht! Drück [Benutzen] an der Bautafel, dann entsteht hier: Holzlager.
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Holzlager bauen lassen (Opa zahlt)
+TUTLAUF   Baumeister fängt an: lager
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Holzlager: noch 19 s)
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Holzlager: noch 3 s)
+TUTMELDUNG    86 s   | Fertig gebaut: Holzlager!  (0 warten)
+TUTLAUF    90 s  Schritt 10/22    Bring Holz ins Holzlager. Lauf einfach in den blauen Kreis!
+TUTLAUF    94 s  Schritt 4/22    Geht doch! Lauf über die Stämme, dann trägst du sie.
+TUTLAUF    97 s  Schritt 10/22    Bring Holz ins Holzlager. Lauf einfach in den blauen Kreis!
+TUTLAUF   103 s  Schritt 11/22    Mach das Holzlager größer. Geh hin und drück [Benutzen]!
+TUTFENSTER   104 s  truhe
+TUTLAUF   [Benutzen]: ["truhe"] [E] Holzlager ausbauen   (40 / 40)
+TUTLAUF   105 s  Schritt 12/22    Den Rest schaffst du allein. Hoffe ich. Ich passe auf!
+TUTFENSTER   105 s  zu
+TUTMELDUNG   110 s   | Dein Rucksack ist der Knopf unten links neben der Leiste. Er leuchtet.  (0 warten)
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   111 s  Schritt 13/22    Oben rechts wechselst du die Ansicht. Tipp mal auf [Ego-Sicht]!
+TUTLAUF   115 s  Schritt 14/22    Rückenweh? Im Holzlager steht eine Schubkarre. Schieb sie mit [Benutzen]!
+TUTLAUF   [Benutzen]: ["h2", "schieben"] [E] Schubkarre schieben
+TUTLAUF   121 s  Schritt 15/22    Du hast was Neues gefunden! Schau mit [Rucksack] in den Rucksack.
+TUTFENSTER   121 s  inventar
+TUTFENSTER   122 s  zu
+TUTLAUF   122 s  Schritt 16/22  holzhof  Hier kommt später etwas hin: Holzhof. Hack weiter bis Zone 2!
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Holzhof bauen lassen für 460
+TUTLAUF   Baumeister fängt an: holzhof
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Holzhof: noch 83 s)
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Holzhof: noch 3 s)
+TUTMELDUNG   130 s   | Fertig gebaut: Holzhof!  (0 warten)
+TUTLAUF   134 s  Schritt 17/22    Der Hebel hier: Verkaufen oder Einlagern. Such dir was aus.
+TUTLAUF   139 s  Schritt 18/22    Das ist dein eigener Baum. Nicht fällen! Drück [Benutzen] für Upgrades.
+TUTFENSTER   139 s  upgbaum
+TUTLAUF   [Benutzen]: ["hof_hebel"] [E] Hebel auf EINLAGERN stellen
+TUTFENSTER   140 s  zu
+TUTMELDUNG   140 s   | Heute in Zone 2: Einem Baum war gestern zu heiß. Jetzt wächst Popcorn daran.  (0 warten)
+TUTLAUF   140 s  Schritt 19/22    Du hast einen freien Punkt! Drück [Mehr > Werte] und verteil ihn.
+TUTFENSTER   141 s  inventar
+TUTFENSTER   142 s  zu
+TUTMELDUNG   142 s   | Heute in Zone 2: Einem Baum war gestern zu heiß. Jetzt wächst Popcorn daran.  (0 warten)
+TUTLAUF   142 s  Schritt 20/22  huette  Als Nächstes bauen wir: Helfermarkt. Hack und verkauf Holz, bis du 1,38 K Geld hast.
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Helfermarkt bauen lassen für 1.38 K
+TUTLAUF   Baumeister fängt an: huette
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helfermarkt: noch 83 s)
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helfermarkt: noch 3 s)
+TUTMELDUNG   150 s   | Fertig gebaut: Helfermarkt!  (0 warten)
+TUTFENSTER   151 s  huette
+TUTLAUF   153 s  Schritt 20/22    An der Bank warten Bewerber. [Benutzen] stellt einen ein.
+TUTFENSTER   153 s  zu
+TUTMELDUNG   154 s   | Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo.  (0 warten)
+TUTLAUF   158 s  Schritt 21/22    Mit [Mehr > Bauen] baust du Fließbänder. Dann läuft das Holz selbst!
+TUTLAUF   162 s  Schritt 22/22    Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.
+TUTMELDUNG   162 s   | 1.00 K Geld verdient!  Bonus +50  (0 warten)
+TUTFENSTER   167 s  tippbuch
+TUTLAUF OK in 168 s
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=196
