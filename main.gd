@@ -558,6 +558,7 @@ var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewer
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
 var laufregel: Node = preload("res://laufregel.gd").new()  # Update 222: Tiere und Leute halten Abstand vom Spieler
+var wegnetz: Node = preload("res://wegnetz.gd").new()  # Update 222: Wege um die Häuser im Lager
 var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
@@ -809,6 +810,8 @@ func _ready() -> void:
 	_setup_input()
 	laufregel.main = self
 	add_child(laufregel)
+	wegnetz.main = self
+	add_child(wegnetz)
 	get_tree().node_added.connect(_on_node_added)
 	for k in BUILDINGS:
 		station_pos[k] = LP.station(k)
@@ -5099,7 +5102,14 @@ func _wood_style(alpha := 0.94) -> StyleBoxTexture:
 ## Kleines gerendertes Icon (res://icons, aus Blender) oder null
 ## Das echte Modell einer Sache (art/items.py): größte Kante gr Meter, steht auf seinem Nullpunkt
 func item_modell(mi: MeshInstance3D, item: String, gr: float) -> void:
-	mi.mesh = glb_mesh("res://models/items.glb", item) if item != "gitarre" else glb_mesh("res://models/gitarre.glb", "Gitarre")
+	match item:
+		"gitarre":
+			mi.mesh = glb_mesh("res://models/gitarre.glb", "Gitarre")
+		"honig":   # Update 224: das Glas steht bei den Bienen und ist dort viel kleiner gebaut. Vorher hielt man eine leere Hand
+			mi.mesh = glb_mesh("res://models/bienenzucht.glb", "Honigglas")
+			gr *= 4.0
+		_:
+			mi.mesh = glb_mesh("res://models/items.glb", item)
 	mi.material_override = null
 	mi.scale = Vector3.ONE * gr
 
