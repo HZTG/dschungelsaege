@@ -423,6 +423,13 @@ func _physics_process(delta: float) -> void:
 ## Host: wer an einem Ort im Wald war, findet ihn auf der Karte wieder. Geheime Orte (dinge) kommen erst mit dem Fund dorthin,
 ## vorher höchstens durchs Fernrohr oder von Maus Mila
 func _nah_sehen() -> void:
+	var __a := Time.get_ticks_usec()
+	_x__nah_sehen()
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  ecken._nah_sehen"] = int(main.mt_log.get("  ecken._nah_sehen", 0)) + __k
+
+
+func _x__nah_sehen() -> void:
 	var neu := false
 	for w in main.funktionen.module:
 		if not w.get("wild") or not w.node or not w.node.visible or war_dort(w) or w.has_method("liegt_heute") and not w.liegt_heute():
@@ -455,6 +462,13 @@ func neu_fx() -> void:
 
 
 func _strom() -> void:
+	var __a := Time.get_ticks_usec()
+	_x__strom()
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  ecken._strom"] = int(main.mt_log.get("  ecken._strom", 0)) + __k
+
+
+func _x__strom() -> void:
 	if headless or main.local_player == null:
 		return
 	var pp: Vector3 = main._flat(main.local_player.global_position)
@@ -474,6 +488,13 @@ func _strom() -> void:
 
 
 func errichten(i: int) -> void:
+	var __a := Time.get_ticks_usec()
+	_x_errichten(i)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  errichten "+str(dinge[i].art)] = int(main.mt_log.get("  errichten "+str(dinge[i].art), 0)) + __k
+
+
+func _x_errichten(i: int) -> void:
 	var n: Node = dinge[i]
 	n.node = Node3D.new()
 	n.node.name = "Eck%d" % i

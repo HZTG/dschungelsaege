@@ -33,6 +33,13 @@ func fertig(z: int) -> bool:
 
 ## Jedes Bild ein Platz, bis die Zone fertig ist: alles auf einmal hielte das Bild an
 func weiter(z: int) -> void:
+	var __a := Time.get_ticks_usec()
+	_x_weiter(z)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  waldplatz.weiter"] = int(main.mt_log.get("  waldplatz.weiter", 0)) + __k
+
+
+func _x_weiter(z: int) -> void:
 	if not fertig(z):
 		_schritt(z, Time.get_ticks_usec() + SCHRITT_US)
 

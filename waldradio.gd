@@ -105,6 +105,13 @@ func _stand_alle() -> Dictionary:
 
 
 func _host() -> void:
+	var __a := Time.get_ticks_usec()
+	_x__host()
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  waldradio._host"] = int(main.mt_log.get("  waldradio._host", 0)) + __k
+
+
+func _x__host() -> void:
 	var d := daten("waldradio")
 	if int(d.get("tag", -1)) != tag() or not d.get("alt") is Dictionary or not d.get("pz") is Dictionary:
 		d["tag"] = tag()
@@ -253,6 +260,13 @@ func _bewegen() -> void:
 
 ## Eigene Patzer (jeder Rechner für sich)
 func _zaehlen(delta: float) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__zaehlen(delta)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  waldradio._zaehlen"] = int(main.mt_log.get("  waldradio._zaehlen", 0)) + __k
+
+
+func _x__zaehlen(delta: float) -> void:
 	var lp = main.local_player
 	if lp == null or not is_instance_valid(lp):
 		return

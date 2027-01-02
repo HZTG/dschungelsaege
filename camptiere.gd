@@ -418,6 +418,14 @@ func tapir_wartet() -> bool:
 
 ## Freier Fleck neben einem Trampelpfad in Zone 2, auf jedem Rechner derselbe, weit weg von der Geschichten-Figur
 func tapir_ort() -> Vector3:
+	var __a := Time.get_ticks_usec()
+	var __r = _x_tapir_ort()
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  camptiere.tapir_ort"] = int(main.mt_log.get("  camptiere.tapir_ort", 0)) + __k
+	return __r
+
+
+func _x_tapir_ort() -> Vector3:
 	var t: Dictionary = main.prog.get("tapir", {})
 	if t.has("x"):
 		return Vector3(t.x, 0, t.z)
