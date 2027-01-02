@@ -232,7 +232,7 @@ func suche(k: String, pp: Vector3) -> Dictionary:
 	var nah := _suche_auf(k, pp, range(main.TRAILS), 110.0, 0.62)
 	if nah.is_empty():
 		var w := atan2(pp.z - main.CENTER.z, pp.x - main.CENTER.x)
-		nah = _suche_auf(k, pp, [-50.0, -30.0, 0.0, 30.0, 50.0].map(func(m): return QUER + fposmod(w + m / maxf(main._eucl_c(pp), 60.0), TAU)), 110.0, 0.45)
+		nah = _suche_auf(k, pp, range(-90, 91, 18).map(func(m): return QUER + fposmod(w + m / maxf(main._eucl_c(pp), 60.0), TAU)), 110.0, 0.4)
 	return nah if not nah.is_empty() else _suche_auf(k, pp, range(main.TRAILS), 260.0, 0.45)
 
 
@@ -645,6 +645,7 @@ func stand_rpc(s: Array, wer: Dictionary, zeit: float, dauer: float) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func ende_rpc() -> void:
+	print("GROSSMOMENT %s zu Ende nach %.0f s" % [akt.get("k", ""), t])
 	_schluss()
 
 
@@ -971,7 +972,7 @@ func selbsttest() -> Array:
 		var tief: Array = [0, 1, 2, 3, 4, 5].map(func(i): return suche(k, punkt(i, 920.0).lerp(punkt(i + 1, 920.0), 0.5)))
 		main.unlocked_zone = 8
 		print("GROSSMOMENT %s: %d von 4 am Weg, %d von 6 im tiefen Wald" % [k, gefunden, tief.filter(func(x): return not x.is_empty()).size()])
-		if k != "affe" and tief.filter(func(x): return not x.is_empty()).size() < 4:
+		if tief.filter(func(x): return not x.is_empty()).size() < 4:
 			f.append("grossmomente %s findet im tiefen Wald keinen Platz" % k)
 		test_ort = punkt(2, 200.0)
 		var kinder: int = orte.call()
