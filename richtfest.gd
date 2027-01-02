@@ -348,9 +348,10 @@ func selbsttest() -> Array:
 	var was := "taverne"
 	if dach(was).y < 2.0:
 		f.append("richtfest Dach %s" % [dach(was)])
-	var flach: Array = main.baustellen.BAU.keys().filter(func(x): return dach(x).y < 0.5)   # Runde 225: an jedem Haus hängt der Kranz oben
+	var flach: Array = main.baustellen.BAU.keys().filter(func(x):   # Runde 225: an jedem Haus hängt der Kranz oben (ohne Bild haben zwei keins)
+		return dach(x).y < 0.5 and _haus(x).any(func(c): return not c.find_children("*", "MeshInstance3D", true, false).is_empty()))
 	if not flach.is_empty():
-		f.append("richtfest ohne Dach %s" % [flach.map(func(x): return [x, dach(x), main.baustellen.s_wurzeln.get(x, []).filter(func(y): return is_instance_valid(y)), _haus(x)])])
+		f.append("richtfest ohne Dach %s" % [flach])
 	fertig(was)
 	warten.clear()
 	los(was)
