@@ -257,6 +257,8 @@ var ziel := Vector3.INF
 var ziel_baum := -1
 var ziel_t := 0.0
 var spur_t := 0.0
+var gesagt := ""           # Lumis letzter Satz nach dem Tutorial
+var warten: Array = []     # der nächste, wenn der fertig gelesen ist
 var talk_t := 0.0          # nach dem Tutorial: Sprechtafel so lange
 # ---- Welt
 const RAND := Color(0.45, 0.28, 0.12)
@@ -438,8 +440,15 @@ func reden() -> bool:
 func sagen(txt: String) -> void:
 	if not fertig():
 		return
+	if talk_t > 0.5 and txt != gesagt:  # erst zu Ende lesen lassen
+		main.meld.merken("lumi", "Lumi", tr(txt), true)
+		if not txt in warten and warten.size() < 2:
+			warten.append(txt)
+		return
 	_sagen(txt, "")
-	talk_t = 10.0
+	gesagt = txt
+	main.meld.merken("lumi", "Lumi", tr(txt), true)
+	talk_t = main.meld.lesezeit(tr(txt).length())
 	main.play_sfx("coin", null, -10.0, 2.2)
 
 
@@ -897,7 +906,6 @@ func frech(k: String) -> void:
 	frech_ab = FRECH_PAUSE * (1.0 if int(main.cfg.tut) < basis else 3.0)
 	if fertig():
 		sagen(satz)
-		talk_t = 5.0
 	else:
 		_sagen(satz, "Lumi")
 		frech_t = 4.5
@@ -1100,9 +1108,12 @@ func _fertig_tick(delta: float) -> void:
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
 	var tisch: bool = _schmiedet() or (main.mobile and main.touch.am_tisch())  # sie wartet, bis man fertig gespielt hat
-	talk_t -= 0.0 if tisch else delta
-	if main.mobile and not tisch and talk_t < 4.0 and not main.interact.ziel.is_empty():
-		talk_t = 0.0  # Handy: Sprechblasen und Hinweise der Leute lägen sonst unter Lumis Tafel
+	if talk_t > 0.0 and not tisch and main.overlay_kind == "" and not main.meld.fliegt():
+		talk_t -= delta
+		if talk_t <= 0.0:
+			main.meld.gelesen("Lumi", tr(gesagt))
+	elif talk_t <= 0.0 and not warten.is_empty() and main.overlay_kind == "":
+		sagen(warten.pop_front())
 	tafel.visible = talk_t > 0.0 and main.overlay_kind == "" and not tisch
 
 
