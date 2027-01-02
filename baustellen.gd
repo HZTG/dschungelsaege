@@ -736,10 +736,10 @@ func _neu(k: String, art: String) -> Dictionary:
 	leer.name = "Leer"
 	s["balken"] = _balken(tafel, Vector3(1.0, 0.13, 0.02), Vector3(0, 1.62, -0.125), Color(1.0, 0.6, 0.12))
 	s["puppe"] = _puppe(k)
-	_geruest(s, b, t)
+	_geruest(s, g)
 	_teil(n, "Baumaterial", Vector3(clampf(tl.x + 3.4, -b * 0.5 + 4.4, b * 0.5 - 1.2), 0, -t * 0.5 - 0.9), 0.15) if b > 5.0 else null
 	s["leute"] = []
-	_arbeiter(s, "affe", Vector3(b * 0.5 + 0.15, 0, 0.0), PI / 2, 0)
+	_arbeiter(s, "affe", Vector3(s.um.end.x + 0.15, 0, s.um.get_center().y), PI / 2, 0)
 	if b > 9.0:
 		_saeger(s, Vector3(b * 0.5 - 1.7, 0, -t * 0.5 - 1.35))
 	if b > 7.0:
@@ -800,8 +800,26 @@ func _viele(n: Node3D, mesh: String, xfs: Array) -> MultiMeshInstance3D:
 	return mi
 
 
+## Update 225: So groß ist das, was hier wirklich entsteht (x, z am Bauplatz). Der erste kleine Stand bekommt kein Gerüst für ein ganzes Haus.
+func _umriss(p: Dictionary, g: Array) -> Rect2:
+	var platz := Rect2(-g[1] * 0.5, -g[2] * 0.5, g[1], g[2])
+	var inv: Transform3D = (g[0] as Transform3D).affine_inverse()
+	var r := Rect2()
+	for mi in p.n.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = inv * mi.global_transform * mi.get_aabb()
+		var q := Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
+		r = q if r.size == Vector2.ZERO else r.merge(q)
+	r = r.grow(0.6).intersection(platz)
+	return r if r.size.x > 2.0 and r.size.y > 2.0 else platz
+
+
 ## Gerüst rundherum, Stockwerk für Stockwerk (die Vorderseite unten bleibt offen)
-func _geruest(s: Dictionary, b: float, t: float) -> void:
+func _geruest(s: Dictionary, g: Array) -> void:
+	var um := _umriss(s.puppe, g)
+	s["um"] = um
+	var b := um.size.x
+	var t := um.size.y
+	var mitte := Vector3(um.get_center().x, 0, um.get_center().y)
 	var stock := clampi(ceili(float(s.puppe.hoch) / 2.1), 1, 4)
 	s["stock"] = []
 	for l in stock:
@@ -815,13 +833,13 @@ func _geruest(s: Dictionary, b: float, t: float) -> void:
 					continue
 				var x := (float(i) + 0.5) / m * lang - lang * 0.5
 				var pos: Vector3 = [Vector3(x, 0, -t * 0.5 + 0.1), Vector3(b * 0.5 - 0.1, 0, x), Vector3(x, 0, t * 0.5 - 0.1), Vector3(-b * 0.5 + 0.1, 0, x)][seite]
-				xf.append(Transform3D(Basis(Vector3.UP, [0.0, -PI / 2, PI, PI / 2][seite]) * Basis.from_scale(Vector3(lang / m / 2.4, 1, 0.75)), pos + Vector3(0, l * 2.1, 0)))
+				xf.append(Transform3D(Basis(Vector3.UP, [0.0, -PI / 2, PI, PI / 2][seite]) * Basis.from_scale(Vector3(lang / m / 2.4, 1, 0.75)), mitte + pos + Vector3(0, l * 2.1, 0)))
 		var st := Node3D.new()
 		s.n.add_child(st)
 		_viele(st, "Geruest", xf)
 		st.visible = false
 		s.stock.append(st)
-	s["leiter"] = _teil(s.n, "Leiter", Vector3(b * 0.5 + 0.35, 0, t * 0.2), PI / 2)
+	s["leiter"] = _teil(s.n, "Leiter", mitte + Vector3(b * 0.5 + 0.35, 0, t * 0.2), PI / 2)
 	s.leiter.rotation.z = 0.12
 
 
@@ -1209,10 +1227,10 @@ func zeigen(k: String, g: Array) -> void:
 	s.n.set_meta("baustelle", true)
 	main.add_child(s.n)
 	s.n.global_transform = g[0]
-	_geruest(s, g[1], g[2])
-	s.leute.append(main.funktionen.bauchef.figur(s.n, Vector3(-g[1] * 0.25, 0, -g[2] * 0.5 - 0.3), PI))
+	_geruest(s, g)
+	s.leute.append(main.funktionen.bauchef.figur(s.n, Vector3(s.um.get_center().x - s.um.size.x * 0.25, 0, s.um.position.y - 0.3), PI))
 	film_k = k
-	_arbeiter(s, "affe", Vector3(g[1] * 0.2, 0, -g[2] * 0.5 - 0.3), PI, 0)
+	_arbeiter(s, "affe", Vector3(s.um.get_center().x + s.um.size.x * 0.2, 0, s.um.position.y - 0.3), PI, 0)
 	var merk := {"zu": 0.0, "fertig": false}
 	var tick := func(t: float) -> void:
 		var d: float = t - merk.zu

@@ -458,8 +458,15 @@ static func _gang(main: Node, teil: String) -> void:
 			if main.tutor.tafel:
 				main.tutor.tafel.modulate.a = 0.0
 			main.local_player.cam.make_current()
+			if "--regen" in OS.get_cmdline_user_args() and main.world_event != "regen":
+				main.set_event("regen", 9000.0)
 			main._pose(von + Vector3(0, 0.15, 0), zu, neig)
-			await main.get_tree().create_timer(2.5).timeout])
+			await main.get_tree().create_timer(2.5).timeout
+			if nm == "handel_Holzhof":#DBG
+				for mi in main.find_children("*", "MeshInstance3D", true, false):#DBG
+					if mi.is_visible_in_tree() and mi.mesh and mi.global_position.distance_to(von) < 7.0 and mi.get_aabb().size.y < 2.2:#DBG
+						print("DBG ", mi.get_path(), " ", mi.global_position, " ", mi.get_aabb().size, " l", mi.layers, " tr", mi.transparency, " ", mi.visibility_range_begin, " ", mi.visibility_range_end)#DBG
+			])
 	if teil == "gang1":
 		for w in 4:
 			var d := Vector3.BACK.rotated(Vector3.UP, w * PI * 0.5)
@@ -471,6 +478,14 @@ static func _gang(main: Node, teil: String) -> void:
 			pose.call("rand%d" % w, c + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(w)) * 7.0, c + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(w)) * 30.0)
 		for w in range(15, 360, 30):
 			pose.call("ring%d" % w, LP.bei(w, LP.RING_R), LP.bei(w + 24.0, LP.RING_R))
+		return
+	if teil == "gang5":   # Gerüst im Film: passt es zu dem, was entsteht?
+		for k in ["schmiede", "muehle", "garage", "taverne", "badehaus"]:
+			main.shot_posen.append(["gang5_" + k, func():
+				main.day_time = zeit
+				main.baustellen.zeigen(k, main.baustellen._grund(k))
+				await main.get_tree().create_timer(1.6).timeout])
+			main.shot_posen.append(["gang5_%s_danach" % k, func(): await main.get_tree().create_timer(9.0).timeout])
 		return
 	for k in LP.PLAN:
 		var e: Array = LP.PLAN[k]

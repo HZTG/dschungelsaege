@@ -81,7 +81,7 @@ func bauen() -> void:
 	var ta := MeshInstance3D.new()
 	ta.mesh = main.glb_mesh(GLB, "TurmTafel")
 	ta.position = TAFEL_OFF
-	ta.rotation.y = 0.0  # Tafel-Vorderseite (-Z) zur Straße
+	ta.rotation.y = main.LP.dreh("HolzTurm") if main.lplan.am_platz("muehle") else 0.0  # Tafel-Vorderseite (-Z) zur Straße
 	turm.add_child(ta)
 	tafel = Label3D.new()
 	tafel.font_size = 40
