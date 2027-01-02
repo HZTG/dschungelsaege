@@ -2691,10 +2691,13 @@ func zone_preis_fest(z: int) -> float:
 
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
 ## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
-## Update 224: Lebenspunkte je Zone nach dem Prüf-Spieler (drei Läufe). Zone 5 bis 8 fielen nach 75 bis 120 Sekunden, der in Zone 24 erst nach 377.
-## Jetzt wächst es gleichmäßig von zweieinhalb auf fünf Minuten. Bossbäume genauso. Was hier fehlt, zählt 1.
-const WAECHTER_ZAEH := {2: 0.62, 3: 0.7, 4: 0.85, 5: 1.7, 6: 1.45, 7: 1.4, 8: 1.75, 9: 1.15, 10: 1.25, 11: 1.4, 12: 1.15, 13: 1.05, 14: 0.9, 15: 0.9, 16: 0.98, 17: 0.82, 18: 0.95, 19: 0.87, 20: 0.78, 21: 0.84, 22: 0.77, 23: 0.72, 24: 0.65}
-const ERSTE_HECKE := 1.5  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
+## Update 224: Lebenspunkte je Zone nach dem Prüf-Spieler. Am Stamm allein etwa zwei Minuten, dazu Knoten und Tricks. Ab Zone 9 fielen sie vorher nach
+## 15 bis 30 Sekunden, der Rest der gemessenen Zeit war der Weg dorthin. Bosse weniger (_spawn_random_special). Was hier fehlt, zählt 1.
+## Sekunden am Stamm allein, ohne weiche Treffer: mindestens und höchstens, egal mit welcher Axt. Mit einer schlechten dauerte der erste Wächter fast
+## eine halbe Stunde, mit einer guten fielen die späten nach 15 Sekunden und die Bosse in alten Zonen nach drei.
+const KAMPF_S := {"waechter": [130.0, 200.0], "boss": [45.0, 200.0], "ent": [25.0, 120.0], "juwel": [8.0, 60.0], "gold": [6.0, 40.0]}
+const WAECHTER_ZAEH := {2: 0.5, 3: 0.7, 4: 0.75, 5: 1.4, 6: 1.3, 7: 1.5, 8: 1.45, 9: 2.1, 10: 2.5, 11: 3.1, 12: 3.6, 13: 3.6, 14: 3.5, 15: 3.4, 16: 3.5, 17: 3.2, 18: 3.0, 19: 3.2, 20: 3.6, 21: 3.4, 22: 3.5, 23: 3.5, 24: 3.5}
+const ERSTE_HECKE := 1.0  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
 
 func zone_kosten(z: int) -> float:
@@ -4025,7 +4028,12 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit) * waechter.schild_mult(s.type, sender)
+	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit)
+	if KAMPF_S.has(s.type):
+		var eins: float = float(s.max) * tool_cd_fuer(sender) / (handwerk.RIESE_MULT[1] if s.type in handwerk.RIESEN_TYPEN else 1.0)  # so viel ein Hieb, und er fällt allein in einer Sekunde
+		dmg = clampf(dmg, eins / KAMPF_S[s.type][1], eins / KAMPF_S[s.type][0])
+	var weich: float = (crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0
+	dmg *= (minf(weich, 2.0) if KAMPF_S.has(s.type) else weich) * waechter.schild_mult(s.type, sender)  # sonst wäre er mit gutem Zielen nach einer halben Minute weg
 	if handwerk and s.type != "mega":  # Update 165: am Mega-Baum zählt die Zeit, nicht die Wucht (spaet_mega.gd)
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
 	if s.type == "waechter":
@@ -4069,7 +4077,9 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			return
 		dmg = s.hp
 	else:
-		dmg /= funktionen.team.quatsch.zaeh(str(s.type), funktionen.team.quatsch.hier(s.pos))  # Update 197: nur wer in der Nähe ist, macht ihn zäher
+		# Update 197: nur wer in der Nähe ist, macht ihn zäher. Update 224: bei den Großen nur, wer gerade mithackt, sonst dauerte es mit einem Freund daneben länger
+		var mit: int = maxi(1, handwerk.riesen_hits.get(id, {}).size()) if s.type in handwerk.RIESEN_TYPEN else funktionen.team.quatsch.hier(s.pos)
+		dmg /= funktionen.team.quatsch.zaeh(str(s.type), mit)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "ent" and s.hp > 0.0 and now - int(s.get("stomp", 0)) > ENT_STOMP_MS:  # Update 40: Ent stampft (tut nicht weh)
 		s.stomp = now
@@ -4201,8 +4211,8 @@ func _specials_tick(delta: float) -> void:
 		var now := Time.get_ticks_msec()
 		for id in specials:
 			var s: Dictionary = specials[id]
-			if s.hp > 0.0 and s.hp < s.max and now - maxi(int(s.last), int(s.get("kampf", 0))) > 30000 and not s.has("wartet"):
-				s.hp = minf(s.max, s.hp + s.max * 0.02)
+			if s.hp > 0.0 and s.hp < s.max and now - maxi(int(s.last), int(s.get("kampf", 0))) > (60000 if s.type == "waechter" else 30000) and not s.has("wartet") and not (s.type == "waechter" and waechter.trick.laeuft()):
+				s.hp = minf(s.max, s.hp + s.max * (0.01 if s.type == "waechter" else 0.02))
 				set_special_hp.rpc(id, s.hp)
 
 
@@ -4287,7 +4297,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	if type == "boss":
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
-	var mx := zone_hp(wert) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ZAEH.get(wert, 1.0) if type in ["waechter", "boss"] else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
+	var mx := zone_hp(wert) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ZAEH.get(wert, 1.0) if type in ["waechter", "boss"] else 1.0) * (1.0 if type != "boss" else (0.6 if z >= unlocked_zone else 0.3))))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
@@ -8177,7 +8187,7 @@ func verkauf_buchen(sender: int, earned: float, satz: String) -> void:
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
 func sell_mult(sender: int) -> float:
 	# Update 114: hier standen nach dem Zusammenführen drei return-Zeilen, nur die erste galt (Klima, Turm und Skulpturen fehlten)
-	return mill_mult() * bleib_mult() * glueck(sender) * jz_sell() * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * beute.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
+	return STAMM_MEHR * mill_mult() * bleib_mult() * glueck(sender) * jz_sell() * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * beute.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
 			* (haus.komfort_mult(sender) if haus else 1.0) * (draussen.klima.trocken_mult() if draussen else 1.0) * (bauwerk.geld_mult() if bauwerk else 1.0)
 
 
@@ -16809,11 +16819,16 @@ const XP_KNICK := 19      # Update 178: 19 statt 18, weil alle Wunder aufwachen 
 const XP_SPAET := 1.012
 const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 5 soll etwa 3 Stunden dauern
 
-const XP_GLATT := {3: 0.76, 4: 0.76, 11: 1.2, 12: 1.2, 13: 1.3, 14: 1.3, 15: 1.1, 16: 1.1, 19: 1.35, 20: 1.35, 21: 1.2, 22: 1.2, 23: 1.15, 24: 1.15, 25: 1.15, 26: 1.15, 29: 0.9, 30: 0.9, 31: 0.92, 32: 0.92, 39: 1.1, 40: 1.1, 41: 0.8, 42: 0.8, 43: 1.12, 44: 1.12, 45: 1.12, 46: 1.12}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang. Update 224: Zone 7, 8 und 11 waren nach einer halben Stunde vorbei, 16 und 17 dauerten dreimal so lange
+const XP_GLATT := {1: 0.81, 2: 0.81, 3: 0.56, 4: 0.56, 5: 0.93, 6: 0.93, 7: 1.26, 8: 1.26, 9: 1.74, 10: 1.74, 11: 1.24, 12: 1.24, 13: 1.49, 14: 1.49, 15: 1.23, 16: 1.23, 17: 1.02, 18: 1.02, 19: 0.96, 20: 0.96, 21: 1.3, 22: 1.3, 23: 0.95, 24: 0.95, 25: 1.24, 26: 1.24, 27: 0.81, 28: 0.81, 29: 0.72, 30: 0.72, 31: 0.82, 32: 0.82, 33: 0.64, 34: 0.64, 35: 0.9, 36: 0.9, 37: 0.73, 38: 0.73, 39: 1.18, 40: 1.18, 41: 0.74, 42: 0.74, 43: 1.03, 44: 1.03, 45: 1.03, 46: 1.03, 47: 0.92, 48: 0.92}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang. Update 224: Zone 7, 8 und 11 waren nach einer halben Stunde vorbei, 16 und 17 dauerten dreimal so lange
+
+## Ein Mensch fällt in der Minute nur etwa 0,63 mal so viele Bäume, wie der Prüf-Spieler früher (Update 224, simbot.gd): er läuft, sammelt, kauft und
+## schaut. Damit die Zonen trotzdem so lang dauern wie geplant, braucht jedes Level weniger Bäume, und jeder Stamm bringt mehr (STAMM_MEHR).
+const BAEUME := 0.63
+const STAMM_MEHR := 1.5
 
 
 func xp_need(lv: int) -> float:
-	return roundf(XP_GLATT.get(lv, 1.0) * maxf(XP_FRUEH if lv >= 2 else 0.0, 120.0 * pow(1.12, mini(lv, XP_KNICK)) * pow(XP_SPAET, maxi(0, lv - XP_KNICK))))  # 1 XP je gefälltem Baum (auch Domino)
+	return roundf((0.85 if lv < 1 else BAEUME) * XP_GLATT.get(lv, 1.0) * maxf(XP_FRUEH if lv >= 2 else 0.0, 120.0 * pow(1.12, mini(lv, XP_KNICK)) * pow(XP_SPAET, maxi(0, lv - XP_KNICK))))  # 1 XP je gefälltem Baum (auch Domino)
 
 
 ## Angezeigtes Level, das Zone z braucht (Zone 2 ab Level 2, Zone 25 ab Level 48)
