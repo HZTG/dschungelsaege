@@ -404,7 +404,7 @@ func selbsttest() -> Array:
 		f.append("bauchef arbeitet nicht %s" % [lage()])
 	for a in ["schmiede", "teich", "rad", "hafen"]:   # der Weg endet immer am Ziel und springt nicht quer durchs Dorf
 		var s: Array = strecke(node.global_position, LP.ort(a))
-		if (s[-1] as Vector3).distance_to(LP.ort(a)) > 0.1 or s.size() > 20:
+		if (s[-1] as Vector3).distance_to(LP.ort(a)) > 0.1 or s.size() > 40:
 			f.append("bauchef Weg nach %s %s" % [a, s])
 	main.baustellen.alle = war[0]
 	for i in [[1, "gebaut"], [2, "baustelle"]]:

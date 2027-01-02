@@ -143,7 +143,7 @@ func _platz_frei(p: Vector3, r: float, z: int, meiden: Array) -> bool:
 		return false
 	if z == 1 and main.viertel and main.viertel.drin(p, -r - 2.0):  # Update 216: der Helfer-Hof ragt bis in Zone 1
 		return false
-	if _am_tor(p) or main.draussen.spaet.frei_halten(p, r + 1.0) or main.draussen.frei_halten(p) or main._dist_c(p) < main.ZR[0] + 16.0:
+	if _am_tor(p) or main.draussen.spaet.frei_halten(p, r + 1.0) or main.draussen.frei_halten(p) or main._dist_c(p) < main.ZR[0] + 8.0:
 		return false
 	return meiden.all(func(m): return m[0] == Vector3.INF or main._flat(p).distance_to(main._flat(m[0])) > float(m[1]) + r + 1.0)
 

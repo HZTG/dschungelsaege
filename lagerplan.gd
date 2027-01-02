@@ -286,7 +286,7 @@ const SCHILDER := {
 	"HelferWerkplatz": [20.1, 345.6, -163.5],
 	"Baumschule": [13.6, 347.0, -168.5],
 	"Karawane": [-48.6, 284.7, 113.7],
-	"Laster": [-46.5, 273.7, 9.0],
+	"Laster": [-45.1, 273.7, 9.0],  # Runde 225: von Hand 1,4 m weiter, der Laster blieb beim Einparken daran hängen
 	"hafen": [-40.0, 311.5, -46.5],
 	"Waschbach": [-70.8, 303.2, 118.0],
 	"Kleiderschrank": [-31.4, 266.3, -180.0],

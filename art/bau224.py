@@ -169,7 +169,7 @@ def tuch(f): f.add("Torso", schale(f, LILA, 1.0, 1.27, 0.05), schale(f, WEISS, 0
 def latz(f):
     f.add("Torso", schale(f, JEANS, 0.58, 1.02, 0.025, bogen=VORN), *traeger(f, JEANS)); helm(f, F["Weiss"])
 fig("Dorf1", LILA, ROT, SKIN, strohhut, ROT, 0.97, dict(busen=0.05, huefte=0.3), rock=ROT, haar=pm("HairBlond"), haarstil="zopf", blick="freundlich", mund="laecheln", frau=True, wangen=True)
-fig("Dorf2", BEIGE, mat("HemdTuerkis", (0.2, 0.56, 0.55)), HELL, baecker, mat("HemdTuerkis", (0.2, 0.56, 0.55)), 1.02, dict(bauch=0.13, taille=0.33), art="gekrempelt", haar=pm("HairSchwarz"), haarstil="kurz", bart=pm("HairSchwarz"), bartstil="schnauzer", blick="freundlich", mund="grinsen", wangen=True)
+fig("Dorf2", BEIGE, mat("HemdHellblau", (0.55, 0.72, 0.82)), HELL, baecker, mat("HemdHellblau", (0.55, 0.72, 0.82)), 1.02, dict(bauch=0.13, taille=0.33), art="gekrempelt", haar=pm("HairSchwarz"), haarstil="kurz", bart=pm("HairSchwarz"), bartstil="schnauzer", blick="freundlich", mund="grinsen", wangen=True)
 fig("Dorf3", JEANS, GELB, SKIN, muetzchen, GELB, 0.68, dict(schulter=0.28, arm=0.95), haar=pm("HairBlond"), haarstil="strubbel", blick="freundlich", mund="grinsen", wangen=True, jung=1.0, augen=1.15)
 fig("Dorf4", BEIGE, GRUEN, mat("SkinDunkel", (0.55, 0.36, 0.24)), schlapphut, GRUEN, 1.05, dict(schulter=0.3, bauch=0.02), haar=pm("HairSchwarz"), haarstil="kurz", bart=pm("HairSchwarz"), bartstil="kurz", blick="stolz", mund="laecheln")
 fig("Dorf5", LILA, BLAU, HELL, tuch, BLAU, 0.94, dict(ruecken=0.05, huefte=0.3), rock=BLAU, haar=pm("HairWeiss"), haarstil="dutt", blick="freundlich", mund="laecheln", frau=True, alt=True)

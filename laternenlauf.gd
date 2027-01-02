@@ -61,13 +61,14 @@ func glut() -> float:
 func _frei(a: Vector3, b: Vector3) -> bool:
 	var n := int(a.distance_to(b) / 1.2) + 1
 	for i in range(1, n):
-		if main.lplan.flaeche(a.lerp(b, float(i) / n), "", 0.35) != "":
+		var p := a.lerp(b, float(i) / n)
+		if main.lplan.flaeche(p, "ExpeditionsTor" if absf(p.x) < 2.5 else "", 0.35) != "":   # durch das Nordtor darf er
 			return false
 	return true
 
 
 ## Von a nach b, mit einem Bogen um das, was dazwischen steht
-func _strecke(a: Vector3, b: Vector3) -> Array:
+func _strecke(a: Vector3, b: Vector3, tiefe := 0) -> Array:
 	if _frei(a, b):
 		return [b]
 	var d := (b - a).normalized()
@@ -80,7 +81,15 @@ func _strecke(a: Vector3, b: Vector3) -> Array:
 			if _frei(a, c) and _frei(c, b):
 				return [c, b]
 		r += 1.75
-	return LP.strassenweg(b).slice(1) if a.distance_to(b) > 20.0 else [b]  # shortcut: durch ein Haus statt außen herum, wenn kein Bogen passt. Besser mit A*, falls man es sieht
+	if tiefe == 0:   # Runde 225: zwei Ecken statt durchs Haus
+		for s in [1.0, -1.0]:
+			for w in [3.0, 5.0, 8.0]:
+				var c: Vector3 = a + q * w * s
+				if _frei(a, c):
+					var rest := _strecke(c, b, 1)
+					if not rest.is_empty():
+						return [c] + rest
+	return [] if tiefe > 0 else Array(LP.weg(a, b)) + [b]   # sonst über die Straßen
 
 
 ## Alle Laternen auf die vier Kinder verteilen, jedes nimmt ein Viertel vom Dorf, immer die nächste zuerst
@@ -239,7 +248,14 @@ func selbsttest() -> Array:
 			var ds: float = wege[k][i][1] - wege[k][i - 1][2]
 			if ds > 0.05:
 				schnell = maxf(schnell, wege[k][i][0].distance_to(wege[k][i - 1][0]) / ds)
-	print("LATERNENLAUF Laternen %d, Tempo %.1f m/s" % [alle.size(), schnell])
+	var durch := []   # Runde 225: kein Kind läuft durch ein Haus
+	for w in wege:
+		for i in range(1, w.size()):
+			if not _frei(w[i - 1][0], w[i][0]):
+				durch.append([w[i - 1][0], w[i][0]])
+	print("LATERNENLAUF Laternen %d, Tempo %.1f m/s, durch Häuser %s" % [alle.size(), schnell, durch])
+	if durch.size() > 2:
+		f.append("laternenlauf durch Häuser %d: %s" % [durch.size(), durch.slice(0, 4)])
 	if schnell > 7.5:
 		f.append("laternenlauf zu schnell %.1f" % schnell)
 	return f
