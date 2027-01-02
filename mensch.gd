@@ -49,7 +49,7 @@ func _gast() -> void:
 	sag("FREUND STARTET")
 	var hier := ProjectSettings.globalize_path("user://")
 	OS.set_environment("XDG_DATA_HOME", hier + "gast")
-	var a := ["--path", ".", "--", "--join=127.0.0.1", "--port=%d" % main.PORT, "--deutsch", "--lowq", "--simbotmensch", "--echt", "--minuten=8", "--bilder=" + hier + "snap_gast"]
+	var a := ["--path", ".", "--", "--join=127.0.0.1", "--port=%d" % main.PORT, "--deutsch", "--lowq", "--simbotmensch", "--echt", "--minuten=15", "--bilder=" + hier + "snap_gast"]
 	if headless():
 		a = ["--headless"] + a
 	OS.create_process(OS.get_executable_path(), a + (["--fotos"] if "--fotos" in OS.get_cmdline_user_args() else []))
@@ -57,25 +57,29 @@ func _gast() -> void:
 
 func _los() -> void:
 	letzter = main._flat(main.local_player.global_position)
-	if "--ab2" in OS.get_cmdline_user_args() or "--ab3" in OS.get_cmdline_user_args():
-		_ab_zwei()
+	for k in ["--ab2", "--ab2tief", "--ab3", "--ab4"]:
+		if k in OS.get_cmdline_user_args():
+			_ab_zwei(k)
 	if headless():
 		main.local_player.set_meta("reel", 1)  # ohne Fenster gibt es keine gefangene Maus, sonst steht er
 
 
-## --ab2: gleich kurz vor die offene Hecke, mit dem, was man nach gut 35 Minuten hat
-func _ab_zwei() -> void:
+## --ab2: gleich kurz vor die offene Hecke, mit dem, was man nach gut 35 Minuten hat. --ab2tief: 50 Bäume vor dem Wächter,
+## --ab3: vor dem Wächter, --ab4: gleich nach dem Tor zu Zone 3
+func _ab_zwei(ab: String) -> void:
 	main.cfg.tut = main.tutor.FERTIG
 	for k in main.baustellen.BAU:
-		if int(main.baustellen.BAU[k][1]) == 1:
+		if int(main.baustellen.BAU[k][1]) <= (2 if ab == "--ab4" else 1):
 			main.baustellen._gebaut()[k] = true
 	main.stationen.auffrischen()
 	main.prog.merge({"hecke": 2, "lvl": 1, "spielzeit": 2100.0}, true)
-	if "--ab3" in OS.get_cmdline_user_args():  # Wächter vor Zone 3
-		main.unlocked_zone = 2
-		main.prog.lvl = 3
+	if ab != "--ab2":
+		main.unlocked_zone = 3 if ab == "--ab4" else 2
+		main.prog.lvl = 2 if ab == "--ab2tief" else 3
+		main.prog.xp = main.xp_need(2) - 50.0 if ab == "--ab2tief" else 0.0
+		main.prog.spielzeit = 7200.0
 		main.prog.erase("hecke")
-	main.tool_level = 3 if main.unlocked_zone < 2 else 10  # so weit kommt man, bis das Level reicht
+	main.tool_level = {"--ab2": 3, "--ab2tief": 9}.get(ab, 10)  # so weit kommt man, bis das Level reicht
 	main.bag_level = 3
 	main.mill_level = 3
 	main.money = 1600.0
@@ -315,6 +319,13 @@ func _geh(o: Vector3, nah: float, delta: float) -> bool:
 		spruenge += 1
 		sag("FESTGESTECKT bei %s auf dem Weg nach %s (%s, %d m)" % [lp.global_position.snapped(Vector3.ONE), o.snapped(Vector3.ONE), tat, ab])
 		_foto()
+		for k in lp.get_slide_collision_count():
+			var c: KinematicCollision3D = lp.get_slide_collision(k)
+			if c.get_collider() is CollisionObject3D and c.get_normal().y < 0.7:
+				var wer: CollisionObject3D = c.get_collider()
+				var fs := wer.shape_find_owner(c.get_collider_shape_index())
+				var eltern: Node = wer.get_parent()
+				sag("  stößt an %s in %s bei %s, Form %s, Schilder %s" % [wer.name, eltern.get_path(), (wer.global_transform * wer.shape_owner_get_transform(fs)).origin.snapped(Vector3.ONE * 0.1), wer.shape_owner_get_shape(fs, 0).get_class(), eltern.find_children("*", "Label3D", false, false).map(func(l): return l.text.left(20)).slice(0, 2)])
 		lp.global_position = o + (lp.global_position - o).normalized() * 3.0 + Vector3(0, 0.5, 0)
 	return false
 
@@ -383,12 +394,20 @@ func _sammeln(delta: float, hat: int) -> bool:
 func _waechter(delta: float) -> void:
 	var lp = main.local_player
 	var o: Vector3 = main.hud2.quests.ziel.pos
-	var r: float = main.specials[main.waechter._waechter_id()].r if main.waechter._waechter_id() >= 0 else 1.0
+	var w: int = main.waechter._waechter_id()
+	var r: float = maxf(main.specials[w].r, main.waechter.trick.dick(main.unlocked_zone)) if w >= 0 else 1.0
+	var dick := r
 	for k in main.waechter.knoten_ids():  # erst die Wurzelknoten
 		var q: Vector3 = main.specials[k].pos
 		if r > 1.0 or main._flat(q).distance_to(main._flat(lp.global_position)) < main._flat(o).distance_to(main._flat(lp.global_position)):
 			o = q
 			r = 0.6
+	var ab: Vector3 = main._flat(lp.global_position - main.specials[w].pos) if w >= 0 else Vector3.ZERO
+	var hin: Vector3 = main._flat(o - main.specials[w].pos) if w >= 0 else Vector3.ZERO
+	if r < 1.0 and ab.angle_to(hin) > 0.7:  # der Knoten liegt auf der anderen Seite: um den Stamm herum
+		o = main.specials[w].pos + ab.normalized().rotated(Vector3.UP, 0.6 * signf(ab.signed_angle_to(hin, Vector3.UP))) * (dick + 2.5)
+		_geh(o, 0.5, delta)
+		return
 	if _geh(o, r + 1.6, delta):
 		_hau(o, delta)
 	elif main._flat(o).distance_to(main._flat(lp.global_position)) < r + 1.7:
@@ -406,11 +425,11 @@ func _hacken(delta: float, schritt: String) -> void:
 	var lp = main.local_player
 	if baum < 0 or main.t_state[baum] != 0 or tat_t > 60.0 or schritt in ["felled", "dick"] and main.tutor.ziel_baum >= 0 and main.tutor.ziel_baum != baum:
 		if tat == "hacken" and tat_t > 60.0:
-			sag("60 s am selben Baum %d, Leben %.0f" % [baum, main.t_hp[baum]])
+			sag("60 s am selben Baum %d, Leben %.0f, %.1f m weg, im Blick: %s" % [baum, main.t_hp[baum], main._flat(lp.global_position).distance_to(main._flat(main.tree_pos(baum))), main.aim_text.left(40)])
 		tat_t = 0.0
 		var z: int = main.unlocked_zone
 		var hier: Vector3 = lp.global_position
-		if main.zone_at(hier) != z and main.hud2.quests.ziel.pos != Vector3.INF:
+		if main.zone_at(hier) != z and not main.hud2.quests.ziel.is_empty() and main.hud2.quests.ziel.pos != Vector3.INF:
 			hier = main.hud2.quests.ziel.pos
 		baum = main.tutor.ziel_baum if schritt in ["felled", "dick"] else main._worker_find_tree(hier)
 		if baum < 0:
