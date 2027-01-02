@@ -122,6 +122,8 @@ func _build_lanterns() -> void:
 		var n := MeshInstance3D.new()
 		n.mesh = m
 		n.position = lantern_pos(z)
+		if preload("res://zonentor.gd").ART.get(z) == "TorStamm":  # Update 224: der hohle Stamm ist länger, sie stand halb darin
+			n.position.z -= 1.0
 		n.rotation.y = PI  # Lampe haengt zum Weg hin
 		n.set_meta("eigen", true)  # das Glas wechselt den Stoff: netze.gd fasst es nicht zusammen
 		add_child(n)
