@@ -801,7 +801,9 @@ func _hinweis_suchen(delta: float) -> void:
 	if int(main.cfg.tut) == AUS or main.overlay_kind != "" or main.build_mode or main.film.an:
 		return
 	ruhe_t -= delta
-	if (ruhe_t > 0.0 or not main.meld.frei() or main.meld._waechter_nah() or main.hud2.quests.ziel.get("id", "") == "zone") and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
+	if main.meld._waechter_nah():
+		ruhe_t = maxf(ruhe_t, 20.0)  # auch nicht in der Sekunde, in der er fällt
+	if (ruhe_t > 0.0 or not main.meld.frei() or main.hud2.quests.ziel.get("id", "") == "zone") and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
 		return
 	ruhe_t = maxf(ruhe_t, 1.0)
 	for i in range(basis, n()):

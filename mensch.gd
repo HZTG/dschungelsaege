@@ -31,6 +31,8 @@ var offen := []
 var alle_meld := ""
 var drop_t := {}
 var sprung_ort := Vector3.INF
+var stand := 0.0           # so lange will er los und kommt nicht von der Stelle
+var stand_ort := Vector3.INF
 var leer := {}             # Ziel -> wie oft vergeblich
 
 
@@ -296,6 +298,16 @@ func _blick(p: Vector3, d: float, von := Vector3.INF) -> void:
 	lp.pitch = clampf(atan2(-w.y - (1.5 if von == Vector3.INF else 0.0), maxf(0.6, main._flat(w).length())), -0.7, 0.5)
 
 
+func _stoesst(lp: Node) -> void:
+	for k in lp.get_slide_collision_count():
+		var c: KinematicCollision3D = lp.get_slide_collision(k)
+		if c.get_collider() is CollisionObject3D and c.get_normal().y < 0.7:
+			var wer: CollisionObject3D = c.get_collider()
+			var fs := wer.shape_find_owner(c.get_collider_shape_index())
+			var eltern: Node = wer.get_parent()
+			sag("  stößt an %s in %s bei %s, Form %s, Schilder %s" % [wer.name, eltern.get_path(), (wer.global_transform * wer.shape_owner_get_transform(fs)).origin.snapped(Vector3.ONE * 0.1), wer.shape_owner_get_shape(fs, 0).get_class(), eltern.find_children("*", "Label3D", false, false).map(func(l): return l.text.left(20)).slice(0, 2)])
+
+
 ## Läuft hin, am Hindernis außen herum. true = da
 func _geh(o: Vector3, nah: float, delta: float) -> bool:
 	var lp = main.local_player
@@ -315,6 +327,15 @@ func _geh(o: Vector3, nah: float, delta: float) -> bool:
 	else:
 		Input.action_release("sprint")
 	haengt += delta
+	stand += delta
+	if stand > 15.0:
+		stand = -45.0
+		sag("KOMMT NICHT WEG bei %s auf dem Weg nach %s, Tempo %s, Boden %s, spielt %s" % [lp.global_position, o.snapped(Vector3.ONE), lp.velocity, lp.is_on_floor(), lp._playing()])
+		_stoesst(lp)
+		_foto()
+	if lp.global_position.distance_to(stand_ort) > 1.5:
+		stand = 0.0
+		stand_ort = lp.global_position
 	if lp.global_position.distance_to(haengt_ort) > 1.5:
 		haengt = 0.0
 		haengt_ort = lp.global_position
@@ -332,13 +353,7 @@ func _geh(o: Vector3, nah: float, delta: float) -> bool:
 		spruenge += 1
 		sag("FESTGESTECKT bei %s auf dem Weg nach %s (%s, %d m)" % [lp.global_position.snapped(Vector3.ONE), o.snapped(Vector3.ONE), tat, ab])
 		_foto()
-		for k in lp.get_slide_collision_count():
-			var c: KinematicCollision3D = lp.get_slide_collision(k)
-			if c.get_collider() is CollisionObject3D and c.get_normal().y < 0.7:
-				var wer: CollisionObject3D = c.get_collider()
-				var fs := wer.shape_find_owner(c.get_collider_shape_index())
-				var eltern: Node = wer.get_parent()
-				sag("  stößt an %s in %s bei %s, Form %s, Schilder %s" % [wer.name, eltern.get_path(), (wer.global_transform * wer.shape_owner_get_transform(fs)).origin.snapped(Vector3.ONE * 0.1), wer.shape_owner_get_shape(fs, 0).get_class(), eltern.find_children("*", "Label3D", false, false).map(func(l): return l.text.left(20)).slice(0, 2)])
+		_stoesst(lp)
 		lp.global_position = o + (lp.global_position - o).normalized() * 3.0 + Vector3(0, 0.5, 0)
 	return false
 
