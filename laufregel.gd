@@ -11,12 +11,17 @@ const GESICHT := 1.3         # so weit bleibt Fliegendes von den Augen weg
 const ICH_R := 0.4           # halbe Breite des Spielers
 const KLEMMT_S := 1.0
 const HOCH := 2.5            # steht einer auf dem Dach, läuft das Tier unten ungestört
+const KOPF := "(Kopf|Head|_Kunde\\d|_Helfer\\d|_Opa|_Baeckerin|_Ausrufer)"   # daran erkennt man Leute, die nur dastehen
+const KOPF_R := 0.3
 const SEITE := [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 var liste: Array = []
 var nah: Array = []
+var leute := {}              # Update 224: Kopf -> {n, k ...}. Auch wer nur dasteht, ist fest, sonst läuft man ihm mitten durchs Gesicht
+var ist_kopf := {}
+var kopf_re := RegEx.create_from_string(KOPF)
 var takt := 0.0
 var orte := {}               # Spieler -> Ort im letzten Bild
 
@@ -57,6 +62,10 @@ func _process(delta: float) -> void:
 	if takt <= 0.0:
 		takt = TAKT
 		_umsehen(lp)
+		_leute_suchen(lp)
+	for h in leute:
+		if is_instance_valid(h):
+			_klemmt(leute[h], lp, Vector3(_mitte(h).x, lp.global_position.y - 0.3, _mitte(h).z), delta)
 	if nah.is_empty():
 		orte.clear()
 		return
@@ -84,6 +93,39 @@ func _umsehen(lp: Node3D) -> void:
 				_koerper(e)
 		elif e.zuletzt != Vector3.INF:
 			_los(e)
+
+
+## Köpfe auf Augenhöhe, die keiner angemeldet hat
+func _leute_suchen(lp: Node3D) -> void:
+	var da := {}
+	var eigen := {}
+	for e in nah:
+		eigen[e.n] = true
+	var o := lp.global_position
+	for id in RenderingServer.instances_cull_aabb(AABB(o + Vector3(-3.5, 0.9, -3.5), Vector3(7.0, 0.9, 7.0)), main.get_world_3d().scenario):
+		var h := instance_from_id(id) as MeshInstance3D
+		if h == null or h.mesh == null or not h.is_visible_in_tree() or h.get_parent() == main.interact:
+			continue
+		if not ist_kopf.has(id):
+			var b := h.get_aabb().size
+			ist_kopf[id] = maxf(b.x, b.z) < 1.3 and kopf_re.search(str(h.name) + " " + h.mesh.resource_name) != null
+		if not ist_kopf[id]:
+			continue
+		var v: Node = h
+		while v and v != main and not eigen.has(v) and v != main.players_node:
+			v = v.get_parent()
+		if v != main:
+			continue
+		da[h] = leute.get(h, {"n": h, "koerper": KOPF_R, "eng": 0.0, "durch": true})
+		_koerper(da[h])
+	for h in leute:
+		if not da.has(h):
+			leute[h].k.queue_free()
+	leute = da
+
+
+func _mitte(h: MeshInstance3D) -> Vector3:
+	return h.global_transform * h.get_aabb().get_center()
 
 
 func _los(e: Dictionary) -> void:
