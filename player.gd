@@ -59,6 +59,9 @@ var back_logs: Array = []
 var pivot: Node3D
 var spring: SpringArm3D
 var cam: Camera3D
+## Update 224: alles in der Hand ist winzig und dafür ganz nah vor der Kamera. Im Bild ist das genau gleich groß, aber es steckt in keiner Wand mehr
+const NAH := 0.3
+var nah: Node3D
 var view_pivot: Node3D       # Werkzeug vor der Kamera in der Ego-Ansicht
 var _vm_yaw := 0.0           # Update 89: letzte Blickrichtung fuer das Nachschwingen der Hand
 var _vm_pitch := 0.0
@@ -301,6 +304,7 @@ func _ready() -> void:
 		spring.position.x = 0.9  # Kamera leicht ueber die Schulter
 		spring.spring_length = 5.0
 		spring.collision_mask = 1
+		spring.margin = KAM_LUFT
 		spring.add_excluded_object(get_rid())
 		pivot.add_child(spring)
 		cam = Camera3D.new()
@@ -318,7 +322,10 @@ func _ready() -> void:
 			vm_ruhe = [vm_ort, vm_dreh]
 		view_pivot.position = vm_ort
 		view_pivot.rotation = vm_dreh
-		cam.add_child(view_pivot)
+		nah = Node3D.new()
+		nah.scale = Vector3.ONE * NAH
+		cam.add_child(nah)
+		nah.add_child(view_pivot)
 		hand = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
 		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
 		hand.scale *= 1.3  # der Griff mit Wicklung ist dick, die Finger sollen herumreichen
@@ -586,6 +593,8 @@ func kamera_normal() -> void:
 var arm_eng := false
 func arm_laenge(ziel: float, delta: float) -> float:
 	ziel *= _fahrt_weit()
+	if not first_person and not mob and spring.position.x > 0.0:
+		_schulter(delta)
 	var frei := spring.get_hit_length()
 	if frei < spring.spring_length - 0.05:
 		arm_eng = true
@@ -593,6 +602,17 @@ func arm_laenge(ziel: float, delta: float) -> float:
 	elif arm_eng and spring.spring_length > ziel - 0.1:
 		arm_eng = false
 	return minf(lerpf(spring.spring_length, ziel, minf(1.0, delta * (3.0 if arm_eng else 10.0))), arm_max())
+
+
+## Steht rechts eine Wand, rückt die Kamera zur Mitte. Sonst begänne der Arm schon in der Wand und man sähe nur Bretter
+const KAM_LUFT := 0.25       # so weit bleibt die Kamera von allem Festen weg, Balken und Simse stehen oft etwas über
+func _schulter(delta: float) -> void:
+	var weit := 0.9 * zoom_k()
+	var von := pivot.global_position
+	var q := PhysicsRayQueryParameters3D.create(von, von + pivot.global_basis.x.normalized() * (weit + KAM_LUFT), 1, [get_rid()])
+	var h := get_world_3d().direct_space_state.intersect_ray(q)
+	var frei := weit if h.is_empty() else clampf(von.distance_to(h.position) - KAM_LUFT, 0.01, weit)
+	spring.position.x = frei if frei < spring.position.x else lerpf(spring.position.x, frei, minf(1.0, delta * 3.0))
 
 
 func arm_max() -> float:

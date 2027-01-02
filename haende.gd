@@ -193,7 +193,10 @@ func _ohne_aermel(hand: Mesh) -> ArrayMesh:
 ## Der Ellbogen bleibt unten aus dem Bild (Ort vor der Kamera). Sonst liegt der Arm quer unter den Knöpfen
 func ellbogen(hand: Node3D, ort: Vector3) -> void:
 	var knick := Vector3(0, 0.05, 0.5)  # Ende vom nackten Unterarm
-	var hin: Vector3 = (hand.global_transform.affine_inverse() * (main.local_player.cam.global_transform * ort) - knick).normalized()
+	var auge := hand.get_parent_node_3d()   # das Gestell gleich unter der Kamera, es ist verkleinert (player.NAH)
+	while not auge.get_parent() is Camera3D:
+		auge = auge.get_parent_node_3d()
+	var hin: Vector3 = (hand.global_transform.affine_inverse() * (auge.global_transform * ort) - knick).normalized()
 	var b := Basis(Quaternion(Vector3.BACK, hin))
 	(hand.get_child(0) as Node3D).transform = Transform3D(b, knick - b * knick)
 
@@ -201,6 +204,7 @@ func ellbogen(hand: Node3D, ort: Vector3) -> void:
 func _bauen(cam: Camera3D) -> void:
 	rig = Node3D.new()
 	rig.name = "HaendeRig"
+	rig.scale = Vector3.ONE * main.local_player.NAH
 	cam.add_child(rig)
 	l_griff = neue_hand(true, rig)
 	l_offen = neue_hand(false, rig)
@@ -384,6 +388,7 @@ func _process(delta: float) -> void:
 	if rig == null or not is_instance_valid(rig) or rig.get_parent() != cam:
 		_neu_an(cam)
 	rig.visible = true
+	rig.scale = Vector3.ONE * main.local_player.NAH
 	for c in rig.get_children():
 		(c as Node3D).visible = false
 	if main.funktionen and main.funktionen.gitarre.ich_an:  # beide Hände sind an der Gitarre
@@ -445,7 +450,7 @@ func _process(delta: float) -> void:
 		_nagel(lp.hammer_t)
 		return
 	if main.funktionen and lp.hand:
-		lp.hand.visible = not main.funktionen.stumpfsitz.axt_weg(lp.peer_id)
+		lp.hand.visible = not main.funktionen.stumpfsitz.axt_weg(lp.peer_id) and not main.hotbar.waffe_dran()
 	if main.funktionen and main.funktionen.stumpf.zieht.has(lp.peer_id):  # Update 223: beide Fäuste am Wurzelhaken
 		_ziehen(main.funktionen.stumpf.zieht[lp.peer_id][0])
 		return
@@ -457,6 +462,7 @@ func _ziehen(haken: Node3D) -> void:
 	if not is_instance_valid(haken):
 		return
 	var lang: float = haken.get_child(0).scale.z
+	rig.scale = Vector3.ONE   # diese Hände greifen an ein Ding in der Welt
 	var dreh := Basis(Quaternion(Vector3.UP, (rig.global_basis.inverse() * haken.global_basis.z).normalized()))
 	_zeige(r_griff, rig.to_local(haken.to_global(Vector3(0, 0, lang - 0.1))), dreh * _faust(false, 0.0, 0.0, 0.0))
 	_zeige(l_griff, rig.to_local(haken.to_global(Vector3(0, 0, lang - 0.45))), dreh * _faust(true, 0.0, 0.0, 0.0))

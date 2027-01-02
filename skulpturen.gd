@@ -420,11 +420,23 @@ func _beginnen(p: float, fein: float) -> void:
 		main.affen.waehle.rpc("")
 	if ego == null or not is_instance_valid(ego):
 		ego = Node3D.new()
-		lp.cam.add_child(ego)
+		lp.nah.add_child(ego)
 		ego_saege = _mi("Kettensaege", Vector3(0.28, -0.32, -0.6), ego)
 		ego_messer = _mi("Messer", Vector3(-0.25, -0.3, -0.5), ego)
+		_faust(ego_saege, Vector3(0.06, 0.12, 0.2), false)
+		_faust(ego_saege, Vector3(-0.02, 0.15, -0.06), true)
+		_faust(ego_messer, Vector3(0.0, -0.01, 0.03), false)
 	ego.visible = true
 	main.notify_local("SCHNITZEN: [Säge] halten geht schnell. [Messer] halten ist langsam, wird aber schöner. Weggehen = Pause." if main.mobile else "SCHNITZEN: Linksklick = Kettensäge (schnell, grob). Rechtsklick = Messer (langsam, fein, schöner). Weggehen = Pause.")
+
+
+## Hand am Griff, sonst schweben Säge und Messer vor einem her
+func _faust(an: Node3D, ort: Vector3, links: bool) -> void:
+	var h: Node3D = main.haende.neue_hand(true, an)
+	h.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.1, 0.0, 0.0)), links)
+	h.position = ort
+	h.visible = true
+	main.haende.ellbogen.call_deferred(h, Vector3(-0.6 if links else 0.7, -1.0, 0.0))
 
 
 func _ende(pause: bool) -> void:
