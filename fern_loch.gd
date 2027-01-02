@@ -99,7 +99,7 @@ func _process(delta: float) -> void:
 		if lp.mob:
 			alt_oben = true
 			lp.sicht_oben(false)
-		uhr += delta * float(node == null or not node.visible)
+		uhr += delta * float(node == null or not node.visible or not liegt_heute())   # durch den Gang kommt man auch, wenn das Loch heute nicht da ist
 		rede_t -= delta
 		rede_.visible = rede_t > 0.0
 		_raum_bild(delta)

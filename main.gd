@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 222  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 223  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -301,6 +301,7 @@ const WELT149 := "res://models/welt149.glb"  # art/welt149.py: Bauteile, Zäune,
 const HAIN_HALF := 13.0
 const HAIN_PRICE := 25000.0
 const SIZE_R := [0.75, 1.0, 1.4]     # klein, mittel, dick
+const BAUM_R_MAX := 4.0              # dicker wird kein Baum (Zone 25, dick, Riese: 3,5), für die Suche in _tree_near
 const SIZE_HP := [0.6, 1.0, 2.2]
 const SIZE_WOOD := [1, 2, 3]
 # Zonen: Gebiet, Holzart, Rinde, Blaetter, Kronenform
@@ -557,6 +558,7 @@ var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewer
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
 var laufregel: Node = preload("res://laufregel.gd").new()  # Update 222: Tiere und Leute halten Abstand vom Spieler
+var wegnetz: Node = preload("res://wegnetz.gd").new()  # Update 222: Wege um die Häuser im Lager
 var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
@@ -808,6 +810,8 @@ func _ready() -> void:
 	_setup_input()
 	laufregel.main = self
 	add_child(laufregel)
+	wegnetz.main = self
+	add_child(wegnetz)
 	get_tree().node_added.connect(_on_node_added)
 	for k in BUILDINGS:
 		station_pos[k] = LP.station(k)
@@ -951,10 +955,18 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
+		elif arg == "--seltenzwei":  # Update 223: Boss in alter Zone, Hutjagd, Wurzelhaken und Stumpf-Sitz zu zweit
+			var se2: Node = load("res://selten_zweit.gd").new()
+			se2.main = self
+			add_child(se2)
 		elif arg == "--gastzwei":  # Runde 217: ein ganz neuer Freund kommt in eine Welt, die schon läuft
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
 			add_child(gz)
+		elif arg == "--ruhezwei":  # Update 223: Hut, Sitzen, Haken, Aufwachen und Regen mit Freunden
+			var ruz: Node = load("res://ruhe_zweit.gd").new()
+			ruz.main = self
+			add_child(ruz)
 		elif arg == "--freundezwei":  # Runde 217: Kalender, Schlafbaum, Maulwurf-Tunnel, Faulpelz, Macher und Wochenend-Fest zu zweit
 			var fz7: Node = load("res://freunde217_zweit.gd").new()
 			fz7.main = self
@@ -3893,6 +3905,14 @@ func spawn_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		return
 	_make_special(id, type, boss, pos, mx, hp)
 	play_sfx("funkeln", null, -6.0)
+	if type == "boss" and hp >= mx and local_player and _flat(local_player.global_position).distance_to(pos) < 90.0:  # Update 223: er wacht auf und steht nicht einfach da
+		var pv: Node3D = specials[id].pivot
+		pv.scale = Vector3(1.0, 0.04, 1.0)
+		var tw := pv.create_tween()
+		tw.tween_property(pv, "scale", Vector3.ONE, 1.8).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		play_sfx("hk_aechz_1", pos + Vector3(0, 4, 0), 4.0, 0.6, false, "Hacken")
+		_shake_near(pos, 0.5, 60.0)
+		chips(pos + Vector3(0, 0.6, 0), Color(0.36, 0.24, 0.14), 40)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -4108,11 +4128,11 @@ func _specials_tick(delta: float) -> void:
 	for s in specials.values():
 		golds += 1 if s.type == "gold" else 0
 		bosses += 1 if s.type == "boss" else 0
-	if gold_acc <= 0.0:
-		gold_acc = randf_range(300.0, 480.0)
+	if gold_acc <= 0.0 and (golds >= 2 or ereignisse.luecke()):
+		gold_acc = randf_range(600.0, 960.0)   # 223: halb so oft, Adrian: "Ereignisse passieren viel zu oft"
 		if golds < 2:
 			_spawn_random_special("gold")
-	if boss_acc <= 0.0:
+	if boss_acc <= 0.0 and (bosses >= 1 or ereignisse.luecke()):
 		boss_acc = randf_range(900.0, 1200.0)
 		if bosses < 1:
 			_spawn_random_special("boss")
@@ -4121,21 +4141,23 @@ func _specials_tick(delta: float) -> void:
 	if unlocked_zone >= 3:
 		juwel_acc -= delta
 	if juwel_acc <= 0.0:
-		juwel_acc = randf_range(500.0, 800.0)
 		var has_juwel := false
 		for s in specials.values():
 			has_juwel = has_juwel or s.type == "juwel"
-		if not has_juwel:
-			_spawn_random_special("juwel")
+		if has_juwel or ereignisse.luecke():
+			juwel_acc = randf_range(1000.0, 1600.0)
+			if not has_juwel:
+				_spawn_random_special("juwel")
 	_juwel_flee(delta)
 	ent_acc -= delta
 	if ent_acc <= 0.0:
-		ent_acc = randf_range(900.0, 1300.0)
-		var has_ent := false
+		var has_ent := unlocked_zone < ENT_ZONE
 		for s in specials.values():
 			has_ent = has_ent or s.type == "ent"
-		if not has_ent and unlocked_zone >= ENT_ZONE:
-			_spawn_random_special("ent")
+		if has_ent or ereignisse.luecke():
+			ent_acc = randf_range(1500.0, 2200.0)
+			if not has_ent:
+				_spawn_random_special("ent")
 	_ent_walk(delta)
 	if heal_acc <= 0.0:
 		heal_acc = 1.0
@@ -6215,7 +6237,7 @@ func _fill_garage() -> void:
 func _fill_hafen() -> void:
 	overlay_title.text = "LANDEPLATZ FÜRS LUFTSCHIFF"
 	if ship.is_empty():
-		guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "Gerade ist kein Luftschiff da", "Es kommt alle 10 Minuten und zahlt den [b]dreifachen Preis[/b] für eine Holzart.", [], "card_off")
+		guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "Gerade ist kein Luftschiff da", "Es kommt alle 20 Minuten und zahlt den [b]dreifachen Preis[/b] für eine Holzart.", [], "card_off")
 		return
 	var rest := int(ship.left)
 	var k: PanelContainer = guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "%d x %s" % [int(ship.want), ZONES[int(ship.zone)].wood], "Aus Zone %d. Komm mit dem Holz her, es wird von selbst geladen." % int(ship.zone), [], "card_max")
@@ -6723,7 +6745,7 @@ func _interact_prompt() -> String:
 		"lichtung":
 			return "Geheime Lichtung (schon entdeckt: +2 %% Geld)" if lichtung_found(t[1]) else "[E] Geheime Lichtung entdecken!"
 		"hafen":
-			return "[E] Luftschiffauftrag" if not ship.is_empty() else "Landeplatz fürs Luftschiff (das Schiff kommt alle 10 Minuten)"
+			return "[E] Luftschiffauftrag" if not ship.is_empty() else "Landeplatz fürs Luftschiff (das Schiff kommt alle 20 Minuten)"
 		_:
 			return "[E] " + BUILDINGS[t[0]].name
 
@@ -9321,13 +9343,16 @@ func _new_piece_node(type: int, pos: Vector3, rot: float, collide: bool) -> Node
 
 
 func _tree_near(p: Vector3, r: float) -> bool:
-	var key := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
 	var q := Vector2(p.x, p.z)
-	for dx in [-1, 0, 1]:
-		for dz in [-1, 0, 1]:
-			var ids: PackedInt32Array = chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array())
+	var weit := r + BAUM_R_MAX
+	# Update 223: nur die Blöcke in Reichweite und erst der billige Abstand. Vorher rechnete jede Frage die Dicke von rund 800 Bäumen aus,
+	# Opas Film (1300 Fragen) hielt das Bild eine halbe Sekunde an
+	for cx in range(floori((q.x - weit) / CHUNK), floori((q.x + weit) / CHUNK) + 1):
+		for cz in range(floori((q.y - weit) / CHUNK), floori((q.y + weit) / CHUNK) + 1):
+			var ids: PackedInt32Array = chunk_trees.get(Vector2i(cx, cz), PackedInt32Array())
 			for i in ids:
-				if t_state[i] == 0 and q.distance_to(t_pos[i]) < r + tree_r(i):
+				var ab := q.distance_to(t_pos[i])
+				if ab < weit and t_state[i] == 0 and ab < r + tree_r(i):
 					return true
 	return false
 
@@ -9737,7 +9762,7 @@ const POWER := [
 	{"name": "Wasserrad", "mult": 1.5, "price": 25000.0},
 	{"name": "Dampfmaschine", "mult": 2.2, "price": 600000.0},
 ]
-const SHIP_EVERY := 600.0
+const SHIP_EVERY := 1200.0
 const SHIP_STAY := 180.0
 
 var fab_open := false
@@ -10235,6 +10260,8 @@ func _ship_tick(delta: float) -> void:
 	if ship.is_empty():
 		ship_acc -= delta
 		if ship_acc <= 0.0:
+			if not ereignisse.luecke():
+				return
 			ship_acc = SHIP_EVERY
 			var z := randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
 			var want := 15 + 5 * players_node.get_child_count() + z * 2
@@ -13662,6 +13689,8 @@ func _shot() -> void:
 		if "=" in a132:
 			var nur := a132.get_slice("=", 1).split(",")
 			shot_posen = shot_posen.filter(func(po): return Array(nur).any(func(x): return str(po[0]).begins_with(x)))
+	if "--seltenbilder" in args and local_player and funktionen:  # Update 223: Plätze, an denen heute nichts steht
+		load("res://selten_zweit.gd").posen(self)
 	for a_spass in args:  # Kontrollbilder: --spass=wetterwette,brunnen,duell,flohmarkt,musikanten,messen
 		if a_spass.begins_with("--spass=") and local_player and funktionen:
 			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
@@ -14661,11 +14690,6 @@ func _shot() -> void:
 		bm.main = self
 		add_child(bm)
 		shot_posen.push_front(["bildmess", bm.messen])
-	if "--bilder223" in args:
-		var b2: Node = load("res://bilder223.gd").new()
-		b2.main = self
-		add_child(b2)
-		shot_posen.push_front(["b223", b2.los])
 	if "--team" in args and local_player:
 		my_inv = {"kokos": 3, "melone": 1, "joint": 2, "goldpilz": 1}
 		open_overlay("team")
@@ -19332,14 +19356,14 @@ func _ability_input(event: InputEvent) -> bool:
 
 func _trees_near(pos: Vector3, r: float) -> Array:
 	var out := []
-	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
-	var n := ceili(r / CHUNK)
-	for dx in range(-n, n + 1):
-		for dz in range(-n, n + 1):
-			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
-				if t_state[i] != 0 or _tz_locked(i):
-					continue
-				if _flat(pos).distance_to(tree_pos(i)) < r + tree_r(i):
+	var q := Vector2(pos.x, pos.z)
+	var weit := r + BAUM_R_MAX
+	for cx in range(floori((q.x - weit) / CHUNK), floori((q.x + weit) / CHUNK) + 1):  # wie in _tree_near
+		for cz in range(floori((q.y - weit) / CHUNK), floori((q.y + weit) / CHUNK) + 1):
+			var ids: PackedInt32Array = chunk_trees.get(Vector2i(cx, cz), PackedInt32Array())
+			for i in ids:
+				var ab := q.distance_to(t_pos[i])
+				if ab < weit and t_state[i] == 0 and not _tz_locked(i) and ab < r + tree_r(i):
 					out.append(i)
 	return out
 

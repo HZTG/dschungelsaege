@@ -41,6 +41,10 @@ func _init() -> void:
 	_fern("schlange", 2, 6.2, "Kordula, die Kuschelschlange", "Lumi: Da vorne liegt etwas sehr Langes im Moos. Es schnurrt. Können Schlangen schnurren?")
 
 
+func wartet() -> bool:
+	return x("k") > 0 and x("k") < RINGE
+
+
 func aufbau() -> void:
 	fern("KoNest", NEST).scale = Vector3(1.0, 1.0, 1.0)
 	body = []

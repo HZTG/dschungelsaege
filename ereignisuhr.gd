@@ -21,6 +21,7 @@ const TAGE := 10
 const SAMMELN := 30.0        # so lange dürfen sich erst alle melden
 const WARTET := 90.0         # so lange gilt eine Frage
 const SCHLAF := 60.0         # nach doch_nicht
+const NEBEN := 100.0         # so weit sind Goldbaum, Boss und Luftschiff mindestens auseinander
 
 var main: Node
 ## Tests und Kontrollbilder starten alles direkt. Der Prüf-Spieler (--simbot) spielt wie ein echter
@@ -30,6 +31,7 @@ var offen_s := 0.0
 var fragt := {}              # Gruppe -> [wann, Rang, Los]
 var schlaeft := {}           # Gruppe -> bis wann
 var letzte := {}             # für doch_nicht
+var neben_bis := 0.0
 
 
 static func pruefung() -> bool:
@@ -117,6 +119,22 @@ func darf(k: String, gross := false) -> bool:
 	return true
 
 
+## Gold-, Juwelen- und Bossbäume, Ent und Luftschiff kommen nach ihrer eigenen Zeit, aber nur mitten in der Ruhe zwischen zwei Ereignissen
+## und nie zwei auf einmal. Ja heißt: jetzt, und der Platz ist weg
+func luecke() -> bool:
+	if frei or not main.tutor.fertig() or main.anfangs_ruhe():
+		return true
+	if float(stand().t) > KLEIN.x - 60.0 or float(stand().t) < 210.0 or uhr < neben_bis:
+		return false
+	neben_bis = uhr + NEBEN
+	return true
+
+
+## Angefangenes geht vor: k kommt beim nächsten Mal zuerst dran und braucht keine zehn Tage Pause
+func zuerst(k: String) -> void:
+	stand().n[k] = -1000
+
+
 ## Es ging doch nicht: die Uhr bleibt offen, und die anderen kommen zuerst dran
 func doch_nicht(k: String) -> void:
 	if letzte.get("k", "") != k:
@@ -146,11 +164,15 @@ func selbsttest() -> Array:
 	schlaeft.clear()
 	var war := {}
 	var klein := -INF
+	var daneben := -INF
 	var gross := -INF
 	for s in range(0, 90000, 10):
 		main.prog["klima"] = {"tage": s / 720}
 		main.prog["spielzeit"] = float(s)
 		_lauf(10.0)
+		if s > 1200 and main.tutor.fertig() and not main.anfangs_ruhe() and luecke() and (s - klein < 60.0 or s - daneben < NEBEN):
+			f.append("ereignisuhr: Lücke bei %d s liegt falsch" % s)
+		daneben = s if neben_bis == uhr + NEBEN else daneben
 		for a in ["viele:%s" % str(waehle("viele", range(30)).front()), "eins", "nachts", "platzlos", "gross:%s" % str(waehle("gross", range(3)).front())]:
 			if a == "nachts" and s % 720 > 120 or a.ends_with("<null>"):
 				continue
