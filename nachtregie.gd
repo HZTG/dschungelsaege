@@ -281,7 +281,7 @@ func selbsttest() -> Array:
 			f.append("nachtregie: %s statt %s" % [aussuchen(), a])
 		merke("nacht", a, 1)
 	for a in REIHE_N:
-		if not starte(a, wegstelle(2)):
+		if not starte(a, wegstelle(2)) and not starte(a, wegstelle(3)):   # der Wald ist jede Welt anders, im Spiel sucht es auch später woanders weiter
 			f.append("nachtregie: %s geht nicht los" % a)
 			continue
 		f.append_array(modul_(a).spielprobe())
