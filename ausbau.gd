@@ -509,13 +509,13 @@ func blick_ende() -> void:
 		main.upgf.pause(false)
 
 
-## Überspringen: jede Taste, jeder Klick. Laufen geht direkt weiter, alles andere löst nicht noch etwas aus.
+## Wer losläuft, sieht sofort wieder selbst. Ein Schlag, [E] oder die Leertaste nehmen ihm den kurzen Blick nicht mehr weg (Update 224).
 func _input(event: InputEvent) -> void:
 	if not kam_an or not event.is_pressed() or event.is_echo() or not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch):
 		return
-	blick_ende()
-	for a in ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint"]:
-		if InputMap.has_action(a) and event.is_action(a):
+	for a in ["move_forward", "move_back", "move_left", "move_right"]:
+		if event.is_action(a):
+			blick_ende()
 			return
 	get_viewport().set_input_as_handled()
 

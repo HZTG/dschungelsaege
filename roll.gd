@@ -58,6 +58,8 @@ var banded := false
 var crumbs: Array = []    # fallende Kruemel beim Fuellen [pos, vel, life]
 var smoke: Array = []
 var finished := false
+var fertig_ms := 0
+const TOR := preload("res://lesetor.gd")
 var quality := 0.0
 var flash := 0.0
 var sanft := false             # Einstellung "Weniger Blitze"
@@ -134,6 +136,7 @@ func _next(score: float) -> void:
 	pressed = false
 	if si >= steps.size():
 		finished = true
+		fertig_ms = Time.get_ticks_msec()
 		var s := 0.0
 		for v in scores:
 			s += v
@@ -149,7 +152,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
 		if event.physical_keycode == KEY_ESCAPE:
 			cancelled.emit()
-		elif finished and event.physical_keycode in [KEY_E, KEY_ENTER, KEY_SPACE]:
+		elif finished and not event.echo and TOR.seit(fertig_ms) > TOR.LESEN_MIN and event.physical_keycode in [KEY_E, KEY_ENTER, KEY_SPACE]:
 			done.emit(recipe, quality)
 		get_viewport().set_input_as_handled()  # keine Spieltasten waehrend dem Drehen
 
@@ -171,7 +174,8 @@ func _gui_input(event: InputEvent) -> void:
 
 func _click() -> void:
 	if finished:
-		done.emit(recipe, quality)
+		if TOR.seit(fertig_ms) > TOR.LESEN_MIN:
+			done.emit(recipe, quality)
 		return
 	match step():
 		"paper":
@@ -649,6 +653,7 @@ func jump(n: int, k: float) -> void:
 			wrap_k = k
 	if si >= steps.size():
 		finished = true
+		fertig_ms = Time.get_ticks_msec()
 		quality = 0.93
 		licked = 1.0
 		banded = true

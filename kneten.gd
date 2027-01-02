@@ -29,6 +29,8 @@ var zug_x := 0.0
 var zug_ri := 0.0
 var breit := 0.0           # Teig, wie weit gerade gezogen
 var fertig := false
+var fertig_ms := 0
+const TOR := preload("res://lesetor.gd")
 var quality := 0.0
 
 
@@ -60,6 +62,7 @@ func _next(note: float) -> void:
 	weg = 0.0
 	if si >= HILFE.size():
 		fertig = true
+		fertig_ms = Time.get_ticks_msec()
 		quality = scores.reduce(func(a, b): return a + b) / scores.size()
 		sfx.call("fanfare" if quality >= 0.7 else "pling")
 
@@ -68,7 +71,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
 		if event.physical_keycode == KEY_ESCAPE:
 			cancelled.emit()
-		elif fertig and event.physical_keycode in [KEY_E, KEY_ENTER, KEY_SPACE]:
+		elif fertig and not event.echo and TOR.seit(fertig_ms) > TOR.LESEN_MIN and event.physical_keycode in [KEY_E, KEY_ENTER, KEY_SPACE]:
 			done.emit(recipe, quality)
 		get_viewport().set_input_as_handled()
 
@@ -84,7 +87,8 @@ func _gui_input(event: InputEvent) -> void:
 		winkel = (mouse - _c()).angle()
 		zug_x = mouse.x
 		if pressed and fertig:
-			done.emit(recipe, quality)
+			if TOR.seit(fertig_ms) > TOR.LESEN_MIN:
+				done.emit(recipe, quality)
 		elif pressed and si == 2 and t > 0.3:
 			_next(1.0 - absf(_nadel() - 0.5) * 2.2)
 	accept_event()
