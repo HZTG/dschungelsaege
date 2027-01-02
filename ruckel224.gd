@@ -18,10 +18,24 @@ class Uhr extends Node:
 	var o: Node
 	var ende := false
 	func _process(_d: float) -> void:
-		if ende: o.t_b = Time.get_ticks_usec()
+		if ende:
+			o.t_b = Time.get_ticks_usec()
+			o.marke = {}
+			o._m.call_deferred("1deferred")
+			get_tree().create_timer(0.0).timeout.connect(o._m.bind("2timer"))
+			var w := Weg.new(); w.o = o; add_child(w); w.queue_free()
 	func _physics_process(_d: float) -> void:
 		if ende: o.ph += Time.get_ticks_usec() - o.ph0
 		else: o.ph0 = Time.get_ticks_usec()
+
+class Weg extends Node:
+	var o: Node
+	func _notification(was: int) -> void:
+		if was == NOTIFICATION_PREDELETE and is_instance_valid(o): o._m("4loeschen")
+
+var marke := {}
+func _m(n: String) -> void:
+	marke[n] = Time.get_ticks_usec()
 
 class Fahrer extends Node:
 	var o: Node
@@ -32,7 +46,12 @@ class Fahrer extends Node:
 		if vor > 0:
 			o.jetzt["_physik"] = o.ph
 			o.jetzt["_ruf"] = o.ruf
-			o.jetzt["_zeitgeber"] = o.t_v - o.t_b
+			var ab: int = o.t_b
+			for k in ["1deferred", "2timer", "3tween", "4loeschen"]:
+				if o.marke.has(k):
+					o.jetzt["_z" + k] = maxi(0, o.marke[k] - ab)
+					ab = maxi(ab, o.marke[k])
+			o.jetzt["_z5rest"] = o.t_v - ab
 			o.jetzt["_warten"] = a - o.t_n - o.ph - o.ruf
 			o.jetzt["_ganz"] = a - vor - (o.t_n - o.t_v)
 			o.bilder.append(o.jetzt)
@@ -51,6 +70,9 @@ class Fahrer extends Node:
 			if k > 200:
 				var nm: String = o._name(n)
 				o.jetzt[nm] = o.jetzt.get(nm, 0) + k
+		if "mt_log" in o.main:
+			for x in o.main.mt_log: o.jetzt[x] = o.main.mt_log[x]
+			o.main.mt_log.clear()
 
 func _name(n: Node) -> String:
 	return n.get_script().resource_path.get_file() if n.get_script().resource_path != "" else n.get_class() + "@" + str(n.get_parent().name)
@@ -75,7 +97,7 @@ func _los() -> void:
 	an2 = true
 
 func _wer(b: Dictionary, n := 5) -> String:
-	var k: Array = b.keys().filter(func(x): return x != "_ganz")
+	var k: Array = b.keys().filter(func(x): return x != "_ganz" and b[x] > 0)
 	k.sort_custom(func(x, y): return b[x] > b[y])
 	k = k.slice(0, n) + k.slice(n).filter(func(x): return x.begins_with("neu:"))
 	return ", ".join(k.slice(0).map(func(x): return "%s %.1f" % [x, b[x] / 1000.0]))
@@ -119,7 +141,16 @@ func los() -> void:
 	main._pose(main.CENTER + Vector3(0, 0.3, 16), main.CENTER, 0.0)
 	await _w(5.0)
 	get_viewport().disable_3d = true
+	var la := Time.get_ticks_msec()
+	await main.netze.laden()
+	print("RKLADEN %d ms, gemerkt %d, geholt %d" % [Time.get_ticks_msec() - la, main.netze.gespeichert.size(), main.netze.geholt_n])
 	await _w(25.0)
+	var tw := get_tree().create_tween().set_loops()
+	tw.tween_callback(_m.bind("3tween")).set_delay(0.0001)
+	var kal := Time.get_ticks_usec()
+	var x := 0.0
+	for i in 3000000: x += sqrt(float(i))
+	print("RKKAL %.0f ms" % ((Time.get_ticks_usec() - kal) / 1000.0))
 	_los()
 	var gpu: int = main.netze.geholt_n
 	print("RKGPU bisher %d" % gpu)

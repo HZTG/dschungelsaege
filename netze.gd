@@ -13,7 +13,6 @@ const FELD_WEIT := 48.0  # Handy: was man von überall sieht, in größeren Feld
 const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
 const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
 const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
-const SCHRITT_RUHIG := 1000  # Update 224: am PC, wenn die Welt fertig ist
 const SCHRITT_HANDY := 700
 const SCHRITT_EILIG := 45000  # hinter dem Ladebild. Runde 211: 14 ms warteten mehr auf das nächste Bild, als sie rechneten; so bewegt sich der Balken noch 15-mal je Sekunde
 const SCHRITT_EILIG_HANDY := 90000  # Runde 203: jedes Bild dazwischen kostet am Handy selbst 20 ms und mehr, für den Balken genügen 8 je Sekunde
@@ -86,7 +85,6 @@ var flach_zu := {}           # [Modell, Materialien] -> Netz mit möglichst eine
 var flache: Array[Flach] = []
 var flach_von := {}          # Knoten-Nummer -> wie oft schon zurückgenommen, solange flach: -1
 var flach_nr := 0
-var flach_bau := 0           # zählt hoch, wenn ein Modell dazukommt
 var vielfach_zu := {}        # MultiMeshInstance3D-Nummer -> Modell, das schon flach ist
 var shader_zu := {}          # Material-Art -> Shader
 var pruef_nr := 0
@@ -122,7 +120,7 @@ func _process(delta: float) -> void:
 		return
 	pause -= delta
 	if pause <= 0.0:
-		pause = 20.0 if main.mobile else 10.0  # die Suche geht durch alle 16 000 Knoten
+		pause = 20.0 if main.mobile else 5.0  # die Suche geht durch alle 16 000 Knoten
 		_runde()
 
 
@@ -144,7 +142,7 @@ func laden(nebenbei := Callable()) -> void:
 	if aus or fertig:
 		return
 	eilig = true
-	FL.an = true  # Update 224: auch am PC. Jede Fläche, die erst mitten im Spiel aus der Grafikkarte kam, hielt sie an
+	FL.an = main.mobile
 	while baut:
 		await get_tree().process_frame
 	_speicher_da()
@@ -166,7 +164,8 @@ func laden(nebenbei := Callable()) -> void:
 		await schrift.bauen()
 	if main.funktionen:
 		main.funktionen.bandheld.ruhe.saal.vorab(main)  # Runde 210: sonst stünde das Bild beim ersten Lied
-	await _vorholen()
+	if main.mobile:
+		await _vorholen()
 	eilig = false
 	_speicher_schreiben()
 	_vergessen()
@@ -174,7 +173,7 @@ func laden(nebenbei := Callable()) -> void:
 	FL.spiel = true
 
 
-## Runde 217 (seit 224 auch am PC): auch das holen, was erst im Spiel zusammengefasst wird (was sich gerade bewegt oder versteckt ist) und was letztes Mal fehlte.
+## Runde 217 (Handy): auch das holen, was erst im Spiel zusammengefasst wird (was sich gerade bewegt oder versteckt ist) und was letztes Mal fehlte.
 ## Danach fasst netze.gd nur noch zusammen, was schon hier liegt: jedes Zurückholen hielt den Grafikchip mitten im Spiel an
 const VORHOL_MS := 2500
 func _vorholen() -> void:
@@ -321,7 +320,7 @@ func _abraeumen(alle := false) -> void:
 	for n in netze:
 		if n.an == 0:
 			leer[n] = true
-	if leer.size() < (1 if alle else 12):  # das Aufräumen geht durch alle Teile, unsichtbare Netze kosten nichts
+	if leer.size() < (12 if main.mobile and not alle else 1):  # Handy: das Aufräumen geht durch alle Teile, unsichtbare Netze kosten nichts
 		return
 	for t in teile:
 		if is_instance_valid(t.mi):
@@ -333,12 +332,12 @@ func _abraeumen(alle := false) -> void:
 	teile.assign(teile.filter(bleibt))
 	nahe.assign(nahe.filter(bleibt))
 	for m in stoffe.keys():
-		if not alle and Time.get_ticks_usec() > ende:
+		if main.mobile and not alle and Time.get_ticks_usec() > ende:
 			await get_tree().process_frame
 			ende = Time.get_ticks_usec() + _schritt()
 		stoffe[m].nutzer = stoffe[m].nutzer.filter(func(u): return not leer.has(u[0].netz))
 	for id in teil_zu.keys():
-		if not alle and Time.get_ticks_usec() > ende:
+		if main.mobile and not alle and Time.get_ticks_usec() > ende:
 			await get_tree().process_frame
 			ende = Time.get_ticks_usec() + _schritt()
 		if teil_zu.has(id) and leer.has(teil_zu[id].netz):
@@ -430,8 +429,6 @@ func _schritt() -> int:
 		return maxi(6000, int(get_process_delta_time() * 250000.0))
 	if main.mobile:  # Runde 212: alle 20 s gingen dafür ein paar Sekunden lang 2 ms je Bild weg, dann lieber länger und kaum spürbar
 		return maxi(SCHRITT_HANDY, int(get_process_delta_time() * 40000.0))
-	if fertig:
-		return maxi(SCHRITT_RUHIG, int(get_process_delta_time() * 40000.0))
 	return maxi(SCHRITT_US, int(get_process_delta_time() * 100000.0))  # läuft es ohnehin langsam: ein Zehntel des Bildes
 
 
@@ -702,7 +699,6 @@ const SPEICHER := "user://flaechen_%d.bin"
 const SPEICHER_NEU_AB := 20  # so viele neue Flächen, dann lohnt Schreiben
 const SPAETE_AB := 20
 var gespeichert: Dictionary = FL.da  # Name -> die vier Listen, die _flaeche braucht (Plätze wie bei surface_get_arrays)
-var gelesen := {}             # füllt der Hintergrund-Faden, _speicher_da nimmt es
 var speicher_auftrag := -1    # WorkerThreadPool
 var speicher_an: bool = OS.has_feature("template") and OS.has_feature("mobile") or "--flaechen" in OS.get_cmdline_user_args()  # beim Entwickeln ändern sich Modelle ohne neue Version
 
@@ -710,7 +706,7 @@ var speicher_an: bool = OS.has_feature("template") and OS.has_feature("mobile") 
 ## Gleich wenn das Ladebild kommt (menues.ladebild): bis die Netze dran sind, ist alles da
 func speicher_lesen() -> void:
 	if speicher_an and not aus and not fertig and speicher_auftrag < 0:
-		var ziel := gelesen  # eine eigene Liste: FL.da liest der Haupt-Faden vielleicht gerade
+		var ziel := gespeichert
 		speicher_auftrag = WorkerThreadPool.add_task(_datei_lesen.bind(SPEICHER % main.VERSION, ziel), false, "Flächen lesen")
 
 
@@ -733,8 +729,6 @@ func _speicher_da() -> void:
 	if speicher_auftrag >= 0:
 		WorkerThreadPool.wait_for_task_completion(speicher_auftrag)
 		speicher_auftrag = -1
-		gespeichert.merge(gelesen)
-		gelesen = {}
 
 
 func _speicher_schreiben() -> void:
@@ -809,7 +803,6 @@ func _flach_machen(mi: MeshInstance3D) -> void:
 	RenderingServer.instance_set_base(mi.get_instance(), netz.mesh.get_rid())
 	flach_von[id] = -1 - int(flach_von.get(id, 0))
 	flache.append(f)
-	flach_bau += 1
 
 
 func _flach_stimmt(f: Flach) -> bool:
@@ -969,9 +962,7 @@ func _stoff_pruefen(m: StandardMaterial3D) -> void:
 	s.kraft = m.emission_energy_multiplier
 	s.folge += 1
 	var weg: bool = art(m) == "" or s.folge > 30  # flackert in jedem Bild: dann lieber selbst zeichnen
-	if weg and s.get("flach_bau", -1) != flach_bau:  # seit dem letzten Mal kam etwas dazu (Update 224: vorher in jedem Bild durch alle)
-		s["flach_bau"] = flach_bau
-		# Modelle mit diesem Stoff zeichnen wieder in echt
+	if weg:  # Modelle mit diesem Stoff zeichnen wieder in echt
 		for i in range(flache.size() - 1, -1, -1):
 			if m in flache[i].stoffe:
 				var id: int = flache[i].mi.get_instance_id() if is_instance_valid(flache[i].mi) else 0

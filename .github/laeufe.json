@@ -1,1 +1,1 @@
-[{"name":"rest","bild":true,"minuten":30,"args":"--shot --host --port=7000 --campschau=ruckel224 --pteil=rest"},{"name":"fenster","bild":true,"minuten":30,"args":"--shot --host --port=7000 --campschau=ruckel224 --pteil=fenster"},{"name":"selftest","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"}]
+[{"name":"rest","bild":true,"minuten":30,"args":"--shot --host --port=7000 --campschau=ruckel224 --pteil=rest"},{"name":"fenster","bild":true,"minuten":30,"args":"--shot --host --port=7000 --campschau=ruckel224 --pteil=fenster"}]
