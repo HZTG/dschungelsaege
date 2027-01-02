@@ -45,7 +45,7 @@ static func reden(wer: Node, offen: float) -> void:
 	if wer.get("bew"):  # ein Spieler
 		wer.bew.mund = maxf(wer.bew.mund, offen)
 		return
-	var teile = wer.get_meta("maul", null)
+	var teile = wer.get_meta("maul") if wer.has_meta("maul") else null   # mit null als Ersatz schreibt Godot jedes Mal einen Fehler
 	if teile == null:
 		teile = _maeuler(wer)
 		wer.set_meta("maul", teile)
