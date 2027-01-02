@@ -9,6 +9,22 @@ static func posen(m: Node, teil: String) -> void:
 	m.unlocked_zone = m.MAX_ZONE
 	if m.draussen.neu:
 		m.draussen.neu.daten()["t"] = 99999.0
+	if teil == "platz":  # findet jeder wilde Ort in einer neuen Welt noch einen Platz?
+		m.shot_posen.append(["platz", func():
+			await m.get_tree().create_timer(30.0).timeout
+			for f in m.funktionen.module:
+				if int(f.get("wild") if f.get("wild") != null else 0) > 0:
+					print("PLATZ %s Zone %d %s" % [str(f.get_script().resource_path).get_file(), f.wild, "da" if f.ort_da() or not f.suche(f.wild, f.radius).is_empty() else "FEHLT"])])
+		return
+	if teil == "fall":  # Wasserfall und Riesen-Tafeln: die Ecken werden je Welt neu gemischt
+		var e: Node = m.draussen.ecken
+		for i in e.dinge.size():
+			if e.dinge[i].art == "wasserfall":
+				m.shot_posen.append(["fall%d" % i, _ort.bind(m, ["fall", e.plaetze()[i].p, e.R])])
+		for z in m.draussen.wald.riesen.LEUTE:
+			if z in [8, 12]:
+				m.shot_posen.append(["tafel%d" % z, func(): await _ort(m, ["tafel", m.draussen.wald.riesen.ort(z), 5.0])])
+		return
 	var g := teil.substr(3).split("-")
 	for z in range(int(g[0]), int(g[-1]) + 1):
 		if teil.begins_with("weg"):
@@ -22,6 +38,7 @@ static func posen(m: Node, teil: String) -> void:
 		for k in 4:
 			m.shot_posen.append(["tal%d" % k, func():
 				_ruhig(m)
+				m.local_player.cam.make_current()
 				m._pose(e + Vector3(0, 0.3, 24).rotated(Vector3.UP, k * PI / 2.0), e, -0.02)
 				await m.get_tree().create_timer(6.0).timeout])
 
