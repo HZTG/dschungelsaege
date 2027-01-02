@@ -79,7 +79,7 @@ func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.prog.is_empty() or main.local_player == null or main.draussen == null:
 		return
 	uhr += delta
-	var da := laeuft() and ort_da()
+	var da := (laeuft() or not liege.is_empty()) and ort_da()   # liegt schon jemand, hält ein offener Tipp von Lumi die Nacht nicht an
 	var spieler := alle_spieler()
 	for i in liege.keys():
 		if not spieler.has(i) and i > 0:   # unter 0 nur in der Prüfung
@@ -283,7 +283,7 @@ func _kamera(an: bool) -> void:
 ## Die Nacht rauscht vorbei: jeder Rechner dreht selbst an der Uhr, am Ende sagt der Host die genaue Zeit
 @rpc("authority", "call_local", "reliable")
 func nacht_fx(von: float, weit: float, z: int) -> void:
-	rausch = {"von": von, "weit": weit, "t": 0.0, "z": z}
+	rausch = {"von": von, "weit": weit, "t": 0.0, "z": z, "wer": liege.duplicate(), "nr": fk.stimmung.wach.morgen_nr()}
 	ton("huhu", wo(Vector3(0, 2.6, 0)) if node else null, 0.0, 0.9)
 
 
@@ -294,6 +294,8 @@ func _rauschen(delta: float) -> void:
 	if rausch.t < 1.0:
 		return
 	var z: int = rausch.z
+	var schlief: Dictionary = rausch.get("wer", {})
+	var nr: int = rausch.get("nr", 0)
 	rausch = {}
 	if multiplayer.is_server():
 		main.sync_time.rpc(main.day_time, main.zeit())
@@ -308,7 +310,29 @@ func _rauschen(delta: float) -> void:
 	if headless:
 		return
 	ton("huhn", wo(Vector3(0, 2.0, 0)), 0.0, 1.0)
-	main.show_banner("GUTEN MORGEN!", TRAUM[(z + ich_id()) % TRAUM.size()])
+	_aufwachen(schlief, nr, z)
+
+
+## Update 223: jeder steigt auf seine eigene Art aus der Matte (aufwachen.gd). Den Traum gibt es jeden dritten Morgen dazu
+func _aufwachen(schlief: Dictionary, nr: int, z: int) -> void:
+	var w: Node = fk.stimmung.wach
+	var ich := schlief.has(ich_id())
+	for i in schlief:
+		var p = main._player(i)
+		if p == null:
+			continue
+		liege.erase(i)   # der Host sagt es gleich auch, bis dahin läge man sonst wieder drin
+		_muetze(i, false)
+		if i == ich_id():
+			_kamera(false)
+			war_ich = false
+			p.global_position = neben(schlief[i])
+			var ab: Vector3 = p.global_position - node.global_position
+			p.yaw = atan2(-ab.x, -ab.z)
+		w.los(p, w.art_von(p, nr))
+	if ich:
+		await get_tree().create_timer(w.DAUER).timeout
+	main.show_banner("GUTEN MORGEN!", w.SAGT[w.art_von(main.local_player, nr)] if ich and nr % 3 != 0 else TRAUM[(z + ich_id()) % TRAUM.size()])
 
 
 ## Update 220: wer geschlafen hat, steht als Affe vor dem Baum und sieht sich kurz von vorn

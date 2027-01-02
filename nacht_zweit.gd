@@ -123,6 +123,13 @@ func _gast1() -> void:
 		var war: Vector3 = lp.global_position
 		lp.global_position = war.move_toward(m.st.bett + Vector3(0, 0.3, 0), 0.45)
 		await _warte(0.1)
+		if i % 25 == 0:
+			var q_ := PhysicsShapeQueryParameters3D.new()
+			var ku := SphereShape3D.new()
+			ku.radius = 1.0
+			q_.shape = ku
+			q_.transform.origin = lp.global_position + Vector3(0, 1.1, 0)
+			print("SPUR %d gast %s wandler %s bett %s ph %s um mich %s" % [i, lp.global_position.snapped(Vector3.ONE * 0.1), m.st.p.snapped(Vector3.ONE * 0.1), m.st.bett.snapped(Vector3.ONE * 0.1), m.st.ph, lp.get_world_3d().direct_space_state.intersect_shape(q_, 6).map(func(r): return [str(r.collider.get_path()).right(50), r.collider.get_meta_list()])])
 		if main._flat(lp.global_position - war).length() < 0.2:   # ein Stamm: außen herum
 			var quer := randf_range(1.0, 2.2) * (1.0 if randf() < 0.5 else -1.0)
 			for k in randi_range(3, 10):

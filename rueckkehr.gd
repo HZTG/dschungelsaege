@@ -86,9 +86,11 @@ func bunte() -> Dictionary:
 	var offen_ := 0
 	var bekannt := 0
 	for i in e.plaetze().size():
+		if not i / e.JE_ZONE < main.unlocked_zone or e.dinge.size() <= i or not e.steht(i):   # heute nicht im Wald
+			continue
 		if e.stand_von(i) == 2:
 			bekannt += 1
-		elif i / e.JE_ZONE < main.unlocked_zone:
+		else:
 			offen_ += 1
 	var out := {}
 	if wert("neu") + 4 <= main.ERFOLGE.size() + fk.lustig.LISTE.size() + 5:  # wer fast alles hat, bekommt sonst ein Ziel, das nicht mehr geht
@@ -155,7 +157,7 @@ func _besuche(h: Dictionary) -> void:
 	var b: Array = h.get("besuch", [])
 	for p in main.players_node.get_children():
 		for i in e.plaetze().size():
-			if e.stand_von(i) == 2 and not i in b.map(func(x): return int(x)) and main._flat(p.global_position).distance_to(main._flat(e.ort(i).p)) < e.R + 2.0:
+			if e.stand_von(i) == 2 and e.steht(i) and not i in b.map(func(x): return int(x)) and main._flat(p.global_position).distance_to(main._flat(e.ort(i).p)) < e.R + 2.0:
 				b.append(i)
 				h["besuch"] = b
 				main.sync_prog.rpc(main.prog)
