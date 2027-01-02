@@ -679,8 +679,9 @@ func _schlote(da: Vector3) -> void:
 
 
 func _lampen_suchen() -> void:
+	var neu: Array = main._glb_cache.keys().slice(dateien if dateien < main._glb_cache.size() else 0)  # nur was seit dem letzten Mal dazukam
 	dateien = main._glb_cache.size()
-	for f in main._glb_cache:
+	for f in neu:
 		for k in main._glb_cache[f]:
 			var me = main._glb_cache[f][k]  # Mesh oder Lage ("@pos")
 			if not me is Mesh:
