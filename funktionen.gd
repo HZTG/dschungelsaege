@@ -1116,6 +1116,13 @@ func baeume_auf(n: Node3D, p: AABB) -> PackedInt32Array:
 
 ## Host: Bäume auf dem Bauplatz weg (wie beim Ausbau der Basis)
 func _roden(n: Node3D, p: AABB) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__roden(n, p)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  funktionen._roden"] = int(main.mt_log.get("  funktionen._roden", 0)) + __k
+
+
+func _x__roden(n: Node3D, p: AABB) -> void:
 	var ids := baeume_auf(n, p)
 	if ids.is_empty():
 		return
@@ -1213,6 +1220,13 @@ func frei_halten(p: Vector3) -> bool:
 
 ## Pflanzen rund um einen neuen Ort neu setzen lassen (main baut fehlende Blöcke in der Nähe von selbst wieder auf)
 func pflanzen_neu(p: Vector3, r := 6.0) -> void:
+	var __a := Time.get_ticks_usec()
+	_x_pflanzen_neu(p, r)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  funktionen.pflanzen_neu"] = int(main.mt_log.get("  funktionen.pflanzen_neu", 0)) + __k
+
+
+func _x_pflanzen_neu(p: Vector3, r := 6.0) -> void:
 	main.pflanz_stand += 1
 	for x in [-r, r]:
 		for z in [-r, r]:

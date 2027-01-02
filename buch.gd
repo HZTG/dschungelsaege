@@ -24,6 +24,13 @@ var schrift_fett: FontFile
 
 
 func zeigen(farbe: Color, n: int, f: Callable, marken: Array, seite := 0) -> void:
+	var __a := Time.get_ticks_usec()
+	_x_zeigen(farbe, n, f, marken, seite)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  buch.zeigen"] = int(main.mt_log.get("  buch.zeigen", 0)) + __k
+
+
+func _x_zeigen(farbe: Color, n: int, f: Callable, marken: Array, seite := 0) -> void:
 	var p = main.local_player
 	if p == null or main.overlay_kind != "":
 		return
@@ -81,14 +88,37 @@ func _rand_neu() -> void:
 		halter.position.y = einpassen(halter)
 
 
-## Eine Buchseite als Bild, so fein wie der Bildschirm: gerechnet wird immer mit 600 x 800
-func _vp() -> SubViewport:
+## Schrift fürs Buch, so fein wie der Bildschirm. menues.gd ruft das schon beim Laden auf, beim ersten Aufschlagen hielt es das Bild an
+func schriften() -> float:
+	var __a := Time.get_ticks_usec()
+	var __r = _x_schriften()
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  buch.schriften"] = int(main.mt_log.get("  buch.schriften", 0)) + __k
+	return __r
+
+
+func _x_schriften() -> float:
 	var fein := clampf(ceilf(main.get_window().size.y * 0.85 / SEITE.y * 2.0) * 0.5, 1.0, 3.0)
 	if schrift == null:
 		schrift = main.ZEICHEN.an(main.font_med.duplicate())
 		schrift_fett = main.ZEICHEN.an(main.font_bold.duplicate())
-	main.ZEICHEN.scharf(schrift, fein)
-	main.ZEICHEN.scharf(schrift_fett, fein)
+	for f in [schrift, schrift_fett]:
+		main.ZEICHEN.scharf(f, fein)
+		f.get_string_size("Aa", HORIZONTAL_ALIGNMENT_LEFT, -1, 25)
+	return fein
+
+
+## Eine Buchseite als Bild, so fein wie der Bildschirm: gerechnet wird immer mit 600 x 800
+func _vp() -> SubViewport:
+	var __a := Time.get_ticks_usec()
+	var __r = _x__vp()
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  buch._vp"] = int(main.mt_log.get("  buch._vp", 0)) + __k
+	return __r
+
+
+func _x__vp() -> SubViewport:
+	var fein := schriften()
 	var v := SubViewport.new()
 	v.size = Vector2i(SEITE * fein)
 	v.size_2d_override = Vector2i(SEITE)
@@ -120,6 +150,13 @@ func _tex(i: int, tex: Texture2D) -> void:
 
 ## beide offenen Seiten neu malen (auch wenn ein Bild nachkommt)
 func neu() -> void:
+	var __a := Time.get_ticks_usec()
+	_x_neu()
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  buch.neu"] = int(main.mt_log.get("  buch.neu", 0)) + __k
+
+
+func _x_neu() -> void:
 	if not aktiv or vps.is_empty():
 		return
 	for k in 2:
@@ -147,6 +184,14 @@ func neu() -> void:
 
 ## So groß wie möglich im Feld: bis zu einem Viertel größer als gewünscht, und kleiner, wenn der Text (Englisch) sonst übersteht
 func _passend(s: String, r: Rect2, gr: int, f: Font) -> int:
+	var __a := Time.get_ticks_usec()
+	var __r = _x__passend(s, r, gr, f)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  buch._passend"] = int(main.mt_log.get("  buch._passend", 0)) + __k
+	return __r
+
+
+func _x__passend(s: String, r: Rect2, gr: int, f: Font) -> int:
 	if r.size.y <= 0.0:
 		return gr
 	var t := tr(s)
@@ -196,6 +241,13 @@ func bild(seite: Control, tex: Texture2D, r: Rect2, farbe := Color.WHITE, dreh :
 
 
 func _leiste(marken: Array) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__leiste(marken)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  buch._leiste"] = int(main.mt_log.get("  buch._leiste", 0)) + __k
+
+
+func _x__leiste(marken: Array) -> void:
 	layer = CanvasLayer.new()
 	layer.layer = 20
 	main.add_child(layer)

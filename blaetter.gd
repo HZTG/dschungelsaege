@@ -177,6 +177,13 @@ func oeffnen(seite := 0) -> void:
 
 
 func _seite(s: Control, i: int) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__seite(s, i)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  blaetter._seite"] = int(main.mt_log.get("  blaetter._seite", 0)) + __k
+
+
+func _x__seite(s: Control, i: int) -> void:
 	var b: Node = natur.buch
 	var who: String = main.local_player.player_name
 	if i == 0:

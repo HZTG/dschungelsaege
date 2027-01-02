@@ -92,6 +92,13 @@ func fest() -> bool:
 
 
 func _kalender() -> void:
+	var __a := Time.get_ticks_usec()
+	_x__kalender()
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  wochenende._kalender"] = int(main.mt_log.get("  wochenende._kalender", 0)) + __k
+
+
+func _x__kalender() -> void:
 	var wt := wochentag()
 	var bis := 0 if fest_an(wt) else 6 - wt
 	var et: int = main.echter_tag()
@@ -119,6 +126,13 @@ func bauen() -> void:
 
 ## Was heute auf der Wiese steht, gebaut wird es nur in der Nähe
 func _aufbau() -> void:
+	var __a := Time.get_ticks_usec()
+	_x__aufbau()
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  wochenende._aufbau"] = int(main.mt_log.get("  wochenende._aufbau", 0)) + __k
+
+
+func _x__aufbau() -> void:
 	var soll := ""
 	if node.visible and ich_ab(node.global_position) < 90.0:
 		soll = str(st().get("art", "kapi")) if fest() else "ruhe"
