@@ -350,7 +350,7 @@ func selbsttest() -> Array:
 		f.append("richtfest Dach %s" % [dach(was)])
 	var flach: Array = main.baustellen.BAU.keys().filter(func(x): return dach(x).y < 0.5)   # Runde 225: an jedem Haus hängt der Kranz oben
 	if not flach.is_empty():
-		f.append("richtfest ohne Dach %s" % [flach])
+		f.append("richtfest ohne Dach %s" % [flach.map(func(x): return [x, dach(x), main.baustellen.s_wurzeln.get(x, []).filter(func(y): return is_instance_valid(y)), _haus(x)])])
 	fertig(was)
 	warten.clear()
 	los(was)
