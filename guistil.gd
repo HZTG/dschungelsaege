@@ -227,7 +227,7 @@ func lesbar(n: Node, unten: Color) -> void:
 				c.add_theme_color_override("default_color", neu)
 			var t := bunt(c.text, u)
 			if t != c.text:
-				c.text = t
+				c.text = bunt(c.tr(c.text), u)   # erst übersetzen, siehe absatz()
 		lesbar(c, u)
 
 
