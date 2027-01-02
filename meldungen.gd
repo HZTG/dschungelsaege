@@ -25,9 +25,9 @@ const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGESBONUS", "Holzpreise:", "NEU 
 ## Update 178: in Zone 1 kamen alle zehn Sekunden Meldungen. Das hier zählt weiter mit, sagt es aber erst ab Zone 2
 const AB_ZONE_2 := ["NEUER REKORD", "TAGESBONUS", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Holzqualität:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
-	"Freunde im selben WLAN", "ERFOLG:"]
+	"Freunde im selben WLAN", "ERFOLG:", "Hochzeitsringe", "voll Sägemehl", "neue Tiere eingezogen"]
 ## Update 178: Nettes, das ständig passiert. Davon kommt alle drei Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
-const BEIWERK := ["NEUER REKORD", "Holzbank:", "Holzqualität:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
+const BEIWERK := ["NEUER REKORD", "Holzbank:", "Holzqualität:", "DOMINO x", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
 	"Opas Axt hat sich", " fällt jetzt Bäume in Zone ", " und arbeitet etwas schneller", "Eure Axt", "Das Luftschiff fliegt weiter", " zerlegt: +", "Aus dem Fund werden Axtsplitter",
 	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
 	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "ERFOLG:", "TAGESBONUS", "längeren Bart!",

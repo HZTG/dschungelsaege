@@ -594,6 +594,7 @@
 "%s gibt es ab Zone %d": "%s is available from zone %d",
 "%s gibt es in der nächsten Zone": "%s comes in the next zone",
 "%s hat %d Holz ins Holzlager gelegt (%d / %d).": "%s put %d wood in the wood storage (%d / %d).",
+"%d Holz verkauft: +%s Geld": "Sold %d wood: +%s money",
 "%s hat %d Holz verkauft: +%s Geld": "%s sold %d wood: +%s money",
 "%s hat %d Rohstoffe ins Regal geräumt.": "%s stocked %d materials on the shelf.",
 "%s hat %d x %s verkauft: +%s": "%s sold %d x %s: +%s",
