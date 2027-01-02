@@ -11823,6 +11823,7 @@ func _selftest() -> void:
 		if hp_after >= specials[bid].max:
 			fails.append("boss")
 		specials[bid].last = Time.get_ticks_msec() - 40000
+		specials[bid].kampf = 0  # sonst zählt ein Kampf von eben, und er heilt in der Prüfung nur manchmal nicht
 		heal_acc = 0.0
 		_specials_tick(0.01)
 		if specials[bid].hp <= hp_after:

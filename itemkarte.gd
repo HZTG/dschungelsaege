@@ -65,6 +65,7 @@ func _process(delta: float) -> void:
 		c.t += delta
 		c.puls = move_toward(c.puls, 0.0, delta * 3.0)
 		var no: Control = c.node
+		no.size = Vector2(BREIT, 0.0)  # Update 226: der Text rechnet zuerst ohne Breite und zog die Karte bis unten ins Bild, von allein schrumpft sie nie
 		var rein := smoothstep(0.0, 0.25, c.t)
 		var raus := smoothstep(c.dauer, c.dauer + 0.3, c.t)
 		no.position = Vector2(14.0 - (BREIT + 40.0) * (1.0 - rein), lerpf(no.position.y, y, minf(1.0, delta * 12.0)))
