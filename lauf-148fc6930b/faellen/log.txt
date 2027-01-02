@@ -1,0 +1,758 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 223
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 223350  ms: 11177
+Welt gebaut in 23346 ms
+WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
+     at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
+WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
+     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RUCKEL RECHNER 84 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RUCKEL im Wald stehen: 285 Bilder, Mitte 29.8 ms, 99 % 106.9, längstes 756.0, über 16 ms: 285
+RUCKEL    Bild 0 756.0 ms:   _process:overlay_accdelta 833.1,   _process:_footprints_tick 324.8, wochenende.gd 134.5, fern_maschine.gd 106.9,   _process:_local_autodelta 80.9
+RUCKEL    Bild 66 117.5 ms: waechter.gd 76.4, Warten 11.8, Uhren, Tweens, Löschen 4.7, Physik 4.3, wiesen.gd 4.1
+RUCKEL    Bild 76 106.9 ms: Uhren, Tweens, Löschen 44.7, fern_domino.gd 16.9, Warten 14.4, wiesen.gd 5.8, quatsch.gd 4.1
+RUCKEL    Bild 79 87.1 ms: fern_domino.gd 55.3, Warten 11.6, Physik 3.6, Uhren, Tweens, Löschen 2.9, hud2.gd 1.6
+RUCKEL    Bild 7 82.0 ms: musikanten.gd 19.1, Uhren, Tweens, Löschen 11.1, Warten 10.6, wiesen.gd 6.1, main.gd 5.2
+RUCKEL    Aufruf ein Baum 6.4 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RUCKEL Bäume einzeln: 514 Bilder, Mitte 25.3 ms, 99 % 40.6, längstes 136.1, über 16 ms: 514
+RUCKEL    Bild 144 136.1 ms: zeitkapsel.gd 99.2, Warten 8.6, Physik 4.9, Uhren, Tweens, Löschen 4.4, baustellen.gd 2.4
+RUCKEL    Bild 134 117.5 ms: waldradio.gd 89.3, Uhren, Tweens, Löschen 7.0, Warten 6.8, Physik 4.3, main.gd 1.0
+RUCKEL    Bild 452 45.0 ms: Warten 12.4, Uhren, Tweens, Löschen 10.3, Physik 3.9, hud2.gd 2.5, schrift.gd 1.9
+RUCKEL    Bild 31 41.6 ms: Warten 9.5, Uhren, Tweens, Löschen 7.8, main.gd 4.6, Physik 3.6,   _process:overlay_accdelta 2.7
+RUCKEL    Bild 401 40.7 ms: Warten 9.4, Uhren, Tweens, Löschen 6.9, Physik 3.7, main.gd 3.2, baustellen.gd 2.1
+RUCKEL    Bild 187 40.6 ms: Warten 10.0, Uhren, Tweens, Löschen 7.1, Physik 4.3, baustellen.gd 2.4, schrift.gd 2.1
+RUCKEL    Bild 449 40.3 ms: Warten 10.6, Uhren, Tweens, Löschen 6.6, main.gd 4.8, Physik 3.4,   _process:overlay_accdelta 2.9
+RUCKEL    Bild 145 39.4 ms: Warten 11.5, main.gd 6.2, Uhren, Tweens, Löschen 5.0, Physik 4.1,   _process:_footprints_tick 3.1
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RUCKEL dicke Bäume: 475 Bilder, Mitte 23.5 ms, 99 % 36.4, längstes 57.5, über 16 ms: 473
+RUCKEL    Bild 195 57.5 ms: Uhren, Tweens, Löschen 28.3, Warten 7.8, Physik 4.8, main.gd 3.2,   _process:overlay_accdelta 2.7
+RUCKEL    Bild 425 48.0 ms: Warten 35.6, Uhren, Tweens, Löschen 2.2, Physik 2.0, main.gd 0.9, netze.gd 0.4
+RUCKEL    Bild 91 39.7 ms: Warten 9.0, main.gd 4.8, Uhren, Tweens, Löschen 4.2,   _process:_footprints_tick 3.9, Physik 2.9
+RUCKEL    Bild 134 37.6 ms: Warten 9.7, Uhren, Tweens, Löschen 4.5, Physik 3.7, main.gd 3.3,   _process:overlay_accdelta 2.2
+RUCKEL    Bild 129 36.4 ms: Warten 9.3, main.gd 7.5, Uhren, Tweens, Löschen 4.7, Physik 4.3,   _process:overlay_accdelta 3.4
+RUCKEL    Bild 79 36.1 ms: Uhren, Tweens, Löschen 7.3, Warten 6.0, Physik 4.5, main.gd 2.2, schrift.gd 1.4
+RUCKEL    Bild 156 35.3 ms: Warten 8.9, main.gd 7.8, Uhren, Tweens, Löschen 4.6,   _process:_footprints_tick 3.7,   _process:overlay_accdelta 3.3
+RUCKEL    Bild 117 34.6 ms: Warten 10.1, Uhren, Tweens, Löschen 5.4, Physik 4.8, wiesen.gd 3.3, main.gd 1.2
+RUCKEL    Aufruf 10 Bäume 8.7 ms
+RUCKEL 10 Bäume auf einmal: 251 Bilder, Mitte 22.2 ms, 99 % 31.8, längstes 40.3, über 16 ms: 250
+RUCKEL    Bild 0 40.3 ms: Uhren, Tweens, Löschen 21.6, Aufruf 8.7, Physik 3.4, main.gd 1.0, welt3.gd 0.6
+RUCKEL    Bild 133 32.0 ms: Warten 6.7, Uhren, Tweens, Löschen 4.0, Physik 2.7, baustellen.gd 2.5, schrift.gd 2.1
+RUCKEL    Bild 114 31.8 ms: Warten 7.1, Uhren, Tweens, Löschen 6.4, main.gd 4.6,   _process:overlay_accdelta 3.7, Physik 3.5
+RUCKEL    Bild 113 31.8 ms: Warten 6.7, main.gd 4.8, Uhren, Tweens, Löschen 4.5,   _process:_footprints_tick 3.1, Physik 2.9
+RUCKEL    Bild 175 30.2 ms: Warten 7.0, Uhren, Tweens, Löschen 5.8, main.gd 4.8,   _process:_footprints_tick 3.7, Physik 2.8
+RUCKEL    Bild 141 30.1 ms: main.gd 7.5, Warten 7.5,   _process:_footprints_tick 3.5,   _process:overlay_accdelta 2.8, Physik 2.6
+RUCKEL    Aufruf 20 Bäume 18.3 ms
+RUCKEL 20 Bäume auf einmal: 271 Bilder, Mitte 20.3 ms, 99 % 34.4, längstes 48.7, über 16 ms: 264
+RUCKEL    Bild 0 48.7 ms: Uhren, Tweens, Löschen 26.4, Aufruf 18.3, Physik 4.0, hud2.gd 1.5, schrift.gd 1.4
+RUCKEL    Bild 1 38.3 ms: Uhren, Tweens, Löschen 9.1, main.gd 5.9, Physik 5.0, Warten 4.3,   _process:overlay_accdelta 3.3
+RUCKEL    Bild 32 34.4 ms: Uhren, Tweens, Löschen 7.8, Warten 5.4, main.gd 4.5,   _process:overlay_accdelta 3.7, Physik 3.4
+RUCKEL    Bild 76 33.2 ms: Warten 7.0, Uhren, Tweens, Löschen 7.0, main.gd 3.5, Physik 3.0, wildtiere.gd 2.9
+RUCKEL    Bild 33 33.1 ms: Warten 6.7, Physik 4.8, Uhren, Tweens, Löschen 4.0, main.gd 2.5, hackgefuehl.gd 1.4
+RUCKEL    Bild 79 32.8 ms: Warten 5.8, Uhren, Tweens, Löschen 5.3, main.gd 3.6, Physik 3.3, feste.gd 2.6
+RUCKEL    Aufruf 30 Bäume 14.7 ms
+RUCKEL 30 Bäume auf einmal: 272 Bilder, Mitte 20.3 ms, 99 % 31.0, längstes 40.4, über 16 ms: 260
+RUCKEL    Bild 0 40.4 ms: Uhren, Tweens, Löschen 24.6, Aufruf 14.7, Physik 2.5, main.gd 1.3, netze.gd 0.4
+RUCKEL    Bild 140 34.6 ms: Warten 6.7, main.gd 5.5, Physik 3.1,   _process:overlay_accdelta 3.1, Uhren, Tweens, Löschen 2.6
+RUCKEL    Bild 152 31.0 ms: Warten 7.9, main.gd 6.6,   _process:_footprints_tick 3.1, Physik 2.5,   _process:overlay_accdelta 2.3
+RUCKEL    Bild 181 30.9 ms: Warten 9.8, Physik 4.8, jukebox.gd 1.8, main.gd 1.3, tierstimme.gd 1.2
+RUCKEL    Bild 182 30.5 ms: Warten 8.9, Uhren, Tweens, Löschen 4.1, main.gd 4.0, Physik 3.1,   _process:overlay_accdelta 2.4
+RUCKEL    Bild 133 30.2 ms: Warten 6.6, Uhren, Tweens, Löschen 6.4, Physik 2.9, main.gd 1.6, wiesen.gd 1.3
+RUCKEL    liegt: 144 Stämme, im Rucksack 0 von 11
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RIESEN217 steht in Zone 8
+RUCKEL aufheben, bis der Rucksack voll ist (11 von 11): 635 Bilder, Mitte 21.2 ms, 99 % 34.7, längstes 39.4, über 16 ms: 573
+RUCKEL    Bild 42 39.4 ms: main.gd 8.7, Warten 7.4, Physik 6.5,   _process:_footprints_tick 3.7,   _process:overlay_accdelta 3.6
+RUCKEL    Bild 27 37.4 ms: main.gd 7.6, Uhren, Tweens, Löschen 7.0, Physik 4.5,   _process:_local_autodelta 4.5, Warten 4.3
+RUCKEL    Bild 360 37.0 ms: Warten 7.0, Physik 2.8, baustellen.gd 2.6, main.gd 2.3, schrift.gd 2.2
+RUCKEL    Bild 28 36.9 ms: wiesen.gd 5.8, Uhren, Tweens, Löschen 5.7, Warten 4.5, Physik 3.9, itemkarte.gd 2.2
+RUCKEL    Bild 49 35.8 ms: Uhren, Tweens, Löschen 7.7, Warten 4.1, schrift.gd 4.0, main.gd 3.9, Physik 3.6
+RUCKEL    Bild 25 35.7 ms: Uhren, Tweens, Löschen 6.4, main.gd 4.6, Physik 4.2, Warten 4.1,   _process:overlay_accdelta 2.8
+RUCKEL mit vollem Rucksack durch Stämme: 216 Bilder, Mitte 19.0 ms, 99 % 26.2, längstes 26.8, über 16 ms: 213
+RUCKEL    Bild 29 26.8 ms: main.gd 4.2, Uhren, Tweens, Löschen 3.3, Warten 3.3,   _process:overlay_accdelta 2.8, schrift.gd 2.0
+RUCKEL    Bild 35 26.7 ms: Uhren, Tweens, Löschen 5.5, main.gd 3.7, Warten 3.0,   _process:overlay_accdelta 2.4, Physik 2.1
+RUCKEL    Bild 173 26.2 ms: main.gd 4.1, Uhren, Tweens, Löschen 3.8, Warten 3.3,   _process:overlay_accdelta 2.8, Physik 2.4
+RUCKEL    Bild 59 25.6 ms: main.gd 4.5, Warten 3.4,   _process:overlay_accdelta 3.1, Uhren, Tweens, Löschen 2.4, Physik 1.9
+RUCKEL mit der Axt hacken: 357 Bilder, Mitte 17.6 ms, 99 % 30.9, längstes 42.8, über 16 ms: 256
+RUCKEL    Bild 101 42.8 ms: main.gd 8.4, Warten 5.8,   _process:overlay_accdelta 5.4, Physik 3.6, Uhren, Tweens, Löschen 2.7
+RUCKEL    Bild 102 33.3 ms: Warten 4.4, Uhren, Tweens, Löschen 4.3, main.gd 3.4, Physik 3.4,   _process:_local_autodelta 1.6
+RUCKEL    Bild 14 31.0 ms: main.gd 4.9, Uhren, Tweens, Löschen 4.2,   _process:overlay_accdelta 3.0, Warten 2.5, Physik 2.5
+RUCKEL    Bild 83 30.9 ms: main.gd 7.2, Warten 4.3, Uhren, Tweens, Löschen 3.7,   _process:_footprints_tick 3.6, Physik 2.8
+RUCKEL    Bild 47 30.5 ms: main.gd 7.3, Warten 4.1,   _process:_footprints_tick 3.9, Uhren, Tweens, Löschen 3.7, Physik 3.3
+RUCKEL    Bild 62 29.4 ms: main.gd 7.8, Warten 4.1,   _process:_footprints_tick 3.5,   _process:overlay_accdelta 2.9, Uhren, Tweens, Löschen 2.5
+RUCKEL Wurzelhaken 1: 231 Bilder, Mitte 16.8 ms, 99 % 24.6, längstes 25.4, über 16 ms: 145
+RUCKEL    Bild 74 25.4 ms: main.gd 4.0, Uhren, Tweens, Löschen 3.2, Physik 3.0,   _process:overlay_accdelta 2.6, schrift.gd 1.5
+RUCKEL    Bild 200 24.9 ms: Uhren, Tweens, Löschen 4.5, main.gd 3.4,   _process:overlay_accdelta 2.5, Physik 2.4, hud2.gd 1.5
+RUCKEL    Bild 71 24.6 ms: Uhren, Tweens, Löschen 6.8, main.gd 4.2,   _process:overlay_accdelta 3.0, Physik 2.9, Warten 1.3
+RUCKEL    Bild 106 24.0 ms: Uhren, Tweens, Löschen 4.5, main.gd 3.9,   _process:overlay_accdelta 2.7, Physik 2.2, hud2.gd 1.6
+RUCKEL    Bild 185 23.5 ms: Uhren, Tweens, Löschen 5.8, Physik 3.3, main.gd 2.5, Warten 1.1, baustellen.gd 0.7
+RUCKEL Wurzelhaken 2: 213 Bilder, Mitte 18.7 ms, 99 % 29.0, längstes 33.3, über 16 ms: 178
+RUCKEL    Bild 37 33.3 ms: main.gd 7.0, Uhren, Tweens, Löschen 4.5, Warten 3.9,   _process:_footprints_tick 3.4, Physik 2.8
+RUCKEL    Bild 25 29.9 ms: main.gd 5.4, Warten 4.6, Physik 4.4, Uhren, Tweens, Löschen 3.6,   _process:overlay_accdelta 3.2
+RUCKEL    Bild 43 29.0 ms: main.gd 7.1, Uhren, Tweens, Löschen 5.7, Warten 4.2,   _process:_footprints_tick 3.1,   _process:overlay_accdelta 3.0
+RUCKEL    Bild 21 27.9 ms: Physik 5.3, Warten 4.4, Uhren, Tweens, Löschen 2.4, main.gd 1.4, ecken.gd 0.9
+RUCKEL    Bild 167 27.2 ms: Uhren, Tweens, Löschen 5.1, main.gd 3.7, Physik 3.3,   _process:overlay_accdelta 2.8, ecken.gd 1.3
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RUCKEL    Affe: flee, noch 2 Stämme
+RUCKEL Affe klaut: 230 Bilder, Mitte 16.4 ms, 99 % 31.2, längstes 33.8, über 16 ms: 135
+RUCKEL    Bild 10 33.8 ms: Uhren, Tweens, Löschen 6.7, main.gd 4.6, Warten 4.0,   _process:_footprints_tick 3.6, Physik 2.8
+RUCKEL    Bild 8 32.2 ms: main.gd 5.3, Uhren, Tweens, Löschen 4.1, Warten 4.0,   _process:_footprints_tick 3.8, wiesen.gd 3.1
+RUCKEL    Bild 7 31.2 ms: main.gd 5.2,   _process:_footprints_tick 4.1, Warten 3.9, Physik 3.5, Uhren, Tweens, Löschen 3.5
+RUCKEL    Bild 4 27.5 ms: Uhren, Tweens, Löschen 5.0, schrift.gd 3.1, wiesen.gd 2.7, Physik 2.3, main.gd 1.5
+RUCKEL    Bild 3 27.0 ms: main.gd 5.9, Uhren, Tweens, Löschen 5.5,   _process:overlay_accdelta 3.1, Physik 2.4, wiesen.gd 2.3
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RUCKEL    Aufruf Bossbaum kommt 8.1 ms
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RUCKEL Bossbaum kommt: 160 Bilder, Mitte 15.5 ms, 99 % 23.0, längstes 30.4, über 16 ms: 64
+RUCKEL    Bild 0 30.4 ms: Uhren, Tweens, Löschen 13.4, Aufruf 8.1, Physik 2.4, wiesen.gd 2.3, main.gd 1.7
+RUCKEL    Bild 126 23.0 ms: main.gd 4.7, Uhren, Tweens, Löschen 3.6,   _process:overlay_accdelta 2.7, Physik 2.3, ecken.gd 1.0
+RUCKEL    Bild 122 22.4 ms: main.gd 5.2,   _process:overlay_accdelta 3.4, Uhren, Tweens, Löschen 3.2, Physik 2.4, Warten 0.8
+RUCKEL    Bild 1 22.0 ms: main.gd 4.6,   _process:overlay_accdelta 2.9, Uhren, Tweens, Löschen 2.9, Physik 2.4, wiesen.gd 1.0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RUCKEL Bossbaum hacken: 165 Bilder, Mitte 14.9 ms, 99 % 30.7, längstes 31.0, über 16 ms: 48
+RUCKEL    Bild 7 31.0 ms: Warten 5.7, Uhren, Tweens, Löschen 3.9, main.gd 3.5, Physik 2.8,   _process:overlay_accdelta 2.7
+RUCKEL    Bild 6 30.7 ms: Uhren, Tweens, Löschen 8.9, Warten 5.8, Physik 2.5, main.gd 2.5, welt3.gd 0.9
+RUCKEL    Bild 108 28.9 ms: main.gd 4.5, Warten 3.9,   _process:overlay_accdelta 2.8, Physik 2.7, Uhren, Tweens, Löschen 2.6
+RUCKEL    Bild 5 25.4 ms: main.gd 5.4, Warten 4.1,   _process:_footprints_tick 3.8, Physik 2.4, Uhren, Tweens, Löschen 2.3
+RUCKEL    Aufruf Boss fällt 9.9 ms
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RUCKEL Bossbaum fällt: 291 Bilder, Mitte 17.2 ms, 99 % 29.4, längstes 30.7, über 16 ms: 194
+RUCKEL    Bild 0 30.7 ms: Uhren, Tweens, Löschen 15.5, Aufruf 9.9, Physik 2.5, main.gd 1.7, hud2.gd 0.8
+RUCKEL    Bild 39 30.5 ms: Uhren, Tweens, Löschen 5.9, Physik 3.4, rueckkehr.gd 2.9, itemkarte.gd 2.9, main.gd 2.0
+RUCKEL    Bild 159 29.4 ms: main.gd 4.7, Warten 4.6, Physik 3.4,   _process:overlay_accdelta 3.1, baustellen.gd 2.1
+RUCKEL    Bild 160 26.5 ms: Warten 4.5, hud2.gd 3.4, Uhren, Tweens, Löschen 2.9, Physik 2.8, main.gd 2.4
+RUCKEL    Bild 172 25.3 ms: Warten 4.1, Physik 2.7, wiesen.gd 2.5, baustellen.gd 2.3, hud2.gd 1.8
+RUCKEL    Bild 89 24.9 ms: Uhren, Tweens, Löschen 4.8, main.gd 4.6,   _process:overlay_accdelta 3.0, Physik 2.9, Warten 2.0
+RUCKEL    Aufruf Bossbaum kommt 6.9 ms
+RUCKEL Bossbaum kommt: 150 Bilder, Mitte 16.8 ms, 99 % 34.9, längstes 35.7, über 16 ms: 90
+RUCKEL    Bild 43 35.7 ms: Uhren, Tweens, Löschen 5.3, Physik 3.8, main.gd 3.7, Warten 3.6,   _process:_local_autodelta 1.9
+RUCKEL    Bild 42 34.9 ms: main.gd 8.9,   _process:overlay_accdelta 5.6, Warten 2.9, Physik 2.8, Uhren, Tweens, Löschen 2.1
+RUCKEL    Bild 0 24.4 ms: Uhren, Tweens, Löschen 11.0, Aufruf 6.9, Physik 3.1, main.gd 1.1, netze.gd 0.3
+RUCKEL    Bild 44 24.4 ms: main.gd 5.5, Physik 3.0,   _process:overlay_accdelta 2.7, Warten 2.6, Uhren, Tweens, Löschen 2.4
+RUCKEL Bossbaum hacken: 152 Bilder, Mitte 17.4 ms, 99 % 26.8, längstes 26.8, über 16 ms: 110
+RUCKEL    Bild 82 26.8 ms: main.gd 7.6, Warten 4.5,   _process:_footprints_tick 3.6, Physik 3.5,   _process:overlay_accdelta 3.1
+RUCKEL    Bild 3 26.8 ms: main.gd 4.9,   _process:overlay_accdelta 3.7, Uhren, Tweens, Löschen 3.3, Physik 3.1, ecken.gd 1.1
+RUCKEL    Bild 61 26.8 ms: Warten 4.1, main.gd 3.2, Physik 2.4,   _process:overlay_accdelta 2.4, wiesen.gd 1.6
+RUCKEL    Bild 83 25.9 ms: Uhren, Tweens, Löschen 4.3, Warten 4.2, main.gd 3.1, Physik 2.8, baustellen.gd 0.7
+RUCKEL    Aufruf Boss fällt 9.2 ms
+RUCKEL Bossbaum fällt: 311 Bilder, Mitte 16.0 ms, 99 % 22.3, längstes 27.0, über 16 ms: 154
+RUCKEL    Bild 0 27.0 ms: Uhren, Tweens, Löschen 14.4, Aufruf 9.2, Physik 2.5, main.gd 1.6, netze.gd 0.4
+RUCKEL    Bild 204 23.9 ms: main.gd 5.4, Physik 3.4,   _process:overlay_accdelta 2.8, Uhren, Tweens, Löschen 2.6, Warten 2.1
+RUCKEL    Bild 30 22.5 ms: main.gd 4.2, Uhren, Tweens, Löschen 3.7, Physik 2.7,   _process:overlay_accdelta 2.6, schrift.gd 1.5
+RUCKEL    Bild 1 22.3 ms: Uhren, Tweens, Löschen 4.3, itemkarte.gd 3.1, Physik 1.9, main.gd 1.5, wettbewerb.gd 1.3
+RUCKEL    Bild 153 22.0 ms: main.gd 4.1, Uhren, Tweens, Löschen 3.2, Physik 2.7,   _process:overlay_accdelta 2.6, Warten 2.3
+RUCKEL    Bild 210 21.9 ms: main.gd 3.9,   _process:overlay_accdelta 2.9, Uhren, Tweens, Löschen 2.4, Physik 2.1, Warten 2.0
+RUCKEL 11 Stämme verkaufen: 132 Bilder, Mitte 22.0 ms, 99 % 31.0, längstes 31.2, über 16 ms: 132
+RUCKEL    Bild 13 31.2 ms: main.gd 4.4, Warten 4.3, Physik 2.8, Uhren, Tweens, Löschen 2.8,   _process:overlay_accdelta 2.4
+RUCKEL    Bild 99 31.0 ms: main.gd 10.1,   _process:_animate_slothdelta 5.5,   _process:_local_autodelta 3.6,   _server_tick:stats_accdelta 3.1, Physik 2.8
+RUCKEL    Bild 100 30.2 ms: main.gd 7.2, Warten 5.8,   _process:_footprints_tick 3.1,   _process:overlay_accdelta 2.9, Physik 2.7
+RUCKEL    Bild 115 29.9 ms: main.gd 6.9, Warten 3.9, Uhren, Tweens, Löschen 3.5,   _process:_footprints_tick 3.1,   _process:overlay_accdelta 2.5
+RUCKEL 11 Stämme verkaufen: 161 Bilder, Mitte 17.1 ms, 99 % 25.8, längstes 27.3, über 16 ms: 117
+RUCKEL    Bild 1 27.3 ms: main.gd 3.7, Physik 3.2, Warten 3.1, netze.gd 2.7,   _process:overlay_accdelta 2.6
+RUCKEL    Bild 0 25.8 ms: Uhren, Tweens, Löschen 9.0, Physik 3.5, Aufruf 3.4, main.gd 1.7, netze.gd 0.5
+RUCKEL    Bild 4 24.8 ms: main.gd 3.6, Physik 2.7, Uhren, Tweens, Löschen 2.5, Warten 2.4,   _process:overlay_accdelta 2.3
+RUCKEL    Bild 3 24.0 ms: main.gd 2.7, Physik 2.6, Uhren, Tweens, Löschen 2.5, Warten 2.3, netze.gd 2.1
+RUCKEL 11 Stämme verkaufen: 152 Bilder, Mitte 18.3 ms, 99 % 28.0, längstes 29.9, über 16 ms: 121
+RUCKEL    Bild 138 29.9 ms: main.gd 6.6, Warten 4.2,   _process:_footprints_tick 3.1, Physik 3.0, Uhren, Tweens, Löschen 2.3
+RUCKEL    Bild 128 28.0 ms: main.gd 4.2, Warten 4.2, Uhren, Tweens, Löschen 3.2,   _process:_footprints_tick 3.1, Physik 2.7
+RUCKEL    Bild 118 27.0 ms: Warten 4.2, main.gd 3.8, Physik 3.3,   _process:overlay_accdelta 2.6, Uhren, Tweens, Löschen 2.3
+RUCKEL    Bild 111 26.3 ms: Warten 4.2, Physik 3.3, Uhren, Tweens, Löschen 2.3, main.gd 1.7, ecken.gd 0.9
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RUCKEL kaufen: 579 Bilder, Mitte 17.4 ms, 99 % 29.6, längstes 35.3, über 16 ms: 435
+RUCKEL    Bild 19 35.3 ms: Warten 6.1, main.gd 5.8, Physik 4.1, Uhren, Tweens, Löschen 4.0,   _process:overlay_accdelta 3.6
+RUCKEL    Bild 18 34.5 ms: main.gd 5.9, Warten 5.6, Physik 4.1, netze.gd 3.9,   _process:_footprints_tick 3.1
+RUCKEL    Bild 266 33.9 ms: main.gd 7.4,   _process:overlay_accdelta 4.7, Uhren, Tweens, Löschen 4.0, Physik 3.0, hud2.gd 2.3
+RUCKEL    Bild 3 30.8 ms: main.gd 5.9, Uhren, Tweens, Löschen 4.6, Warten 4.0,   _process:_footprints_tick 3.1, Physik 2.8
+RUCKEL    Bild 559 29.9 ms: Warten 5.9, main.gd 4.6, Physik 3.8,   _process:overlay_accdelta 2.8, Uhren, Tweens, Löschen 1.7
+RUCKEL    Bild 54 29.6 ms: Warten 6.0, main.gd 4.7, Physik 3.3, Uhren, Tweens, Löschen 3.2,   _process:overlay_accdelta 2.9
+RUCKEL    Bild 558 29.0 ms: Warten 5.4, netze.gd 4.0, Uhren, Tweens, Löschen 3.3, Physik 2.9, baustellen.gd 2.4
+RUCKEL    Bild 267 28.8 ms: Uhren, Tweens, Löschen 5.0, Physik 5.0, main.gd 3.2, Warten 2.0,   _process:_local_autodelta 1.6
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RUCKEL verbessern: 243 Bilder, Mitte 17.0 ms, 99 % 29.7, längstes 41.3, über 16 ms: 157
+RUCKEL    Bild 4 41.3 ms: meinbaum.gd 8.7, Uhren, Tweens, Löschen 8.3, Warten 5.6, Physik 3.5, main.gd 3.5
+RUCKEL    Bild 0 34.1 ms: Uhren, Tweens, Löschen 10.8, Warten 3.6, Physik 3.0, Aufruf 2.2, schrift.gd 1.7
+RUCKEL    Bild 5 29.7 ms: Warten 5.7, main.gd 4.9,   _process:_footprints_tick 3.4, Physik 3.1, Uhren, Tweens, Löschen 2.4
+RUCKEL    Bild 12 26.2 ms: Warten 3.8, main.gd 3.4, Uhren, Tweens, Löschen 3.0, Physik 2.4,   _process:overlay_accdelta 2.2
+RUCKEL    Bild 18 25.0 ms: main.gd 4.1, Warten 4.0,   _process:overlay_accdelta 2.5, Uhren, Tweens, Löschen 2.4, Physik 2.4
+RUCKEL ENDE faellen
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 164: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=338
