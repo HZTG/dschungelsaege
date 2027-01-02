@@ -1062,7 +1062,9 @@ func on_knoten(s: Dictionary, who: String, sender: int, kid := -1) -> void:
 	if trick.knospe(kid, s.pos):
 		return
 	var rest := knoten_ids().size()
-	main._server_spawn_drop(main._around(s.pos, 2.0), "harz", 0)
+	var w := _waechter_id()  # nach außen, im Stamm kam keiner an das Harz heran
+	var weg: Vector3 = main._flat(s.pos - main.specials[w].pos).normalized() * 1.5 if w >= 0 else Vector3.ZERO
+	main._server_spawn_drop(main._flat(s.pos) + weg, "harz", 0)
 	if rest > 0:
 		main._send_team(0, "%s zerschlägt einen Wurzelknoten! Noch %d." % [who, rest])
 		return
