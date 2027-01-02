@@ -19,7 +19,7 @@ const FERTIG := 999
 const LehrFilm := preload("res://lehrfilm.gd")
 const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
 const HILFE_S := 90.0             # so lange an einem Schritt: dann hilft [F4] weiter
-const SACK_GR := 0.6
+const SACK_GR := 0.52
 const ERSTE := 11                 # so viele erste Schritte stehen in SCHRITTE vorn
 const LEER_S := 6.0                # so lange darf Holz fehlen (es fällt noch), dann geht es einen Schritt zurück
 const RUHE := 150.0               # Sekunden zwischen zwei Hinweisen
@@ -602,7 +602,7 @@ func _lehr_bauen() -> void:
 	lt["axt"] = ax
 	var st := MeshInstance3D.new()  # derselbe Sack wie beim Spieler, die Form kommt erst beim ersten Tragen
 	st.scale = Vector3.ONE * SACK_GR
-	st.position = Vector3(0, 0.34, 0.34)
+	st.position = Vector3(0, 0.42, 0.33)
 	lehr.add_child(st)
 	lt["sack"] = st
 	lehr.position = main.SPAWN + Vector3(2.5, -1, 1)

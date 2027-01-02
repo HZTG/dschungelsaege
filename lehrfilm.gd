@@ -736,8 +736,8 @@ func selbsttest() -> Array:
 func _filmbild(nm: String) -> void:
 	main.cfg.tut = tu.FERTIG
 	var lp = main.local_player
-	if nm == "faellen":
-		lp.global_position = main.SPAWN + Vector3(0, 0.5, 0)
+	if nm in ["faellen", "axt"]:
+		lp.global_position = main._flat(main.tree_pos(main.anfang.erster_baum())) + Vector3(0, 0.5, 4)
 	elif nm == "tragen":
 		for id in main.drops:
 			if str(main.drops[id].type) == "holz" and is_instance_valid(main.drops[id].node):
@@ -772,9 +772,9 @@ func posen() -> void:
 	for nm in ["faellen", "tragen", "verkaufen", "axt", "lager", "voll", "ueberblick", "meinbaum", "helfer"]:
 		sp.append(["film_" + nm, func(): await _filmbild(nm)])
 	sp.append(["rat", func():
-		main.cfg.tut = tu.FERTIG
+		main.cfg.tut = tu.AUS
 		main.carry[main._my_id()] = 9999  # voller Rucksack: das Ziel hat einen Ort
-		main._pose(tu.pult.global_transform * Vector3(4.2, 0.5, -5.0), tu.pult.global_position + Vector3(0, 2.9, 0), 0.0)
+		main._pose(tu.pult.global_transform * Vector3(5.0, 0.5, -8.0), tu.pult.global_position + Vector3(0, 2.9, 0), 0.0)
 		await get_tree().create_timer(4.0).timeout
 		print("RATPFEIL ", main.rat.pfeil.is_visible_in_tree(), " ", main.rat.pfeil.global_position, " ", main.hud2.quests.ziel, " Kamera ", get_viewport().get_camera_3d().global_position)])
 	sp.append(["opa", func():
