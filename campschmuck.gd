@@ -6,6 +6,7 @@ extends Node
 
 var main: Node
 const LP := preload("res://lagerplan.gd")
+const FAHRWEG := preload("res://fahrer_weg.gd")
 const FERN := preload("res://fern.gd")
 const DEKO_FELD := 24.0
 const GLB := "res://models/campdeko.glb"
@@ -138,7 +139,7 @@ func _mass(d: String) -> AABB:
 
 ## Darf an diesem Punkt etwas stehen? Weder Straße, Grundfläche, Bauplatz, Weg zur Tür, Schild noch Laterne
 func frei(p: Vector3) -> bool:
-	if LP.strasse_abst(p) < 0.3 or main.lplan.flaeche(p, "", 0.12) != "" or LP.flaeche_frei(p) >= 0 or LP.schild_nah(p, 1.5):
+	if LP.strasse_abst(p) < 0.3 or main.lplan.flaeche(p, "", 0.12) != "" or LP.flaeche_frei(p) >= 0 or LP.schild_nah(p, 1.5) or FAHRWEG.streift(main, p):
 		return false
 	for k in LP.PLAN:
 		var e: Array = LP.PLAN[k]
