@@ -567,6 +567,7 @@ var boden_bild: Node  # nur am Handy
 var boden_breite := 0.0
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
+var tor: Node = preload("res://lesetor.gd").new()  # Update 224: das eine Tor für "weiter" und "schließen"
 var rueckgabe: Node = preload("res://rueckgabe.gd").new()  # Update 158: Kauf kurz zurücknehmen
 var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?)
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
@@ -1201,8 +1202,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if funktionen:
 				funktionen.gepaeck.suche = ""
 		open_overlay("" if overlay_kind == "inventar" else "inventar")
-	elif event.is_action_pressed("tut_skip") and tutor and not tutor.fertig():  # Update 108
-		tutor.ueberspringen()
+	elif event.is_action("tut_skip") and not event.is_echo() and tutor:  # Update 224: tippen = noch einmal lesen, halten = überspringen
+		tutor.f4(event.is_pressed())
 	elif event.is_action_pressed("werte") or event.is_action_pressed("aufgaben"):  # Update 112: [O] Werte, [L] Aufgaben
 		var tab_neu := 1 if event.is_action_pressed("werte") else 2
 		if overlay_kind == "inventar" and inv_tab == tab_neu:
@@ -2133,6 +2134,7 @@ func _build_world() -> void:
 	rueckgabe.name = "Rueckgabe"
 	rueckgabe.main = self
 	add_child(rueckgabe)
+	add_child(tor)
 	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
 	kreise.main = self
 	add_child(kreise)
@@ -5628,10 +5630,10 @@ func _build_ui() -> void:
 	overlay_body.add_theme_constant_override("separation", 8)
 	overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_scroll.add_child(overlay_body)
-	var foot := _lbl(ov, 16, Color(0.85, 0.85, 0.78))
-	foot.text = "Schließen:  Zurück" if mobile else "Schließen:  Esc  oder  [E]"
-	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	foot.visible = not mobile  # der Zurück-Knopf steht daneben
+	tor.main = self
+	tor.brett = tor.neues_brett("Schließen:  Esc  oder  [E]", 16, func(): open_overlay(""))
+	tor.brett.size_flags_horizontal = Control.SIZE_SHRINK_END
+	ov.add_child(tor.brett)
 	overlay.visible = false
 
 	for c in [stats_panel, info_label, crosshair, prompt_label, goal_panel]:
@@ -5798,6 +5800,8 @@ func open_overlay(kind: String) -> void:
 		_set_ghost("")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if kind != "" or not in_game or mobile else Input.MOUSE_MODE_CAPTURED
 	_fill_overlay()
+	if kind != was:
+		tor.fenster(kind)
 	if seele and kind != "" and kind != was:
 		seele.appear(kind)
 		if menues:
@@ -11327,7 +11331,7 @@ const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"]
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Rucksack"], ["build", "Bauen"], ["drehen", "Bauteil drehen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Zeigen (halten: Sprüche)"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprallaxt"], ["ab_sog", "Holzsog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfällerwut"], ["ab_riese", "Riesenaxt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team (halten: Sprüche)"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
-	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affenabwehr wechseln"], ["tut_skip", "Einführung überspringen"],
+	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affenabwehr wechseln"], ["tut_skip", "Lumi nochmal (halten: überspringen)"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
 const EINST_ZWEI := 1100.0 # ab dieser Fenster-Breite stehen die Einstellungen in zwei Spalten
@@ -11489,7 +11493,7 @@ func _input(event: InputEvent) -> void:
 		maus_ms = Time.get_ticks_msec()
 	if event is InputEventMouseButton and event.pressed:
 		last_click_ms = Time.get_ticks_msec()
-		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (not mobile or event.device == touch.GERAET) and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
+		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (event.device == touch.GERAET if mobile else tutor == null or tutor.fertig()) and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken. Am PC nicht in der Einführung: da hackt er gerade
 			lumi_talk()
 			get_viewport().set_input_as_handled()
 			return
@@ -12230,6 +12234,7 @@ func _selftest() -> void:
 		add_child(geh)
 		fails.append_array(await geh.selbsttest())
 		geh.queue_free()
+		fails.append_array(tor.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(komfort.hund.selbsttest())  # Update 195
 		fails.append_array(await netzwelt.selbsttest())
