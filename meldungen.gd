@@ -25,7 +25,7 @@ const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGESBONUS", "Holzpreise:", "NEU 
 ## Update 178: in Zone 1 kamen alle zehn Sekunden Meldungen. Das hier zählt weiter mit, sagt es aber erst ab Zone 2
 const AB_ZONE_2 := ["NEUER REKORD", "TAGESBONUS", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Holzqualität:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
-	"Freunde im selben WLAN", "Hochzeitsringe", "voll Sägemehl", "neue Tiere eingezogen"]
+	"Freunde im selben WLAN", "Hochzeitsringe", "voll Sägemehl", "neue Tiere eingezogen", "Die Jahreszeit wechselt"]
 ## Update 178: Nettes, das ständig passiert. Davon kommt alle drei Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
 const BEIWERK := ["NEUER REKORD", "Holzbank:", "Holzqualität:", "DOMINO x", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
 	"Opas Axt hat sich", " fällt jetzt Bäume in Zone ", " und arbeitet etwas schneller", "Eure Axt", "Das Luftschiff fliegt weiter", " zerlegt: +", "Aus dem Fund werden Axtsplitter",

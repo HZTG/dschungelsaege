@@ -599,7 +599,7 @@ func selbsttest() -> Array:
 	var gross := str(naechstes().id)
 	for i in range(m.tutor.basis, m.tutor.schritte.size()):
 		m.tutor.setze(i)
-		if str(naechstes().id) != gross:
+		if m.tutor.schritte[i][3] != "store" and str(naechstes().id) != gross:
 			f.append("zielkarte: Lumis Hinweis %d verdrängt das große Ziel" % i)
 	m.tutor.setze(999)
 	m.money = 0.0

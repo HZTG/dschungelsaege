@@ -144,7 +144,7 @@ func _geld() -> void:
 
 
 func _ohne_zahl(s: String) -> String:
-	return RegEx.create_from_string("[0-9]+").sub(s, "#", true)
+	return RegEx.create_from_string("\\d+").sub(s, "#", true)
 
 
 func _process(delta: float) -> void:
@@ -395,7 +395,7 @@ func _waechter(delta: float) -> void:
 
 func _hau(o: Vector3, delta: float) -> void:
 	var lp = main.local_player
-	_blick(lp.weak.global_position if is_instance_valid(lp.weak) and lp.weak.visible and lp.weak.global_position.distance_to(o) < 4.0 else o + Vector3(0, 1.3, 0), delta, main.local_player.cam.global_position)  # die Kamera steht neben der Schulter
+	_blick(lp.weak.global_position if is_instance_valid(lp.weak) and lp.weak.visible and lp.weak.global_position.distance_to(o) < 9.0 else o + Vector3(0, 1.3, 0), delta, main.local_player.cam.global_position)  # die Kamera steht neben der Schulter
 	main.local_player.set_meta("autochop", true)
 	Input.action_press("chop")
 
