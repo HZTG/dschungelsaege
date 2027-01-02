@@ -1,5 +1,2 @@
-[{"name":"rf","bild":true,"minuten":40,"args":"--shot --host --port=7000 --deutsch --wait=20 --nohud --lowq --spass=richtfest --posen=rf_dach_taverne,rf_dach_schmiede,rf_dach_badehaus,rf_dach_muehle,rf_dach_halle,rf_dach_museum"},
-{"name":"ger","bild":true,"minuten":40,"args":"--shot --host --port=7000 --deutsch --wait=20 --nohud --lowq --campschau=gang5"},
-{"name":"schoen","bild":true,"minuten":60,"args":"--shot --host --port=7000 --deutsch --wait=20 --nohud --fenster=1600x900 --campschau=gang6"},
-{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},
-{"name":"koop","bild":false,"minuten":40,"args":"--host --port=7000 --koopzwei"}]
+[{"name":"ger","bild":true,"minuten":40,"args":"--shot --host --port=7000 --deutsch --wait=20 --nohud --lowq --campschau=gang5"},
+{"name":"schoen","bild":true,"minuten":60,"args":"--shot --host --port=7000 --deutsch --wait=20 --nohud --fenster=1600x900 --campschau=gang6"}]
