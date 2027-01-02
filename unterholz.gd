@@ -277,6 +277,7 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 			elif main._flat(k[0]).distance_to(mitte) < float(k[1]) + 29.0:
 				leer_[k[0]] = float(k[1]) * float(k[1])
 		alle.append_array(main.draussen.bahn.nahe(mitte, 29.0))
+		alle.append_array(main.draussen.spaet.schild_kreise())
 	var mu: Node = main.funktionen.musikanten if main.funktionen else null
 	if mu:
 		for z in mu.orte():

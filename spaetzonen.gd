@@ -430,15 +430,34 @@ static func _spiegeln(m: Mesh) -> ArrayMesh:
 
 
 ## Krummes Holz-Schild am Weg: der Pfeil zeigt zum Platz, lesbar aus beiden Richtungen
-func _schild(z: int) -> void:
+## [Platz, Richtung der Vorderseite, Richtung zum Ort]
+func schild_ort(z: int) -> Array:
 	var o := ort(z)
 	var zu: Vector3 = main._flat(o.p - o.weg).normalized()
 	var vor := zu.cross(Vector3.UP)  # den Weg entlang
 	if vor.dot(main._flat(main.CENTER - o.weg)) < 0.0:
 		vor = -vor  # die Vorderseite schaut Richtung Camp: von dort kommt man
+	return [o.weg + zu * 3.3 + vor * (-4.6 if z == 11 else 2.4), vor, zu]  # Trude biegt Richtung Camp ab
+
+
+## Update 224: vor und hinter jedem Schild wächst kein großes Blatt mehr über die Schrift (nur Unterholz, die Bäume bleiben, wie sie sind)
+func schild_kreise() -> Array:
+	var l := []
+	for z in DINGE:
+		if not ort(z).is_empty():
+			var o := schild_ort(z)
+			for k in [-3.6, -1.6, 1.6, 3.6]:
+				l.append([o[0] + o[1] * k, 1.9])
+	return l
+
+
+func _schild(z: int) -> void:
+	var o := schild_ort(z)
+	var vor: Vector3 = o[1]
+	var zu: Vector3 = o[2]
 	var n := Node3D.new()
 	main.add_child(n)
-	n.global_position = o.weg + zu * 3.3 + vor * (-4.6 if z == 11 else 2.4)  # Trude biegt Richtung Camp ab
+	n.global_position = o[0]
 	n.rotation.y = atan2(-vor.x, -vor.z)
 	# zwei Bretter an einem Pfosten, sonst steht er mitten in der Schrift auf der Rückseite. Beide Pfeile zeigen zum Platz, eins davon ist das Spiegelbild
 	var vorn: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)
