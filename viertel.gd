@@ -9,9 +9,9 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const WINKEL := PI / 2      # Richtung vom Camp-Mittelpunkt (atan2(z, x)): Update 132 vor dem Südtor
-const ABST := 91.0
+const ABST := 93.0
 const HX := 15.0           # halbe Breite (lokal x)
-const HZ := 12.0           # halbe Tiefe (lokal z, +z zeigt vom Camp weg)
+const HZ := 10.0           # halbe Tiefe (lokal z, +z zeigt vom Camp weg)
 const TOR_B := 3.0         # halbe Torbreite
 const LICHT_N := 6         # so viele echte Lichter wandern nachts zu den nächsten Laternen
 const LAT_ABST := 9.0      # Laternen an den Wegen ungefähr alle 9 m
@@ -31,6 +31,8 @@ var glas: StandardMaterial3D
 var kerze: StandardMaterial3D   # Flamme in den Laternen
 var fenster: StandardMaterial3D
 var lichter: Array = []
+var lat_dunkel: ArrayMesh       # dieselbe Laterne, nicht angezündet
+var brennen := 0                # so viele Laternen brennen gerade
 var schwarm: GPUParticles3D
 var wege_key := ""
 var acc := 0.0
@@ -79,19 +81,19 @@ func bauen() -> void:
 	_tor()
 	var koerper := StaticBody3D.new()
 	node.add_child(koerper)
-	_huette(Vector3(-9.8, 0, 6.8), koerper)
-	_huette(Vector3(9.8, 0, 6.8), koerper)
+	_huette(Vector3(-9.8, 0, 5.8), koerper)
+	_huette(Vector3(9.8, 0, 5.8), koerper)
 	_stapel(koerper)
-	_saegebock(Vector3(6.8, 0, -6.0), koerper)
-	_hackklotz(Vector3(-6.6, 0, -6.4), koerper)
-	_staender(Vector3(0, 0, 10.4), koerper)
+	_saegebock(Vector3(6.8, 0, -5.4), koerper)
+	_hackklotz(Vector3(-8.2, 0, -5.4), koerper)
+	_staender(Vector3(0, 0, 8.9), koerper)
 	_waesche(koerper)
 	_bank(Vector3(HX - 1.0, 0, 0.5), -PI / 2, koerper)
-	_bank(Vector3(-HX + 1.0, 0, 0.5), PI / 2, koerper)
-	for lp in [Vector3(-4.3, 0, -HZ + 1.0), Vector3(4.3, 0, -HZ + 1.0), Vector3(-6.6, 0, 3.0), Vector3(6.6, 0, 3.0), Vector3(-HX + 1.0, 0, -6.0), Vector3(HX - 1.0, 0, -7.6)]:
+	_bank(Vector3(-HX + 1.0, 0, -5.6), PI / 2, koerper)
+	for lp in [Vector3(-4.3, 0, -HZ + 1.0), Vector3(4.3, 0, -HZ + 1.0), Vector3(-6.4, 0, 2.2), Vector3(6.4, 0, 2.2), Vector3(-HX + 1.0, 0, -7.8), Vector3(HX - 1.0, 0, -7.6)]:
 		laternen_fest.append(node.global_transform * Transform3D(Basis(), lp))
 	_laternen_mesh()
-	for v in ["handwerk", "handel", "spass", "wohnen"] if not main.mobile else range(16):  # Runde 216: am Handy in Feldern von 48 m, die weiten nur mit der einfachen Form
+	for v in main.LP.VIERTEL if not main.mobile else range(16):  # Runde 216: am Handy in Feldern von 48 m, die weiten nur mit der einfachen Form
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Laternen_%s" % v
 		mi.set_meta("camp_mm_licht", true)  # --u109check prüft die Laternen; Wege weichen ihnen nicht aus (sie folgen den Wegen)
@@ -360,7 +362,7 @@ func _stapel(k: StaticBody3D) -> void:
 		[_zyl(0.18, 0.02, 7), _xf(Vector3(0, 0, 1.305), Vector3(PI / 2, 0, 0)), _mat("schnitt", Color(0.86, 0.68, 0.42))],
 		[_zyl(0.18, 0.02, 7), _xf(Vector3(0, 0, -1.305), Vector3(PI / 2, 0, 0)), _mat("schnitt", Color(0.86, 0.68, 0.42))]])
 	var xfs := []
-	for st in [[Vector3(-HX + 1.35, 0, -2.6), 0.0], [Vector3(-HX + 1.35, 0, 1.6 + 1.4), 0.0], [Vector3(HX - 1.35, 0, -2.4), 0.0]]:
+	for st in [[Vector3(-HX + 1.35, 0, -2.6), 0.0], [Vector3(-HX + 1.35, 0, 1.2), 0.0], [Vector3(HX - 1.35, 0, -2.4), 0.0]]:
 		var basis := Basis(Vector3.UP, st[1])
 		for reihe in 4:
 			for i in 4 - reihe:
@@ -424,19 +426,19 @@ func _waesche(k: StaticBody3D) -> void:
 	var d := _mat("dunkel", Color(0.42, 0.27, 0.14))
 	var t := []
 	for sx in [-3.0, 3.0]:
-		t.append([_kiste(Vector3(0.14, 2.1, 0.14)), _xf(Vector3(sx, 1.05, 8.4)), d])
-	t.append([_kiste(Vector3(6.0, 0.03, 0.03)), _xf(Vector3(0, 1.95, 8.4)), _mat("seil", Color(0.85, 0.8, 0.65))])
+		t.append([_kiste(Vector3(0.14, 2.1, 0.14)), _xf(Vector3(sx, 1.05, 7.0)), d])
+	t.append([_kiste(Vector3(6.0, 0.03, 0.03)), _xf(Vector3(0, 1.95, 7.0)), _mat("seil", Color(0.85, 0.8, 0.65))])
 	var farben := [Color(0.75, 0.15, 0.12), Color(0.2, 0.45, 0.25), Color(0.75, 0.15, 0.12), Color(0.25, 0.3, 0.55)]
 	for i in 4:
 		var x := -2.0 + i * 1.3
 		var m := _mat("hemd%d" % i, farben[i])
-		t.append([_kiste(Vector3(0.55, 0.6, 0.03)), _xf(Vector3(x, 1.62, 8.4), Vector3(0, 0, randf_range(-0.05, 0.05))), m])
-		t.append([_kiste(Vector3(0.95, 0.16, 0.03)), _xf(Vector3(x, 1.85, 8.4)), m])  # Ärmel
-		t.append([_kiste(Vector3(0.57, 0.05, 0.035)), _xf(Vector3(x, 1.5, 8.4)), _mat("schwarz", Color(0.1, 0.08, 0.08))])  # Karo-Streifen
-		t.append([_kiste(Vector3(0.05, 0.62, 0.035)), _xf(Vector3(x + 0.12, 1.62, 8.4)), _mat("schwarz", Color(0.1, 0.08, 0.08))])
+		t.append([_kiste(Vector3(0.55, 0.6, 0.03)), _xf(Vector3(x, 1.62, 7.0), Vector3(0, 0, randf_range(-0.05, 0.05))), m])
+		t.append([_kiste(Vector3(0.95, 0.16, 0.03)), _xf(Vector3(x, 1.85, 7.0)), m])  # Ärmel
+		t.append([_kiste(Vector3(0.57, 0.05, 0.035)), _xf(Vector3(x, 1.5, 7.0)), _mat("schwarz", Color(0.1, 0.08, 0.08))])  # Karo-Streifen
+		t.append([_kiste(Vector3(0.05, 0.62, 0.035)), _xf(Vector3(x + 0.12, 1.62, 7.0)), _mat("schwarz", Color(0.1, 0.08, 0.08))])
 	_instanz(_verschmelzen(t), "Waescheleine")
 	for sx in [-3.0, 3.0]:
-		_kollision(k, Vector3(0.2, 2.1, 0.2), Vector3(sx, 0, 8.4))
+		_kollision(k, Vector3(0.2, 2.1, 0.2), Vector3(sx, 0, 7.0))
 
 
 func _bank(p: Vector3, ry: float, k: StaticBody3D) -> void:
@@ -493,6 +495,14 @@ func _laternen_mesh() -> void:
 	lat_mesh = _verschmelzen(t)
 	var weit := _verschmelzen(fern)
 	lat_mesh.set_meta("fern", range(weit.get_surface_count()).map(func(s): return weit.surface_get_arrays(s)))
+	lat_dunkel = lat_mesh.duplicate()
+	for s in lat_dunkel.get_surface_count():
+		var alt: Material = lat_dunkel.surface_get_material(s)
+		if alt == glas or alt == kerze:
+			var neu: StandardMaterial3D = alt.duplicate()
+			neu.emission_energy_multiplier = 0.06
+			neu.albedo_color = Color(0.5, 0.42, 0.32) if alt == glas else Color(0.75, 0.72, 0.62)
+			lat_dunkel.surface_set_material(s, neu)
 
 
 func _lat_feld(p: Vector3) -> Variant:
@@ -502,17 +512,43 @@ func _lat_feld(p: Vector3) -> Variant:
 	return lp.viertel_bei(p)
 
 
+## Update 224: jede Laterne steht zweimal da, brennend (lat_mms) und dunkel (Kind "Dunkel"). Sortiert nach der Sekunde, in der die Lichterkinder
+## vorbeikommen (laternenlauf.gd), darum genügt je Feld eine Zahl: so viele brennen schon
 func _laternen_setzen() -> void:
+	var ll: Node = main.funktionen.laternenlauf if main.funktionen else null
+	if ll:
+		ll.ordnen(laternen_fest + laternen_weg)
 	for v in lat_mms:
 		var hier: Array = (laternen_fest + laternen_weg).filter(func(xf): return _lat_feld(xf.origin) == v)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = lat_mesh
-		mm.instance_count = hier.size()
-		for i in hier.size():
-			mm.set_instance_transform(i, hier[i])
-		lat_mms[v].multimesh = mm
+		if ll:
+			hier.sort_custom(func(a, b): return ll.sekunde(a.origin) < ll.sekunde(b.origin))
+		if not lat_mms[v].has_node("Dunkel"):
+			var d := MultiMeshInstance3D.new()
+			d.name = "Dunkel"
+			d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			d.visibility_range_end = lat_mms[v].visibility_range_end
+			lat_mms[v].add_child(d)
+		for hell in [true, false]:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = lat_mesh if hell else lat_dunkel
+			mm.instance_count = hier.size()
+			for i in hier.size():
+				mm.set_instance_transform(i, hier[i] if hell else hier[hier.size() - 1 - i])
+			(lat_mms[v] if hell else lat_mms[v].get_node("Dunkel")).multimesh = mm
 		lat_mms[v].set_meta("xfs", hier)
+	_laternen_an()
+
+
+func _laternen_an() -> void:
+	var ll: Node = main.funktionen.laternenlauf if main.funktionen else null
+	brennen = 0
+	for v in lat_mms:
+		var hier: Array = lat_mms[v].get_meta("xfs", [])
+		var n: int = hier.filter(func(xf): return ll.brennt(xf.origin)).size() if ll else 0
+		brennen += n
+		lat_mms[v].multimesh.visible_instance_count = n
+		lat_mms[v].get_node("Dunkel").multimesh.visible_instance_count = hier.size() - n
 
 
 ## Update 109 (Adrian: "Laternen, mehr Wege"): an jedem Camp-Weg alle ~9 m eine Laterne, abwechselnd links/rechts,
@@ -548,11 +584,13 @@ func laternen_neu() -> void:
 func _lat_ok(p: Vector3, cw) -> bool:
 	if main.LP.auf_strasse(p, 0.4) or main.lplan.flaeche(p, "", 0.7) != "" or main.lplan.schild_nah(p, 2.2) or main.lplan.deko_nah(p, 0.6) or main.LP.flaeche_frei(p) >= 0 or main.LP.davor(p) or main.LP.vor_freiem(p):  # Update 132
 		return false
-	if absf(p.distance_to(main.LP.MITTE) - main.LP.TOR_R) < 1.0:  # dort stehen die Pfosten der Außentore
+	if absf(absf(p.z - main.LP.MITTE.z) - main.LP.TOR_R) < 1.0 or absf(absf(p.x) - main.LP.TOR_X) < 1.0:  # dort stehen die Pfosten der Außentore
 		return false
 	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 3.5 or drin(p, -1.0):
 		return false
-	if p.distance_to(main.LP.ort("auktion") + Vector3(0, 0, -4.9)) < 4.5:  # dort stehen die Bänke der Tiere (spiel.gd)
+	if p.distance_to(main.LP.ort("auktion") + Basis(Vector3.UP, main.LP.dreh("auktion")) * Vector3(0, 0, -3.9)) < 4.5:  # dort stehen die Bänke der Tiere (spiel.gd)
+		return false
+	if p.distance_to(main.LP.ort("erfinder")) < 5.8 or p.distance_to(main.LP.ort("HolzTurm")) < 3.7:  # Baumhütte und Tafel am Holzturm ragen über ihren Platz
 		return false
 	if cw.torfuesse().any(func(q): return q.distance_to(p) < 0.9):
 		return false
@@ -691,7 +729,7 @@ func _process(delta: float) -> void:
 	if headless:
 		return
 	flacker -= delta
-	if flacker <= 0.0 and main.is_night():
+	if flacker <= 0.0 and brennen > 0:
 		flacker = 0.09
 		var f := 0.85 + 0.25 * sin(Time.get_ticks_msec() * 0.013) * sin(Time.get_ticks_msec() * 0.0071)
 		glas.emission_energy_multiplier = 0.8 * f  # Kerzen flackern alle gleich: eine Zahl, ein Material
@@ -702,17 +740,17 @@ func _process(delta: float) -> void:
 
 func _nacht() -> void:
 	var nacht: bool = main.is_night()
-	if not nacht:
-		glas.emission_energy_multiplier = 0.3
-		kerze.emission_energy_multiplier = 0.3
-	fenster.emission_energy_multiplier = 1.1 if nacht else 0.15
+	_laternen_an()
+	fenster.emission_energy_multiplier = lerpf(0.15, 1.1, main.funktionen.laternenlauf.glut() if main.funktionen else 0.0)
 	if schwarm:
 		schwarm.emitting = nacht
 	if lichter.is_empty():
 		return
 	var cam: Camera3D = main.get_viewport().get_camera_3d()
 	var alle: Array = laternen_fest + laternen_weg
-	if not nacht or cam == null or alle.is_empty():
+	if brennen < alle.size() and main.funktionen:
+		alle = alle.filter(func(xf): return main.funktionen.laternenlauf.brennt(xf.origin))
+	if cam == null or alle.is_empty():
 		for l in lichter:
 			l.visible = false
 		return

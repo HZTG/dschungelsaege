@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ckxxqklcrh418"
-path="res://.godot/imported/stationen.glb-a335c97c5ccd8e3af997f93768df4342.scn"
+uid="uid://v4owkenhswwt"
+path="res://.godot/imported/bau224.glb-4c579d2013da38efd721d603db33dd4e.scn"
 
 [deps]
 
-source_file="res://models/stationen.glb"
-dest_files=["res://.godot/imported/stationen.glb-a335c97c5ccd8e3af997f93768df4342.scn"]
+source_file="res://models/bau224.glb"
+dest_files=["res://.godot/imported/bau224.glb-4c579d2013da38efd721d603db33dd4e.scn"]
 
 [params]
 

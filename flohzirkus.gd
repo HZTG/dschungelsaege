@@ -13,8 +13,7 @@ const HALT := 75.0
 const AKT_S := 30.0
 const REICH := 9.0
 const RUNDE := [
-	[Vector3(-1.7, 0, 9.6), HALT], [Vector3(-1.7, 0, 21.5), HALT], [Vector3(-1.2, 0, 44.0), HALT], [Vector3(-0.9, 0, 30.4), 0.0], [Vector3(-15.0, 0, 29.6), 0.0],
-	[Vector3(-0.9, 0, 30.4), 0.0], [Vector3(-1.7, 0, 9.6), 0.0]]
+	[Vector3(-1.7, 0, 9.6), HALT, []], [Vector3(-1.7, 0, 21.5), HALT, []], [Vector3(-1.2, 0, 44.0), HALT, []], ["Markthalle", 0.0, []]]
 ## Nummer: [Ansage, was dabei passiert (drei Sätze), Ding, Klang]
 const AKTE := [
 	["Meine Damen und Herren: Floh Hugo am fliegenden Trapez!", ["Er schwingt! Er schwingt!", "Und jetzt ohne Hände!", "Er hat allerdings auch keine Hände."], "trapez", "wusch"],
@@ -42,8 +41,7 @@ var bild_s := -1.0           # nur für Bilder: hier steht die Uhr still
 
 
 func bauen() -> void:
-	for r in RUNDE:
-		weg.append([LP.MITTE + r[0], r[1]])
+	weg = LP.rundgang(RUNDE, true)
 	runde_s = weg_lang(weg) / TEMPO + halte_s(weg)
 
 

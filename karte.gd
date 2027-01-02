@@ -235,14 +235,14 @@ func _bild_malen(c: Control, b: Dictionary, lage_nr: int) -> void:
 			camp.append(camp[0])
 			c.draw_polyline(camp, Color(TINTE, 0.5), maxf(2.0, 0.4 * k))
 		2:
-			# Update 132: vier Viertel leicht gefärbt, Grundstücke, Straßen und der Platz am Lagerfeuer
-			for v in ["handwerk", "handel", "wohnen", "spass"]:
-				var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
-				var teil := PackedVector2Array([zu.call(m.CENTER)])
-				for q in 13:
-					var vq: float = vw + (q / 12.0 - 0.5) * PI * 0.5
-					teil.append(zu.call(m.CENTER + Vector3(cos(vq), 0, sin(vq)) * float(m.ZR[0])))
-				c.draw_colored_polygon(teil, Color(m.LP.VIERTEL[v][1], 0.22))
+			# Die Viertel leicht gefärbt (innen und außen vom Ringweg), Grundstücke, Straßen und der Dorfplatz
+			for v in m.LP.SEKTOR:
+				for q in 16:   # kleine Stücke, weil ein ganzer Bogen kein einfaches Vieleck ist
+					var w1 := lerpf(float(v[1]), float(v[2]), q / 16.0)
+					var w2 := lerpf(float(v[1]), float(v[2]), (q + 1) / 16.0)
+					var innen := maxf(float(v[3]), m.LP.PLATZ_R)
+					var aussen := minf(float(v[4]), m.LP.RUND_R)
+					c.draw_colored_polygon(PackedVector2Array([zu.call(m.LP.bei(w1, innen)), zu.call(m.LP.bei(w1, aussen)), zu.call(m.LP.bei(w2, aussen)), zu.call(m.LP.bei(w2, innen))]), Color(m.LP.VIERTEL[v[0]][1], 0.25))
 			for g in m.LP.PLAN:
 				var e: Array = m.LP.PLAN[g]
 				if e[6] == "mitte":
@@ -795,8 +795,7 @@ func _malen() -> void:
 		if zoom >= 5.0:
 			for v in m.LP.VIERTEL:
 				if v != "mitte":
-					var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
-					_schild(str(m.LP.VIERTEL[v][0]), _s(m.CENTER + Vector3(cos(vw), 0, sin(vw)) * 50.0), 14, TINTE)
+					_schild(str(m.LP.VIERTEL[v][0]), _s(m.LP.bei(float(m.LP.VIERTEL[v][2]), 58.0)), 14, TINTE)
 	feder.malen(self)
 	_kompass(Vector2(sz.x - 70, 110))
 	_massstab(Vector2(40, sz.y - 70), sc)

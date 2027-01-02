@@ -19,6 +19,7 @@ const FERTIG := 999
 const LehrFilm := preload("res://lehrfilm.gd")
 const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
 const HILFE_S := 90.0             # so lange an einem Schritt: dann hilft [F4] weiter
+const SACK_GR := 0.6
 const ERSTE := 11                 # so viele erste Schritte stehen in SCHRITTE vorn
 const LEER_S := 6.0                # so lange darf Holz fehlen (es fällt noch), dann geht es einen Schritt zurück
 const RUHE := 150.0               # Sekunden zwischen zwei Hinweisen
@@ -115,7 +116,7 @@ const BUCH := [
 	 ["Holzturm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
-	 ["Baumeisterhütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
+	 ["Baumeister", "Drück [E] bei ihm und sag ihm, was er bauen soll. Er läuft hin und hämmert los. Stationen baust du auch direkt dort aus."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Runen", "[K] hebt deine Axt vor die Augen. Zieh die Runen in andere Fassungen."],
 	 ["Dominokraft", "Gibt es an deinem eigenen Baum im Camp. Jede Stufe reißt mehr Bäume mit um."]],
@@ -138,13 +139,13 @@ const BUCH := [
 	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Gesicht, Körper, Kleidung, Haare und Hut. Drei Aussehen kannst du dir merken."],
 	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
 	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],
-	 ["Abends am Feuer", "Jeden Abend sitzt ein anderer Gast am Feuer und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
+	 ["Abends am Feuer", "Jeden Abend kommt ein anderer Gast ins Dorf und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
 	 ["Tiere im Camp", "Gans Gerda bewacht das Holzlager. Schildkröte Moosi trägt einen Garten auf dem Panzer: Gieß ihn jeden Tag, dann wächst er. Und im Wald von Zone 2 braucht jemand Hilfe."],
 	 ["Dein Tagebuch", "Es liegt auf dem Lesepult am Platz. Darin steht, was du jeden Tag angestellt hast. In die Bücher der anderen darfst du auch gucken."],
 	 ["Geheime Orte", "Sie sind nur an manchen Tagen da und jedes Mal woanders. Siehst du etwas Komisches im Wald, dann geh gleich hin."],
 	 ["Lieblingsplatz", "Steh oft an derselben Stelle im Camp. Dann bekommst du dort deinen eigenen Stuhl."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
-	 ["Tafeln am Feuer", "Es gibt vier Gruppen: Teamwand, Aufgabenwand, Erinnerungsecke und Postecke. Über jeder Gruppe hängt ein Schild."],
+	 ["Tafeln im Dorf", "Teamwand, Aufgabenwand und Postecke stehen am Dorfplatz, die Erinnerungsecke steht im Westen. Über jeder Gruppe hängt ein Schild."],
 	 ["Möbel aufstellen", "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber."],
 	 ["Glückshalle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink. An der Tafel am Badehaus baust du es aus. Die Wetterstation zeigt Regen und Ereignisse vorher."],
@@ -217,7 +218,7 @@ const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läu
 	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
 ## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei
-const WO := {"Axtständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Holzturm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeisterhütte": "erfinder", "Werkbank": "werkbank",
+const WO := {"Axtständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Holzturm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister": "erfinder", "Werkbank": "werkbank",
 	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Taverne": "Taverne", "Glückshalle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetterwette": "WetterWette", "Holzfällerduell": "DuellPlatz", "Affenflohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
 
 # ---- Zustand
@@ -283,7 +284,7 @@ var platz_t := 0.0
 var platziert := 0
 # ---- Lehrling
 var lehr: Node3D
-var lt := {}               # Teile: rumpf, kopf, arml, armr, beinl, beinr, axt, stamm
+var lt := {}               # Teile: rumpf, kopf, arml, armr, beinl, beinr, axt, sack
 var l_phase := 0.0
 var l_boden_t := 0.0
 var l_y := 0.0
@@ -599,14 +600,11 @@ func _lehr_bauen() -> void:
 	ax.rotation.x = -1.35
 	(lt.armr as Node3D).add_child(ax)
 	lt["axt"] = ax
-	var st := MeshInstance3D.new()
-	st.mesh = main.log_mesh
-	st.material_override = main.log_mat
-	st.rotation.z = PI / 2
-	st.scale = Vector3(0.8, 0.75, 0.8)
-	st.position = Vector3(0, 1.22, 0.05)
+	var st := MeshInstance3D.new()  # derselbe Sack wie beim Spieler, die Form kommt erst beim ersten Tragen
+	st.scale = Vector3.ONE * SACK_GR
+	st.position = Vector3(0, 0.34, 0.34)
 	lehr.add_child(st)
-	lt["stamm"] = st
+	lt["sack"] = st
 	lehr.position = main.SPAWN + Vector3(2.5, -1, 1)
 
 
@@ -1140,7 +1138,11 @@ func ziel_pos(k: String) -> Vector3:
 						best = (dr.node as Node3D).global_position
 			return best
 		"karre":
-			return main.holz2.stand_pos() if main.holz2 else Vector3.INF
+			if main.holz2 == null:
+				return Vector3.INF
+			var kar: Dictionary = main.holz2.karren.get(main._my_id(), {})   # Update 225: genau auf die eigene Karre, in der Mitte vom Stand gab es nichts zu drücken
+			var mitte: Vector3 = main.holz2.stand_pos()
+			return mitte if kar.is_empty() or main._flat(kar.pos).distance_to(mitte) > 8.0 else main._flat(kar.pos)
 		"lagerhaus":
 			return main.station_pos.get("truhe", Vector3.INF)
 		"schmiede":  # Update 201: genau auf den Amboss, sonst schwebt der Pfeil über dem Dach und man steht vor dem Waffen-Regal
@@ -1376,7 +1378,10 @@ func _lehr_anim(pose: String, lauf: float, t: float, delta: float) -> void:
 	var al_z := 0.0
 	var ar_z := 0.0
 	(lt.axt as Node3D).visible = pose == "hack"
-	(lt.stamm as Node3D).visible = pose == "trag"
+	var sack: MeshInstance3D = lt.sack
+	sack.visible = pose == "trag"
+	if sack.visible and sack.mesh == null and not headless:
+		sack.mesh = main.funktionen.stimmung.sack._sack()
 	match pose:
 		"hack":
 			var c := fmod(t * 1.3, 1.0)
@@ -1392,11 +1397,6 @@ func _lehr_anim(pose: String, lauf: float, t: float, delta: float) -> void:
 					main.play_sfx("chop", ap, -14.0, randf_range(1.1, 1.3))
 			elif c < 0.7:
 				l_hieb = false
-		"trag":
-			al = 2.8
-			ar = 2.8
-			al_z = -0.35
-			ar_z = 0.35
 		"wurf":
 			al = 1.5
 			ar = 1.5
@@ -1422,7 +1422,7 @@ func _lehr_anim(pose: String, lauf: float, t: float, delta: float) -> void:
 	(lt.kopf as Node3D).rotation.x = 0.15 if pose == "werk" else sin(t * 1.7) * 0.05
 
 
-## Lehrling wirft seinen Stamm in die Mühle (nur Anzeige)
+## Lehrling wirft einen Stamm aus dem Sack in die Mühle (nur Anzeige)
 func _lehr_wurf(m: Vector3) -> void:
 	if headless:
 		return
@@ -1430,7 +1430,7 @@ func _lehr_wurf(m: Vector3) -> void:
 	l.mesh = main.log_mesh
 	l.material_override = main.log_mat
 	main.add_child(l)
-	var a: Vector3 = (lt.stamm as Node3D).global_position
+	var a: Vector3 = (lt.sack as Node3D).global_position + Vector3(0, 0.5, 0)
 	l.global_position = a
 	l.rotation = Vector3(0, lehr.rotation.y, PI / 2)
 	var z := m + Vector3(0, 1.4, 0)
@@ -1930,7 +1930,7 @@ func selbsttest() -> Array:
 	for w in ["Holzhof", "Hebel", "viele Wege", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerberbank", "Fließbänder", "Schubkarre", "Baumeister", "Runen"]:
 		if not w in text:
 			f.append("buch ohne " + w)
-	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:
+	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 32.0:
 		f.append("pult")
 	if lt.size() != 8:
 		f.append("lehrling %d" % lt.size())

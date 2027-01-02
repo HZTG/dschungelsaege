@@ -479,11 +479,23 @@ func _moebel_mesh(k: String) -> Mesh:
 	return main.glb_mesh("res://models/funde.glb" if k in NEU else GLB, MOEBEL[k][3])
 
 
-## Je zwei freigeschaltete Zonen steht eine kleine Schnitzerei im Regal
+## Update 224: eure schönsten Funde aus dem Wald, die seltensten zuerst. Sie stellen sich von selbst ins Regal
+func regalfunde() -> Array:
+	var da: Dictionary = main.funktionen.museum.FUNDE
+	var l: Array = main.funktionen.museum.funde().filter(func(id): return da.has(id))
+	l.sort_custom(func(a, b): return int(da[a][2]) > int(da[b][2]))
+	return l.slice(0, 8)
+
+
+## Zuerst die Funde, dahinter für je zwei freigeschaltete Zonen eine kleine Schnitzerei
 func _andenken(n: Node3D) -> void:
-	for j in mini(12, main.unlocked_zone / 2):
+	var funde := regalfunde()
+	for j in mini(12, funde.size() + main.unlocked_zone / 2):
 		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh("res://models/funde.glb", "Andenken%d" % (j % 5))
+		mi.mesh = main.glb_mesh("res://models/funde.glb", "Fund_" + str(funde[j]) if j < funde.size() else "Andenken%d" % ((j - funde.size()) % 5))
+		if j < funde.size():
+			var b: AABB = mi.mesh.get_aabb()
+			mi.scale = Vector3.ONE * minf(0.27 / maxf(b.size.x, b.size.z * 1.4), 0.34 / b.size.y)
 		mi.position = Vector3(0.54 - (j % 4) * 0.36, 0.645 + (j / 4) * 0.5, -0.13) * SKALA.andenken
 		mi.rotation.y = 0.3 * sin(j * 2.4)
 		mi.visibility_range_end = 25.0
@@ -649,7 +661,7 @@ func _process(delta: float) -> void:
 		acc = 0.5
 		if multiplayer.is_server():
 			_neue_besitzer()
-		var s := str(namen()) + str(main.prog.get("haus", {})) + str(main.prog.get("goldplatten", {})) + str(main.prog.get("stube", {})) + "t%d" % main.draussen.klima.tage() + str(main.aexte.owned().size() if main.aexte else 0) + "z%d" % (main.unlocked_zone / 2)
+		var s := str(namen()) + str(main.prog.get("haus", {})) + str(main.prog.get("goldplatten", {})) + str(main.prog.get("stube", {})) + "t%d" % main.draussen.klima.tage() + str(main.aexte.owned().size() if main.aexte else 0) + "z%d" % (main.unlocked_zone / 2) + "f%d" % regalfunde().size()
 		for g in grund:
 			_zaehlen(g)
 		if s != sig:
@@ -804,13 +816,13 @@ func _karte(i: int, mein: bool) -> void:
 		if hat and not MOEBEL.has(k):
 			s += ein().satz(k)
 		elif hat:
-			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen nur die besonderen Äxte: gefundene, legendäre und die von Opa.", "trophaeen": "Ein Pokal für jeden Bossbaum und jeden besonderen Baum, den du fällst.",
-				"andenken": "Für je zwei Zonen kommt eine kleine Schnitzerei dazu.", "zaehl": "So viele Bäume hast du schon gefällt.", "tisch": "Hier wartet immer eine warme Tasse.", "teppich": "Weich und warm unter den Füßen."}[k]
+			s += {"bett": "Leg dich nachts hinein, dann wachst du morgens hier auf.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen nur die besonderen Äxte: gefundene, legendäre und die von Opa.", "trophaeen": "Ein Pokal für jeden Bossbaum und jeden besonderen Baum, den du fällst.",
+				"andenken": "Eure schönsten Funde aus dem Wald stellen sich von selbst hierher. Dazu kommt für je zwei Zonen eine Schnitzerei.", "zaehl": "So viele Bäume hast du schon gefällt.", "tisch": "Hier wartet immer eine warme Tasse.", "teppich": "Weich und warm unter den Füßen."}[k]
 		else:
 			s += "Aus eigenem Holz: %d Holz (Stapel: %d)." % [int(MOEBEL[k][1]), int(holz(name))]
 			if mein:
 				s += "\n[color=#2f7a1f][b][E] Bauen[/b][/color]" if holz(name) >= int(MOEBEL[k][1]) else "\n[color=#6b4a1e]Bring Stämme zum Holzstapel.[/color]"
-		if hat and mein and stu >= 2 and main.funktionen.hausbesuch.kann(k):
+		if hat and mein and stu >= 2 and (k == "bett" or main.funktionen.hausbesuch.kann(k)):
 			s += "\n[color=#6b4a1e]Umstellen geht an der Möbelkiste.[/color]"
 		wo = _welt(i, HAUS_POS + (g.moebel[k] as Node3D).position + Vector3(0, 1.8, 0))
 	st.fremd = [wo, main.icon_tex("st_huette"), s]
@@ -826,6 +838,8 @@ func target(_pos: Vector3) -> Array:
 		return []  # gerade abgebaut, das Bild ist einen Moment alt
 	if ziel[0] == "moebel" and ziel[2] == "bett" and main.funktionen.bettbaum.steht(name):
 		return []  # Update 213: erst den Baum im Bett fällen
+	if hat and ziel[2] == "bett" and name == str(main.local_player.player_name):
+		return ["fk", str(main.funktionen.schlafplatz.name), "bett"]  # Update 224: im eigenen Bett schlafen
 	if hat and main.funktionen.hausbesuch.kann(ziel[2]):
 		return main.funktionen.hausbesuch.ziel(ziel[1], ziel[2])  # hinsetzen und Musik darf auch der Besuch
 	if name != str(main.local_player.player_name):

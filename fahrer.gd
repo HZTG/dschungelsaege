@@ -557,6 +557,9 @@ func selbsttest() -> Array:
 		for nm in main.LP.PLAN:
 			if nm != "Laster" and main.LP._drin(main.LP.PLAN[nm], WEG.ort(i).origin, 1.3):
 				f.append("fahrer weg durch %s" % nm)
+	for i in range(8, WEG.n(), 3):  # nichts Festes auf dem Weg
+		if L.steckt(WEG.ort(i)):
+			f.append("fahrer weg versperrt bei %s: %s" % [WEG.ort(i).origin, L.im_weg])
 	# Eine ganze Runde im Zeitraffer, der Spieler steht im Camp
 	main.unlocked_zone = 3
 	main.day_time = 0.3
