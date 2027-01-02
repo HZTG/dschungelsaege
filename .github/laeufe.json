@@ -1,1 +1,1 @@
-[{"name":"rest","bild":true,"minuten":30,"args":"--shot --host --port=7000 --campschau=ruckel224 --pteil=rest"},{"name":"selbst","minuten":30,"args":"--selftest --host --port=7000"},{"name":"gui","bild":true,"minuten":30,"args":"--shot --host --port=7000 --u128 --posen=karte_z"},{"name":"handy","minuten":30,"args":"--selftest --host --port=7000 --mobile"}]
+[{"name":"a","bild":true,"minuten":20,"args":"--shot --host --port=7000 --fensterbild=weltkarte"},{"name":"b","bild":true,"minuten":20,"args":"--shot --host --port=7000 --u107gui --posen=gui_weltkarte"}]
