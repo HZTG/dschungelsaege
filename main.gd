@@ -2673,7 +2673,7 @@ func zone_preis_fest(z: int) -> float:
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
 ## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
 ## Update 224: Lebenspunkte je Zone nach dem Prüf-Spieler (drei Läufe). Zone 5 bis 8 fielen nach 75 bis 120 Sekunden, der in Zone 24 erst nach 377.
-## Jetzt wächst es gleichmäßig von zweieinhalb auf fünf Minuten. Was hier fehlt, zählt 1.
+## Jetzt wächst es gleichmäßig von zweieinhalb auf fünf Minuten. Bossbäume genauso. Was hier fehlt, zählt 1.
 const WAECHTER_ZAEH := {2: 0.56, 3: 0.7, 4: 0.85, 5: 1.35, 6: 1.25, 7: 1.35, 8: 1.3, 10: 1.25, 11: 1.2, 12: 1.07, 13: 1.15, 14: 0.85, 15: 0.95, 16: 1.05, 17: 0.95, 18: 0.88, 20: 0.87, 21: 0.87, 22: 0.9, 23: 0.92, 24: 0.8}
 const ERSTE_HECKE := 1.5  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
@@ -4240,7 +4240,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	if type == "boss":
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
-	var mx := zone_hp(wert) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ZAEH.get(z, 1.0) if type == "waechter" else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
+	var mx := zone_hp(wert) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0 * float(WAECHTER_ZAEH.get(wert, 1.0) if type in ["waechter", "boss"] else 1.0)))) * 0.15  # Update 197: mit Freunden zäher wird er erst beim Schlag (quatsch.zaeh). Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
