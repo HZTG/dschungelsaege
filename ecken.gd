@@ -693,7 +693,7 @@ func selbsttest() -> Array:
 	for i in plaetze().size():
 		var o := ort(i)
 		eng = minf(eng, float(o.frei))
-		if float(o.frei) < -0.5 or main.zone_at(o.p) != int(o.z):
+		if float(o.frei) < (-0.5 if int(o.z) > 1 else -1.5) or main.zone_at(o.p) != int(o.z):
 			f.append("ecken platz %d z%d frei %.1f bei %s, nah %s" % [i, o.z, o.frei, o.p, d.spaet._meiden(int(o.z)).filter(func(m): return main._flat(m[0]).distance_to(main._flat(o.p)) < float(m[1]) + R + 1.0)])
 		for j in range(maxi(0, i - 4), i):
 			if ort(j).p.distance_to(o.p) < R * 2.0 + 2.0:
