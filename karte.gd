@@ -19,7 +19,7 @@ const ZOOM_MAX := 40.0
 const BILD_N := 2048          # Update 128: Karte wird vorgemalt (vorher jeder Baum bei jedem Neuzeichnen -> Lag)
 const CAMP_R := 150.0         # scharfes Nahbild ums Camp
 const NAH_R := 420.0          # mittleres Bild rund um dich
-var bilder := []              # [{vp, leinwand, mitte: Vector2, rad: float, art: String}]
+var bilder := []              # [{vp, lagen, mitte: Vector2, rad: float, art: String}]
 var bild_t := -999.0          # wann zuletzt gemalt (Sekunden)
 var bild_sig := -1            # freie Zonen beim Malen
 var fuss := []                # Grundrisse echter Gebäude: [PackedVector2Array (Welt x,z), Farbe, Höhe]
@@ -82,11 +82,14 @@ func _bilder_frisch() -> void:
 			vp.size = Vector2i(BILD_N, BILD_N)
 			vp.disable_3d = true
 			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-			var leinwand := Control.new()
-			leinwand.size = Vector2(BILD_N, BILD_N)
-			var b := {"vp": vp, "mitte": d[2], "rad": d[0], "art": d[1], "leinwand": leinwand}
-			leinwand.draw.connect(func(): _bild_malen(leinwand, b))
-			vp.add_child(leinwand)
+			var b := {"vp": vp, "mitte": d[2], "rad": d[0], "art": d[1], "lagen": []}
+			for teil in LAGEN:
+				var leinwand := Control.new()
+				leinwand.size = Vector2(BILD_N, BILD_N)
+				leinwand.visible = false  # sonst malen alle schon beim Einhängen
+				leinwand.draw.connect(func(): _bild_malen(leinwand, b, teil))
+				vp.add_child(leinwand)
+				b.lagen.append(leinwand)
 			add_child(vp)
 			bilder.append(b)
 	elif bild_sig == main.unlocked_zone and jetzt - bild_t < 90.0 and bilder[1].mitte.distance_to(ich) < NAH_R * 0.4:
@@ -106,7 +109,11 @@ func _bilder_frisch() -> void:
 		var mitte: Vector2 = ich if b.art == "nah" else b.mitte
 		await _baum_listen(b, mitte)
 		b.mitte = mitte
-		b.leinwand.queue_redraw()
+		for lage in b.lagen:
+			lage.visible = true
+			lage.queue_redraw()
+			if not offen:  # schaut schon jemand hin, zählt jedes Bild
+				await get_tree().process_frame
 		b.vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await get_tree().process_frame
 	malt = false
@@ -117,7 +124,7 @@ func _bilder_frisch() -> void:
 
 ## So lange darf die Karte je Bild rechnen: nebenbei merkt man nichts, offen ist sie schnell da
 func _schritt() -> int:
-	return 8000 if offen else 1500
+	return clampi(int(get_process_delta_time() * 400000.0), 12000, 60000) if offen else 1500  # langsame Bilder dürfen mehr schaffen, sonst bleibt der Rand lange leer
 
 
 ## Zeit für dieses Bild vorbei? Dann im nächsten weiter
@@ -189,7 +196,10 @@ func _fuellen(c: Control, rand: PackedVector2Array, mitte: Vector2, farbe: Color
 	RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), ecken, punkte, PackedColorArray([farbe]))
 
 
-func _bild_malen(c: Control, b: Dictionary) -> void:
+## In vier Lagen übereinander, jede in einem eigenen Bild gemalt: am Stück dauerte es bis 50 ms
+const LAGEN := 4
+
+func _bild_malen(c: Control, b: Dictionary, lage_nr: int) -> void:
 	var m = main
 	var k: float = BILD_N / (2.0 * float(b.rad))
 	var mitte: Vector2 = b.mitte
@@ -199,62 +209,67 @@ func _bild_malen(c: Control, b: Dictionary) -> void:
 	var lage := Transform2D(0.0, Vector2(k, k), 0.0, halb - mitte * k)  # dasselbe für ganze Umrisse
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 128
-	# Papier mit Körnung
-	c.draw_rect(Rect2(0, 0, BILD_N, BILD_N), PAPIER.darkened(0.06))
-	for i in 2600:
-		c.draw_rect(Rect2(rng.randf() * BILD_N, rng.randf() * BILD_N, 2, 2), Color(TINTE, rng.randf_range(0.03, 0.08)))
-	# Zonen als Flächen, gesperrte blass, mit Tinten-Rand
-	for i in range(m.MAX_ZONE, 0, -1):
-		var col: Color = m.ZONES[i].leaf.darkened(0.2).lerp(PAPIER, 0.45)
-		if i > m.unlocked_zone:
-			col = m.ZONES[i].leaf.lerp(PAPIER.darkened(0.12), 0.82)
-		var poly: PackedVector2Array = lage * _umriss(i)
-		_fuellen(c, poly, zu.call(m.CENTER), col)
-		poly.append(poly[0])
-		c.draw_polyline(poly, Color(TINTE, 0.6), maxf(2.0, 0.5 * k))
-		c.draw_polyline(poly, Color(TINTE, 0.18), maxf(6.0, 1.6 * k))
-	var camp: PackedVector2Array = lage * _umriss(0)
-	_fuellen(c, camp, zu.call(m.CENTER), Color(0.72, 0.74, 0.48))
-	camp.append(camp[0])
-	c.draw_polyline(camp, Color(TINTE, 0.5), maxf(2.0, 0.4 * k))
-	# Update 132: vier Viertel leicht gefärbt, Grundstücke, Straßen und der Platz am Lagerfeuer
-	for v in ["handwerk", "handel", "wohnen", "spass"]:
-		var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
-		var teil := PackedVector2Array([zu.call(m.CENTER)])
-		for q in 13:
-			var vq: float = vw + (q / 12.0 - 0.5) * PI * 0.5
-			teil.append(zu.call(m.CENTER + Vector3(cos(vq), 0, sin(vq)) * float(m.ZR[0])))
-		c.draw_colored_polygon(teil, Color(m.LP.VIERTEL[v][1], 0.22))
-	for g in m.LP.PLAN:
-		var e: Array = m.LP.PLAN[g]
-		if e[6] == "mitte":
-			continue
-		var gp := PackedVector2Array()
-		for ec in [Vector3(-0.5, 0, -0.5), Vector3(0.5, 0, -0.5), Vector3(0.5, 0, 0.5), Vector3(-0.5, 0, 0.5)]:
-			gp.append(zu.call(m.LP.ort(g) + Basis(Vector3.UP, m.LP.dreh(g)) * (ec * Vector3(float(e[3]) + 1.0, 0, float(e[4]) + 1.0))))
-		c.draw_colored_polygon(gp, Color(0.78, 0.66, 0.44))
-	for breit in [[1.2, Color(0.45, 0.3, 0.15)], [0.0, Color(0.82, 0.68, 0.45)]]:
-		for l in m.LP.linien():
-			c.draw_line(zu.call(l[0]), zu.call(l[1]), breit[1], maxf(1.5, (float(l[2]) + float(breit[0])) * k))
-			c.draw_circle(zu.call(l[1]), maxf(0.8, (float(l[2]) + float(breit[0])) * 0.5 * k), breit[1])
-		c.draw_circle(zu.call(m.CENTER), (m.LP.PLATZ_R + float(breit[0]) * 0.5) * k, breit[1])
-	# Lava am Vulkan
-	for lp in m.lava_pools:
-		c.draw_circle(zu.call(lp[0]), float(lp[1]) * k, Color(0.95, 0.4, 0.1))
-		c.draw_arc(zu.call(lp[0]), float(lp[1]) * k, 0, TAU, 32, Color(0.4, 0.1, 0.05), maxf(1.5, 0.3 * k))
-	# Trampelpfade als Wege
-	for t in m.TRAILS:
-		var line := PackedVector2Array()
-		var rr := float(m.ZR[0])
-		while rr <= float(m.ZR[m.MAX_ZONE]):
-			var a: float = m.trail_angle(t, rr)
-			line.append(zu.call(m.CENTER + Vector3(cos(a) * rr, 0, sin(a) * rr)))
-			rr += 3.0 if art != "welt" else 8.0
-		c.draw_polyline(line, Color(0.45, 0.3, 0.15), maxf(3.0, 3.4 * k))
-		c.draw_polyline(line, Color(0.8, 0.66, 0.42), maxf(1.5, 2.2 * k))
-	for e in b.get("mm", []):
-		c.draw_multimesh(e[0], e[1])
-	_gebaeude_malen(c, art, k, mitte, halb)
+	match lage_nr:
+		0:
+			# Papier mit Körnung
+			c.draw_rect(Rect2(0, 0, BILD_N, BILD_N), PAPIER.darkened(0.06))
+			for i in 2600:
+				c.draw_rect(Rect2(rng.randf() * BILD_N, rng.randf() * BILD_N, 2, 2), Color(TINTE, rng.randf_range(0.03, 0.08)))
+		1:
+			# Zonen als Flächen, gesperrte blass, mit Tinten-Rand
+			for i in range(m.MAX_ZONE, 0, -1):
+				var col: Color = m.ZONES[i].leaf.darkened(0.2).lerp(PAPIER, 0.45)
+				if i > m.unlocked_zone:
+					col = m.ZONES[i].leaf.lerp(PAPIER.darkened(0.12), 0.82)
+				var poly: PackedVector2Array = lage * _umriss(i)
+				_fuellen(c, poly, zu.call(m.CENTER), col)
+				poly.append(poly[0])
+				c.draw_polyline(poly, Color(TINTE, 0.6), maxf(2.0, 0.5 * k))
+				c.draw_polyline(poly, Color(TINTE, 0.18), maxf(6.0, 1.6 * k))
+			var camp: PackedVector2Array = lage * _umriss(0)
+			_fuellen(c, camp, zu.call(m.CENTER), Color(0.72, 0.74, 0.48))
+			camp.append(camp[0])
+			c.draw_polyline(camp, Color(TINTE, 0.5), maxf(2.0, 0.4 * k))
+		2:
+			# Update 132: vier Viertel leicht gefärbt, Grundstücke, Straßen und der Platz am Lagerfeuer
+			for v in ["handwerk", "handel", "wohnen", "spass"]:
+				var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
+				var teil := PackedVector2Array([zu.call(m.CENTER)])
+				for q in 13:
+					var vq: float = vw + (q / 12.0 - 0.5) * PI * 0.5
+					teil.append(zu.call(m.CENTER + Vector3(cos(vq), 0, sin(vq)) * float(m.ZR[0])))
+				c.draw_colored_polygon(teil, Color(m.LP.VIERTEL[v][1], 0.22))
+			for g in m.LP.PLAN:
+				var e: Array = m.LP.PLAN[g]
+				if e[6] == "mitte":
+					continue
+				var gp := PackedVector2Array()
+				for ec in [Vector3(-0.5, 0, -0.5), Vector3(0.5, 0, -0.5), Vector3(0.5, 0, 0.5), Vector3(-0.5, 0, 0.5)]:
+					gp.append(zu.call(m.LP.ort(g) + Basis(Vector3.UP, m.LP.dreh(g)) * (ec * Vector3(float(e[3]) + 1.0, 0, float(e[4]) + 1.0))))
+				c.draw_colored_polygon(gp, Color(0.78, 0.66, 0.44))
+			for breit in [[1.2, Color(0.45, 0.3, 0.15)], [0.0, Color(0.82, 0.68, 0.45)]]:
+				for l in m.LP.linien():
+					c.draw_line(zu.call(l[0]), zu.call(l[1]), breit[1], maxf(1.5, (float(l[2]) + float(breit[0])) * k))
+					c.draw_circle(zu.call(l[1]), maxf(0.8, (float(l[2]) + float(breit[0])) * 0.5 * k), breit[1])
+				c.draw_circle(zu.call(m.CENTER), (m.LP.PLATZ_R + float(breit[0]) * 0.5) * k, breit[1])
+			# Lava am Vulkan
+			for lp in m.lava_pools:
+				c.draw_circle(zu.call(lp[0]), float(lp[1]) * k, Color(0.95, 0.4, 0.1))
+				c.draw_arc(zu.call(lp[0]), float(lp[1]) * k, 0, TAU, 32, Color(0.4, 0.1, 0.05), maxf(1.5, 0.3 * k))
+			# Trampelpfade als Wege
+			for t in m.TRAILS:
+				var line := PackedVector2Array()
+				var rr := float(m.ZR[0])
+				while rr <= float(m.ZR[m.MAX_ZONE]):
+					var a: float = m.trail_angle(t, rr)
+					line.append(zu.call(m.CENTER + Vector3(cos(a) * rr, 0, sin(a) * rr)))
+					rr += 3.0 if art != "welt" else 8.0
+				c.draw_polyline(line, Color(0.45, 0.3, 0.15), maxf(3.0, 3.4 * k))
+				c.draw_polyline(line, Color(0.8, 0.66, 0.42), maxf(1.5, 2.2 * k))
+			for e in b.get("mm", []):
+				c.draw_multimesh(e[0], e[1])
+		3:
+			_gebaeude_malen(c, art, k, mitte, halb)
 
 
 ## Update 146: ein Stapel je Bild. Vorher war jeder Baum ein eigenes Grafik-Objekt, bei 230.000 Bäumen

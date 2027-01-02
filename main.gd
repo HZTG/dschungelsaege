@@ -2824,6 +2824,9 @@ func _rebuild_zone_stuff(uz: int) -> void:
 	if uz == built_zone:
 		return
 	built_zone = uz
+	get_tree().create_timer(4.0).timeout.connect(func():  # während alle feiern: der Platz der Waldleute drei Zonen weiter, sonst hielt das später beim Laufen das Bild an
+		if funktionen:
+			funktionen.zonenleute.ort(mini(MAX_ZONE, uz + 3)))
 	if wall_holder:
 		wall_holder.queue_free()
 	if truck_holder:
