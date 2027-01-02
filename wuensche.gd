@@ -1,8 +1,8 @@
 extends Node
 ## vv-mitte: Wünsche für viel Geld. Ab Zone 7 ist alles Nützliche bezahlt, hier kauft man Sachen nur zum Spaß: man sieht sie in der Welt
 ## und benutzt sie zusammen. Nichts davon macht stärker oder reicher. Neben jedem Ding steht ein Holzbrett mit dem nächsten Wunsch.
-## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Man bezahlt in drei bis fünf Teilen: Nach jedem Teil hämmern die
-## Bau-Kapis zwölf Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Wer mithämmert, macht es schneller.
+## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Man bezahlt in fünf bis sieben Teilen: Nach jedem Teil hämmern die
+## Bau-Kapis acht Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Wer mithämmert, macht es schneller.
 ## Update 197: jedes Brett hat seine eigene Uhr. Stand: prog.wubau {teil: {id: n}, uhr: {wo: Rest in s}}
 ## Die großen Stücke im Camp (Wippe, Klausi, Karussell, Elefant) sind Bauplätze in baustellen.gd, hier stehen ihre Zugaben.
 ## Der Host nimmt das Geld, alle sehen es sofort. Stand: prog.wuensche {id: true}
@@ -75,9 +75,9 @@ const GLANZ := {
 	"holzriese": ["Glanz für Hugo", 25, 0.065, "holzriese", "Jede Runde bekommt er eine neue Farbe", "ww_riese"],
 }
 const GLANZ_BUNT := [Color(0.95, 0.25, 0.12), Color(0.62, 0.3, 0.9), Color(0.95, 0.93, 0.85)]  # dazu fürs Karussell: Rot, Lila, Creme
-const GLANZ_TEILE := 4
+const GLANZ_TEILE := 6
 const GLANZ_FARBEN := [Color(1.0, 0.62, 0.05), Color(0.2, 0.7, 0.95), Color(1.0, 0.3, 0.5), Color(0.3, 0.8, 0.25)]  # Runde 2 Gold, dann Eisblau, Rosa, Grün, wieder Gold
-const BAUZEIT := 720.0
+const BAUZEIT := 480.0         # Update 224: 8 statt 12 Minuten und dafür mehr, kleinere Teile. Vorher gab es ab Zone 8 oft 12 bis 18 Minuten nichts zu kaufen
 const SCHLAG := 2.0          # Sekunden, die ein Hammerschlag spart: allein ist ein Teil nach gut einer Minute fertig, zu zweit in der Hälfte
 const SCHLAG_MS := 200
 const ORT := {"schiff": "Schiff im Baum", "karussell": "Tierkarussell", "elefant": "Riesenelefant", "wippe": "Kapiwippe", "tanzboden": "Tanzplatz vor der Bühne"}
@@ -154,7 +154,7 @@ func alle_teile(id: String) -> int:
 	if id.begins_with("glanz_"):
 		return GLANZ_TEILE
 	var z := int(LISTE[id][1])
-	return 3 if z < 15 or z > 21 else 4 if z < 20 else 5
+	return 5 if z < 15 or z > 21 else 6 if z < 20 else 7
 
 
 ## So viele Teile sind schon bezahlt

@@ -93,8 +93,10 @@ func komm(p: Node, art := "") -> bool:
 		if ab_q > main.ZR[0] + 8.0 and ab_q < main.ZR[int(main.unlocked_zone)] - 8.0:
 			var selten := false
 			if art == "":
-				selten = not heute_da()
+				selten = not heute_da() and main.ereignisse.reif("wanderer:" + tages_art())  # Update 224: der seltene war vor kurzem da, dann kommt ein anderer. Vorher kam an solchen Tagen niemand
 				art = tages_art() if selten else naechster_wanderer()
+				if art == "":
+					return false
 			else:
 				selten = SELTEN.has(art)
 			if not main.ereignisse.darf("wanderer:" + art):
@@ -113,9 +115,12 @@ func naechster_wanderer() -> String:
 	var d := stand("wander")
 	var letzt := int(d.get("letzt", -1))
 	var l: Array = WER.keys()
-	var offen_ := l.filter(func(a): return int(d.get(a, 0)) < 3 and l.find(a) != letzt)
+	var reif_ := l.filter(func(a): return l.find(a) != letzt and main.ereignisse.reif("wanderer:" + a))
+	if reif_.is_empty():
+		return ""
+	var offen_ := reif_.filter(func(a): return int(d.get(a, 0)) < 3)
 	if offen_.is_empty():
-		offen_ = l.filter(func(a): return l.find(a) != letzt)
+		offen_ = reif_
 	# wer schon angefangen hat zu erzählen, kommt eher wieder
 	offen_.sort_custom(func(a, b): return int(d.get(a, 0)) > int(d.get(b, 0)))
 	var a: String = offen_[0] if randf() < 0.5 else offen_.pick_random()
