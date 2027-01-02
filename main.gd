@@ -2696,7 +2696,7 @@ func zone_preis_fest(z: int) -> float:
 ## Sekunden am Stamm allein, ohne weiche Treffer: mindestens und höchstens, egal mit welcher Axt. Mit einer schlechten dauerte der erste Wächter fast
 ## eine halbe Stunde, mit einer guten fielen die späten nach 15 Sekunden und die Bosse in alten Zonen nach drei.
 const KAMPF_S := {"waechter": [130.0, 200.0], "boss": [45.0, 200.0], "ent": [25.0, 120.0], "juwel": [8.0, 60.0], "gold": [6.0, 40.0]}
-const WAECHTER_ZAEH := {2: 0.47, 3: 0.7, 4: 0.75, 5: 1.4, 6: 1.3, 7: 1.5, 8: 1.45, 9: 2.1, 10: 2.5, 11: 3.1, 12: 3.6, 13: 3.6, 14: 3.5, 15: 3.4, 16: 3.5, 17: 3.2, 18: 3.0, 19: 3.2, 20: 3.6, 21: 3.4, 22: 3.5, 23: 3.5, 24: 3.5}
+const WAECHTER_ZAEH := {2: 0.5, 3: 0.7, 4: 0.75, 5: 1.4, 6: 1.3, 7: 1.5, 8: 1.45, 9: 2.1, 10: 2.5, 11: 3.1, 12: 3.6, 13: 3.6, 14: 3.5, 15: 3.4, 16: 3.5, 17: 3.2, 18: 3.0, 19: 3.2, 20: 3.6, 21: 3.4, 22: 3.5, 23: 3.5, 24: 3.5}
 const ERSTE_HECKE := 1.0  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
 
@@ -4032,7 +4032,8 @@ func req_chop_special(id: int, crit: bool) -> void:
 	if KAMPF_S.has(s.type):
 		var eins: float = float(s.max) * tool_cd_fuer(sender) / (handwerk.RIESE_MULT[1] if s.type in handwerk.RIESEN_TYPEN else 1.0)  # so viel ein Hieb, und er fällt allein in einer Sekunde
 		dmg = clampf(dmg, eins / KAMPF_S[s.type][1], eins / KAMPF_S[s.type][0])
-	dmg *= ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * waechter.schild_mult(s.type, sender)
+	var weich: float = (crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0
+	dmg *= (minf(weich, 2.0) if KAMPF_S.has(s.type) else weich) * waechter.schild_mult(s.type, sender)  # sonst wäre er mit gutem Zielen nach einer halben Minute weg
 	if handwerk and s.type != "mega":  # Update 165: am Mega-Baum zählt die Zeit, nicht die Wucht (spaet_mega.gd)
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
 	if s.type == "waechter":
@@ -4315,7 +4316,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	elif type == "ent":
 		notify.rpc("Ein WALD-ENT stapft durch Zone %d! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl)." % z)
 	elif type == "waechter":
-		notify.rpc("Ein uralter WÄCHTERBAUM bewacht den Weg in Zone %d! Erst wenn er fällt, geht es weiter (Kompass: Wächter)." % (z + 1))
+		pass  # angesagt wird er erst, wenn es auf ihn zugeht (waechter.gd)
 	elif type == "juwel":
 		notify.rpc("Ein JUWELENBAUM ist in Zone %d aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!" % z)
 	else:
@@ -16818,7 +16819,7 @@ const XP_KNICK := 19      # Update 178: 19 statt 18, weil alle Wunder aufwachen 
 const XP_SPAET := 1.012
 const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 5 soll etwa 3 Stunden dauern
 
-const XP_GLATT := {1: 0.81, 2: 0.81, 3: 0.56, 4: 0.56, 5: 0.93, 6: 0.93, 7: 1.26, 8: 1.26, 9: 1.74, 10: 1.74, 11: 1.24, 12: 1.24, 13: 1.49, 14: 1.49, 15: 1.23, 16: 1.23, 17: 1.02, 18: 1.02, 19: 0.96, 20: 0.96, 21: 1.3, 22: 1.3, 23: 0.95, 24: 0.95, 25: 1.24, 26: 1.24, 27: 0.81, 28: 0.81, 29: 0.72, 30: 0.72, 31: 0.82, 32: 0.82, 33: 0.64, 34: 0.64, 35: 0.9, 36: 0.9, 37: 0.73, 38: 0.73, 39: 1.18, 40: 1.18, 41: 0.74, 42: 0.74, 43: 1.03, 44: 1.03, 45: 1.03, 46: 1.03, 47: 0.92, 48: 0.92}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang. Update 224: Zone 7, 8 und 11 waren nach einer halben Stunde vorbei, 16 und 17 dauerten dreimal so lange
+const XP_GLATT := {1: 0.87, 2: 0.87, 3: 0.62, 4: 0.62, 5: 1.01, 6: 1.01, 7: 1.45, 8: 1.45, 9: 2.24, 10: 2.24, 11: 1.76, 12: 1.76, 13: 1.92, 14: 1.92, 15: 1.33, 16: 1.33, 17: 1.09, 18: 1.09, 19: 1.32, 20: 1.32, 21: 1.49, 22: 1.49, 23: 1.11, 24: 1.11, 25: 1.32, 26: 1.32, 27: 0.88, 28: 0.88, 29: 0.71, 30: 0.71, 31: 0.99, 32: 0.99, 33: 0.9, 34: 0.9, 35: 0.74, 36: 0.74, 37: 0.64, 38: 0.64, 39: 1.19, 40: 1.19, 41: 0.86, 42: 0.86, 43: 0.78, 44: 0.78, 45: 0.75, 46: 0.75, 47: 0.92, 48: 0.92}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang. Update 224: Zone 7, 8 und 11 waren nach einer halben Stunde vorbei, 16 und 17 dauerten dreimal so lange
 
 ## Ein Mensch fällt in der Minute nur etwa 0,63 mal so viele Bäume, wie der Prüf-Spieler früher (Update 224, simbot.gd): er läuft, sammelt, kauft und
 ## schaut. Damit die Zonen trotzdem so lang dauern wie geplant, braucht jedes Level weniger Bäume, und jeder Stamm bringt mehr (STAMM_MEHR).

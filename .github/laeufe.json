@@ -1,8 +1,6 @@
-[{"name":"sc","bild":false,"minuten":140,"args":"--host --port=7000 --simbot=27 --simcamp"},
-{"name":"sd","bild":false,"minuten":70,"args":"--host --port=7000 --simbot=9"},
-{"name":"m1","bild":false,"minuten":70,"args":"--host --port=7000 --anfang --simbotmensch --echt --minuten=60"},
-{"name":"m2","bild":false,"minuten":45,"args":"--host --port=7000 --anfang --ab2tief --simbotmensch --echt --minuten=35"},
-{"name":"m3","bild":false,"minuten":25,"args":"--host --port=7000 --anfang --ab3 --simbotmensch --echt --minuten=14"},
-{"name":"m4","bild":false,"minuten":25,"args":"--host --port=7000 --anfang --ab3 --simbotmensch --echt --minuten=14 --gastnach=0.1"},
-{"name":"m5","bild":false,"minuten":45,"args":"--host --port=7000 --anfang --ab4 --simbotmensch --echt --minuten=35"},
-{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"}]
+[{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},
+{"name":"koop","bild":false,"minuten":18,"args":"--host --port=7000 --koopzwei"},
+{"name":"wz","bild":false,"minuten":18,"args":"--host --port=7000 --waechterzwei"},
+{"name":"m3","bild":false,"minuten":12,"args":"--host --port=7000 --anfang --ab3 --simbotmensch --echt --minuten=6"},
+{"name":"m4","bild":false,"minuten":12,"args":"--host --port=7000 --anfang --ab3 --simbotmensch --echt --minuten=6 --gastnach=0.1"},
+{"name":"kurz","bild":false,"minuten":20,"args":"--host --port=7000 --simbot=5"}]
