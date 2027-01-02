@@ -176,6 +176,7 @@ func _pc() -> void:
 				lp.yaw += 0.2
 			"laufen", "rennen":
 				await _pc_vor(0.8)
+				lp.yaw += 0.9  # gleich neben dem Startplatz steht ein Totem im Weg
 			"felled", "dick":
 				if tu.ziel_baum >= 0:
 					await _pc_hack(tu.ziel_baum)
@@ -460,7 +461,7 @@ func _benutzen(z: Vector3) -> void:
 		for w in 6:
 			_hin(z, abstand, w * TAU / 6.0)
 			await _warte(0.35)
-			if main.interact.ziel.is_empty():
+			if main.interact.ziel.is_empty() or str(main.interact.ziel[0]) == "fk":  # Tafeln, die nur daneben stehen
 				continue
 			var war: String = str(main.interact.ziel) + " " + str(main.interact.text)
 			await _tipp("benutzen")
