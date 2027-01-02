@@ -1,21 +1,20 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 222
-Bäume: 223350  ms: 12531
-Welt gebaut in 27130 ms
+Bäume: 223350  ms: 11149
+Welt gebaut in 22143 ms
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 222
-Bäume: 223350  ms: 12983
-Welt gebaut in 28443 ms
+Bäume: 223350  ms: 11630
+Welt gebaut in 23247 ms
 NACHTZWEI 0 ok   schlafwandler beginnt
 NACHTZWEI 1 ok   schlafwandler ist beim Gast da
 NACHTZWEI 1 ok   hält die Hand
-SPUR 0 gast (13.4, 0.0, 376.8) wandler (12.1, 0.0, 376.0) bett (56.5, 0.0, 383.1) ph hand um mich [["/root/Main/Players/1738361365", []]]
-SPUR 25 gast (24.5, 0.0, 378.2) wandler (22.2, 0.0, 378.1) bett (56.5, 0.0, 383.1) ph hand um mich [["/root/Main/@StaticBody3D@10819", [&"tree_index"]], ["/root/Main/Players/1738361365", []]]
-SPUR 50 gast (35.4, 0.0, 381.9) wandler (33.1, 0.0, 381.8) bett (56.5, 0.0, 383.1) ph hand um mich [["/root/Main/Players/1738361365", []]]
-SPUR 75 gast (46.6, 0.0, 382.6) wandler (44.5, 0.0, 382.5) bett (56.5, 0.0, 383.1) ph hand um mich [["/root/Main/Players/1738361365", []]]
-SPUR 100 gast (56.4, 0.0, 382.2) wandler (56.5, 0.0, 383.1) bett (56.5, 0.0, 383.1) ph bett um mich [["/root/Main/Players/1738361365", []]]
+SPUR 0 gast (25.3, 0.0, 348.6) wandler (24.0, 0.0, 349.0) bett (64.2, 0.0, 349.0) ph hand um mich [["/root/Main/Players/1335871897", []]]
+SPUR 25 gast (36.1, 0.0, 348.4) wandler (33.8, 0.0, 348.2) bett (64.2, 0.0, 349.0) ph hand um mich [["/root/Main/@StaticBody3D@10803", [&"tree_index"]], ["/root/Main/Players/1335871897", []]]
+SPUR 50 gast (47.3, 0.0, 348.7) wandler (45.2, 0.0, 348.7) bett (64.2, 0.0, 349.0) ph hand um mich [["/root/Main/@StaticBody3D@11105", [&"tree_index"]], ["/root/Main/Players/1335871897", []]]
+SPUR 75 gast (58.1, 0.0, 348.9) wandler (55.7, 0.0, 348.9) bett (64.2, 0.0, 349.0) ph hand um mich [["/root/Main/Players/1335871897", []]]
 NACHTZWEI 0 ok   schlafwandler geschafft, Gast bekommt den Dank (zu)
 NACHTZWEI 1 ok   zugedeckt (zu, noch 0.0 m, Gast 2.0 m)
 NACHTZWEI 0 ok   gespenst beginnt
@@ -25,28 +24,28 @@ NACHTZWEI 1 ok   Bettina spukt
 NACHTZWEI 0 ok   gespenst geschafft, Gast bekommt den Dank (froh)
 NACHTZWEI 0 ok   polarlicht beginnt
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
-NACHTZWEI 1 ok   polarlicht ist beim Gast da
 
+NACHTZWEI 1 ok   polarlicht ist beim Gast da
 Dschungelsäge Version 222
-Bäume: 223350  ms: 14315
-Welt gebaut in 31517 ms
+Bäume: 223350  ms: 12926
+Welt gebaut in 25784 ms
+NACHTZWEI 2 ok   sieht, was gerade los ist (polarlicht)
 NACHTZWEI 0 ok   polarlicht geschafft, Gast bekommt den Dank (ende)
 NACHTZWEI 1 ok   drei Mal geerntet
 NACHTZWEI 0 ok   nachtparty beginnt
-NACHTZWEI 2 ok   sieht, was gerade los ist (nachtparty)
 NACHTZWEI 1 ok   nachtparty ist beim Gast da
 NACHTZWEI 1 ok   Igel lässt herein (party)
-NACHTZWEI 1 ok   Finale
 NACHTZWEI 0 ok   nachtparty geschafft, Gast bekommt den Dank (finale)
+NACHTZWEI 1 ok   Finale
 NACHTZWEI 0 ok   mondleiter beginnt
 NACHTZWEI 1 ok   mondleiter ist beim Gast da
-RIESEN217 steht in Zone 4
 NACHTZWEI 1 ok   Leiter fertig
-NACHTZWEI 1 ok   Gast ist oben (76.1)
+RIESEN217 steht in Zone 4
+NACHTZWEI 1 ok   Gast ist oben (75.9)
 NACHTZWEI 1 ok   zu zweit im Korb (2)
 NACHTZWEI 0 ok   mondleiter geschafft, Gast bekommt den Dank (fertig)
 NACHTZWEI 2 ok   sieht das Ende vom Mond
-NACHTZWEI 2 ok   kennt den Stand der Nacht { "zuletzt": 4, "weg_schlafwandler": 1, "schlafwandler": 1, "weg_gespenst": 1, "gespenst": 1, "weg_polarlicht": 1, "himmel": 41, "polarlicht": 1, "weg_nachtparty": 1, "nachtparty": 1, "weg_mondleiter": 1, "leiter": 0, "mondleiter": 1 }
+NACHTZWEI 2 ok   kennt den Stand der Nacht { "zuletzt": 4, "weg_schlafwandler": 1, "schlafwandler": 1, "weg_gespenst": 1, "gespenst": 1, "weg_polarlicht": 1, "himmel": 20, "polarlicht": 1, "weg_nachtparty": 1, "nachtparty": 1, "weg_mondleiter": 1, "leiter": 0, "mondleiter": 1 }
 NACHTZWEI 1 ok   Gast ist wieder unten (0.0)
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
@@ -69,4 +68,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=288
+FERTIG code=0 sekunden=275
