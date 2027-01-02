@@ -223,6 +223,7 @@ func _host() -> void:
 	await _gleich([ada, ben], "stuempfe(%s)" % [gruppe], stuempfe(gruppe), "die Stümpfe")
 	# sitzen mit vollem Rucksack
 	var voll: int = main.bag_cap(ada)
+	main.buffs.get_or_add(ada, {})["monkey"] = 1e9   # sonst klauen zwei Affen ihr in zwei Sekunden zwei Stämme, das gehört zum Spiel
 	main._set_carry_list(ada, range(voll).map(func(_k): return [1, 5.0, 1]))
 	await _sieht(ada, "main.local_player.set(\"global_position\", %s)" % var_to_str(bo + Vector3(0, 0.3, 3.0)))
 	await _warte(2.0)

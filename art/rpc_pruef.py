@@ -7,6 +7,7 @@ import glob, os, re, sys
 
 WURZEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 NUR_WIRT = ("frage.gd",)  # läuft nur beim Gastgeber, er fragt sich selbst
+NUR_GAST = ("req_hello", "req_steam_gast")  # main._on_connected, läuft nur beim Gast
 GODOT = set("""play stop start bind call emit append add remove insert clear get set has find reset update size show hide connect wait pop push load save open close format hash name text color length count sort fill slice queue_free draw setup""".split())  # so heißen auch Funktionen der Engine
 AUF, ZU = "([{", ")]}"
 
@@ -113,7 +114,7 @@ def main():
     netz = {n for n, l in ueberall.items() if any(f["rpc"] for f in l)}
     schlecht, zahl = [], 0
     for d, t in texte.items():
-        for m in re.finditer(r"(?<![\w])((?:[\w\]\)]+\s*\.\s*)*)(\w+)\.rpc(_id)?\s*\(|(?<![\w.])((?:[\w]+\.)*)(\w+)\s*\(", t):
+        for m in re.finditer(r"(?<![\w])((?:[\w\]\)]+\s*\.\s*)*)(\w+)\.rpc(_id)?[ \t]*\(|(?<![\w.])((?:[\w]+\.)*)(\w+)[ \t]*\(", t):
             fern = m.group(2) is not None
             vor, name = (m.group(1) or "", m.group(2)) if fern else (m.group(4) or "", m.group(5))
             if not fern and (name not in ueberall or re.search(r"func\s+$", t[:m.start()][-12:])):
@@ -153,7 +154,7 @@ def main():
                 schlecht.append(f"{d}:{zeile} {vor}{name}: {len(arg)} Angaben, gebraucht " + " oder ".join(sorted({f"{f['min']}..{f['max']} ({f['d']})" for f in wahl}))); continue
             if not any(all(passt(art(a), w) for a, w in zip(arg, f["arten"])) for f in gut):
                 schlecht.append(f"{d}:{zeile} {vor}{name}: falsche Art {[art(a) for a in arg]}, gebraucht {gut[0]['arten']} ({gut[0]['d']})")
-            if wer == "1" and not d.endswith("_zweit.gd") and d not in NUR_WIRT and "is_server()" not in t[max(0, m.start() - 900):m.start()]:
+            if wer == "1" and not d.endswith("_zweit.gd") and d not in NUR_WIRT and name not in NUR_GAST and "is_server()" not in t[max(0, m.start() - 900):m.start()]:
                 anm = [f["anm"] for f in gut]
                 if not any("any_peer" in a for a in anm):
                     schlecht.append(f"{d}:{zeile} {vor}{name}: geht an den Gastgeber, aber ohne any_peer ({gut[0]['d']})")
