@@ -351,14 +351,6 @@ func vor(p: Vector3, weit: float) -> Vector3:
 ## Knoten auf seinen Plan-Platz stellen (Mitte von platz = Mitte der Fläche). false = kein Platz im Plan, selbst suchen.
 ## neu_ok: Unbekanntes (neue Gebäude) darf einen freien Bauplatz nehmen.
 func hin(n: Node3D, platz: AABB, neu_ok := false) -> bool:
-	var __a := Time.get_ticks_usec()
-	var __r = _x_hin(n, platz, neu_ok)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  lagerplan.hin"] = int(main.mt_log.get("  lagerplan.hin", 0)) + __k
-	return __r
-
-
-func _x_hin(n: Node3D, platz: AABB, neu_ok := false) -> bool:
 	var nm := str(n.name)
 	var e: Array = []
 	if PLAN.has(nm):

@@ -41,13 +41,6 @@ func gefallen() -> bool:
 # ---------------------------------------------------------------- Reihe suchen (Host)
 
 func _lies() -> void:
-	var __a := Time.get_ticks_usec()
-	_x__lies()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  fern_domino._lies"] = int(main.mt_log.get("  fern_domino._lies", 0)) + __k
-
-
-func _x__lies() -> void:
 	var a: Array = main.prog.get("domino214", [])
 	if a.size() < 4 or punkte.size() == a.size() / 2 - 1 and Vector2(a[0], a[1]).distance_to(Vector2(punkte[0].x, punkte[0].z)) < 0.05:
 		return
@@ -74,27 +67,12 @@ func frei(p: Vector3, r := 0.0) -> bool:
 
 
 func _anfang() -> void:
-	var __a := Time.get_ticks_usec()
-	_x__anfang()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  fern_domino._anfang"] = int(main.mt_log.get("  fern_domino._anfang", 0)) + __k
-
-
-func _x__anfang() -> void:
 	var o := Vector3(snappedf(node.position.x, 0.01), 0, snappedf(node.position.z, 0.01))
 	such = {"weg": [[o, atan2(node.global_basis.z.x, node.global_basis.z.z), null]], "best": [], "n": 0, "zu": {}}
 
 
 ## Ein Schritt: vom letzten Punkt aus den besten freien nächsten nehmen, sonst zurück. true = fertig
 func _such_schritt() -> bool:
-	var __a := Time.get_ticks_usec()
-	var __r = _x__such_schritt()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  fern_domino._such_schritt"] = int(main.mt_log.get("  fern_domino._such_schritt", 0)) + __k
-	return __r
-
-
-func _x__such_schritt() -> bool:
 	such.n += 1
 	var weg: Array = such.weg
 	if weg.is_empty() or such.n > 900:
@@ -222,13 +200,6 @@ func dauer() -> float:
 
 
 func aufbau() -> void:
-	var __a := Time.get_ticks_usec()
-	_x_aufbau()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  fern_domino.aufbau"] = int(main.mt_log.get("  fern_domino.aufbau", 0)) + __k
-
-
-func _x_aufbau() -> void:
 	staemme = []
 	if not multiplayer.is_server():
 		_lies()

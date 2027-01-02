@@ -21,6 +21,7 @@ const GELD := 20.0           # x Holzwert der Zone, wie 20 Stämme
 const WOHER := {"banane": "von Bananenstauden im Wald", "melone": "aus dem Wald", "harz": "tropft beim Hacken aus Bäumen", "fisch": "aus dem Teich im Camp", "kohle": "aus der Köhlerei", "pilz": "wachsen im Wald", "kristall": "aus der Mine"}
 
 var node: Node3D = null      # kein Ort im Camp
+var _sucht := {}             # Zone -> true, die Suche läuft oder lief
 var _orte := {}              # Zone -> {p, ry, d: [Dinge], z: Fahne}
 var gebaut := {}             # Zone -> {n, arm, blase, dinge: [Node3D], sig, laterne}
 var laeufe := {}             # Host: peer -> [Zone, Sekunden übrig]
@@ -164,8 +165,16 @@ func ort(z: int) -> Dictionary:
 
 ## Dasselbe im Voraus und in kleinen Stücken (am Stück hielt es das Bild bis zu 60 ms an)
 func ort_vorab(z: int) -> void:
-	if not _orte.has(z):
-		await _suche(z, 1500.0)
+	while not vorab_da(z):
+		await get_tree().process_frame
+
+
+## Steht der Platz fest? Wenn nicht, wird er ab jetzt nebenbei gesucht
+func vorab_da(z: int) -> bool:
+	if not _orte.has(z) and not _sucht.has(z):
+		_sucht[z] = true
+		_suche(z, 1500.0)
+	return _orte.has(z)
 
 
 ## am_stueck: nach so vielen µs kommt erst das nächste Bild. INF = alles sofort, _orte[z] steht, wenn der Aufruf zurück ist

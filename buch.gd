@@ -150,11 +150,16 @@ func _passend(s: String, r: Rect2, gr: int, f: Font) -> int:
 	if r.size.y <= 0.0:
 		return gr
 	var t := tr(s)
-	for g in range(int(gr * 1.25), int(gr * 0.6), -1):
-		var m := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, g, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
-		if m.x <= r.size.x and m.y <= r.size.y * (1.0 if g > gr else 1.3):  # enge einzeilige Felder: die Schrift darf oben und unten etwas überstehen
-			return g
-	return int(gr * 0.6)
+	var g := int(gr * 0.6)
+	var zu_gross := int(gr * 1.25) + 1
+	while zu_gross - g > 1:  # halbieren statt jede Größe zu messen: eine volle Seite hielt das Bild 100 ms an
+		var n := (g + zu_gross) / 2
+		var m := f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, n, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+		if m.x <= r.size.x and m.y <= r.size.y * (1.0 if n > gr else 1.3):  # enge einzeilige Felder: die Schrift darf oben und unten etwas überstehen
+			g = n
+		else:
+			zu_gross = n
+	return g
 
 
 ## Schrift auf einer Seite (Rechteck in Seiten-Pixeln, 600 x 800)

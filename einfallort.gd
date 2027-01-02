@@ -75,14 +75,6 @@ func _such_sanft() -> void:
 
 
 func _platz_merken(o: Dictionary) -> bool:
-	var __a := Time.get_ticks_usec()
-	var __r = _x__platz_merken(o)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  einfallort._platz_merken"] = int(main.mt_log.get("  einfallort._platz_merken", 0)) + __k
-	return __r
-
-
-func _x__platz_merken(o: Dictionary) -> bool:
 	var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
 	if o.is_empty():
 		such_ab = Time.get_ticks_msec() + 60000
@@ -93,14 +85,6 @@ func _x__platz_merken(o: Dictionary) -> bool:
 
 
 func _meide(z: int) -> Array:
-	var __a := Time.get_ticks_usec()
-	var __r = _x__meide(z)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  einfallort._meide"] = int(main.mt_log.get("  einfallort._meide", 0)) + __k
-	return __r
-
-
-func _x__meide(z: int) -> Array:
 	var zl: Node = fk.zonenleute
 	var sp: Node = main.draussen.spaet
 	var meiden: Array = sp._meiden(z) + [[zl.ort(z).p, 5.0], [fk.musikanten.pos(z), 5.0]]

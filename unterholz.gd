@@ -252,13 +252,6 @@ var leer_ := {}                # Mitte -> Radius²
 
 
 func platz_da(p: Vector3, r: float) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_platz_da(p, r)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  unterholz.platz_da"] = int(main.mt_log.get("  unterholz.platz_da", 0)) + __k
-
-
-func _x_platz_da(p: Vector3, r: float) -> void:
 	if leer_.erase(p):
 		main.funktionen.pflanzen_neu(p, r)
 

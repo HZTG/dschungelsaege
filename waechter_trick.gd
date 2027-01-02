@@ -226,13 +226,6 @@ func ende() -> void:
 
 
 func host_tick(delta: float) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_host_tick(delta)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  waechter_trick.host_tick"] = int(main.mt_log.get("  waechter_trick.host_tick", 0)) + __k
-
-
-func _x_host_tick(delta: float) -> void:
 	if art == "":
 		return
 	if not main.specials.has(id) or float(main.specials[id].hp) <= 0.0:
