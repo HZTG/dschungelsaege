@@ -739,7 +739,7 @@ func _neu(k: String, art: String) -> Dictionary:
 	_geruest(s, b, t)
 	_teil(n, "Baumaterial", Vector3(clampf(tl.x + 3.4, -b * 0.5 + 4.4, b * 0.5 - 1.2), 0, -t * 0.5 - 0.9), 0.15) if b > 5.0 else null
 	s["leute"] = []
-	_arbeiter(s, "affe", Vector3(b * 0.5 + 0.15, 0, 0.0), PI / 2, 0)
+	_arbeiter(s, "affe", Vector3(s.vorn.x + s.breit * 0.5 + 0.15, 0, 0.0), PI / 2, 0)
 	if b > 9.0:
 		_saeger(s, Vector3(b * 0.5 - 1.7, 0, -t * 0.5 - 1.35))
 	if b > 7.0:
@@ -810,6 +810,8 @@ func _geruest(s: Dictionary, b: float, t: float) -> void:
 		b = clampf(mass.size.x + 1.4, 2.0, b)
 		t = clampf(mass.size.z + 1.4, 2.0, t)
 		mitte = Vector3(mass.get_center().x, 0, mass.get_center().z)
+	s["vorn"] = mitte + Vector3(0, 0, -t * 0.5 - 0.3)   # hier hämmern sie
+	s["breit"] = b
 	for l in stock:
 		var xf := []
 		for seite in 4:
@@ -1003,6 +1005,12 @@ func _an(mi: Node3D, wurzel: Node3D) -> bool:
 	return true
 
 
+## Der kleine Stand, solange von der Station noch nicht mehr dasteht (stationswuchs.gd), sonst null
+func klein_stand(k: String) -> Node3D:
+	var w: Node = main.funktionen.stationswuchs if main.funktionen else null
+	return w.stand[k] if w and w.stand.has(k) and w.da.get(k, 0) == 1 else null
+
+
 ## Zerlegt die Vorbilder in Bänder: jedes Dreieck kommt nach seiner Höhe dran, so wachsen Wände vor dem Dach
 func _puppe(k: String, stufe := 0) -> Dictionary:
 	var wurzel := Node3D.new()
@@ -1071,7 +1079,10 @@ func _puppe(k: String, stufe := 0) -> Dictionary:
 				mi.global_transform = v[1]
 	# Update 225: so groß ist das Gebäude von seinem Platz aus gesehen, danach richtet sich das Gerüst
 	var mass := AABB()
+	var stand := klein_stand(k) if stufe <= 1 else null
 	for v in vor:
+		if stand and v[2] != null and not stand.is_ancestor_of(v[2]):
+			continue   # Bretterstapel und Preistafel am Rand zählen nicht, sonst wird es wieder riesig
 		var m: AABB = (g[0] as Transform3D).affine_inverse() * v[1] * (v[0] as Mesh).get_aabb()
 		mass = m if mass.size == Vector3.ZERO else mass.merge(m)
 	return {"n": wurzel, "baender": baender, "box": box, "hoch": h, "an": 0, "mass": mass}
@@ -1223,9 +1234,9 @@ func zeigen(k: String, g: Array) -> void:
 	main.add_child(s.n)
 	s.n.global_transform = g[0]
 	_geruest(s, g[1], g[2])
-	s.leute.append(main.funktionen.bauchef.figur(s.n, Vector3(-g[1] * 0.25, 0, -g[2] * 0.5 - 0.3), PI))
+	s.leute.append(main.funktionen.bauchef.figur(s.n, s.vorn - Vector3(s.breit * 0.25, 0, 0), PI))
 	film_k = k
-	_arbeiter(s, "affe", Vector3(g[1] * 0.2, 0, -g[2] * 0.5 - 0.3), PI, 0)
+	_arbeiter(s, "affe", s.vorn + Vector3(s.breit * 0.2, 0, 0), PI, 0)
 	var merk := {"zu": 0.0, "fertig": false}
 	var tick := func(t: float) -> void:
 		var d: float = t - merk.zu

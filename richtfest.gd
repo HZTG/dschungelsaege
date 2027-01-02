@@ -146,6 +146,8 @@ func dach(was: String) -> Vector3:
 	var best: MeshInstance3D
 	var hoch := 0.0
 	var teile: Array = main.baustellen.s_wurzeln.get(was, []).filter(func(x): return is_instance_valid(x))
+	if main.baustellen.klein_stand(was):
+		teile = [main.baustellen.klein_stand(was)]
 	for c in teile if not teile.is_empty() else _haus(was):
 		if not is_instance_valid(c):
 			continue
@@ -403,7 +405,9 @@ func posen() -> void:
 			_von_oben(vorn(-4.5, 6.5) + Vector3(0, 3.0, 0), vorn(0.3, 2.0) + Vector3(0, 1.0, 0))
 			while t < float(e[2]):
 				await get_tree().process_frame])
-	for was in ["taverne", "schmiede", "badehaus", "museum", "lager", "brunnen"]:
+	main.funktionen.orte_alle = true   # sonst fehlt das Haus, auf das der Kranz soll
+	main.unlocked_zone = main.MAX_ZONE
+	for was in ["taverne", "schmiede", "badehaus", "museum", "lager", "brunnen", "muehle", "halle"]:
 		main.shot_posen.append(["rf_dach_" + was, func():
 			los(was)
 			await get_tree().create_timer(5.0).timeout
