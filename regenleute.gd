@@ -8,18 +8,27 @@ const LP := preload("res://lagerplan.gd")
 const PASSANTEN := preload("res://passanten.gd")
 const FIG := preload("res://figuren.gd")
 const LEUTE := 11
+const ZEIGT := [4, 7, 11]      # so viele davon je Grafik-Stufe: einer kostet 30 Zeichen-Aufrufe
 const NAH := 46.0              # so weit von der Mitte sind die Türen, zwischen denen gerannt wird
 const WEIT := 130.0            # weiter weg vom Camp passiert nichts
 const TEMPO := 6.2
 const TANZ_S := 75.0
+## Jeder dritte ruft beim Rennen etwas. Der unter dem Eimer hat seine eigenen Sorgen
+const RUFT := ["Ich bin aus Zucker!", "Meine Frisur! Ach nee, hab ja keine.", "Wer hat den Himmel angelassen?", "Ich dusche nur sonntags!", "Nicht von oben! Da bin ich kitzlig!"]
+const RUFT_EIMER := ["Wer hat das Licht ausgemacht?", "Bin ich schon da?"]
+const RUFT_WAESCHE := "Rettet die Unterhosen!"
 
 var leute: RefCounted
 var taenzer := {}              # {f, t, ort, pfuetze}
 var leinen: Array = []         # [{n: Wäsche, xf}]
 var drin := false              # die Wäsche ist drin
 var nass := false
+var nr_ := 0
+var nummer := 0                # der wievielte Schauer, vom ersten Tropfen an: sonst tanzt er bei späten Gästen woanders
+var tuer_orte: Array = []
 var takt := 0.0
 var gesucht := false           # Leinen schon gesucht?
+var gesehen := false           # dieser Schauer war schon dran
 var zeigen := false            # nur für Bilder: es regnet auf jeden Fall
 var netze := {}
 
@@ -91,12 +100,15 @@ func _process(delta: float) -> void:
 	if not gesucht and main.campschmuck and not main.campschmuck.stellen.is_empty():
 		_waesche()
 	var da: bool = main._flat(main.local_player.global_position).distance_to(LP.MITTE) < WEIT
-	if regnet() != nass:
-		nass = not nass
-		if nass and da:
-			schauer(main.draussen.klima.tage() * 8 + int(main.day_time * 3.0))
-		elif not nass:
-			trocken()
+	if nass and not regnet():
+		trocken()
+		gesehen = false
+	if regnet() and not nass:
+		nummer = main.draussen.klima.tage() * 8 + int(main.day_time * 3.0)
+	nass = regnet()
+	if nass and da and not gesehen:  # einmal je Schauer, auch wenn man erst mittendrin ins Camp kommt
+		gesehen = true
+		schauer(nummer)
 	elif not da and leute:
 		leute.leeren()
 		_taenzer_weg()
@@ -106,6 +118,7 @@ func _process(delta: float) -> void:
 func schauer(nr: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(nr * 17 + 5)
+	nr_ = nr
 	if leute:
 		leute.leeren()
 	leute = PASSANTEN.new(main)
@@ -118,10 +131,17 @@ func schauer(nr: int) -> void:
 		var ziele: Array = t.filter(func(z): return z.distance_to(von) > 12.0 and z.distance_to(von) < 48.0)
 		if ziele.is_empty():
 			continue
-		var f: Dictionary = leute.dazu(i, von, ziele[rng.randi() % ziele.size()], 0.3 + i * 0.9)
+		var ziel: Vector3 = ziele[rng.randi() % ziele.size()]
+		if i >= ZEIGT[clampi(int(main.cfg.quality), 0, 2)]:  # gewürfelt wird trotzdem, sonst tanzt er bei jedem woanders
+			continue
+		var f: Dictionary = leute.dazu(i, von, ziel, 0.3 + i * 0.9)
 		f["weg"] = true   # hinter der Tür ist er weg
 		_schutz(f, i)
+		for mi in f.k.find_children("*", "MeshInstance3D", true, false):  # bei Regen ist die Sonne weg: nur der Rumpf wirft Schatten
+			if mi != f.k.get_child(0):
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_waesche_rein(rng)
+	rng.seed = hash(nr * 17 + 6)   # eigener Würfel: er tanzt bei allen am selben Fleck, auch wenn die Wäsche schon drin war
 	_taenzer_los(nr, rng)
 
 
@@ -140,6 +160,8 @@ func trocken() -> void:
 
 ## Haustüren rund um den Platz
 func tueren() -> Array:
+	if not tuer_orte.is_empty():
+		return tuer_orte.duplicate()
 	var aus := []
 	for k in LP.PLAN:
 		var e: Array = LP.PLAN[k]
@@ -148,7 +170,8 @@ func tueren() -> Array:
 		var p: Vector3 = LP.ort(k) + Basis(Vector3.UP, LP.dreh(k)) * Vector3(0, 0, -float(e[4]) * 0.5 - 0.7)
 		if p.distance_to(LP.MITTE) < NAH and main.lplan.flaeche(p, "", 0.2) == "":
 			aus.append(p)
-	return aus
+	tuer_orte = aus
+	return aus.duplicate()
 
 
 # ---------------------------------------------------------------- Über dem Kopf
@@ -175,6 +198,8 @@ func _netz(was: String) -> ArrayMesh:
 			b.loft([BK.ring(Vector3(0, 0.0, 0), 0.36, 10), BK.ring(Vector3(0, 0.5, 0), 0.28, 10)], BK.f("8d98a3"), true, false)
 			b.loft([BK.ring(Vector3(0, 0.02, 0), 0.34, 10), BK.ring(Vector3(0, 0.48, 0), 0.26, 10)], BK.f("4c545c"), false, false)
 			b.loft([BK.ring(Vector3(0, 0.0, 0), 0.38, 10), BK.ring(Vector3(0, 0.05, 0), 0.375, 10)], BK.f("6d7780"), false, false)
+		"stiel":
+			b.rohr([Vector3(0, 0.1, 0), Vector3(0, -1, 0)], [0.028, 0.028], 5, BK.f("7d5230"))
 		"buendel":
 			b.kugel(Vector3.ZERO, 0.3, [BK.f("d8463c"), BK.f("f6efe0"), BK.f("3f78c2"), BK.f("f2c33c")], 9, 5, Vector3(1.2, 0.8, 0.9))
 			b.kiste(Vector3(0.2, -0.22, 0.05), Vector3(0.14, 0.35, 0.05), BK.f("f6efe0"), Vector3(0.2, 0, 0.3))
@@ -190,6 +215,32 @@ func _schutz(f: Dictionary, i: int) -> void:
 	mi.position = Vector3(0, oben + 0.05, 0) if was != "eimer" else Vector3(0, oben - 0.42, 0)
 	f.k.add_child(mi)
 	f["schutz"] = was
+	if was == "brett":
+		for arm in [f.arm_l, f.arm_r]:
+			_stiel(arm, f.hand, Vector3(2.85, 0, 0), mi.position.y)
+	if was == "eimer" or i % 3 == 0:
+		_ruft(f, (RUFT_EIMER if was == "eimer" else RUFT)[(nr_ + i) % (2 if was == "eimer" else RUFT.size())], 1.2 + i * 0.9)
+
+
+## Das Brett liegt höher, als die kurzen Arme reichen: ein Stock von der Faust bis ans Brett. y zählt im Raum über dem Arm
+func _stiel(arm: Node3D, hand: Vector3, haltung: Vector3, y: float) -> MeshInstance3D:
+	var dreh := Basis.from_euler(haltung)
+	var mi := MeshInstance3D.new()
+	mi.mesh = _netz("stiel")
+	mi.position = hand
+	mi.scale.y = maxf(0.05, (y - arm.position.y - (dreh * hand).y) / (dreh * Vector3.DOWN).y)
+	arm.add_child(mi)
+	return mi
+
+
+## Eine Blase über seinem Kopf, in Sekunde s, für 3 Sekunden
+func _ruft(f: Dictionary, satz: String, s: float) -> void:
+	_in(s, func():
+		if is_instance_valid(f.n) and f.n.visible:
+			var b: Label3D = fk.blase(f.n, 2.6)
+			b.text = satz
+			b.visible = true
+			b.create_tween().tween_callback(b.queue_free).set_delay(3.0))
 
 
 func _haelt(f: Dictionary) -> void:
@@ -201,8 +252,9 @@ func _haelt(f: Dictionary) -> void:
 		f.arm_r.rotation = Vector3(1.5 - 0.3 * w, 0, -0.1)
 		f.k.rotation.z = 0.12 * w
 	else:
-		f.arm_l.rotation = Vector3(2.85 + 0.08 * w, 0, -0.25)
-		f.arm_r.rotation = Vector3(2.85 - 0.08 * w, 0, 0.25)
+		var breit := 0.0 if f.schutz == "brett" else 0.25   # am Stock gerade hoch, sonst steht er neben dem Brett
+		f.arm_l.rotation = Vector3(2.85 + 0.08 * w, 0, -breit)
+		f.arm_r.rotation = Vector3(2.85 - 0.08 * w, 0, breit)
 		f.k.rotation = Vector3(-0.16, 0, 0.04 * w)
 
 
@@ -212,6 +264,8 @@ func helfer(v: Dictionary, n: Node3D) -> void:
 	if not nass or not n.visible or main._flat(n.global_position).distance_to(LP.MITTE) > 75.0:
 		if b != null and is_instance_valid(b):
 			b.visible = false
+			if v.get("regenstiel"):
+				v.regenstiel.visible = false
 		return
 	if b == null or not is_instance_valid(b):
 		b = MeshInstance3D.new()
@@ -221,7 +275,12 @@ func helfer(v: Dictionary, n: Node3D) -> void:
 		var koerper := n.get_child(0) as MeshInstance3D
 		b.position.y = (koerper.mesh.get_aabb().end.y if koerper and koerper.mesh else 1.7) + 0.08
 		v["regenbrett"] = b
+		if v.arm is MeshInstance3D and v.arm.mesh and int(v.kind) != 5:
+			var h := Vector3(0, v.arm.mesh.get_aabb().position.y + 0.08, 0)
+			v["regenstiel"] = _stiel(v.arm, h, Vector3(2.8, v.arm.rotation.y, v.arm.rotation.z), b.position.y)
 	b.visible = int(v.state) != 4
+	if v.get("regenstiel"):
+		v.regenstiel.visible = b.visible
 	b.rotation.z = 0.05 * sin(float(v.t))
 	if v.arm and b.visible and int(v.kind) != 5:
 		v.arm.rotation.x = 2.8
@@ -252,6 +311,8 @@ func _waesche_rein(rng: RandomNumberGenerator) -> void:
 			if not t.is_empty():
 				var f: Dictionary = leute.dazu(k, t[0], vor, 0.5)
 				var heim: Vector3 = t[0]
+				if k == 0:
+					_ruft(f, RUFT_WAESCHE, 1.0)
 				spaet = 0.8 + t[0].distance_to(vor) / TEMPO
 				_in(spaet + 1.0, func():
 					if leute and is_instance_valid(f.n):
@@ -276,10 +337,11 @@ func _in(s: float, f: Callable) -> void:
 
 func _tanzplatz(rng: RandomNumberGenerator) -> Vector3:
 	var a := rng.randf() * TAU
+	var besetzt: Array = [main.dorf.spot_pos(), main.geschichten.opa_pos(), main.hmarkt.bank.global_position, LP.MITTE + main.anfang.ZELT_ORT, LP.MITTE + main.anfang.MEISTER_ORT]
 	for k in 60:
 		var r := 8.0 + 0.25 * k
 		var p: Vector3 = LP.MITTE + Vector3(cos(a + k * 0.7), 0, sin(a + k * 0.7)) * r
-		if p.distance_to(main._flat(main.drum_p)) > 9.0 and main.lplan.flaeche(p, "", 1.3) == "" and not main.lplan.deko_nah(p, 1.6) and not LP.kreis_nah(p, 1.8) and main.lplan.frei_bis(p + Vector3(1.2, 0, 0), p - Vector3(1.2, 0, 0)) and main.lplan.frei_bis(p + Vector3(0, 0, 1.2), p - Vector3(0, 0, 1.2)):
+		if p.distance_to(main._flat(main.drum_p)) > 9.0 and besetzt.all(func(b): return p.distance_to(main._flat(b)) > 3.0) and main.lplan.flaeche(p, "", 1.3) == "" and not main.lplan.deko_nah(p, 1.6) and not LP.kreis_nah(p, 1.8) and main.lplan.frei_bis(p + Vector3(1.2, 0, 0), p - Vector3(1.2, 0, 0)) and main.lplan.frei_bis(p + Vector3(0, 0, 1.2), p - Vector3(0, 0, 1.2)):
 			return p
 	return Vector3.INF
 
@@ -362,6 +424,7 @@ func posen() -> void:
 	main.shot_posen.append(["regen_tanz", func():
 		main.day_time = 0.5
 		zeigen = true
+		gesehen = false
 		main.world_event = "regen"
 		main.event_left = 900.0
 		main._pose(LP.MITTE + Vector3(0, 0.1, 12), LP.MITTE, 0.0)
@@ -371,7 +434,7 @@ func posen() -> void:
 	for w in ["brett", "blatt", "eimer"]:
 		main.shot_posen.append(["regen_" + w, func():
 			schauer(5)
-			set_process(false)   # fürs Bild von Hand weiterdrehen und dann anhalten
+			process_mode = Node.PROCESS_MODE_DISABLED   # fürs Bild von Hand weiterdrehen und dann anhalten
 			for i in 110:
 				leute.tick(0.05, 0.0, 0.0, true)
 				for f in leute.liste:
@@ -381,9 +444,35 @@ func posen() -> void:
 					var n: Node3D = wer[0].n
 					_blick(n.position + Vector3(0, 1.0, 0), -n.basis.z.normalized() * 4.2 + n.basis.x * 1.4 + Vector3(0, 0.8, 0))
 					break])
+	main.shot_posen.append(["regen_helfer", func():
+		process_mode = Node.PROCESS_MODE_INHERIT
+		nass = true
+		for kind in 5:
+			var n: Node3D = main._make_helper(kind)
+			main.add_child(n)
+			n.global_position = LP.MITTE + Vector3(kind * 1.7 - 3.4, 0, 11)
+			n.rotation.y = PI
+			helfer({"node": n, "arm": n.get_node_or_null("arm"), "kind": kind, "state": 1, "t": 0.0}, n)
+		_blick(LP.MITTE + Vector3(0, 1.2, 11), Vector3(0.8, 0.6, 5.6))])
+	main.shot_posen.append(["regen_ruf", func():   # rennt fürs Bild auf der Stelle, dort, wo sonst getanzt wird
+		process_mode = Node.PROCESS_MODE_INHERIT
+		zeigen = true
+		main.world_event = "regen"
+		main.event_left = 900.0
+		main._pose(LP.MITTE + Vector3(0, 0.1, 12), LP.MITTE, 0.0)
+		await get_tree().create_timer(1.5).timeout
+		_taenzer_weg()
+		leute.leeren()
+		leute.tempo = 0.01
+		var rng := RandomNumberGenerator.new()
+		var o := _tanzplatz(rng)
+		var f: Dictionary = leute.dazu(0, o, o + (LP.MITTE - o).normalized() * 6.0)
+		_schutz(f, 0)
+		_blick(o + Vector3(0, 1.5, 0), (LP.MITTE - o).normalized().rotated(Vector3.UP, 0.4) * 4.5 + Vector3(0, 0.6, 0))
+		await get_tree().create_timer(1.5).timeout])
 	for dran in [true, false]:
 		main.shot_posen.append(["waesche_" + ("haengt" if dran else "rein"), func():
-			set_process(true)
+			process_mode = Node.PROCESS_MODE_INHERIT
 			if leinen.is_empty():
 				return
 			leinen.sort_custom(func(a, b): return a.xf.origin.distance_to(LP.MITTE) < b.xf.origin.distance_to(LP.MITTE))
