@@ -450,6 +450,15 @@ func masse(key: Vector2i) -> Array:
 	return out
 
 
+## Sucht die Landmarken, die weg_vom_ort(p) braucht, bis zur Uhrzeit ende (Mikrosekunden). true = alle da
+func ringsum_bekannt(p: Vector3, ende: int) -> bool:
+	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+	for i in 9:
+		if not vorrechnen(k0 + Vector2i(i % 3 - 1, i / 3 - 1), ende):
+			return false
+	return true
+
+
 ## main._spawn_random_special: Besondere Bäume nicht mitten in eine Landmarke setzen
 func weg_vom_ort(p: Vector3, r: float) -> Vector3:
 	if main.draussen:  # Update 149
@@ -539,14 +548,12 @@ func _stream(pp: Vector3, in_hoehle: bool) -> void:
 				best = k
 	if best.x == 999999:
 		return
-	var neu := 0  # erst die Orte ringsum ausrechnen (je Takt höchstens zwei), dann bauen: kein Ruckler
+	var ende := Time.get_ticks_usec() + 3000  # erst die Orte ringsum ausrechnen (je Bild höchstens 3 ms), dann bauen: kein Ruckler
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
-			if not _site_cache.has(best + Vector2i(dx, dz)):
-				site(best + Vector2i(dx, dz))
-				neu += 1
-				if neu >= 2:
-					return
+			if not _site_cache.has(best + Vector2i(dx, dz)) and not vorrechnen(best + Vector2i(dx, dz), ende):
+				scan_t = 0.0  # im nächsten Bild weiter
+				return
 	bloecke[best] = _bau_block(best)
 
 

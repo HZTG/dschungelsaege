@@ -6,6 +6,7 @@ extends RefCounted
 const WF := preload("res://wegfrei.gd")
 const ABSTAND := 7.0
 const FELD := 4.0
+const SCHRITT_US := 2500      # Update 224: ein Platz brauchte bis 30 ms, beim Betreten jeder neuen Zone ruckelte es eine Sekunde lang
 const KNOCHEN := [3, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18]   # wie fern_skelett.gd ZONEN
 
 var main: Node
@@ -33,7 +34,7 @@ func fertig(z: int) -> bool:
 ## Jedes Bild ein Platz, bis die Zone fertig ist: alles auf einmal hielte das Bild an
 func weiter(z: int) -> void:
 	if not fertig(z):
-		_schritt(z)
+		_schritt(z, Time.get_ticks_usec() + SCHRITT_US)
 
 
 func platz(k: Vector2i, was: String) -> Array:
@@ -61,7 +62,8 @@ func frei(p: Vector3) -> bool:
 	return false
 
 
-func _schritt(z: int) -> void:
+## ende: bis zu dieser Uhrzeit (Mikrosekunden) suchen und im nächsten Bild weitermachen, 0 = am Stück
+func _schritt(z: int, ende := 0) -> void:
 	if not _z.has(z):
 		_z[z] = {"stiefel": {}, "versteck": {}, "schwer": {}, "ding": {}, "zerhau": {}, "knochen": {}}
 		_meiden[z] = _meiden_in(z)
@@ -79,7 +81,12 @@ func _schritt(z: int) -> void:
 	rng.seed = hash("%s%d" % [w[0], z])
 	var start := rng.randi() % int(main.TRAILS)
 	rng.seed = hash("%s%d,%d" % [w[0], z, n])
-	for v in 220:
+	if w.size() > 6:  # angefangen: gleicher Zufall, also auch derselbe Platz
+		rng.state = w[7]
+	for v in range(int(w[6]) if w.size() > 6 else 0, 220):
+		if ende > 0 and Time.get_ticks_usec() > ende:
+			_arbeit[z].push_front(w.slice(0, 6) + [v, rng.state])
+			return
 		if v == 150:  # eng: lieber etwas Kleines als nichts
 			w[2] = 0.65
 		var k: int = (start + n + (v / 30)) % int(main.TRAILS)
@@ -134,12 +141,13 @@ func _frei(p: Vector3, r: float, z: int) -> bool:
 
 ## Kein Stamm und kein Stumpf im Platz, samt Wurzeln. Gefällte zählen mit, sie wachsen nach
 func _baum_frei(p: Vector3, r: float) -> bool:
-	var c := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
 	var q := Vector2(p.x, p.z)
-	for x in range(-1, 2):
-		for y in range(-1, 2):
-			for i in main.chunk_trees.get(c + Vector2i(x, y), PackedInt32Array()):
-				if main.t_pos[i].distance_to(q) < r + 0.3 + main._base_r(main.t_zone[i]) * main.SIZE_R[main.t_size[i]] * 1.25:
+	var weit: float = r + 0.3 + main.BAUM_R_MAX * 1.25
+	for x in range(floori((p.x - weit) / main.CHUNK), floori((p.x + weit) / main.CHUNK) + 1):
+		for y in range(floori((p.z - weit) / main.CHUNK), floori((p.z + weit) / main.CHUNK) + 1):
+			for i in main.chunk_trees.get(Vector2i(x, y), PackedInt32Array()):
+				var ab: float = main.t_pos[i].distance_to(q)
+				if ab < weit and ab < r + 0.3 + main._base_r(main.t_zone[i]) * main.SIZE_R[main.t_size[i]] * 1.25:
 					return false
 	return true
 

@@ -135,7 +135,7 @@ func _breite_setzen() -> void:
 
 func _scharf(f: Font) -> Font:
 	var ff := f as FontFile
-	return ff.duplicate() if ff else f
+	return main.ZEICHEN.an(ff.duplicate()) if ff else f
 
 
 ## Fette Schrift der Fenster, auch für die Bücher
@@ -175,8 +175,7 @@ func anpassen() -> float:
 	var g := groesse()
 	var fein := ceilf(g * main.get_window().content_scale_factor * 2.0) * 0.5
 	for f in [schrift, schrift_fett]:
-		if f is FontFile and f.oversampling != fein:
-			f.oversampling = fein
+		main.ZEICHEN.scharf(f, fein)
 	return g
 
 
