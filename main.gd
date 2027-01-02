@@ -3897,6 +3897,14 @@ func spawn_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		return
 	_make_special(id, type, boss, pos, mx, hp)
 	play_sfx("funkeln", null, -6.0)
+	if type == "boss" and hp >= mx and local_player and _flat(local_player.global_position).distance_to(pos) < 90.0:  # Update 223: er wacht auf und steht nicht einfach da
+		var pv: Node3D = specials[id].pivot
+		pv.scale = Vector3(1.0, 0.04, 1.0)
+		var tw := pv.create_tween()
+		tw.tween_property(pv, "scale", Vector3.ONE, 1.8).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		play_sfx("hk_aechz_1", pos + Vector3(0, 4, 0), 4.0, 0.6, false, "Hacken")
+		_shake_near(pos, 0.5, 60.0)
+		chips(pos + Vector3(0, 0.6, 0), Color(0.36, 0.24, 0.14), 40)
 
 
 @rpc("authority", "call_local", "reliable")

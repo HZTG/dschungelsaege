@@ -442,6 +442,8 @@ func _process(delta: float) -> void:
 	if bau_nach > 0.0:
 		_nagel(lp.hammer_t)
 		return
+	if main.funktionen and lp.hand:
+		lp.hand.visible = not main.funktionen.stumpfsitz.axt_weg(lp.peer_id)
 	if main.funktionen and main.funktionen.stumpf.zieht.has(lp.peer_id):  # Update 223: beide Fäuste am Wurzelhaken
 		_ziehen(main.funktionen.stumpf.zieht[lp.peer_id][0])
 		return

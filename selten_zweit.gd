@@ -128,7 +128,7 @@ func _boss(ada: int) -> void:
 	main.boss_acc = 0.0
 	await _bis("er wacht auf", func(): return main.specials.values().any(func(s): return s.type == "boss"), 10.0)
 	await _foto(ada, "boss_1")
-	await _warte(1.0)
+	await _warte(0.4)
 	await _foto(ada, "boss_2")
 	await _warte(1.5)
 	await _foto(ada, "boss_3")
@@ -262,6 +262,7 @@ func _haken(ada: int) -> void:
 		var weit := 12.0 if wer == 1 else 9.0
 		var nah: Array = l[1].filter(func(k): return main.tree_pos(k).distance_to(o) < weit - 0.1)
 		var fern: Array = l[1].filter(func(k): return main.tree_pos(k).distance_to(o) > weit + 0.1)
+		var vorher: int = main.drops.values().filter(func(d): return d.type == "holz" and main._flat(d.node.global_position).distance_to(o) < weit).size() + int(main.carry.get(1, 0)) + int(main.carry.get(ada, 0)) + main.wood_store   # Affen holen sich manchmal welche
 		if wer == 1:
 			fk.stumpf.req_haken(i)
 		else:
@@ -282,9 +283,10 @@ func _haken(ada: int) -> void:
 			continue
 		var bei_ada = await _sieht(ada, "[" + ", ".join(nah.map(func(k): return "main.t_state[%d]" % k)) + "]")
 		_pruef(bei_ada is Array and bei_ada.all(func(x): return x == 3), "bei Ada sind dieselben Stümpfe weg: %s" % [bei_ada])
+		var liegt: int = main.drops.values().filter(func(d): return d.type == "holz" and main._flat(d.node.global_position).distance_to(o) < weit).size()
 		var ich_hab := int(main.carry.get(1, 0))
 		var ada_hat := int(main.carry.get(ada, 0))
-		_pruef(ich_hab + ada_hat + main.wood_store == 14 and z[1] == ada_hat and z[2] == main.wood_store, "alle 14 Stämme sind da: ich %d, Ada %d, Lager %d (Ada sieht %s)" % [ich_hab, ada_hat, main.wood_store, z])
+		_pruef(ich_hab + ada_hat + main.wood_store == vorher and liegt == 0 and z[1] == ada_hat and z[2] == main.wood_store, "alle %d Stämme sind da: ich %d, Ada %d, Lager %d (Ada sieht %s, %d liegen noch)" % [vorher, ich_hab, ada_hat, main.wood_store, z, liegt])
 		main.set_tree_states.rpc(PackedInt32Array(l[1]), 0)
 
 
