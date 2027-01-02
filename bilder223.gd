@@ -14,18 +14,41 @@ func los() -> void:
 		["dorf_im_regen", func():
 			await je.regen_tanz.call()
 			st.guss.schauer(5)
-			for i in 90:
+			for i in 30:
 				st.guss.leute.tick(0.05, 0.0, 0.0, true)
+			var t0: Vector3 = st.guss.taenzer.f.n.position if st.guss.taenzer else LP.MITTE
+			var k := 0
+			for f in st.guss.leute.liste:   # für das Gruppenbild zusammengerückt
+				f.warte = 0.0
+				f.n.visible = true
+				f.n.position = t0 + [Vector3(-2.6, 0, 1.4), Vector3(2.5, 0, 0.6), Vector3(-1.3, 0, 3.0), Vector3(1.5, 0, 2.7), Vector3(-4.3, 0, -0.8), Vector3(4.4, 0, -1.6), Vector3(3.4, 0, 2.9), Vector3(-3.6, 0, 3.2)][k % 8]
+				f.ziel = f.n.position + Vector3(2.0 - k % 3, 0, 9.0)
+				k += 1
+			for i in 4:
+				st.guss.leute.tick(0.02, 0.0, 0.0, true)
 				for f in st.guss.leute.liste:
+					f.n.rotation.y = PI + 0.35 * sin(f.i * 2.0)
 					st.guss._haelt(f)
-			var mitte := Vector3.ZERO
-			var da: Array = st.guss.leute.liste.filter(func(f): return f.n.visible)
-			print("B223 ", da.map(func(f): return [f.n.position, f.get("schutz")]))
-			da.sort_custom(func(a, b): return a.n.position.distance_to(LP.MITTE) < b.n.position.distance_to(LP.MITTE))
-			for f in da.slice(0, 3):
-				mitte += f.n.position / 3.0
-			st.kamera(mitte + Vector3(3.0, 2.6, 8.5), mitte + Vector3(0, 0.9, 0))],
+			st.guss.process_mode = Node.PROCESS_MODE_DISABLED
+			if st.guss.taenzer:
+				st.guss.taenzer.f.n.rotation.y = PI
+			st.kamera(t0 + Vector3(0.6, 1.9, 8.6), t0 + Vector3(0.2, 1.0, 0))],
+		["tanz_von_vorn", func():
+			st.guss.process_mode = Node.PROCESS_MODE_INHERIT
+			await je.regen_tanz.call()
+			await _spielzeit(1.0)
+			st.guss.process_mode = Node.PROCESS_MODE_DISABLED
+			var n: Node3D = st.guss.taenzer.f.n
+			st.kamera(n.position + Vector3(0, 1.0, 0) - n.basis.z.normalized() * 3.6 + Vector3(0.9, 0.5, 0), n.position + Vector3(0, 0.9, 0))],
 		["tanz_in_der_pfuetze", je.regen_tanz], ["brett_ueber_dem_kopf", je.regen_brett], ["blatt_ueber_dem_kopf", je.regen_blatt], ["eimer_ueber_dem_kopf", je.regen_eimer],
+		["nebel_1_0", _nebel.bind(1, 0.0)],
+		["nebel_1_1", _nebel.bind(1, 0.6)],
+		["nebel_1_2", _nebel.bind(1, -0.6)],
+		["nebel_1_3", _nebel.bind(1, 1.2)],
+		["nebel_2_0", _nebel.bind(2, 0.0)],
+		["nebel_2_1", _nebel.bind(2, 0.6)],
+		["nebel_2_2", _nebel.bind(2, -0.6)],
+		["nebel_2_3", _nebel.bind(2, 1.2)],
 		["morgennebel_zone2", je.nebel_z2_30], ["morgennebel_zone5", je.nebel_z5_32], ["morgennebel_zone1", je.nebel_z1_27],
 		["spaene_im_bart", je.spaene_voll], ["spaene_schuetteln", je.spaene_schuettelt], ["voller_rucksack", je.sack_voll], ["voller_rucksack_vorn", je.sack_voll_vorn],
 		["aufwachen_huhn", je.wach_01_huhn], ["aufwachen_eimer", je.wach_05_eimer], ["aufwachen_holz", je.wach_07_holz], ["aufwachen_hahn", je.wach_09_hahn], ["aufwachen_zaehne", je.wach_11_putzen],
@@ -84,3 +107,24 @@ func _spielzeit(s: float) -> void:
 	while s > 0.0:
 		await get_tree().process_frame
 		s -= minf(get_process_delta_time(), 0.133)
+
+
+func _nebel(z: int, w: float) -> void:
+	var st: Node = main.funktionen.stimmung
+	main.unlocked_zone = 3
+	main.world_event = ""
+	main.draussen.klima.force = "trocken"
+	while st.nebel.morgen(main.draussen.klima.tage()) < 1.0:
+		main.prog.get_or_add("klima", {})["tage"] = main.draussen.klima.tage() + 1
+	main.day_time = 0.3
+	var r: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.35)
+	var o: Vector3 = main._at_q(main.trail_angle(1 + (1 if w > 1.0 else 0), r), r)
+	var hin: Vector3 = (o - main._flat(main.CENTER)).normalized().rotated(Vector3.UP, w)
+	main._pose(o + Vector3(0, 0.1, 0), o + hin * 10.0, 0.0)
+	main.zonen.sofort(o)
+	await get_tree().create_timer(7.0).timeout
+	main.day_time = 0.3
+	main._pose(o + Vector3(0, 0.1, 0) + hin * 4.0, o + hin * 14.0, 0.0)
+	main.local_player.model.visible = true
+	main.local_player.rotation.y = atan2(-hin.x, -hin.z)
+	st.kamera(o - hin * 1.5 + Vector3(0, 2.3, 0) + hin.cross(Vector3.UP) * 1.2, o + hin * 9.0 + Vector3(0, 2.2, 0))
