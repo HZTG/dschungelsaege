@@ -4125,11 +4125,11 @@ func _specials_tick(delta: float) -> void:
 	for s in specials.values():
 		golds += 1 if s.type == "gold" else 0
 		bosses += 1 if s.type == "boss" else 0
-	if gold_acc <= 0.0:
+	if gold_acc <= 0.0 and (golds >= 2 or ereignisse.luecke()):
 		gold_acc = randf_range(300.0, 480.0)
 		if golds < 2:
 			_spawn_random_special("gold")
-	if boss_acc <= 0.0:
+	if boss_acc <= 0.0 and (bosses >= 1 or ereignisse.luecke()):
 		boss_acc = randf_range(900.0, 1200.0)
 		if bosses < 1:
 			_spawn_random_special("boss")
@@ -4138,21 +4138,23 @@ func _specials_tick(delta: float) -> void:
 	if unlocked_zone >= 3:
 		juwel_acc -= delta
 	if juwel_acc <= 0.0:
-		juwel_acc = randf_range(500.0, 800.0)
 		var has_juwel := false
 		for s in specials.values():
 			has_juwel = has_juwel or s.type == "juwel"
-		if not has_juwel:
-			_spawn_random_special("juwel")
+		if has_juwel or ereignisse.luecke():
+			juwel_acc = randf_range(500.0, 800.0)
+			if not has_juwel:
+				_spawn_random_special("juwel")
 	_juwel_flee(delta)
 	ent_acc -= delta
 	if ent_acc <= 0.0:
-		ent_acc = randf_range(900.0, 1300.0)
-		var has_ent := false
+		var has_ent := unlocked_zone < ENT_ZONE
 		for s in specials.values():
 			has_ent = has_ent or s.type == "ent"
-		if not has_ent and unlocked_zone >= ENT_ZONE:
-			_spawn_random_special("ent")
+		if has_ent or ereignisse.luecke():
+			ent_acc = randf_range(900.0, 1300.0)
+			if not has_ent:
+				_spawn_random_special("ent")
 	_ent_walk(delta)
 	if heal_acc <= 0.0:
 		heal_acc = 1.0
@@ -10255,6 +10257,8 @@ func _ship_tick(delta: float) -> void:
 	if ship.is_empty():
 		ship_acc -= delta
 		if ship_acc <= 0.0:
+			if not ereignisse.luecke():
+				return
 			ship_acc = SHIP_EVERY
 			var z := randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
 			var want := 15 + 5 * players_node.get_child_count() + z * 2

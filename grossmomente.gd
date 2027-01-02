@@ -414,7 +414,7 @@ func _process(delta: float) -> void:
 		takt = 0.5
 		if host and not laeuft():
 			var args := OS.get_cmdline_user_args()
-			if args.is_empty():
+			if not main.ereignisse.frei:
 				_plan(0.5)
 			elif not probe:  # --grossmoment=affe: gleich starten
 				for a in args:

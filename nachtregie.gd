@@ -230,6 +230,8 @@ func aus_fx() -> void:
 	var m := modul_()
 	if not headless and fk.wegvogel.ziel.is_equal_approx(m.zeig_ort()):
 		fk.wegvogel.aus()
+	if dran == "mondleiter" and multiplayer.is_server() and int(stand("nacht").get("leiter", 0)) > 0:
+		main.ereignisse.zuerst("nacht:mondleiter")   # die halbe Leiter wartet
 	dran = ""
 	m.aus()
 

@@ -75,7 +75,7 @@ func _host(delta: float) -> void:
 	if not a in ["szene", "wanderer"] and not main.ereignisse.darf("wald:" + a):   # die zwei fragen selbst: es gibt viele davon
 		zuletzt.pop_back()
 	elif starte(a, l.pick_random()):
-		uhr_h = randf_range(PAUSE[0], PAUSE[1])
+		uhr_h = randf_range(PAUSE[0], PAUSE[1]) if a != "szene" or main.ereignisse.frei else 12.0   # die Szene fragt selbst nach, bis dahin dürfen auch die anderen
 	else:
 		zuletzt.pop_back()
 		main.ereignisse.doch_nicht("wald:" + a)
