@@ -12,7 +12,7 @@ const TEMPO := 1.9
 const BLEIBT := [60.0, 90.0]
 const PAUSE := [420.0, 720.0]
 const SENDE_S := 0.25
-const VON_WEIT := 77.0
+const VON_WEIT := 86.0
 ## Zone: [Ziel im Lagerplan, bei der Ankunft, [dort], beim Gehen, Mitbringsel]
 const LEUTE := {
 	1: ["Holzhof", "Hallo! Ich suche dünnes Holz für Körbe.", ["Hier liegt ja genug für tausend Körbe!", "Darf ich einen Span mitnehmen? Nur einen kleinen."], "Mein Korb ist voll. Bis bald!", "banane"],
@@ -69,19 +69,8 @@ static func vor(nm: String) -> Vector3:
 ## Vom Tor über die Straßen bis vor das Ziel. seite = welche Hälfte der Straße, damit sich zwei nicht im Weg stehen
 static func weg_zu(nm: String, seite: float) -> Array:
 	var ziel := vor(nm)
-	var r := ziel - LP.MITTE
-	var wahl := [[absf(r.x) if absf(r.z) > LP.PLATZ_R else 99.0, 0], [absf(r.z) if absf(r.x) > LP.PLATZ_R else 99.0, 1], [absf(r.z + LP.GASSE_Z), 2], [absf(r.z - LP.GASSE_Z), 3]]
-	wahl.sort_custom(func(a, b): return a[0] < b[0])
-	var l := []
-	match wahl[0][1]:
-		0:
-			l = [Vector3(seite, 0, signf(r.z) * VON_WEIT), Vector3(seite, 0, r.z)]
-		1:
-			l = [Vector3(signf(r.x) * VON_WEIT, 0, seite), Vector3(r.x, 0, seite)]
-		_:
-			var z: float = LP.GASSE_Z * (-1.0 if wahl[0][1] == 2 else 1.0)
-			l = [Vector3(seite, 0, signf(z) * VON_WEIT), Vector3(seite, 0, z), Vector3(r.x, 0, z)]
-	return l.map(func(p): return p + LP.MITTE) + [ziel]
+	var tor := LP.MITTE + Vector3(0, 0, VON_WEIT if ziel.z > LP.MITTE.z else -VON_WEIT)
+	return Array(LP.versetzt(LP.weg(tor, ziel), seite)) + [ziel]
 
 
 # ---------------------------------------------------------------- Host

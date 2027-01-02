@@ -15,12 +15,14 @@ const LEUTE: Array = preload("res://zonentexte.gd").LEUTE
 const FREUNDE: Dictionary = preload("res://zonentexte.gd").FREUNDE
 const WECHSEL: Array = preload("res://zonentexte.gd").WECHSEL
 const PLAUSCH: Dictionary = preload("res://zonenplausch.gd").PLAUSCH
+const HIMMEL := ["im Osten", "im Südosten", "im Süden", "im Südwesten", "im Westen", "im Nordwesten", "im Norden", "im Nordosten"]
 const PLATZ := AABB(Vector3(-1, 0, -1), Vector3(2, 2, 2))
 const SICHT := 95.0
 const GELD := 20.0           # x Holzwert der Zone, wie 20 Stämme
 const WOHER := {"banane": "von Bananenstauden im Wald", "melone": "aus dem Wald", "harz": "tropft beim Hacken aus Bäumen", "fisch": "aus dem Teich im Camp", "kohle": "aus der Köhlerei", "pilz": "wachsen im Wald", "kristall": "aus der Mine"}
 
 var node: Node3D = null      # kein Ort im Camp
+var _sucht := {}             # Zone -> true, die Suche läuft oder lief
 var _orte := {}              # Zone -> {p, ry, d: [Dinge], z: Fahne}
 var gebaut := {}             # Zone -> {n, arm, blase, dinge: [Node3D], sig, laterne}
 var laeufe := {}             # Host: peer -> [Zone, Sekunden übrig]
@@ -119,7 +121,7 @@ func _frei(p: Vector3, r: float, z: int) -> bool:
 		_bauten = [[main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0], [main.halle.POS, 32.0]]
 		for m in [main.finale, main.tiere, main.freunde, main.geschichten, main.minen2, main.feste, main.waechter, main.wz2, main.totems]:
 			_bauten.append_array(m.clear_spots())
-	if main._dist_c(p) < main.ZR[0] + 20.0:  # Abstand zum Camp, das noch wächst
+	if main._dist_c(p) < main.ZR[0] + 12.0:  # Abstand zum Camp, das noch wächst
 		return false
 	for b in _bauten:
 		if main._flat(p).distance_to(main._flat(b[0])) < float(b[1]) + r + 1.0:
@@ -157,8 +159,28 @@ const SICHT_MIN := 0.15
 
 
 func ort(z: int) -> Dictionary:
-	if _orte.has(z):
-		return _orte[z]
+	if not _orte.has(z):
+		_suche(z, INF)
+	return _orte[z]
+
+
+## Dasselbe im Voraus und in kleinen Stücken (am Stück hielt es das Bild bis zu 60 ms an)
+func ort_vorab(z: int) -> void:
+	while not vorab_da(z):
+		await get_tree().process_frame
+
+
+## Steht der Platz fest? Wenn nicht, wird er ab jetzt nebenbei gesucht
+func vorab_da(z: int) -> bool:
+	if not _orte.has(z) and not _sucht.has(z):
+		_sucht[z] = true
+		_suche(z, 1500.0)
+	return _orte.has(z)
+
+
+## am_stueck: nach so vielen µs kommt erst das nächste Bild. INF = alles sofort, _orte[z] steht, wenn der Aufruf zurück ist
+func _suche(z: int, am_stueck: float) -> void:
+	var los := Time.get_ticks_usec()
 	var o := {"p": main._polar(z, z * 0.7, 0.6), "ry": 0.0, "d": [], "z": Vector3.ZERO}
 	var da := false
 	var luft := {}  # Update 196: jeder Platz wird für bis zu sechs Sichtweiten gefragt, die Suche hielt das Bild bis zu 3 Sekunden an
@@ -178,6 +200,9 @@ func ort(z: int) -> Dictionary:
 					var p: Vector3 = pt + quer * ab
 					if da:
 						break
+					if Time.get_ticks_usec() - los > am_stueck:
+						await get_tree().process_frame
+						los = Time.get_ticks_usec()
 					if sicht > 0.0:
 						if not luft.has(p):
 							luft[p] = _sicht(pt, quer * ab, [0.8, 0.55, 0.3] if z > 2 else [0.88, 0.76, 0.64, 0.52, 0.4, 0.28])
@@ -195,11 +220,17 @@ func ort(z: int) -> Dictionary:
 	for v in 400:
 		if o.d.size() >= 5:
 			break
+		if Time.get_ticks_usec() - los > am_stueck:
+			await get_tree().process_frame
+			los = Time.get_ticks_usec()
 		var w := rng.randf() * TAU
 		var p2: Vector3 = o.p + Vector3(cos(w), 0, sin(w)) * rng.randf_range(11.0, 28.0 + v * 0.06)
 		if _frei(p2, 0.6, z) and o.d.all(func(x): return p2.distance_to(x) > 7.0):
 			o.d.append(p2)
 	for v in 200:
+		if Time.get_ticks_usec() - los > am_stueck:
+			await get_tree().process_frame
+			los = Time.get_ticks_usec()
 		var w2 := rng.randf() * TAU
 		var p3: Vector3 = o.p + Vector3(cos(w2), 0, sin(w2)) * rng.randf_range(50.0, 70.0)
 		if _frei(p3, 0.6, z):
@@ -207,8 +238,8 @@ func ort(z: int) -> Dictionary:
 			break
 	if o.z == Vector3.ZERO:
 		o.z = o.d.back() if not o.d.is_empty() else o.p + Vector3(20, 0, 0)
-	_orte[z] = o
-	return o
+	if not _orte.has(z):  # inzwischen hat ihn jemand sofort gebraucht
+		_orte[z] = o
 
 
 ## Blumen und Gras lassen den Platz der Figur frei
@@ -439,7 +470,8 @@ func _nahe_zonen() -> void:
 				main.play_sfx("klingel", null, -4.0, 1.1)
 				main.notify_local(tr(FREUNDE[hier].ruf))
 			else:
-				main.notify_local("%s wartet irgendwo hier in der Zone auf dich." % LEUTE[hier].n)
+				var v: Vector3 = ort(hier).p - pp   # Update 224: gleich mit der Richtung vom Kompass, sonst sucht man die ganze Zone ab
+				main.notify_local("%s wartet hier in der Zone auf dich, %s." % [LEUTE[hier].n, HIMMEL[posmod(roundi(atan2(v.z, v.x) / (PI / 4.0)), 8)]])
 
 
 func _figur(z: int) -> void:

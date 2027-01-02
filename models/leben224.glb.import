@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bfgmv4bso67m7"
-path="res://.godot/imported/baumeister.glb-7c688b2a92afbf04e7beed6fd6de7836.scn"
+uid="uid://8ymggbc6hl5v"
+path="res://.godot/imported/leben224.glb-5535484cef6ca02aa9427e0880a311ab.scn"
 
 [deps]
 
-source_file="res://models/baumeister.glb"
-dest_files=["res://.godot/imported/baumeister.glb-7c688b2a92afbf04e7beed6fd6de7836.scn"]
+source_file="res://models/leben224.glb"
+dest_files=["res://.godot/imported/leben224.glb-5535484cef6ca02aa9427e0880a311ab.scn"]
 
 [params]
 

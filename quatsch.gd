@@ -275,7 +275,7 @@ func stamm_mehr(peer: int) -> int:
 
 
 ## Bosse und besondere Bäume werden mit jedem Freund zäher, der gerade dabei ist (main._damage_special teilt den Schaden)
-const MEHR := {"boss": 0.5, "nebel": 0.5, "nebelriese": 0.5, "gold": 0.3, "juwel": 0.3, "ent": 0.3, "waechter": 0.3}
+const MEHR := {"boss": 0.5, "nebel": 0.5, "nebelriese": 0.5, "gold": 0.3, "juwel": 0.3, "ent": 0.3, "waechter": 0.5}
 const DABEI := 50.0            # so nah muss er dafür sein
 
 func zaeh(typ: String, n: int) -> float:
@@ -339,9 +339,9 @@ func reit_fx(r: int, c: int, art: String) -> void:
 				z[0].remove_collision_exception_with(z[1])
 			if z[0].spring:
 				if c != 0:
-					z[0].spring.add_excluded_object(z[1].get_rid())
+					z[0].arm_ausser(z[1].get_rid(), true)
 				else:
-					z[0].spring.remove_excluded_object(z[1].get_rid())
+					z[0].arm_ausser(z[1].get_rid(), false)
 	if c == 0:
 		if rp.is_local() and cp:
 			rp.global_position = main._flat(cp.global_position) + Vector3(0, cp.global_position.y + 0.2, 0) + Basis(Vector3.UP, cp.yaw) * Vector3(1.0, 0, 0.2)
@@ -887,18 +887,35 @@ func _beutel_tick() -> void:
 	for z in range(1, main.unlocked_zone + 1):
 		if h.has(str(z)):
 			continue
+		if pfahl_z != z:
+			pfahl_z = z
+			pfahl_i = 0
 		var ort := _pfahl_ort(z)
+		if ort == Vector3.ZERO:
+			return  # im nächsten Takt weiter
 		h = h.duplicate()
 		h[str(z)] = [snappedf(ort.x, 0.1), snappedf(ort.z, 0.1), 0] if ort != Vector3.INF else []
 		main.prog["hoch"] = h
 		return  # höchstens eine Suche je Takt
 
 
+var pfahl_z := 0
+var pfahl_i := 0             # so viele Stellen sind in pfahl_z schon angeschaut
+
+## INF = nirgends Platz, ZERO = noch nicht fertig gesucht (Update 224: am Stück hielt es das Bild bis 75 ms an, sobald eine Zone aufging)
 func _pfahl_ort(z: int) -> Vector3:
+	var ende := Time.get_ticks_usec() + 4000
 	var r: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.45)
-	for i in 48:
+	for i in range(pfahl_i, 48):
+		pfahl_i = i
 		var p: Vector3 = main._flat(main._at_q(z * 2.4 + i * TAU / 48.0, r + 3.0 * (i % 3)))
-		if main.zone_at(p) == z and not main._tree_near(p, 2.6) and main.zonen.weg_vom_ort(p, 3.0).distance_to(p) < 0.1:
+		if main.zone_at(p) != z or main._tree_near(p, 2.6):
+			continue
+		var k0 := Vector2i(floori(p.x / main.zonen.CELL), floori(p.z / main.zonen.CELL))
+		for k in 9:
+			if not main.zonen.vorrechnen(k0 + Vector2i(k % 3 - 1, k / 3 - 1), ende):
+				return Vector3.ZERO
+		if main.zonen.weg_vom_ort(p, 3.0).distance_to(p) < 0.1:
 			return p
 	return Vector3.INF
 
@@ -1124,6 +1141,9 @@ func selbsttest() -> Array:
 	var alt_inv: Dictionary = main.inv.get(1, {}).duplicate()
 	if zaeh("boss", 1) != 1.0 or absf(zaeh("boss", 2) - 2.0) > 0.001 or absf(zaeh("gold", 2) - 1.3) > 0.001 or zaeh("knoten", 4) != 1.0 or not _nur_nahe():
 		f.append("team: Boss-Zähigkeit")
+	var zu: Array = [1, 2, 3, 4].map(func(n): return n * main.handwerk.RIESE_MULT[n] / main.handwerk.RIESE_MULT[1] / zaeh("waechter", n))  # mit jedem Freund geht der Wächter schneller
+	if zu[1] < 2.0 or zu[2] < zu[1] or zu[3] < zu[2] - 0.01:
+		f.append("team: Wächter mit Freunden %s" % [zu])
 	if schicht(0) != 0 or schicht(4) != 1 or schicht(99) != 3:
 		f.append("team: Sägemehl-Schichten")
 	var b: Node3D = main._spawn_player(77)  # ein zweiter Spieler nur für die Prüfung
@@ -1191,6 +1211,9 @@ func selbsttest() -> Array:
 	if not frueh or _voll(main.prog.hoch["1"]):
 		f.append("team: hoher Beutel")
 	_absetzen(1)
+	pfahl_i = 0
+	while _pfahl_ort(2) == Vector3.ZERO:
+		pass
 	if _pfahl_ort(2) == Vector3.INF:
 		f.append("team: kein Platz für den Pfahl")
 	if ping_ok(1, Vector3(NAN, 0, 0)) or ping_ok(1, Vector3(9999, 0, 0)) or not ping_ok(1, lp.global_position) or ping_ok(1, lp.global_position):

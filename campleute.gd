@@ -28,7 +28,7 @@ const HERR_BIS := 0.68
 const HERR_TEMPO := 1.5
 const HERR_TAKT := 13.0      # alle so viele Sekunden stolpert er
 const HERR_GEH := 8.0
-const HERR_WEG := [Vector3(-66, 0, 1.6), Vector3(-15.5, 0, 1.6), Vector3(-15.5, 0, -1.6), Vector3(-66, 0, -1.6)]
+const HERR_WEG := [Vector3(-63, 0, 1.6), Vector3(-20, 0, 1.6), Vector3(-20, 0, -1.6), Vector3(-63, 0, -1.6)]
 const STOLPER := ["Huch! Wer legt denn hier einen Stein hin?", "Uff! Das war Absicht vom Boden!", "Meine Hose! Die war aus Paris!", "Hoppla! Bei uns in der Stadt ist alles flach.", "Autsch! War das eine Wurzel oder ein Tier?", "Nanu! Ich bin über meinen eigenen Stock gestolpert.", "Es ist nichts passiert! Fast nichts!"]
 const GEHT := ["Guten Tag! Wo geht es hier zum Fahrstuhl?", "Herrlich, diese Luft! Hatschi!", "Und das macht ihr alles mit der Hand?", "Kann man den Dschungel auch leiser stellen?", "Ich nehme zwei Bäume. Bitte einpacken!"]
 

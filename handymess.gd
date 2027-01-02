@@ -115,11 +115,12 @@ func _campab() -> void:
 	var args := OS.get_cmdline_user_args()
 	while main.local_player == null or not Engine.has_meta("lade_ms"):
 		await get_tree().process_frame
-	if "--vorrat" in args:
+	if "--vorrat" in args or "--voll" in args:
 		main.unlocked_zone = 9
 		main.ausbau.voll()
 		main.helpers = main.HELPERS.map(func(_h): return 1)
 		main.prog["crew_v"] = 0
+	if "--vorrat" in args:
 		main.save_game()
 		get_tree().quit()
 		return
@@ -154,6 +155,11 @@ func _campab() -> void:
 		orte["nacht_start"] = orte.start
 		orte["nacht_mitte"] = orte.mitte1
 	orte["zone1b"] = [z1[0] + Vector3(0, 0.1, 0), z1[0] * 2.0 - z1[1]]
+	for z in [2, 3]:
+		var zb: Array = main.zonen.bild_pose(z, "weg")
+		orte["zone%d" % z] = [zb[0] + Vector3(0, 0.1, 0), zb[1]]
+	orte["regen"] = orte.mitte1
+	orte["regen_zone1"] = orte.zone1
 	var vp := get_viewport().get_viewport_rid()
 	var zahl := func(n: int) -> Array:
 		var s := [0, 0, 0, 0, 0, 0]
@@ -173,7 +179,9 @@ func _campab() -> void:
 			main.world_event = ""
 			main._pose(orte[wo][0], orte[wo][1], 0.0)
 			main.zonen.sofort(orte[wo][0])
-			await _warte(9.0)
+			if wo.begins_with("regen"):
+				main.set_event("regen", 600.0)
+			await _warte(20.0 if wo.begins_with("regen") else 9.0)
 			main._pose(orte[wo][0], orte[wo][1], 0.0)
 			main.open_overlay("")
 			get_tree().paused = true

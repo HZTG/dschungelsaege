@@ -321,6 +321,18 @@ func _regler_pruef() -> Array:
 	return f
 
 
+func _klotz(o: Vector3, gr: Vector3) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	var c := CollisionShape3D.new()
+	var x := BoxShape3D.new()
+	x.size = gr
+	c.shape = x
+	b.add_child(c)
+	main.add_child(b)
+	b.global_position = o
+	return b
+
+
 func selbsttest() -> Array:
 	var f := []
 	var lp = main.local_player
@@ -377,6 +389,34 @@ func selbsttest() -> Array:
 	if an or get_tree().paused or Engine.time_scale != 1.0:
 		f.append("pause-aus")
 	erlaubt = OS.get_cmdline_user_args().is_empty()
+	# Eingeklemmt von allen Seiten: nach drei Sekunden Laufen ist man draußen. An einer Wand bleibt man stehen
+	var frei_ort: Vector3 = main.CENTER + Vector3(0, 60, 0)
+	var boden := _klotz(frei_ort + Vector3(0, -0.5, 0), Vector3(12, 1, 12))
+	var wand := _klotz(frei_ort + Vector3(0, 1, 0.75), Vector3(1.8, 2, 0.6))
+	lp.set_physics_process(false)
+	lp.global_position = frei_ort + Vector3(0, 0.02, 0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var schieben := func():
+		lp.klemm_ort = lp.global_position
+		for i in 190:
+			lp.velocity = Vector3(0, -1, 3)
+			lp.move_and_slide()
+			lp._freikommen(1.0 / 60.0, Vector2(0, 3))
+	schieben.call()
+	if main._flat(lp.global_position - frei_ort).length() > 0.3:
+		f.append("freikommen: an der Wand versetzt %s" % [lp.global_position - frei_ort])
+	lp.global_position = frei_ort + Vector3(0, 0.02, 0)
+	var kiste := [wand, boden, _klotz(frei_ort + Vector3(0, 1, -0.75), Vector3(1.8, 2, 0.6)), _klotz(frei_ort + Vector3(0.75, 1, 0), Vector3(0.6, 2, 1.8)), _klotz(frei_ort + Vector3(-0.75, 1, 0), Vector3(0.6, 2, 1.8))]
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	schieben.call()
+	if main._flat(lp.global_position - frei_ort).length() < 1.0 or absf(lp.global_position.y - frei_ort.y) > 0.5:
+		f.append("freikommen: sitzt noch fest %s" % [lp.global_position - frei_ort])
+	for k in kiste:
+		k.free()
+	lp.set_physics_process(true)
+	lp.global_position = ort
 	# Ich stecke fest: von überall auf einen Weg in offenen Zonen
 	await get_tree().physics_frame
 	for p in [main.CENTER + Vector3(30, 0, 30), main.CENTER + Vector3(0, -200, 0), main._polar(1, 1.0, 0.5), main._polar(main.unlocked_zone, 2.3, 0.6), Vector3(9999, 0, 9999)]:

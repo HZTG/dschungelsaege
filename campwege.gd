@@ -1,6 +1,6 @@
 extends Node
 ## Update 83/109 Camp-Wege, Update 132 neu (Adrian: "alles so eng", "man soll richtig verstehen was was ist"):
-## Runder Pflaster-Platz ums Lagerfeuer, vier Tore zu den vier Hauptstraßen und drei Außentore. Die Straßen selbst malt der
+## Runder Pflaster-Platz ums Lagerfeuer, vier Tore zu den vier Hauptstraßen, vier am Ringweg und drei Außentore. Die Straßen selbst malt der
 ## Boden-Shader aus lagerplan.gd, hier stehen Platz, Tore, Laternen und die Strecken für Karte und Straßen-Laternen.
 
 var main: Node
@@ -8,19 +8,19 @@ var headless := false
 const LP := preload("res://lagerplan.gd")
 const PLATZ_R := LP.PLATZ_R
 const TRICHTER: Vector3 = preload("res://campmusik.gd").TRICHTER  # der große Liedertrichter steht am Platzrand
-## [Aufschrift nach innen, Aufschrift nach außen, Richtung in Grad, Abstand, Farbe, (Quergasse: Versatz nach Süden)]
+## [Aufschrift nach innen, Aufschrift nach außen, Richtung in Grad, Abstand, Farbe, (Ringweg: Versatz nach Süden)]
 const TORE := [
-	["Handwerk & Spaß", "Lagerfeuer", 0.0, PLATZ_R + 2.0, Color(0.95, 0.6, 0.25)],
-	["Helferhof", "Lagerfeuer", 90.0, PLATZ_R + 2.0, Color(0.45, 0.85, 0.42)],
-	["Handel & Wohnen", "Lagerfeuer", 180.0, PLATZ_R + 2.0, Color(0.35, 0.62, 0.95)],
-	["Abenteuer", "Lagerfeuer", -90.0, PLATZ_R + 2.0, Color(0.3, 0.8, 0.7)],
-	["Zur Fabrik", "Camp", 0.0, LP.TOR_R, Color(0.95, 0.6, 0.25)],
+	["Handwerk & Spaß", "Dorfplatz", 0.0, PLATZ_R + 2.0, Color(0.95, 0.6, 0.25)],
+	["Spielwiese", "Dorfplatz", 90.0, PLATZ_R + 2.0, Color(0.95, 0.8, 0.3)],
+	["Handel & Wohnen", "Dorfplatz", 180.0, PLATZ_R + 2.0, Color(0.35, 0.62, 0.95)],
+	["Abenteuer", "Dorfplatz", -90.0, PLATZ_R + 2.0, Color(0.3, 0.8, 0.7)],
+	["Zur Fabrik", "Camp", 0.0, LP.TOR_X, Color(0.95, 0.6, 0.25)],
 	["Holzfällerviertel", "Camp", 90.0, LP.TOR_R, Color(0.45, 0.85, 0.42)],
-	["Ewiger Hain", "Camp", 180.0, LP.TOR_R, Color(0.35, 0.62, 0.95)],
-	["Handwerk", "Lagerfeuer", 0.0, 5.5, Color(0.95, 0.6, 0.25), LP.GASSE_Z],  # Update 147: Eingänge der Quergassen
-	["Handel", "Lagerfeuer", 180.0, 5.5, Color(0.35, 0.62, 0.95), LP.GASSE_Z],
-	["Spaß", "Lagerfeuer", 0.0, 5.5, Color(0.7, 0.48, 0.92), -LP.GASSE_Z],
-	["Wohnen", "Lagerfeuer", 180.0, 5.5, Color(0.92, 0.42, 0.35), -LP.GASSE_Z],
+	["Ewiger Hain", "Camp", 180.0, LP.TOR_X, Color(0.35, 0.62, 0.95)],
+	["Handwerk", "Dorfplatz", 0.0, 3.6, Color(0.95, 0.6, 0.25), LP.RING_R],  # die vier Eingänge vom Ringweg, an Nord- und Südstraße
+	["Handel", "Dorfplatz", 180.0, 3.6, Color(0.35, 0.62, 0.95), LP.RING_R],
+	["Spaß", "Dorfplatz", 0.0, 3.6, Color(0.7, 0.48, 0.92), -LP.RING_R],
+	["Wohnen", "Dorfplatz", 180.0, 3.6, Color(0.92, 0.42, 0.35), -LP.RING_R],
 ]                       # im Norden steht das Erkundungs-Tor
 var mehr := {}          # Update 109: Name -> Weltpunkt, weitere Ziele (viertel.gd)
 var wege: Array = []    # [von, bis, Abstand der Laternen von der Straßenmitte] (viertel.gd stellt Laternen daneben)
@@ -105,10 +105,10 @@ func _bauen() -> void:
 		var a := PI / 4 + i * PI / 2
 		var l := OmniLight3D.new()
 		l.light_color = Color(1, 0.75, 0.45)
-		l.omni_range = 11.0
+		l.omni_range = 15.0
 		l.light_energy = 0.9
 		root.add_child(l)
-		l.global_position = mitte + Vector3(cos(a), 0, sin(a)) * (PLATZ_R - 3.0) + Vector3(0, 2.5, 0)
+		l.global_position = mitte + Vector3(cos(a), 0, sin(a)) * (PLATZ_R - 6.0) + Vector3(0, 3.0, 0)
 		l.visible = false
 		lichter.append(l)
 
@@ -121,12 +121,14 @@ func streichen(fahne: Color, tor: Color) -> void:
 		w[0].albedo_color = fahne if fahne.a > 0.0 else w[1]
 
 
+const LATERNEN := 16
+
 ## Plätze der Laternen am Lagerfeuer-Platz (auch für den Laternen-Opa, dorf.gd). Steht dort etwas, rückt sie ein Stück am Rand oder nach außen weiter.
 static func platz_laternen() -> Array:
 	var out := []
-	for i in 8:
+	for i in LATERNEN:
 		for w in range(14):
-			var a: float = PI / 8 + i * PI / 4 + [0.0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24][w % 7]
+			var a: float = (i + 0.5) * TAU / LATERNEN + [0.0, 0.03, -0.03, 0.06, -0.06, 0.09, -0.09][w % 7]
 			var p: Vector3 = LP.MITTE + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + (0.9 if w < 7 else 1.7))
 			var frei: bool = not LP.davor(p) and p.distance_to(LP.MITTE + TRICHTER) > 1.6
 			for k in LP.PLAN:

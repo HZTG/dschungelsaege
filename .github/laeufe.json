@@ -1,1 +1,6 @@
-[{"name":"wzwei","bild":false,"minuten":40,"args":"--host --port=7000 --waechterzwei"}]
+[{"name":"g1","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --campschau=gang1"},
+{"name":"g2","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --campschau=gang2"},
+{"name":"g3","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --campschau=gang3"},
+{"name":"g4","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --campschau=gang4"},
+{"name":"abend","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --campschau=gang1 --zeit=0.765"},
+{"name":"wu","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --posen=wu_schmiede1,wu_schmiede2,wu_schmiede3,wu_muehle1,wu_muehle2,wu_muehle3,wu_garage1,wu_garage2,wu_garage3,wu_rucksack1,wu_rucksack2,wu_rucksack3,wu_huette1,wu_huette2,wu_huette3,wu_trophaeen1,wu_trophaeen2,wu_trophaeen3,wu_werkbank1,wu_werkbank2,wu_werkbank3,do_platz0,do_platz1,do_platz3,do_platz5,do_strasse0,do_strasse3,do_schild5,rf_kranz,rf_rede,rf_dach_taverne,rf_dach_schmiede,rf_dach_badehaus,rf_dach_museum,rf_dach_lager,rf_dach_brunnen,bm_bude,bm_baustelle,ba_misst,ba_urteil,statue224_sauber"}]

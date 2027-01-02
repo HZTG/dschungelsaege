@@ -79,6 +79,11 @@ func phase() -> String:
 	return "geht"
 
 
+## Update 224: kommt sie in höchstens s Sekunden oder ist sie erst eine Minute offen? Dann fängt nichts anderes an (ereignisuhr.gd)
+func zieht_ein(s: float) -> bool:
+	return besuchstag() and not main.baustellen.zu("Karawane") and _t() > KOMMT - s / main.DAY_SECONDS and _t() < OFFEN + 0.08
+
+
 func offen() -> bool:
 	return phase() == "offen"
 
@@ -124,16 +129,15 @@ func gekauft(w: String) -> int:
 func platz() -> Dictionary:
 	if not _platz.is_empty():
 		return _platz
-	# Update 132: fester Platz im Handels-Viertel (lagerplan.gd), die Tiere kommen über Trampelpfad, Rundweg und Quergasse
+	# Update 132: fester Platz im Handels-Viertel (lagerplan.gd), die Tiere kommen über Trampelpfad, Rundweg und Ringweg
 	var ry: float = main.LP.dreh("Karawane")
 	_platz = {"pos": main.LP.ort("Karawane") - Basis(Vector3.UP, ry) * Vector3(0.3, 0, 2.0), "ry": ry, "k": PFAD_K}
 	_strecke = []
 	for r in [main.ZR[0] + 75.0, main.ZR[0] + 40.0, main.ZR[0] + 12.0]:
 		var a: float = main.trail_angle(PFAD_K, r)
 		_strecke.append(main.CENTER + Vector3(cos(a), 0, sin(a)) * r)
-	var gz: float = main.LP.GASSE_Z  # Update 147: über den Rundweg in die südliche Quergasse
-	_strecke.append(main.CENTER + Vector3(-sqrt(pow(main.LP.RUND_R, 2) - gz * gz), 0, gz))
-	_strecke.append(main.CENTER + Vector3(_platz.pos.x - main.CENTER.x, 0, gz))
+	var markt: Vector3 = main.LP.strassenpunkt("Karawane")
+	_strecke.append_array(Array(main.LP.weg(_strecke[-1], markt)) + [markt])
 	_platz.pfad = _strecke[-1]
 	return _platz
 

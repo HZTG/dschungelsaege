@@ -28,17 +28,23 @@ static func posen(main: Node, teil: String) -> void:
 				sp.append([str(z[0]) + nm, func():
 					main.day_time = float(z[1])
 					luft.call(p, zu)])
-			pose.call("oben", c + Vector3(0, 62, 52), c + Vector3(0, 0, 6))
-			pose.call("platz", c + Vector3(-7, 8, 21), c)
+			pose.call("oben", c + Vector3(0, 118, 74), c + Vector3(0, 0, 8))
+			pose.call("platz", c + Vector3(-12, 15, 36), c)
 			for w in [0, 90, 180, -90]:
 				var d := Vector3(cos(deg_to_rad(w)), 0, sin(deg_to_rad(w)))
-				pose.call("str%d" % w, c + d * 13.0 + Vector3(0, 1.7, 0), c + d * 45.0 + Vector3(0, 1.8, 0))
-			for x in [-55.0, -30.0, 9.0, 30.0]:
-				for gz in [-LP.GASSE_Z, LP.GASSE_Z]:
-					pose.call("gasse%d_%d" % [x, gz], c + Vector3(x, 1.7, gz), c + Vector3(x + 20.0, 1.8, gz))
+				pose.call("str%d" % w, c + d * 24.0 + Vector3(0, 1.7, 0), c + d * 56.0 + Vector3(0, 1.8, 0))
+			for w in range(22, 360, 45):
+				pose.call("ring%d" % w, LP.bei(w, LP.RING_R) + Vector3(0, 1.7, 0), LP.bei(w + 24.0, LP.RING_R) + Vector3(0, 1.8, 0))
 		return
 	if teil == "dorf":
+		main.cfg.tut = main.tutor.AUS
+		flug.environment = main.get_viewport().world_3d.environment.duplicate()   # von oben ohne Dunst
+		flug.environment.fog_enabled = false
+		flug.environment.volumetric_fog_enabled = false
 		_dorf(main, luft)
+		return
+	if teil.begins_with("gang"):   # Update 225: auf Augenhöhe durchs Dorf: gang1 Tore und Platz, gang2 und gang3 jeder Ort von vorn, gang4 drinnen
+		_gang(main, teil)
 		return
 	if teil == "laut":
 		sp.append(["laut", func(): await _laut(main)])
@@ -194,7 +200,7 @@ static func _wohnen(main: Node, luft: Callable) -> void:
 			main.prog["kapistall"] = {"stufe": st + 1}
 			main.prog["kapi"] = 3
 			main.day_time = 0.5
-			luft.call(LP.ort("Grundstueck0") + Vector3(5, 13, -2), Vector3(-27, 0, 236))])
+			luft.call(LP.ort("Grundstueck0") + Vector3(5, 13, -2), LP.ort("Grundstueck0") + Vector3(3, 0, -12))])
 		for i in ([] if st == 0 else range(4)):
 			bild.call("w_haus%d_%d" % [i, st], "Grundstueck%d" % i, Vector3(-6.5 if i % 2 else 1.5, 3.4, -9.0), Vector3(-2.6, 1.7, 0))
 	bild.call("w_forst", "Grundstueck0", Vector3(4.5, 4.0, -11.0), Vector3(2.6, 1.6, 0))
@@ -269,10 +275,11 @@ static func _schilder(main: Node, luft: Callable, flug: Camera3D) -> void:
 	bild.call("a_ameisen", "OpasGarten", Vector3(1.0, 1.7, -5.0), Vector3(3.6, 0, -4.0))
 	bild.call("a_garten", "OpasGarten", Vector3(-1.4, 1.5, -5.2), Vector3(-1.4, 0.7, 0))
 	bild.call("a_gartenweit", "OpasGarten", Vector3(0, 2.6, -8.0), Vector3(0, 0.6, 0))
-	for v in [["a_ameisen1", Vector3(-10.8, 1.7, 217.2)], ["a_ameisen2", Vector3(-12.2, 0.9, 217.2)]]:
+	var ameisen: Vector3 = (main.tiere.ANT_A + main.tiere.ANT_B) * 0.5
+	for v in [["a_ameisen1", Vector3(1.4, 1.7, 2.4)], ["a_ameisen2", Vector3(0.6, 0.9, 1.1)]]:
 		sp.append([v[0], func():
-			main.local_player.position = Vector3(-9.5, 0.5, 218.0)
-			flug.look_at_from_position(v[1], Vector3(-13.4, 0, 217.2))
+			main.local_player.position = ameisen + Vector3(3.0, 0.5, 3.0)
+			flug.look_at_from_position(ameisen + v[1], ameisen)
 			flug.current = true])
 	bild.call("a_laterne", "RitzTafel", Vector3(-1.0, 1.7, -4.6), Vector3(0, 1.6, 0))
 	bild.call("a_kette2", "Aufgaben", Vector3(0.6, 1.7, -5.0), Vector3(0, 1.6, 0))
@@ -410,20 +417,70 @@ static func _dorf(main: Node, luft: Callable) -> void:
 	var pose := func(nm: String, los: Callable):
 		main.shot_posen.append(["dorf_" + nm, func():
 			main.day_time = zeit
+			if main.tutor.tafel:
+				main.tutor.tafel.modulate.a = 0.0   # ohne Blase von der Waldfee
 			los.call()
 			await main.get_tree().create_timer(2.5).timeout
 			main.get_tree().create_timer(1.0).timeout.connect(func(): print("DORF %s aufrufe=%d" % [nm, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]))])
 	for v in [["ankunft", Vector3(0, 0, -20), Vector3.ZERO], ["mitte_w", Vector3(6, 0, 3), Vector3(-20, 0, 2)], ["mitte_o", Vector3(-6, 0, 0), Vector3(20, 0, 0)],
-			["str_ost", Vector3(16, 0, 0), Vector3(50, 0, 0)], ["str_west", Vector3(-16, 0, 0), Vector3(-50, 0, 0)], ["str_sued", Vector3(0, 0, 17), Vector3(0, 0, 60)], ["str_nord", Vector3(0, 0, -30), Vector3(0, 0, -60)],
-			["gasse_wohnen", Vector3(-8, 0, -30), Vector3(-45, 0, -30)], ["gasse_spass", Vector3(9, 0, -30), Vector3(45, 0, -30)], ["gasse_handwerk", Vector3(9, 0, 30), Vector3(45, 0, 30)], ["gasse_handel", Vector3(-9, 0, 30), Vector3(-45, 0, 30)],
-			["wiese", Vector3(-6, 0, 49), Vector3(-22, 0, 52)]]:
+			["str_ost", Vector3(24, 0, 0), Vector3(60, 0, 0)], ["str_west", Vector3(-24, 0, 0), Vector3(-60, 0, 0)], ["str_sued", Vector3(0, 0, 24), Vector3(0, 0, 60)], ["str_nord", Vector3(0, 0, -30), Vector3(0, 0, -60)],
+			["ring_wohnen", Vector3(-7.5, 0, -53.5), Vector3(-38.2, 0, -38.2)], ["ring_ruhe", Vector3(-50.7, 0, -18.5), Vector3(-53.2, 0, 9.4)], ["ring_spass", Vector3(7.5, 0, -53.5), Vector3(38.2, 0, -38.2)], ["ring_handwerk", Vector3(52.2, 0, 14.0), Vector3(38.2, 0, 38.2)], ["ring_handel", Vector3(-52.2, 0, 14.0), Vector3(-34.7, 0, 41.4)], ["ring_wiese", Vector3(-25.4, 0, 47.7), Vector3(4.7, 0, 53.8)]]:
 		pose.call(v[0], func(): main._pose(c + (v[1] as Vector3) + Vector3(0, 0.2, 0), c + (v[2] as Vector3), -0.02))
-	pose.call("oben", func(): luft.call(c + Vector3(0, 75, 55), c + Vector3(0, 0, 4)))
-	pose.call("oben_mitte", func(): luft.call(c + Vector3(0, 26, 22), c))
-	pose.call("oben_nw", func(): luft.call(c + Vector3(-28, 30, -8), c + Vector3(-28, 0, -30)))
-	pose.call("oben_no", func(): luft.call(c + Vector3(32, 30, -8), c + Vector3(32, 0, -30)))
-	pose.call("oben_so", func(): luft.call(c + Vector3(34, 30, 52), c + Vector3(34, 0, 22)))
-	pose.call("oben_sw", func(): luft.call(c + Vector3(-34, 30, 52), c + Vector3(-34, 0, 22)))
+	for h in LP.HALLEN:   # Runde 224: vom Weg aus und in der ersten und letzten Bucht
+		var e: Array = LP.HALLEN[h]
+		var b: float = e[3]
+		var t: float = -float(e[4]) * 0.5
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[2]))), Vector3(e[0], 0.2, e[1]))
+		for v in [["weg", Vector3(b * 0.3, 0, t - 9.0), Vector3(0, 2.5, 0)], ["links", Vector3(b * 0.32, 0, t + 0.6), Vector3(b * 0.4, 1.0, 3)], ["rechts", Vector3(-b * 0.32, 0, t + 0.6), Vector3(-b * 0.4, 1.0, 3)]]:
+			pose.call("%s_%s" % [h.to_lower(), v[0]], func(): main._pose(xf * (v[1] as Vector3), xf * (v[2] as Vector3), 0.04 if v[0] == "weg" else -0.02))
+	pose.call("oben", func(): luft.call(c + Vector3(0, 125, 80), c + Vector3(0, 0, 8)))
+	pose.call("oben_mitte", func(): luft.call(c + Vector3(0, 42, 38), c))
+	pose.call("oben_nw", func(): luft.call(c + Vector3(-36, 46, 4), c + Vector3(-40, 0, -38)))
+	pose.call("oben_no", func(): luft.call(c + Vector3(36, 46, 4), c + Vector3(40, 0, -38)))
+	pose.call("oben_so", func(): luft.call(c + Vector3(36, 46, 82), c + Vector3(40, 0, 38)))
+	pose.call("oben_sw", func(): luft.call(c + Vector3(-36, 46, 82), c + Vector3(-40, 0, 38)))
+
+
+static func _gang(main: Node, teil: String) -> void:
+	main.unlocked_zone = main.MAX_ZONE
+	main.cfg.tut = main.tutor.AUS
+	main.cfg.filme = false
+	main.funktionen.wetterwette.daten()["heute"] = "sonne"
+	var zeit := 0.45
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--zeit="):
+			zeit = float(a.substr(7))
+	var c: Vector3 = main._flat(main.CENTER)
+	var pose := func(nm: String, von: Vector3, zu: Vector3, neig := 0.0):
+		main.shot_posen.append([teil + "_" + nm, func():
+			main.day_time = zeit
+			main.open_overlay("")
+			if main.tutor.tafel:
+				main.tutor.tafel.modulate.a = 0.0
+			main.local_player.cam.make_current()
+			main._pose(von + Vector3(0, 0.15, 0), zu, neig)
+			await main.get_tree().create_timer(2.5).timeout])
+	if teil == "gang1":
+		for w in 4:
+			var d := Vector3.BACK.rotated(Vector3.UP, w * PI * 0.5)
+			var tor: float = LP.TOR_R if w % 2 == 0 else LP.TOR_X
+			for v in [["vor", tor + 9.0], ["tor", tor - 2.0], ["weg", 52.0], ["platz", 27.0]]:
+				pose.call("%s_%s" % [["sued", "ost", "nord", "west"][w], v[0]], c + d * float(v[1]) + Vector3(0.8, 0, 0.8), c)
+		for w in range(45, 360, 90):
+			pose.call("mitte%d" % w, c + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(w)) * 23.0, c)
+			pose.call("rand%d" % w, c + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(w)) * 7.0, c + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(w)) * 30.0)
+		for w in range(15, 360, 30):
+			pose.call("ring%d" % w, LP.bei(w, LP.RING_R), LP.bei(w + 24.0, LP.RING_R))
+		return
+	for k in LP.PLAN:
+		var e: Array = LP.PLAN[k]
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[2]))), Vector3(e[0], 0, e[1]))
+		if teil == "gang4":
+			if float(e[3]) * float(e[4]) > 50.0 and float(e[3]) > 6.5:
+				pose.call("%s_rein" % k, xf * Vector3(0, 0, -float(e[4]) * 0.3), xf * Vector3(0, 0, 9))
+				pose.call("%s_raus" % k, xf * Vector3(0, 0, float(e[4]) * 0.25), xf * Vector3(0, 0, -9))
+		elif (teil == "gang2") == (e[6] in ["handwerk", "helfer", "handel", "mitte"]):
+			pose.call("%s_%s" % [e[6], k], xf * Vector3(float(e[3]) * 0.3, 0, -float(e[4]) * 0.5 - clampf(float(e[3]) * 0.6, 3.0, 8.0)), xf.origin, 0.06 if float(e[3]) > 5.0 else 0.0)
 
 
 static func zahl(main: Node) -> void:
