@@ -103,7 +103,8 @@ func _meide(z: int) -> Array:
 
 ## Platz neben einem Waldweg der Zone: nichts Gebautes in der Nähe, möglichst wenig Bäume. {p, ry, baeume}
 const REIHEN := [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6],
-			[0.0, 0.2, 0.29, 0.35, 0.45, 0.51, 0.63, 0.69, 0.78], [4.0, 0.2, 0.26, 0.32, 0.45, 0.51, 0.66, 0.72, 0.8], [9.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75], [13.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75]]  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
+			[0.0, 0.2, 0.29, 0.35, 0.45, 0.51, 0.63, 0.69, 0.78], [4.0, 0.2, 0.26, 0.32, 0.45, 0.51, 0.66, 0.72, 0.8], [9.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75], [13.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75],
+			[17.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], [22.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]]  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
 func suche(z: int, r: float) -> Dictionary:
 	var meiden := _meide(z)
 	var best := {}
