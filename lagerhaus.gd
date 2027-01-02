@@ -219,7 +219,7 @@ func einraeumen(mm: MultiMesh, neu: Array[Transform3D], holz: int) -> void:
 	var dazu := holz - drin
 	if dazu == 0 and roll_stufe == stufe() and neu.size() == lagen.size():
 		return
-	var sofort: bool = headless or drin < 0 or dazu <= 0 or dazu > ROLL_MAX or roll_stufe != stufe() or not main.in_game or not fk.nah(main.station_nodes.truhe, 45.0)
+	var sofort: bool = headless or drin < 0 or dazu <= 0 or dazu > ROLL_MAX or main.tutor.lf.laeuft or roll_stufe != stufe() or not main.in_game or not fk.nah(main.station_nodes.truhe, 45.0)
 	var geplant := lagen.size()
 	drin = holz
 	roll_stufe = stufe()
