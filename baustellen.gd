@@ -1462,6 +1462,19 @@ func posen(sp: Array) -> void:
 			while main.film.an and main.film.t < zt:
 				await get_tree().process_frame
 			main.film.set_process(false)])
+	for k in BAU.keys().slice(0, 12):   # Update 225: bei keinem Haus steckt die Filmkamera in einem Dach
+		sp.append(["bau_kino_" + k, func():
+			main.film.set_process(true)
+			if main.film.an:
+				main.film.beenden()
+			main.local_player.position = tafel_ort(k) + Vector3(0, 0.5, -4)
+			await warte.call(0.3)
+			main.prog.gebaut[k] = true
+			_weg(k)
+			zeigen(k, _grund(k))
+			while main.film.an and main.film.t < 3.4:
+				await get_tree().process_frame
+			main.film.set_process(false)])
 	sp.append(["bau_ausbau", func():
 		main.film.set_process(true)
 		if main.film.an:
