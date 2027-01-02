@@ -2696,7 +2696,7 @@ func zone_preis_fest(z: int) -> float:
 ## Sekunden am Stamm allein, ohne weiche Treffer: mindestens und höchstens, egal mit welcher Axt. Mit einer schlechten dauerte der erste Wächter fast
 ## eine halbe Stunde, mit einer guten fielen die späten nach 15 Sekunden und die Bosse in alten Zonen nach drei.
 const KAMPF_S := {"waechter": [130.0, 200.0], "boss": [45.0, 200.0], "ent": [25.0, 120.0], "juwel": [8.0, 60.0], "gold": [6.0, 40.0]}
-const WAECHTER_ZAEH := {2: 0.47, 3: 0.7, 4: 0.75, 5: 1.4, 6: 1.3, 7: 1.5, 8: 1.45, 9: 2.1, 10: 2.5, 11: 3.1, 12: 3.6, 13: 3.6, 14: 3.5, 15: 3.4, 16: 3.5, 17: 3.2, 18: 3.0, 19: 3.2, 20: 3.6, 21: 3.4, 22: 3.5, 23: 3.5, 24: 3.5}
+const WAECHTER_ZAEH := {2: 0.5, 3: 0.7, 4: 0.75, 5: 1.4, 6: 1.3, 7: 1.5, 8: 1.45, 9: 2.1, 10: 2.5, 11: 3.1, 12: 3.6, 13: 3.6, 14: 3.5, 15: 3.4, 16: 3.5, 17: 3.2, 18: 3.0, 19: 3.2, 20: 3.6, 21: 3.4, 22: 3.5, 23: 3.5, 24: 3.5}
 const ERSTE_HECKE := 1.0  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
 
@@ -4032,7 +4032,8 @@ func req_chop_special(id: int, crit: bool) -> void:
 	if KAMPF_S.has(s.type):
 		var eins: float = float(s.max) * tool_cd_fuer(sender) / (handwerk.RIESE_MULT[1] if s.type in handwerk.RIESEN_TYPEN else 1.0)  # so viel ein Hieb, und er fällt allein in einer Sekunde
 		dmg = clampf(dmg, eins / KAMPF_S[s.type][1], eins / KAMPF_S[s.type][0])
-	dmg *= ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * waechter.schild_mult(s.type, sender)
+	var weich: float = (crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0
+	dmg *= (minf(weich, 2.0) if KAMPF_S.has(s.type) else weich) * waechter.schild_mult(s.type, sender)  # sonst wäre er mit gutem Zielen nach einer halben Minute weg
 	if handwerk and s.type != "mega":  # Update 165: am Mega-Baum zählt die Zeit, nicht die Wucht (spaet_mega.gd)
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
 	if s.type == "waechter":
