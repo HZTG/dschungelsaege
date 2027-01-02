@@ -634,8 +634,10 @@ func _arm_schritt(frei: float, hin: Vector3, delta: float) -> void:
 		return
 	arm_t += delta
 	arm_ruhe = 0.0
-	if (arm_k - frei) * hin.length() < KAM_MIT or _arm_steckt(pivot.global_position + hin * arm_k):
+	if (arm_k - frei) * hin.length() < KAM_MIT:
 		arm_k = frei
+	elif _arm_steckt(pivot.global_position + hin * arm_k):   # in der Wand sieht man nichts: in drei, vier Bildern heraus
+		arm_k = lerpf(arm_k, frei, minf(1.0, delta * 30.0))
 	elif arm_t > KAM_WARTE:
 		arm_k = lerpf(arm_k, frei, minf(1.0, delta * 14.0))
 

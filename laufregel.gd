@@ -13,6 +13,7 @@ const KLEMMT_S := 1.0
 const HOCH := 2.5            # steht einer auf dem Dach, läuft das Tier unten ungestört
 const KOPF := "(Kopf|Head|_Kunde\\d|_Helfer\\d|_Opa|_Baeckerin|_Ausrufer)"   # daran erkennt man Leute, die nur dastehen
 const KOPF_R := 0.3
+const LEUTE_S := 3.0         # wer so lange gegen einen drückt, will wirklich durch
 const SEITE := [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]
 
 var main: Node
@@ -116,7 +117,7 @@ func _leute_suchen(lp: Node3D) -> void:
 			v = v.get_parent()
 		if v != main:
 			continue
-		da[h] = leute.get(h, {"n": h, "koerper": KOPF_R, "eng": 0.0, "durch": true})
+		da[h] = leute.get(h, {"n": h, "koerper": KOPF_R, "eng": 0.0, "durch": true, "warte": LEUTE_S})
 		_koerper(da[h])
 	for h in leute:
 		if not da.has(h):
@@ -244,7 +245,7 @@ func _klemmt(e: Dictionary, lp: Node3D, p: Vector3, delta: float) -> void:
 		e["eng_ort"] = lp.global_position
 	else:
 		e.eng = float(e.eng) + delta
-	if ab < -0.12 or e.eng > KLEMMT_S:
+	if ab < -0.12 or e.eng > float(e.get("warte", KLEMMT_S)):
 		e.durch = true
 	elif ab > 0.2:
 		e.durch = false

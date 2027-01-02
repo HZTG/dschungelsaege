@@ -34,6 +34,8 @@ func los() -> void:
 	get_viewport().disable_3d = true
 	if teil == "gesicht":
 		await _gesicht()
+	elif teil == "leute":
+		await _leute()
 	elif teil == "kamera":
 		await _kamera()
 	get_tree().quit()
@@ -319,6 +321,8 @@ func _gesicht() -> void:
 var alt_x := 0.9
 var alt_ort := Vector3.ZERO
 var ruhe := 0.0
+var zuletzt_rein := false
+var schnitt := 0
 var alt_l := 5.0
 var alt_zu := false
 var zu_ms := 0.0
@@ -356,14 +360,19 @@ func _mess() -> void:
 	gross = maxf(gross, maxf(absf(dl), absf(dx)))
 	if dl < -0.3 or dx < -0.2:
 		rein += 1
-		if lang - letzter < 0.5:
+		if lang - letzter < 0.5 and not zuletzt_rein:
 			flackern += 1
 		letzter = lang
 	elif dl > 0.3 or dx > 0.2:
 		raus += 1
-		if lang - letzter < 0.5:
+		if lang - letzter < 0.5 and zuletzt_rein:
 			flackern += 1
 		letzter = lang
+	if dl < -0.3 or dx < -0.2:
+		zuletzt_rein = true
+		schnitt += int(dl < -1.5)
+	elif dl > 0.3 or dx > 0.2:
+		zuletzt_rein = false
 	if p.zu_nah != alt_zu:
 		wechsel += 1
 		if lang - zu_ms < 0.6:
@@ -384,8 +393,8 @@ func _mess() -> void:
 	alt_x = x
 
 func _bericht() -> void:
-	print("M224 KAMERA %-10s %.0f s, %d Bilder: rein %d, raus %d, hin und her unter 0,5 s %d, größter Schritt %.2f m; Figur weg/da %d mal, davon %d unter 0,6 s" % [lage, lang, bilder, rein, raus, flackern, gross, wechsel, kurz])
-	rein = 0; raus = 0; flackern = 0; wechsel = 0; kurz = 0; bilder = 0; lang = 0.0; gross = 0.0; letzter = -9.0; zu_ms = -9.0
+	print("M224 KAMERA %-10s %.0f s, %d Bilder: rein %d, raus %d, hin und her unter 0,5 s %d, Schnitte über 1,5 m %d, größter Schritt %.2f m; Figur weg/da %d mal, davon %d unter 0,6 s" % [lage, lang, bilder, rein, raus, flackern, schnitt, gross, wechsel, kurz])
+	rein = 0; raus = 0; schnitt = 0; flackern = 0; wechsel = 0; kurz = 0; bilder = 0; lang = 0.0; gross = 0.0; letzter = -9.0; zu_ms = -9.0
 
 func _kamera() -> void:
 	_ego(false)
@@ -447,3 +456,59 @@ func _kamera() -> void:
 		await _geh_zu(orte[i][0] + n * 5.0, 0.3, 2.5)
 	_bericht()
 	get_tree().process_frame.disconnect(_mess)
+
+
+func _leute() -> void:
+	_ego(true)
+	p.set_meta("autochop", null)
+	main.day_time = 0.45
+	p.global_position = main.CENTER + Vector3(0, 0.5, 8)
+	await _warte(6.0)
+	var n := 0
+	var schlecht := 0
+	var vorbei := 0
+	var koepfe := main.find_children("*", "MeshInstance3D", true, false).filter(func(h): return h.mesh and h.is_visible_in_tree() and not p.is_ancestor_of(h) and h.get_parent() != main.interact and main.laufregel.kopf_re.search(str(h.name) + " " + h.mesh.resource_name) != null)
+	print("LEUTE Köpfe ", koepfe.size())
+	for h in koepfe:
+		if n >= 45 or not is_instance_valid(h) or not h.is_visible_in_tree():
+			continue
+		var m: Vector3 = main.laufregel._mitte(h)
+		if main._flat(m).distance_to(main._flat(main.CENTER)) > 70.0 or m.y < 0.9 or m.y > 2.2:
+			continue
+		for seitlich in [0.0, 0.3]:
+			var da := false
+			for i in 8:
+				var v := Vector3(sin(i * TAU / 8), 0, cos(i * TAU / 8))
+				var s: Vector3 = main._flat(m) + v * 2.6
+				if main.lplan._steckt(s) or not main.lplan.frei_bis(s, main._flat(m) + v * 0.6):
+					continue
+				p.velocity = Vector3.ZERO
+				p.global_position = s + Vector3(0, 0.1, 0) + v.cross(Vector3.UP) * seitlich
+				p.yaw = atan2(v.x, v.z)
+				da = true
+				break
+			if not da:
+				break
+			await _warte(0.6)
+			if not is_instance_valid(h):
+				break
+			var eng := 9.0
+			var t := 0.0
+			Input.action_press("move_forward")
+			while t < 1.6 and is_instance_valid(h):
+				await get_tree().process_frame
+				t += get_process_delta_time()
+				eng = minf(eng, _nah(h, h.global_transform, p.cam.global_position))
+			Input.action_release("move_forward")
+			if not is_instance_valid(h):
+				break
+			if seitlich == 0.0:
+				n += 1
+				schlecht += int(eng < 0.3)
+				if eng < 0.3 or n % 12 == 0:
+					print("LEUTE %s Gesicht bis %.2f m" % [_name(h), eng])
+					if fotos < 12:
+						await _foto("leute_%02d" % n)
+			else:
+				vorbei += int(main._flat(p.global_position).distance_to(main._flat(m)) > 1.0 and eng > 0.2)
+	print("LEUTE %d angelaufen, %d näher als 0,3 m, seitlich vorbeigekommen %d" % [n, schlecht, vorbei])

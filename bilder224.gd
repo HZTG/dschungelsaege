@@ -22,7 +22,9 @@ func los() -> void:
 	main.ui_root.visible = false
 	for c in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		c.visible = false
-	if teil == "kam":
+	if teil == "sitz":
+		await _sitz()
+	elif teil == "kam":
 		await _kam()
 	else:
 		await _hand()
@@ -116,8 +118,7 @@ func _waffen() -> void:
 	await _foto("s_messer")
 	pk.ego_messer.position = Vector3(-0.1, -0.33, -0.55)
 	pk.ego_messer.rotation = Vector3(-0.8, 0, 0.3)
-	for h in pk.ego_messer.get_children():
-		main.haende.ellbogen(h, h.get_meta("ellbogen"))
+	pk._halten(pk.ego_messer)
 	await _foto("s_messer2")
 	pk._ende(false)
 	var af: Node = main.affen
@@ -226,3 +227,21 @@ func _kam() -> void:
 		for i in 12:
 			await get_tree().physics_frame
 		await _foto("kam_ich_%03d" % n)
+
+
+func _sitz() -> void:
+	if p.first_person:
+		p.toggle_view()
+	p.position = o + Vector3(0, 0.1, 0)
+	var k := Camera3D.new()
+	main.add_child(k)
+	k.fov = 34.0
+	k.current = true
+	for i in 3:
+		p.idle_t = 5.0
+		p.idle_kind = "sitzen"
+		p.idle_next = 99.0
+		await get_tree().create_timer(3.0).timeout
+		k.look_at_from_position(p.position + [Vector3(3.2, 1.2, -3.4), Vector3(-3.6, 0.7, -2.4), Vector3(0.5, 0.5, -4.4)][i], p.position + Vector3(0, 0.5, 0))
+		k.current = true
+		await _foto("sitz_%d" % i)
