@@ -30,7 +30,7 @@ const RUCKSACK := Vector2(304, -70)  # Runde 214 (Adrian: "Auf dem Handy find ic
 const KACHEL := Vector2(168, 136)
 const HILFE := [["Links ziehen", "laufen, ganz weit ziehen heißt rennen"], ["Rechts wischen", "umschauen"], ["Axt", "einmal antippen, dann hackst du weiter, auch am nächsten Baum. Aufhören: weggehen, oder den Knopf lange halten und loslassen"], ["Benutzen", "reden, kaufen, aufheben. Er wird groß und hell, wenn vor dir etwas ist"],
 	["Ansicht", "der Knopf oben rechts wechselt: von hinten, durch deine Augen, von oben. Er zeigt, was als Nächstes kommt"], ["Tafel", "Helfer, Preise, Kurier und Heimweg"], ["Rucksack", "links neben der Leiste. Ein roter Punkt heißt: Da ist etwas Neues drin"], ["Mehr", "Bauen, Kamera, Werte und alles andere"], ["Leiste", "antippen nimmt es in die Hand, noch mal antippen benutzt es"]]
-const TIPPS := ["Tipp: Oben rechts wechselst du die Ansicht: [Ego-Sicht], [Von oben] und [Von hinten]. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst.",
+const TIPPS := ["Tipp: Oben rechts wechselst du die Ansicht: [Ego-Sicht], [Von oben] und [Von hinten]. Von oben hackt deine Axt von allein.",
 	"Tipp: Tipp einmal auf die Axt, dann hackt sie von allein weiter. Du kannst dich dabei umschauen, und am nächsten Baum geht es gleich weiter.",
 	"Tipp: Dreht sich der Blick zu schnell oder zu langsam? In den Einstellungen gibt es Wischtempo und Knopfgröße.",
 	"Tipp: Zieh den Joystick weit über den Rand, dann rennst du.",
@@ -420,7 +420,7 @@ func _sonder() -> Array:
 func _erklaeren_an() -> void:
 	erklaert = true
 	erklaer_ort = Vector2.INF
-	main.notify_local("Tipp auf etwas: einen Baum, ein Haus, einen Affen oder ein Bild am Rand. Dann steht da, was es ist. Ohne Knopf geht es auch: Halte den Finger lange drauf.")
+	main.notify_local("Tipp auf etwas, zum Beispiel einen Baum oder ein Haus, dann steht da, was es ist. Ohne Knopf geht es auch: Halte den Finger lange drauf.")
 
 
 func _erklaeren_aus() -> void:
@@ -764,7 +764,7 @@ func _tippbare_messen(wo: String) -> Array:
 			if not b.is_empty():
 				f.append("touch %s liegt unter dem Knopf %s" % [name_c, b.id])
 			elif oben != c and not c.is_ancestor_of(oben):
-				f.append("touch %s liegt unter %s" % [name_c, oben])
+				f.append("touch %s liegt unter %s %s" % [name_c, main.get_path_to(oben) if oben else "nichts", str(oben.get("text")) if oben else ""])
 			elif c != main.hotbar.bar and _darf_laufen() and not _finger_kommt_an(p):
 				f.append("touch %s: der Finger kommt nicht an" % name_c)
 	return f

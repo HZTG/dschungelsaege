@@ -27,7 +27,9 @@ const NEBEN := 100.0         # so weit sind Goldbaum, Boss und Luftschiff mindes
 ## Wer so viele Camp-Tage nicht da war, hat Vorrang. Die anderen warten dann höchstens HALTEN Sekunden. Zeitfenster als Tageszeit, über 1 = nach Mitternacht
 const VORRANG := {"nacht": [1, 0.5, 1.08], "wanderer": [7, 0.1, 0.35]}  # so gerechnet kommt eine von dreieinhalb Nächten dran
 const HALTEN := 330.0
-const IM_CAMP := ["gast", "hausgast", "kasduell", "campstreit"]  # können nur fragen, solange jemand tagsüber im Camp ist: dann sind sie zuerst dran
+const IM_CAMP := ["gast", "hausgast", "kasduell"]  # können nur fragen, solange jemand tagsüber im Camp ist, und dann war die Uhr fast nie offen
+const CAMP := 5400.0         # darum haben sie so oft einen eigenen Platz. Nur kurz nach einem anderen Ereignis warten sie noch
+const CAMP_RUHE := 240.0
 const HALTEN_GROSS := 1800.0  # die großen Momente gehen nur zu ihrer Tageszeit und brauchen viel Platz
 
 var main: Node
@@ -36,6 +38,8 @@ var frei: bool = pruefung()
 var uhr := 0.0
 var offen_s := 0.0
 var offen_g := 0.0
+var offen_c := 0.0           # so lange will schon einer ins Camp
+var seit := 0.0              # letztes Ereignis
 var fragt := {}              # Gruppe -> [wann, Rang, Los]
 var schlaeft := {}           # Gruppe -> bis wann
 var letzte := {}             # für doch_nicht
@@ -67,6 +71,9 @@ func _lauf(delta: float) -> void:
 	uhr += delta
 	d["t"] = maxf(0.0, float(d.t) - delta)
 	d["g"] = maxf(0.0, float(d.g) - delta)
+	d["camp"] = maxf(0.0, float(d.get("camp", CAMP * 0.5)) - delta)
+	seit += delta
+	offen_c = offen_c + delta if IM_CAMP.any(func(g): return fragt.has(g) and uhr - fragt[g][0] < 20.0) else 0.0
 	offen_s = offen_s + delta if d.t <= 0.0 else 0.0
 	offen_g = offen_g + delta if d.g <= 0.0 else 0.0
 
@@ -133,22 +140,30 @@ func darf(k: String, gross := false) -> bool:
 		return true
 	var g := k.get_slice(":", 0)
 	var d := stand()
-	if not main.multiplayer.is_server() or not reif(k) or gross and float(d.g) > 0.0 or float(schlaeft.get(g, 0.0)) > uhr or _wartet(g, gross):
+	if not main.multiplayer.is_server() or not reif(k) or gross and float(d.g) > 0.0 or float(schlaeft.get(g, 0.0)) > uhr:
 		return false
-	var ich: Array = [uhr, int(d.n.get(k, -1)) - (1000000 if gross else 1000 if g in IM_CAMP else 0), fragt[g][2] if fragt.has(g) else randf()]
+	var camp: bool = g in IM_CAMP and float(d.get("camp", 0.0)) <= 0.0
+	if camp and main.draussen.karawane.zieht_ein(120.0) or not camp and _wartet(g, gross):
+		return false
+	var ich: Array = [uhr, int(d.n.get(k, -1)) - (1000000 if gross else 0), fragt[g][2] if fragt.has(g) else randf()]
+	if camp:  # wer von ihnen am längsten nicht da war
+		ich[1] = d.n.keys().filter(func(x): return x.get_slice(":", 0) == g).map(func(x): return int(d.n[x])).reduce(func(a, b): return maxi(a, b), -1) - 1000
 	fragt[g] = ich
-	if ruht() or offen_s < SAMMELN:
+	if offen_c < SAMMELN or seit < CAMP_RUHE or main.world_event != "" or main.grossmomente and main.grossmomente.laeuft() if camp else ruht() or offen_s < SAMMELN:
 		return false
 	for b in fragt:
 		var e: Array = fragt[b]
 		if b != g and uhr - e[0] < WARTET and (e[1] < ich[1] or e[1] == ich[1] and e[2] < ich[2]):
 			return false
-	letzte = {"k": k, "t": d.t, "g": d.g, "n": d.n.get(k), "s": offen_s, "gl": d.get("gl", ""), "sg": offen_g}
+	letzte = {"k": k, "t": d.t, "g": d.g, "n": d.n.get(k), "s": offen_s, "gl": d.get("gl", ""), "sg": offen_g, "camp": d.get("camp", 0.0), "seit": seit}
 	d["t"] = randf_range(KLEIN.x, KLEIN.y)
 	if gross:
 		d["g"] = GROSS
 		d["gl"] = g
+	if g in IM_CAMP:
+		d["camp"] = CAMP
 	d.n[k] = tag()
+	seit = 0.0
 	offen_s = 0.0
 	fragt.clear()
 	print("EREIGNIS %.1f min %s %s" % [float(main.prog.get("spielzeit", 0.0)) / 60.0, "GROSS" if gross else "klein", k])
@@ -181,6 +196,8 @@ func doch_nicht(k: String) -> void:
 	d["t"] = letzte.t
 	d["g"] = letzte.g
 	d["gl"] = letzte.gl
+	d["camp"] = letzte.camp
+	seit = letzte.seit
 	if letzte.n == null:
 		d.n.erase(k)
 	else:
@@ -215,8 +232,9 @@ func selbsttest() -> Array:
 		if s > 1200 and main.tutor.fertig() and not main.anfangs_ruhe() and luecke() and (s - klein < 60.0 or s - daneben < NEBEN):
 			f.append("ereignisuhr: Lücke bei %d s liegt falsch" % s)
 		daneben = s if neben_bis == uhr + NEBEN else daneben
-		for a in ["viele:%s" % str(waehle("viele", range(20)).front()), "eins", "nachts", "platzlos", "gross:%s" % str(waehle("gross", range(3)).front()), "nacht:%s" % str(waehle("nacht", range(5)).front()), "wanderer:%s" % str(waehle("wanderer", range(13)).front())]:
-			if a == "nachts" and s % 720 > 120 or a.ends_with("<null>") or a.begins_with("nacht:") and s % 720 < 590:
+		for a in ["viele:%s" % str(waehle("viele", range(20)).front()), "eins", "nachts", "platzlos", "gross:%s" % str(waehle("gross", range(3)).front()), "nacht:%s" % str(waehle("nacht", range(5)).front()), "wanderer:%s" % str(waehle("wanderer", range(13)).front()), "gast:%s" % str(waehle("gast", range(8)).front()), "kasduell"]:
+			var camp: bool = a == "kasduell" or a.begins_with("gast:")   # einmal je Stunde ist jemand acht Minuten im Camp
+			if camp and (s % 3600 > 480 or main.day_time < 0.27 or main.day_time > 0.55) or a == "nachts" and s % 720 > 120 or a.ends_with("<null>") or a.begins_with("nacht:") and s % 720 < 590:
 				continue
 			var g: bool = a.begins_with("gross")
 			if not darf(a, g):
@@ -224,7 +242,7 @@ func selbsttest() -> Array:
 			if a == "platzlos":
 				doch_nicht(a)
 				continue
-			if s - klein < KLEIN.x or g and s - gross < GROSS or s - float(war.get(a, [-INF]).back()) < (TAGE - 1) * 720.0:
+			if s - klein < (CAMP_RUHE if camp else KLEIN.x) or g and s - gross < GROSS or s - float(war.get(a, [-INF]).back()) < (TAGE - 1) * 720.0:
 				f.append("ereignisuhr: %s zu früh bei %d s" % [a, s])
 			klein = s
 			gross = s if g else gross
@@ -234,6 +252,8 @@ func selbsttest() -> Array:
 	var zahl := func(g: String) -> int: return war.keys().filter(func(k): return k.begins_with(g)).reduce(func(a, k): return a + war[k].size(), 0)
 	if zahl.call("nacht:") < 25 or zahl.call("nacht:") > 55 or zahl.call("wanderer:") < 10:
 		f.append("ereignisuhr: %d Nächte mit Abenteuer, %d Wanderer" % [zahl.call("nacht:"), zahl.call("wanderer:")])
+	if zahl.call("gast:") + zahl.call("kasduell") < 6 or zahl.call("gast:") + zahl.call("kasduell") > 17 or zahl.call("kasduell") < 2:
+		f.append("ereignisuhr: %d Gäste, %d mal Kasimir" % [zahl.call("gast:"), zahl.call("kasduell")])
 	var oft: Array = range(20).map(func(i): return war.get("viele:%d" % i, []).size())
 	if n < 80 or n > 150 or oft.min() < 1 or oft.max() - oft.min() > 2:  # erst sind die anderen dran
 		f.append("ereignisuhr: %d Ereignisse, %d Arten" % [n, war.size()])

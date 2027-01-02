@@ -641,6 +641,7 @@ func _gaeste() -> Array:
 	return main.prog.gaeste
 
 
+const NEU_RUHE := 300.0    # so lange lassen die Affen einen neuen Freund in Ruhe: sonst war das Holz aus Lumis Schritten weg und sie fing von vorn an
 var neulinge := {}         # Host: Nummer -> true, bis der erste gemeinsame Baum liegt
 
 
@@ -648,6 +649,7 @@ func _neuer_freund(id: int, name: String) -> void:
 	main.prog.gaeste = (main.prog.gaeste + [name]).slice(-100)
 	main._give(id, GESCHENK[0], GESCHENK[1])
 	neulinge[id] = true
+	main.klau_zeit[id] = float(main.prog.get("spielzeit", 0.0)) + NEU_RUHE
 	_sag("NEU %s" % name)
 	await get_tree().create_timer(1.5).timeout
 	if not main.in_game or not leute.has(id):

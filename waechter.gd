@@ -12,6 +12,7 @@ var headless := false
 const GLB := "res://models/waechter.glb"  # art/waechter.py
 const AB_ZONE := 3              # Zone 2 bleibt frei (Tutorial)
 const ATTACK_S := 11.0
+const NAH_BAEUME := 20          # so viele Bäume vor dem nötigen Level wird er angesagt, sonst erst, wenn jemand vor ihm steht
 const TOR_POS := Vector3(-31, 0, 181)  # eigene kleine Lichtung nordwestlich vom Camp (lagerplan.gd "Waechter")
 const EXP_POS := Vector3(-3000, 0, 0)   # weit weg von der Karte, eigener Boden
 const EXP_R := 70.0
@@ -35,6 +36,7 @@ const STEIN_POS := Vector3(-31, 0, 188)  # vor dem Tor, die Steine stehen links 
 var atk_acc := 0.0
 var atk_n := 0
 var spawn_acc := 0.0
+var angesagt := 0               # Host: für diese Zone kam die Ansage schon
 var exp_ende := 0.0             # Host + Clients: wann die Expedition endet (0 = keine)
 var truhe_auf := false
 var truhe_los := false      # Update 222: sie ist gerade aufgegangen, gleich geht es heim
@@ -172,6 +174,9 @@ func _host_tick(delta: float) -> void:
 		if nz <= main.MAX_ZONE and blockiert(nz) and _waechter_id() < 0:
 			_weiterkaempfen(main._spawn_random_special("waechter", waechter_pos(nz)), nz)
 	var wid := _waechter_id()
+	if wid >= 0 and angesagt != nz and (main.lvl_fehlt(nz) == 0 or main.season < 2 and main.baeume_fehlen(nz) <= NAH_BAEUME or not trick._leute(main.specials[wid], 40.0).is_empty()):
+		angesagt = nz
+		main.notify.rpc("Ein uralter WÄCHTERBAUM bewacht den Weg in Zone %d! Erst wenn er fällt, geht es weiter (Kompass: Wächter)." % nz)
 	if wid >= 0 and main.specials[wid].has("wartet") and not trick._leute(main.specials[wid], 40.0).is_empty():
 		main.specials[wid].erase("wartet")
 		main.specials[wid].last = Time.get_ticks_msec()
@@ -269,10 +274,10 @@ func on_fell(s: Dictionary, who: String) -> void:
 	var z: int = int(s.zone)
 	var nz: int = mini(z + 1, main.MAX_ZONE)
 	main.prog["waechter"] = maxi(int(main.prog.get("waechter", main.unlocked_zone)), nz)
-	var g: float = main.zone_value(z) * 60.0 * main.lohn_mult()
+	var g: float = main.zone_value(z) * 30.0 * main.lohn_mult()  # Update 224: halb so viel, es war ein Drittel von allem, was die ganze Zone bringt, und gleich danach wird alles billiger
 	main.money += g
 	for k in 20:
-		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 3.0, z)
+		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 1.5, z)
 	for k in 2:
 		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "harz", 0)
 	main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "juwel", 0)
@@ -990,6 +995,7 @@ func selbsttest_lauf() -> String:
 
 const SCHILD_S := 28.0
 const SCHILD_MULT := 0.15
+const SCHILDE := 4              # so oft in einem Kampf, sonst wartete man bei den späten länger, als man hackte
 var schild_acc := 0.0
 var schild_an := false
 var schild_mesh: MeshInstance3D
@@ -1018,16 +1024,17 @@ func _schild(delta: float) -> void:
 	if float(s.hp) <= 0.0 or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000 or trick.laeuft() or not knoten_ids().is_empty():
 		return
 	schild_acc += delta
-	if schild_acc < SCHILD_S:
+	if schild_acc < SCHILD_S or int(s.get("schilde", 0)) >= SCHILDE:
 		return
 	schild_acc = 0.0
+	s["schilde"] = int(s.get("schilde", 0)) + 1
 	if not trick.start(id):
 		schild_hoch(id)
 
 
 func schild_hoch(id: int) -> void:
 	var s: Dictionary = main.specials[id]
-	var n: int = 1 + mini(main.funktionen.team.quatsch.hier(s.pos), 3)
+	var n: int = clampi(main.funktionen.team.quatsch.hier(s.pos), 2, 4)  # zu zweit nicht mehr als allein, sonst dauert es mit Freund länger
 	var z: int = maxi(1, int(s.zone))
 	var mx: float = main.zone_hp(z) * 0.5
 	var orte: Array = trick._plaetze(s, n, float(s.r) + 4.5)
@@ -1060,7 +1067,9 @@ func on_knoten(s: Dictionary, who: String, sender: int, kid := -1) -> void:
 	if trick.knospe(kid, s.pos):
 		return
 	var rest := knoten_ids().size()
-	main._server_spawn_drop(main._around(s.pos, 2.0), "harz", 0)
+	var w := _waechter_id()  # nach außen, im Stamm kam keiner an das Harz heran
+	var weg: Vector3 = main._flat(s.pos - main.specials[w].pos).normalized() * 1.5 if w >= 0 else Vector3.ZERO
+	main._server_spawn_drop(main._flat(s.pos) + weg, "harz", 0)
 	if rest > 0:
 		main._send_team(0, "%s zerschlägt einen Wurzelknoten! Noch %d." % [who, rest])
 		return

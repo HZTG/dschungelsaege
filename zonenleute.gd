@@ -15,6 +15,7 @@ const LEUTE: Array = preload("res://zonentexte.gd").LEUTE
 const FREUNDE: Dictionary = preload("res://zonentexte.gd").FREUNDE
 const WECHSEL: Array = preload("res://zonentexte.gd").WECHSEL
 const PLAUSCH: Dictionary = preload("res://zonenplausch.gd").PLAUSCH
+const HIMMEL := ["im Osten", "im Südosten", "im Süden", "im Südwesten", "im Westen", "im Nordwesten", "im Norden", "im Nordosten"]
 const PLATZ := AABB(Vector3(-1, 0, -1), Vector3(2, 2, 2))
 const SICHT := 95.0
 const GELD := 20.0           # x Holzwert der Zone, wie 20 Stämme
@@ -469,7 +470,8 @@ func _nahe_zonen() -> void:
 				main.play_sfx("klingel", null, -4.0, 1.1)
 				main.notify_local(tr(FREUNDE[hier].ruf))
 			else:
-				main.notify_local("%s wartet irgendwo hier in der Zone auf dich." % LEUTE[hier].n)
+				var v: Vector3 = ort(hier).p - pp   # Update 224: gleich mit der Richtung vom Kompass, sonst sucht man die ganze Zone ab
+				main.notify_local("%s wartet hier in der Zone auf dich, %s." % [LEUTE[hier].n, HIMMEL[posmod(roundi(atan2(v.z, v.x) / (PI / 4.0)), 8)]])
 
 
 func _figur(z: int) -> void:

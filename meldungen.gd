@@ -14,7 +14,10 @@ const FRAGE_MS := 1500     # Antworten auf [E] oder in einem Fenster kommen imme
 const HANDY_MIN := 19
 const WAECHTER_NAH := 35.0
 const RAND_B := 400.0      # so breit höchstens am linken Rand
-const SATZ := 64           # längere Meldungen kommen Satz für Satz, dafür groß (w_1)
+const GANZ := 150          # Update 224: bis hier bleibt eine Meldung ganz. Im zweiten Stück stand sonst nur noch "Die Weltkarte zeigt ihn."
+const SATZ := 110          # was länger ist, kommt Satz für Satz (w_1)
+const SATZ_TAFEL := 64     # die große Tafel am Handy bleibt klein
+const TOR_NAH := 60.0
 const EIN := 0.18
 const AUS := 0.3
 const GOLD := Color(1, 0.8, 0.25)
@@ -26,11 +29,12 @@ const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGESBONUS", "Holzpreise:", "NEU 
 const AB_ZONE_2 := ["NEUER REKORD", "TAGESBONUS", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Holzqualität:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
 	"Freunde im selben WLAN", "Hochzeitsringe", "voll Sägemehl", "neue Tiere eingezogen", "Die Jahreszeit wechselt"]
+## Was man bekommen hat (Erfolg, Tagesbonus einmal am Tag, Opas Lohn), steht absichtlich nicht hier: sonst erfuhr man vier von fünf nie.
 ## Update 178: Nettes, das ständig passiert. Davon kommt alle fünf Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
 const BEIWERK := ["NEUER REKORD", "Holzqualität:", "DOMINO x", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
 	"Opas Axt hat sich", " und arbeitet etwas schneller", "Eure Axt", " zerlegt: +", "Aus dem Fund werden Axtsplitter",
 	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "-Samen! Bring ihn",
-	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "TAGESBONUS", "längeren Bart!",
+	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "längeren Bart!",
 	"Freunde im selben WLAN", "Tipp: ", "RUHMESHALLE:", "ist vieles billiger", "Neues Thema beim", "hängt ein neues Plakat", "ist zurück und hat ins Regal", "Die Baukapis sind bereit", "Mega-Baum hat sich gerührt"]
 const BEI_PAUSE := 300.0
 ## Update 224: das sieht man sowieso (im Regal, am Geldzähler, am Himmel, am Helfer selbst), darum sagt es keiner mehr
@@ -109,10 +113,12 @@ func genug(t: String) -> bool:
 
 
 ## w_1: lange Meldungen in kurze Stücke, jedes ganze Sätze
-func _teile(t: String) -> Array:
+func _teile(t: String, ganz := GANZ, lang := SATZ) -> Array:
+	if t.length() <= ganz:
+		return [t]
 	var teile := []
 	for satz in saetze.sub(t, "\n", true).split("\n", false):
-		if teile.is_empty() or teile[-1].length() + satz.length() >= SATZ:
+		if teile.is_empty() or teile[-1].length() + satz.length() >= lang:
 			teile.append(satz)
 		else:
 			teile[-1] += " " + satz
@@ -353,7 +359,22 @@ func _mitte_belegt() -> bool:
 	var lumi: bool = main.tutor != null and main.tutor.tafel != null and main.tutor.tafel.visible
 	var info: bool = main.stationen != null and main.stationen.karte != null and main.stationen.karte.visible
 	var tal: bool = main.waechter != null and main.waechter.hud != null and main.waechter.hud.visible
-	return lumi or info or tal or h.pill.visible or h.ring.visible or _waechter_nah()
+	return lumi or info or tal or h.pill.visible or h.ring.visible or _waechter_nah() or _tor_vorn()
+
+
+## Update 224: geht man auf ein Tor zu, ist sein Schild zu lesen und nicht die Meldung davor
+func _tor_vorn() -> bool:
+	var cam := main.get_viewport().get_camera_3d()
+	if cam == null or main.draussen == null or main.draussen.wald == null:
+		return false
+	var tor: Node = main.draussen.wald.tor
+	var feld := platz().grow(20.0)
+	for k in tor.tore:
+		var n: Node3D = tor.tore[k].n
+		var ort := n.to_global(Vector3(0, tor.BAU[tor.ART[k.x]].s[0], 0))
+		if ort.distance_to(cam.global_position) < TOR_NAH and not cam.is_position_behind(ort) and feld.has_point(cam.unproject_position(ort)):
+			return true
+	return false
 
 
 # ein Wächter steht oben in der Mitte: dort soll nichts vor seinem Gesicht liegen
@@ -368,8 +389,8 @@ func dauer() -> float:
 	if jetzt.is_empty():
 		return 0.0
 	var lang: int = jetzt.titel.length() + _satz().length() + (jetzt.zeile.length() if jetzt.get("stuecke", []).size() < 2 else 0)
-	var s := clampf(1.5 + lang * 0.03, 2.0, 4.0)
-	return minf(s, 2.4) if not schlange.is_empty() else s
+	var s := clampf(1.5 + lang * 0.03, 2.0, 6.0)
+	return minf(s, maxf(2.4, s * 0.85)) if not schlange.is_empty() else s
 
 
 func _process(delta: float) -> void:
@@ -555,7 +576,7 @@ func _stuecke() -> Array:
 		return _teile(tr(jetzt.text))
 	if not main.mobile or jetzt.art == "zone":
 		return [tr(jetzt.text)]
-	var l: Array = _teile(tr(jetzt.text)) if jetzt.text != "" else []
+	var l: Array = _teile(tr(jetzt.text), SATZ_TAFEL, SATZ_TAFEL) if jetzt.text != "" else []
 	if jetzt.zeile != "":
 		l.append(tr(jetzt.zeile))
 	return l if not l.is_empty() else [""]
@@ -658,7 +679,8 @@ func selbsttest() -> Array:
 	klein("Der WÄCHTER von Zone 3 ist gefallen!")
 	klein("Ein Affe hat Mia ein Holz geklaut!")
 	klein("Ein Affe hat Tom ein Holz geklaut!")
-	if schlange.size() != 2:
+	klein("Opas Auftrag geschafft! +5 Geld.")
+	if schlange.size() != 3:
 		f.append("meldungen: Wichtiges oder Eiliges falsch %s" % [schlange])
 	schlange = []
 	bei = merk[3]
@@ -668,8 +690,9 @@ func selbsttest() -> Array:
 	oft = merk[0]
 	e_ms = merk[1]
 	main.overlay_kind = merk[2]
-	var stuecke := _teile("Puh, ist der schwer! Allein schleppst du ihn langsam. Mit einem Freund am anderen Ende geht es schneller und gibt mehr Geld.")
-	if stuecke.size() != 2 or _teile("Kurz. Und gut.") != ["Kurz. Und gut."]:
+	var puh := "Puh, ist der schwer! Allein schleppst du ihn langsam. Mit einem Freund am anderen Ende geht es schneller und gibt mehr Geld."
+	var stuecke := _teile(puh + " " + puh)
+	if stuecke.size() < 2 or _teile(puh) != [puh] or _teile("Kurz. Und gut.") != ["Kurz. Und gut."]:
 		f.append("meldungen: Sätze falsch geteilt %s" % [stuecke])
 	for i in 9:
 		klein("Zeile " + "abcdefghi"[i])
