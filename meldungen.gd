@@ -7,7 +7,7 @@ const Y := 80.0            # unter den Namen am Kompass
 const STREIFEN := 66.0     # so viel lassen alle Fenster oben frei
 const MAX_KLEIN := 3       # mehr kleine Zeilen warten nie
 const MAX_GROSS := 2
-const ALT_MS := 25000      # so alte Meldungen will keiner mehr lesen
+const ALT_MS := 45000      # so lange wartet eine Meldung höchstens, dann steht sie nur noch unter Nachlesen
 const OFT := 2             # so oft kommt derselbe Satz, dann ist Schluss (w_16)
 const OFT_MS := 600000     # erst wenn ihn zehn Minuten nichts mehr auslöst, darf er wieder
 const FRAGE_MS := 1500     # Antworten auf [E] oder in einem Fenster kommen immer
@@ -21,6 +21,15 @@ const TOR_NAH := 60.0
 const EIN := 0.18
 const AUS := 0.3
 const GOLD := Color(1, 0.8, 0.25)
+
+## Update 224 (Adrian: "Die meisten Texte sind immer so schnell weg. Ich verpasse immer Sachen zu lesen"): alles, was von allein
+## verschwindet, steht so lange da, wie man zum Lesen braucht, und danach unter Holztafel > Nachlesen. Auch für sprechblasen.gd und Lumi.
+const LESE_S := 2.0
+const LESE_JE_S := 14.0    # Buchstaben je Sekunde
+const MERKT := 40
+const MERKT_LEUTE := 15    # Leute reden viel: sie verdrängen nie alle Meldungen
+const BILDER := {"tipp": "f_buch", "erfolg": "f_pokal", "lumi": "fee", "leute": "f_sprechen", "zone": "ht_karte", "waechter": "x_waechter", "gross": "f_stern", "klein": "f_brief"}
+var liste: Array = []      # [{art, titel, text, uhr, neu, key}] das Neueste zuerst
 
 ## Beim ersten Lernen spricht nur Lumi: diese Meldungen kommen erst nach den ersten Schritten (Adrian: "muss überlegen, was ich machen soll")
 const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGESBONUS", "Holzpreise:", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "GOLDBAUM", "Holzhoftor", "Freunde im selben WLAN", "Freunde können zu dir",
@@ -94,6 +103,81 @@ var saetze := RegEx.create_from_string("(?<=[^0-9.][.!?]|[0-9][!?])\\s+(?=[A-ZÄ
 var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
 
 
+static func lesezeit(buchstaben: int) -> float:
+	return LESE_S + buchstaben / LESE_JE_S
+
+
+## Für Nachlesen. neu = noch nicht zu Ende gelesen
+func merken(art: String, ueber: String, t: String, neu: bool) -> void:
+	var key := ziffern.sub(ueber + "|" + t, "#", true)
+	liste = liste.filter(func(e): return e.key != key)
+	var mins := int(main.day_time * 24.0 * 60.0)
+	liste.push_front({"art": art, "titel": ueber, "text": t, "uhr": "%02d:%02d" % [mins / 60, mins % 60], "neu": neu, "key": key, "ms": Time.get_ticks_msec()})
+	var leute := liste.filter(func(e): return e.art == "leute")
+	if leute.size() > MERKT_LEUTE:
+		liste.erase(leute[-1])
+	liste = liste.slice(0, MERKT)
+
+
+func gelesen(ueber: String, t: String) -> void:
+	var key := ziffern.sub(ueber + "|" + t, "#", true)
+	for e in liste:
+		if e.key == key:
+			e.neu = false
+
+
+## Fürs Zeichen am Knopf: nur was wirklich durchgerutscht ist. Was noch dasteht oder wartet, zählt nicht, und Leute reden ständig
+func ungelesen() -> int:
+	var bis := Time.get_ticks_msec() - ALT_MS - 15000
+	return liste.filter(func(e): return e.neu and e.art != "leute" and e.ms < bis).size()
+
+
+func _art(d: Dictionary) -> String:
+	var t: String = d.titel + d.text
+	if t.begins_with("Tipp") or t.begins_with("Psst"):
+		return "tipp"
+	if "ERFOLG" in t or "REKORD" in t:
+		return "erfolg"
+	return "waechter" if "ächter" in t or "WÄCHTER" in t else str(d.art)
+
+
+## Mitten im Kampf liest keiner. Dann kommt nur, was eilt (Warnungen und Antworten), der Rest danach
+func _kampf() -> bool:
+	if not _waechter_nah():
+		return false
+	var s: Dictionary = main.specials[main.waechter._waechter_id()]
+	return s.hp < s.max and s.hp > 0.0
+
+
+## Umgehauen oder weggeschubst: so lange steht die Lese-Uhr
+func fliegt() -> bool:
+	var lp: Node = main.local_player
+	return lp != null and (lp.squash_t > 0.0 or lp.push.length() > 2.0)
+
+
+func _darf(d: Dictionary) -> bool:
+	if main.overlay_kind != "":
+		return d.art == "klein" and d.get("eilt", false)  # große Tafeln nie über einem offenen Fenster
+	return d.get("eilt", false) or not _kampf()
+
+
+## Je kleiner, desto eher. Beiwerk und Tipps lassen allem anderen den Vortritt
+func _rang(d: Dictionary) -> int:
+	if d.get("eilt", false) or d.art == "zone":
+		return 0
+	if d.art == "gross":
+		return 1
+	return 3 if BEIWERK.any(func(a): return a in d.text) else 2
+
+
+## Was noch nicht gelesen ist, kommt danach wieder
+func _zurueck() -> void:
+	if not jetzt.is_empty() and alter < dauer() * 0.8:
+		jetzt.ms = Time.get_ticks_msec()
+		schlange.push_front(jetzt)
+	jetzt = {}
+
+
 func _lernt() -> bool:
 	return main != null and main.tutor != null and int(main.cfg.get("tut", 0)) < main.tutor.basis
 
@@ -148,6 +232,7 @@ func _gebremst(t: String) -> bool:
 	for a in BEIWERK:
 		if a in t:
 			wartet[a] = [t, zeit]
+			merken(_art({"titel": "", "text": t, "art": "klein"}), "", tr(t), false)  # vielleicht kommt es nie dran: nachlesen kann man es, ohne Zeichen am Knopf
 			return true
 	return false
 
@@ -218,22 +303,35 @@ func sofort(t: String) -> void:
 	if main.komfort:
 		main.komfort.vorlesen(t)
 	schlange = schlange.filter(func(d): return d.text != t)
-	jetzt = {}
+	if jetzt.get("text", "") == t or jetzt.get("eilt", false):
+		jetzt = {}
+	_zurueck()
 	_klein(t)  # eine Antwort wird nie weggefiltert
-	schlange.push_front(schlange.pop_back())
-	_naechste()
+	_vor(t)
+
+
+## Die Kleine, die gerade dasteht, macht Platz und kommt gleich danach wieder
+func _hinter() -> void:
+	var vorn: Dictionary = schlange.pop_front()
+	_zurueck()
+	schlange.push_front(vorn)
+
+
+func _vor(t: String) -> void:
+	var i := schlange.find_custom(func(d): return d.text == t)
+	if i < 0:
+		return
+	schlange[i].eilt = true
+	schlange.push_front(schlange.pop_at(i))
+	if jetzt.is_empty() or jetzt.art == "klein":
+		_hinter()
+		_naechste()
 
 
 ## Gleich passiert dir etwas (Wächter): ganz nach vorn, eine kleine Meldung macht dafür Platz. Nach OFT Mal kennt man es (genug)
 func warnung(t: String) -> void:
 	main.notify_local(t)
-	var i := schlange.find_custom(func(d): return d.text == t)
-	if i < 0:
-		return
-	schlange.push_front(schlange.pop_at(i))
-	if jetzt.is_empty() or jetzt.art == "klein":
-		jetzt = {}
-		_naechste()
+	_vor(t)
 
 
 func _fern() -> bool:
@@ -306,6 +404,8 @@ func _dazu(d: Dictionary) -> void:
 	d.n = 1
 	d.teil = 0
 	d.ms = Time.get_ticks_msec()
+	d.eilt = d.ms - e_ms < FRAGE_MS
+	merken(_art(d), tr(d.titel), tr(d.text) + ("\n" + tr(d.zeile) if d.zeile != "" else ""), true)
 	d.key = ziffern.sub(d.titel + "|" + d.text, "#", true)
 	for alt in [jetzt] + schlange:
 		if alt.get("key", "") != d.key:
@@ -326,7 +426,7 @@ func _dazu(d: Dictionary) -> void:
 	schlange.append(d)
 	var gleiche := schlange.filter(func(e): return e.art == d.art)
 	if gleiche.size() > (MAX_KLEIN if d.art == "klein" else MAX_GROSS):
-		schlange.erase(gleiche[0])
+		schlange.erase(gleiche.reduce(func(a, b): return b if _rang(b) > _rang(a) else a))  # das Unwichtigste, davon das Älteste: es steht unter Nachlesen
 
 
 ## Runde 210: der Satz gilt nicht mehr (Bau-Modus schon wieder aus)
@@ -389,8 +489,7 @@ func dauer() -> float:
 	if jetzt.is_empty():
 		return 0.0
 	var lang: int = jetzt.titel.length() + _satz().length() + (jetzt.zeile.length() if jetzt.get("stuecke", []).size() < 2 else 0)
-	var s := clampf(1.5 + lang * 0.03, 2.0, 6.0)
-	return minf(s, maxf(2.4, s * 0.85)) if not schlange.is_empty() else s
+	return lesezeit(lang)
 
 
 func _process(delta: float) -> void:
@@ -419,6 +518,8 @@ func _process(delta: float) -> void:
 			_klein(b)
 	if Input.is_action_pressed("interact"):
 		e_ms = Time.get_ticks_msec()
+	elif main.overlay_kind != "" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		e_ms = Time.get_ticks_msec()
 	if verdeckt():  # Buch, große Karte, Kamera: warten, bis wieder Platz ist
 		if karte:
 			karte.visible = false
@@ -427,13 +528,19 @@ func _process(delta: float) -> void:
 		return
 	if karte and not jetzt.is_empty():
 		karte.visible = true
+	if not jetzt.is_empty() and not _darf(jetzt):  # Fenster oder Kampf: danach kommt sie wieder
+		_zurueck()
+	for d in schlange:
+		if not _darf(d):
+			d.ms = Time.get_ticks_msec()
 	if not jetzt.is_empty():
-		alter += delta
+		alter += delta if not fliegt() or alter < EIN else 0.0
 		if alter > dauer() and jetzt.teil + 1 < jetzt.stuecke.size():
 			jetzt.teil += 1
 			alter = EIN
 			_fuellen()
-		if alter > dauer() + AUS or (jetzt.art != "klein" and main.overlay_kind != ""):
+		if alter > dauer() + AUS:
+			_fertig_gelesen(jetzt)
 			jetzt = {}
 	if jetzt.is_empty():
 		if karte:
@@ -444,15 +551,18 @@ func _process(delta: float) -> void:
 	karte.modulate.a = clampf(alter / EIN, 0.0, 1.0) * clampf((dauer() + AUS - alter) / AUS, 0.0, 1.0)
 
 
+func _fertig_gelesen(d: Dictionary) -> void:
+	gelesen(tr(d.titel), tr(d.text) + ("\n" + tr(d.zeile) if d.zeile != "" else ""))
+
+
 func _naechste() -> void:
 	if verdeckt():
 		return
 	var ms := Time.get_ticks_msec()
-	while not schlange.is_empty() and ms - int(schlange[0].ms) > ALT_MS:
-		schlange.pop_front()
-	for d in schlange:
-		if d.art != "klein" and main.overlay_kind != "":
-			continue  # große Tafeln nie über einem offenen Fenster
+	schlange = schlange.filter(func(d): return ms - int(d.ms) <= ALT_MS)
+	var dran := schlange.filter(_darf)
+	if not dran.is_empty():
+		var d: Dictionary = dran.reduce(func(a, b): return b if _rang(b) < _rang(a) else a)
 		schlange.erase(d)
 		jetzt = d
 		alter = 0.0
@@ -627,7 +737,7 @@ func _fuellen() -> void:
 
 func selbsttest() -> Array:
 	var f := []
-	var alt := [schlange, jetzt]
+	var alt := [schlange, jetzt, liste]
 	schlange = []
 	jetzt = {}
 	schlange = [{"text": "BAU-MODUS: Test"}, {"text": "Anderes"}]
@@ -703,14 +813,37 @@ func selbsttest() -> Array:
 	_naechste()
 	if main.overlay_kind == "" and (jetzt.get("art", "") != "zone" or karte == null):
 		f.append("meldungen: Zonen-Titel kommt nicht zuerst")
+	jetzt = {}
+	schlange = []
+	klein("Der WÄCHTER von Zone 3 ist gefallen!")
+	_naechste()
 	sofort("Antwort")
 	if main.overlay_kind == "" and jetzt.get("text", "") != "Antwort":
 		f.append("meldungen: Antwort kommt nicht sofort")
+	if schlange.size() != 1 or liste.filter(func(e): return e.neu).size() < 2 or ungelesen() > liste.filter(func(e): return e.ms < Time.get_ticks_msec() - ALT_MS).size():
+		f.append("meldungen: was noch keiner gelesen hat, ist weg %s" % [schlange])
+	_fertig_gelesen({"titel": "", "text": "Antwort", "zeile": ""})
+	if liste.any(func(e): return e.text == tr("Antwort") and e.neu) or absf(lesezeit(140) - 12.0) > 0.01:
+		f.append("meldungen: Lesezeit oder gelesen falsch")
+	for i in MERKT + 5:
+		merken("leute" if i % 2 else "klein", "", "Probe " + "abcdefghijklmnopqrstuvwxyz"[i % 26] + "abc"[i / 26], false)
+	if liste.size() > MERKT or liste.filter(func(e): return e.art == "leute").size() != MERKT_LEUTE:
+		f.append("meldungen: Nachlesen hat %d" % liste.size())
+	liste = []
+	klein("Wartet")
+	_naechste()
+	main.overlay_kind = "team"
+	if main.waechter and (_darf(jetzt) or dauer() < LESE_S):
+		f.append("meldungen: läuft hinter dem Fenster weiter")
+	main.overlay_kind = merk[2]
 	jetzt = {}
 	schlange = []
 	merk = [main.overlay_kind, main.overlay.visible]
+	var merk_e := e_ms
 	main.overlay_kind = "team"  # Update 178: über jedem Fenster bleibt der Streifen frei, auch für den längsten Satz
+	e_ms = Time.get_ticks_msec()
 	klein("Wartet am Tor und will Teak. ".repeat(6))
+	e_ms = merk_e
 	_naechste()
 	if karte and karte.position.y + karte.size.y * karte.scale.y > STREIFEN:
 		f.append("meldungen: ragt ins Fenster %.0f" % (karte.position.y + karte.size.y * karte.scale.y))
@@ -732,6 +865,7 @@ func selbsttest() -> Array:
 	f.append_array(_zonen_probe())
 	schlange = alt[0]
 	jetzt = alt[1]
+	liste = alt[2]
 	main.unlocked_zone = uz
 	return f
 
