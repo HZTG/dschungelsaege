@@ -35,17 +35,40 @@ static func _vorgabe() -> Rect2i:
 	return Rect2i(platz.position + (platz.size - groesse) / 2, groesse)
 
 
-## Das eigene Fenster, wenn es noch auf einen Schirm passt, sonst vier Fünftel des Bildschirms in der Mitte
+## Das eigene Fenster, wenn es noch auf einen Schirm passt, sonst füllt es den Schirm (Update 225: vorher vier Fünftel, das war ihm zu klein).
+## Die vier Fünftel bleiben die Größe, auf die man es mit dem Knopf am Fenster verkleinert
 static func einpassen(fenster := []) -> void:
 	var schirme := range(DisplayServer.get_screen_count()).map(func(i): return DisplayServer.screen_get_usable_rect(i))
 	var r := Rect2i(fenster[0], fenster[1], fenster[2], fenster[3]) if passt(fenster, schirme) else _vorgabe()
 	DisplayServer.window_set_size(r.size)
 	DisplayServer.window_set_position(r.position)
-	if fenster == GROESSTES:
+	if fenster == GROESSTES or fenster.is_empty():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
 
 
 const GROESSTES := [0, 0, 0, 0]  # das Fenster füllte den Schirm
+
+
+## Update 225: das Fenster geht beim nächsten Start gleich so auf, wie es sein soll, statt klein anzufangen und dann zu springen.
+## Godot liest die Datei vor dem Öffnen (project_settings_override), boot.gd löscht sie bei jedem Start: geht es damit nicht, gilt danach die Vorgabe
+static func vorab(voll: bool, fenster: Array) -> void:
+	if not voll and not fenster.is_empty() and fenster != GROESSTES:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://grafik.cfg"))  # selbst gezogen: einpassen() prüft, ob es noch auf den Schirm passt
+		return
+	var f := FileAccess.open("user://grafik.cfg", FileAccess.WRITE)
+	if f:
+		f.store_string("[display]\nwindow/size/mode=%d\n" % (Window.MODE_EXCLUSIVE_FULLSCREEN if voll else Window.MODE_MAXIMIZED))
+
+
+## Ist das Fenster in Wahrheit anders groß, als das Spiel glaubt, trifft die Maus daneben. Dann angleichen, true = war nötig
+static func abgleichen(w: Window) -> bool:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED:
+		return false
+	var echt := DisplayServer.window_get_size()
+	if echt == w.size or echt.x < 64 or echt.y < 64:
+		return false
+	w.size = echt
+	return true
 
 
 ## Was man sich fürs nächste Mal merkt: [x, y, breit, hoch], [] = wie von allein, null = gerade Vollbild oder in der Taskleiste

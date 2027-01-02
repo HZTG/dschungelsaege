@@ -1,9 +1,10 @@
 extends "res://zielmodul.gd"
-## Update 223: Ein voller Rucksack sieht voll aus. Ab einem Drittel sieht man den Sack, er wird immer dicker, dann stecken Äste heraus.
+## Update 223: Ein voller Rucksack sieht voll aus. Update 225: Ab dem ersten Stamm sieht man den Sack (keine losen Stämme mehr), er wird immer dicker, dann stecken Äste heraus.
 ## Ganz voll klappert er bei jedem Schritt, und man stapft vornübergebeugt. Nur fürs Auge und Ohr: gleich schnell wie immer.
 
 const BK := preload("res://baukasten.gd")
-const AB := 0.34               # ab so viel Ladung sieht man den Sack
+const LEER := 0.03              # darunter ist der Sack weg
+const KLEIN := 0.06             # so voll sieht schon ein einziger Stamm aus
 const AST := 0.8               # ab hier schauen Äste heraus, und es klappert
 const WEIT := 30.0
 
@@ -27,18 +28,18 @@ func haltung(p: Node3D, moved: float, delta: float) -> void:
 	if w.n != n or w.takt <= 0:  # bag_cap rechnet über viele Module, das reicht ab und zu
 		w.n = n
 		w.takt = 60
-		w.ziel = voll(p.peer_id) if n > 0 and not main.funktionen.stumpfsitz.sitzt.has(p.peer_id) else 0.0  # beim Sitzen liegen die Stämme daneben
+		w.ziel = maxf(KLEIN, voll(p.peer_id)) if n > 0 and not main.funktionen.stumpfsitz.sitzt.has(p.peer_id) else 0.0  # beim Sitzen liegen die Stämme daneben
 	w.takt -= 1
 	w.z = lerpf(w.z, w.ziel, minf(1.0, delta * 6.0))
 	var s: Node3D = w.sack
-	s.visible = w.z > AB
+	s.visible = w.z > LEER
 	if not s.visible:
 		return
-	var f: float = (w.z - AB) / (1.0 - AB)
+	var f: float = w.z
 	var prall: float = smoothstep(AST, 1.0, w.z)
 	var takt: float = sin(p.walk_t) * p.bew.g
 	var auf: float = absf(takt) * 0.05 * prall + p.ruck_t * 0.06
-	s.scale = Vector3(lerpf(0.72, 1.06, f) * (1.0 + auf), lerpf(0.6, 1.0, f) * (1.0 - auf), lerpf(0.68, 1.12, f) * (1.0 + auf))
+	s.scale = Vector3(lerpf(0.5, 0.88, f) * (1.0 + auf), lerpf(0.42, 0.88, f) * (1.0 - auf), lerpf(0.5, 0.95, f) * (1.0 + auf))  # so breit, dass man daneben noch seine Figur sieht
 	s.rotation.z = -takt * 0.05 * f
 	for i in 2:
 		var a: Node3D = w.aeste[i]
