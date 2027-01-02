@@ -1,0 +1,56 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 222799  ms: 9633
+Welt gebaut in 22616 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 222799  ms: 9744
+Welt gebaut in 23131 ms
+SELTENZWEI Host ok   Ada ist da
+SELTENZWEI Host ok   ein Platz in einer alten Zone findet sich
+SELTENZWEI Host ok   er wacht auf
+SELTENZWEI Host ok   alte Zone 2, wertvoll wie Zone 8
+SELTENZWEI Host ok   Ada sieht ihn und liest: [true, "[[\"Ada gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.\", 30238], [\"Opa: „Noch so ein Hungriger. Da, drei Melonen. Und jetzt hilf mit!“\", 34596], [\"Von Lumberjack41 für dich: eine gute Axt für Zone 1!\", 38216], [\"Ein GOLDBAUM ist in Zone 8 erschienen! Folgt dem goldenen Lichtstrahl!\", 60057], [\"BOSSALARM in einer alten Zone! Opa Eiche ist in Zone 2 aufgewacht. Er ist zäh, aber er lohnt sich!\", 65181]]"]
+SELTENZWEI Host ok   ich lese: ["ERFOLG: Zusammen stark!  +13", "Ada gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.", "Ada ist neu hier. Sagt Hallo und fällt zusammen einen Baum!", "Ein GOLDBAUM ist in Zone 8 erschienen! Folgt dem goldenen Lichtstrahl!", "BOSSALARM in einer alten Zone! Opa Eiche ist in Zone 2 aufgewacht. Er ist zäh, aber er lohnt sich!"]
+SELTENZWEI Host ok   gefällt, Lohn 34.0761089102329 (Zone 8: 34.0761089102329, hier wären es 0.42482673758096)
+SELTENZWEI Host ok   bei Ada ist er auch weg, das Geld stimmt: [false, 131.378994918608]
+SELTENZWEI Host ok   der nächste kommt erst in 20 Minuten
+EREIGNIS 1.4 min klein wald:meinhut
+SELTENZWEI Host ok   im Sturm klaut der Wind einen Hut (Wind 0.6, Uhr { "t": 772.054266252577, "g": 3597.93341366666, "n": { "wald:meinhut": 0 }, "camp": 2697.93341366666 }, stört true ["", false, true, false, -1.0, false, {  }, false])
+SELTENZWEI Host ok   danach ist erst einmal Ruhe: 772.054266252577 s
+SELTENZWEI Host ok   Ada sieht denselben Hut, der Kopf ist nackt: [(45.12841, 0.0, 382.5465), 0, true]
+SELTENZWEI Host ok   Ada sieht denselben Hut, der Kopf ist nackt: [(51.61469, 0.0, 382.0396), 1, true]
+SELTENZWEI Host ok   Ada sieht denselben Hut, der Kopf ist nackt: [(59.95871, 0.0, 379.0968), 2, true]
+SELTENZWEI Host ok   der andere fängt den Hut
+SELTENZWEI Host ok   bei Ada ist die Jagd auch vorbei
+SELTENZWEI Host ok   Adas Hut fliegt
+SELTENZWEI Host ok   Ada handelt ihn für einen Stamm zurück: {  }, 1 Holz
+SELTENZWEI Host ok   zu zweit 12 m: 32 Stümpfe weg, 13 weiter draußen bleiben
+SELTENZWEI Host ok   bei Ada sind dieselben Stümpfe weg: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+SELTENZWEI Host ok   alle 13 Stämme sind da: ich 5, Ada 5, Lager 3 (Ada sieht [48, 5, 3], 0 liegen noch)
+RIESEN217 steht in Zone 9
+SELTENZWEI Host ok   Ada allein 9 m: 19 Stümpfe weg, 31 weiter draußen bleiben
+SELTENZWEI Host ok   bei Ada sind dieselben Stümpfe weg: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+SELTENZWEI Host ok   alle 14 Stämme sind da: ich 5, Ada 5, Lager 4 (Ada sieht [52, 5, 4], 0 liegen noch)
+SELTENZWEI Host ok   zwei auf einem dicken Stumpf: [2, (-80.81567, 0.38, 404.6947), (-80.15161, 0.38, 404.0307)]
+SELTENZWEI Host ok   beide sitzen bei Ada am selben Platz wie bei mir
+SELTENZWEI Host ok   ohne Stumpf steht jeder auf, nichts bleibt liegen: [0, 0]
+SELTENZWEI Host ok   und wieder hinsetzen geht
+SELTENZWEI Gast 1 ok   darf gehen
+SELTENZWEI Host ok   wer geht, steht auch vom Stumpf auf
+SELTENZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=174
