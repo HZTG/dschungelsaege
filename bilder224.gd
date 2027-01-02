@@ -116,6 +116,8 @@ func _waffen() -> void:
 	await _foto("s_messer")
 	pk.ego_messer.position = Vector3(-0.1, -0.33, -0.55)
 	pk.ego_messer.rotation = Vector3(-0.8, 0, 0.3)
+	for h in pk.ego_messer.get_children():
+		main.haende.ellbogen(h, h.get_meta("ellbogen"))
 	await _foto("s_messer2")
 	pk._ende(false)
 	var af: Node = main.affen

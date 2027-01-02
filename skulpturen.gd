@@ -436,7 +436,7 @@ func _faust(an: Node3D, ort: Vector3, links: bool) -> void:
 	h.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.1, 0.0, 0.0)), links)
 	h.position = ort
 	h.visible = true
-	main.haende.ellbogen.call_deferred(h, Vector3(-0.6 if links else 0.7, -1.0, 0.0))
+	h.set_meta("ellbogen", Vector3(-0.6 if links else 0.7, -1.0, 0.0))
 
 
 func _ende(pause: bool) -> void:
@@ -472,6 +472,8 @@ func _schnitzen(delta: float) -> void:
 	ego_saege.rotation.x = -0.25 if saege else 0.0
 	ego_messer.position = Vector3(-0.1, -0.3, -0.5) + (Vector3(sin(t * 9.0) * 0.08, -absf(sin(t * 9.0)) * 0.06, -0.05) if messer else Vector3.ZERO)
 	ego_messer.rotation = Vector3(-0.4 - (absf(sin(t * 9.0)) * 0.5 if messer else 0.0), 0.0, sin(t * 9.0) * 0.3 if messer else 0.0)
+	for h in (ego_messer if messer else ego_saege).get_children():
+		main.haende.ellbogen(h, h.get_meta("ellbogen"))   # der Arm bleibt unten, auch wenn die Hand schnitzt
 	var dazu := delta / SAEGE_S if saege else (delta / MESSER_S if messer else 0.0)
 	if hilft:
 		hilfe = [hilfe[0] + dazu, hilfe[1] + (dazu if messer else 0.0)]

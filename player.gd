@@ -561,6 +561,7 @@ func toggle_view() -> void:
 	spring.position.x = 0.0 if first_person else 0.9 * zoom_k()
 	pivot.position.y = auge_y() + ritt_y()
 	model.visible = not first_person
+	zu_nah = false
 	view_pivot.visible = first_person
 	cam.fov = sichtfeld()
 	main.leaf_shader.set_shader_parameter("mob_fade", laub_fade())
@@ -593,11 +594,16 @@ func kamera_normal() -> void:
 
 ## Kamera-Arm für dieses Bild. Hinter Stamm oder Wand kommt sie sofort heran, danach fährt sie ruhig zurück statt bei jedem Baum zu springen
 var arm_eng := false
+var zu_nah := false          # Update 224: mit dem Rücken zur Wand ist der eigene Kopf direkt vor der Kamera und verdeckt das halbe Bild, dann ist er weg
 func arm_laenge(ziel: float, delta: float) -> float:
 	ziel *= _fahrt_weit()
 	if not first_person and not mob and spring.position.x > 0.0:
 		_schulter(delta)
 	var frei := spring.get_hit_length()
+	var eng := not first_person and frei < (0.9 if zu_nah else 0.7) * zoom_k()
+	if eng != zu_nah:
+		zu_nah = eng
+		model.visible = not eng
 	if frei < spring.spring_length - 0.05:
 		arm_eng = true
 		spring.spring_length = frei + 0.25
