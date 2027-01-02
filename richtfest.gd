@@ -145,7 +145,8 @@ func dach(was: String) -> Vector3:
 	var mitte: Vector3 = g[0].origin
 	var best: MeshInstance3D
 	var hoch := 0.0
-	for c in main.baustellen.s_wurzeln.get(was, _haus(was)):
+	var teile: Array = main.baustellen.s_wurzeln.get(was, []).filter(func(x): return is_instance_valid(x))
+	for c in teile if not teile.is_empty() else _haus(was):
 		if not is_instance_valid(c):
 			continue
 		for mi in [c] + c.find_children("*", "MeshInstance3D", true, false):
