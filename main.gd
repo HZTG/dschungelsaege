@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 223  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 224  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -6358,6 +6358,8 @@ func _process(delta: float) -> void:
 			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene) and not komfort.handytest.laeuft and not tempo.leise)  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
 		else:
 			_auto_quali(delta, get_window().has_focus())
+	if not mobile and Engine.get_process_frames() % 30 == 0 and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
+		BILDSCHIRM.abgleichen(get_window())  # Update 225: Maus traf daneben
 	_maus_in_ruhe()
 	_band_anim(delta)
 	var ruhe: RefCounted = funktionen.bandheld.ruhe if funktionen else null
@@ -11177,6 +11179,8 @@ func _fenster_merken() -> void:
 	if neu != null and neu != cfg.fenster:
 		cfg.fenster = neu
 		_save_settings()
+	if komfort:
+		komfort.zeichnen()
 
 
 func _set_cfg(k: String, v) -> void:
@@ -11185,6 +11189,8 @@ func _set_cfg(k: String, v) -> void:
 	cfg[k] = v
 	_apply_settings()
 	_save_settings()
+	if k == "vollbild":
+		komfort.zeichnen()
 
 
 func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: float, step: float, suffix := "") -> void:

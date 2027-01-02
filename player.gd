@@ -1263,8 +1263,7 @@ func _update_visuals(delta: float) -> void:
 	var n: int = main.carry.get(peer_id, 0)
 	var zs: PackedByteArray = main.carry_z.get(peer_id, PackedByteArray())
 	for i in back_logs.size():
-		back_logs[i].visible = i < n
-		if i < n:  # Update 85: jeder Stamm in der Farbe seines Baums
+		if i < n:  # Update 85: jeder Stamm in der Farbe seines Baums. Update 225: auf dem Rücken sieht man nur den Sack (vollsack.gd), die Stämme liegen nur beim Sitzen daneben
 			var mat: Material = main.guete.mat(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone, main.guete.q_von(peer_id, i))  # Update 121: Güte
 			if back_logs[i].material_override != mat:
 				back_logs[i].material_override = mat
@@ -1273,8 +1272,6 @@ func _update_visuals(delta: float) -> void:
 		main.schleichen.hocke(self, moved)
 	if ruck_t > 0.0:  # Update C: der neue Stamm drückt den Stapel kurz zusammen
 		ruck_t = maxf(0.0, ruck_t - delta * 5.0)
-		for l in back_logs:
-			l.scale.y = (1.0 + 0.16 * sin(ruck_t * PI))
 	main.hs.ms.haltung(self)  # Update 222: Meisterschlag
 	if main.funktionen:
 		main.funktionen.stimmung.haltung(self, moved, delta)  # Update 223: Späne im Bart, voller Rucksack
