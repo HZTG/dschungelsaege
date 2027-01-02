@@ -74,7 +74,7 @@ var leuchter: Array = []      # Lichter an Spielern mit Glüh-Limo
 
 
 func _ready() -> void:
-	stufen = Stufen.new(self, "taverne", "Taverne", "pc_taverne", [0, 40, 100, 220, 450, 900], [3, 4, 7, 10, 14, 18], ["",
+	stufen = Stufen.new(self, "taverne", "Taverne", "pc_taverne", [0, 25, 65, 140, 280, 570], [3, 4, 7, 10, 14, 18], ["",
 		"Eine Safttheke mit Hüpfbrause und ein langer Stammtisch",
 		"Ein Balkon mit Gästen und eine Glocke: Runde für alle!",
 		"Ein Maibaum mit bunten Laternen, dazu Glühlimo",

@@ -126,8 +126,9 @@ func _host(delta: float) -> void:
 		gesucht.append(k)
 		if meshes.is_empty():
 			meshes = main.find_children("*", "MeshInstance3D", true, false)
-		o[str(k)] = fk.musikanten.suche(z, meshes, 2.7, AABB(Vector3(-2, 0, -3), Vector3(4, 3, 5)))
+		var l := meshes
 		meshes = []
+		o[str(k)] = await fk.musikanten.suche_sanft(z, l, 2.7, AABB(Vector3(-2, 0, -3), Vector3(4, 3, 5)))
 		if haus_pos(k) != Vector3.INF:
 			fk.pflanzen_neu(haus_pos(k))
 			if k > 2 and offen():

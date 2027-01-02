@@ -96,7 +96,7 @@ func start(sid: int) -> bool:
 	n_trick += 1
 	if a == "wurzel":
 		return false
-	var anz: int = clampi(main.funktionen.team.quatsch.hier(s.pos), 1, 4)
+	var anz: int = clampi(main.funktionen.team.quatsch.hier(s.pos) - 1, 1, 3)  # zu zweit so viel wie allein
 	var r: float = s.r
 	var o := []
 	var fehlt := 1 + anz

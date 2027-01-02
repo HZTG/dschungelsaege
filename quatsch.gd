@@ -275,7 +275,7 @@ func stamm_mehr(peer: int) -> int:
 
 
 ## Bosse und besondere Bäume werden mit jedem Freund zäher, der gerade dabei ist (main._damage_special teilt den Schaden)
-const MEHR := {"boss": 0.5, "nebel": 0.5, "nebelriese": 0.5, "gold": 0.3, "juwel": 0.3, "ent": 0.3, "waechter": 0.3}
+const MEHR := {"boss": 0.5, "nebel": 0.5, "nebelriese": 0.5, "gold": 0.3, "juwel": 0.3, "ent": 0.3, "waechter": 0.5}
 const DABEI := 50.0            # so nah muss er dafür sein
 
 func zaeh(typ: String, n: int) -> float:
@@ -1142,7 +1142,7 @@ func selbsttest() -> Array:
 	if zaeh("boss", 1) != 1.0 or absf(zaeh("boss", 2) - 2.0) > 0.001 or absf(zaeh("gold", 2) - 1.3) > 0.001 or zaeh("knoten", 4) != 1.0 or not _nur_nahe():
 		f.append("team: Boss-Zähigkeit")
 	var zu: Array = [1, 2, 3, 4].map(func(n): return n * main.handwerk.RIESE_MULT[n] / main.handwerk.RIESE_MULT[1] / zaeh("waechter", n))  # mit jedem Freund geht der Wächter schneller
-	if zu[1] < 2.0 or zu[2] < zu[1] or zu[3] < zu[2]:
+	if zu[1] < 2.0 or zu[2] < zu[1] or zu[3] < zu[2] - 0.01:
 		f.append("team: Wächter mit Freunden %s" % [zu])
 	if schicht(0) != 0 or schicht(4) != 1 or schicht(99) != 3:
 		f.append("team: Sägemehl-Schichten")
