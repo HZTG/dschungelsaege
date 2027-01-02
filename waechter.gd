@@ -47,6 +47,7 @@ var karten: Array = []          # schon genommene Karten in diesem Lauf
 var karte_nodes: Array = []
 var karte_sig := ""
 var tor_nebel: MeshInstance3D
+var tal_boden: MeshInstance3D  # bis _tal_wald ihn eingekleidet hat
 var steine: Array = []
 var stein_rune: BaseMaterial3D
 var hud: Label
@@ -159,6 +160,8 @@ func _process(delta: float) -> void:
 		_host_tick(delta)
 	if not headless:
 		_vis()
+		if tal_boden and main.local_player and main.local_player.global_position.distance_to(EXP_POS) < EXP_R + 60.0:
+			_tal_wald()
 
 
 func _host_tick(delta: float) -> void:
@@ -666,19 +669,73 @@ func _boden() -> void:
 	main.add_child.call_deferred(b)
 
 
+## Update 224: Vorher war das Tal eine glatte blaue Platte mit 28 glatten Säulen. Beim ersten Besuch kommen der Boden aus dem Wald, Gras, Farne
+## und ringsum dicke Bäume aus dem Sternenwald dazu (erst dann, denn die Bäume der Welt sind hier oben noch nicht gerechnet)
+func _tal_wald() -> void:
+	var g := tal_boden
+	tal_boden = null
+	if main.mobile:  # am Handy liegt der Boden als Bild der echten Welt da, das reicht nicht bis hierher
+		g.material_override = main._mat(Color(0.2, 0.32, 0.38))
+		(g.material_override as StandardMaterial3D).uv1_world_triplanar = true
+	else:
+		var bm: ShaderMaterial = main.boden_mat.duplicate()
+		var gras := PackedVector3Array()
+		var fleck := PackedColorArray()
+		for z in main.MAX_ZONE + 2:
+			gras.append(Vector3(0.05, 0.13, 0.17))
+			fleck.append(Color(0.07, 0.13, 0.25, 0.24))
+		bm.set_shader_parameter("ztint", gras)
+		bm.set_shader_parameter("zpatch", fleck)
+		g.material_override = bm
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 224
+	var dicke := []
+	for i in main.t_pos.size():
+		if main.t_zone[i] == 23 and main.t_size[i] == 2 and main.t_state[i] == 0:
+			dicke.append(i)
+			if dicke.size() == 12:
+				break
+	var formen := {}
+	for reihe in 3 if not dicke.is_empty() else 0:
+		var n := 44 + reihe * 8
+		for k in n:
+			var a := TAU * (k + 0.5 * reihe) / n + rng.randf_range(-0.03, 0.03)
+			var i: int = dicke[rng.randi() % dicke.size()]
+			var hin := Transform3D(Basis(Vector3.UP, rng.randf() * TAU), EXP_POS + Vector3(cos(a), 0, sin(a)) * (EXP_R + 5.0 + reihe * 7.0 + rng.randf_range(-1.5, 1.5))) * Transform3D(Basis(), -main.tree_pos(i))
+			for t in main.tree_teile(i):
+				formen.get_or_add(t[0], []).append([hin * (t[1] as Transform3D), t[2], t[3]])
+	for form in formen:
+		var mmi: MultiMeshInstance3D = main._baum_mmi(form, formen[form].size())
+		for j in formen[form].size():
+			mmi.multimesh.set_instance_transform(j, formen[form][j][0])
+			mmi.multimesh.set_instance_color(j, formen[form][j][1])
+			mmi.multimesh.set_instance_custom_data(j, formen[form][j][2])
+		main.add_child(mmi)
+	for art in [["Gras", 420, 0.9, 1.6, Color(0.3, 0.5, 0.56)], ["Farn", 110, 1.0, 1.8, Color(0.26, 0.42, 0.62)]]:
+		var xs := []
+		var cs := []
+		for k in art[1]:
+			var a := rng.randf() * TAU
+			var p := EXP_POS + Vector3(cos(a), 0, sin(a)) * sqrt(rng.randf()) * EXP_R
+			if p.distance_to(EXP_POS + Vector3(0, 0, EXP_R - 4.0)) < 6.0 or p.distance_to(EXP_POS + Vector3(0, 0, 7.5)) < 9.0:  # Tor und Karten bleiben frei
+				continue
+			xs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(art[2], art[3])), p))
+			cs.append(Color(art[4], 0.0))
+		main.add_child(main.unterholz.feld(main.glb_mesh(main.unterholz.GLB, art[0]), xs, cs, 70.0))
+
+
 func _nebeltal() -> void:
 	var g := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(EXP_R * 2.4, EXP_R * 2.4)
+	pm.size = Vector2(EXP_R * 3.2, EXP_R * 3.2)
 	g.mesh = pm
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color(0.16, 0.24, 0.3)
 	g.material_override = gm
 	g.position = EXP_POS
 	main.add_child(g)
+	tal_boden = g
 	var pilz: Mesh = main.glb_mesh(GLB, "NebelPilz")
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 73
 	for pz in pilz_liste():
 		var m := MeshInstance3D.new()
 		m.mesh = pilz
@@ -687,15 +744,6 @@ func _nebeltal() -> void:
 		m.rotation.y = float(pz[2])
 		main.add_child(m)
 	_karten_bauen()
-	var tm := StandardMaterial3D.new()
-	tm.albedo_color = Color(0.2, 0.18, 0.24)
-	for k in 28:  # dunkle Riesenstaemme am Rand
-		var a := TAU * k / 28.0
-		var t := MeshInstance3D.new()
-		t.mesh = main._cyl(1.6, 2.4, 40.0, 8)
-		t.material_override = tm
-		t.position = EXP_POS + Vector3(cos(a), 0, sin(a)) * (EXP_R + rng.randf_range(2, 8)) + Vector3(0, 20, 0)
-		main.add_child(t)
 	for k in 5:
 		var l := OmniLight3D.new()
 		l.light_color = Color(0.45, 0.7, 1.0)

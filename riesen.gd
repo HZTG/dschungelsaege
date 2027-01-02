@@ -226,7 +226,7 @@ func _bauen(z: int) -> void:
 	w.teil(LEUTE[z][1], gesicht, z)
 	# Tafel zwischen Baum und Weg
 	var tp := Vector3(r + 1.7, 0, -r - 1.6)
-	for k in [tp, tp * Vector3(-1, 1, 1), tp * Vector3(0.5, 1, 1.15), tp * Vector3(-0.5, 1, 1.15)]:  # Update 224: nicht im Nachbarbaum
+	for k in [tp, tp * Vector3(-1, 1, 1), tp * Vector3(0.5, 1, 1.15), tp * Vector3(-0.5, 1, 1.15), tp * Vector3(1.7, 1, 1), tp * Vector3(-1.7, 1, 1), tp * Vector3(1, 1, 1.7), tp * Vector3(-1, 1, 1.7)]:  # Update 224: nicht im Nachbarbaum
 		if not main.draussen.spaet.stamm_da(node.to_global(k), 1.3):
 			tp = k
 			break

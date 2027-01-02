@@ -16,6 +16,15 @@ static func posen(m: Node, teil: String) -> void:
 				if int(f.get("wild") if f.get("wild") != null else 0) > 0:
 					print("PLATZ %s Zone %d %s" % [str(f.get_script().resource_path).get_file(), f.wild, "da" if f.ort_da() or not f.suche(f.wild, f.radius).is_empty() else "FEHLT"])])
 		return
+	if teil == "fall":  # Wasserfall und Riesen-Tafeln: die Ecken werden je Welt neu gemischt
+		var e: Node = m.draussen.ecken
+		for i in e.dinge.size():
+			if e.dinge[i].art == "wasserfall":
+				m.shot_posen.append(["fall%d" % i, _ort.bind(m, ["fall", e.plaetze()[i].p, e.R])])
+		for z in m.draussen.wald.riesen.LEUTE:
+			if z in [8, 12]:
+				m.shot_posen.append(["tafel%d" % z, func(): await _ort(m, ["tafel", m.draussen.wald.riesen.ort(z), 5.0])])
+		return
 	var g := teil.substr(3).split("-")
 	for z in range(int(g[0]), int(g[-1]) + 1):
 		if teil.begins_with("weg"):
