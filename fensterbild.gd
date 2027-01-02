@@ -49,7 +49,7 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			await (f[1] as Callable).call()
 			m.meld.oft = {}
 			m.meld.sofort("Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6).")
-			await m.get_tree().create_timer(4.3).timeout
+			await m.get_tree().create_timer(0.9).timeout
 			if m.overlay_kind == "":
 				print("FBILD ", name, " ohne Fenster" if f.size() > 2 else " NICHT OFFEN")
 			else:
@@ -340,10 +340,10 @@ static func liste(m: Node) -> Array:
 			m.tutor.oeffnen()
 			await m.get_tree().create_timer(0.6).timeout
 			m.tutor.springe(0 if i < 2 else 7)
-			await m.get_tree().create_timer(4.3).timeout
+			await m.get_tree().create_timer(0.9).timeout
 			if i % 2 == 1:
 				m.tutor.blaettern(1)
-				await m.get_tree().create_timer(4.3).timeout, true])
+				await m.get_tree().create_timer(0.9).timeout, true])
 	for i in 5:
 		l.append(["buch_notiz%d" % i, func(): m.funktionen.notizbuch.auf(i), true])
 	for s in ["start", "besser", "fotos", "preise", "kurier", "heim", "lernen", "helfer", "befehle", "befehle_unten", "helfer8"]:  # Holztafel, jede Seite
@@ -357,7 +357,7 @@ static func liste(m: Node) -> Array:
 			t.wer = str(m.prog.hw[0].n) if s.begins_with("befehle") else ""
 			t.gehe("" if s == "start" else ("helfer" if s in ["befehle", "befehle_unten", "helfer8"] else s))
 			t.lehrer_t = -1.0  # sonst geht nach zwei Sekunden das Fenster auf
-			await m.get_tree().create_timer(4.3).timeout
+			await m.get_tree().create_timer(0.9).timeout
 			if t.rolle and s in ["befehle_unten", "helfer8"]:  # ganz unten, und dort bleibt es auch beim Auffrischen
 				t.rolle.scroll_vertical = 9999
 				var y: int = t.rolle.scroll_vertical
