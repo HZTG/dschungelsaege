@@ -736,7 +736,7 @@ func _neu(k: String, art: String) -> Dictionary:
 	leer.name = "Leer"
 	s["balken"] = _balken(tafel, Vector3(1.0, 0.13, 0.02), Vector3(0, 1.62, -0.125), Color(1.0, 0.6, 0.12))
 	s["puppe"] = _puppe(k)
-	_geruest(s, g)
+	_geruest(s, g, k)
 	_teil(n, "Baumaterial", Vector3(clampf(tl.x + 3.4, -b * 0.5 + 4.4, b * 0.5 - 1.2), 0, -t * 0.5 - 0.9), 0.15) if b > 5.0 else null
 	s["leute"] = []
 	_arbeiter(s, "affe", Vector3(s.um.end.x + 0.15, 0, s.um.get_center().y), PI / 2, 0)
@@ -801,11 +801,13 @@ func _viele(n: Node3D, mesh: String, xfs: Array) -> MultiMeshInstance3D:
 
 
 ## Update 225: So groß ist das, was hier wirklich entsteht (x, z am Bauplatz). Der erste kleine Stand bekommt kein Gerüst für ein ganzes Haus.
-func _umriss(p: Dictionary, g: Array) -> Rect2:
+func _umriss(p: Dictionary, g: Array, k: String) -> Rect2:
 	var platz := Rect2(-g[1] * 0.5, -g[2] * 0.5, g[1], g[2])
 	var inv: Transform3D = (g[0] as Transform3D).affine_inverse()
 	var r := Rect2()
-	for mi in p.n.find_children("*", "MeshInstance3D", true, false):
+	var wuchs: Node = main.funktionen.stationswuchs
+	var klein: bool = wuchs != null and wuchs.stand.has(k) and wuchs.da.get(k, 0) == 1   # Stufe 1: nur der Stand zählt, nicht Bretter und Tafeln am Rand
+	for mi in (wuchs.stand[k] if klein else p.n).find_children("*", "MeshInstance3D", true, false):
 		var b: AABB = inv * mi.global_transform * mi.get_aabb()
 		var q := Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
 		r = q if r.size == Vector2.ZERO else r.merge(q)
@@ -814,8 +816,8 @@ func _umriss(p: Dictionary, g: Array) -> Rect2:
 
 
 ## Gerüst rundherum, Stockwerk für Stockwerk (die Vorderseite unten bleibt offen)
-func _geruest(s: Dictionary, g: Array) -> void:
-	var um := _umriss(s.puppe, g)
+func _geruest(s: Dictionary, g: Array, k: String) -> void:
+	var um := _umriss(s.puppe, g, k)
 	s["um"] = um
 	var b := um.size.x
 	var t := um.size.y
@@ -1227,7 +1229,7 @@ func zeigen(k: String, g: Array) -> void:
 	s.n.set_meta("baustelle", true)
 	main.add_child(s.n)
 	s.n.global_transform = g[0]
-	_geruest(s, g)
+	_geruest(s, g, k)
 	s.leute.append(main.funktionen.bauchef.figur(s.n, Vector3(s.um.get_center().x - s.um.size.x * 0.25, 0, s.um.position.y - 0.3), PI))
 	film_k = k
 	_arbeiter(s, "affe", Vector3(s.um.get_center().x + s.um.size.x * 0.2, 0, s.um.position.y - 0.3), PI, 0)

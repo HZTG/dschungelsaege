@@ -1,6 +1,2 @@
-[{"name":"wu","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --spass=stationswuchs"},
-{"name":"do","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --spass=dorfwuchs,bauchef"},
-{"name":"rf","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --spass=richtfest,bauamt"},
-{"name":"ger","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --campschau=gang5"},
-{"name":"regen","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --campschau=gang1 --regen --posen=gang1_west_,gang1_nord_platz,gang1_mitte45,gang1_rand225,gang1_ring45,gang1_ring195"},
-{"name":"hof","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --campschau=gang2 --posen=gang2_handel_Holzhof,gang2_handwerk_HolzTurm,gang2_handel_Holzhof"}]
+[{"name":"rf","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --spass=richtfest --posen=rf_dbg,rf_dach"},
+{"name":"ger","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --campschau=gang5"}]

@@ -24,6 +24,7 @@ var tisch: Node3D
 var kraenze := {}              # Gebäude -> [Knoten, Camp-Tag]
 var kruege: Array = []
 var neu := {}                  # Host: Gebäude -> [Zeit, {Spieler: true}]
+var dbg := ""#DBG
 var schon := false             # ich habe hier schon angestoßen
 var getan := {}
 var acc := 0.0
@@ -155,6 +156,7 @@ func dach(was: String) -> Vector3:
 			if b.end.y > hoch and b.end.y < 30.0 and main.LP._drin([g[0].origin.x, g[0].origin.z, rad_to_deg(g[0].basis.get_euler().y), g[1], g[2]], b.get_center(), 0.5):
 				hoch = b.end.y
 				best = mi
+	dbg = str(best.get_path()) + str(best.mesh.resource_name) if best else "NIX"#DBG
 	if best == null:
 		return Vector3(mitte.x, 0, mitte.z)
 	var summe := Vector3.ZERO
@@ -388,6 +390,18 @@ func posen() -> void:
 			_von_oben(vorn(-4.5, 6.5) + Vector3(0, 3.0, 0), vorn(0.3, 2.0) + Vector3(0, 1.0, 0))
 			while t < float(e[2]):
 				await get_tree().process_frame])
+	main.funktionen.orte_alle = true   # sonst fehlt das Haus, auf das der Kranz soll
+	main.unlocked_zone = main.MAX_ZONE
+	main.shot_posen.append(["rf_dbg", func():#DBG
+		await get_tree().create_timer(3.0).timeout#DBG
+		for was in main.baustellen.BAU:#DBG
+			print("DBGD ", was, " ", dach(was), " ", dbg)#DBG
+		main._pose(Vector3(41.7, 0.1, 307.5), Vector3(33.5, 1.6, 300), 0.3)#DBG
+		for mi in main.find_children("*", "VisualInstance3D", true, false):#DBG
+			var b: AABB = mi.global_transform * mi.get_aabb()#DBG
+			if mi.is_visible_in_tree() and b.size.length() < 30 and b.grow(0.8).has_point(main.local_player.cam.global_position):#DBG
+				print("DBGG ", mi.get_path(), " ", b)#DBG
+		])#DBG
 	for was in ["taverne", "schmiede", "badehaus", "museum", "lager", "brunnen"]:
 		main.shot_posen.append(["rf_dach_" + was, func():
 			los(was)
