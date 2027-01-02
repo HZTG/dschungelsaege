@@ -63,7 +63,8 @@ func glut() -> float:
 func _frei(a: Vector3, b: Vector3) -> bool:
 	var n := int(a.distance_to(b) / 1.2) + 1
 	for i in range(1, n):
-		if main.lplan.flaeche(a.lerp(b, float(i) / n), "", 0.35) != "":
+		var p := a.lerp(b, float(i) / n)
+		if main.lplan.flaeche(p, "ExpeditionsTor" if absf(p.x) < 2.5 else "", 0.35) != "":   # durch das Nordtor darf er
 			return false
 	return true
 

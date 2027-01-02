@@ -145,7 +145,8 @@ func dach(was: String) -> Vector3:
 	var mitte: Vector3 = g[0].origin
 	var best: MeshInstance3D
 	var hoch := 0.0
-	for c in main.baustellen.s_wurzeln.get(was, _haus(was)):
+	var teile: Array = main.baustellen.s_wurzeln.get(was, []).filter(func(x): return is_instance_valid(x))
+	for c in teile if not teile.is_empty() else _haus(was):
 		if not is_instance_valid(c):
 			continue
 		for mi in [c] + c.find_children("*", "MeshInstance3D", true, false):
@@ -349,7 +350,7 @@ func selbsttest() -> Array:
 		f.append("richtfest Dach %s" % [dach(was)])
 	var flach: Array = main.baustellen.BAU.keys().filter(func(x): return dach(x).y < 0.5)   # Runde 225: an jedem Haus hängt der Kranz oben
 	if not flach.is_empty():
-		f.append("richtfest ohne Dach %s" % [flach])
+		f.append("richtfest ohne Dach %s" % [flach.map(func(x): return [x, dach(x), main.baustellen.s_wurzeln.get(x, []).filter(func(y): return is_instance_valid(y)), _haus(x)])])
 	fertig(was)
 	warten.clear()
 	los(was)

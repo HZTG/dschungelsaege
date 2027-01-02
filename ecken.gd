@@ -90,7 +90,7 @@ func _suche(z: int, i: int) -> Dictionary:
 		meiden.append([d.spaet.ort(z).p, float(d.spaet.DINGE[z][2]) + 2.0])
 	for j in _plaetze.size():
 		if int(_plaetze[j].z) >= z - 1:
-			meiden.append([_plaetze[j].p, R + ((24.0 if z > 1 else 12.0) if int(_plaetze[j].z) == z else 6.0)])
+			meiden.append([_plaetze[j].p, R + ((24.0 if z > 1 else 9.0) if int(_plaetze[j].z) == z else 6.0)])
 	var best := {}
 	for dk in main.TRAILS:
 		var k: int = (z * 2 + i * 3 + dk) % main.TRAILS
@@ -107,7 +107,7 @@ func _suche(z: int, i: int) -> Dictionary:
 				for w in 12:
 					var rp := p + Vector3(cos(w * TAU / 12.0), 0, sin(w * TAU / 12.0)) * R
 					var qr: float = main._dist_c(rp)
-					frei = minf(frei, minf(qr - float(main.ZR[z - 1]), float(main.ZR[z]) - qr) - 2.0)
+					frei = minf(frei, minf(qr - float(main.ZR[z - 1]) + (2.0 if z == 1 else 0.0), float(main.ZR[z]) - qr) - 2.0)
 					if main._on_trail(rp, 2.5):
 						frei = minf(frei, -5.0)
 				for m in meiden:
@@ -694,7 +694,7 @@ func selbsttest() -> Array:
 		var o := ort(i)
 		eng = minf(eng, float(o.frei))
 		if float(o.frei) < -0.5 or main.zone_at(o.p) != int(o.z):
-			f.append("ecken platz %d z%d frei %.1f" % [i, o.z, o.frei])
+			f.append("ecken platz %d z%d frei %.1f bei %s, nah %s" % [i, o.z, o.frei, o.p, d.spaet._meiden(int(o.z)).filter(func(m): return main._flat(m[0]).distance_to(main._flat(o.p)) < float(m[1]) + R + 1.0)])
 		for j in range(maxi(0, i - 4), i):
 			if ort(j).p.distance_to(o.p) < R * 2.0 + 2.0:
 				f.append("ecken %d zu nah an %d" % [i, j])
