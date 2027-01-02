@@ -128,7 +128,7 @@ func platz_suchen() -> Vector3:
 	for i in 400:
 		var w := randf() * TAU
 		var p: Vector3 = LP.MITTE + Vector3(cos(w), 0, sin(w)) * randf_range(15.0, 88.0)
-		if not LP.auf_strasse(p, 4.0) or LP.auf_strasse(p, R + 0.5) or not main.lplan.gruen(p) or main.lplan.deko_nah(p, R) or LP.kreis_nah(p, R + 1.0):
+		if not LP.auf_strasse(p, 4.0) or LP.auf_strasse(p, R + 0.5) or not main.lplan.gruen(p) or main.lplan.deko_nah(p, R) or LP.kreis_nah(p, R + 1.0) or LP.davor(p):   # Update 225: nicht vor einer Tafel oder Tür
 			continue
 		if [Vector3(R, 0, 0), Vector3(-R, 0, 0), Vector3(0, 0, R), Vector3(0, 0, -R)].any(func(o): return main.lplan.flaeche(p + o, "", 0.6) != "") or main._tree_near(p, R + 0.6):
 			continue

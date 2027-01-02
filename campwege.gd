@@ -14,9 +14,9 @@ const TORE := [
 	["Spielwiese", "Dorfplatz", 90.0, PLATZ_R + 2.0, Color(0.95, 0.8, 0.3)],
 	["Handel & Wohnen", "Dorfplatz", 180.0, PLATZ_R + 2.0, Color(0.35, 0.62, 0.95)],
 	["Abenteuer", "Dorfplatz", -90.0, PLATZ_R + 2.0, Color(0.3, 0.8, 0.7)],
-	["Zur Fabrik", "Camp", 0.0, LP.TOR_X, Color(0.95, 0.6, 0.25)],
-	["Holzfällerviertel", "Camp", 90.0, LP.TOR_R, Color(0.45, 0.85, 0.42)],
-	["Ewiger Hain", "Camp", 180.0, LP.TOR_X, Color(0.35, 0.62, 0.95)],
+	["Zur Fabrik", "Handwerk & Spaß", 0.0, LP.TOR_X, Color(0.95, 0.6, 0.25)],
+	["Holzfällerviertel", "Spielwiese", 90.0, LP.TOR_R, Color(0.45, 0.85, 0.42)],
+	["Ewiger Hain", "Handel & Wohnen", 180.0, LP.TOR_X, Color(0.35, 0.62, 0.95)],
 	["Handwerk", "Dorfplatz", 0.0, 3.6, Color(0.95, 0.6, 0.25), LP.RING_R],  # die vier Eingänge vom Ringweg, an Nord- und Südstraße
 	["Handel", "Dorfplatz", 180.0, 3.6, Color(0.35, 0.62, 0.95), LP.RING_R],
 	["Spaß", "Dorfplatz", 0.0, 3.6, Color(0.7, 0.48, 0.92), -LP.RING_R],

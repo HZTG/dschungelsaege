@@ -43,6 +43,9 @@ static func posen(main: Node, teil: String) -> void:
 		flug.environment.volumetric_fog_enabled = false
 		_dorf(main, luft)
 		return
+	if teil.begins_with("gang"):   # Update 225: auf Augenhöhe durchs Dorf: gang1 Tore und Platz, gang2 und gang3 jeder Ort von vorn, gang4 drinnen
+		_gang(main, teil)
+		return
 	if teil == "laut":
 		sp.append(["laut", func(): await _laut(main)])
 		return
@@ -436,6 +439,93 @@ static func _dorf(main: Node, luft: Callable) -> void:
 	pose.call("oben_no", func(): luft.call(c + Vector3(36, 46, 4), c + Vector3(40, 0, -38)))
 	pose.call("oben_so", func(): luft.call(c + Vector3(36, 46, 82), c + Vector3(40, 0, 38)))
 	pose.call("oben_sw", func(): luft.call(c + Vector3(-36, 46, 82), c + Vector3(-40, 0, 38)))
+
+
+static func _gang(main: Node, teil: String) -> void:
+	main.unlocked_zone = main.MAX_ZONE
+	main.cfg.tut = main.tutor.AUS
+	main.cfg.filme = false
+	main.funktionen.wetterwette.daten()["heute"] = "sonne"
+	var zeit := 0.45
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--zeit="):
+			zeit = float(a.substr(7))
+	var c: Vector3 = main._flat(main.CENTER)
+	var pose := func(nm: String, von: Vector3, zu: Vector3, neig := 0.0):
+		main.shot_posen.append([teil + "_" + nm, func():
+			main.day_time = zeit
+			main.open_overlay("")
+			if main.tutor.tafel:
+				main.tutor.tafel.modulate.a = 0.0
+			main.local_player.cam.make_current()
+			if "--regen" in OS.get_cmdline_user_args() and main.world_event != "regen":
+				main.set_event("regen", 9000.0)
+			main._pose(von + Vector3(0, 0.15, 0), zu, neig)
+			await main.get_tree().create_timer(2.5).timeout
+			])
+	if teil == "gang6":   # schöne Bilder, mit --fenster=1600x900
+		var kam := Camera3D.new()
+		kam.fov = 62.0
+		kam.far = 420.0
+		main.add_child(kam)
+		for b in [["01_ankunft", 0.42, Vector3(2.2, 3.4, 73), Vector3(0, 2.6, 20)], ["02_dorfplatz", 0.45, Vector3(-17, 5.5, 20), Vector3(4, 0.8, -6)],
+				["03_werkstatt", 0.5, Vector3(33, 3.4, 50), Vector3(14, 2.6, 45)], ["04_handwerk", 0.4, Vector3(54.5, 3.2, 6), Vector3(45, 2.5, 11)],
+				["05_markthalle", 0.55, Vector3(-5.0, 3.2, 60), Vector3(-19, 2.4, 41)], ["06_wohnen", 0.42, Vector3(-18, 3.2, -59), Vector3(-12, 3.4, -44)],
+				["07_ruhe", 0.6, Vector3(-54.5, 3.6, 4.5), Vector3(-64, 1.0, 13)], ["08_museum", 0.55, Vector3(35.5, 3.0, -33), Vector3(48, 3.2, -44)],
+				["09_abend_platz", 0.765, Vector3(-14, 4.5, -18), Vector3(5, 1.0, 6)], ["10_taverne", 0.775, Vector3(3.5, 3.4, -13), Vector3(13, 1.8, -33)],
+				["11_von_oben", 0.5, Vector3(0, 74, 84), Vector3(0, 0, 4)]]:
+			main.shot_posen.append(["schoen_" + b[0], func():
+				main.day_time = float(b[1])
+				main.ui_root.visible = false
+				main.prog["st_lvl"] = {}
+				for st in main.funktionen.stationswuchs.GROESSE:
+					main.prog.st_lvl[st] = 4
+				main.open_overlay("")
+				if main.tutor.tafel:
+					main.tutor.tafel.modulate.a = 0.0
+				var von: Vector3 = c + b[2]
+				var zu: Vector3 = c + b[3]
+				main.local_player.position = main._flat(von + (von - zu).normalized() * 3.0) + Vector3(0, 0.2, 0) if von.y < 20.0 else c + Vector3(0, 0.2, 4)
+				kam.environment = null
+				if von.y > 20.0:   # von oben ohne Dunst
+					kam.environment = main.get_viewport().world_3d.environment.duplicate()
+					kam.environment.fog_enabled = false
+					kam.environment.volumetric_fog_enabled = false
+				kam.look_at_from_position(von, zu)
+				kam.make_current()
+				await main.get_tree().create_timer(6.0).timeout
+				main.day_time = float(b[1])])
+		return
+	if teil == "gang1":
+		for w in 4:
+			var d := Vector3.BACK.rotated(Vector3.UP, w * PI * 0.5)
+			var tor: float = LP.TOR_R if w % 2 == 0 else LP.TOR_X
+			for v in [["vor", tor + 9.0], ["tor", tor - 2.0], ["weg", 52.0], ["platz", 27.0]]:
+				pose.call("%s_%s" % [["sued", "ost", "nord", "west"][w], v[0]], c + d * float(v[1]) + Vector3(0.8, 0, 0.8), c)
+		for w in range(45, 360, 90):
+			pose.call("mitte%d" % w, c + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(w)) * 23.0, c)
+			pose.call("rand%d" % w, c + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(w)) * 7.0, c + Vector3.BACK.rotated(Vector3.UP, deg_to_rad(w)) * 30.0)
+		for w in range(15, 360, 30):
+			pose.call("ring%d" % w, LP.bei(w, LP.RING_R), LP.bei(w + 24.0, LP.RING_R))
+		return
+	if teil == "gang5":   # Gerüst im Film: passt es zu dem, was entsteht?
+		for k in ["schmiede", "muehle", "garage", "taverne", "badehaus"]:
+			main.shot_posen.append(["gang5_" + k, func():
+				main.day_time = zeit
+				main.baustellen.s_wurzeln[k] = main.funktionen.richtfest._haus(k)
+				main.baustellen.zeigen(k, main.baustellen._grund(k))
+				await main.get_tree().create_timer(1.6).timeout])
+			main.shot_posen.append(["gang5_%s_danach" % k, func(): await main.get_tree().create_timer(9.0).timeout])
+		return
+	for k in LP.PLAN:
+		var e: Array = LP.PLAN[k]
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[2]))), Vector3(e[0], 0, e[1]))
+		if teil == "gang4":
+			if float(e[3]) * float(e[4]) > 50.0 and float(e[3]) > 6.5:
+				pose.call("%s_rein" % k, xf * Vector3(0, 0, -float(e[4]) * 0.3), xf * Vector3(0, 0, 9))
+				pose.call("%s_raus" % k, xf * Vector3(0, 0, float(e[4]) * 0.25), xf * Vector3(0, 0, -9))
+		elif (teil == "gang2") == (e[6] in ["handwerk", "helfer", "handel", "mitte"]):
+			pose.call("%s_%s" % [e[6], k], xf * Vector3(float(e[3]) * 0.3, 0, -float(e[4]) * 0.5 - clampf(float(e[3]) * 0.6, 3.0, 8.0)), xf.origin, 0.06 if float(e[3]) > 5.0 else 0.0)
 
 
 static func zahl(main: Node) -> void:

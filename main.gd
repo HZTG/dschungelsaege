@@ -6364,6 +6364,8 @@ func _process(delta: float) -> void:
 			tempo.tick(delta, get_window().has_focus() and not is_instance_valid(menues.lade_ebene) and not komfort.handytest.laeuft and not tempo.leise)  # auch, wenn die Welt noch aufgeräumt wird: ein langsames Handy braucht dafür Minuten
 		else:
 			_auto_quali(delta, get_window().has_focus())
+	if not mobile and Engine.get_process_frames() % 30 == 0 and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
+		BILDSCHIRM.abgleichen(get_window())  # Update 225: Maus traf daneben
 	_maus_in_ruhe()
 	_band_anim(delta)
 	var ruhe: RefCounted = funktionen.bandheld.ruhe if funktionen else null
@@ -11179,6 +11181,8 @@ func _fenster_merken() -> void:
 	if neu != null and neu != cfg.fenster:
 		cfg.fenster = neu
 		_save_settings()
+	if komfort:
+		komfort.zeichnen()
 
 
 func _set_cfg(k: String, v) -> void:
@@ -11187,6 +11191,8 @@ func _set_cfg(k: String, v) -> void:
 	cfg[k] = v
 	_apply_settings()
 	_save_settings()
+	if k == "vollbild":
+		komfort.zeichnen()
 
 
 func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: float, step: float, suffix := "") -> void:
@@ -17224,8 +17230,8 @@ func req_stat(k: String) -> void:
 
 # ---------------------------------------------------------------- v17: Lieblingsaxt, Schaerfe, Hitze, Meisterschaft, Rekorde, Titel, Team-Combo
 
-const MASTERY_STEPS := [25, 100, 400, 1500, 5000]
-const TITLES := [[0, "Grünschnabel"], [30, "Holzhacker"], [150, "Baumfäller"], [600, "Waldmeister"], [2500, "Baumflüsterer"], [10000, "Holzlegende"]]
+const MASTERY_STEPS := [15, 60, 250, 950, 3000]  # Runde 225: wer wie ein Mensch spielt, fällt etwa vier Bäume je Minute statt sieben
+const TITLES := [[0, "Grünschnabel"], [20, "Holzhacker"], [90, "Baumfäller"], [360, "Waldmeister"], [1500, "Baumflüsterer"], [6000, "Holzlegende"]]
 const RECORDS := {"combo": "Längste Combo", "domino": "Größte Dominokette", "verkauf": "Meistes Geld auf einmal"}
 var tree_hitter := {}   # Baum -> [peer, ms] fuer Team-Combos
 var saw_heat := 0.0
@@ -22400,7 +22406,7 @@ func _ensure_auftraege() -> void:
 
 ## So viele Staemme will der Grossauftrag. Der Pruef-Spieler verkauft allein in Zone 3 etwa 450 je Stunde, in Zone 10 etwa 700, in Zone 20 etwa 350
 static func gross_menge(z: int) -> int:
-	return 800 + 160 * z
+	return 500 + 100 * z
 
 
 ## So viele Punkte braucht eine der zehn Stufen vom Jahreszeiten-Pfad

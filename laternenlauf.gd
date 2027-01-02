@@ -171,6 +171,7 @@ func _process(delta: float) -> void:
 			p.w["stab"] = p.stueck("Zuendstab", p.w.arm_r)
 			p.w.stab.position = Vector3(0, -0.42, 0)
 			_umziehen(p.w.n, BUNT[k])
+			main.laufregel.dazu(p.w.n, 1.1, {"fest": true})   # dem Spieler weichen sie aus
 			leute.append(p)
 	for k in leute.size():
 		_kind(k, s, da, delta)

@@ -485,6 +485,7 @@ func _verkaufen() -> void:
 	lager_dran = not lager_dran
 	if lager_noetig > 0 and lager_dran:  # für den Stations-Ausbau: jede zweite Ladung ins Holzlager, den Rest verkauft er
 		main.wood_store += int(main.carry.get(1, 0))
+		print("SIMBOT LADUNG %.2f Std Zone %d: %d Stämme ins Lager" % [uhr / 3600.0, main.unlocked_zone, int(main.carry.get(1, 0))])
 		lager_noetig -= int(main.carry.get(1, 0))
 		main._set_carry_list(1, [])
 	else:
@@ -500,6 +501,7 @@ func _verkaufen() -> void:
 		var vor: float = main.money
 		main.req_sell()
 		verkauf_std += main.money - vor
+		print("SIMBOT LADUNG %.2f Std Zone %d: verkauft für %s" % [uhr / 3600.0, main.unlocked_zone, main.fmt(main.money - vor)])
 		geld_alt = main.money
 	letzter_ort = best
 	_kaufen()
@@ -779,6 +781,7 @@ func _aexte() -> void:
 		ox.machen(pn)
 		warte += 600.0
 		opa_bis = uhr + warte
+		kauf_t += 600.0 * PAUSE  # zählt auch nicht als Kaufpause: daher kamen die 17 bis 22 Minuten in Zone 5
 		neu("Opas Axt Stufe %d" % ox.stufe(pn))
 	var best: Dictionary = liste[0]
 	for a in liste:
