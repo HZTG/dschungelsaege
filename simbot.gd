@@ -781,6 +781,7 @@ func _aexte() -> void:
 		ox.machen(pn)
 		warte += 600.0
 		opa_bis = uhr + warte
+		kauf_t += 600.0 * PAUSE  # zählt auch nicht als Kaufpause: daher kamen die 17 bis 22 Minuten in Zone 5
 		neu("Opas Axt Stufe %d" % ox.stufe(pn))
 	var best: Dictionary = liste[0]
 	for a in liste:
