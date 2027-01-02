@@ -21161,5 +21161,17 @@
 "Ich teste den nur. Seit zwei Stunden.": "I'm just testing it. For two hours now.",
 "Meine Nägel wohnen in meinem Stiefel. Das merke ich jeden Morgen.": "My nails live in my boot. I find out every morning.",
 "Quak. Keine Nägel hier. Ich hab gesucht.": "Ribbit. No nails in here. I looked.",
-"Im Dorf steht jetzt etwas aus eurem Holz. Es war für %s.": "Something made from your wood is now standing in the village. It was for %s."
+"Im Dorf steht jetzt etwas aus eurem Holz. Es war für %s.": "Something made from your wood is now standing in the village. It was for %s.",
+"Tipp: War etwas zu schnell weg? Auf der Holztafel [Z] steht es unter Nachlesen noch einmal.": "Tip: Did something vanish too fast? Your wooden tablet [Y] shows it again under Read again.",
+"Nachlesen": "Read again",
+"Nachlesen: %d neu": "Read again: %d new",
+"Hier steht später alles, was dir jemand gesagt hat.": "Everything people told you will show up here later.",
+"neu": "new",
+"Halten: überspringen": "Hold: skip",
+"[Leertaste] halten: überspringen": "Hold [Space]: skip",
+"Lumi  %d/%d   ·   [F4] nochmal, halten: überspringen": "Lumi  %d/%d   ·   [F4] again, hold: skip",
+"Lumi   ·   [F4] nochmal, halten: überspringen": "Lumi   ·   [F4] again, hold: skip",
+"Alle Tipps stehen im Buch am Lagerfeuer.": "All tips are in the book at the campfire.",
+"Lumi nochmal (halten: überspringen)": "Lumi again (hold: skip)",
+"Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] zeigt meinen letzten Satz noch einmal, [F4] halten überspringt.": "Talk to me with [E] when you are stuck. At first I only say the most important things, the rest comes when you need it. [F4] shows my last line again, hold [F4] to skip."
 }

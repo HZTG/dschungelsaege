@@ -854,6 +854,9 @@ func _leiste_draw() -> void:
 		main.guistil.kappe(leiste, feld.position + Vector2(-4, -5), main._bind_text(e[0]).get_slice(" / ", 0))
 		schrift.call(Vector2(x - 8, 78), tr(e[2]), LEISTE_B, 15, GOLD if neu else Color(1, 0.96, 0.85), 5)
 		var geht: int = main.raten.moeglich() if i == 0 else 0
+		if i == 0 and main.meld.ungelesen() > 0:  # Update 224: unter Nachlesen steht etwas Neues. Still, nur ein Punkt
+			leiste.draw_circle(feld.position + Vector2(feld.size.x - 6, 6), 7.0, Color(0.13, 0.07, 0.03))
+			leiste.draw_circle(feld.position + Vector2(feld.size.x - 6, 6), 5.0, GOLD)
 		if geht > 0:  # so viele Verbesserungen kann man gerade bezahlen
 			var mitte := feld.position + Vector2(feld.size.x - 9, feld.size.y - 10)
 			leiste.draw_circle(mitte, 13.0, Color(0.13, 0.07, 0.03))

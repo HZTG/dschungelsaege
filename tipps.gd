@@ -23,6 +23,7 @@ const TIPPS := {
 		"Tipp: Mit [C] gedrückt halten zoomst du wie mit einem Fernglas. Mausrad ändert die Stärke.",
 		"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 		"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+		"Tipp: War etwas zu schnell weg? Auf der Holztafel [Z] steht es unter Nachlesen noch einmal.",
 		"Tipp: Drück auf der Holztafel bei Verbessern auf einen Eintrag, dann zeigen dir gelbe Pfeile den Weg dorthin.",
 		"Tipp: Im Rucksackfenster gibt es ein Sammelbuch. Fehlt dir etwas, dann steht dort, wo du suchen musst.",
 		"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
