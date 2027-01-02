@@ -236,6 +236,7 @@ func _gast() -> void:
 	main.juwelen.reihe.rpc(main.cfg.rune_ord)
 	gast_da.rpc_id(1)
 	await _bis("225 Mühle wächst beim Gast mit", func(): return fk.stationswuchs.da.get("muehle") == 4)
+	await _warte(1.5)   # der Host schaut selbst nur jede halbe Sekunde nach
 	wuchs.rpc_id(1, fk.dorfwuchs.steht_auf, fk.stationswuchs.da, "225 danach")
 	await _auf("band")
 	await _warte(1.0)

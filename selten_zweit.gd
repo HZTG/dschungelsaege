@@ -242,6 +242,8 @@ func _stuempfe(z: int) -> Array:
 
 
 func _haken(ada: int) -> void:
+	main.stoerer.aus = true       # Tukan, Waschbär und Ferkel nehmen auch Stämme
+	main.stoerer.alle.clear()
 	for wer in [1, ada]:  # erst ich und Ada hilft, dann Ada allein
 		var l := _stuempfe(2 if wer == 1 else 3)
 		var i: int = l[0]
