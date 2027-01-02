@@ -8,6 +8,7 @@ const LP := preload("res://lagerplan.gd")
 const PASSANTEN := preload("res://passanten.gd")
 const FIG := preload("res://figuren.gd")
 const LEUTE := 11
+const ZEIGT := [4, 7, 11]      # so viele davon je Grafik-Stufe: einer kostet 30 Zeichen-Aufrufe
 const NAH := 46.0              # so weit von der Mitte sind die Türen, zwischen denen gerannt wird
 const WEIT := 130.0            # weiter weg vom Camp passiert nichts
 const TEMPO := 6.2
@@ -24,6 +25,7 @@ var drin := false              # die Wäsche ist drin
 var nass := false
 var nr_ := 0
 var nummer := 0                # der wievielte Schauer, vom ersten Tropfen an: sonst tanzt er bei späten Gästen woanders
+var tuer_orte: Array = []
 var takt := 0.0
 var gesucht := false           # Leinen schon gesucht?
 var gesehen := false           # dieser Schauer war schon dran
@@ -129,9 +131,15 @@ func schauer(nr: int) -> void:
 		var ziele: Array = t.filter(func(z): return z.distance_to(von) > 12.0 and z.distance_to(von) < 48.0)
 		if ziele.is_empty():
 			continue
-		var f: Dictionary = leute.dazu(i, von, ziele[rng.randi() % ziele.size()], 0.3 + i * 0.9)
+		var ziel: Vector3 = ziele[rng.randi() % ziele.size()]
+		if i >= ZEIGT[clampi(int(main.cfg.quality), 0, 2)]:  # gewürfelt wird trotzdem, sonst tanzt er bei jedem woanders
+			continue
+		var f: Dictionary = leute.dazu(i, von, ziel, 0.3 + i * 0.9)
 		f["weg"] = true   # hinter der Tür ist er weg
 		_schutz(f, i)
+		for mi in f.k.find_children("*", "MeshInstance3D", true, false):  # bei Regen ist die Sonne weg: nur der Rumpf wirft Schatten
+			if mi != f.k.get_child(0):
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_waesche_rein(rng)
 	rng.seed = hash(nr * 17 + 6)   # eigener Würfel: er tanzt bei allen am selben Fleck, auch wenn die Wäsche schon drin war
 	_taenzer_los(nr, rng)
@@ -152,6 +160,8 @@ func trocken() -> void:
 
 ## Haustüren rund um den Platz
 func tueren() -> Array:
+	if not tuer_orte.is_empty():
+		return tuer_orte.duplicate()
 	var aus := []
 	for k in LP.PLAN:
 		var e: Array = LP.PLAN[k]
@@ -160,7 +170,8 @@ func tueren() -> Array:
 		var p: Vector3 = LP.ort(k) + Basis(Vector3.UP, LP.dreh(k)) * Vector3(0, 0, -float(e[4]) * 0.5 - 0.7)
 		if p.distance_to(LP.MITTE) < NAH and main.lplan.flaeche(p, "", 0.2) == "":
 			aus.append(p)
-	return aus
+	tuer_orte = aus
+	return aus.duplicate()
 
 
 # ---------------------------------------------------------------- Über dem Kopf

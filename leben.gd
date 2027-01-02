@@ -35,7 +35,9 @@ var sockel_n := 0
 
 # ---- Gnom Gustav
 var gnom: Node3D
-var gnom_t := 90.0
+var gnom_t := 90.0                  # Host: wann er wieder fragt
+var gnom_soll := 0.0               # so lange darf er noch auftauchen
+var such_t := 0.0
 var gnom_da := {}                  # Host: Spieler -> wann sein Gnom auftauchte, solange er noch zählt
 var gnom_zuletzt := {}
 const GNOM_S := 30.0               # so lange bleibt er
@@ -83,6 +85,8 @@ func _outside(p: Vector3) -> bool:
 
 
 func _process(delta: float) -> void:
+	if main.in_game and main.local_player and multiplayer.is_server():
+		_gnom_host(delta)
 	if headless or not main.in_game:
 		return
 	var pl := _me()
@@ -461,18 +465,40 @@ func _make_gnom() -> Node3D:
 	return g
 
 
+func _gnom_wald(pp: Vector3) -> bool:
+	return main.unlocked_zone >= 2 and _outside(pp) and main.zone_at(pp) >= 2
+
+
+## Die Ereignis-Uhr sagt dem Host, wann. Dann taucht bei jedem im Wald seiner auf
+func _gnom_host(delta: float) -> void:
+	gnom_t -= delta
+	if gnom_t > 0.0:
+		return
+	gnom_t = 5.0
+	if main.is_night() or not main.players_node.get_children().any(func(p): return _gnom_wald(p.global_position)) or not main.ereignisse.darf("gnom"):
+		return
+	gnom_t = randf_range(150.0, 300.0)
+	gnom_kommt.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func gnom_kommt() -> void:
+	gnom_soll = GNOM_S
+
+
 func _gnom_tick(delta: float, pl: Node3D) -> void:
 	var pp := pl.global_position
 	if gnom == null:
-		gnom_t -= delta
-		if gnom_t > 0.0 or main.unlocked_zone < 2 or main.is_night() or not _outside(pp) or main.zone_at(pp) < 2:
+		gnom_soll -= delta
+		such_t -= delta
+		if gnom_soll <= 0.0 or such_t > 0.0 or main.is_night() or not _gnom_wald(pp):
 			return
-		gnom_t = randf_range(150.0, 300.0)
 		var fwd: Vector3 = Basis(Vector3.UP, pl.yaw) * Vector3(0, 0, -1)
 		var p := pp + fwd * 16.0 + fwd.cross(Vector3.UP) * randf_range(-6.0, 6.0)
 		if main.draussen and main.draussen.spaet.frei_halten(p, 1.0):
-			gnom_t = 5.0  # nicht mitten in einem Ort (z. B. in der Hecke), gleich noch einmal
+			such_t = 5.0  # nicht mitten in einem Ort (z. B. in der Hecke), gleich noch einmal
 			return
+		gnom_soll = 0.0
 		gnom = _make_gnom()
 		gnom.position = Vector3(p.x, 0.0, p.z)
 		add_child(gnom)

@@ -173,6 +173,7 @@ func _host() -> void:
 	await _warte(6.0)
 	var ada := _nr("Ada")
 	var ben := _nr("Ben")
+	await _gleiche_orte(ada)
 	# Fallarten
 	await _gleich([ada, ben], "baeume()", baeume(), "welcher Baum wie fällt und wo der Wald still wird")
 	# ein Platz mit Stümpfen
@@ -220,6 +221,7 @@ func _host() -> void:
 	if cleo == 0:
 		return
 	await _warte(6.0)
+	await _gleiche_orte(cleo)
 	await _gleich([cleo], "hutlage()", hutlage(), "spät dazu, der Hut")
 	await _gleich([cleo], "fk.stumpfsitz.sitzt", fk.stumpfsitz.sitzt, "spät dazu, wer sitzt")
 	await _gleich([cleo], "stuempfe(%s)" % [gruppe], stuempfe(gruppe), "spät dazu, die Stümpfe")
