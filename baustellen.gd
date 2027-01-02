@@ -1019,10 +1019,16 @@ func _puppe(k: String, stufe := 0) -> Dictionary:
 	main.add_child(wurzel)
 	var vor := _vorbilder(k, stufe)
 	var box := AABB()
+	var stand := klein_stand(k) if stufe <= 1 else null
 	for v in vor:
+		if stand and v[2] != null and not stand.is_ancestor_of(v[2]):
+			continue   # Bretterstapel und Preistafel am Rand zählen nicht, sonst wird es wieder riesig
 		var b: AABB = v[1] * (v[0] as Mesh).get_aabb()
 		box = b if box.size == Vector3.ZERO else box.merge(b)
 	var g := _grund(k)
+	if box.size != Vector3.ZERO and not k.begins_with("st:"):   # was weit über den Bauplatz ragt, schickt die Filmkamera nicht in den Wald
+		var feld: AABB = g[0] * AABB(Vector3(-g[1] * 0.5 - 1.5, -1.0, -g[2] * 0.5 - 1.5), Vector3(g[1] + 3.0, 40.0, g[2] + 3.0))
+		box = box.intersection(feld) if box.intersects(feld) else box
 	if box.size == Vector3.ZERO:
 		box = AABB(g[0].origin - Vector3(g[1], 0, g[2]) * 0.4, Vector3(g[1] * 0.8, 3.0, g[2] * 0.8))
 	var y0 := maxf(box.position.y, 0.0)
@@ -1079,10 +1085,9 @@ func _puppe(k: String, stufe := 0) -> Dictionary:
 				mi.global_transform = v[1]
 	# Update 225: so groß ist das Gebäude von seinem Platz aus gesehen, danach richtet sich das Gerüst
 	var mass := AABB()
-	var stand := klein_stand(k) if stufe <= 1 else null
 	for v in vor:
 		if stand and v[2] != null and not stand.is_ancestor_of(v[2]):
-			continue   # Bretterstapel und Preistafel am Rand zählen nicht, sonst wird es wieder riesig
+			continue
 		var m: AABB = (g[0] as Transform3D).affine_inverse() * v[1] * (v[0] as Mesh).get_aabb()
 		mass = m if mass.size == Vector3.ZERO else mass.merge(m)
 	return {"n": wurzel, "baender": baender, "box": box, "hoch": h, "an": 0, "mass": mass}

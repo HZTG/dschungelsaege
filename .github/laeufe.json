@@ -1,2 +1,4 @@
 [{"name":"ger","bild":true,"minuten":40,"args":"--shot --host --port=7000 --deutsch --wait=20 --nohud --lowq --campschau=gang5"},
-{"name":"schoen","bild":true,"minuten":60,"args":"--shot --host --port=7000 --deutsch --wait=20 --nohud --fenster=1600x900 --campschau=gang6"}]
+{"name":"tore","bild":true,"minuten":40,"args":"--shot --host --port=7000 --deutsch --wait=20 --nohud --lowq --campschau=gang1 --posen=gang1_west_vor,gang1_ost_vor,gang1_sued_vor,gang1_sued_tor"},
+{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},
+{"name":"mob","bild":false,"minuten":30,"args":"--host --port=7000 --mobile --selftest"}]

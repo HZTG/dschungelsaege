@@ -154,7 +154,7 @@ func platz_suchen(z: int, versuche := 2500) -> Dictionary:
 
 ## Der Riese bleibt nicht lange, darum darf er näher an andere Wald-Orte heran als etwas Bleibendes
 func _meiden_kurz(z: int) -> Array:
-	return _meide(z).map(func(m): return [m[0], minf(float(m[1]), 9.0) if float(m[1]) == 14.0 else m[1]])
+	return _meide(z).map(func(m): return [m[0], minf(float(m[1]), 9.0 if z > 1 else 6.0) if float(m[1]) == 14.0 else m[1]])
 
 
 ## Host, jedes Bild ein paar Versuche: {} = noch nichts
