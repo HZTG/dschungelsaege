@@ -20,7 +20,8 @@ var karte: PanelContainer
 var titel_ab := TITEL_AB
 var fahrt: Callable         # Update 158: eigene Kamerafahrt (Sekunden) -> [Ort, Blickpunkt]; ohne sie der Bogen ums Gebäude
 var worte: Label            # Untertitel im unteren Balken
-var hinweis: Label
+var hinweis: Control        # das Brett zum Halten
+var halten: RefCounted
 const DAUER := 6.4
 const TITEL_AB := 4.1
 const BOGEN := 0.95
@@ -162,10 +163,14 @@ func _process(delta: float) -> void:
 		worte.position = Vector2(0, h * 0.895)
 		worte.size = Vector2(schicht.get_viewport().get_visible_rect().size.x, h * 0.105)
 		worte.modulate.a = hell
-		hinweis.add_theme_font_size_override("font_size", maxi(14, int(h * 0.022)))
-		hinweis.position = Vector2(0, 0)
-		hinweis.size = Vector2(worte.size.x - h * 0.03 + main.ui_root.offset_right, h * 0.105)
-		hinweis.modulate.a = hell * 0.75
+	hinweis.gr = maxi(14, int(h * 0.022))
+	hinweis.setze(halten.anteil())
+	hinweis.size = hinweis.custom_minimum_size
+	hinweis.position = Vector2(schicht.get_viewport().get_visible_rect().size.x - hinweis.size.x - h * 0.03 + main.ui_root.offset_right, (h * 0.105 - hinweis.size.y) * 0.5)
+	hinweis.modulate.a = smoothstep(0.3, 0.8, t) * (1.0 - smoothstep(dauer - 0.6, dauer - 0.2, t))
+	if halten.anteil() >= 1.0:
+		beenden()
+		return
 	karte.visible = t > titel_ab and karte.has_meta("titel")
 	if karte.visible:
 		var br: Vector2 = schicht.get_viewport().get_visible_rect().size
@@ -217,8 +222,10 @@ func _oberflaeche(titel: String, unter: String) -> void:
 		karte.set_meta("titel", true)
 	schicht.add_child(karte)
 	worte = _zeile(HORIZONTAL_ALIGNMENT_CENTER, Color(1.0, 0.93, 0.72))
-	hinweis = _zeile(HORIZONTAL_ALIGNMENT_RIGHT, Color(0.85, 0.82, 0.75))
-	hinweis.text = "Tippen: weiter" if main.mobile else "[Leertaste] überspringen"
+	hinweis = main.tor.neues_brett("Halten: überspringen" if main.mobile else "[Leertaste] halten: überspringen", 16)
+	hinweis.modulate.a = 0.0
+	schicht.add_child(hinweis)
+	halten = main.tor.Halten.new()
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	karte.add_child(v)
@@ -248,15 +255,14 @@ func _zeile(wo: HorizontalAlignment, farbe: Color) -> Label:
 	return l
 
 
-## Überspringen: jede Taste, jeder Klick
+## Überspringen: Leertaste oder Esc halten, am Handy den Finger (lesetor.gd). Ein kurzer Druck tut nichts, auch im Spiel dahinter nicht
 func _input(event: InputEvent) -> void:
 	if not an:
 		return
 	if event is InputEventMouseMotion:
 		get_viewport().set_input_as_handled()
 		return
-	if not event.is_pressed() or event.is_echo() or not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch):
+	halten.druck(event, main.mobile)
+	if not event.is_pressed() or not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch):
 		return
 	get_viewport().set_input_as_handled()
-	if t > 0.5:  # der Klick, mit dem man gerade noch gehämmert hat, zählt nicht
-		beenden()
