@@ -1,14 +1,14 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 223
-Bäume: 223350  ms: 11190
-Welt gebaut in 22807 ms
+Bäume: 223350  ms: 10247
+Welt gebaut in 21820 ms
 WAECHTERZWEI Host ok   alle sieben Gebäude stehen
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 223
-Bäume: 223350  ms: 11489
-Welt gebaut in 23577 ms
+Bäume: 223350  ms: 10434
+Welt gebaut in 22101 ms
 WAECHTERZWEI Host ok   [E] "kugel": ["fk", &"Kugelbahn", "kugel"] [E] Eine Kugel auf die Bahn legen (Zeile 1 von 4)
 WAECHTERZWEI Host ok   kugelbahn: die Kugel rollt
 WAECHTERZWEI Gast 1 ok   [E] "kugel": ["fk", &"Kugelbahn", "kugel"] [E] Eine Kugel auf die Bahn legen (Zeile 2 von 4)
@@ -72,26 +72,162 @@ WAECHTERZWEI Host ok   spieluhr: Mia drückt [E], beim Gastgeber passiert es
 WAECHTERZWEI Host ok   spieluhr: am Ende steigt jeder ab {  }
 WAECHTERZWEI Gast 1 ok   der Wächter steht
 WAECHTERZWEI Host ok   wurzel: der Trick geht beim Hacken los
-RIESEN217 steht in Zone 2
-WAECHTERZWEI Gast 1 ok   wurzel ist gelöst, nach 11.3 s
+WAECHTERZWEI Gast 1 ok   wurzel ist gelöst, nach 11.9 s
 WAECHTERZWEI Host ok   wurzel: Mia löst ihn allein
-WAECHTERZWEI Host ok   wurzel: der Gastgeber merkt es nach 11.4 s (noch 0)
+WAECHTERZWEI Host ok   wurzel: der Gastgeber merkt es nach 12.1 s (noch 0)
 WAECHTERZWEI Gast 1 ok   der Wächter steht
+RIESEN217 steht in Zone 2
 WAECHTERZWEI Host ok   panzer: der Trick geht beim Hacken los
+DBG 0.22 r=6.40 hin=7 schild=7 n=3 v=0.0
+DBG 0.43 r=6.25 hin=-4 schild=4 n=3 v=5.4
+DBG 0.65 r=6.16 hin=-17 schild=-1 n=3 v=5.4
+DBG 0.87 r=6.12 hin=-30 schild=-7 n=3 v=5.4
+DBG 1.08 r=6.12 hin=-43 schild=-12 n=3 v=5.4
+DBG 1.30 r=6.12 hin=-56 schild=-17 n=3 v=5.4
+DBG 1.52 r=6.12 hin=-69 schild=-23 n=3 v=5.4
+DBG 1.73 r=6.12 hin=-82 schild=-28 n=3 v=5.4
+DBG 1.92 r=6.12 hin=-95 schild=-33 n=3 v=5.4
+DBG 2.17 r=6.12 hin=-108 schild=-39 n=3 v=5.4
+DBG 2.38 r=6.12 hin=-121 schild=-44 n=3 v=5.4
+DBG 2.60 r=6.12 hin=-134 schild=-50 n=3 v=5.4
+DBG 2.82 r=6.12 hin=-147 schild=-55 n=3 v=5.4
+DBG 3.03 r=6.12 hin=-160 schild=-60 n=3 v=5.4
+DBG 3.19 r=6.13 hin=-161 schild=-66 n=3 v=0.0
+DBG 3.35 r=6.13 hin=-161 schild=-71 n=3 v=0.0
+DBG 3.57 r=6.11 hin=-173 schild=-76 n=3 v=5.4
+DBG 3.73 r=6.12 hin=-174 schild=-76 n=3 v=0.0
+DBG 3.88 r=6.12 hin=-174 schild=-82 n=3 v=0.0
+DBG 4.10 r=6.11 hin=174 schild=-87 n=3 v=5.4
+DBG 4.26 r=6.12 hin=173 schild=-93 n=3 v=0.0
+DBG 4.48 r=6.11 hin=161 schild=-98 n=3 v=5.4
+DBG 4.63 r=6.12 hin=161 schild=-103 n=3 v=0.0
+DBG 4.79 r=6.12 hin=161 schild=-103 n=3 v=0.0
+DBG 4.95 r=6.12 hin=161 schild=-109 n=3 v=0.0
+DBG 5.17 r=6.11 hin=149 schild=-114 n=3 v=5.4
+DBG 5.33 r=6.12 hin=148 schild=-119 n=3 v=0.0
+DBG 5.54 r=6.11 hin=136 schild=-125 n=3 v=5.4
+DBG 5.70 r=6.12 hin=135 schild=-130 n=3 v=0.0
+DBG 5.92 r=6.11 hin=123 schild=-136 n=3 v=5.4
+DBG 6.08 r=6.12 hin=123 schild=-141 n=3 v=0.0
+DBG 6.23 r=6.12 hin=123 schild=-141 n=3 v=0.0
+DBG 6.39 r=6.12 hin=123 schild=-146 n=3 v=0.0
+DBG 6.61 r=6.11 hin=111 schild=-152 n=3 v=5.4
+DBG 6.77 r=6.12 hin=110 schild=-157 n=3 v=0.0
+DBG 6.98 r=6.11 hin=98 schild=-162 n=3 v=5.4
+DBG 7.14 r=6.12 hin=97 schild=-168 n=3 v=0.0
+DBG 7.30 r=6.12 hin=97 schild=-173 n=3 v=0.0
+DBG 7.52 r=6.11 hin=85 schild=-178 n=3 v=5.4
+DBG 7.68 r=6.12 hin=85 schild=-178 n=3 v=0.0
+DBG 7.83 r=6.12 hin=85 schild=-184 n=3 v=0.0
+DBG 8.05 r=6.11 hin=73 schild=-189 n=3 v=5.4
+DBG 8.21 r=6.12 hin=72 schild=-195 n=3 v=0.0
+DBG 8.43 r=6.11 hin=60 schild=-200 n=3 v=5.4
+DBG 8.58 r=6.12 hin=59 schild=-205 n=3 v=0.0
+DBG 8.74 r=6.12 hin=59 schild=-205 n=3 v=0.0
+DBG 8.90 r=6.12 hin=59 schild=-211 n=3 v=0.0
+DBG 9.12 r=6.11 hin=47 schild=-216 n=3 v=5.4
+DBG 9.28 r=6.12 hin=46 schild=-221 n=3 v=0.0
+DBG 9.49 r=6.11 hin=35 schild=-227 n=3 v=5.4
+DBG 9.65 r=6.12 hin=34 schild=-232 n=3 v=0.0
+DBG 9.87 r=6.11 hin=22 schild=-238 n=3 v=5.4
+DBG 10.03 r=6.12 hin=21 schild=-243 n=3 v=0.0
+DBG 10.18 r=6.12 hin=21 schild=-243 n=3 v=0.0
+DBG 10.34 r=6.12 hin=21 schild=-248 n=3 v=0.0
+DBG 10.56 r=6.11 hin=9 schild=-254 n=3 v=5.4
+DBG 10.72 r=6.12 hin=8 schild=-259 n=3 v=0.0
+DBG 10.93 r=6.11 hin=-3 schild=-264 n=3 v=5.4
+DBG 11.09 r=6.12 hin=-4 schild=-270 n=3 v=0.0
+DBG 11.31 r=6.11 hin=-16 schild=-275 n=3 v=5.4
+DBG 11.47 r=6.12 hin=-17 schild=-281 n=3 v=0.0
+DBG 11.63 r=6.12 hin=-17 schild=-281 n=3 v=0.0
+DBG 11.78 r=6.12 hin=-17 schild=-286 n=3 v=0.0
+DBG 12.00 r=6.11 hin=-29 schild=-291 n=3 v=5.4
+DBG 12.16 r=6.12 hin=-30 schild=-297 n=3 v=0.0
+DBG 12.38 r=6.11 hin=-41 schild=-302 n=3 v=5.4
+DBG 12.53 r=6.12 hin=-42 schild=-307 n=3 v=0.0
+DBG 12.75 r=6.11 hin=-54 schild=-313 n=3 v=5.4
+DBG 12.91 r=6.12 hin=-55 schild=-313 n=3 v=0.0
+DBG 13.07 r=6.12 hin=-55 schild=-318 n=3 v=0.0
+DBG 13.23 r=6.12 hin=-55 schild=-324 n=3 v=0.0
+DBG 13.44 r=6.11 hin=-67 schild=-329 n=3 v=5.4
+DBG 13.60 r=6.12 hin=-68 schild=-334 n=3 v=0.0
+DBG 13.82 r=6.11 hin=-80 schild=-340 n=3 v=5.4
+DBG 13.98 r=6.12 hin=-80 schild=-345 n=3 v=0.0
+DBG 14.13 r=6.12 hin=-80 schild=-345 n=3 v=0.0
+DBG 14.29 r=6.12 hin=-80 schild=-350 n=3 v=0.0
+DBG 14.51 r=6.11 hin=-92 schild=-356 n=3 v=5.4
+DBG 14.67 r=6.12 hin=-93 schild=-361 n=3 v=0.0
+DBG 14.88 r=6.11 hin=-105 schild=-366 n=3 v=5.4
+DBG 15.04 r=6.12 hin=-106 schild=-372 n=3 v=0.0
+DBG 15.26 r=6.11 hin=-118 schild=-377 n=3 v=5.4
+DBG 15.42 r=6.12 hin=-118 schild=-377 n=3 v=0.0
+DBG 15.58 r=6.12 hin=-118 schild=-383 n=3 v=0.0
+DBG 15.73 r=6.12 hin=-118 schild=-388 n=3 v=0.0
+DBG 15.95 r=6.11 hin=-130 schild=-393 n=3 v=5.4
+DBG 16.11 r=6.12 hin=-131 schild=-399 n=3 v=0.0
+DBG 16.33 r=6.11 hin=-143 schild=-404 n=3 v=5.4
+DBG 16.48 r=6.12 hin=-144 schild=-409 n=3 v=0.0
+DBG 16.70 r=6.11 hin=-156 schild=-415 n=3 v=5.4
+DBG 16.86 r=6.12 hin=-156 schild=-415 n=3 v=0.0
+DBG 17.02 r=6.12 hin=-156 schild=-420 n=3 v=0.0
+DBG 17.18 r=6.12 hin=-156 schild=-426 n=3 v=0.0
+DBG 17.39 r=6.11 hin=-168 schild=-431 n=3 v=5.4
+DBG 17.55 r=6.12 hin=-169 schild=-436 n=3 v=0.0
+DBG 17.77 r=6.11 hin=179 schild=-442 n=3 v=5.4
+DBG 17.93 r=6.12 hin=178 schild=-447 n=3 v=0.0
+DBG 18.14 r=6.11 hin=166 schild=-452 n=3 v=5.4
 WAECHTERZWEI panzer noch 2
+DBG 18.30 r=6.12 hin=165 schild=-453 n=2 v=0.0
+DBG 18.46 r=6.12 hin=165 schild=-458 n=2 v=0.0
+DBG 18.62 r=6.12 hin=165 schild=-463 n=2 v=0.0
+DBG 18.83 r=6.11 hin=154 schild=-469 n=2 v=5.4
+DBG 18.99 r=6.12 hin=153 schild=-474 n=2 v=0.0
+DBG 19.21 r=6.11 hin=141 schild=-479 n=2 v=5.4
+DBG 19.37 r=6.12 hin=140 schild=-479 n=2 v=0.0
+DBG 19.52 r=6.12 hin=140 schild=-485 n=2 v=0.0
+DBG 19.68 r=6.12 hin=140 schild=-490 n=2 v=0.0
+DBG 19.90 r=6.11 hin=128 schild=-495 n=2 v=5.4
+DBG 20.06 r=6.12 hin=127 schild=-501 n=2 v=0.0
+DBG 20.27 r=6.11 hin=116 schild=-506 n=2 v=5.4
+DBG 20.43 r=6.12 hin=115 schild=-512 n=2 v=0.0
+DBG 20.65 r=6.11 hin=103 schild=-517 n=2 v=5.4
+DBG 20.81 r=6.12 hin=102 schild=-517 n=2 v=0.0
+DBG 20.97 r=6.12 hin=102 schild=-522 n=2 v=0.0
+DBG 21.12 r=6.12 hin=102 schild=-528 n=2 v=0.0
+DBG 21.34 r=6.11 hin=90 schild=-533 n=2 v=5.4
+DBG 21.50 r=6.12 hin=89 schild=-538 n=2 v=0.0
+DBG 21.72 r=6.11 hin=78 schild=-544 n=2 v=5.4
+DBG 21.87 r=6.12 hin=77 schild=-544 n=2 v=0.0
+DBG 22.03 r=6.12 hin=77 schild=-549 n=2 v=0.0
+DBG 22.25 r=6.11 hin=65 schild=-554 n=2 v=5.4
+DBG 22.41 r=6.12 hin=64 schild=-560 n=2 v=0.0
+DBG 22.57 r=6.12 hin=64 schild=-565 n=2 v=0.0
+DBG 22.78 r=6.11 hin=52 schild=-570 n=2 v=5.4
+DBG 22.94 r=6.12 hin=51 schild=-576 n=2 v=0.0
+DBG 23.16 r=6.11 hin=39 schild=-581 n=2 v=5.4
+DBG 23.32 r=6.12 hin=39 schild=-581 n=2 v=0.0
+DBG 23.47 r=6.12 hin=39 schild=-587 n=2 v=0.0
+DBG 23.69 r=6.11 hin=27 schild=-592 n=2 v=5.4
+DBG 23.85 r=6.12 hin=26 schild=-597 n=2 v=0.0
+DBG 24.01 r=6.12 hin=26 schild=-603 n=2 v=0.0
+DBG 24.22 r=6.11 hin=14 schild=-608 n=2 v=5.4
+DBG 24.38 r=6.12 hin=13 schild=-613 n=2 v=0.0
+DBG 24.60 r=6.11 hin=1 schild=-619 n=2 v=5.4
+DBG 24.76 r=6.12 hin=1 schild=-619 n=2 v=0.0
+DBG 24.92 r=6.12 hin=1 schild=-624 n=2 v=0.0
 WAECHTERZWEI Gast 1 FEHLT panzer ist gelöst, nach 24.9 s
 WAECHTERZWEI Host ok   panzer: Mia löst ihn allein
 WAECHTERZWEI Host FEHLT panzer: der Gastgeber merkt es nach 25.1 s (noch 2)
 WAECHTERZWEI Gast 1 ok   der Wächter steht
 WAECHTERZWEI Host ok   trommel: der Trick geht beim Hacken los
-WAECHTERZWEI Gast 1 ok   trommel ist gelöst, nach 6.3 s
+WAECHTERZWEI Gast 1 ok   trommel ist gelöst, nach 5.7 s
 WAECHTERZWEI Host ok   trommel: Mia löst ihn allein
-WAECHTERZWEI Host ok   trommel: der Gastgeber merkt es nach 6.5 s (noch 0)
+WAECHTERZWEI Host ok   trommel: der Gastgeber merkt es nach 5.9 s (noch 0)
 WAECHTERZWEI Gast 1 ok   der Wächter steht
 WAECHTERZWEI Host ok   eicheln: der Trick geht beim Hacken los
-WAECHTERZWEI Gast 1 ok   eicheln ist gelöst, nach 4.0 s
+WAECHTERZWEI Gast 1 ok   eicheln ist gelöst, nach 4.1 s
 WAECHTERZWEI Host ok   eicheln: Mia löst ihn allein
-WAECHTERZWEI Host ok   eicheln: der Gastgeber merkt es nach 4.1 s (noch 0)
+WAECHTERZWEI Host ok   eicheln: der Gastgeber merkt es nach 4.4 s (noch 0)
 WAECHTERZWEI Gast 1 ok   der Wächter steht
 WAECHTERZWEI Host ok   starr: der Trick geht beim Hacken los
 WAECHTERZWEI starr noch 4
@@ -117,9 +253,9 @@ WAECHTERZWEI Host ok   wolke: Mia löst ihn allein
 WAECHTERZWEI Host ok   wolke: der Gastgeber merkt es nach 6.7 s (noch 0)
 WAECHTERZWEI Gast 1 ok   der Wächter steht
 WAECHTERZWEI Host ok   versteck: der Trick geht beim Hacken los
-WAECHTERZWEI Gast 1 ok   versteck ist gelöst, nach 5.8 s
+WAECHTERZWEI Gast 1 ok   versteck ist gelöst, nach 6.1 s
 WAECHTERZWEI Host ok   versteck: Mia löst ihn allein
-WAECHTERZWEI Host ok   versteck: der Gastgeber merkt es nach 5.9 s (noch 0)
+WAECHTERZWEI Host ok   versteck: der Gastgeber merkt es nach 6.2 s (noch 0)
 WAECHTERZWEI Gast 1 ok   der Wächter steht
 WAECHTERZWEI Host ok   hitzkopf: der Trick geht beim Hacken los
 WAECHTERZWEI hitzkopf noch 1
@@ -130,9 +266,9 @@ WAECHTERZWEI Gast 1 ok   der Wächter steht
 WAECHTERZWEI Host ok   lichter: der Trick geht beim Hacken los
 WAECHTERZWEI lichter noch 2
 WAECHTERZWEI lichter noch 1
-WAECHTERZWEI Gast 1 ok   lichter ist gelöst, nach 5.2 s
+WAECHTERZWEI Gast 1 ok   lichter ist gelöst, nach 4.6 s
 WAECHTERZWEI Host ok   lichter: Mia löst ihn allein
-WAECHTERZWEI Host ok   lichter: der Gastgeber merkt es nach 5.2 s (noch 0)
+WAECHTERZWEI Host ok   lichter: der Gastgeber merkt es nach 4.7 s (noch 0)
 WAECHTERZWEI Gast 1 ok   der Wächter steht
 WAECHTERZWEI Host ok   sterne: der Trick geht beim Hacken los
 WAECHTERZWEI Gast 1 ok   sterne ist gelöst, nach 6.8 s
@@ -143,14 +279,14 @@ WAECHTERZWEI Host ok   Mia schafft eine Trommel
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 223
-Bäume: 223350  ms: 12300
-Welt gebaut in 26912 ms
-WAECHTERZWEI Gast 2 ok   Ben sieht den laufenden Trick ["trommel", 1.0, 1.0, 2.0]
-WAECHTERZWEI Host ok   Schritt stand:["trommel",1,1,2]
-WAECHTERZWEI Gast 2 ok   der Trick läuft auch hier
-WAECHTERZWEI Gast 2 ok   trommel ist gelöst, nach 1.4 s
+Bäume: 223350  ms: 11210
+Welt gebaut in 24267 ms
+WAECHTERZWEI Gast 2 FEHLT Ben sieht den laufenden Trick ["", 0.0, 0.0, 0.0]
+WAECHTERZWEI Host ok   Schritt stand:["",0,0,0]
+WAECHTERZWEI Gast 2 FEHLT der Trick läuft auch hier
+WAECHTERZWEI Gast 2 FEHLT trommel ist gelöst, nach 0.0 s
 WAECHTERZWEI Host ok   Schritt loes:trommel:16
-WAECHTERZWEI Host ok   Ben macht die Trommeln fertig, die Mia angefangen hat
+WAECHTERZWEI Host FEHLT Ben macht die Trommeln fertig, die Mia angefangen hat
 WAECHTERZWEI Gast 1 ok   der Trick läuft auch hier
 WAECHTERZWEI Host ok   Mia ist pitschnass
 WAECHTERZWEI Host ok   Mia ist weg
@@ -162,7 +298,7 @@ ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 WAECHTERZWEI hitzkopf noch 2
 WAECHTERZWEI hitzkopf noch 1
-WAECHTERZWEI Gast 2 ok   hitzkopf ist gelöst, nach 5.5 s
+WAECHTERZWEI Gast 2 ok   hitzkopf ist gelöst, nach 4.1 s
 WAECHTERZWEI Host ok   Schritt loes:hitzkopf:18
 WAECHTERZWEI Host ok   der Hitzkopf wartet nicht auf Mia, Ben löscht ihn allein
 WAECHTERZWEI Host ok   Schritt still
@@ -170,7 +306,7 @@ WAECHTERZWEI Host ok   ohne Hilfe hört der Trick von allein auf
 WAECHTERZWEI Gast 2 ok   beim Gast ist auch alles weggeräumt
 WAECHTERZWEI Host ok   Schritt aus
 WAECHTERZWEI Host ok   beide Gäste sind durch
-WAECHTERZWEI ENDE FAIL ["panzer: der Gastgeber merkt es nach 25.1 s (noch 2)", "panzer ist gelöst, nach 24.9 s"]
+WAECHTERZWEI ENDE FAIL ["panzer: der Gastgeber merkt es nach 25.1 s (noch 2)", "Ben macht die Trommeln fertig, die Mia angefangen hat", "panzer ist gelöst, nach 24.9 s", "Ben sieht den laufenden Trick [\"\", 0.0, 0.0, 0.0]", "der Trick läuft auch hier", "trommel ist gelöst, nach 0.0 s"]
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
@@ -183,4 +319,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=325
+FERTIG code=0 sekunden=324
