@@ -12,6 +12,7 @@ const PFAD := 3                 # Trampelpfad (main.trail_angle)
 const WALD_R := 108.0           # hier geht der Pfad in die Schleife über
 const SCHLEIFE := 6.8           # Radius der Wendeschleife um den Holzstoß
 const PLATZ_B := 19.5            # auf diesem Kreis fährt er über den Dorfplatz
+const BREIT := 2.2              # so weit neben der Linie steht nichts
 const V_VOR := 8.0
 const V_ZURUECK := 3.2
 
@@ -19,6 +20,7 @@ static var x := PackedFloat32Array()
 static var z := PackedFloat32Array()
 static var ry := PackedFloat32Array()
 static var rueck := PackedByteArray()
+static var zellen := {}
 static var laden := 0           # Stelle am Ladeplatz
 static var abladen := 0         # Stelle am Holzhof
 static var mitte := Vector3.ZERO  # Holzstoß
@@ -84,6 +86,19 @@ static func bereit(main: Node) -> void:
 			tempo[i] = 0.5
 	for i in range(n() - 2, -1, -1):
 		tempo[i] = minf(tempo[i], sqrt(tempo[i + 1] * tempo[i + 1] + 2.0 * 2.5 * SCHRITT))
+
+
+## Runde 225: streift der Laster hier vorbei? (Zellen von 1 m, alles bis 2,2 m neben der Linie)
+static func streift(main: Node, p: Vector3) -> bool:
+	if zellen.is_empty():
+		bereit(main)
+		for i in n():
+			for dx in range(-3, 4):
+				for dz in range(-3, 4):
+					var q := Vector2i(roundi(x[i]) + dx, roundi(z[i]) + dz)
+					if Vector2(q).distance_to(Vector2(x[i], z[i])) < BREIT:
+						zellen[q] = true
+	return zellen.has(Vector2i(roundi(p.x), roundi(p.z)))
 
 
 static func _rund(r: float, a: float) -> Vector3:

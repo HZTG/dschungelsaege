@@ -24,7 +24,6 @@ var tisch: Node3D
 var kraenze := {}              # Gebäude -> [Knoten, Camp-Tag]
 var kruege: Array = []
 var neu := {}                  # Host: Gebäude -> [Zeit, {Spieler: true}]
-var dbg := ""#DBG
 var schon := false             # ich habe hier schon angestoßen
 var getan := {}
 var acc := 0.0
@@ -146,17 +145,19 @@ func dach(was: String) -> Vector3:
 	var mitte: Vector3 = g[0].origin
 	var best: MeshInstance3D
 	var hoch := 0.0
-	for c in main.baustellen.s_wurzeln.get(was, _haus(was)):
+	var teile: Array = main.baustellen.s_wurzeln.get(was, []).filter(func(x): return is_instance_valid(x))
+	if main.baustellen.klein_stand(was):
+		teile = [main.baustellen.klein_stand(was)]
+	for c in teile if not teile.is_empty() else _haus(was):
 		if not is_instance_valid(c):
 			continue
 		for mi in [c] + c.find_children("*", "MeshInstance3D", true, false):
-			if not mi is MeshInstance3D or mi.mesh == null or mi.layers == 0 or not mi.is_visible_in_tree():
+			if not mi is MeshInstance3D or mi.mesh == null or not main.baustellen._an(mi, c):
 				continue
 			var b: AABB = mi.global_transform * mi.get_aabb()
 			if b.end.y > hoch and b.end.y < 30.0 and main.LP._drin([g[0].origin.x, g[0].origin.z, rad_to_deg(g[0].basis.get_euler().y), g[1], g[2]], b.get_center(), 0.5):
 				hoch = b.end.y
 				best = mi
-	dbg = str(best.get_path()) + str(best.mesh.resource_name) if best else "NIX"#DBG
 	if best == null:
 		return Vector3(mitte.x, 0, mitte.z)
 	var summe := Vector3.ZERO
@@ -173,7 +174,18 @@ func dach(was: String) -> Vector3:
 func _haus(was: String) -> Array:
 	var g: Array = main.baustellen._grund(was)
 	var fl := [g[0].origin.x, g[0].origin.z, rad_to_deg(g[0].basis.get_euler().y), g[1], g[2]]
-	return main.get_children().filter(func(c): return c is Node3D and c != node and not c is MultiMeshInstance3D and c.position != Vector3.ZERO and main.LP._drin(fl, c.position, 0.0)) + main.station_nodes.values().filter(func(c): return main.LP._drin(fl, c.global_position, 0.0))
+	var aus := []
+	var stapel: Array = main.get_children().map(func(c): return [c, 0])
+	while not stapel.is_empty():   # Runde 225: viele Häuser hängen zwei, drei Knoten tief (Badehaus, Taverne)
+		var e: Array = stapel.pop_back()
+		var c: Node = e[0]
+		if c == node or c == main.players_node or c is CanvasLayer or c is Control or c is Camera3D or c is MultiMeshInstance3D:
+			continue
+		if c is Node3D and c.global_position != Vector3.ZERO and main.LP._drin(fl, c.global_position, 0.0):
+			aus.append(c)
+		elif int(e[1]) < 4:
+			stapel.append_array(c.get_children().map(func(x): return [x, int(e[1]) + 1]))
+	return aus
 
 
 func _kranz(was: String) -> void:
@@ -338,6 +350,9 @@ func selbsttest() -> Array:
 	var was := "taverne"
 	if dach(was).y < 2.0:
 		f.append("richtfest Dach %s" % [dach(was)])
+	var flach: Array = main.baustellen.BAU.keys().filter(func(x): return dach(x).y < 0.5)   # Runde 225: an jedem Haus hängt der Kranz oben
+	if not flach.is_empty():
+		f.append("richtfest ohne Dach %s" % [flach.map(func(x): return [x, dach(x), main.baustellen.s_wurzeln.get(x, []).filter(func(y): return is_instance_valid(y)), _haus(x)])])
 	fertig(was)
 	warten.clear()
 	los(was)
@@ -392,17 +407,7 @@ func posen() -> void:
 				await get_tree().process_frame])
 	main.funktionen.orte_alle = true   # sonst fehlt das Haus, auf das der Kranz soll
 	main.unlocked_zone = main.MAX_ZONE
-	main.shot_posen.append(["rf_dbg", func():#DBG
-		await get_tree().create_timer(3.0).timeout#DBG
-		for was in main.baustellen.BAU:#DBG
-			print("DBGD ", was, " ", dach(was), " ", dbg)#DBG
-		main._pose(Vector3(41.7, 0.1, 307.5), Vector3(33.5, 1.6, 300), 0.3)#DBG
-		for mi in main.find_children("*", "VisualInstance3D", true, false):#DBG
-			var b: AABB = mi.global_transform * mi.get_aabb()#DBG
-			if mi.is_visible_in_tree() and b.size.length() < 30 and b.grow(0.8).has_point(main.local_player.cam.global_position):#DBG
-				print("DBGG ", mi.get_path(), " ", b)#DBG
-		])#DBG
-	for was in ["taverne", "schmiede", "badehaus", "museum", "lager", "brunnen"]:
+	for was in ["taverne", "schmiede", "badehaus", "museum", "lager", "brunnen", "muehle", "halle"]:
 		main.shot_posen.append(["rf_dach_" + was, func():
 			los(was)
 			await get_tree().create_timer(5.0).timeout

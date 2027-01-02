@@ -462,11 +462,36 @@ static func _gang(main: Node, teil: String) -> void:
 				main.set_event("regen", 9000.0)
 			main._pose(von + Vector3(0, 0.15, 0), zu, neig)
 			await main.get_tree().create_timer(2.5).timeout
-			if nm == "handel_Holzhof":#DBG
-				for mi in main.find_children("*", "MeshInstance3D", true, false):#DBG
-					if mi.is_visible_in_tree() and mi.mesh and mi.global_position.distance_to(von) < 7.0 and mi.get_aabb().size.y < 2.2:#DBG
-						print("DBG ", mi.get_path(), " ", mi.global_position, " ", mi.get_aabb().size, " l", mi.layers, " tr", mi.transparency, " ", mi.visibility_range_begin, " ", mi.visibility_range_end)#DBG
 			])
+	if teil == "gang6":   # schöne Bilder, mit --fenster=1600x900
+		var kam := Camera3D.new()
+		kam.fov = 62.0
+		kam.far = 420.0
+		main.add_child(kam)
+		for b in [["01_ankunft", 0.42, Vector3(2.0, 2.6, 92), Vector3(0, 3.0, 20)], ["02_dorfplatz", 0.45, Vector3(-17, 5.5, 20), Vector3(4, 0.8, -6)],
+				["03_werkstatt", 0.5, Vector3(3.0, 3.2, 62), Vector3(21, 2.4, 41)], ["04_handwerk", 0.4, Vector3(30, 4.5, 18), Vector3(52, 1.5, 12)],
+				["05_markthalle", 0.55, Vector3(-5.0, 3.2, 60), Vector3(-19, 2.4, 41)], ["06_wohnen", 0.42, Vector3(-24, 6.0, -12), Vector3(-44, 0.5, -32)],
+				["07_ruhe", 0.6, Vector3(-56, 4.0, 2), Vector3(-68, 1.0, 18)], ["08_museum", 0.55, Vector3(33, 4.0, -58), Vector3(50, 2.0, -40)],
+				["09_abend_platz", 0.765, Vector3(-14, 4.5, -18), Vector3(5, 1.0, 6)], ["10_taverne", 0.775, Vector3(3.5, 3.4, -13), Vector3(13, 1.8, -33)],
+				["11_von_oben", 0.5, Vector3(0, 74, 84), Vector3(0, 0, 4)]]:
+			main.shot_posen.append(["schoen_" + b[0], func():
+				main.day_time = float(b[1])
+				main.open_overlay("")
+				if main.tutor.tafel:
+					main.tutor.tafel.modulate.a = 0.0
+				var von: Vector3 = c + b[2]
+				var zu: Vector3 = c + b[3]
+				main.local_player.position = main._flat(von + (von - zu).normalized() * 3.0) + Vector3(0, 0.2, 0) if von.y < 20.0 else c + Vector3(0, 0.2, 4)
+				kam.environment = null
+				if von.y > 20.0:   # von oben ohne Dunst
+					kam.environment = main.get_viewport().world_3d.environment.duplicate()
+					kam.environment.fog_enabled = false
+					kam.environment.volumetric_fog_enabled = false
+				kam.look_at_from_position(von, zu)
+				kam.make_current()
+				await main.get_tree().create_timer(6.0).timeout
+				main.day_time = float(b[1])])
+		return
 	if teil == "gang1":
 		for w in 4:
 			var d := Vector3.BACK.rotated(Vector3.UP, w * PI * 0.5)

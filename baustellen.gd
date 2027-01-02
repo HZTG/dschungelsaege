@@ -736,10 +736,10 @@ func _neu(k: String, art: String) -> Dictionary:
 	leer.name = "Leer"
 	s["balken"] = _balken(tafel, Vector3(1.0, 0.13, 0.02), Vector3(0, 1.62, -0.125), Color(1.0, 0.6, 0.12))
 	s["puppe"] = _puppe(k)
-	_geruest(s, g, k)
+	_geruest(s, b, t)
 	_teil(n, "Baumaterial", Vector3(clampf(tl.x + 3.4, -b * 0.5 + 4.4, b * 0.5 - 1.2), 0, -t * 0.5 - 0.9), 0.15) if b > 5.0 else null
 	s["leute"] = []
-	_arbeiter(s, "affe", Vector3(s.um.end.x + 0.15, 0, s.um.get_center().y), PI / 2, 0)
+	_arbeiter(s, "affe", Vector3(s.vorn.x + s.breit * 0.5 + 0.15, 0, 0.0), PI / 2, 0)
 	if b > 9.0:
 		_saeger(s, Vector3(b * 0.5 - 1.7, 0, -t * 0.5 - 1.35))
 	if b > 7.0:
@@ -800,30 +800,18 @@ func _viele(n: Node3D, mesh: String, xfs: Array) -> MultiMeshInstance3D:
 	return mi
 
 
-## Update 225: So groß ist das, was hier wirklich entsteht (x, z am Bauplatz). Der erste kleine Stand bekommt kein Gerüst für ein ganzes Haus.
-func _umriss(p: Dictionary, g: Array, k: String) -> Rect2:
-	var platz := Rect2(-g[1] * 0.5, -g[2] * 0.5, g[1], g[2])
-	var inv: Transform3D = (g[0] as Transform3D).affine_inverse()
-	var r := Rect2()
-	var wuchs: Node = main.funktionen.stationswuchs
-	var klein: bool = wuchs != null and wuchs.stand.has(k) and wuchs.da.get(k, 0) == 1   # Stufe 1: nur der Stand zählt, nicht Bretter und Tafeln am Rand
-	for mi in (wuchs.stand[k] if klein else p.n).find_children("*", "MeshInstance3D", true, false):
-		var b: AABB = inv * mi.global_transform * mi.get_aabb()
-		var q := Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
-		r = q if r.size == Vector2.ZERO else r.merge(q)
-	r = r.grow(0.6).intersection(platz)
-	return r if r.size.x > 2.0 and r.size.y > 2.0 else platz
-
-
 ## Gerüst rundherum, Stockwerk für Stockwerk (die Vorderseite unten bleibt offen)
-func _geruest(s: Dictionary, g: Array, k: String) -> void:
-	var um := _umriss(s.puppe, g, k)
-	s["um"] = um
-	var b := um.size.x
-	var t := um.size.y
-	var mitte := Vector3(um.get_center().x, 0, um.get_center().y)
+func _geruest(s: Dictionary, b: float, t: float) -> void:
 	var stock := clampi(ceili(float(s.puppe.hoch) / 2.1), 1, 4)
 	s["stock"] = []
+	var mitte := Vector3.ZERO
+	var mass: AABB = s.puppe.mass
+	if mass.size != Vector3.ZERO:   # kleiner Stand, kleines Gerüst
+		b = clampf(mass.size.x + 1.4, 2.0, b)
+		t = clampf(mass.size.z + 1.4, 2.0, t)
+		mitte = Vector3(mass.get_center().x, 0, mass.get_center().z)
+	s["vorn"] = mitte + Vector3(0, 0, -t * 0.5 - 0.3)   # hier hämmern sie
+	s["breit"] = b
 	for l in stock:
 		var xf := []
 		for seite in 4:
@@ -1017,6 +1005,12 @@ func _an(mi: Node3D, wurzel: Node3D) -> bool:
 	return true
 
 
+## Der kleine Stand, solange von der Station noch nicht mehr dasteht (stationswuchs.gd), sonst null
+func klein_stand(k: String) -> Node3D:
+	var w: Node = main.funktionen.stationswuchs if main.funktionen else null
+	return w.stand[k] if w and w.stand.has(k) and w.da.get(k, 0) == 1 else null
+
+
 ## Zerlegt die Vorbilder in Bänder: jedes Dreieck kommt nach seiner Höhe dran, so wachsen Wände vor dem Dach
 func _puppe(k: String, stufe := 0) -> Dictionary:
 	var wurzel := Node3D.new()
@@ -1083,7 +1077,15 @@ func _puppe(k: String, stufe := 0) -> Dictionary:
 				mi.mesh = netze[i]
 				baender[i].add_child(mi)
 				mi.global_transform = v[1]
-	return {"n": wurzel, "baender": baender, "box": box, "hoch": h, "an": 0}
+	# Update 225: so groß ist das Gebäude von seinem Platz aus gesehen, danach richtet sich das Gerüst
+	var mass := AABB()
+	var stand := klein_stand(k) if stufe <= 1 else null
+	for v in vor:
+		if stand and v[2] != null and not stand.is_ancestor_of(v[2]):
+			continue   # Bretterstapel und Preistafel am Rand zählen nicht, sonst wird es wieder riesig
+		var m: AABB = (g[0] as Transform3D).affine_inverse() * v[1] * (v[0] as Mesh).get_aabb()
+		mass = m if mass.size == Vector3.ZERO else mass.merge(m)
+	return {"n": wurzel, "baender": baender, "box": box, "hoch": h, "an": 0, "mass": mass}
 
 
 ## f = 0..1: so viel vom Gebäude steht. Neue Stücke fallen von oben an ihren Platz.
@@ -1124,7 +1126,9 @@ func _bau_bild(k: String, s: Dictionary, delta: float, f := -1.0) -> void:
 		s.balken.position.x = 0.98 - f * 0.98
 	_puppe_stand(s.puppe, f * 0.97, weit < 40.0)
 	for i in s.stock.size():
-		var da: bool = f * 1.5 >= float(i) / s.stock.size()
+		var da: bool = f * 1.5 >= float(i) / s.stock.size() and film_k in ["", k]   # Update 225: im Film steht kein Gerüst vom Nachbarn vor der Kamera
+		if film_k != "" and not da:
+			s.stock[i].visible = false
 		if da and not s.stock[i].visible:
 			s.stock[i].visible = true
 			s.stock[i].scale.y = 0.05
@@ -1229,10 +1233,10 @@ func zeigen(k: String, g: Array) -> void:
 	s.n.set_meta("baustelle", true)
 	main.add_child(s.n)
 	s.n.global_transform = g[0]
-	_geruest(s, g, k)
-	s.leute.append(main.funktionen.bauchef.figur(s.n, Vector3(s.um.get_center().x - s.um.size.x * 0.25, 0, s.um.position.y - 0.3), PI))
+	_geruest(s, g[1], g[2])
+	s.leute.append(main.funktionen.bauchef.figur(s.n, s.vorn - Vector3(s.breit * 0.25, 0, 0), PI))
 	film_k = k
-	_arbeiter(s, "affe", Vector3(s.um.get_center().x + s.um.size.x * 0.2, 0, s.um.position.y - 0.3), PI, 0)
+	_arbeiter(s, "affe", s.vorn + Vector3(s.breit * 0.2, 0, 0), PI, 0)
 	var merk := {"zu": 0.0, "fertig": false}
 	var tick := func(t: float) -> void:
 		var d: float = t - merk.zu
