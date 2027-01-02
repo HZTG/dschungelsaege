@@ -25,7 +25,7 @@ const NEBEN := 100.0         # so weit sind Goldbaum, Boss und Luftschiff mindes
 
 ## Update 224: nachts kam nur etwa ein Abenteuer in 24 Stunden, Wanderer noch seltener: meist hatte sich die Uhr kurz vorher etwas anderes genommen.
 ## Wer so viele Camp-Tage nicht da war, hat Vorrang. Die anderen warten dann höchstens HALTEN Sekunden. Zeitfenster als Tageszeit, über 1 = nach Mitternacht
-const VORRANG := {"nacht": [2, 0.5, 1.08], "wanderer": [5, 0.1, 0.45]}
+const VORRANG := {"nacht": [1, 0.5, 1.08], "wanderer": [7, 0.1, 0.35]}  # so gerechnet kommt eine von dreieinhalb Nächten dran
 const HALTEN := 330.0
 const IM_CAMP := ["gast", "hausgast", "kasduell", "campstreit"]  # können nur fragen, solange jemand tagsüber im Camp ist: dann sind sie zuerst dran
 const HALTEN_GROSS := 1800.0  # die großen Momente gehen nur zu ihrer Tageszeit und brauchen viel Platz

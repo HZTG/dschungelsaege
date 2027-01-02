@@ -58,7 +58,7 @@ const LISTE := {
 	"burg_schleuder": ["Riesenschleudern", 17, 12.0, "burg", "Vier Stück, sie schießen Zapfen", "ww_burg"],
 	"burg_drache": ["Holzdrache Fauchi", 20, 8.6, "burg", "Er hilft euch bei der Zapfenschlacht", "ww_burg"],
 }
-const TEILE := {12: 7, 13: 7, 14: 7, 20: 10, 21: 7, 24: 8}  # Zone -> Teile, wo es sonst nur einen Wunsch gibt
+const TEILE := {7: 7, 10: 7, 11: 8, 12: 9, 13: 7, 14: 8, 16: 7, 17: 7, 20: 10, 21: 7, 24: 10}  # Zone -> Teile, damit es bis zur nächsten Zone reicht
 const BURG_AB := 2           # Runde, ab der es die Holzburg gibt
 ## Update 195: ab Runde 2 ist alles schon gekauft. Dann bemalen die Bau-Kapis die großen Dinge, von unten nach oben, Teil für Teil.
 ## Jede Runde hat eine eigene Farbe. Wo: [Name, ab Zone, Preis, wo, wozu, Bild], die Nummer ist "glanz_" + wo. Stand: prog.wuglanz {wo: Runde}

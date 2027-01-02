@@ -387,15 +387,12 @@ func _liste(z: int) -> Array:
 var _camp_t := 3600.0
 func _suchen() -> void:
 	if "--simcamp" in OS.get_cmdline_user_args() and uhr > _camp_t:
-		_camp_t = uhr + 3600.0
+		_camp_t = uhr + 1800.0
 		if main.unlocked_zone > 7 and not main.prog.has("kasi"):
 			main.prog["kasi"] = {}
-		for z in main.funktionen.campbesuch.LEUTE:
-			if z <= main.unlocked_zone:
-				main.prog.get_or_add("zq", {})[str(z)] = [1, 0, 0]
 		_spieler().global_position = Vector3(0, 1, 275)
 		letzter_ort = Vector3(0, 0, 275)
-		warte += 500.0
+		warte += 240.0
 		return
 	for k in main.draussen.spaet.EREIGNISSE:  # Update 165: große Ereignisse und der lange Mega-Baum
 		if main.draussen.spaet.zn(k) <= main.unlocked_zone and not main.won:
