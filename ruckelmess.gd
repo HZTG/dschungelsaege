@@ -547,7 +547,8 @@ func _zaehlen() -> Dictionary:
 	for n in get_tree().root.find_children("*", "", true, false):
 		if is_ancestor_of(n) or n == self:
 			continue
-		var k := "%s in %s" % [n.get_class(), str(n.get_parent().name).rstrip("0123456789@")]
+		var ue: Node = n.get_parent()
+		var k := "%s in %s %s" % [n.get_class(), str(ue.name).rstrip("0123456789@"), ue.mesh.resource_name if ue is MeshInstance3D and ue.mesh else ""]
 		z[k] = z.get(k, 0) + 1
 		if n.get_script():
 			for e in n.get_script().get_script_property_list():

@@ -56,7 +56,7 @@ func _finden(sofort := false) -> bool:
 			sucher = self
 			_such_sanft()
 		return false
-	return _merken(suche(wild, radius))
+	return _platz_merken(suche(wild, radius))
 
 
 ## Jedes Bild ein Stück: am Stück hielt die Suche das Bild 40 ms an, wenn eine neue Zone aufging
@@ -70,18 +70,18 @@ func _such_sanft() -> void:
 		if not best.is_empty():
 			break
 	sucher = null
-	_merken(suche(wild, radius) if best.is_empty() else best)  # manche Orte suchen dann noch woanders (yeti.gd)
+	_platz_merken(suche(wild, radius) if best.is_empty() else best)  # manche Orte suchen dann noch woanders (yeti.gd)
 
 
-func _merken(o: Dictionary) -> bool:
+func _platz_merken(o: Dictionary) -> bool:
 	var __a := Time.get_ticks_usec()
-	var __r = _x__merken(o)
+	var __r = _x__platz_merken(o)
 	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  einfallort._merken"] = int(main.mt_log.get("  einfallort._merken", 0)) + __k
+	if __k > 800 and "mt_log" in main: main.mt_log["  einfallort._platz_merken"] = int(main.mt_log.get("  einfallort._platz_merken", 0)) + __k
 	return __r
 
 
-func _x__merken(o: Dictionary) -> bool:
+func _x__platz_merken(o: Dictionary) -> bool:
 	var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
 	if o.is_empty():
 		such_ab = Time.get_ticks_msec() + 60000
