@@ -1,0 +1,2123 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 223350  ms: 9888
+Welt gebaut in 21512 ms
+SIMBOT start geld=0 zone=1
+VERSTECKT Tag 0 0.1 min: ["ecke0"]
+SIMBOT KAUF 0.01 Std Zone 1: Rucksack 1 für 70 (nach 1 min)
+MELD 1.8 klein |  | Lumberjack98 hat 7 Holz verkauft: +68 Geld
+MELD 1.8 klein |  | Geschliffen!  Schaden 5.4 → 6
+SIMBOT KAUF 0.03 Std Zone 1: Axt 1 für 103 (nach 1 min)
+MELD 2.0 klein |  | Das Exportluftschiff ist gelandet! Es kauft 22 x Bambus zum DREIFACHEN Preis (3 Minuten).
+MELD 2.2 klein |  | Das Holz für die Hochzeitsringe reicht! Schaut am Traubogen vorbei.
+MELD 2.4 klein |  | MEISTERSCHLAG! Lumberjack98 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MELD 2.6 klein |  | Du bist ganz voll Sägemehl! Spring zweimal schnell hintereinander, dann schüttelst du es ab.
+MELD 3.3 klein |  | Lumberjack98 hat 7 Holz verkauft: +75 Geld
+MELD 3.8 klein |  | Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten.
+SIMBOT KAUF 0.07 Std Zone 1: Rucksack 2 für 109 (nach 2 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Extrataschen (nach 4 min)
+SIMBOT KAUF 0.07 Std Zone 1: taschen 1 für 120 (nach 0 min)
+SIMBOT KAUF 0.07 Std Zone 1: Mühle 1 für 140 (nach 0 min)
+MELD 4.2 klein |  | Im Wald sind neue Tiere eingezogen: ein Otter, ein Tukan und ein Gürteltier. Schaut euch einmal um!
+MELD 5.2 klein |  | Lumberjack98 hat 11 Holz verkauft: +137 Geld
+SIMBOT NEU 0.09 Std Zone 1: Upgrade Scharfe Schneide (nach 1 min)
+SIMBOT KAUF 0.09 Std Zone 1: schaerfe 1 für 150 (nach 1 min)
+SIMBOT NEU 0.09 Std Zone 1: Reihe zwischen (nach 0 min)
+SIMBOT NEU 0.10 Std Zone 1: Upgrade Feiner Schliff (nach 1 min)
+SIMBOT KAUF 0.10 Std Zone 1: preis 1 für 150 (nach 1 min)
+MELD 6.3 klein |  | Bodo gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.
+SIMBOT KAUF 0.10 Std Zone 1:  für 150 (nach 0 min)
+SIMBOT KAUF 0.10 Std Zone 1: Rucksack 3 für 168 (nach 0 min)
+SIMBOT KAUF 0.10 Std Zone 1: taschen 2 für 192 (nach 0 min)
+MELD 6.9 klein |  | Das Luftschiff fliegt weiter (0 von 22 geliefert).
+MELD 7.8 klein |  | Eine Goldkiste ist aus der Krone gefallen!
+MELD 7.8 klein |  | Lumberjack98 hat 15 Holz verkauft: +316 Geld
+SIMBOT KAUF 0.13 Std Zone 1: Mühle 2 für 224 (nach 2 min)
+SIMBOT KAUF 0.13 Std Zone 1: preis 2 für 225 (nach 0 min)
+VERSTECKT Tag 1 8.4 min: [""]
+MELD 9.2 klein |  | MEISTERSCHLAG! Lumberjack98 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MELD 9.7 klein |  | Lumberjack98 hat 15 Holz verkauft: +395 Geld
+SIMBOT GELD 0.17 Std Zone 1: 398 da, 14 Wünsche, der billigste 270, Level fehlt 1
+MELD 11.0 klein |  | Ein GOLDBAUM ist in Zone 1 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 11.1 min Tag 1 Zone 1 gold 1 Zone 1 wert 1
+MELD 11.5 klein |  | Lumberjack98 hat 15 Holz verkauft: +211 Geld
+MELD 11.5 klein |  | Lumberjack98 hat das Holzlager ausgebaut: Platz für 150 Stämme!
+SIMBOT NEU 0.19 Std Zone 1: Holzlager 1 (nach 5 min)
+SIMBOT KAUF 0.19 Std Zone 1:  für 460 (nach 4 min)
+MELD 11.5 klein |  | Edda gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.
+SIMBOT KAUF 0.19 Std Zone 1:  für 270 (nach 0 min)
+MELD 11.5 klein |  | Deine Helfer kommen und sammeln das Holz vom Boden ein.
+MELD 11.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Bambus doppelt bezahlt.
+MELD 11.8 klein |  | Edda fällt jetzt Bäume in Zone 1.
+MELD 12.7 klein |  | Ein Affe hat Lumberjack98 ein Holz geklaut! Hau oder schieß ihn!
+MELD 13.2 klein |  | Lumberjack98 hat 15 Holz verkauft: +245 Geld
+SIMBOT NEU 0.22 Std Zone 1: Upgrade Flinke Stiefel (nach 2 min)
+SIMBOT KAUF 0.22 Std Zone 1: laufen 1 für 300 (nach 2 min)
+SIMBOT KAUF 0.22 Std Zone 1: taschen 3 für 307 (nach 0 min)
+SIMBOT KAUF 0.22 Std Zone 1: preis 3 für 338 (nach 0 min)
+MELD 14.8 klein |  | Bodo ist jetzt Level 2 und arbeitet etwas schneller.
+LAUF - 15.1 min gold 1 Zone 1 wert 1 (4.0 min)
+MELD 15.3 klein |  | Lumberjack98 hat 17 Holz verkauft: +277 Geld
+SIMBOT KAUF 0.25 Std Zone 1: Mühle 3 für 358 (nach 2 min)
+MELD 16.6 klein |  | Ziel geschafft: Verdient 2.40 K Geld (+113 Geld)
+MELD 16.9 klein |  | Lumberjack98 hat 17 Holz verkauft: +306 Geld
+SIMBOT KAUF 0.28 Std Zone 1: schaerfe 2 für 368 (nach 2 min)
+SIMBOT NEU 0.28 Std Zone 1: Upgrade Schneller Schwung (nach 4 min)
+SIMBOT KAUF 0.28 Std Zone 1: tempo 1 für 400 (nach 0 min)
+MELD 17.9 klein |  | Opas Auftrag geschafft! +680 Geld. Opa hat schon den nächsten.
+MELD 18.5 klein |  | Lumberjack98 hat 17 Holz verkauft: +565 Geld
+MELD 18.5 klein |  | Veredelt!  Schaden 11 → 13
+SIMBOT KAUF 0.31 Std Zone 1: Axt 3 für 439 (nach 2 min)
+SIMBOT KAUF 0.31 Std Zone 1: taschen 4 für 492 (nach 0 min)
+SIMBOT KAUF 0.31 Std Zone 1: preis 4 für 506 (nach 0 min)
+SIMBOT GELD 0.33 Std Zone 1: 43 da, 13 Wünsche, der billigste 570, Level fehlt 1
+MELD 20.1 klein |  | Lumberjack98 hat 19 Holz verkauft: +579 Geld
+SIMBOT KAUF 0.34 Std Zone 1: laufen 2 für 570 (nach 2 min)
+MELD 20.1 klein |  | Ziel geschafft: Liefert 138 Holz ab (+119 Geld)
+VERSTECKT Tag 2 20.5 min: ["stiefel"]
+EREIGNIS 20.7 min klein wasch:hilfe
+MELD 20.8 klein |  | Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.
+MELD 20.9 gross | LEVEL 2! | +238 Geld,  +1 Wertepunkt ([O])  ·  Zone 2 ist jetzt erlaubt!
+MELD 21.3 klein |  | Da hing etwas im Baum: Flippers! Du findest es bei „Mein Look“.
+MELD 21.8 klein |  | Lumberjack98 hat 17 Holz verkauft: +492 Geld
+MELD 23.4 klein |  | Lumberjack98 hat 17 Holz verkauft: +559 Geld
+MELD 24.2 klein |  | Der Affe rennt mit dem Holz nach Hause. Lauf ihm nach!
+MELD 24.7 klein |  | Ein GOLDBAUM ist in Zone 1 erschienen! Folgt dem goldenen Lichtstrahl!
+MELD 24.8 klein |  | Der Affe hat ein Nest im Bambus! Schau mal hinein.
+LAUF + 24.8 min Tag 2 Zone 1 gold 2 Zone 1 wert 1
+SIMBOT NEU 0.42 Std Zone 1: Fund Ecke 1 a (nach 8 min)
+MELD 25.0 klein |  | Das Exportluftschiff ist gelandet! Es kauft 22 x Bambus zum DREIFACHEN Preis (3 Minuten).
+MELD 25.0 klein |  | Ein Affe hat Lumberjack98 ein Holz UND die Mütze geklaut! Hau oder schieß ihn!
+MELD 25.4 klein |  | Lumberjack98 hat 17 Holz verkauft: +300 Geld
+MELD 25.4 klein |  | Lumberjack98 hat ein Stück der Hecke weggeschlagen: 1 von 3. Das Tor geht schon einen Spalt auf!
+SIMBOT NEU 0.42 Std Zone 1: Hecke (nach 1 min)
+SIMBOT KAUF 0.42 Std Zone 1:  für 1.53 K (nach 5 min)
+MELD 25.7 klein |  | Edda ist jetzt Level 3 und arbeitet etwas schneller.
+MELD 27.2 klein |  | Lumberjack98 hat 17 Holz verkauft: +312 Geld
+MELD 28.7 klein |  | Lumberjack98 hat 17 Holz verkauft: +343 Geld
+MELD 28.7 klein |  | Das Luftschiff fliegt weiter (0 von 22 geliefert).
+LAUF - 28.8 min gold 2 Zone 1 wert 1 (4.0 min)
+SIMBOT GELD 0.50 Std Zone 1: 954 da, 1 Wünsche, der billigste 1.53 K, Level fehlt 0
+MELD 30.6 klein |  | Lumberjack98 hat 17 Holz verkauft: +543 Geld
+MELD 31.4 klein |  | Da hing etwas im Baum: Baggy trousers! Du findest es bei „Mein Look“.
+MELD 32.3 klein |  | Lumberjack98 hat 17 Holz verkauft: +513 Geld
+MELD 32.3 klein |  | Lumberjack98 hat ein Stück der Hecke weggeschlagen: 2 von 3. Das Tor geht schon einen Spalt auf!
+SIMBOT NEU 0.54 Std Zone 1: Hecke (nach 7 min)
+SIMBOT KAUF 0.54 Std Zone 1:  für 1.53 K (nach 7 min)
+VERSTECKT Tag 3 32.5 min: [""]
+MELD 33.8 klein |  | Da hing etwas im Baum: Patchwork cape! Du findest es bei „Mein Look“.
+MELD 33.9 klein |  | Lumberjack98 hat 17 Holz verkauft: +690 Geld
+MELD 35.3 klein |  | Bootsbauerin Mara wartet am Holzhoftor und will Bambus-Stämme (Zone 1).
+MELD 35.7 klein |  | Lumberjack98 hat 17 Holz verkauft: +386 Geld
+SIMBOT NEU 0.59 Std Zone 2: Hecke (nach 3 min)
+SIMBOT KAUF 0.59 Std Zone 2:  für 818 (nach 3 min)
+SIMBOT KAUF 0.59 Std Zone 2: Rucksack 4 für 261 (nach 0 min)
+SIMBOT KAUF 0.59 Std Zone 2: Rucksack 5 für 404 (nach 0 min)
+MELD 35.7 klein |  | Beschwert sich über alles. Auch über dich.
+SIMBOT NEU 0.60 Std Zone 2: Zone 2 (nach 0 min)
+SIMBOT ZONE 2 nach 0.60 Std (lvl 1, werkzeug 3 Holzaxt, rucksack 21)
+SIMBOT NEU 0.60 Std Zone 2: Reihe schwein (nach 0 min)
+MELD 35.7 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+LAUF + 35.8 min Tag 3 Zone 2 gold 3 Zone 1 wert 1
+MELD 36.1 klein |  | Ziel geschafft: Holt zwei Erfolge oder Medaillen (+247 Geld)
+MELD 36.1 klein |  | 3 Ziele für heute geschafft! Jeder bekommt eine Goldene Frucht.
+MELD 36.2 klein |  | Affe Fips will fliegen! Im Südwesten vom Camp dürft ihr ihn werfen. Wer kommt am weitesten?
+MELD 36.2 klein |  | Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo.
+MELD 36.2 klein |  | Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach!
+MELD 36.6 klein |  | Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+MELD 37.1 klein |  | Neue Bauplätze im Camp: Holzhof und Helfermarkt. Danach kommt mehr.
+MELD 37.6 klein |  | Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben.
+MELD 37.7 klein |  | NEU IM SAMMELBUCH: Kiefer!  (+2% Geld für immer, jetzt +16%)
+MELD 38.0 klein |  | Lumberjack98 hat die Schubkarren ausgebaut: Platz für 16 Stämme!
+SIMBOT NEU 0.63 Std Zone 2: karre 1 (nach 2 min)
+SIMBOT KAUF 0.63 Std Zone 2:  für 387 (nach 2 min)
+EREIGNIS 38.8 min klein wald:tratsch
+LAUF - 39.8 min gold 3 Zone 1 wert 1 (4.0 min)
+SIMBOT GELD 0.67 Std Zone 2: 621 da, 18 Wünsche, der billigste 573, Level fehlt 2
+MELD 40.2 klein |  | Lumberjack98 hat 21 Holz verkauft: +815 Geld
+SIMBOT KAUF 0.67 Std Zone 2: Mühle 4 für 573 (nach 2 min)
+MELD 40.4 klein |  | LEVEL 3!  +556 Geld,  +1 Wertepunkt ([O])
+MELD 40.5 klein |  | Im Nordosten vom Camp steht ein dicker Stumpf für den Wackelturm. Wer ihn umwirft, trägt den Blödelhut!
+MELD 40.7 klein |  | NEUER REKORD!  Längste Combo: 1350 von Lumberjack98
+MELD 41.3 klein |  | BOSSALARM! Opa Eiche ist in Zone 1 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 41.4 min Tag 3 Zone 2 boss 5 Zone 1 wert 1
+SIMBOT NEU 0.69 Std Zone 2: Stahlaxt (nach 4 min)
+SIMBOT KAUF 0.69 Std Zone 2: Axt 5 für 1.15 K (nach 1 min)
+SIMBOT NEU 0.69 Std Zone 2: Upgrade Lernfähig (nach 0 min)
+SIMBOT KAUF 0.69 Std Zone 2: xp 1 für 600 (nach 0 min)
+MELD 42.6 klein |  | Lumberjack98 hat etwas entdeckt: Das Wintertal! +278 Geld
+MELD 43.0 klein |  | Lumberjack98 hat 21 Holz verkauft: +1.41 K Geld
+SIMBOT KAUF 0.72 Std Zone 2: Rucksack 6 für 626 (nach 1 min)
+SIMBOT KAUF 0.72 Std Zone 2: preis 5 für 759 (nach 0 min)
+MELD 43.0 klein |  | Lumberjack98 hat Trophäenregal auf Stufe 2 ausgebaut!
+SIMBOT NEU 0.72 Std Zone 2: Ausbau trophaeen 2 (nach 1 min)
+SIMBOT KAUF 0.72 Std Zone 2:  für 1.53 K (nach 0 min)
+SIMBOT NEU 0.72 Std Zone 2: Upgrade Sprungfedern (nach 0 min)
+SIMBOT KAUF 0.72 Std Zone 2: sprung 1 für 800 (nach 0 min)
+SIMBOT KAUF 0.72 Std Zone 2: tempo 2 für 880 (nach 0 min)
+SIMBOT NEU 0.72 Std Zone 2: Upgrade Doppelstamm (nach 0 min)
+SIMBOT KAUF 0.72 Std Zone 2: doppelt 1 für 900 (nach 0 min)
+MELD 43.7 klein |  | ROLLE FÄLLER: Stufe 8!  +1 % Schaden
+MELD 44.4 klein |  | Heute ist Sommerfest! Am Platz stehen Bottiche mit Wasserbomben. Die Melonenmänner haben sich freiwillig gemeldet.
+VERSTECKT Tag 4 44.5 min: ["fern_maulwurf", "versteck"]
+MELD 44.9 klein |  | An der Nordstraße wohnt jetzt Tukan Paule. Er bringt euren Freunden Nachrichten. Fast richtig.
+LAUF - 45.4 min boss 5 Zone 1 wert 1 (4.0 min)
+MELD 46.0 gross | TAGEBUCHSEITE 1 | Drücke [J] zum Lesen
+MELD 46.3 klein |  | Lumberjack98 hat 25 Holz verkauft: +2.30 K Geld
+SIMBOT NEU 0.77 Std Zone 2: Upgrade Angelruhe (nach 3 min)
+SIMBOT KAUF 0.77 Std Zone 2: angel 1 für 900 (nach 3 min)
+SIMBOT KAUF 0.77 Std Zone 2: schaerfe 3 für 900 (nach 0 min)
+SIMBOT KAUF 0.77 Std Zone 2: Mühle 5 für 918 (nach 0 min)
+MELD 46.7 klein |  | Holzqualität: 0 prächtig (x2), 9 schön (x1,4), 16 normal, 0 rissig.
+MELD 47.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Kiefer doppelt bezahlt.
+SIMBOT NEU 0.80 Std Zone 2: Reihe ringe (nach 2 min)
+MELD 49.2 klein |  | Im Wald haben Otter eine Rutsche gebaut, und ihr dürft mitrutschen.
+MELD 49.7 klein |  | Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Bossbäume lassen manchmal seltene Äxte fallen.
+MELD 49.9 klein |  | Da hing etwas im Baum: Bunny slippers! Du findest es bei „Mein Look“.
+SIMBOT GELD 0.83 Std Zone 2: 104 da, 21 Wünsche, der billigste 1.08 K, Level fehlt 1
+MELD 50.2 klein |  | Lumberjack98 ist jetzt Meister-Träger!
+MELD 50.2 klein |  | Lumberjack98 hat 25 Holz verkauft: +2.03 K Geld
+MELD 50.2 klein |  | Lumberjack98 hat Helfermarkt auf Stufe 2 ausgebaut!
+SIMBOT NEU 0.84 Std Zone 2: Ausbau huette 2 (nach 2 min)
+SIMBOT KAUF 0.84 Std Zone 2:  für 1.53 K (nach 4 min)
+EREIGNIS 50.9 min klein tagesding
+MELD 50.9 klein |  | Heute steht im Camp etwas Komisches herum. Findest du es?
+MELD 52.7 klein |  | Kristallsichel zerlegt: +1 Axtsplitter
+MELD 53.5 klein |  | Unter der Werkzeugwand lag eine lange Säge für zwei. Schaut einen Riesenbaum an und setzt sie an!
+MELD 53.8 klein |  | Das Exportluftschiff ist gelandet! Es kauft 24 x Kiefer zum DREIFACHEN Preis (3 Minuten).
+MELD 54.4 klein |  | Lumberjack98 hat 25 Holz verkauft: +3.42 K Geld
+MELD 54.4 klein |  | Lumberjack98 hat Werkbank auf Stufe 2 ausgebaut!
+SIMBOT NEU 0.91 Std Zone 2: Ausbau werkbank 2 (nach 4 min)
+SIMBOT KAUF 0.91 Std Zone 2:  für 1.53 K (nach 4 min)
+MELD 54.4 klein |  | Rosi gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.
+SIMBOT KAUF 0.91 Std Zone 2:  für 1.01 K (nach 0 min)
+SIMBOT KAUF 0.91 Std Zone 2: xp 2 für 1.08 K (nach 0 min)
+MELD 54.7 klein |  | Da hing etwas im Baum: Flower necklace! Du findest es bei „Mein Look“.
+MELD 55.5 klein |  | Ein GOLDBAUM ist in Zone 2 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 55.5 min Tag 4 Zone 2 gold 6 Zone 2 wert 2
+MELD 55.7 klein |  | FRÜHLING-PFAD Stufe 4/10: 2 x Melone für jeden!
+VERSTECKT Tag 5 56.5 min: ["ecke1", ""]
+MELD 57.2 klein |  | BOSSALARM! Opa Eiche ist in Zone 1 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 57.2 min Tag 5 Zone 2 boss 7 Zone 1 wert 1
+MELD 57.9 klein |  | Neben der Fotowand gibt es jetzt Fotorätsel. Wer findet den Ort auf dem Bild?
+MELD 58.2 klein |  | Lumberjack98 hat 25 Holz verkauft: +3.76 K Geld
+SIMBOT KAUF 0.97 Std Zone 2: laufen 3 für 1.08 K (nach 4 min)
+SIMBOT KAUF 0.97 Std Zone 2: preis 6 für 1.14 K (nach 0 min)
+SIMBOT NEU 0.97 Std Zone 2: Upgrade Lange Wirkung (nach 4 min)
+SIMBOT KAUF 0.97 Std Zone 2: fruchtzeit 1 für 1.20 K (nach 0 min)
+MELD 58.7 klein |  | Deine Goldwikinger ist schon stärker. Aus dem Fund werden Axtsplitter.
+MELD 58.9 klein |  | Lumberjack98 ist jetzt Meister-Fäller!
+LAUF - 59.5 min gold 6 Zone 2 wert 2 (4.0 min)
+SIMBOT GELD 1.00 Std Zone 2: 872 da, 21 Wünsche, der billigste 1.47 K, Level fehlt 1
+SIMBOT axt=Selten z2 +3
+SIMBOT h=1 zone=2 lvl=2 geld=872 werkzeug=5 Stahlaxt rucksack=25 muehle=5 helfer=3 baeume=402 schlaege/baum=5.0 verkauf/min=364 sonst/min=217
+SIMBOT MENGE h=1 zone=2 baeume=481 holz=450 gross=450/960 pfad=624 von 1400
+SIMBOT VERDIENT h=1 gesamt=16551 preis1=33.89
+SIMBOT HELFER h=1 zone=2 crew=3 helfer/min=6.7 verkauf/min=364 sonst/min=217 anteil=1.2% ["faeller L4", "faeller L4", "fahrer L1"]
+SIMBOT HACKZEIT h=1 zone=2 2.11 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=3 level=2 axtlevel=10 wetz=0 fest=1.73 kraft=3 faeller=10 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=1 zone=2 mal 2.08, Bäume mal 1.60
+MESS alt 1.462 neu 1.464 max alt 2.13 neu 2.05
+SIMBOT SONST h=1 1x 5.50 K, 3x 700, 1x 950, 1x 600, 1x 550, 1x 500
+SIMBOT TECHNIK h=1 knoten=10961 verwaist=1 objekte=29398 dateien=6972 speicher=581.8 MB stand=15 KB in 1.6 ms
+LAUF - 61.2 min boss 7 Zone 1 wert 1 (4.0 min)
+MELD 61.4 klein |  | Tickt bei jedem Schlag. Fällt ein Baum, ruft der Kuckuck, wie spät es ist.
+MELD 61.5 klein |  | Da hing etwas im Baum: Caveman fur! Du findest es bei „Mein Look“.
+MELD 61.7 klein |  | Lumberjack98 hat jetzt einen längeren Bart! (Stufe 1)
+MELD 62.2 klein |  | Euer Kapi hat geübt: Es schwimmt mit euch, zieht einen Karren und hört abends der Band zu.
+MELD 62.2 klein |  | Lumberjack98 hat 25 Holz verkauft: +1.87 K Geld
+MELD 62.2 klein |  | Lumberjack98 hat Garage auf Stufe 2 ausgebaut!
+SIMBOT NEU 1.04 Std Zone 2: Ausbau garage 2 (nach 4 min)
+SIMBOT KAUF 1.04 Std Zone 2:  für 1.53 K (nach 4 min)
+MELD 63.2 klein |  | Da hing etwas im Baum: Bat cape! Du findest es bei „Mein Look“.
+EREIGNIS 63.4 min klein affe:sack
+MELD 64.7 klein |  | NEUER REKORD!  Längste Combo: 2125 von Lumberjack98
+MELD 66.3 klein |  | Lumberjack98 hat 25 Holz verkauft: +3.05 K Geld
+MELD 66.3 klein |  | Lumberjack98 hat Schmiede auf Stufe 2 ausgebaut!
+SIMBOT NEU 1.11 Std Zone 2: Ausbau schmiede 2 (nach 4 min)
+SIMBOT KAUF 1.11 Std Zone 2:  für 1.53 K (nach 4 min)
+SIMBOT KAUF 1.11 Std Zone 2: Mühle 6 für 1.47 K (nach 0 min)
+MELD 67.7 klein |  | Eure Axt "Hedwig" ist jetzt Level 12!  +3 % Schaden für immer.
+VERSTECKT Tag 6 68.5 min: ["", "ecke2"]
+MELD 69.8 klein |  | Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+SIMBOT GELD 1.17 Std Zone 2: 1.44 K da, 27 Wünsche, der billigste 1.50 K, Level fehlt 1
+MELD 70.2 klein |  | Lumberjack98 hat 23 Holz verkauft: +2.29 K Geld
+MELD 70.2 klein |  | Lumberjack98 hat Rucksackladen auf Stufe 2 ausgebaut!
+SIMBOT NEU 1.17 Std Zone 2: Ausbau rucksack 2 (nach 4 min)
+SIMBOT KAUF 1.17 Std Zone 2:  für 1.53 K (nach 4 min)
+SIMBOT KAUF 1.17 Std Zone 2: taschen 5 für 786 (nach 0 min)
+SIMBOT KAUF 1.17 Std Zone 2: taschen 6 für 1.26 K (nach 0 min)
+MELD 70.6 gross | LEVEL 4! | +746 Geld,  +1 Wertepunkt ([O])  ·  Zone 3 ist jetzt erlaubt!
+MELD 70.7 klein |  | Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell!
+MELD 70.8 klein |  | Holzqualität: 0 prächtig (x2), 13 schön (x1,4), 10 normal, 0 rissig.
+MELD 71.1 klein |  | Ein GOLDBAUM ist in Zone 2 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 71.2 min Tag 6 Zone 2 gold 8 Zone 2 wert 2
+MELD 71.2 klein |  | Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MELD 71.3 klein |  | Lumberjack98 zerschlägt einen Wurzelknoten! Noch 1.
+MELD 71.3 klein |  | Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MELD 71.8 klein |  | Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MELD 71.8 klein |  | Lumberjack98 zerschlägt einen Wurzelknoten! Noch 1.
+MELD 71.9 klein |  | Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MELD 73.0 klein |  | WOCHENZIEL GESCHAFFT: Besondere Bäume fällen! Jeder bekommt eine Axttruhe und eine Goldene Frucht.
+MELD 73.1 klein |  | Edda hat 1 Rohstoffe ins Regal geräumt.
+MELD 73.1 klein |  | Bodo hat 1 Rohstoffe ins Regal geräumt.
+MELD 73.4 klein |  | Der WÄCHTER von Zone 3 ist gefallen! Letzter Schlag: Lumberjack98. +2.24 K Geld!  Die Hecke zu Zone 3 ist offen, hin und [E]!
+SIMBOT NEU 1.22 Std Zone 2: Wächter (nach 3 min)
+SIMBOT 1.22 Std: Wächter vor Zone 3 gefällt nach 163 s
+MELD 73.4 klein |  | Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+MELD 73.4 klein |  | In Zone 3 ist vieles billiger. Für eure letzten Einkäufe bekommt ihr 2.31 K Geld zurück.
+MELD 73.4 klein |  | Am Lagerfeuer steht jetzt ein Mikrofon. Sing mit der Band, die Frösche geben Noten!
+MELD 73.4 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 4! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+SIMBOT NEU 1.22 Std Zone 3: Zone 3 (nach 0 min)
+SIMBOT ZONE 3 nach 1.22 Std (lvl 3, werkzeug 5 Stahlaxt, rucksack 27)
+SIMBOT NEU 1.22 Std Zone 3: Reihe karaoke (nach 0 min)
+MELD 73.6 klein |  | Im Südosten vom Camp gibt es jetzt Schneckenrennen! Es wird sehr langsam und sehr spannend.
+MELD 73.7 klein |  | Edda hat 3 Rohstoffe ins Regal geräumt.
+MELD 73.7 klein |  | Bodo hat 3 Rohstoffe ins Regal geräumt.
+MELD 73.8 klein |  | Bodo hat 1 Rohstoffe ins Regal geräumt.
+MELD 73.9 klein |  | Edda hat 2 Rohstoffe ins Regal geräumt.
+MELD 74.0 klein |  | Neue Bauplätze im Camp: Angelteich und Garage. Danach kommt mehr.
+MELD 74.1 klein |  | Tipp: Auf den acht runden Steinen mit Blumen stellt ihr eigene Sachen auf. Geht nah heran, dann machen sie ihren Trick.
+MELD 74.6 klein |  | WOCHENZIEL GESCHAFFT: Bäume fällen! Jeder bekommt eine Axttruhe und eine Goldene Frucht.
+LAUF - 75.2 min gold 8 Zone 2 wert 2 (4.0 min)
+MELD 75.7 klein |  | Lumberjack98 hat ausgebaut: Badehaus, Stufe 1!
+SIMBOT NEU 1.26 Std Zone 3: Badehaus Stufe 1 (nach 2 min)
+SIMBOT KAUF 1.26 Std Zone 3:  für 392 (nach 2 min)
+SIMBOT KAUF 1.26 Std Zone 3: Rucksack 7 für 320 (nach 0 min)
+SIMBOT NEU 1.26 Std Zone 3: Upgrade Rückenwind (nach 0 min)
+SIMBOT KAUF 1.26 Std Zone 3: wind 1 für 495 (nach 0 min)
+SIMBOT NEU 1.26 Std Zone 3: Upgrade Wuchttreffer (nach 0 min)
+SIMBOT KAUF 1.26 Std Zone 3: kritkraft 1 für 495 (nach 0 min)
+SIMBOT KAUF 1.26 Std Zone 3: Rucksack 8 für 497 (nach 0 min)
+SIMBOT KAUF 1.26 Std Zone 3: sprung 2 für 528 (nach 0 min)
+SIMBOT KAUF 1.26 Std Zone 3: angel 2 für 564 (nach 0 min)
+SIMBOT KAUF 1.26 Std Zone 3: doppelt 2 für 564 (nach 0 min)
+SIMBOT KAUF 1.26 Std Zone 3: tempo 3 für 639 (nach 0 min)
+MELD 76.4 gross | TAGEBUCHSEITE 2 | Drücke [J] zum Lesen
+EREIGNIS 76.7 min klein haendler
+MELD 76.7 klein |  | Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!
+LAUF + 76.8 min Tag 6 Zone 3 haendler
+MELD 77.1 klein |  | Neues Blatt fürs Album: Baumfarn (junger Baum).
+MELD 77.7 klein |  | Lumberjack98 hat 31 Holz verkauft: +1.41 K Geld
+SIMBOT KAUF 1.29 Std Zone 3: xp 3 für 642 (nach 2 min)
+SIMBOT NEU 1.29 Std Zone 3: Upgrade Gute Laune (nach 2 min)
+SIMBOT KAUF 1.29 Std Zone 3: laune 1 für 660 (nach 0 min)
+MELD 78.3 klein |  | Das Exportluftschiff ist gelandet! Es kauft 24 x Kiefer zum DREIFACHEN Preis (3 Minuten).
+SIMBOT GELD 1.33 Std Zone 3: 654 da, 30 Wünsche, der billigste 660, Level fehlt 2
+MELD 80.0 klein |  | BOSSALARM! Opa Eiche ist in Zone 2 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 80.0 min Tag 6 Zone 3 boss 18 Zone 2 wert 2
+MELD 80.1 klein |  | Goldwikinger zerlegt: +8 Axtsplitter
+VERSTECKT Tag 7 80.5 min: ["fern_tilda", "verbGarten der Nacht", "versteck"]
+MELD 81.7 klein |  | Ein JUWELENBAUM ist in Zone 3 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 81.7 min Tag 7 Zone 3 juwel 19 Zone 3 wert 3
+MELD 82.7 klein |  | Lumberjack98 hat 31 Holz verkauft: +2.46 K Geld
+SIMBOT NEU 1.38 Std Zone 3: Upgrade Nachtzuschlag (nach 5 min)
+SIMBOT KAUF 1.38 Std Zone 3: nachtschicht 1 für 660 (nach 5 min)
+SIMBOT KAUF 1.38 Std Zone 3: taschen 7 für 664 (nach 0 min)
+SIMBOT KAUF 1.38 Std Zone 3: laufen 4 für 679 (nach 0 min)
+SIMBOT KAUF 1.38 Std Zone 3: schaerfe 4 für 728 (nach 0 min)
+SIMBOT KAUF 1.38 Std Zone 3: fruchtzeit 2 für 752 (nach 0 min)
+SIMBOT KAUF 1.38 Std Zone 3: Rucksack 9 für 770 (nach 0 min)
+SIMBOT KAUF 1.38 Std Zone 3: Mühle 7 für 775 (nach 0 min)
+MELD 83.1 klein |  | Eure Axt "Hedwig" ist jetzt Level 13!  +3 % Schaden für immer.
+MELD 83.4 klein |  | Ein GOLDBAUM ist in Zone 3 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 83.4 min Tag 7 Zone 3 gold 20 Zone 3 wert 3
+MELD 83.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Kiefer doppelt bezahlt.
+LAUF - 84.0 min boss 18 Zone 2 wert 2 (4.0 min)
+MELD 84.8 klein |  | Dem Holzlaster steht etwas im Weg. Räumt es weg, dann fährt Rosi weiter.
+LAUF - 85.8 min juwel 19 Zone 3 wert 3 (4.1 min)
+MELD 86.1 klein |  | Holzpreise: Tagesangebot heute Baumfarn, +25 % beim Verkaufen!
+MELD 86.9 klein |  | Lumberjack98 hat 35 Holz verkauft: +2.68 K Geld
+MELD 86.9 klein |  | Lumberjack98 hat den Holzlaster ausgebaut: Platz für 55 Stämme!
+SIMBOT NEU 1.45 Std Zone 3: laster 1 (nach 4 min)
+SIMBOT KAUF 1.45 Std Zone 3:  für 588 (nach 4 min)
+SIMBOT NEU 1.45 Std Zone 3: Upgrade Dominokraft (nach 0 min)
+SIMBOT KAUF 1.45 Std Zone 3: domino 1 für 825 (nach 0 min)
+SIMBOT NEU 1.45 Std Zone 3: Upgrade Supermagnet (nach 0 min)
+SIMBOT KAUF 1.45 Std Zone 3: magnetplus 1 für 825 (nach 0 min)
+SIMBOT NEU 1.45 Std Zone 3: Upgrade Pilztrampolin (nach 0 min)
+SIMBOT KAUF 1.45 Std Zone 3: pilzflug 1 für 825 (nach 0 min)
+LAUF - 87.4 min gold 20 Zone 3 wert 3 (4.0 min)
+EREIGNIS 87.8 min GROSS welt:finsternis
+MELD 88.7 gross | SONNENFINSTERNIS | Der Mond schiebt sich vor die Sonne! Im Wald gehen Blumen auf, die man sonst nie sieht. Und alle bekommen den Nachtschichtbonus.
+LAUF + 88.7 min Tag 7 Zone 3 welt:finsternis
+MELD 89.1 klein |  | NEUER REKORD!  Längste Combo: 3400 von Lumberjack98
+SIMBOT GELD 1.50 Std Zone 3: 117 da, 30 Wünsche, der billigste 990, Level fehlt 2
+LAUF - 90.5 min welt:finsternis (1.8 min)
+MELD 92.1 klein |  | Das Ereignis ist vorbei.
+MELD 92.4 klein |  | Heute ist Laternenfest! Geht an den Laternen vorbei, dann gehen die Lampions an. Und schaut mal, wer euch nachläuft.
+VERSTECKT Tag 8 92.4 min: ["schwer", "fern_telefon", ""]
+MELD 92.6 klein |  | Lumberjack98 hat 37 Holz verkauft: +5.22 K Geld
+MELD 92.6 klein |  | Lumberjack98 hat Sägemühle auf Stufe 2 ausgebaut!
+SIMBOT NEU 1.54 Std Zone 3: Ausbau muehle 2 (nach 6 min)
+SIMBOT KAUF 1.54 Std Zone 3:  für 1.53 K (nach 6 min)
+SIMBOT KAUF 1.54 Std Zone 3: preis 7 für 564 (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: preis 8 für 846 (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: wind 2 für 990 (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: kritkraft 2 für 990 (nach 0 min)
+SIMBOT NEU 1.54 Std Zone 3: Upgrade Glücksbündel (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: glueck 1 für 990 (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: sprung 3 für 1.06 K (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: taschen 8 für 1.06 K (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: doppelt 3 für 1.07 K (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: xp 4 für 1.15 K (nach 0 min)
+SIMBOT NEU 1.54 Std Zone 3: Upgrade Truppgeduld (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: trupp_zeit 1 für 1.16 K (nach 0 min)
+SIMBOT KAUF 1.54 Std Zone 3: Mühle 8 für 1.24 K (nach 0 min)
+MELD 93.4 klein |  | Im Wald steht ein Baum mit roter Fliege. Er sagt, er kennt Witze.
+SIMBOT NEU 1.56 Std Zone 3: Reihe witzbaum (nach 1 min)
+LAUF + 93.7 min Tag 8 Zone 3 gold 21 Zone 1 wert 1
+MELD 94.2 gross | LEVEL 5! | +657 Geld + eine neue Axt für jeden,  +1 Wertepunkt ([O])
+MELD 95.1 klein |  | Holzqualität: 0 prächtig (x2), 19 schön (x1,4), 18 normal, 0 rissig.
+SIMBOT KAUF 1.59 Std Zone 3: nachtschicht 2 für 1.25 K (nach 3 min)
+MELD 96.9 klein |  | Dem Holzlaster steht etwas im Weg. Räumt es weg, dann fährt Rosi weiter.
+LAUF - 97.7 min gold 21 Zone 1 wert 1 (4.0 min)
+MELD 98.1 klein |  | Holzpreise: Tagesangebot heute Kiefer, +25 % beim Verkaufen!
+MELD 99.6 klein |  | Lumberjack98 hat 39 Holz verkauft: +3.27 K Geld
+SIMBOT KAUF 1.66 Std Zone 3: preis 9 für 1.27 K (nach 4 min)
+SIMBOT KAUF 1.66 Std Zone 3: laufen 5 für 1.29 K (nach 0 min)
+SIMBOT NEU 1.66 Std Zone 3: Upgrade Setzling (nach 6 min)
+SIMBOT KAUF 1.66 Std Zone 3: setzling 1 für 1.32 K (nach 0 min)
+SIMBOT KAUF 1.66 Std Zone 3: laune 2 für 1.32 K (nach 0 min)
+SIMBOT NEU 1.66 Std Zone 3: Upgrade Affenfreund (nach 0 min)
+SIMBOT KAUF 1.66 Std Zone 3: affenfreund 1 für 1.32 K (nach 0 min)
+SIMBOT KAUF 1.66 Std Zone 3: tempo 4 für 1.41 K (nach 0 min)
+SIMBOT KAUF 1.66 Std Zone 3: fruchtzeit 3 für 1.43 K (nach 0 min)
+SIMBOT NEU 1.66 Std Zone 3: Upgrade Feilscher (nach 0 min)
+SIMBOT KAUF 1.66 Std Zone 3: rabatt 1 für 1.65 K (nach 0 min)
+SIMBOT GELD 1.67 Std Zone 3: 468 da, 31 Wünsche, der billigste 1.62 K, Level fehlt 1
+EREIGNIS 100.9 min klein gnom
+MELD 101.1 klein |  | ROLLE TRÄGER: Stufe 13!  +1 % schneller laufen
+MELD 104.1 klein |  | FRÜHLING-PFAD Stufe 8/10: 1 x Obsidian für jeden!
+VERSTECKT Tag 9 104.4 min: ["versteck", "", "knochen"]
+MELD 105.7 klein |  | Lumberjack98 hat 39 Holz verkauft: +5.51 K Geld
+MELD 105.7 klein |  | Lumberjack98 hat das Holzlager ausgebaut: Platz für 350 Stämme!
+SIMBOT NEU 1.76 Std Zone 3: Holzlager 2 (nach 6 min)
+SIMBOT KAUF 1.76 Std Zone 3:  für 735 (nach 6 min)
+SIMBOT NEU 1.76 Std Zone 3: Upgrade Truppkraft (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: trupp 1 für 1.62 K (nach 0 min)
+SIMBOT NEU 1.76 Std Zone 3: Upgrade Combo-Meister (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: combo 1 für 1.62 K (nach 0 min)
+SIMBOT KAUF 1.76 Std Zone 3: pilzflug 2 für 1.62 K (nach 0 min)
+MELD 106.4 klein |  | BOSSALARM! Opa Eiche ist in Zone 2 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 106.4 min Tag 9 Zone 3 boss 22 Zone 2 wert 2
+MELD 107.2 klein |  | NEUER REKORD!  Längste Combo: 4075 von Lumberjack98
+MELD 108.1 klein |  | Ein GOLDBAUM ist in Zone 3 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 108.2 min Tag 9 Zone 3 gold 23 Zone 3 wert 3
+MELD 109.7 klein |  | Ein JUWELENBAUM ist in Zone 3 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 109.8 min Tag 9 Zone 3 juwel 24 Zone 3 wert 3
+SIMBOT GELD 1.83 Std Zone 3: 601 da, 30 Wünsche, der billigste 1.62 K, Level fehlt 1
+MELD 110.1 klein |  | Holzpreise: Tagesangebot heute Bambus, +25 % beim Verkaufen!
+LAUF - 110.5 min boss 22 Zone 2 wert 2 (4.1 min)
+MELD 111.2 klein |  | Lumberjack98 hat 39 Holz verkauft: +5.12 K Geld
+SIMBOT KAUF 1.85 Std Zone 3: magnetplus 2 für 1.62 K (nach 5 min)
+SIMBOT KAUF 1.85 Std Zone 3: schaerfe 5 für 1.75 K (nach 0 min)
+SIMBOT KAUF 1.85 Std Zone 3: preis 10 für 1.86 K (nach 0 min)
+LAUF - 112.2 min gold 23 Zone 3 wert 3 (4.0 min)
+MELD 113.2 klein |  | Bodo fällt jetzt Bäume in Zone 3.
+MELD 113.3 gross | LEVEL 6! | +710 Geld,  +1 Wertepunkt ([O])  ·  Zone 4 ist jetzt erlaubt!
+MELD 113.4 klein |  | Opa hat euch sein Notizbuch geschenkt. Mit [J] schlägst du es auf, da steht alles drin.
+SIMBOT NEU 1.89 Std Zone 3: Reihe notizbuch (nach 8 min)
+MELD 113.5 klein |  | Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell!
+SIMBOT NEU 1.90 Std Zone 3: Reihe spur (nach 0 min)
+LAUF - 113.8 min juwel 24 Zone 3 wert 3 (4.0 min)
+MELD 114.0 klein |  | Der PANZERTRÄGER hält seinen Schild vor sich und dreht sich langsam mit!
+MELD 114.0 klein |  | Der Wächter schaut ganz verdutzt! Jetzt trifft jeder Hieb besonders gut.
+EREIGNIS 114.3 min klein wald:huepfkiste
+MELD 114.5 klein |  | Der PANZERTRÄGER hält seinen Schild vor sich und dreht sich langsam mit!
+MELD 114.5 klein |  | Der Wächter schaut ganz verdutzt! Jetzt trifft jeder Hieb besonders gut.
+MELD 116.2 klein |  | Tipp: Der Holzturm bei der Werkstatt: Jeder Stamm darauf gibt +5 % beim Verkauf. Ab 10 Stämmen kann er umkippen. Wie hoch traust du dich?
+VERSTECKT Tag 10 116.4 min: ["fern_tilda", "", ""]
+MELD 116.6 klein |  | Der WÄCHTER von Zone 4 ist gefallen! Letzter Schlag: Lumberjack98. +2.13 K Geld!  Die Hecke zu Zone 4 ist offen, hin und [E]!
+SIMBOT NEU 1.94 Std Zone 3: Wächter (nach 3 min)
+SIMBOT 1.94 Std: Wächter vor Zone 4 gefällt nach 194 s
+MELD 116.6 klein |  | In Zone 4 ist vieles billiger. Für eure letzten Einkäufe bekommt ihr 6.75 K Geld zurück.
+MELD 116.6 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 5! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 116.6 klein |  | Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt.
+MELD 116.6 klein |  | Ziel geschafft: Öffnet Zone 4 (+243 Geld)
+SIMBOT NEU 1.94 Std Zone 4: Zone 4 (nach 0 min)
+SIMBOT ZONE 4 nach 1.94 Std (lvl 5, werkzeug 5 Stahlaxt, rucksack 37)
+SIMBOT NEU 1.94 Std Zone 4: Reihe pilze (nach 0 min)
+LAUF + 116.8 min Tag 10 Zone 4 (grossmomente belegt, laeuft nicht)
+MELD 117.1 klein |  | Neue Bauplätze im Camp: Glücksrad und Glückshalle. Danach kommt mehr.
+MELD 117.6 klein |  | NEU: Die Mine und die Fabrik!
+MELD 117.7 klein |  | Im Camp stehen jetzt Bauschilder. Hol dir Bretter am Sägebock und bau dort etwas Schönes!
+LAUF - 117.7 min (grossmomente belegt, laeuft nicht) (0.9 min)
+MELD 118.1 klein |  | NEU: In der Schmiede gibt es jetzt die erste Waffe gegen freche Affen!
+MELD 118.7 klein |  | Lumberjack98 hat ausgebaut: Taverne, Stufe 1!
+SIMBOT NEU 1.98 Std Zone 4: Taverne Stufe 1 (nach 2 min)
+SIMBOT KAUF 1.98 Std Zone 4:  für 496 (nach 4 min)
+SIMBOT KAUF 1.98 Std Zone 4: Rucksack 10 für 394 (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: Rucksack 11 für 610 (nach 0 min)
+SIMBOT NEU 1.98 Std Zone 4: Upgrade Langer Atem (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: atem 1 für 640 (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: wind 3 für 640 (nach 0 min)
+SIMBOT NEU 1.98 Std Zone 4: Upgrade Doppelsprung (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: doppelsprung 1 für 640 (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: kritkraft 3 für 640 (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: glueck 2 für 640 (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: Mühle 9 für 655 (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: doppelt 4 für 659 (nach 0 min)
+MELD 118.7 klein |  | Veredelt!  Schaden 140 → 176
+SIMBOT KAUF 1.98 Std Zone 4: Axt 8 für 660 (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: xp 5 für 672 (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: sprung 4 für 683 (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: domino 2 für 694 (nach 0 min)
+SIMBOT NEU 1.98 Std Zone 4: Bartaxt (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: Axt 10 für 1.40 K (nach 0 min)
+SIMBOT KAUF 1.98 Std Zone 4: trupp_zeit 2 für 747 (nach 0 min)
+MELD 119.2 klein |  | ERFOLG: Weiter rein!  +365
+MELD 119.4 klein |  | Edda hat 1 Rohstoffe ins Regal geräumt.
+MELD 119.5 klein |  | Bodo hat 2 Rohstoffe ins Regal geräumt.
+MELD 119.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Baumfarn doppelt bezahlt.
+SIMBOT GELD 2.00 Std Zone 4: 728 da, 29 Wünsche, der billigste 771, Level fehlt 2
+SIMBOT axt=Selten z4 +5
+SIMBOT h=2 zone=4 lvl=5 geld=728 werkzeug=10 Bartaxt rucksack=41 muehle=9 helfer=3 baeume=436 schlaege/baum=4.9 verkauf/min=548 sonst/min=652
+SIMBOT MENGE h=2 zone=4 baeume=1000 holz=774 gross=774/960 pfad=1288 von 1400
+SIMBOT VERDIENT h=2 gesamt=47089 preis1=26.22
+SIMBOT HELFER h=2 zone=4 crew=3 helfer/min=18 verkauf/min=548 sonst/min=652 anteil=1.5% ["faeller L5", "faeller L5", "fahrer L3"]
+SIMBOT HACKZEIT h=2 zone=4 1.79 Sekunden je Baum, Axt 20
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=5 level=5 axtlevel=13 wetz=0 fest=2.27 kraft=6 faeller=14 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=2 zone=4 mal 3.11, Bäume mal 3.42
+MESS alt 1.300 neu 1.280 max alt 1.92 neu 1.91
+SIMBOT SONST h=2 1x 7.50 K, 1x 6.00 K, 3x 2.00 K, 1x 5.00 K, 1x 4.50 K, 1x 3.00 K
+SIMBOT TECHNIK h=2 knoten=11360 verwaist=1 objekte=29992 dateien=6977 speicher=587.9 MB stand=20 KB in 2.0 ms
+SIMBOT WUCHS h=2 prog.fundbuero 79>653, prog.fk_platz 928>1452, prog.tagebuch223 376>710, meldungen.oft 312>623, prog.upg_von 129>331, prog.upg 112>314, prog.laster 0>109, prog.book 155>253, prog.momente 132>221, prog.ereignisse 96>172, prog.fahrer 49>121, prog.wald216 77>136, prog.haendler 0>58, prog.musiker 54>105, prog.bew 2>47, main.tree_hitter 2>44, prog.hoch 40>80, hackspass.weich 45>79, prog.spass169 39>72, zonen._site_cache 56>88, zonen._roh_cache 60>91, prog.museum 29>49, prog.wetterstation 17>36, prog.wn 33>52, main.drops 44>61
+MELD 120.4 klein |  | Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach?
+SIMBOT NEU 2.01 Std Zone 4: Reihe tierhof (nach 2 min)
+MELD 120.6 klein |  | ALLE 3 WOCHENZIELE GESCHAFFT! Jeder bekommt eine epische Axt. Nächsten Montag gibt es neue Ziele.
+MELD 120.6 klein |  | WOCHENZIEL GESCHAFFT: Stämme abliefern! Jeder bekommt eine Axttruhe und eine Goldene Frucht.
+MELD 120.6 klein |  | Lumberjack98 hat 41 Holz verkauft: +2.36 K Geld
+SIMBOT KAUF 2.01 Std Zone 4: nachtschicht 3 für 771 (nach 2 min)
+SIMBOT NEU 2.01 Std Zone 4: Upgrade Goldene Ernte (nach 0 min)
+SIMBOT KAUF 2.01 Std Zone 4: goldfrucht 1 für 854 (nach 0 min)
+SIMBOT KAUF 2.01 Std Zone 4: affenfreund 2 für 854 (nach 0 min)
+SIMBOT NEU 2.01 Std Zone 4: Upgrade Treue Kunden (nach 0 min)
+SIMBOT KAUF 2.01 Std Zone 4: treue 1 für 854 (nach 0 min)
+MELD 121.6 klein |  | BOSSALARM! Opa Eiche ist in Zone 3 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 121.7 min Tag 10 Zone 4 boss 26 Zone 3 wert 3
+MELD 122.2 klein |  | Für Opas Axt: 8 von 12.
+MELD 123.9 klein |  | Ein GOLDBAUM ist in Zone 4 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 124.0 min Tag 10 Zone 4 gold 27 Zone 4 wert 4
+MELD 124.7 klein |  | Lumberjack98 hat 41 Holz verkauft: +2.21 K Geld
+MELD 124.7 klein |  | Lumberjack98 hat die Schubkarren ausgebaut: Platz für 22 Stämme!
+SIMBOT NEU 2.08 Std Zone 4: karre 2 (nach 4 min)
+SIMBOT KAUF 2.08 Std Zone 4:  für 619 (nach 4 min)
+SIMBOT KAUF 2.08 Std Zone 4: fruchtzeit 4 für 878 (nach 0 min)
+SIMBOT KAUF 2.08 Std Zone 4: setzling 2 für 896 (nach 0 min)
+MELD 125.2 klein |  | DOMINO x2!  Lumberjack98 hat 2 Bäume auf einmal umgehauen!
+MELD 125.2 klein |  | Eine Goldkiste ist aus der Krone gefallen!
+LAUF - 125.7 min boss 26 Zone 3 wert 3 (4.0 min)
+MELD 126.3 klein |  | Aufgabe geschafft! Bring Opa seine Axt ans Lagerfeuer.
+MELD 126.9 klein |  | Lumberjack98 hat 41 Holz verkauft: +3.60 K Geld
+SIMBOT KAUF 2.12 Std Zone 4: preis 11 für 923 (nach 2 min)
+SIMBOT KAUF 2.12 Std Zone 4: Rucksack 12 für 946 (nach 0 min)
+SIMBOT KAUF 2.12 Std Zone 4: Mühle 10 für 1.05 K (nach 0 min)
+SIMBOT KAUF 2.12 Std Zone 4: magnetplus 3 für 1.07 K (nach 0 min)
+SIMBOT KAUF 2.12 Std Zone 4: combo 2 für 1.12 K (nach 0 min)
+SIMBOT KAUF 2.12 Std Zone 4: trupp 2 für 1.17 K (nach 0 min)
+SIMBOT KAUF 2.12 Std Zone 4: xp 6 für 1.21 K (nach 0 min)
+LAUF - 127.9 min gold 27 Zone 4 wert 4 (3.9 min)
+MELD 128.2 klein |  | MEISTERSCHAFT: Gummiwald-Holz ★★  (+5 % Holzwert)
+VERSTECKT Tag 11 128.4 min: ["fern_maulwurf", "schwer", "", "verbMurmelbahn"]
+EREIGNIS 128.8 min klein boerse
+MELD 128.8 klein |  | BÖRSENGLOCKE!  Kiefer ist plötzlich x1.60 wert. Schnell verkaufen!
+MELD 129.0 klein |  | Lumberjack98 hat einen Wegweiser entdeckt: ZONE 4 · GUMMIWALD. Die Seilbahn fährt jetzt dorthin.
+SIMBOT GELD 2.17 Std Zone 4: 1.05 K da, 25 Wünsche, der billigste 1.23 K, Level fehlt 2
+MELD 130.4 klein |  | Lumberjack98 hat 43 Holz verkauft: +7.19 K Geld
+SIMBOT KAUF 2.17 Std Zone 4: rabatt 2 für 1.23 K (nach 3 min)
+SIMBOT KAUF 2.17 Std Zone 4: doppelt 5 für 1.23 K (nach 0 min)
+SIMBOT NEU 2.17 Std Zone 4: Upgrade Zielauge (nach 6 min)
+SIMBOT KAUF 2.17 Std Zone 4: ziel 1 für 1.25 K (nach 0 min)
+SIMBOT KAUF 2.17 Std Zone 4: kritkraft 4 für 1.25 K (nach 0 min)
+SIMBOT KAUF 2.17 Std Zone 4: glueck 3 für 1.25 K (nach 0 min)
+SIMBOT KAUF 2.17 Std Zone 4: preis 12 für 1.36 K (nach 0 min)
+MELD 131.2 klein |  | Holzmarkt: Kiefer ist gerade heiß begehrt (x1.30)!
+MELD 132.8 klein |  | GROSSAUFTRAG GESCHAFFT! 960 Stämme verkauft. +7.55 K Geld und eine Fundkiste für jeden!
+MELD 132.8 klein |  | Lumberjack98 hat 43 Holz verkauft: +2.51 K Geld
+SIMBOT NEU 2.21 Std Zone 4: Waffe Wurfbeil (nach 2 min)
+SIMBOT KAUF 2.21 Std Zone 4:  für 2.72 K (nach 2 min)
+SIMBOT KAUF 2.21 Std Zone 4: atem 2 für 1.38 K (nach 0 min)
+SIMBOT KAUF 2.21 Std Zone 4: nachtschicht 4 für 1.43 K (nach 0 min)
+SIMBOT NEU 2.21 Std Zone 4: Upgrade Goldnase (nach 0 min)
+SIMBOT KAUF 2.21 Std Zone 4: goldnase 1 für 1.57 K (nach 0 min)
+SIMBOT KAUF 2.21 Std Zone 4: goldfrucht 2 für 1.67 K (nach 0 min)
+SIMBOT KAUF 2.21 Std Zone 4: affenfreund 3 für 1.67 K (nach 0 min)
+MELD 133.4 klein |  | Im Westen vom Camp steht jetzt die Entdeckerwand. Dort hängt ein Bild von allem, was ihr schon gefunden habt!
+SIMBOT NEU 2.22 Std Zone 4: Reihe entdeckerwand (nach 1 min)
+MELD 134.2 klein |  | NEU IM SAMMELBUCH: Wurfbeil!  (+2% Geld für immer, jetzt +34%)
+MELD 134.4 klein |  | Das Exportluftschiff ist gelandet! Es kauft 28 x Gummibaum zum DREIFACHEN Preis (3 Minuten).
+MELD 135.7 klein |  | Lumberjack98 hat 43 Holz verkauft: +2.39 K Geld
+SIMBOT KAUF 2.26 Std Zone 4: Mühle 11 für 1.68 K (nach 3 min)
+LAUF + 136.1 min Tag 11 Zone 4 gold 28 Zone 2 wert 2
+MELD 136.8 klein |  | LEVEL 7!  +644 Geld,  +1 Wertepunkt ([O])
+MELD 137.2 klein |  | ROLLE TRÄGER: Stufe 16!  +1 % schneller laufen
+MELD 137.7 klein |  | Ein JUWELENBAUM ist in Zone 2 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 137.7 min Tag 11 Zone 4 juwel 29 Zone 2 wert 2
+MELD 137.9 klein |  | Lumberjack98 hat 43 Holz verkauft: +2.59 K Geld
+SIMBOT KAUF 2.30 Std Zone 4: domino 3 für 1.77 K (nach 2 min)
+SIMBOT KAUF 2.30 Std Zone 4: setzling 3 für 1.84 K (nach 0 min)
+MELD 139.5 klein |  | BOSSALARM! Kristallkoloss ist in Zone 4 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 139.6 min Tag 11 Zone 4 boss 30 Zone 4 wert 4
+SIMBOT GELD 2.33 Std Zone 4: 1.36 K da, 21 Wünsche, der billigste 2.01 K, Level fehlt 1
+LAUF - 140.1 min gold 28 Zone 2 wert 2 (4.0 min)
+SIMBOT NEU 2.34 Std Zone 4: Reihe zettel (nach 7 min)
+MELD 140.2 klein |  | DOMINO x7!  Lumberjack98 hat 7 Bäume auf einmal umgehauen!
+VERSTECKT Tag 12 140.5 min: ["versteck", "ecke3", "", "fern_ameisenbaer"]
+MELD 141.2 klein |  | Lumberjack98 hat 45 Holz verkauft: +8.52 K Geld
+SIMBOT KAUF 2.35 Std Zone 4: treue 2 für 2.01 K (nach 3 min)
+SIMBOT KAUF 2.35 Std Zone 4: magnetplus 4 für 2.09 K (nach 0 min)
+SIMBOT NEU 2.35 Std Zone 4: Upgrade Rindenpresse (nach 1 min)
+SIMBOT KAUF 2.35 Std Zone 4: rinde 1 für 2.09 K (nach 0 min)
+SIMBOT NEU 2.35 Std Zone 4: Upgrade Flinker Paco (nach 0 min)
+SIMBOT KAUF 2.35 Std Zone 4: papagei 1 für 2.09 K (nach 0 min)
+SIMBOT KAUF 2.35 Std Zone 4: combo 3 für 2.31 K (nach 0 min)
+SIMBOT KAUF 2.35 Std Zone 4: doppelt 6 für 2.33 K (nach 0 min)
+SIMBOT KAUF 2.35 Std Zone 4: kritkraft 5 für 2.51 K (nach 0 min)
+LAUF - 141.8 min juwel 29 Zone 2 wert 2 (4.0 min)
+MELD 143.2 klein |  | Holzqualität: 0 prächtig (x2), 27 schön (x1,4), 18 normal, 0 rissig.
+MELD 143.6 klein |  | Lumberjack98 ist jetzt Altmeister-Träger!
+MELD 143.6 klein |  | Lumberjack98 hat 45 Holz verkauft: +4.30 K Geld
+SIMBOT KAUF 2.39 Std Zone 4: glueck 4 für 2.51 K (nach 2 min)
+LAUF - 143.6 min boss 30 Zone 4 wert 4 (4.0 min)
+EREIGNIS 143.8 min klein sonder:kopf
+MELD 143.8 klein |  | Heute ist Riesenkopftag! Alle haben viel zu große Köpfe. Morgen passt der Hut wieder.
+MELD 143.9 klein |  | Fällt ein Baum, wird der Stumpf zur Tanzfläche.
+MELD 146.2 klein |  | Eure Axt "Hedwig" ist jetzt Level 16!  +3 % Schaden für immer.
+MELD 147.4 klein |  | Lumberjack98 hat 45 Holz verkauft: +3.93 K Geld
+SIMBOT KAUF 2.46 Std Zone 4: Mühle 12 für 2.68 K (nach 4 min)
+SIMBOT KAUF 2.46 Std Zone 4: ziel 2 für 2.76 K (nach 0 min)
+MELD 149.2 klein |  | Holzmarkt: Kiefer ist gerade heiß begehrt (x1.27)!
+SIMBOT NEU 2.49 Std Zone 4: Fund Flasche im Brunnen (nach 8 min)
+SIMBOT GELD 2.50 Std Zone 4: 1.14 K da, 16 Wünsche, der billigste 2.77 K, Level fehlt 1
+MELD 150.6 klein |  | Lumberjack98 hat 45 Holz verkauft: +13.7 K Geld
+SIMBOT KAUF 2.51 Std Zone 4: rabatt 3 für 2.77 K (nach 3 min)
+SIMBOT NEU 2.51 Std Zone 4: Transport kapi (nach 1 min)
+SIMBOT KAUF 2.51 Std Zone 4:  für 6.13 K (nach 0 min)
+SIMBOT NEU 2.51 Std Zone 4: Upgrade Wettermagie (nach 0 min)
+SIMBOT KAUF 2.51 Std Zone 4: ereignis 1 für 3.07 K (nach 0 min)
+MELD 152.2 klein |  | ERFOLG: Reiter!  +513
+VERSTECKT Tag 13 152.5 min: ["stiefel", "verbGarten der Nacht", "schwer", "verbMurmelbahn"]
+MELD 153.0 gross | TAGEBUCHSEITE 3 | Drücke [J] zum Lesen
+MELD 153.4 klein |  | Am Konzertbogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!
+SIMBOT NEU 2.56 Std Zone 4: Reihe konzert (nach 3 min)
+MELD 153.5 klein |  | Lumberjack98 hat 48 Holz verkauft: +18.5 K Geld
+SIMBOT KAUF 2.56 Std Zone 4: goldnase 2 für 3.22 K (nach 3 min)
+SIMBOT KAUF 2.56 Std Zone 4: goldfrucht 3 für 3.28 K (nach 0 min)
+SIMBOT KAUF 2.56 Std Zone 4: affenfreund 4 für 3.28 K (nach 0 min)
+SIMBOT NEU 2.56 Std Zone 4: Transport gleiter (nach 0 min)
+SIMBOT KAUF 2.56 Std Zone 4:  für 7.35 K (nach 0 min)
+SIMBOT KAUF 2.56 Std Zone 4: setzling 4 für 3.79 K (nach 0 min)
+SIMBOT KAUF 2.56 Std Zone 4: domino 4 für 4.50 K (nach 0 min)
+EREIGNIS 155.0 min GROSS riese:0
+MELD 155.2 klein |  | Lumberjack98 ist jetzt Altmeister-Fäller!
+MELD 155.3 klein |  | Lumberjack98 hat eine Tagebuchseite gefunden! (3 / 12)  [J] lesen. +1 % Geld für immer.
+MELD 155.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Baumfarn doppelt bezahlt.
+MELD 155.7 klein |  | Lumberjack98 hat 48 Holz verkauft: +6.03 K Geld
+SIMBOT KAUF 2.59 Std Zone 4: rinde 2 für 4.50 K (nach 2 min)
+RIESEN217 steht in Zone 4
+MELD 155.8 klein |  | A giant stands by the trail in zone 4: Mr. Morningpaper! The world map shows him.
+LAUF + 155.8 min Tag 13 Zone 4 riese
+MELD 156.3 gross | LEVEL 8! | +684 Geld,  +1 Wertepunkt ([O])  ·  Zone 5 ist jetzt erlaubt!
+MELD 157.6 klein |  | Der SCHNARCHER ist eingeschlafen! Um ihn herum wackeln Trommeln.
+MELD 158.1 klein |  | Der SCHNARCHER ist eingeschlafen! Um ihn herum wackeln Trommeln.
+MELD 158.3 klein |  | Tipp: In Zone 2 wohnt Kordula, eine riesige Schlange. Sie will nur kuscheln. Stellt euch zusammen vor sie, dann wickelt sie alle ein.
+MELD 158.9 klein |  | Der WÄCHTER von Zone 5 ist gefallen! Letzter Schlag: Lumberjack98. +2.05 K Geld!  Die Hecke zu Zone 5 ist offen, hin und [E]!
+SIMBOT NEU 2.65 Std Zone 4: Wächter (nach 5 min)
+SIMBOT 2.65 Std: Wächter vor Zone 5 gefällt nach 152 s
+MELD 158.9 klein |  | In Zone 5 ist vieles billiger. Für eure letzten Einkäufe bekommt ihr 22.7 K Geld zurück.
+MELD 158.9 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 6! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+SIMBOT NEU 2.65 Std Zone 5: Zone 5 (nach 0 min)
+SIMBOT ZONE 5 nach 2.65 Std (lvl 7, werkzeug 10 Bartaxt, rucksack 48)
+MELD 159.4 klein |  | Neue Bauplätze im Camp: Luftschiffhafen und Köhlerei. Danach kommt mehr.
+SIMBOT GELD 2.67 Std Zone 5: 30.1 K da, 14 Wünsche, der billigste 484, Level fehlt 2
+MELD 160.4 klein |  | Das Exportluftschiff ist gelandet! Es kauft 28 x Gummibaum zum DREIFACHEN Preis (3 Minuten).
+MELD 160.4 klein |  | Beim Camp blüht jetzt eine Bienenwiese. Moritz wartet dort auf dich.
+SIMBOT NEU 2.67 Std Zone 5: Reihe bienen (nach 2 min)
+MELD 161.3 klein |  | Fritz spielt: Alle hüpfen, Baum fällt  (Wunsch von Fritz)   +10 % Geld solange Musik läuft
+MELD 161.7 klein |  | Lumberjack98 hat 48 Holz verkauft: +4.68 K Geld
+SIMBOT NEU 2.69 Std Zone 5: Opas Axt Stufe 2 (nach 1 min)
+MELD 161.7 klein |  | Diese Axt zerlegt man nicht. Sie ist viel zu lustig.
+SIMBOT KAUF 2.69 Std Zone 5: Rucksack 13 für 484 (nach 3 min)
+SIMBOT KAUF 2.69 Std Zone 5: Rucksack 14 für 750 (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: Rucksack 15 für 1.16 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: Mühle 13 für 1.42 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: papagei 2 für 1.55 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: combo 4 für 1.56 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: glueck 5 für 1.62 K (nach 0 min)
+SIMBOT NEU 2.69 Std Zone 5: Upgrade Holzbank (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: zinsen 1 für 1.69 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: ziel 3 für 1.96 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: rabatt 4 für 2.06 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: goldfrucht 4 für 2.12 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: ereignis 2 für 2.18 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: goldnase 3 für 2.19 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: Mühle 14 für 2.27 K (nach 0 min)
+MELD 161.7 klein |  | Veredelt!  Schaden 563 → 707
+SIMBOT KAUF 2.69 Std Zone 5: Axt 13 für 2.43 K (nach 0 min)
+SIMBOT NEU 2.69 Std Zone 5: Kristallaxt (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: Axt 15 für 5.16 K (nach 0 min)
+SIMBOT KAUF 2.69 Std Zone 5: glueck 6 für 3.17 K (nach 0 min)
+LAUF + 162.2 min Tag 13 Zone 5 gold 32 Zone 3 wert 3
+MELD 163.8 klein |  | BOSSALARM! Kristallkoloss ist in Zone 5 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 163.8 min Tag 13 Zone 5 boss 33 Zone 5 wert 5
+MELD 164.3 klein |  | Holzbank: +2.2 Zinsen
+VERSTECKT Tag 14 164.5 min: ["", "ecke2", "", "ecke6", ""]
+LAUF + 165.4 min Tag 14 Zone 5 juwel 34 Zone 3 wert 3
+SIMBOT NEU 2.77 Std Zone 5: Reihe fotos (nach 4 min)
+LAUF - 166.1 min gold 32 Zone 3 wert 3 (4.0 min)
+MELD 167.4 klein |  | Holzpreise: Tagesangebot heute Gummibaum, +25 % beim Verkaufen!
+LAUF - 167.8 min boss 33 Zone 5 wert 5 (4.0 min)
+LAUF - 169.5 min juwel 34 Zone 3 wert 3 (4.0 min)
+SIMBOT GELD 2.83 Std Zone 5: 1.20 K da, 7 Wünsche, der billigste 3.20 K, Level fehlt 2
+EREIGNIS 170.2 min klein stoerer:bande
+EREIGNIS zurueck stoerer:bande
+EREIGNIS 170.2 min klein tagesbaum
+MELD 170.2 klein |  | Today in zone 5: Someone decorated a tree with paper lanterns. They only light up when you chop.
+MELD 170.4 klein |  | Edda ist jetzt Level 7 und arbeitet etwas schneller.
+MELD 171.8 klein |  | You were a statue for a while. The birds decorated you with 6 things.
+MELD 173.4 klein |  | MEISTERSCHAFT: Bananenhain-Holz ★  (+5 % Holzwert)
+MELD 173.4 klein |  | Im Viertel Spaß & Feierabend gibt es jetzt eine Bowlingbahn mit Fässern.
+SIMBOT NEU 2.89 Std Zone 5: Reihe bowling (nach 8 min)
+MELD 173.8 klein |  | Lumberjack98 hat Schmiede auf Stufe 3 ausgebaut!
+SIMBOT NEU 2.90 Std Zone 5: Ausbau schmiede 3 (nach 0 min)
+SIMBOT KAUF 2.90 Std Zone 5:  für 3.10 K (nach 2 min)
+MELD 175.8 klein |  | Lumberjack98 hat 52 Holz verkauft: +9.18 K Geld
+SIMBOT KAUF 2.93 Std Zone 5: schaerfe 6 für 570 (nach 2 min)
+SIMBOT KAUF 2.93 Std Zone 5: tempo 5 für 570 (nach 0 min)
+SIMBOT KAUF 2.93 Std Zone 5: tempo 6 für 682 (nach 0 min)
+SIMBOT KAUF 2.93 Std Zone 5: schaerfe 7 für 1.07 K (nach 0 min)
+SIMBOT KAUF 2.93 Std Zone 5: kritkraft 6 für 1.59 K (nach 0 min)
+SIMBOT KAUF 2.93 Std Zone 5: schaerfe 8 für 2.63 K (nach 0 min)
+MELD 176.2 klein |  | Ein GOLDBAUM ist in Zone 5 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 176.3 min Tag 14 Zone 5 gold 35 Zone 5 wert 5
+MELD 176.4 klein |  | Holzbank: +0.8 Zinsen
+VERSTECKT Tag 15 176.5 min: ["", "stiefel", "fern_streit", "schwer", "fern_windrad"]
+SIMBOT KAUF 2.96 Std Zone 5: kritkraft 7 für 3.17 K (nach 2 min)
+SIMBOT KAUF 2.96 Std Zone 5: rinde 3 für 3.20 K (nach 0 min)
+MELD 179.4 klein |  | DOMINO x13!  Lumberjack98 hat 13 Bäume auf einmal umgehauen!
+MELD 179.5 klein |  | Lumberjack98 hat 52 Holz verkauft: +4.00 K Geld
+SIMBOT KAUF 2.99 Std Zone 5: combo 5 für 3.21 K (nach 2 min)
+SIMBOT GELD 3.00 Std Zone 5: 2.60 K da, 10 Wünsche, der billigste 3.50 K, Level fehlt 2
+SIMBOT axt=Selten z5 +5
+SIMBOT h=3 zone=5 lvl=7 geld=2.60 K werkzeug=15 Kristallaxt rucksack=52 muehle=14 helfer=3 baeume=437 schlaege/baum=4.4 verkauf/min=1.80 K sonst/min=820
+SIMBOT MENGE h=3 zone=5 baeume=1622 holz=1497 gross=152/1600 pfad=260 von 3000
+SIMBOT VERDIENT h=3 gesamt=83101 preis1=26.21
+SIMBOT HELFER h=3 zone=5 crew=3 helfer/min=37 verkauf/min=1.80 K sonst/min=820 anteil=1.4% ["faeller L7", "faeller L7", "fahrer L4"]
+SIMBOT HACKZEIT h=3 zone=5 1.37 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=7 axtlevel=15 wetz=0 fest=3.09 kraft=8 faeller=17 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=3 zone=5 mal 4.64, Bäume mal 4.48
+MESS alt 1.234 neu 1.203 max alt 2.01 neu 1.92
+SIMBOT SONST h=3 1x 25.0 K, 2x 6.00 K, 1x 4.50 K, 1x 2.00 K, 3x 550, 1x 700
+SIMBOT TECHNIK h=3 knoten=11574 verwaist=1 objekte=30498 dateien=7153 speicher=598.1 MB stand=25 KB in 2.6 ms
+SIMBOT WUCHS h=3 prog.fundbuero 79>1941, prog.fk_platz 928>1677, prog.tagebuch223 376>1029, meldungen.oft 312>918, prog.upg_von 129>424, prog.upg 112>407, prog.wald216 77>233, prog.ereignisse 96>229, prog.book 155>286, prog.momente 132>261, main.drop_zone 44>169, main.drop_val 44>169, main.drops 44>169, prog.riesen217 0>115, zonen._roh_cache 60>156, prog.wn 33>128, prog.bew 2>96, zonen._site_cache 56>144, fundbuero.alter 35>122, stationen._tc_g 260>346, prog.laster 0>85, prog.affendorf 180>261, prog.musiker 54>132, hackspass.weich 45>121, prog.spass169 39>108
+MELD 180.1 klein |  | LEVEL 9!  +524 Geld,  +1 Wertepunkt ([O])
+LAUF - 180.2 min gold 35 Zone 5 wert 5 (4.0 min)
+SIMBOT NEU 3.03 Std Zone 5: Fund Bananenschiff (nach 8 min)
+MELD 182.4 klein |  | Lumberjack98 hat jetzt einen längeren Bart! (Stufe 2)
+MELD 182.7 klein |  | Lumberjack98 hat Trophäenregal auf Stufe 3 ausgebaut!
+SIMBOT NEU 3.05 Std Zone 5: Ausbau trophaeen 3 (nach 1 min)
+SIMBOT KAUF 3.05 Std Zone 5:  für 3.10 K (nach 3 min)
+SIMBOT KAUF 3.05 Std Zone 5: angel 3 für 570 (nach 0 min)
+SIMBOT KAUF 3.05 Std Zone 5: xp 7 für 675 (nach 0 min)
+MELD 184.9 klein |  | Lumberjack98 hat 52 Holz verkauft: +3.78 K Geld
+SIMBOT KAUF 3.08 Std Zone 5: xp 8 für 1.21 K (nach 2 min)
+SIMBOT KAUF 3.08 Std Zone 5: xp 9 für 2.19 K (nach 0 min)
+MELD 185.4 klein |  | Kiefernbeil zerlegt: +2 Axtsplitter
+EREIGNIS 186.2 min klein wald:meinhut
+MELD 186.2 klein |  | Der Wind hat deinen Hut! Hinterher!
+LAUF + 186.3 min Tag 15 Zone 5 hutwind
+MELD 186.4 klein |  | Händler Mo zieht weiter. Bis zum nächsten Mal!
+LAUF - 186.5 min haendler (109.7 min)
+LAUF - 187.6 min hutwind (1.3 min)
+VERSTECKT Tag 16 188.4 min: ["", "", "ecke5", "ecke7", ""]
+MELD 188.4 klein |  | Holzbank: +4.3 Zinsen
+MELD 190.0 klein |  | Lumberjack98 hat 54 Holz verkauft: +12.5 K Geld
+MELD 190.0 klein |  | Lumberjack98 hat Helfermarkt auf Stufe 3 ausgebaut!
+SIMBOT NEU 3.17 Std Zone 5: Ausbau huette 3 (nach 7 min)
+SIMBOT KAUF 3.17 Std Zone 5:  für 3.10 K (nach 5 min)
+SIMBOT KAUF 3.17 Std Zone 5: trupp_zeit 3 für 570 (nach 0 min)
+SIMBOT KAUF 3.17 Std Zone 5: laune 3 für 570 (nach 0 min)
+MELD 190.0 klein |  | Horst gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.
+SIMBOT KAUF 3.17 Std Zone 5:  für 585 (nach 0 min)
+SIMBOT KAUF 3.17 Std Zone 5: trupp 3 für 800 (nach 0 min)
+SIMBOT KAUF 3.17 Std Zone 5: affenfreund 5 für 2.12 K (nach 0 min)
+SIMBOT KAUF 3.17 Std Zone 5: setzling 5 für 2.57 K (nach 0 min)
+SIMBOT KAUF 3.17 Std Zone 5: papagei 3 für 3.50 K (nach 0 min)
+SIMBOT KAUF 3.17 Std Zone 5: Mühle 15 für 3.63 K (nach 0 min)
+SIMBOT GELD 3.17 Std Zone 5: 2.01 K da, 12 Wünsche, der billigste 3.78 K, Level fehlt 1
+MELD 191.5 klein |  | ROLLE TRÄGER: Stufe 20!  +1 % schneller laufen
+MELD 191.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Bananenholz doppelt bezahlt.
+MELD 193.1 gross | LEVEL 10! | +552 Geld + eine neue Axt für jeden,  +1 Wertepunkt ([O])  ·  Zone 6 ist jetzt erlaubt!
+MELD 193.5 klein |  | Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen.
+SIMBOT NEU 3.22 Std Zone 5: Reihe ruhebank (nach 3 min)
+LAUF + 193.6 min Tag 16 Zone 5 gold 36 Zone 3 wert 3
+MELD 194.3 klein |  | HAMSTERBACKE lässt seine Eicheln laufen und hält den Stamm zu!
+MELD 194.5 klein |  | Horst ist jetzt Level 3 und arbeitet etwas schneller.
+MELD 195.1 klein |  | Der WÄCHTER von Zone 6 ist gefallen! Letzter Schlag: Lumberjack98. +1.66 K Geld!  Die Hecke zu Zone 6 ist offen, hin und [E]!
+SIMBOT NEU 3.25 Std Zone 5: Wächter (nach 2 min)
+SIMBOT 3.25 Std: Wächter vor Zone 6 gefällt nach 122 s
+MELD 195.1 klein |  | Neuer Fensterlook: Stein! Einstellungen, Reiter Anzeige.
+MELD 195.1 klein |  | In Zone 6 ist vieles billiger. Für eure letzten Einkäufe bekommt ihr 10.4 K Geld zurück.
+MELD 195.2 klein |  | Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.
+MELD 195.2 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 7! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 195.2 klein |  | KAPITEL 1 GESCHAFFT: Die erste Axt! +756 Geld
+SIMBOT NEU 3.25 Std Zone 6: Zone 6 (nach 0 min)
+SIMBOT ZONE 6 nach 3.25 Std (lvl 9, werkzeug 15 Kristallaxt, rucksack 54)
+LAUF + 195.3 min Tag 16 Zone 6 boss 38 Zone 4 wert 4
+MELD 195.4 klein |  | Das bleibt für immer dran: Rotes Halstuch, dein Stück aus Kapitel 1. Ablegen kannst du es am Kleiderschrank.
+MELD 195.6 klein |  | Edda hat 2 Rohstoffe ins Regal geräumt.
+MELD 195.6 klein |  | BOSSALARM! Bananenriese ist in Zone 4 erwacht! Alle hin, sonst heilt er sich!
+MELD 195.7 klein |  | Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp.
+MELD 196.0 klein |  | Am Konzertbogen hängt ein neues Plakat. Die Leute freuen sich auf euch!
+MELD 196.1 klein |  | Neue Bauplätze im Camp: Museum und Affenflohmarkt. Danach kommt mehr.
+MELD 196.9 klein |  | Ein JUWELENBAUM ist in Zone 6 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 197.0 min Tag 16 Zone 6 juwel 39 Zone 6 wert 6
+MELD 197.3 klein |  | Lumberjack98 hat 54 Holz verkauft: +7.71 K Geld
+SIMBOT KAUF 3.29 Std Zone 6: Rucksack 16 für 594 (nach 5 min)
+SIMBOT KAUF 3.29 Std Zone 6: Rucksack 17 für 921 (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: domino 5 für 1.25 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: zinsen 2 für 1.36 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: affenfreund 6 für 1.40 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: Rucksack 18 für 1.43 K (nach 0 min)
+SIMBOT NEU 3.29 Std Zone 6: Waffe Flößerhaken (nach 2 min)
+SIMBOT KAUF 3.29 Std Zone 6:  für 2.96 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: goldnase 4 für 1.52 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: rabatt 5 für 1.53 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: ereignis 3 für 1.55 K (nach 0 min)
+MELD 197.3 klein |  | Geschliffen!  Schaden 1.48 K → 1.66 K
+SIMBOT KAUF 3.29 Std Zone 6: Axt 16 für 1.70 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: Mühle 16 für 1.91 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: kritkraft 8 für 2.05 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: combo 6 für 2.18 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: rinde 4 für 2.27 K (nach 0 min)
+SIMBOT KAUF 3.29 Std Zone 6: papagei 4 für 2.60 K (nach 0 min)
+MELD 197.5 klein |  | Fritz spielt: Alle hüpfen, Baum fällt  (Wunsch von Fritz)   +10 % Geld solange Musik läuft
+LAUF - 197.6 min gold 36 Zone 3 wert 3 (4.0 min)
+LAUF - 199.3 min boss 38 Zone 4 wert 4 (4.0 min)
+MELD 199.9 gross | TAGEBUCHSEITE 4 | Drücke [J] zum Lesen
+SIMBOT GELD 3.33 Std Zone 6: 654 da, 13 Wünsche, der billigste 792, Level fehlt 2
+VERSTECKT Tag 17 200.4 min: ["schwer", "fern_schlange", "ecke4", "stiefel", "ecke9", "fern_hecken"]
+MELD 200.5 klein |  | Dicke Bäume lassen jetzt manchmal einen besonderen Samen fallen. Im Zuchtgarten wird daraus etwas ganz Neues.
+SIMBOT NEU 3.34 Std Zone 6: Reihe zucht (nach 3 min)
+MELD 200.6 klein |  | Opas Axt hat sich an das Holz von Zone 6 gewöhnt. Sie ist jetzt stärker.
+LAUF - 200.9 min juwel 39 Zone 6 wert 6 (3.9 min)
+MELD 201.1 klein |  | Lumberjack98 hat 60 Holz verkauft: +10.8 K Geld
+MELD 201.1 klein |  | Lumberjack98 hat ausgebaut: Badehaus, Stufe 2!
+SIMBOT NEU 3.35 Std Zone 6: Badehaus Stufe 2 (nach 1 min)
+SIMBOT KAUF 3.35 Std Zone 6:  für 792 (nach 4 min)
+SIMBOT KAUF 3.35 Std Zone 6: Mühle 17 für 3.06 K (nach 0 min)
+SIMBOT KAUF 3.35 Std Zone 6: zinsen 3 für 3.34 K (nach 0 min)
+SIMBOT KAUF 3.35 Std Zone 6: ereignis 4 für 3.41 K (nach 0 min)
+SIMBOT KAUF 3.35 Std Zone 6: rabatt 6 für 3.43 K (nach 0 min)
+EREIGNIS 201.6 min klein nacht:nachtparty
+LAUF + 201.6 min Tag 17 Zone 6 nacht:nachtparty
+LAUF - 203.4 min nacht:nachtparty (1.8 min)
+MELD 203.6 klein |  | 100 K Geld verdient!  Bonus +4.50 K
+MELD 204.7 klein |  | Aus dem dicken Baum fällt ein Flauschsamen! Bring ihn in den Zuchtgarten.
+MELD 205.1 klein |  | LEVEL 11!  +416 Geld,  +1 Wertepunkt ([O])
+MELD 205.6 klein |  | Lumberjack98 hat 60 Holz verkauft: +5.92 K Geld
+SIMBOT KAUF 3.43 Std Zone 6: Mühle 18 für 4.90 K (nach 5 min)
+SIMBOT KAUF 3.43 Std Zone 6: papagei 5 für 5.84 K (nach 0 min)
+MELD 205.7 klein |  | Ein WALD-ENT stapft durch Zone 6! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 205.7 min Tag 17 Zone 6 ent 40 Zone 6 wert 6
+MELD 206.3 klein |  | Aus dem dicken Baum fällt ein Klingelsamen! Bring ihn in den Zuchtgarten.
+MELD 206.5 klein |  | Aus dem dicken Baum fällt ein Leuchtsamen! Bring ihn in den Zuchtgarten.
+MELD 206.6 klein |  | MEISTERSCHAFT: Teaktal-Holz ★★  (+5 % Holzwert)
+MELD 206.6 klein |  | Aus dem dicken Baum fällt ein Kichersamen! Bring ihn in den Zuchtgarten.
+MELD 207.2 klein |  | Lumberjack98 hat den Holzlaster ausgebaut: Platz für 75 Stämme!
+SIMBOT NEU 3.45 Std Zone 6: laster 2 (nach 6 min)
+SIMBOT KAUF 3.45 Std Zone 6:  für 1.19 K (nach 2 min)
+MELD 207.3 klein |  | Ein GOLDBAUM ist in Zone 6 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 207.4 min Tag 17 Zone 6 gold 41 Zone 6 wert 6
+MELD 208.8 gross | TAGEBUCHSEITE 5 | Drücke [J] zum Lesen
+MELD 208.9 klein |  | Lumberjack98 hat 60 Holz verkauft: +7.25 K Geld
+MELD 209.6 klein |  | Lumberjack98 hat eine Tagebuchseite gefunden! (5 / 12)  [J] lesen. +1 % Geld für immer.
+LAUF - 209.7 min ent 40 Zone 6 wert 6 (4.0 min)
+SIMBOT GELD 3.50 Std Zone 6: 11.2 K da, 4 Wünsche, der billigste 7.24 K, Level fehlt 1
+MELD 211.2 gross | LEVEL 12! | +435 Geld,  +1 Wertepunkt ([O])  ·  Zone 7 ist jetzt erlaubt!
+LAUF - 211.4 min gold 41 Zone 6 wert 6 (4.0 min)
+MELD 212.1 klein |  | Der EULENBAUM starrt euch an! Wer sich bewegt, wird weggepustet.
+VERSTECKT Tag 18 212.4 min: ["ecke0", "fern_telefon", "fern_pilzlift", "fern_klettern4", "", ""]
+MELD 212.6 klein |  | Holzbank: +71 Zinsen
+MELD 212.7 klein |  | Der WÄCHTER von Zone 7 ist gefallen! Letzter Schlag: Lumberjack98. +1.30 K Geld!  Das NEBELTOR im Camp leuchtet!  Die Hecke zu Zone 7 ist of
+SIMBOT NEU 3.54 Std Zone 6: Wächter (nach 5 min)
+SIMBOT 3.54 Std: Wächter vor Zone 7 gefällt nach 86 s
+MELD 212.7 klein |  | In Zone 7 ist vieles billiger. Für eure letzten Einkäufe bekommt ihr 16.1 K Geld zurück.
+LAUF - 212.7 min riese (56.9 min)
+SIMBOT NEU 3.55 Std Zone 7: Zone 7 (nach 0 min)
+SIMBOT ZONE 7 nach 3.55 Std (lvl 11, werkzeug 16 Kristallaxt, rucksack 58)
+MELD 212.7 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 8! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 212.9 klein |  | Bot hat Teil 1 von 3 bezahlt: Bunter Tanzboden. Die Baukapis legen los!
+SIMBOT NEU 3.55 Std Zone 7: Wunsch tanzboden 1 (nach 0 min)
+MELD 213.1 klein |  | Neue Bauplätze im Camp: Harzküche und Kapiwippe. Danach kommt mehr.
+MELD 213.4 klein |  | Fritz sucht neue Leute für die Band. Am Konzertbogen hängt ein Zettel, wo sie wohnen.
+SIMBOT NEU 3.56 Std Zone 7: Reihe bandsuche (nach 1 min)
+MELD 213.6 klein |  | NEU: Mine Etage 2, die Zwergenhallen mit der alten Zwergenschmiede!
+MELD 213.9 klein |  | Bot hat Teil 1 von 3 bezahlt: Blütenkissen. Die Baukapis legen los!
+SIMBOT NEU 3.57 Std Zone 7: Wunsch ziel1 1 (nach 0 min)
+MELD 214.6 klein |  | You were a statue for a while. The birds decorated you with 1 things.
+EREIGNIS 215.1 min GROSS riese:1
+RIESEN217 steht in Zone 6
+MELD 215.2 klein |  | A giant stands by the trail in zone 6: Jittery Bernie! The world map shows him.
+LAUF + 215.3 min Tag 18 Zone 7 riese
+MELD 215.3 klein |  | Lumberjack98 hat ausgebaut: Taverne, Stufe 2!
+SIMBOT NEU 3.59 Std Zone 7: Taverne Stufe 2 (nach 1 min)
+SIMBOT KAUF 3.59 Std Zone 7:  für 1.00 K (nach 1 min)
+SIMBOT KAUF 3.59 Std Zone 7: Rucksack 19 für 731 (nach 0 min)
+SIMBOT KAUF 3.59 Std Zone 7: Rucksack 20 für 1.13 K (nach 0 min)
+SIMBOT KAUF 3.59 Std Zone 7: Rucksack 21 für 1.76 K (nach 0 min)
+MELD 215.3 klein |  | Veredelt!  Schaden 3.97 K → 4.45 K
+SIMBOT KAUF 3.59 Std Zone 7: Axt 18 für 2.39 K (nach 0 min)
+SIMBOT KAUF 3.59 Std Zone 7: Mühle 19 für 2.59 K (nach 0 min)
+SIMBOT KAUF 3.59 Std Zone 7: zinsen 4 für 2.69 K (nach 0 min)
+SIMBOT NEU 3.59 Std Zone 7: Lava-Axt (nach 0 min)
+SIMBOT KAUF 3.59 Std Zone 7: Axt 20 für 6.27 K (nach 0 min)
+MELD 215.6 klein |  | NEU IM SAMMELBUCH: Nebelholz!  (+2% Geld für immer, jetzt +46%)
+MELD 215.8 klein |  | Bodo hat 3 Rohstoffe ins Regal geräumt.
+MELD 217.7 klein |  | Lumberjack98 hat 64 Holz verkauft: +4.30 K Geld
+SIMBOT KAUF 3.63 Std Zone 7: Mühle 20 für 4.14 K (nach 2 min)
+MELD 217.8 klein |  | Das Exportluftschiff ist gelandet! Es kauft 32 x Teak zum DREIFACHEN Preis (3 Minuten).
+MELD 218.6 klein |  | Neues Blatt fürs Album: Nebelholz (normaler Baum).
+MELD 219.5 klein |  | Ein GOLDBAUM ist in Zone 5 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 219.5 min Tag 18 Zone 7 gold 43 Zone 5 wert 5
+SIMBOT GELD 3.67 Std Zone 7: 4.75 K da, 3 Wünsche, der billigste 6.62 K, Level fehlt 2
+MELD 220.3 klein |  | Lumberjack98 hat Rucksackladen auf Stufe 3 ausgebaut!
+SIMBOT NEU 3.67 Std Zone 7: Ausbau rucksack 3 (nach 5 min)
+SIMBOT KAUF 3.67 Std Zone 7:  für 3.10 K (nach 3 min)
+SIMBOT KAUF 3.67 Std Zone 7: taschen 9 für 545 (nach 0 min)
+SIMBOT KAUF 3.67 Std Zone 7: taschen 10 für 545 (nach 0 min)
+SIMBOT KAUF 3.67 Std Zone 7: taschen 11 für 545 (nach 0 min)
+MELD 220.5 klein |  | In eurem Camp stehen drei große Sockel. Holt die Säge, da steckt etwas im Stamm!
+SIMBOT NEU 3.68 Std Zone 7: Reihe riesenkunst (nach 0 min)
+MELD 221.2 klein |  | BOSSALARM in einer alten Zone! Kokoskanone ist in Zone 2 aufgewacht. Er ist zäh, aber er lohnt sich!
+LAUF + 221.2 min Tag 18 Zone 7 boss 44 Zone 2 wert 6
+MELD 221.6 klein |  | Das Luftschiff fliegt weiter (0 von 32 geliefert).
+MELD 222.8 klein |  | Ein JUWELENBAUM ist in Zone 7 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+MELD 222.9 klein |  | Lumberjack98 hat 70 Holz verkauft: +8.08 K Geld
+SIMBOT KAUF 3.71 Std Zone 7: taschen 12 für 545 (nach 3 min)
+SIMBOT KAUF 3.71 Std Zone 7: doppelt 7 für 545 (nach 0 min)
+SIMBOT KAUF 3.71 Std Zone 7: doppelt 8 für 545 (nach 0 min)
+SIMBOT KAUF 3.71 Std Zone 7: doppelt 9 für 545 (nach 0 min)
+SIMBOT KAUF 3.71 Std Zone 7: magnetplus 5 für 545 (nach 0 min)
+SIMBOT KAUF 3.71 Std Zone 7: magnetplus 6 für 545 (nach 0 min)
+SIMBOT KAUF 3.71 Std Zone 7: glueck 7 für 661 (nach 0 min)
+SIMBOT KAUF 3.71 Std Zone 7: goldnase 5 für 1.00 K (nach 0 min)
+SIMBOT KAUF 3.71 Std Zone 7: glueck 8 für 1.32 K (nach 0 min)
+SIMBOT KAUF 3.71 Std Zone 7: goldnase 6 für 2.11 K (nach 0 min)
+SIMBOT KAUF 3.71 Std Zone 7: glueck 9 für 2.64 K (nach 0 min)
+LAUF + 222.9 min Tag 18 Zone 7 juwel 45 Zone 7 wert 7
+LAUF - 223.5 min gold 43 Zone 5 wert 5 (4.0 min)
+MELD 223.7 klein |  | LEVEL 13!  +324 Geld,  +1 Wertepunkt ([O])
+MELD 224.4 klein |  | Heute ist Halloween im Camp! An den Türen mit Kürbis klopft ihr an: Süßes oder Saures.
+MELD 224.4 klein |  | Aus dem dicken Baum fällt ein Flauschsamen! Bring ihn in den Zuchtgarten.
+VERSTECKT Tag 19 224.5 min: ["ecke1", "", "versteck", "", "verbElsternnest", "fern_domino", ""]
+MELD 224.5 klein |  | Aus dem dicken Baum fällt ein Klingelsamen! Bring ihn in den Zuchtgarten.
+MELD 224.7 klein |  | Opas Auftrag geschafft! +2.92 K Geld. Opa hat schon den nächsten.
+MELD 224.9 klein |  | Die Baukapis sind bereit: Bunter Tanzboden, Teil 2 von 3.
+LAUF - 225.2 min boss 44 Zone 2 wert 6 (3.9 min)
+MELD 225.9 klein |  | Die Baukapis sind bereit: Blütenkissen, Teil 2 von 3.
+MELD 226.0 klein |  | Bot hat Teil 2 von 3 bezahlt: Bunter Tanzboden. Die Baukapis legen los!
+SIMBOT NEU 3.77 Std Zone 7: Wunsch tanzboden 2 (nach 5 min)
+LAUF - 226.9 min juwel 45 Zone 7 wert 7 (4.0 min)
+MELD 227.3 klein |  | Lumberjack98 hat 72 Holz verkauft: +9.15 K Geld
+EREIGNIS 227.3 min klein affe:bart
+MELD 227.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Teak doppelt bezahlt.
+MELD 227.7 klein |  | FRÜHLING-PFAD Stufe 5/10: 1 x Fundkiste für jeden!
+MELD 228.0 klein |  | Bot hat Teil 2 von 3 bezahlt: Blütenkissen. Die Baukapis legen los!
+SIMBOT NEU 3.80 Std Zone 7: Wunsch ziel1 2 (nach 2 min)
+MELD 228.9 klein |  | Aus dem dicken Baum fällt ein Leuchtsamen! Bring ihn in den Zuchtgarten.
+SIMBOT GELD 3.83 Std Zone 7: 5.39 K da, 6 Wünsche, der billigste 3.10 K, Level fehlt 1
+MELD 230.7 klein |  | Neues Blatt fürs Album: Nebelholz (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!
+MELD 231.0 klein |  | Aus dem dicken Baum fällt ein Kichersamen! Bring ihn in den Zuchtgarten.
+MELD 231.2 klein |  | Lumberjack98 hat die Schubkarren ausgebaut: Platz für 30 Stämme!
+SIMBOT NEU 3.85 Std Zone 7: karre 3 (nach 3 min)
+SIMBOT KAUF 3.85 Std Zone 7:  für 1.25 K (nach 3 min)
+MELD 231.2 klein |  | Ein WALD-ENT stapft durch Zone 6! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 231.3 min Tag 19 Zone 7 ent 46 Zone 6 wert 6
+MELD 233.4 klein |  | Im Camp stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?
+SIMBOT NEU 3.89 Std Zone 7: Reihe teamtag (nach 2 min)
+MELD 233.6 gross | LEVEL 14! | +324 Geld,  +1 Wertepunkt ([O])  ·  Zone 8 ist jetzt erlaubt!
+MELD 233.7 klein |  | DOMINO x12!  Lumberjack98 hat 12 Bäume auf einmal umgehauen!
+MELD 234.1 klein |  | Ein GOLDBAUM ist in Zone 7 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 234.2 min Tag 19 Zone 7 gold 47 Zone 7 wert 7
+MELD 235.0 klein |  | WATTEBART hüllt sich in eine dicke Wolke! Sie dreht sich im Kreis.
+LAUF - 235.3 min ent 46 Zone 6 wert 6 (4.0 min)
+MELD 235.5 klein |  | WATTEBART hüllt sich in eine dicke Wolke! Sie dreht sich im Kreis.
+MELD 235.7 klein |  | Der WÄCHTER von Zone 8 ist gefallen! Letzter Schlag: Lumberjack98. +972 Geld!  Die Hecke zu Zone 8 ist offen, hin und [E]!
+SIMBOT NEU 3.93 Std Zone 7: Wächter (nach 2 min)
+SIMBOT 3.93 Std: Wächter vor Zone 8 gefällt nach 127 s
+MELD 235.7 klein |  | In Zone 8 ist vieles billiger. Für eure letzten Einkäufe bekommt ihr 4.54 K Geld zurück.
+MELD 235.7 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 9! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+SIMBOT NEU 3.93 Std Zone 8: Zone 8 (nach 0 min)
+SIMBOT ZONE 8 nach 3.93 Std (lvl 13, werkzeug 20 Lava-Axt, rucksack 72)
+MELD 236.2 klein |  | Neue Bauplätze im Camp: Wunschbrunnen und Tierkarussell. Danach kommt mehr.
+VERSTECKT Tag 20 236.4 min: ["", "versteck", "", "", "knochen", "verbOpas Brotdose", "ecke13", "versteck"]
+MELD 236.7 klein |  | Holzbank: +97 Zinsen
+MELD 237.5 klein |  | Lumberjack98 hat 74 Holz verkauft: +13.1 K Geld
+SIMBOT KAUF 3.96 Std Zone 8: Rucksack 22 für 898 (nach 4 min)
+SIMBOT NEU 3.96 Std Zone 8: Waffe Keilarmbrust (nach 2 min)
+SIMBOT KAUF 3.96 Std Zone 8:  für 2.58 K (nach 0 min)
+SIMBOT KAUF 3.96 Std Zone 8: Rucksack 23 für 1.39 K (nach 0 min)
+SIMBOT KAUF 3.96 Std Zone 8: Rucksack 24 für 2.16 K (nach 0 min)
+SIMBOT KAUF 3.96 Std Zone 8: Mühle 21 für 2.19 K (nach 0 min)
+SIMBOT KAUF 3.96 Std Zone 8: Mühle 22 für 3.50 K (nach 0 min)
+SIMBOT KAUF 3.96 Std Zone 8: Mühle 23 für 5.60 K (nach 0 min)
+MELD 238.0 klein |  | Die Baukapis sind bereit: Bunter Tanzboden, Teil 3 von 3.
+MELD 238.0 klein |  | Bot hat etwas für alle gekauft: Bunter Tanzboden!
+SIMBOT NEU 3.97 Std Zone 8: Wunsch tanzboden 0 (nach 0 min)
+LAUF - 238.2 min gold 47 Zone 7 wert 7 (4.0 min)
+EREIGNIS 238.7 min klein leuchtspur
+MELD 239.7 klein |  | Opas Axt hat sich an das Holz von Zone 8 gewöhnt. Sie ist jetzt stärker.
+MELD 240.0 klein |  | Die Baukapis sind bereit: Blütenkissen, Teil 3 von 3.
+SIMBOT GELD 4.00 Std Zone 8: 5.95 K da, 5 Wünsche, der billigste 5.90 K, Level fehlt 2
+SIMBOT axt=Selten z8 +5
+SIMBOT h=4 zone=8 lvl=13 geld=5.95 K werkzeug=20 Lava-Axt rucksack=80 muehle=23 helfer=4 baeume=511 schlaege/baum=3.8 verkauf/min=1.38 K sonst/min=1.23 K
+SIMBOT MENGE h=4 zone=8 baeume=2704 holz=2117 gross=772/1600 pfad=1846 von 3000
+SIMBOT VERDIENT h=4 gesamt=138187 preis1=12.43
+SIMBOT HELFER h=4 zone=8 crew=4 helfer/min=110 verkauf/min=1.38 K sonst/min=1.23 K anteil=4.2% ["faeller L8", "faeller L8", "fahrer L4", "saeger L6"]
+SIMBOT HACKZEIT h=4 zone=8 0.96 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=13 axtlevel=17 wetz=0 fest=3.48 kraft=14 faeller=21 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=4 zone=8 mal 6.49, Bäume mal 7.20
+MESS alt 1.470 neu 1.427 max alt 2.11 neu 2.02
+SIMBOT SONST h=4 1x 15.0 K, 1x 10.0 K, 1x 5.50 K, 1x 5.00 K, 1x 4.50 K, 3x 1.50 K
+SIMBOT TECHNIK h=4 knoten=12289 verwaist=1 objekte=31523 dateien=7209 speicher=607.9 MB stand=33 KB in 3.3 ms
+SIMBOT WUCHS h=4 prog.fundbuero 79>5660, prog.fk_platz 928>2044, prog.tagebuch223 376>1380, meldungen.oft 312>1177, stationen._tc_c 1994>2704, stationen._tc_b 1994>2704, stationen._tc_m 1994>2704, prog.domino214 0>411, main.drops 44>387, main.drop_val 44>387, main.drop_zone 44>387, fundbuero.alter 35>337, prog.upg_von 129>425, prog.upg 112>408, prog.wald216 77>368, prog.momente 132>374, prog.book 155>395, prog.ereignisse 96>313, zonen._roh_cache 60>268, zonen._site_cache 56>242, stationen._tc_g 260>418, prog.musiker 54>210, hackspass.weich 45>182, prog.hoch 40>159, prog.riesen217 0>114
+MELD 240.0 klein |  | Bot hat etwas für alle gekauft: Blütenkissen!
+SIMBOT NEU 4.00 Std Zone 8: Wunsch ziel1 0 (nach 2 min)
+MELD 240.5 klein |  | Der kleine Laden im Camp hat ein leeres Schaufenster. Stellt etwas Selbstgebautes hinein!
+SIMBOT NEU 4.01 Std Zone 8: Reihe laden (nach 0 min)
+MELD 242.8 klein |  | Dschungelzahn zerlegt: +2 Axtsplitter
+MELD 243.6 klein |  | Das Exportluftschiff ist gelandet! Es kauft 36 x Orchideenholz zum DREIFACHEN Preis (3 Minuten).
+MELD 244.6 gross | TAGEBUCHSEITE 6 | Drücke [J] zum Lesen
+MELD 244.9 klein |  | Lumberjack98 hat 80 Holz verkauft: +5.51 K Geld
+MELD 244.9 klein |  | Lumberjack98 hat Sägemühle auf Stufe 3 ausgebaut!
+SIMBOT NEU 4.08 Std Zone 8: Ausbau muehle 3 (nach 4 min)
+SIMBOT KAUF 4.08 Std Zone 8:  für 3.10 K (nach 5 min)
+SIMBOT KAUF 4.08 Std Zone 8: preis 13 für 545 (nach 0 min)
+SIMBOT KAUF 4.08 Std Zone 8: preis 14 für 545 (nach 0 min)
+SIMBOT KAUF 4.08 Std Zone 8: preis 15 für 545 (nach 0 min)
+SIMBOT KAUF 4.08 Std Zone 8: preis 16 für 545 (nach 0 min)
+SIMBOT KAUF 4.08 Std Zone 8: preis 17 für 545 (nach 0 min)
+SIMBOT KAUF 4.08 Std Zone 8: preis 18 für 545 (nach 0 min)
+SIMBOT KAUF 4.08 Std Zone 8: nachtschicht 5 für 545 (nach 0 min)
+MELD 245.3 klein |  | BOSSALARM in einer alten Zone! Bananenriese ist in Zone 3 aufgewacht. Er ist zäh, aber er lohnt sich!
+LAUF + 245.4 min Tag 20 Zone 8 boss 49 Zone 3 wert 7
+MELD 245.7 klein |  | Lumberjack98 hat eine Tagebuchseite gefunden! (6 / 12)  [J] lesen. +1 % Geld für immer.
+MELD 246.9 klein |  | Ein JUWELENBAUM ist in Zone 6 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 247.0 min Tag 20 Zone 8 juwel 50 Zone 6 wert 6
+SIMBOT KAUF 4.13 Std Zone 8: nachtschicht 6 für 545 (nach 3 min)
+SIMBOT KAUF 4.13 Std Zone 8: treue 3 für 545 (nach 0 min)
+SIMBOT KAUF 4.13 Std Zone 8: rinde 5 für 545 (nach 0 min)
+MELD 247.9 klein |  | Lumberjack98 hat Garage auf Stufe 3 ausgebaut!
+SIMBOT NEU 4.13 Std Zone 8: Ausbau garage 3 (nach 3 min)
+SIMBOT KAUF 4.13 Std Zone 8:  für 3.10 K (nach 0 min)
+SIMBOT KAUF 4.13 Std Zone 8: laufen 6 für 545 (nach 0 min)
+SIMBOT KAUF 4.13 Std Zone 8: laufen 7 für 545 (nach 0 min)
+SIMBOT KAUF 4.13 Std Zone 8: laufen 8 für 545 (nach 0 min)
+SIMBOT KAUF 4.13 Std Zone 8: sprung 5 für 545 (nach 0 min)
+VERSTECKT Tag 21 248.5 min: ["ecke1", "fern_brief", "knochen", "", "fern_netz", "", "stiefel", "fern_maschine"]
+MELD 248.6 klein |  | Ein GOLDBAUM ist in Zone 7 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 248.6 min Tag 21 Zone 8 gold 51 Zone 7 wert 7
+MELD 248.8 klein |  | Neues Blatt fürs Album: Orchideenholz (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!
+MELD 249.0 klein |  | Ein Wunsch vom Zettelbaum ist erfüllt. Hol dir dort deinen Dank ab.
+LAUF - 249.3 min boss 49 Zone 3 wert 7 (4.0 min)
+MELD 249.5 gross | LEVEL 15! | +301 Geld + eine neue Axt für jeden,  +1 Wertepunkt ([O])
+SIMBOT GELD 4.17 Std Zone 8: 3.44 K da, 7 Wünsche, der billigste 545, Level fehlt 1
+MELD 250.1 klein |  | Bot hat Teil 1 von 3 bezahlt: Glitzerkugel. Die Baukapis legen los!
+SIMBOT NEU 4.17 Std Zone 8: Wunsch glitzerkugel 1 (nach 2 min)
+LAUF - 251.0 min juwel 50 Zone 6 wert 6 (4.0 min)
+MELD 251.2 klein |  | Lumberjack98 hat 80 Holz verkauft: +13.8 K Geld
+SIMBOT KAUF 4.19 Std Zone 8: pilzflug 3 für 545 (nach 1 min)
+SIMBOT KAUF 4.19 Std Zone 8: wind 4 für 545 (nach 0 min)
+SIMBOT KAUF 4.19 Std Zone 8: zinsen 5 für 2.22 K (nach 0 min)
+SIMBOT KAUF 4.19 Std Zone 8: zinsen 6 für 5.55 K (nach 0 min)
+MELD 251.8 klein |  | Deine Goldener Bart ist schon stärker. Aus dem Fund werden Axtsplitter.
+MELD 252.1 klein |  | Bot hat Teil 1 von 3 bezahlt: Planschfass. Die Baukapis legen los!
+SIMBOT NEU 4.20 Std Zone 8: Wunsch ziel2 1 (nach 2 min)
+LAUF - 252.6 min gold 51 Zone 7 wert 7 (4.0 min)
+MELD 253.5 klein |  | Im Wald fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier.
+SIMBOT NEU 4.22 Std Zone 8: Reihe flasche (nach 1 min)
+EREIGNIS 253.6 min klein sturbaum
+MELD 253.9 klein |  | Der sture Baum ist gefallen. Beleidigt! In seiner Nase steckte ein Krafttrank.
+MELD 254.8 klein |  | NEU IM SAMMELBUCH: Krafttrank!  (+2% Geld für immer, jetzt +54%)
+MELD 257.8 klein |  | Opas Auftrag geschafft! +902 Geld. Opa hat schon den nächsten.
+MELD 260.0 klein |  | Lumberjack98 hat 80 Holz verkauft: +21.7 K Geld
+MELD 260.0 klein |  | Lumberjack98 hat Werkbank auf Stufe 3 ausgebaut!
+SIMBOT NEU 4.33 Std Zone 8: Ausbau werkbank 3 (nach 7 min)
+SIMBOT KAUF 4.33 Std Zone 8:  für 3.10 K (nach 8 min)
+SIMBOT KAUF 4.33 Std Zone 8: fruchtzeit 5 für 545 (nach 0 min)
+SIMBOT KAUF 4.33 Std Zone 8: fruchtzeit 6 für 545 (nach 0 min)
+SIMBOT KAUF 4.33 Std Zone 8: goldfrucht 5 für 545 (nach 0 min)
+SIMBOT KAUF 4.33 Std Zone 8: goldfrucht 6 für 545 (nach 0 min)
+SIMBOT KAUF 4.33 Std Zone 8: atem 3 für 545 (nach 0 min)
+SIMBOT KAUF 4.33 Std Zone 8: ziel 4 für 545 (nach 0 min)
+SIMBOT KAUF 4.33 Std Zone 8: ereignis 5 für 799 (nach 0 min)
+SIMBOT NEU 4.33 Std Zone 8: Transport haken (nach 0 min)
+SIMBOT KAUF 4.33 Std Zone 8:  für 11.7 K (nach 0 min)
+SIMBOT KAUF 4.33 Std Zone 8: Mühle 24 für 8.95 K (nach 0 min)
+SIMBOT GELD 4.33 Std Zone 8: 318 da, 2 Wünsche, der billigste 10.9 K, Level fehlt 1
+VERSTECKT Tag 22 260.4 min: ["ecke0", "", "stiefel", "versteck", "ecke8", "verbAltes Karussell", "", ""]
+MELD 260.5 klein |  | Im Camp steht ein feiner Herr vor seinem Spiegel. Er behauptet, er sei der beste Holzfäller der Welt.
+SIMBOT NEU 4.34 Std Zone 8: Reihe rivale (nach 1 min)
+MELD 260.8 klein |  | Tipp: Der Sand in Zone 7 kitzelt. Lauf ruhig hinein, er spuckt dich wieder aus.
+MELD 260.8 klein |  | BOSSALARM in einer alten Zone! Bananenriese ist in Zone 2 aufgewacht. Er ist zäh, aber er lohnt sich!
+LAUF + 260.9 min Tag 22 Zone 8 boss 52 Zone 2 wert 7
+MELD 262.1 klein |  | Die Baukapis sind bereit: Glitzerkugel, Teil 2 von 3.
+MELD 262.9 klein |  | Geschafft! Zeigt es Kasimir von Span. Folge den Pfeilen am Boden!
+MELD 263.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Bananenholz doppelt bezahlt.
+MELD 263.8 klein |  | FRÜHLING-PFAD Stufe 8/10: 1 x Obsidian für jeden!
+MELD 264.1 klein |  | Die Baukapis sind bereit: Planschfass, Teil 2 von 3.
+MELD 264.5 klein |  | Bot hat Teil 2 von 3 bezahlt: Glitzerkugel. Die Baukapis legen los!
+SIMBOT NEU 4.41 Std Zone 8: Wunsch glitzerkugel 2 (nach 4 min)
+SIMBOT KAUF 4.41 Std Zone 8:  für 1.90 K (nach 5 min)
+LAUF - 264.9 min boss 52 Zone 2 wert 7 (4.0 min)
+EREIGNIS 265.6 min klein stoerer:tukan
+MELD 265.7 klein |  | Ein Tukan sitzt auf deinem Rucksack und pickt Späne vom Holz! Krachmacher oder Spritze!
+MELD 266.8 klein |  | Holzbank: +4.8 Zinsen
+MELD 268.0 klein |  | Lumberjack98 hat 78 Holz verkauft: +5.37 K Geld
+MELD 268.0 klein |  | Bot hat Teil 2 von 3 bezahlt: Planschfass. Die Baukapis legen los!
+SIMBOT NEU 4.47 Std Zone 8: Wunsch ziel2 2 (nach 3 min)
+SIMBOT KAUF 4.47 Std Zone 8:  für 6.30 K (nach 3 min)
+MELD 269.1 klein |  | Das Exportluftschiff ist gelandet! Es kauft 36 x Orchideenholz zum DREIFACHEN Preis (3 Minuten).
+MELD 269.8 klein |  | Holzqualität: 1 prächtig (x2), 43 schön (x1,4), 34 normal, 0 rissig.
+SIMBOT GELD 4.50 Std Zone 8: 1.03 K da, 2 Wünsche, der billigste 10.9 K, Level fehlt 1
+MELD 270.7 klein |  | Ein GOLDBAUM ist in Zone 6 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 270.8 min Tag 22 Zone 8 gold 53 Zone 6 wert 6
+MELD 272.4 klein |  | Ein WALD-ENT stapft durch Zone 8! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 272.5 min Tag 23 Zone 8 ent 54 Zone 8 wert 8
+VERSTECKT Tag 23 272.5 min: ["", "schwer", "verbAlter Drachen", "verbFlasche im Brunnen", "schwer", "ecke10", "", "ecke14"]
+MELD 272.7 klein |  | Lumberjack98 hat das Holzlager ausgebaut: Platz für 800 Stämme!
+SIMBOT NEU 4.54 Std Zone 8: Holzlager 3 (nach 5 min)
+SIMBOT KAUF 4.54 Std Zone 8:  für 1.17 K (nach 5 min)
+MELD 272.8 klein |  | Das Luftschiff fliegt weiter (0 von 36 geliefert).
+MELD 273.3 gross | LEVEL 16! | +311 Geld,  +1 Wertepunkt ([O])  ·  Zone 9 ist jetzt erlaubt!
+MELD 273.5 klein |  | Im Camp steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik.
+SIMBOT NEU 4.56 Std Zone 8: Reihe klangholz (nach 1 min)
+LAUF + 274.1 min Tag 23 Zone 8 juwel 55 Zone 6 wert 6
+MELD 274.1 klein |  | Der BLÜTENSCHELM hält sich die Augen zu! In einer der Knospen kichert es.
+MELD 274.6 klein |  | Der BLÜTENSCHELM hält sich die Augen zu! In einer der Knospen kichert es.
+LAUF - 274.8 min gold 53 Zone 6 wert 6 (4.0 min)
+MELD 275.3 klein |  | Der WÄCHTER von Zone 9 ist gefallen! Letzter Schlag: Lumberjack98. +934 Geld!  Die Hecke zu Zone 9 ist offen, hin und [E]!
+SIMBOT NEU 4.59 Std Zone 8: Wächter (nach 2 min)
+SIMBOT 4.59 Std: Wächter vor Zone 9 gefällt nach 119 s
+LAUF - 275.4 min riese (60.1 min)
+SIMBOT NEU 4.59 Std Zone 9: Zone 9 (nach 0 min)
+SIMBOT ZONE 9 nach 4.59 Std (lvl 15, werkzeug 20 Lava-Axt, rucksack 78)
+MELD 275.4 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 10! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 275.8 klein |  | Neue Bauplätze im Camp: Leuchtturm und Klausi. Danach kommt mehr.
+MELD 275.9 klein |  | ERFOLG: Tief im Dschungel!  +160
+LAUF - 276.5 min ent 54 Zone 8 wert 8 (4.0 min)
+MELD 276.5 klein |  | Die Baukapis sind bereit: Glitzerkugel, Teil 3 von 3.
+MELD 276.6 klein |  | Bootsbauerin Mara musste los und kommt später wieder.
+MELD 277.6 klein |  | Am Camprand stecken Pflöcke mit roten Bändern. Dort könnt ihr Schienen für eine Waldbahn legen.
+MELD 278.0 klein |  | Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten...
+LAUF - 278.1 min juwel 55 Zone 6 wert 6 (4.0 min)
+EREIGNIS 278.8 min GROSS gross:tausch
+EREIGNIS zurueck gross:tausch
+EREIGNIS 278.8 min klein foto:0
+MELD 278.9 klein |  | Opas Axt hat sich an das Holz von Zone 9 gewöhnt. Sie ist jetzt stärker.
+MELD 279.2 klein |  | Bot hat etwas für alle gekauft: Glitzerkugel!
+SIMBOT NEU 4.65 Std Zone 9: Wunsch glitzerkugel 0 (nach 4 min)
+SIMBOT GELD 4.67 Std Zone 9: 266 da, 6 Wünsche, der billigste 1.10 K, Level fehlt 2
+MELD 280.0 klein |  | Die Baukapis sind bereit: Planschfass, Teil 3 von 3.
+MELD 280.5 klein |  | Lumberjack98 ist jetzt Legende-Träger!
+MELD 280.5 klein |  | Lumberjack98 hat 78 Holz verkauft: +4.27 K Geld
+SIMBOT KAUF 4.68 Std Zone 9: Rucksack 25 für 1.10 K (nach 1 min)
+SIMBOT KAUF 4.68 Std Zone 9: Rucksack 26 für 1.71 K (nach 0 min)
+MELD 280.5 klein |  | Auf der Wiese beim Camp wird ein buntes Zelt aufgebaut. Der Zirkus kommt!
+SIMBOT NEU 4.68 Std Zone 9: Reihe festwiese (nach 1 min)
+MELD 281.9 klein |  | Edda fällt jetzt Bäume in Zone 9.
+MELD 283.4 klein |  | BOSSALARM! Kristallkoloss ist in Zone 7 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 283.5 min Tag 23 Zone 9 boss 63 Zone 7 wert 7
+VERSTECKT Tag 24 284.5 min: ["versteck", "", "", "", "versteck", "ecke11", "fern_treibsand", "", "verbGang unter den Wurzeln"]
+MELD 284.9 klein |  | Tipp: In der Harzküche (ab Zone 7) kochst du Fackeln, Seife, Leim und Bonbons. Umrühren macht den Kessel schneller.
+MELD 285.9 klein |  | Ein GOLDBAUM ist in Zone 8 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 286.0 min Tag 24 Zone 9 gold 64 Zone 8 wert 8
+LAUF - 287.4 min boss 63 Zone 7 wert 7 (3.9 min)
+MELD 287.9 klein |  | Lumberjack98 hat 84 Holz verkauft: +3.93 K Geld
+SIMBOT KAUF 4.80 Std Zone 9: Rucksack 27 für 2.65 K (nach 7 min)
+MELD 288.0 klein |  | MEISTERSCHAFT: Mahagonischlucht-Holz ★★  (+5 % Holzwert)
+SIMBOT NEU 4.81 Std Zone 9: Fund Gang unter den Wurzeln (nach 8 min)
+MELD 289.7 gross | TAGEBUCHSEITE 7 | Drücke [J] zum Lesen
+SIMBOT GELD 4.83 Std Zone 9: 4.09 K da, 6 Wünsche, der billigste 3.59 K, Level fehlt 2
+LAUF - 290.0 min gold 64 Zone 8 wert 8 (4.0 min)
+MELD 290.7 gross | TAGEBUCHSEITE 8 | Drücke [J] zum Lesen
+MELD 291.0 klein |  | Lumberjack98 hat eine Tagebuchseite gefunden! (8 / 12)  [J] lesen. +1 % Geld für immer.
+MELD 291.7 klein |  | Veredelt!  Schaden 41.6 K → 52.2 K
+SIMBOT KAUF 4.86 Std Zone 9: Axt 23 für 3.59 K (nach 4 min)
+EREIGNIS 293.2 min GROSS ufo
+MELD 293.2 klein |  | Was ist das für ein Licht am Himmel?
+LAUF + 293.2 min Tag 24 Zone 9 ufo
+MELD 293.5 klein |  | An manchen Abenden kommen jetzt Gäste an die Bühne und wünschen sich Lieder. Spielt sie, sie bringen seltene Geschenke mit!
+SIMBOT NEU 4.89 Std Zone 9: Reihe wunschabend (nach 5 min)
+MELD 293.5 klein |  | Alle Affen sind weg! Fünf Minuten lang klaut euch niemand Holz.
+MELD 294.0 klein |  | FRÜHLING-PFAD Stufe 10/10: 3 x Fundkiste für jeden!
+MELD 295.5 klein |  | Lumberjack98 hat 86 Holz verkauft: +11.9 K Geld
+SIMBOT NEU 4.92 Std Zone 9: Wikingeraxt (nach 2 min)
+SIMBOT KAUF 4.92 Std Zone 9: Axt 25 für 7.62 K (nach 4 min)
+MELD 296.3 klein |  | Bot hat etwas für alle gekauft: Planschfass!
+SIMBOT NEU 4.94 Std Zone 9: Wunsch ziel2 0 (nach 1 min)
+VERSTECKT Tag 25 296.4 min: ["fern_maulwurf", "ecke2", "", "versteck", "verbElsternnest", "knochen", "verbVersunkenes Dorf", "fern_loch8", "versteck"]
+MELD 297.0 klein |  | ROLLE FÄLLER: Stufe 24!  +1 % Schaden
+MELD 297.8 klein |  | Das Exportluftschiff ist gelandet! Es kauft 34 x Nebelholz zum DREIFACHEN Preis (3 Minuten).
+MELD 298.5 klein |  | Das Ufo bringt die Affen zurück. Sie sehen nicht erholt aus.
+MELD 299.4 klein |  | Der Leuchtturm hat kein Harz mehr. 2 Harz bringen ihn wieder zum Leuchten.
+LAUF + 299.5 min Tag 25 Zone 9 gold 65 Zone 7 wert 7
+MELD 299.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Gummibaum doppelt bezahlt.
+LAUF - 299.9 min ufo (6.7 min)
+SIMBOT GELD 5.00 Std Zone 9: 1.70 K da, 4 Wünsche, der billigste 4.73 K, Level fehlt 2
+SIMBOT axt=Selten z9 +5
+SIMBOT h=5 zone=9 lvl=15 geld=1.70 K werkzeug=25 Wikingeraxt rucksack=86 muehle=24 helfer=4 baeume=557 schlaege/baum=4.6 verkauf/min=1.14 K sonst/min=438
+SIMBOT MENGE h=5 zone=9 baeume=3560 holz=2683 gross=1338/1600 pfad=3094 von 3000
+SIMBOT VERDIENT h=5 gesamt=178273 preis1=10.67
+SIMBOT HELFER h=5 zone=9 crew=4 helfer/min=57 verkauf/min=1.14 K sonst/min=438 anteil=3.6% ["faeller L9", "faeller L9", "fahrer L5", "saeger L9"]
+SIMBOT HACKZEIT h=5 zone=9 1.18 Sekunden je Baum, Axt 21
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=8 level=15 axtlevel=18 wetz=0 fest=3.66 kraft=16 faeller=24 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=5 zone=9 mal 7.45, Bäume mal 9.27
+MESS alt 1.553 neu 1.502 max alt 2.37 neu 2.26
+SIMBOT SONST h=5 3x 2.50 K, 10x 350, 1x 3.50 K, 8x 150, 4x 250, 1x 950
+SIMBOT TECHNIK h=5 knoten=12782 verwaist=1 objekte=32358 dateien=7361 speicher=618.9 MB stand=37 KB in 3.6 ms
+SIMBOT WUCHS h=5 prog.fundbuero 79>7051, prog.tagebuch223 376>1580, prog.fk_platz 928>2101, meldungen.oft 312>1345, stationen._tc_c 1994>2808, stationen._tc_b 1994>2808, stationen._tc_m 1994>2808, fundbuero.alter 35>489, main.drops 44>495, main.drop_val 44>495, main.drop_zone 44>495, prog.domino214 0>411, prog.wald216 77>398, prog.upg_von 129>425, prog.upg 112>408, prog.momente 132>425, prog.book 155>427, prog.ereignisse 96>367, zonen._roh_cache 60>322, zonen._site_cache 56>286, prog.musiker 54>238, main.tree_hitter 2>162, stationen._tc_g 260>418, prog.bew 2>146, prog.hoch 40>178
+MELD 300.6 klein |  | Beim Camp nagen drei Biber an einem viel zu kleinen Stock. Sie könnten Holz gebrauchen.
+SIMBOT NEU 5.01 Std Zone 9: Reihe biber (nach 4 min)
+MELD 300.7 klein |  | DOMINO x20!  Lumberjack98 hat 20 Bäume auf einmal umgehauen!
+MELD 301.2 klein |  | BOSSALARM in einer alten Zone! Opa Eiche ist in Zone 4 aufgewacht. Er ist zäh, aber er lohnt sich!
+LAUF + 301.2 min Tag 25 Zone 9 boss 66 Zone 4 wert 8
+MELD 302.9 klein |  | Ein JUWELENBAUM ist in Zone 7 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 302.9 min Tag 25 Zone 9 juwel 67 Zone 7 wert 7
+LAUF - 303.5 min gold 65 Zone 7 wert 7 (4.0 min)
+MELD 303.7 klein |  | LEVEL 17!  +213 Geld,  +1 Wertepunkt ([O])
+MELD 303.7 klein |  | Das Luftschiff fliegt weiter (0 von 34 geliefert).
+LAUF - 305.2 min boss 66 Zone 4 wert 8 (4.0 min)
+MELD 305.9 klein |  | Lumberjack98 hat 86 Holz verkauft: +6.62 K Geld
+MELD 305.9 klein |  | Lumberjack98 hat Schmiede auf Stufe 4 ausgebaut!
+SIMBOT NEU 5.10 Std Zone 9: Ausbau schmiede 4 (nach 5 min)
+SIMBOT KAUF 5.10 Std Zone 9:  für 6.26 K (nach 10 min)
+SIMBOT KAUF 5.10 Std Zone 9: schaerfe 9 für 1.10 K (nach 0 min)
+SIMBOT KAUF 5.10 Std Zone 9: schaerfe 10 für 1.10 K (nach 0 min)
+SIMBOT KAUF 5.10 Std Zone 9: tempo 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 5.10 Std Zone 9: tempo 8 für 1.10 K (nach 0 min)
+SIMBOT KAUF 5.10 Std Zone 9: kritkraft 9 für 1.10 K (nach 0 min)
+MELD 306.7 klein |  | Opas Auftrag geschafft! +1.92 K Geld. Opa hat schon den nächsten.
+LAUF - 306.9 min juwel 67 Zone 7 wert 7 (3.9 min)
+EREIGNIS 307.6 min klein wasch:klau
+VERSTECKT Tag 26 308.4 min: ["stiefel", "stiefel", "", "stiefel", "", "stiefel", "schwer", "ecke14", ""]
+MELD 309.8 klein |  | Holzbank: +7.9 Zinsen
+SIMBOT GELD 5.17 Std Zone 9: 680 da, 8 Wünsche, der billigste 1.10 K, Level fehlt 1
+MELD 310.7 klein |  | Ein WALD-ENT stapft durch Zone 9! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 310.8 min Tag 26 Zone 9 ent 68 Zone 9 wert 9
+MELD 311.1 klein |  | You were a statue for a while. The birds decorated you with 1 things.
+MELD 312.4 klein |  | Ein GOLDBAUM ist in Zone 9 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 312.4 min Tag 26 Zone 9 gold 69 Zone 9 wert 9
+MELD 312.8 klein |  | Holzpreise: Tagesangebot heute Nebelholz, +25 % beim Verkaufen!
+MELD 313.5 klein |  | Im Camp steht jetzt eine große Tafel mit eurer Insel. Sie zeigt den Weg zum größten Konzert, das es je gab!
+SIMBOT NEU 5.22 Std Zone 9: Reihe inselkonzert (nach 8 min)
+MELD 313.6 klein |  | Ein Wunsch vom Zettelbaum ist erfüllt. Hol dir dort deinen Dank ab.
+MELD 314.1 klein |  | Lumberjack98 hat 84 Holz verkauft: +3.98 K Geld
+SIMBOT KAUF 5.24 Std Zone 9: kritkraft 10 für 1.10 K (nach 8 min)
+SIMBOT KAUF 5.24 Std Zone 9: combo 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 5.24 Std Zone 9: combo 8 für 1.10 K (nach 0 min)
+SIMBOT KAUF 5.24 Std Zone 9: domino 6 für 1.10 K (nach 0 min)
+SIMBOT KAUF 5.24 Std Zone 9: domino 7 für 1.10 K (nach 0 min)
+MELD 314.3 klein |  | Caught a hat! There was something in the brim.  +16 Geld, 1 Banane
+LAUF - 314.8 min ent 68 Zone 9 wert 9 (4.0 min)
+MELD 315.8 klein |  | NEUER REKORD!  Größte Dominokette: 33 von Lumberjack98
+LAUF - 316.4 min gold 69 Zone 9 wert 9 (4.0 min)
+MELD 319.2 gross | LEVEL 18! | +213 Geld,  +1 Wertepunkt ([O])  ·  Zone 10 ist jetzt erlaubt!
+MELD 319.3 klein |  | Kristallsichel zerlegt: +2 Axtsplitter
+SIMBOT GELD 5.33 Std Zone 9: 5.38 K da, 5 Wünsche, der billigste 4.73 K, Level fehlt 0
+EREIGNIS 320.3 min klein welt:regen
+VERSTECKT Tag 27 320.5 min: ["", "schwer", "ecke4", "schwer", "ecke9", "versteck", "ecke12", "schwer", "fern_klettern9"]
+MELD 321.1 gross | DSCHUNGELREGEN | Überall sprießen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.
+LAUF + 321.2 min Tag 27 Zone 9 welt:regen
+MELD 321.2 klein |  | Der PANZERTRÄGER hält seinen Schild vor sich und dreht sich langsam mit!
+SIMBOT NEU 5.36 Std Zone 9: Fund Ecke 9 a (nach 8 min)
+MELD 321.6 klein |  | Der WÄCHTER von Zone 10 ist gefallen! Letzter Schlag: Lumberjack98. +640 Geld!  Die Hecke zu Zone 10 ist offen, hin und [E]!
+SIMBOT NEU 5.36 Std Zone 9: Wächter (nach 0 min)
+SIMBOT 5.36 Std: Wächter vor Zone 10 gefällt nach 142 s
+MELD 321.6 klein |  | Neuer Fensterlook: Dschungeltempel! Einstellungen, Reiter Anzeige.
+SIMBOT NEU 5.36 Std Zone 10: Zone 10 (nach 0 min)
+SIMBOT ZONE 10 nach 5.36 Std (lvl 17, werkzeug 25 Wikingeraxt, rucksack 84)
+MELD 321.7 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 11! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 322.1 klein |  | Neue Bauplätze im Camp: Skulpturenpark und Riesenelefant. Danach kommt mehr.
+MELD 322.6 klein |  | NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!
+MELD 322.7 klein |  | NEU IM SAMMELBUCH: Dschungelpilz!  (+2% Geld für immer, jetzt +58%)
+MELD 323.4 klein |  | Caught a hat! There was something in the brim.  +16 Geld, 1 Banane
+MELD 323.4 klein |  | Bot hat Teil 1 von 3 bezahlt: Riesentrommel. Die Baukapis legen los!
+SIMBOT NEU 5.39 Std Zone 10: Wunsch ziel3 1 (nach 2 min)
+LAUF - 323.8 min welt:regen (2.7 min)
+MELD 325.1 klein |  | Lumberjack98 ist jetzt Legende-Fäller!
+MELD 325.7 klein |  | Das Ereignis ist vorbei.
+MELD 326.6 klein |  | Ein GOLDBAUM ist in Zone 10 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 326.6 min Tag 27 Zone 10 gold 71 Zone 10 wert 10
+MELD 326.8 klein |  | Lumberjack98 hat 84 Holz verkauft: +4.89 K Geld
+SIMBOT NEU 5.45 Std Zone 10: Opas Axt Stufe 3 (nach 3 min)
+MELD 326.8 klein |  | Diese Axt zerlegt man nicht. Sie ist viel zu lustig.
+MELD 326.8 klein |  | Lumberjack98 hat ausgebaut: Taverne, Stufe 3!
+SIMBOT NEU 5.45 Std Zone 10: Taverne Stufe 3 (nach 0 min)
+SIMBOT KAUF 5.45 Std Zone 10:  für 2.22 K (nach 3 min)
+SIMBOT KAUF 5.45 Std Zone 10: Rucksack 28 für 2.01 K (nach 0 min)
+MELD 328.3 klein |  | BOSSALARM in einer alten Zone! Kokoskanone ist in Zone 6 aufgewacht. Er ist zäh, aber er lohnt sich!
+LAUF + 328.4 min Tag 27 Zone 10 boss 72 Zone 6 wert 9
+MELD 328.7 klein |  | Edda fällt jetzt Bäume in Zone 10.
+MELD 329.9 klein |  | Ein JUWELENBAUM ist in Zone 8 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 330.0 min Tag 27 Zone 10 juwel 73 Zone 8 wert 8
+SIMBOT GELD 5.50 Std Zone 10: 1.54 K da, 6 Wünsche, der billigste 2.32 K, Level fehlt 2
+LAUF - 330.6 min gold 71 Zone 10 wert 10 (4.0 min)
+MELD 332.1 klein |  | Tipp: Im Labyrinth in Zone 10 irrt Gustav herum. Er hat es selbst gepflanzt. Führ ihn hinaus!
+LAUF - 332.3 min boss 72 Zone 6 wert 9 (4.0 min)
+MELD 332.4 klein |  | Heute ist Sommerfest! Am Platz stehen Bottiche mit Wasserbomben. Die Melonenmänner haben sich freiwillig gemeldet.
+VERSTECKT Tag 28 332.4 min: ["fern_tilda", "versteck", "versteck", "verbMurmelbahn", "stiefel", "", "versteck", "versteck", "schwer", "knochen"]
+MELD 333.5 klein |  | Am Platz hängt ein roter Kasten mit geheimen Aufträgen. Psst!
+SIMBOT NEU 5.56 Std Zone 10: Reihe auftrag (nach 7 min)
+LAUF - 334.0 min juwel 73 Zone 8 wert 8 (4.0 min)
+MELD 334.1 klein |  | Imker Moritz wartet am Holzhoftor und will Orchideenholz-Stämme (Zone 8).
+EREIGNIS 334.7 min klein zwischen:affen
+EREIGNIS zurueck zwischen:affen
+EREIGNIS 334.7 min klein welt:affenparty
+MELD 335.4 klein |  | Die Baukapis sind bereit: Riesentrommel, Teil 2 von 3.
+MELD 335.6 gross | AFFENPARTY | Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.
+LAUF + 335.6 min Tag 28 Zone 10 welt:affenparty
+MELD 337.1 klein |  | You were a statue for a while. The birds decorated you with 6 things.
+MELD 337.3 klein |  | Das Ereignis ist vorbei.
+LAUF - 337.4 min welt:affenparty (1.7 min)
+MELD 338.2 klein |  | Ein GOLDBAUM ist in Zone 10 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 338.2 min Tag 28 Zone 10 gold 74 Zone 10 wert 10
+MELD 339.8 klein |  | Ein WALD-ENT stapft durch Zone 10! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 339.9 min Tag 28 Zone 10 ent 75 Zone 10 wert 10
+SIMBOT GELD 5.67 Std Zone 10: 2.88 K da, 7 Wünsche, der billigste 2.32 K, Level fehlt 2
+MELD 340.3 klein |  | Edda ist jetzt Level 10 und arbeitet etwas schneller.
+MELD 340.3 gross | TAGEBUCHSEITE 9 | Drücke [J] zum Lesen
+SIMBOT 5.7 Std: neue Axt in der Hand: Selten Meckerliese Zone 1
+SIMBOT NEU 5.69 Std Zone 10: Fund Labyrinth aus Hecken (nach 8 min)
+LAUF - 342.2 min gold 74 Zone 10 wert 10 (4.0 min)
+MELD 343.3 klein |  | Lumberjack98 hat eine Tagebuchseite gefunden! (9 / 12)  [J] lesen. +1 % Geld für immer.
+LAUF - 343.9 min ent 75 Zone 10 wert 10 (4.0 min)
+MELD 344.3 klein |  | GROSSAUFTRAG GESCHAFFT! 1600 Stämme verkauft. +2.71 K Geld und eine Fundkiste für jeden!
+MELD 344.3 klein |  | Lumberjack98 hat 88 Holz verkauft: +14.0 K Geld
+SIMBOT NEU 5.74 Std Zone 10: Waffe Harzspritze (nach 3 min)
+SIMBOT KAUF 5.74 Std Zone 10:  für 4.18 K (nach 8 min)
+SIMBOT KAUF 5.74 Std Zone 10: Mühle 25 für 2.32 K (nach 0 min)
+SIMBOT KAUF 5.74 Std Zone 10: Rucksack 29 für 3.12 K (nach 0 min)
+SIMBOT KAUF 5.74 Std Zone 10: Mühle 26 für 3.71 K (nach 0 min)
+SIMBOT KAUF 5.74 Std Zone 10: Rucksack 30 für 4.84 K (nach 0 min)
+VERSTECKT Tag 29 344.4 min: ["schwer", "fern_schlange", "knochen", "", "schwer", "schwer", "", "fern_froesche", "ecke16", "stiefel"]
+EREIGNIS 345.4 min klein lichtung
+MELD 346.3 klein |  | Neues Blatt fürs Album: Mangrove (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!
+MELD 346.7 klein |  | BOSSALARM! Kristallkoloss ist in Zone 9 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 346.8 min Tag 29 Zone 10 boss 76 Zone 9 wert 9
+MELD 347.5 klein |  | Bot hat Teil 2 von 3 bezahlt: Riesentrommel. Die Baukapis legen los!
+SIMBOT NEU 5.79 Std Zone 10: Wunsch ziel3 2 (nach 3 min)
+MELD 349.3 klein |  | Eure Axt "Hedwig" ist jetzt Level 20!  +3 % Schaden für immer.
+SIMBOT GELD 5.83 Std Zone 10: 2.03 K da, 4 Wünsche, der billigste 5.93 K, Level fehlt 2
+MELD 350.0 klein |  | Ein JUWELENBAUM ist in Zone 8 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 350.1 min Tag 29 Zone 10 juwel 77 Zone 8 wert 8
+LAUF - 350.8 min boss 76 Zone 9 wert 9 (4.0 min)
+MELD 351.7 klein |  | Ein GOLDBAUM ist in Zone 8 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 351.8 min Tag 29 Zone 10 gold 78 Zone 8 wert 8
+MELD 351.8 gross | TAGEBUCHSEITE 10 | Drücke [J] zum Lesen
+MELD 351.9 klein |  | Lumberjack98 hat 92 Holz verkauft: +6.57 K Geld
+SIMBOT KAUF 5.87 Std Zone 10: Mühle 27 für 5.93 K (nach 4 min)
+MELD 352.4 klein |  | Holzqualität: 3 prächtig (x2), 53 schön (x1,4), 36 normal, 0 rissig.
+MELD 353.5 klein |  | Im Wald liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut.
+SIMBOT NEU 5.89 Std Zone 10: Reihe spiegelteich (nach 6 min)
+MELD 353.8 klein |  | LEVEL 19!  +240 Geld,  +1 Wertepunkt ([O])
+LAUF - 354.1 min juwel 77 Zone 8 wert 8 (4.0 min)
+MELD 355.1 klein |  | Lumberjack98 hat den Holzlaster ausgebaut: Platz für 100 Stämme!
+SIMBOT NEU 5.92 Std Zone 10: laster 3 (nach 2 min)
+SIMBOT KAUF 5.92 Std Zone 10:  für 3.32 K (nach 3 min)
+MELD 355.4 klein |  | DOMINO x22!  Lumberjack98 hat 22 Bäume auf einmal umgehauen!
+LAUF - 355.7 min gold 78 Zone 8 wert 8 (4.0 min)
+EREIGNIS 356.2 min GROSS riese:2
+RIESEN217 steht in Zone 10
+MELD 356.2 klein |  | A giant stands by the trail in zone 10: Wobblytooth House! The world map shows him.
+LAUF + 356.3 min Tag 29 Zone 10 riese
+VERSTECKT Tag 30 356.5 min: ["ecke1", "fern_brief", "stiefel", "ecke7", "ecke8", "ecke11", "fern_treibsand", "", "", "ecke19"]
+MELD 357.3 klein |  | Lumberjack98 hat 90 Holz verkauft: +12.2 K Geld
+MELD 357.3 klein |  | Bot hat Teil 1 von 3 bezahlt: Holztukan. Die Baukapis legen los!
+SIMBOT NEU 5.96 Std Zone 10: Wunsch tier_tukan 1 (nach 2 min)
+SIMBOT KAUF 5.96 Std Zone 10:  für 6.90 K (nach 2 min)
+SIMBOT KAUF 5.96 Std Zone 10: Mühle 28 für 9.49 K (nach 0 min)
+MELD 358.4 klein |  | FRÜHLING-PFAD Stufe 3/10: 1.38 K Geld!
+MELD 358.6 klein |  | Lumberjack98 hat einen Morgenrotbaum gefällt: 2 Edelholz!
+MELD 358.8 klein |  | Eine Goldkiste ist aus der Krone gefallen!
+MELD 359.5 klein |  | Die Baukapis sind bereit: Riesentrommel, Teil 3 von 3.
+SIMBOT GELD 6.00 Std Zone 10: 1.84 K da, 4 Wünsche, der billigste 6.30 K, Level fehlt 1
+SIMBOT axt=Selten z1 +0
+SIMBOT h=6 zone=10 lvl=18 geld=1.84 K werkzeug=25 Wikingeraxt rucksack=90 muehle=28 helfer=4 baeume=427 schlaege/baum=3.7 verkauf/min=849 sonst/min=451
+SIMBOT MENGE h=6 zone=10 baeume=4605 holz=3207 gross=1680/1600 pfad=1532 von 4600
+SIMBOT VERDIENT h=6 gesamt=206648 preis1=12.36
+SIMBOT HELFER h=6 zone=10 crew=4 helfer/min=67 verkauf/min=849 sonst/min=451 anteil=5.1% ["faeller L10", "faeller L10", "fahrer L5", "saeger L10"]
+SIMBOT HACKZEIT h=6 zone=10 0.93 Sekunden je Baum, Axt 38
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=18 axtlevel=19 wetz=0 fest=4.53 kraft=19 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.00
+SIMBOT BONI h=6 zone=10 mal 10.18, Bäume mal 11.57
+MESS alt 1.315 neu 1.281 max alt 1.96 neu 1.86
+SIMBOT SONST h=6 5x 2.00 K, 22x 250, 1x 1.50 K, 13x 100, 6x 200, 5x 150
+SIMBOT TECHNIK h=6 knoten=12842 verwaist=1 objekte=32587 dateien=7404 speicher=623.3 MB stand=42 KB in 4.5 ms
+SIMBOT WUCHS h=6 prog.fundbuero 79>7074, prog.fk_platz 928>2374, prog.tagebuch223 376>1559, meldungen.oft 312>1469, stationen._tc_src 3625>4763, stationen._tc_c 1994>2887, stationen._tc_b 1994>2887, stationen._tc_m 1994>2887, main.drops 44>491, main.drop_val 44>491, main.drop_zone 44>491, prog.wald216 77>497, prog.domino214 0>411, fundbuero.alter 35>397, prog.ereignisse 96>447, prog.book 155>501, zonen._roh_cache 60>384, zonen._site_cache 56>355, prog.upg 112>410, prog.upg_von 129>427, prog.momente 132>425, sammler.seit 1>274, prog.musiker 54>267, prog.spass169 39>217, prog.hoch 40>200
+MELD 360.1 gross | TAGEBUCHSEITE 11 | Drücke [J] zum Lesen
+MELD 361.4 klein |  | Neues Blatt fürs Album: Mangrove (bei Morgenrot).
+MELD 362.3 gross | TAGEBUCHSEITE 12 | Alle Seiten! Die Legende ist komplett.
+MELD 362.7 klein |  | Lumberjack98 hat 90 Holz verkauft: +4.73 K Geld
+MELD 362.7 klein |  | Bot hat etwas für alle gekauft: Riesentrommel!
+SIMBOT NEU 6.04 Std Zone 10: Wunsch ziel3 0 (nach 5 min)
+SIMBOT KAUF 6.04 Std Zone 10:  für 6.30 K (nach 5 min)
+MELD 363.2 klein |  | BOSSALARM! Opa Eiche ist in Zone 8 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 363.2 min Tag 30 Zone 10 boss 79 Zone 8 wert 8
+MELD 364.4 klein |  | Lumberjack98 hat jetzt einen längeren Bart! (Stufe 3)
+LAUF - 367.2 min boss 79 Zone 8 wert 8 (4.0 min)
+MELD 367.4 klein |  | NEUER REKORD!  Größte Dominokette: 43 von Lumberjack98
+VERSTECKT Tag 31 368.5 min: ["stiefel", "", "fern_streit", "", "fern_netz", "ecke10", "verbVersunkenes Dorf", "stiefel", "ecke17", "schwer"]
+EREIGNIS 368.7 min klein schwein
+LAUF + 368.7 min Tag 31 Zone 10 schwein
+MELD 369.3 klein |  | Die Baukapis sind bereit: Holztukan, Teil 2 von 3.
+LAUF - 369.6 min schwein (0.8 min)
+SIMBOT GELD 6.17 Std Zone 10: 4.81 K da, 4 Wünsche, der billigste 6.90 K, Level fehlt 1
+MELD 370.4 klein |  | Holzbank: +57 Zinsen
+SIMBOT NEU 6.18 Std Zone 10: Fund Ecke 10 a (nach 8 min)
+MELD 371.5 klein |  | Lumberjack98 hat 90 Holz verkauft: +6.71 K Geld
+MELD 371.5 klein |  | Bot hat Teil 2 von 3 bezahlt: Holztukan. Die Baukapis legen los!
+SIMBOT NEU 6.19 Std Zone 10: Wunsch tier_tukan 2 (nach 1 min)
+SIMBOT KAUF 6.19 Std Zone 10:  für 6.90 K (nach 9 min)
+MELD 371.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Teak doppelt bezahlt.
+MELD 372.3 klein |  | Das Exportluftschiff ist gelandet! Es kauft 38 x Mahagoni zum DREIFACHEN Preis (3 Minuten).
+MELD 373.4 klein |  | Holzpreise: Tagesangebot heute Kiefer, +25 % beim Verkaufen!
+MELD 373.5 klein |  | Im Camp steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!
+SIMBOT NEU 6.22 Std Zone 10: Reihe bandtour (nach 2 min)
+LAUF + 374.0 min Tag 31 Zone 10 gold 80 Zone 8 wert 8
+LAUF + 375.7 min Tag 31 Zone 10 juwel 81 Zone 8 wert 8
+MELD 376.1 gross | LEVEL 20! | +247 Geld + eine neue Axt für jeden,  +1 Wertepunkt ([O])  ·  Zone 11 ist jetzt erlaubt!
+MELD 376.4 klein |  | Das Luftschiff fliegt weiter (0 von 38 geliefert).
+MELD 377.3 klein |  | Ein WALD-ENT stapft durch Zone 8! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 377.3 min Tag 31 Zone 10 ent 82 Zone 8 wert 8
+LAUF - 378.0 min gold 80 Zone 8 wert 8 (4.0 min)
+MELD 378.7 klein |  | Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MELD 378.7 klein |  | Lumberjack98 zerschlägt einen Wurzelknoten! Noch 1.
+MELD 378.8 klein |  | Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MELD 379.0 klein |  | Der WÄCHTER von Zone 11 ist gefallen! Letzter Schlag: Lumberjack98. +741 Geld!  Die Hecke zu Zone 11 ist offen, hin und [E]!
+SIMBOT NEU 6.32 Std Zone 10: Wächter (nach 6 min)
+SIMBOT 6.32 Std: Wächter vor Zone 11 gefällt nach 168 s
+MELD 379.0 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 12! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 379.0 klein |  | KAPITEL 2 GESCHAFFT: Der Affenkönig! +503 Geld
+SIMBOT NEU 6.32 Std Zone 11: Zone 11 (nach 0 min)
+SIMBOT ZONE 11 nach 6.32 Std (lvl 19, werkzeug 25 Wikingeraxt, rucksack 90)
+MELD 379.3 klein |  | Das bleibt für immer dran: Affenorden, dein Stück aus Kapitel 2. Ablegen kannst du es am Kleiderschrank.
+MELD 379.5 klein |  | Neuer Bauplatz im Camp: Ruhmeshalle.
+MELD 379.6 klein |  | Bot hat Teil 1 von 3 bezahlt: Seifenblasen. Die Baukapis legen los!
+SIMBOT NEU 6.33 Std Zone 11: Wunsch seifenblasen 1 (nach 1 min)
+LAUF - 379.7 min juwel 81 Zone 8 wert 8 (4.0 min)
+MELD 379.7 klein |  | Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp.
+SIMBOT GELD 6.33 Std Zone 11: 2.05 K da, 11 Wünsche, der billigste 2.93 K, Level fehlt 2
+MELD 380.4 klein |  | Heute ist Laternenfest! Geht an den Laternen vorbei, dann gehen die Lampions an. Und schaut mal, wer euch nachläuft.
+VERSTECKT Tag 32 380.5 min: ["", "verbGarten der Nacht", "ecke5", "fern_ameisenbaer", "", "versteck", "", "", "stiefel", "fern_loch10", "ecke20"]
+MELD 380.5 klein |  | Ein dicker alter Baum im Camp ist hohl. Daraus wird jetzt das Rathaus, und ihr dürft wählen.
+SIMBOT NEU 6.34 Std Zone 11: Reihe rathaus (nach 1 min)
+MELD 380.6 klein |  | Holzbank: +112 Zinsen
+MELD 381.1 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Größter Baum" mit 21.3 m! Preisgeld: +101
+LAUF - 381.3 min ent 82 Zone 8 wert 8 (4.0 min)
+MELD 381.4 klein |  | Am Konzertbogen hängt ein neues Plakat. Die Leute freuen sich auf euch!
+EREIGNIS 381.9 min klein wunder:6
+MELD 383.1 klein |  | Da läuft dir ein Affe nach. Er hat etwas für dich!
+LAUF + 383.1 min Tag 32 Zone 11 boss 86 Zone 4 wert 10
+MELD 383.1 klein |  | BOSSALARM in einer alten Zone! Kristallkoloss ist in Zone 4 aufgewacht. Er ist zäh, aber er lohnt sich!
+MELD 383.5 klein |  | Die Baukapis sind bereit: Holztukan, Teil 3 von 3.
+MELD 383.7 klein |  | Opas Axt hat sich an das Holz von Zone 11 gewöhnt. Sie ist jetzt stärker.
+MELD 385.5 klein |  | Lumberjack98 hat 92 Holz verkauft: +13.4 K Geld
+MELD 385.5 klein |  | Lumberjack98 hat ausgebaut: Badehaus, Stufe 3!
+SIMBOT NEU 6.43 Std Zone 11: Badehaus Stufe 3 (nach 5 min)
+SIMBOT KAUF 6.43 Std Zone 11:  für 2.93 K (nach 6 min)
+SIMBOT KAUF 6.43 Std Zone 11: Rucksack 31 für 3.67 K (nach 0 min)
+SIMBOT KAUF 6.43 Std Zone 11: Rucksack 32 für 5.69 K (nach 0 min)
+MELD 386.0 klein |  | Ein GOLDBAUM ist in Zone 9 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 386.1 min Tag 32 Zone 11 gold 87 Zone 9 wert 9
+MELD 386.7 klein |  | Neues Blatt fürs Album: Lianenholz (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!
+LAUF - 387.1 min boss 86 Zone 4 wert 10 (4.0 min)
+MELD 387.6 klein |  | Da läuft dir ein Affe nach. Er hat etwas für dich!
+MELD 389.7 klein |  | Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Kettensägenbank im Viertel Handwerk und wirfst sie selbst an!
+SIMBOT GELD 6.50 Std Zone 11: 6.35 K da, 5 Wünsche, der billigste 6.90 K, Level fehlt 2
+LAUF - 390.1 min gold 87 Zone 9 wert 9 (4.0 min)
+MELD 391.5 klein |  | Die Baukapis sind bereit: Seifenblasen, Teil 2 von 3.
+MELD 391.6 klein |  | Bot hat etwas für alle gekauft: Holztukan!
+SIMBOT NEU 6.53 Std Zone 11: Wunsch tier_tukan 0 (nach 6 min)
+VERSTECKT Tag 33 392.5 min: ["", "", "fern_pilzlift", "fern_klettern4", "", "", "", "ecke15", "", "ecke18", ""]
+EREIGNIS 392.5 min klein sonder:rueck
+MELD 392.5 klein |  | Tschüss zusammen! Heute ist Rückwärtstag. Alle laufen verkehrt herum.
+MELD 392.7 klein |  | MEISTERSCHAFT: Lianendickicht-Holz ★★  (+5 % Holzwert)
+MELD 393.5 klein |  | Am Angelteich liegt ein dickes Tau. Die Affen warten schon auf der anderen Seite.
+SIMBOT NEU 6.56 Std Zone 11: Reihe tauziehen (nach 2 min)
+MELD 394.0 klein |  | Ein JUWELENBAUM ist in Zone 9 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 394.1 min Tag 33 Zone 11 juwel 88 Zone 9 wert 9
+MELD 394.4 klein |  | Lumberjack98 hat 96 Holz verkauft: +19.5 K Geld
+MELD 394.4 klein |  | Bot hat Teil 2 von 3 bezahlt: Seifenblasen. Die Baukapis legen los!
+SIMBOT NEU 6.57 Std Zone 11: Wunsch seifenblasen 2 (nach 1 min)
+SIMBOT KAUF 6.57 Std Zone 11:  für 7.40 K (nach 3 min)
+SIMBOT KAUF 6.57 Std Zone 11: Mühle 29 für 7.44 K (nach 0 min)
+MELD 395.6 klein |  | Das Exportluftschiff ist gelandet! Es kauft 40 x Mangrove zum DREIFACHEN Preis (3 Minuten).
+MELD 395.7 klein |  | Holzqualität: 2 prächtig (x2), 57 schön (x1,4), 37 normal, 0 rissig.
+LAUF - 398.0 min juwel 88 Zone 9 wert 9 (3.9 min)
+MELD 398.7 klein |  | Lumberjack98 hat Rucksackladen auf Stufe 4 ausgebaut!
+SIMBOT NEU 6.65 Std Zone 11: Ausbau rucksack 4 (nach 4 min)
+SIMBOT KAUF 6.65 Std Zone 11:  für 6.26 K (nach 4 min)
+SIMBOT KAUF 6.65 Std Zone 11: taschen 13 für 1.10 K (nach 0 min)
+MELD 398.8 klein |  | Das Luftschiff fliegt weiter (0 von 40 geliefert).
+SIMBOT GELD 6.67 Std Zone 11: 1.25 K da, 9 Wünsche, der billigste 1.10 K, Level fehlt 2
+MELD 401.8 klein |  | Tipp: In der Ruhmeshalle (ab Zone 11) stehen eure Rekorde. Wer einen bricht, ist 10 Minuten berühmt: +8 % Schaden.
+MELD 402.8 klein |  | Lumberjack98 hat 98 Holz verkauft: +29.4 K Geld
+SIMBOT KAUF 6.71 Std Zone 11: taschen 14 für 1.10 K (nach 4 min)
+SIMBOT KAUF 6.71 Std Zone 11: taschen 15 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: taschen 16 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: doppelt 10 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: doppelt 11 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: doppelt 12 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: glueck 10 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: glueck 11 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: glueck 12 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: goldnase 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: goldnase 8 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: magnetplus 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: magnetplus 8 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.71 Std Zone 11: Rucksack 33 für 8.82 K (nach 0 min)
+MELD 402.8 klein |  | Veredelt!  Schaden 478 K → 600 K
+SIMBOT KAUF 6.71 Std Zone 11: Axt 28 für 9.61 K (nach 0 min)
+MELD 402.9 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Bester Verkauf" mit 29.4 K Geld! Preisgeld: +104
+EREIGNIS 403.5 min klein welt:goldregen
+MELD 404.3 gross | GOLDREGEN | Goldene Blätter fallen vom Himmel. Sammelt das Goldholz ein!
+LAUF + 404.4 min Tag 33 Zone 11 welt:goldregen
+VERSTECKT Tag 34 404.5 min: ["versteck", "fern_telefon", "schwer", "ecke6", "knochen", "", "schwer", "fern_maschine", "ecke16", "verbLabyrinth aus Hecken", ""]
+MELD 404.8 klein |  | Opas Auftrag geschafft! +2.33 K Geld. Opa hat schon den nächsten.
+LAUF + 405.1 min Tag 34 Zone 11 gold 89 Zone 9 wert 9
+LAUF - 405.7 min welt:goldregen (1.3 min)
+MELD 406.4 klein |  | Die Baukapis sind bereit: Seifenblasen, Teil 3 von 3.
+MELD 406.7 klein |  | BOSSALARM! Opa Eiche ist in Zone 9 erwacht! Alle hin, sonst heilt er sich!
+SIMBOT NEU 6.78 Std Zone 11: Fund Schildkröte Trude (nach 8 min)
+LAUF + 406.8 min Tag 34 Zone 11 boss 90 Zone 9 wert 9
+MELD 406.8 klein |  | Lumberjack98 hat 104 Holz verkauft: +27.1 K Geld
+MELD 406.8 klein |  | Bot hat Teil 1 von 3 bezahlt: Holzkrokodil. Die Baukapis legen los!
+SIMBOT NEU 6.78 Std Zone 11: Wunsch tier_krokodil 1 (nach 0 min)
+SIMBOT KAUF 6.78 Std Zone 11:  für 6.90 K (nach 4 min)
+MELD 406.8 klein |  | Bot hat etwas für alle gekauft: Seifenblasen!
+SIMBOT NEU 6.78 Std Zone 11: Wunsch seifenblasen 0 (nach 0 min)
+SIMBOT KAUF 6.78 Std Zone 11:  für 7.40 K (nach 0 min)
+MELD 407.8 klein |  | FRÜHLING-PFAD Stufe 6/10: 1 x Tempeljuwel für jeden!
+MELD 408.5 klein |  | LEVEL 21!  +259 Geld,  +1 Wertepunkt ([O])
+MELD 408.5 klein |  | Ein WALD-ENT stapft durch Zone 11! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 408.6 min Tag 34 Zone 11 ent 91 Zone 11 wert 11
+LAUF - 409.1 min gold 89 Zone 9 wert 9 (4.0 min)
+SIMBOT GELD 6.83 Std Zone 11: 21.6 K da, 3 Wünsche, der billigste 11.9 K, Level fehlt 1
+MELD 410.1 klein |  | Lumberjack98 hat Sägemühle auf Stufe 4 ausgebaut!
+SIMBOT NEU 6.83 Std Zone 11: Ausbau muehle 4 (nach 3 min)
+SIMBOT KAUF 6.83 Std Zone 11:  für 6.26 K (nach 3 min)
+SIMBOT KAUF 6.83 Std Zone 11: preis 19 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: preis 20 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: preis 21 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: preis 22 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: preis 23 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: preis 24 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: nachtschicht 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: nachtschicht 8 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: zinsen 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: treue 4 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: rinde 6 für 1.10 K (nach 0 min)
+SIMBOT KAUF 6.83 Std Zone 11: rinde 7 für 1.10 K (nach 0 min)
+LAUF - 410.8 min boss 90 Zone 9 wert 9 (4.0 min)
+MELD 410.8 klein |  | Holzbank: +53 Zinsen
+LAUF - 412.6 min ent 91 Zone 11 wert 11 (4.0 min)
+MELD 413.5 klein |  | An einem Tor vom Camp hängt jetzt ein Bilderrahmen. Wer macht das beste Foto der Woche?
+SIMBOT NEU 6.89 Std Zone 11: Reihe fotowett (nach 3 min)
+MELD 413.8 klein |  | Tipp: In Zone 11 übt Knorbert, ein Baum mit einer Axt. Er möchte Menschen fällen. Stell dich ruhig hin, du landest im Laub.
+EREIGNIS 414.5 min klein wasch:aerger
+MELD 416.2 klein |  | Lumberjack98 hat 104 Holz verkauft: +24.6 K Geld
+SIMBOT KAUF 6.94 Std Zone 11: zinsen 8 für 2.75 K (nach 6 min)
+SIMBOT NEU 6.94 Std Zone 11: Mondsichelaxt (nach 3 min)
+SIMBOT KAUF 6.94 Std Zone 11: Axt 30 für 20.4 K (nach 0 min)
+MELD 416.4 klein |  | Neues Thema beim Fotowettbewerb: Kapi ganz groß.
+VERSTECKT Tag 35 416.4 min: ["ecke0", "ecke3", "verbAlter Drachen", "verbFlasche im Brunnen", "fern_windrad", "stiefel", "ecke13", "knochen", "verbGang unter den Wurzeln", "", "stiefel"]
+MELD 416.8 klein |  | DOMINO x40!  Lumberjack98 hat 40 Bäume auf einmal umgehauen!
+LAUF + 417.7 min Tag 35 Zone 11 gold 92 Zone 10 wert 10
+MELD 418.8 klein |  | Die Baukapis sind bereit: Holzkrokodil, Teil 2 von 3.
+MELD 419.4 klein |  | Das Exportluftschiff ist gelandet! Es kauft 42 x Lianenholz zum DREIFACHEN Preis (3 Minuten).
+MELD 419.7 klein |  | Bot hat Teil 2 von 3 bezahlt: Holzkrokodil. Die Baukapis legen los!
+SIMBOT NEU 7.00 Std Zone 11: Wunsch tier_krokodil 2 (nach 4 min)
+SIMBOT GELD 7.00 Std Zone 11: 10.2 K da, 3 Wünsche, der billigste 11.9 K, Level fehlt 1
+SIMBOT axt=Selten z1 +0
+SIMBOT h=7 zone=11 lvl=20 geld=10.2 K werkzeug=30 Mondsichelaxt rucksack=104 muehle=29 helfer=4 baeume=461 schlaege/baum=4.2 verkauf/min=2.13 K sonst/min=651
+SIMBOT MENGE h=7 zone=11 baeume=5845 holz=3881 gross=674/2400 pfad=3375 von 4600
+SIMBOT VERDIENT h=7 gesamt=265763 preis1=15.20
+SIMBOT HELFER h=7 zone=11 crew=4 helfer/min=167 verkauf/min=2.13 K sonst/min=651 anteil=6.0% ["faeller L10", "faeller L10", "fahrer L6", "saeger L10"]
+SIMBOT HACKZEIT h=7 zone=11 1.01 Sekunden je Baum, Axt 38
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=20 axtlevel=19 wetz=0 fest=4.62 kraft=21 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=7 zone=11 mal 11.90, Bäume mal 14.27
+MESS alt 1.794 neu 1.724 max alt 2.55 neu 2.42
+SIMBOT SONST h=7 20x 300, 1x 5.50 K, 2x 2.50 K, 19x 250, 18x 150, 12x 200
+SIMBOT TECHNIK h=7 knoten=13030 verwaist=1 objekte=32974 dateien=7438 speicher=628.6 MB stand=47 KB in 4.0 ms
+SIMBOT WUCHS h=7 prog.fundbuero 79>7076, prog.fk_platz 928>2562, meldungen.oft 312>1611, stationen._tc_src 3625>4795, prog.tagebuch223 376>1543, stationen._tc_m 1994>2942, stationen._tc_b 1994>2942, stationen._tc_c 1994>2942, prog.momente 132>590, prog.wald216 77>533, fundbuero.alter 35>473, main.drop_zone 44>480, main.drop_val 44>480, main.drops 44>480, prog.ereignisse 96>517, prog.domino214 0>411, zonen._roh_cache 60>436, sammler.seit 1>375, prog.ruhm 0>370, prog.book 155>513, zonen._site_cache 56>396, prog.upg 112>412, prog.upg_von 129>429, prog.musiker 54>295, guete.drop_q 0>234
+MELD 420.8 klein |  | Holzbank: +169 Zinsen
+MELD 421.1 klein |  | Ein JUWELENBAUM ist in Zone 9 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 421.1 min Tag 35 Zone 11 juwel 93 Zone 9 wert 9
+LAUF - 421.7 min gold 92 Zone 10 wert 10 (4.0 min)
+MELD 422.8 klein |  | Caught a hat! There was something in the brim.  +23 Geld, 1 Banane
+MELD 423.8 klein |  | Das Luftschiff fliegt weiter (0 von 42 geliefert).
+LAUF - 425.1 min juwel 93 Zone 9 wert 9 (4.0 min)
+MELD 426.1 klein |  | Lumberjack98 hat 104 Holz verkauft: +55.8 K Geld
+SIMBOT KAUF 7.10 Std Zone 11: Mühle 30 für 11.9 K (nach 6 min)
+SIMBOT KAUF 7.10 Std Zone 11: Mühle 31 für 19.0 K (nach 0 min)
+SIMBOT KAUF 7.10 Std Zone 11: Mühle 32 für 30.5 K (nach 0 min)
+MELD 426.8 klein |  | MEISTERSCHAFT: Lianendickicht-Holz ★★★  (+5 % Holzwert)
+EREIGNIS 427.3 min GROSS welt:ausbruch
+SIMBOT NEU 7.13 Std Zone 11: Fund Kullers Turm (nach 8 min)
+MELD 428.0 klein |  | Lumberjack98 hat Garage auf Stufe 4 ausgebaut!
+SIMBOT NEU 7.13 Std Zone 11: Ausbau garage 4 (nach 0 min)
+SIMBOT KAUF 7.13 Std Zone 11:  für 6.26 K (nach 2 min)
+SIMBOT KAUF 7.13 Std Zone 11: laufen 9 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.13 Std Zone 11: laufen 10 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.13 Std Zone 11: sprung 6 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.13 Std Zone 11: sprung 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.13 Std Zone 11: pilzflug 4 für 1.10 K (nach 0 min)
+MELD 428.2 gross | VULKANAUSBRUCH | Der Vulkan spuckt glühende Steine! Sie kühlen zu wertvollem Obsidian ab. Lauft hin und sammelt!
+LAUF + 428.2 min Tag 35 Zone 11 welt:ausbruch
+VERSTECKT Tag 36 428.4 min: ["", "versteck", "", "fern_klettern4", "knochen", "knochen", "stiefel", "ecke15", "versteck", "", "fern_krimi"]
+MELD 428.8 gross | LEVEL 22! | +331 Geld,  +1 Wertepunkt ([O])  ·  Zone 12 ist jetzt erlaubt!
+MELD 429.8 klein |  | FRÜHLING-PFAD Stufe 8/10: 1 x Obsidian für jeden!
+SIMBOT GELD 7.17 Std Zone 11: 1.33 K da, 4 Wünsche, der billigste 1.10 K, Level fehlt 0
+LAUF - 430.4 min welt:ausbruch (2.2 min)
+MELD 430.8 klein |  | BOSSALARM in einer alten Zone! Bananenriese ist in Zone 6 aufgewacht. Er ist zäh, aber er lohnt sich!
+LAUF + 430.8 min Tag 36 Zone 11 boss 94 Zone 6 wert 10
+MELD 431.1 klein |  | You were a statue for a while. The birds decorated you with 2 things.
+MELD 431.4 klein |  | Der EULENBAUM starrt euch an! Wer sich bewegt, wird weggepustet.
+MELD 431.5 klein |  | Bodo hat 4 Rohstoffe ins Regal geräumt.
+MELD 431.5 klein |  | Edda hat 4 Rohstoffe ins Regal geräumt.
+MELD 431.7 klein |  | Bodo hat 4 Rohstoffe ins Regal geräumt.
+MELD 431.7 klein |  | Edda hat 4 Rohstoffe ins Regal geräumt.
+MELD 431.7 klein |  | Die Baukapis sind bereit: Holzkrokodil, Teil 3 von 3.
+MELD 431.8 klein |  | Der EULENBAUM starrt euch an! Wer sich bewegt, wird weggepustet.
+MELD 432.0 klein |  | Der WÄCHTER von Zone 12 ist gefallen! Letzter Schlag: Lumberjack98. +992 Geld!  Die Hecke zu Zone 12 ist offen, hin und [E]!
+SIMBOT NEU 7.20 Std Zone 11: Wächter (nach 4 min)
+SIMBOT 7.20 Std: Wächter vor Zone 12 gefällt nach 194 s
+MELD 432.0 klein |  | In Zone 12 ist vieles billiger. Für eure letzten Einkäufe bekommt ihr 31.3 K Geld zurück.
+SIMBOT NEU 7.20 Std Zone 12: Zone 12 (nach 0 min)
+SIMBOT ZONE 12 nach 7.20 Std (lvl 21, werkzeug 30 Mondsichelaxt, rucksack 106)
+MELD 432.1 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 13! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 432.1 klein |  | Edda hat 3 Rohstoffe ins Regal geräumt.
+MELD 432.5 klein |  | Ein GOLDBAUM ist in Zone 11 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 432.5 min Tag 36 Zone 12 gold 96 Zone 11 wert 11
+MELD 432.6 klein |  | Edda hat 3 Rohstoffe ins Regal geräumt.
+MELD 432.8 klein |  | Bot hat etwas für alle gekauft: Holzkrokodil!
+SIMBOT NEU 7.21 Std Zone 12: Wunsch tier_krokodil 0 (nach 1 min)
+MELD 433.0 klein |  | Neue Bauplätze im Camp: Wettbewerb und Kugelbahn. Danach kommt mehr.
+MELD 433.1 klein |  | NEU IM SAMMELBUCH: Obsidian!  (+2% Geld für immer, jetzt +68%)
+MELD 433.5 klein |  | Am Fahnenmast stehen Farben. Dort könnt ihr eure eigene Flagge malen.
+SIMBOT NEU 7.22 Std Zone 12: Reihe flagge (nach 1 min)
+MELD 433.9 klein |  | Edda hat 1 Rohstoffe ins Regal geräumt.
+MELD 434.0 klein |  | Bodo hat 2 Rohstoffe ins Regal geräumt.
+MELD 434.2 klein |  | You were a statue for a while. The birds decorated you with 2 things.
+MELD 434.3 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Größter Baum" mit 22.5 m! Preisgeld: +135
+MELD 434.5 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Bester Verkauf" mit 55.8 K Geld! Preisgeld: +135
+LAUF - 434.8 min boss 94 Zone 6 wert 10 (4.0 min)
+MELD 436.1 klein |  | Eure Axt "Hedwig" ist jetzt Level 21!  +3 % Schaden für immer.
+LAUF - 436.5 min gold 96 Zone 11 wert 11 (4.0 min)
+MELD 436.6 klein |  | Lumberjack98 hat 106 Holz verkauft: +18.3 K Geld
+SIMBOT KAUF 7.28 Std Zone 12: wind 5 für 1.10 K (nach 4 min)
+SIMBOT KAUF 7.28 Std Zone 12: Rucksack 34 für 6.70 K (nach 0 min)
+SIMBOT NEU 7.28 Std Zone 12: Fähigkeit Erdstampfer 1 (nach 3 min)
+SIMBOT KAUF 7.28 Std Zone 12:  für 18.3 K (nach 0 min)
+SIMBOT KAUF 7.28 Std Zone 12: Rucksack 35 für 10.4 K (nach 0 min)
+MELD 439.1 klein |  | Edda fällt jetzt Bäume in Zone 12.
+SIMBOT GELD 7.33 Std Zone 12: 15.0 K da, 4 Wünsche, der billigste 16.1 K, Level fehlt 2
+EREIGNIS 440.3 min klein welt:gewitter
+VERSTECKT Tag 37 440.5 min: ["fern_tilda", "fern_telefon", "fern_pilzlift", "verbMurmelbahn", "", "fern_domino", "", "fern_loch8", "", "stiefel", "ecke21", ""]
+MELD 441.1 gross | GEWITTER | Blitze fällen Bäume! Steht nicht drunter... oder doch, für Domino!
+LAUF + 441.2 min Tag 37 Zone 12 welt:gewitter
+MELD 442.1 klein |  | Holzbank: +255 Zinsen
+MELD 443.1 klein |  | Lumberjack98 hat 110 Holz verkauft: +37.5 K Geld
+SIMBOT KAUF 7.38 Std Zone 12: Rucksack 36 für 16.1 K (nach 7 min)
+SIMBOT KAUF 7.38 Std Zone 12: Mühle 33 für 23.9 K (nach 0 min)
+LAUF - 443.2 min welt:gewitter (2.0 min)
+MELD 443.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Lianenholz doppelt bezahlt.
+SIMBOT NEU 7.41 Std Zone 12: Fund Klopfender Knoten (nach 8 min)
+MELD 444.8 klein |  | Bot hat Teil 1 von 3 bezahlt: Holzaffe. Die Baukapis legen los!
+SIMBOT NEU 7.41 Std Zone 12: Wunsch tier_affe 1 (nach 0 min)
+MELD 445.1 klein |  | MEISTERSCHAFT: Ebenholzhöhen-Holz ★★  (+5 % Holzwert)
+MELD 445.6 klein |  | Das Exportluftschiff ist gelandet! Es kauft 40 x Mangrove zum DREIFACHEN Preis (3 Minuten).
+MELD 447.3 klein |  | Ein GOLDBAUM ist in Zone 12 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 447.3 min Tag 37 Zone 12 gold 97 Zone 12 wert 12
+MELD 447.4 klein |  | Lumberjack98 hat Werkbank auf Stufe 4 ausgebaut!
+SIMBOT NEU 7.46 Std Zone 12: Ausbau werkbank 4 (nach 3 min)
+SIMBOT KAUF 7.46 Std Zone 12:  für 6.26 K (nach 3 min)
+SIMBOT KAUF 7.46 Std Zone 12: fruchtzeit 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.46 Std Zone 12: fruchtzeit 8 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.46 Std Zone 12: goldfrucht 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.46 Std Zone 12: goldfrucht 8 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.46 Std Zone 12: ereignis 6 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.46 Std Zone 12: ereignis 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.46 Std Zone 12: atem 4 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.46 Std Zone 12: ziel 5 für 1.10 K (nach 0 min)
+MELD 448.1 klein |  | DOMINO x23!  Lumberjack98 hat 23 Bäume auf einmal umgehauen!
+MELD 448.9 klein |  | BOSSALARM in einer alten Zone! Goldener Urbaum ist in Zone 1 aufgewacht. Er ist zäh, aber er lohnt sich!
+LAUF + 449.0 min Tag 37 Zone 12 boss 98 Zone 1 wert 11
+SIMBOT GELD 7.50 Std Zone 12: 4.09 K da, 3 Wünsche, der billigste 38.2 K, Level fehlt 2
+MELD 450.6 klein |  | Ein JUWELENBAUM ist in Zone 10 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 450.7 min Tag 37 Zone 12 juwel 99 Zone 10 wert 10
+MELD 451.1 klein |  | Lumberjack98 hat 112 Holz verkauft: +102 K Geld
+SIMBOT NEU 7.52 Std Zone 12: Transport kapi (nach 4 min)
+SIMBOT KAUF 7.52 Std Zone 12:  für 73.6 K (nach 4 min)
+MELD 451.1 klein |  | Holzmarkt: Kiefer ist gerade heiß begehrt (x1.26)!
+LAUF - 451.4 min gold 97 Zone 12 wert 12 (4.1 min)
+VERSTECKT Tag 38 452.4 min: ["fern_maulwurf", "", "fern_streit", "", "ecke9", "verbOpas Brotdose", "ecke12", "knochen", "knochen", "knochen", "schwer", ""]
+LAUF - 453.0 min boss 98 Zone 1 wert 11 (4.0 min)
+MELD 453.5 klein |  | Beim Camp ist jetzt ein kleiner Fußballplatz. Gespielt wird mit einem Kürbis!
+SIMBOT NEU 7.56 Std Zone 12: Reihe kuerbisball (nach 2 min)
+MELD 454.1 klein |  | Dschungelzahn zerlegt: +1 Axtsplitter
+LAUF - 454.7 min juwel 99 Zone 10 wert 10 (4.0 min)
+MELD 455.0 klein |  | LEVEL 23!  +346 Geld,  +1 Wertepunkt ([O])
+EREIGNIS 455.3 min klein wasch:bass
+MELD 456.1 klein |  | Lumberjack98 hat 113 Holz verkauft: +11.4 K Geld
+SIMBOT KAUF 7.60 Std Zone 12: Mühle 34 für 38.2 K (nach 5 min)
+MELD 456.8 klein |  | Die Baukapis sind bereit: Holzaffe, Teil 2 von 3.
+MELD 456.9 klein |  | Bot hat Teil 2 von 3 bezahlt: Holzaffe. Die Baukapis legen los!
+SIMBOT NEU 7.62 Std Zone 12: Wunsch tier_affe 2 (nach 3 min)
+MELD 457.1 klein |  | Holzpreise: Tagesangebot heute Bananenholz, +25 % beim Verkaufen!
+MELD 458.2 klein |  | Ein WALD-ENT stapft durch Zone 11! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 458.3 min Tag 38 Zone 12 ent 100 Zone 11 wert 11
+MELD 459.9 klein |  | Ein GOLDBAUM ist in Zone 12 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 459.9 min Tag 38 Zone 12 gold 101 Zone 12 wert 12
+SIMBOT GELD 7.67 Std Zone 12: 12.6 K da, 3 Wünsche, der billigste 52.5 K, Level fehlt 1
+MELD 460.1 klein |  | FRÜHLING-PFAD Stufe 10/10: 3 x Fundkiste für jeden!
+MELD 460.5 klein |  | Lumberjack98 hat Helfermarkt auf Stufe 4 ausgebaut!
+SIMBOT NEU 7.67 Std Zone 12: Ausbau huette 4 (nach 4 min)
+SIMBOT KAUF 7.67 Std Zone 12:  für 6.26 K (nach 4 min)
+MELD 460.5 klein |  | Trudi gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.
+SIMBOT KAUF 7.67 Std Zone 12:  für 245 (nach 0 min)
+SIMBOT KAUF 7.67 Std Zone 12: affenfreund 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.67 Std Zone 12: affenfreund 8 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.67 Std Zone 12: laune 4 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.67 Std Zone 12: papagei 6 für 1.10 K (nach 0 min)
+SIMBOT KAUF 7.67 Std Zone 12: papagei 7 für 1.10 K (nach 0 min)
+LAUF - 462.3 min ent 100 Zone 11 wert 11 (4.0 min)
+MELD 463.1 klein |  | NEU IM SAMMELBUCH: Holzfällerlehrling!  (+2% Geld für immer, jetzt +72%)
+LAUF - 464.0 min gold 101 Zone 12 wert 12 (4.0 min)
+VERSTECKT Tag 39 464.5 min: ["schwer", "", "", "versteck", "versteck", "fern_hecken", "versteck", "", "stiefel", "verbLabyrinth aus Hecken", "", "versteck"]
+MELD 465.1 klein |  | Lumberjack98 hat 113 Holz verkauft: +27.2 K Geld
+MELD 465.1 klein |  | Trudi zieht auf Erkundung in den Dschungel! Zurück in etwa 7 Minuten.
+SIMBOT KAUF 7.75 Std Zone 12: trupp 4 für 1.10 K (nach 5 min)
+SIMBOT KAUF 7.75 Std Zone 12: trupp_zeit 4 für 1.10 K (nach 0 min)
+MELD 466.1 klein |  | Kristallsichel zerlegt: +1 Axtsplitter
+MELD 467.8 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Bester Verkauf" mit 102 K Geld! Preisgeld: +142
+EREIGNIS 467.9 min klein zwischen:liane
+EREIGNIS zurueck zwischen:liane
+EREIGNIS 467.9 min klein sonder:musical
+MELD 467.9 klein |  | Heute ist Musicaltag! Alle singen, statt zu reden. Dreimal am Tag singt das ganze Camp.
+SIMBOT NEU 7.81 Std Zone 12: Fund Große Kuckucksuhr (nach 8 min)
+MELD 468.9 klein |  | Die Baukapis sind bereit: Holzaffe, Teil 3 von 3.
+MELD 468.9 klein |  | Bot hat etwas für alle gekauft: Holzaffe!
+SIMBOT NEU 7.82 Std Zone 12: Wunsch tier_affe 0 (nach 0 min)
+MELD 469.1 klein |  | Holzpreise: Tagesangebot heute Ebenholz, +25 % beim Verkaufen!
+SIMBOT GELD 7.83 Std Zone 12: 25.2 K da, 3 Wünsche, der billigste 52.5 K, Level fehlt 1
+MELD 472.1 klein |  | Holzbank: +431 Zinsen
+LAUF + 473.2 min Tag 39 Zone 12 gold 102 Zone 12 wert 12
+MELD 474.8 klein |  | BOSSALARM! Kokoskanone ist in Zone 11 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 474.8 min Tag 39 Zone 12 boss 103 Zone 11 wert 11
+MELD 475.1 klein |  | Tipp: Unten auf dem Brett vom Wochenwettbewerb stehen 3 Teamziele. Jedes geschaffte Ziel gibt allen eine Axttruhe.
+MELD 476.2 klein |  | Lumberjack98 hat 113 Holz verkauft: +45.1 K Geld
+MELD 476.2 klein |  | Veredelt!  Schaden 2.27 Mio → 2.85 Mio
+SIMBOT KAUF 7.94 Std Zone 12: Axt 33 für 52.5 K (nach 7 min)
+SIMBOT 7.9 Std: Kettensäge gebaut (ohne Teile-Suche)
+VERSTECKT Tag 40 476.4 min: ["ecke0", "fern_schlange", "versteck", "schwer", "fern_windrad", "", "ecke12", "", "", "schwer", "ecke20", ""]
+MELD 476.4 klein |  | Ein JUWELENBAUM ist in Zone 12 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 476.5 min Tag 40 Zone 12 juwel 104 Zone 12 wert 12
+SIMBOT NEU 7.95 Std Zone 12: Fund Ecke 12 a (nach 8 min)
+LAUF - 477.1 min gold 102 Zone 12 wert 12 (4.0 min)
+MELD 478.2 klein |  | MEISTERSCHAFT: Ebenholzhöhen-Holz ★★★  (+5 % Holzwert)
+LAUF - 478.8 min boss 103 Zone 11 wert 11 (3.9 min)
+MELD 479.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Mangrove doppelt bezahlt.
+SIMBOT GELD 8.00 Std Zone 12: 27.7 K da, 3 Wünsche, der billigste 61.1 K, Level fehlt 1
+SIMBOT axt=Selten z1 +0
+SIMBOT h=8 zone=12 lvl=22 geld=27.7 K werkzeug=33 Mondsichelaxt rucksack=115 muehle=34 helfer=5 baeume=482 schlaege/baum=3.5 verkauf/min=4.96 K sonst/min=1.52 K
+SIMBOT MENGE h=8 zone=12 baeume=7059 holz=4652 gross=1445/2400 pfad=5196 von 4600
+SIMBOT VERDIENT h=8 gesamt=379162 preis1=17.74
+SIMBOT HELFER h=8 zone=12 crew=5 helfer/min=256 verkauf/min=4.96 K sonst/min=1.52 K anteil=4.0% ["faeller L10", "faeller L10", "fahrer L6", "saeger L10", "erkundung L1"]
+SIMBOT HACKZEIT h=8 zone=12 0.84 Sekunden je Baum, Axt 38
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=22 axtlevel=20 wetz=0 fest=4.85 kraft=23 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=8 zone=12 mal 13.27, Bäume mal 16.13
+MESS alt 2.137 neu 2.036 max alt 3.33 neu 3.12
+SIMBOT SONST h=8 1x 30.0 K, 36x 400, 29x 200, 36x 150, 15x 350, 17x 250
+SIMBOT TECHNIK h=8 knoten=13164 verwaist=1 objekte=33265 dateien=7488 speicher=632.3 MB stand=51 KB in 4.4 ms
+SIMBOT WUCHS h=8 prog.fundbuero 79>7076, prog.fk_platz 928>2639, meldungen.oft 312>1757, stationen._tc_src 3625>4826, prog.tagebuch223 376>1523, stationen._tc_m 1994>2938, stationen._tc_b 1994>2938, stationen._tc_c 1994>2938, prog.ereignisse 96>604, prog.wald216 77>567, prog.momente 132>590, prog.ruhm 0>458, zonen._roh_cache 60>516, main.drop_zone 44>467, main.drop_val 44>467, main.drops 44>467, prog.domino214 0>411, zonen._site_cache 56>466, prog.book 155>537, fundbuero.alter 35>415, prog.upg_von 129>430, prog.upg 112>413, prog.musiker 54>321, prog.spass169 39>274, sammler.seit 1>222
+LAUF - 480.5 min juwel 104 Zone 12 wert 12 (3.9 min)
+EREIGNIS 480.9 min klein wunder:5
+MELD 481.0 klein |  | Bot hat Teil 1 von 3 bezahlt: Holzschildkröte. Die Baukapis legen los!
+SIMBOT NEU 8.02 Std Zone 12: Wunsch tier_schildkroete 1 (nach 4 min)
+MELD 481.8 klein |  | Lumberjack98 hat Trophäenregal auf Stufe 4 ausgebaut!
+SIMBOT NEU 8.03 Std Zone 12: Ausbau trophaeen 4 (nach 1 min)
+SIMBOT KAUF 8.03 Std Zone 12:  für 6.26 K (nach 1 min)
+SIMBOT KAUF 8.03 Std Zone 12: xp 10 für 1.10 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: xp 11 für 1.10 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: xp 12 für 1.10 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: rabatt 7 für 1.10 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: rabatt 8 für 1.08 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: angel 4 für 1.05 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: setzling 6 für 1.05 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: setzling 7 für 1.05 K (nach 0 min)
+SIMBOT NEU 8.03 Std Zone 12: Upgrade Schneller Kopf (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: kopf 1 für 1.05 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: kopf 2 für 1.05 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: kopf 3 für 1.05 K (nach 0 min)
+SIMBOT KAUF 8.03 Std Zone 12: kopf 4 für 1.16 K (nach 0 min)
+MELD 482.1 klein |  | Holzbank: +34 Zinsen
+MELD 482.9 gross | LEVEL 24! | +355 Geld,  +1 Wertepunkt ([O])  ·  Zone 13 ist jetzt erlaubt!
+MELD 485.1 klein |  | DOMINO x33!  Lumberjack98 hat 33 Bäume auf einmal umgehauen!
+MELD 485.2 klein |  | Der STERNENGUCKER lässt Sterne fallen! Goldene Kreise zeigen, wo sie landen.
+MELD 485.4 klein |  | Der WÄCHTER von Zone 13 ist gefallen! Letzter Schlag: Lumberjack98. +1.06 K Geld!  Die Hecke zu Zone 13 ist offen, hin und [E]!
+SIMBOT NEU 8.09 Std Zone 12: Wächter (nach 4 min)
+SIMBOT 8.09 Std: Wächter vor Zone 13 gefällt nach 144 s
+MELD 485.4 klein |  | In Zone 13 ist vieles billiger. Für eure letzten Einkäufe bekommt ihr 26.9 K Geld zurück.
+MELD 485.4 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 14! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 485.4 klein |  | In Zone 13 macht jemand Musik. Am Konzertbogen hängt ein neuer Zettel.
+SIMBOT NEU 8.09 Std Zone 13: Zone 13 (nach 0 min)
+SIMBOT ZONE 13 nach 8.09 Std (lvl 23, werkzeug 33 Mondsichelaxt, rucksack 115)
+LAUF - 485.5 min riese (129.2 min)
+MELD 485.9 klein |  | Neuer Bauplatz im Camp: Sternwarte.
+MELD 486.0 klein |  | Bot hat Teil 1 von 3 bezahlt: Klopsine. Die Baukapis legen los!
+SIMBOT NEU 8.10 Std Zone 13: Wunsch klopsine 1 (nach 1 min)
+LAUF + 486.3 min Tag 40 Zone 13 ent 106 Zone 12 wert 12
+MELD 486.4 klein |  | Ein WALD-ENT stapft durch Zone 12! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+MELD 487.9 klein |  | Ein GOLDBAUM ist in Zone 13 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 488.0 min Tag 40 Zone 13 gold 107 Zone 13 wert 13
+MELD 488.1 klein |  | NEU IM SAMMELBUCH: Schluchtbambus!  (+2% Geld für immer, jetzt +74%)
+MELD 488.2 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Größter Baum" mit 23.7 m! Preisgeld: +144
+VERSTECKT Tag 41 488.5 min: ["schwer", "fern_brief", "ecke5", "", "verbElsternnest", "verbAltes Karussell", "verbVersunkenes Dorf", "schwer", "schwer", "ecke18", "schwer", "", "fern_klettern13"]
+SIMBOT GELD 8.17 Std Zone 13: 29.2 K da, 6 Wünsche, der billigste 1.08 K, Level fehlt 2
+MELD 490.1 klein |  | Lumberjack98 hat 115 Holz verkauft: +53.8 K Geld
+SIMBOT KAUF 8.17 Std Zone 13: kopf 5 für 1.08 K (nach 4 min)
+SIMBOT KAUF 8.17 Std Zone 13: kopf 6 für 2.04 K (nach 0 min)
+SIMBOT KAUF 8.17 Std Zone 13: kopf 7 für 3.88 K (nach 0 min)
+SIMBOT KAUF 8.17 Std Zone 13: Rucksack 37 für 12.2 K (nach 0 min)
+SIMBOT KAUF 8.17 Std Zone 13: Rucksack 38 für 16.6 K (nach 0 min)
+SIMBOT NEU 8.17 Std Zone 13: Waffe Stammkanone (nach 4 min)
+SIMBOT KAUF 8.17 Std Zone 13:  für 36.9 K (nach 0 min)
+LAUF - 490.3 min ent 106 Zone 12 wert 12 (4.1 min)
+MELD 491.1 klein |  | Opas Axt hat sich an das Holz von Zone 13 gewöhnt. Sie ist jetzt stärker.
+LAUF - 492.0 min gold 107 Zone 13 wert 13 (4.0 min)
+MELD 493.0 klein |  | Die Baukapis sind bereit: Holzschildkröte, Teil 2 von 3.
+MELD 493.0 klein |  | Bot hat Teil 2 von 3 bezahlt: Holzschildkröte. Die Baukapis legen los!
+SIMBOT NEU 8.22 Std Zone 13: Wunsch tier_schildkroete 2 (nach 3 min)
+EREIGNIS 493.7 min GROSS riese:3
+RIESEN217 steht in Zone 12
+MELD 493.7 klein |  | A giant stands by the trail in zone 12: Sir Stainless! The world map shows him.
+LAUF + 493.8 min Tag 41 Zone 13 riese
+MELD 494.1 klein |  | Rosi ist jetzt Level 7 und arbeitet etwas schneller.
+MELD 496.3 klein |  | Das Exportluftschiff ist gelandet! Es kauft 46 x Schluchtbambus zum DREIFACHEN Preis (3 Minuten).
+MELD 496.6 klein |  | Imker Moritz musste los und kommt später wieder.
+MELD 497.2 klein |  | MEISTERSCHAFT: Bambusschlucht-Holz ★★  (+5 % Holzwert)
+MELD 497.2 klein |  | Ein Affe hat Lumberjack98 ein Holz geklaut! Hau oder schieß ihn!
+MELD 498.0 klein |  | BOSSALARM in einer alten Zone! Bananenriese ist in Zone 7 aufgewacht. Er ist zäh, aber er lohnt sich!
+LAUF + 498.0 min Tag 41 Zone 13 boss 108 Zone 7 wert 12
+MELD 498.0 klein |  | Die Baukapis sind bereit: Klopsine, Teil 2 von 3.
+MELD 498.1 klein |  | Bot hat Teil 2 von 3 bezahlt: Klopsine. Die Baukapis legen los!
+SIMBOT NEU 8.30 Std Zone 13: Wunsch klopsine 2 (nach 5 min)
+SIMBOT GELD 8.33 Std Zone 13: 3.99 K da, 4 Wünsche, der billigste 22.6 K, Level fehlt 2
+LAUF + 500.1 min Tag 41 Zone 13 gold 109 Zone 12 wert 12
+MELD 500.1 klein |  | Lumberjack98 hat 119 Holz verkauft: +38.4 K Geld
+SIMBOT KAUF 8.34 Std Zone 13: Rucksack 39 für 22.6 K (nach 2 min)
+MELD 500.2 klein |  | Opas Auftrag geschafft! +3.25 K Geld. Opa hat schon den nächsten.
+MELD 500.4 klein |  | Neues Thema beim Fotowettbewerb: Morgenlicht.
+VERSTECKT Tag 42 500.5 min: ["fern_tilda", "", "schwer", "stiefel", "fern_netz", "", "", "fern_maschine", "fern_klettern9", "", "ecke21", "", "versteck"]
+LAUF - 502.0 min boss 108 Zone 7 wert 12 (4.1 min)
+MELD 503.2 klein |  | Holzmarkt: Nebelholz ist gerade heiß begehrt (x1.28)!
+LAUF - 504.1 min gold 109 Zone 12 wert 12 (4.0 min)
+MELD 505.0 klein |  | Die Baukapis sind bereit: Holzschildkröte, Teil 3 von 3.
+MELD 505.1 klein |  | Bot hat etwas für alle gekauft: Holzschildkröte!
+SIMBOT NEU 8.42 Std Zone 13: Wunsch tier_schildkroete 0 (nach 7 min)
+EREIGNIS 506.1 min klein wald:specht
+MELD 506.1 klein |  | Der Riesenspecht fliegt zum Mega-Baum! Gleich klopft er, und dann fallen überall Früchte herunter.
+LAUF + 506.2 min Tag 42 Zone 13 riesenspecht
+MELD 506.3 klein |  | Holzpreise: Tagesangebot heute Lianenholz, +25 % beim Verkaufen!
+LAUF - 506.6 min riesenspecht (0.3 min)
+MELD 509.3 klein |  | FRÜHLING-PFAD Stufe 1/10: 2 x Kokosnuss für jeden!
+MELD 509.6 klein |  | Lumberjack98 hat 119 Holz verkauft: +15.0 K Geld
+SIMBOT GELD 8.50 Std Zone 13: 44.7 K da, 3 Wünsche, der billigste 30.0 K, Level fehlt 2
+MELD 510.1 klein |  | Die Baukapis sind bereit: Klopsine, Teil 3 von 3.
+MELD 510.1 klein |  | Bot hat etwas für alle gekauft: Klopsine!
+SIMBOT NEU 8.50 Std Zone 13: Wunsch klopsine 0 (nach 5 min)
+MELD 511.4 klein |  | Ein JUWELENBAUM ist in Zone 12 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 511.5 min Tag 42 Zone 13 juwel 110 Zone 12 wert 12
+MELD 512.3 klein |  | Holzqualität: 5 prächtig (x2), 67 schön (x1,4), 47 normal, 0 rissig.
+MELD 512.4 klein |  | Heute ist Halloween im Camp! An den Türen mit Kürbis klopft ihr an: Süßes oder Saures.
+VERSTECKT Tag 43 512.4 min: ["fern_maulwurf", "stiefel", "", "fern_ameisenbaer", "stiefel", "stiefel", "", "stiefel", "ecke17", "versteck", "fern_axtbaum", "fern_momo", ""]
+LAUF + 513.1 min Tag 43 Zone 13 gold 111 Zone 12 wert 12
+MELD 514.6 gross | LEVEL 25! | +361 Geld + eine neue Axt für jeden,  +1 Wertepunkt ([O])
+MELD 514.8 klein |  | BOSSALARM! Kokoskanone ist in Zone 11 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 514.8 min Tag 43 Zone 13 boss 112 Zone 11 wert 11
+MELD 515.3 klein |  | Obsidianspalter zerlegt: +8 Axtsplitter
+LAUF - 515.5 min juwel 110 Zone 12 wert 12 (4.0 min)
+MELD 516.4 klein |  | Psst... im Leuchtpilzwald federn die blauen Sprungpilze dich hoch, bis auf die Riesenpilze. Im Wolkenwald zeigen Glühwürmchen den Weg.
+MELD 517.0 klein |  | Lumberjack98 hat 119 Holz verkauft: +21.3 K Geld
+MELD 517.0 klein |  | Lumberjack98 hat die Schubkarren ausgebaut: Platz für 40 Stämme!
+SIMBOT NEU 8.62 Std Zone 13: karre 4 (nach 7 min)
+SIMBOT KAUF 8.62 Std Zone 13:  für 3.66 K (nach 7 min)
+SIMBOT NEU 8.62 Std Zone 13: Kettensäge (nach 0 min)
+SIMBOT KAUF 8.62 Std Zone 13: Axt 35 für 54.7 K (nach 0 min)
+LAUF - 517.1 min gold 111 Zone 12 wert 12 (4.0 min)
+MELD 518.3 klein |  | Holzbank: +163 Zinsen
+LAUF - 518.9 min boss 112 Zone 11 wert 11 (4.1 min)
+SIMBOT GELD 8.67 Std Zone 13: 11.4 K da, 4 Wünsche, der billigste 30.0 K, Level fehlt 1
+MELD 520.0 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Größter Domino" mit 46 Bäume! Preisgeld: +144
+EREIGNIS 521.0 min klein wanderer:kroete
+LAUF + 521.1 min Tag 43 Zone 13 wanderer
+MELD 521.3 klein |  | NEUER REKORD!  Größte Dominokette: 46 von Lumberjack98
+LAUF - 521.6 min wanderer (0.5 min)
+MELD 522.5 klein |  | Das Exportluftschiff ist gelandet! Es kauft 44 x Ebenholz zum DREIFACHEN Preis (3 Minuten).
+LAUF + 524.2 min Tag 43 Zone 13 gold 113 Zone 12 wert 12
+MELD 524.3 klein |  | Tipp: Am Camprand baut das ganze Team den Aussichtsturm. [E] an der Bautafel liefert Stämme und Holzkohle. Jeder fertige Abschnitt gibt für 
+VERSTECKT Tag 44 524.4 min: ["stiefel", "ecke3", "ecke4", "", "", "fern_hecken", "", "versteck", "", "", "", "versteck", "fern_loch13"]
+SIMBOT NEU 8.75 Std Zone 13: Fund Schlafender Riese (nach 8 min)
+MELD 525.8 klein |  | Ein WALD-ENT stapft durch Zone 12! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 525.9 min Tag 44 Zone 13 ent 114 Zone 12 wert 12
+MELD 526.9 gross | LEVEL 26! | +361 Geld,  +1 Wertepunkt ([O])  ·  Zone 14 ist jetzt erlaubt!
+MELD 527.3 klein |  | Das Luftschiff fliegt weiter (0 von 44 geliefert).
+LAUF - 528.2 min gold 113 Zone 12 wert 12 (4.0 min)
+MELD 529.2 klein |  | Der BLÜTENSCHELM hält sich die Augen zu! In einer der Knospen kichert es.
+MELD 529.4 klein |  | Der WÄCHTER von Zone 14 ist gefallen! Letzter Schlag: Lumberjack98. +1.08 K Geld!  Die Hecke zu Zone 14 ist offen, hin und [E]!
+SIMBOT NEU 8.82 Std Zone 13: Wächter (nach 4 min)
+SIMBOT 8.82 Std: Wächter vor Zone 14 gefällt nach 151 s
+MELD 529.4 klein |  | In Zone 14 ist vieles billiger. Für eure letzten Einkäufe bekommt ihr 27.9 K Geld zurück.
+SIMBOT NEU 8.82 Std Zone 14: Zone 14 (nach 0 min)
+SIMBOT ZONE 14 nach 8.82 Std (lvl 25, werkzeug 35 Kettensäge, rucksack 121)
+MELD 529.5 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 15! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 529.8 klein |  | Edda hat 2 Rohstoffe ins Regal geräumt.
+LAUF - 529.9 min ent 114 Zone 12 wert 12 (4.0 min)
+MELD 529.9 klein |  | Neuer Bauplatz im Camp: Wundergarten.
+SIMBOT GELD 8.83 Std Zone 14: 51.8 K da, 6 Wünsche, der billigste 5.30 K, Level fehlt 2
+MELD 530.2 klein |  | Bot hat Teil 1 von 3 bezahlt: Regenbogen. Die Baukapis legen los!
+SIMBOT NEU 8.84 Std Zone 14: Wunsch regenbogen 1 (nach 1 min)
+MELD 530.3 klein |  | Holzmarkt: Mangrove ist gerade heiß begehrt (x1.26)!
+EREIGNIS 532.0 min klein wunder:4
+MELD 532.0 klein |  | An der Unterhose klebte 1 Harz. Niemand fragt, warum.
+MELD 533.1 klein |  | Lumberjack98 hat 121 Holz verkauft: +20.4 K Geld
+SIMBOT KAUF 8.88 Std Zone 14: Mühle 35 für 14.7 K (nach 3 min)
+SIMBOT KAUF 8.88 Std Zone 14: Rucksack 40 für 15.1 K (nach 0 min)
+SIMBOT KAUF 8.88 Std Zone 14: Rucksack 41 für 20.5 K (nach 0 min)
+MELD 533.3 klein |  | Edda fällt jetzt Bäume in Zone 14.
+MELD 533.6 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Größter Baum" mit 24.8 m! Preisgeld: +151
+MELD 536.3 klein |  | Opas Axt hat sich an das Holz von Zone 14 gewöhnt. Sie ist jetzt stärker.
+VERSTECKT Tag 45 536.5 min: ["ecke1", "verbGarten der Nacht", "stiefel", "ecke7", "", "verbOpas Brotdose", "fern_treibsand", "ecke14", "verbGang unter den Wurzeln", "fern_kroko", "", "ecke22", "fern_klettern13", "fern_zeit"]
+MELD 536.7 klein |  | BOSSALARM! Kristallkoloss ist in Zone 12 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 536.7 min Tag 45 Zone 14 boss 118 Zone 12 wert 12
+SIMBOT KAUF 8.96 Std Zone 14: Mühle 36 für 23.5 K (nach 5 min)
+SIMBOT NEU 8.97 Std Zone 14: Fund Ahornsägewerk (nach 8 min)
+MELD 538.4 klein |  | Ein JUWELENBAUM ist in Zone 14 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 538.4 min Tag 45 Zone 14 juwel 119 Zone 14 wert 14
+MELD 539.3 klein |  | Kristallsichel zerlegt: +1 Axtsplitter
+SIMBOT GELD 9.00 Std Zone 14: 3.29 K da, 5 Wünsche, der billigste 27.9 K, Level fehlt 2
+SIMBOT axt=Selten z1 +0
+SIMBOT h=9 zone=14 lvl=25 geld=3.29 K werkzeug=35 Kettensäge rucksack=125 muehle=36 helfer=5 baeume=502 schlaege/baum=3.7 verkauf/min=2.48 K sonst/min=2.00 K
+SIMBOT MENGE h=9 zone=14 baeume=8289 holz=5245 gross=2038/2400 pfad=1830 von 5800
+SIMBOT VERDIENT h=9 gesamt=475372 preis1=19.31
+SIMBOT HELFER h=9 zone=14 crew=5 helfer/min=185 verkauf/min=2.48 K sonst/min=2.00 K anteil=4.1% ["faeller L10", "faeller L10", "fahrer L7", "saeger L10", "erkundung L1"]
+SIMBOT HACKZEIT h=9 zone=14 0.90 Sekunden je Baum, Axt 38
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=25 axtlevel=21 wetz=0 fest=5.15 kraft=26 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=9 zone=14 mal 15.38, Bäume mal 20.00
+MESS alt 1.629 neu 1.580 max alt 2.93 neu 2.78
+SIMBOT SONST h=9 2x 30.0 K, 26x 400, 3x 3.00 K, 25x 200, 10x 450, 11x 350
+SIMBOT TECHNIK h=9 knoten=13535 verwaist=1 objekte=33857 dateien=7491 speicher=635.1 MB stand=54 KB in 4.7 ms
+SIMBOT WUCHS h=9 prog.fundbuero 79>7076, prog.fk_platz 928>2764, meldungen.oft 312>1915, stationen._tc_src 3625>4831, prog.tagebuch223 376>1502, stationen._tc_m 1994>2969, stationen._tc_b 1994>2969, stationen._tc_c 1994>2969, prog.ereignisse 96>683, zonen._roh_cache 60>647, prog.wald216 77>655, zonen._site_cache 56>576, prog.ruhm 0>501, prog.momente 132>590, main.drop_zone 44>488, main.drop_val 44>488, main.drops 44>488, fundbuero.alter 35>456, prog.book 155>573, prog.domino214 0>411, sammler.seit 1>332, prog.musiker 54>375, prog.upg_von 129>440, prog.upg 112>423, prog.hoch 40>287
+MELD 540.1 klein |  | Ein GOLDBAUM ist in Zone 14 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 540.1 min Tag 45 Zone 14 gold 120 Zone 14 wert 14
+LAUF - 540.7 min boss 118 Zone 12 wert 12 (4.0 min)
+MELD 542.2 klein |  | Die Baukapis sind bereit: Regenbogen, Teil 2 von 3.
+MELD 542.3 klein |  | Holzpreise: Tagesangebot heute Lianenholz, +25 % beim Verkaufen!
+LAUF - 542.4 min juwel 119 Zone 14 wert 14 (4.0 min)
+MELD 542.7 klein |  | Lumberjack98 hat 125 Holz verkauft: +15.5 K Geld
+MELD 542.7 klein |  | Bot hat Teil 2 von 3 bezahlt: Regenbogen. Die Baukapis legen los!
+SIMBOT NEU 9.05 Std Zone 14: Wunsch regenbogen 2 (nach 5 min)
+SIMBOT KAUF 9.05 Std Zone 14:  für 5.30 K (nach 5 min)
+LAUF - 544.1 min gold 120 Zone 14 wert 14 (4.0 min)
+MELD 545.3 klein |  | Holzqualität: 8 prächtig (x2), 71 schön (x1,4), 46 normal, 0 rissig.
+EREIGNIS 547.3 min klein wasch:hilfe
+MELD 547.9 klein |  | Lumberjack98 hat ausgebaut: Taverne, Stufe 4!
+SIMBOT NEU 9.13 Std Zone 14: Taverne Stufe 4 (nach 5 min)
+SIMBOT KAUF 9.13 Std Zone 14:  für 6.79 K (nach 5 min)
+MELD 548.3 klein |  | Tipp: Dem alten Sägewerk in Zone 14 fehlen drei Teile. Sie liegen in der Nähe im Laub. Läuft es wieder, bringt dein Holz dort 25 % mehr.
+VERSTECKT Tag 46 548.5 min: ["", "schwer", "verbAlter Drachen", "ecke6", "schwer", "verbAltes Karussell", "ecke13", "fern_froesche", "fern_klettern9", "ecke19", "stiefel", "ecke23", "versteck", ""]
+SIMBOT GELD 9.17 Std Zone 14: 15.9 K da, 5 Wünsche, der billigste 27.9 K, Level fehlt 2
+MELD 550.7 klein |  | Das Exportluftschiff ist gelandet! Es kauft 46 x Schluchtbambus zum DREIFACHEN Preis (3 Minuten).
+MELD 551.2 klein |  | Lumberjack98 hat 123 Holz verkauft: +38.3 K Geld
+SIMBOT KAUF 9.19 Std Zone 14: Rucksack 42 für 27.9 K (nach 3 min)
+MELD 551.3 klein |  | Opas Auftrag geschafft! +3.48 K Geld. Opa hat schon den nächsten.
+MELD 551.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Kiefer doppelt bezahlt.
+MELD 552.4 klein |  | BOSSALARM! Bananenriese ist in Zone 13 erwacht! Alle hin, sonst heilt er sich!
+LAUF + 552.4 min Tag 46 Zone 14 boss 121 Zone 13 wert 13
+MELD 552.4 klein |  | Eine Goldkiste ist aus der Krone gefallen!
+MELD 554.3 klein |  | DOMINO x19!  Lumberjack98 hat 19 Bäume auf einmal umgehauen!
+MELD 554.7 klein |  | Die Baukapis sind bereit: Regenbogen, Teil 3 von 3.
+MELD 555.0 klein |  | LEVEL 27!  +386 Geld,  +1 Wertepunkt ([O])
+SIMBOT NEU 9.25 Std Zone 14: Wunder 14 (nach 7 min)
+SIMBOT WUNDER 14 wach nach 9.25 Std
+MELD 555.2 klein |  | Bot hat etwas für alle gekauft: Regenbogen!
+SIMBOT NEU 9.25 Std Zone 14: Wunsch regenbogen 0 (nach 0 min)
+SIMBOT KAUF 9.25 Std Zone 14:  für 5.30 K (nach 4 min)
+MELD 555.7 klein |  | Ein GOLDBAUM ist in Zone 13 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 555.7 min Tag 46 Zone 14 gold 122 Zone 13 wert 13
+LAUF - 556.4 min boss 121 Zone 13 wert 13 (4.0 min)
+MELD 557.3 klein |  | Holzbank: +574 Zinsen
+LAUF - 559.7 min gold 122 Zone 13 wert 13 (4.0 min)
+SIMBOT GELD 9.33 Std Zone 14: 38.4 K da, 4 Wünsche, der billigste 37.6 K, Level fehlt 1
+MELD 560.3 klein |  | Tipp: Kommt ein Update, musst du das Spiel nicht schließen. Esc drücken und "Jetzt updaten" wählen!
+EREIGNIS 560.4 min klein szene:3
+VERSTECKT Tag 47 560.4 min: ["versteck", "ecke2", "knochen", "verbFlasche im Brunnen", "ecke8", "fern_domino", "schwer", "", "", "fern_loch10", "fern_krimi", "knochen", "schwer", "schwer"]
+MELD 560.7 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Größter Domino" mit 49 Bäume! Preisgeld: +154
+MELD 561.6 klein |  | GROSSAUFTRAG GESCHAFFT! 2400 Stämme verkauft. +4.83 K Geld und eine Fundkiste für jeden!
+MELD 561.6 klein |  | Lumberjack98 hat 125 Holz verkauft: +55.6 K Geld
+SIMBOT NEU 9.36 Std Zone 14: Fähigkeit Erdstampfer 2 (nach 6 min)
+SIMBOT KAUF 9.36 Std Zone 14:  für 60.6 K (nach 6 min)
+SIMBOT KAUF 9.36 Std Zone 14: Mühle 37 für 37.6 K (nach 0 min)
+LAUF + 562.4 min Tag 47 Zone 14 juwel 123 Zone 12 wert 12
+MELD 563.3 klein |  | NEUER REKORD!  Größte Dominokette: 49 von Lumberjack98
+LAUF + 564.0 min Tag 47 Zone 14 ent 124 Zone 12 wert 12
+MELD 564.7 klein |  | Psst... jede zweite Nacht ist Nachtmarkt mit Laternen auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunderkisten.
+MELD 566.3 klein |  | Opas Auftrag geschafft! +3.56 K Geld. Opa hat schon den nächsten.
+LAUF - 566.4 min juwel 123 Zone 12 wert 12 (4.0 min)
+MELD 567.7 klein |  | Caught a hat! There was something in the brim.  +30 Geld, 1 Banane
+LAUF + 567.8 min Tag 47 Zone 14 gold 125 Zone 12 wert 12
+LAUF - 568.0 min ent 124 Zone 12 wert 12 (4.0 min)
+MELD 569.3 klein |  | FRÜHLING-PFAD Stufe 5/10: 1 x Fundkiste für jeden!
+SIMBOT NEU 9.49 Std Zone 14: Fund Ecke 14 a (nach 8 min)
+SIMBOT GELD 9.50 Std Zone 14: 19.6 K da, 4 Wünsche, der billigste 51.1 K, Level fehlt 1
+MELD 571.7 klein |  | Schnitzerin Lotte wartet am Holzhoftor und will Schluchtbambus-Stämme (Zone 13).
+LAUF - 571.8 min gold 125 Zone 12 wert 12 (4.0 min)
+EREIGNIS 571.9 min klein wunder:0
+MELD 571.9 klein |  | Das Eichhörnchen hat dir eine Kokosnuss als Schweigegeld gegeben.
+MELD 572.3 klein |  | Tipp: Ab Zone 7 zieht der Wummbo durch den Wald. Er ist so groß wie ein Haus. Klettert hinauf und reist mit!
+VERSTECKT Tag 48 572.4 min: ["", "ecke3", "", "ecke7", "ecke9", "knochen", "stiefel", "stiefel", "ecke17", "", "", "schwer", "ecke24", "stiefel"]
+MELD 574.5 klein |  | Lumberjack98 hat 127 Holz verkauft: +64.3 K Geld
+MELD 575.4 klein |  | Holzqualität: 4 prächtig (x2), 78 schön (x1,4), 45 normal, 0 rissig.
+MELD 576.7 gross | LEVEL 28! | +396 Geld,  +1 Wertepunkt ([O])  ·  Zone 15 ist jetzt erlaubt!
+MELD 577.0 klein |  | Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!
+MELD 577.5 klein |  | Das Exportluftschiff ist gelandet! Es kauft 48 x Ahorn zum DREIFACHEN Preis (3 Minuten).
+SIMBOT NEU 9.63 Std Zone 14: Fund Ecke 14 b (nach 8 min)
+MELD 578.4 klein |  | MEISTERSCHAFT: Herbstahornwald-Holz ★★★  (+5 % Holzwert)
+MELD 579.2 klein |  | Ein GOLDBAUM ist in Zone 14 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUF + 579.2 min Tag 48 Zone 14 gold 126 Zone 14 wert 14
+MELD 579.7 klein |  | You were a statue for a while. The birds decorated you with 3 things.
+SIMBOT GELD 9.67 Std Zone 14: 96.6 K da, 4 Wünsche, der billigste 51.1 K, Level fehlt 0
+MELD 580.1 klein |  | HAMSTERBACKE lässt seine Eicheln laufen und hält den Stamm zu!
+MELD 580.3 klein |  | Der WÄCHTER von Zone 15 ist gefallen! Letzter Schlag: Lumberjack98. +1.19 K Geld!  Die Hecke zu Zone 15 ist offen, hin und [E]!
+SIMBOT NEU 9.67 Std Zone 14: Wächter (nach 3 min)
+SIMBOT 9.67 Std: Wächter vor Zone 15 gefällt nach 219 s
+MELD 580.3 klein |  | Neuer Fensterlook: Gold! Einstellungen, Reiter Anzeige.
+MELD 580.3 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 16! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+LAUF - 580.4 min riese (86.6 min)
+SIMBOT NEU 9.67 Std Zone 15: Zone 15 (nach 0 min)
+SIMBOT ZONE 15 nach 9.67 Std (lvl 27, werkzeug 35 Kettensäge, rucksack 127)
+SIMBOT NEU 9.67 Std Zone 15: Reihe bad (nach 0 min)
+MELD 580.3 klein |  | Bot hat Teil 1 von 4 bezahlt: Krabbe Ottilie. Die Baukapis legen los!
+SIMBOT NEU 9.67 Std Zone 15: Wunsch krabbe 1 (nach 0 min)
+MELD 580.8 klein |  | Neue Bauplätze im Camp: Zeitung und Wolkenmaschine. Danach kommt mehr.
+LAUF + 580.9 min Tag 48 Zone 15 boss 128 Zone 13 wert 13
+MELD 581.3 klein |  | BOSSALARM! Bananenriese ist in Zone 13 erwacht! Alle hin, sonst heilt er sich!
+MELD 581.4 klein |  | Fritz spielt: Alle hüpfen, Baum fällt  (Wunsch von Fritz)   +10 % Geld solange Musik läuft
+MELD 583.1 klein |  | RUHMESHALLE: Lumberjack98 hält jetzt den Rekord "Größter Baum" mit 26.0 m! Preisgeld: +161
+LAUF - 583.3 min gold 126 Zone 14 wert 14 (4.1 min)
+MELD 583.7 klein |  | Lumberjack98 hat das Holzlager ausgebaut: Platz für 2200 Stämme!
+SIMBOT NEU 9.73 Std Zone 15: Holzlager 4 (nach 3 min)
+SIMBOT KAUF 9.73 Std Zone 15:  für 2.37 K (nach 3 min)
+SIMBOT KAUF 9.73 Std Zone 15: Rucksack 43 für 18.6 K (nach 0 min)
+SIMBOT NEU 9.73 Std Zone 15: Fähigkeit Holzsog 1 (nach 0 min)
+SIMBOT KAUF 9.73 Std Zone 15:  für 42.4 K (nach 0 min)
+SIMBOT KAUF 9.73 Std Zone 15: Mühle 38 für 25.0 K (nach 0 min)
+MELD 584.4 klein |  | Neues Thema beim Fotowettbewerb: Bei uns zu Hause.
+VERSTECKT Tag 49 584.4 min: ["", "", "fern_streit", "", "knochen", "", "versteck", "", "schwer", "", "versteck", "stiefel", "ecke25", "ecke27", "ecke29"]
+MELD 584.5 klein |  | Edda fällt jetzt Bäume in Zone 15.
+LAUF - 584.9 min boss 128 Zone 13 wert 13 (4.0 min)
+MELD 586.7 klein |  | Trudi ist zurück und hat ins Regal geräumt: 2 Dschungelsamen, 2 Edelholz, 1 Kartenschnipsel.
+EREIGNIS 587.0 min GROSS riese:0
+RIESEN217 steht in Zone 15
+MELD 587.0 klein |  | A giant stands by the trail in zone 15: Mr. Morningpaper! The world map shows him.
+LAUF + 587.0 min Tag 49 Zone 15 riese
+MELD 587.5 klein |  | Opas Axt hat sich an das Holz von Zone 15 gewöhnt. Sie ist jetzt stärker.
+MELD 587.6 klein |  | Die Händlerkarawane kommt ans Camp! Seltene Waren und heute: Ebenholz doppelt bezahlt.
+MELD 588.6 klein |  | Lumberjack98 hat 129 Holz verkauft: +62.4 K Geld
+MELD 588.6 klein |  | Trudi zieht auf Erkundung in den Dschungel! Zurück in etwa 7 Minuten.
+SIMBOT KAUF 9.81 Std Zone 15: Rucksack 44 für 25.3 K (nach 5 min)
+SIMBOT KAUF 9.81 Std Zone 15: Mühle 39 für 34.1 K (nach 0 min)
+SIMBOT GELD 9.83 Std Zone 15: 21.9 K da, 5 Wünsche, der billigste 34.4 K, Level fehlt 2
+MELD 590.3 klein |  | Ein JUWELENBAUM ist in Zone 14 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUF + 590.4 min Tag 49 Zone 15 juwel 129 Zone 14 wert 14
+MELD 590.5 klein |  | Neues Blatt fürs Album: Ufermangrove (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!
+SIMBOT NEU 9.86 Std Zone 15: Fund Chamäleon Kalle (nach 8 min)
+LAUF + 592.1 min Tag 49 Zone 15 gold 130 Zone 13 wert 13
+MELD 592.4 klein |  | Die Baukapis sind bereit: Krabbe Ottilie, Teil 2 von 4.
+MELD 592.4 klein |  | Bot hat Teil 2 von 4 bezahlt: Krabbe Ottilie. Die Baukapis legen los!
+SIMBOT NEU 9.87 Std Zone 15: Wunsch krabbe 2 (nach 1 min)
+MELD 593.5 klein |  | MEISTERSCHAFT: Mangrovenufer-Holz ★★  (+5 % Holzwert)
+MELD 593.7 klein |  | Ein WALD-ENT stapft durch Zone 13! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).
+LAUF + 593.7 min Tag 49 Zone 15 ent 131 Zone 13 wert 13
+LAUF - 594.5 min juwel 129 Zone 14 wert 14 (4.0 min)
+LAUF - 596.1 min gold 130 Zone 13 wert 13 (4.0 min)
+VERSTECKT Tag 50 596.5 min: ["ecke1", "", "schwer", "versteck", "fern_netz", "", "fern_treibsand", "ecke15", "", "ecke19", "fern_krimi", "ecke23", "", "fern_zeit", "schwer"]
+MELD 596.5 klein |  | Goldener Bart zerlegt: +1 Axtsplitter
+LAUF - 597.8 min ent 131 Zone 13 wert 13 (4.0 min)
+MELD 599.5 klein |  | Holzpreise: Tagesangebot heute Schluchtbambus, +25 % beim Verkaufen!
+MELD 599.6 klein |  | Lumberjack98 hat 129 Holz verkauft: +26.4 K Geld
+SIMBOT KAUF 9.99 Std Zone 15: Rucksack 45 für 34.4 K (nach 7 min)
+SIMBOT GELD 10.00 Std Zone 15: 25.1 K da, 4 Wünsche, der billigste 46.3 K, Level fehlt 2
+SIMBOT axt=Selten z1 +0
+SIMBOT h=10 zone=15 lvl=27 geld=25.1 K werkzeug=35 Kettensäge rucksack=131 muehle=39 helfer=5 baeume=495 schlaege/baum=3.6 verkauf/min=4.51 K sonst/min=1.39 K
+SIMBOT MENGE h=10 zone=15 baeume=9548 holz=6003 gross=258/3200 pfad=3708 von 5800
+SIMBOT VERDIENT h=10 gesamt=650282 preis1=21.09
+SIMBOT HELFER h=10 zone=15 crew=5 helfer/min=330 verkauf/min=4.51 K sonst/min=1.39 K anteil=5.6% ["faeller L10", "faeller L10", "fahrer L7", "saeger L10", "erkundung L2"]
+SIMBOT HACKZEIT h=10 zone=15 0.87 Sekunden je Baum, Axt 38
+SIMBOT TEILE runde=1 boni0=1.00 talent=0 schneide=10 level=27 axtlevel=21 wetz=0 fest=5.25 kraft=28 faeller=25 aexte=1.00 tiere=1.00 gesch=1.00 welt=1.00 feste=1.00 dorf=1.08
+SIMBOT BONI h=10 zone=15 mal 16.65, Bäume mal 22.00
+MESS alt 1.622 neu 1.565 max alt 2.63 neu 2.49
+SIMBOT SONST h=10 39x 450, 9x 1.00 K, 2x 3.50 K, 14x 350, 8x 600, 22x 200
+SIMBOT TECHNIK h=10 knoten=13649 verwaist=1 objekte=34081 dateien=7491 speicher=636.1 MB stand=57 KB in 4.2 ms
+SIMBOT WUCHS h=10 prog.fundbuero 79>7076, prog.fk_platz 928>2804, meldungen.oft 312>2026, stationen._tc_src 3625>4882, prog.tagebuch223 376>1517, stationen._tc_c 1994>2953, stationen._tc_b 1994>2953, stationen._tc_m 1994>2953, zonen._roh_cache 60>726, prog.wald216 77>691, prog.ereignisse 96>698, prog.zeitung 0>598, zonen._site_cache 56>644, prog.ruhm 0>523, prog.momente 132>642, prog.book 155>619, main.drops 44>472, main.drop_val 44>472, main.drop_zone 44>472, prog.domino214 0>411, prog.musiker 54>403, fundbuero.alter 35>347, prog.upg_von 129>440, prog.upg 112>423, sammler.seit 1>275
+SIMBOT NEU 10.00 Std Zone 15: Ende der Messung (nach 8 min)
+SIMBOT SPARPAUSE je Zone in Minuten, Schleifen zählt mit, ohne den Wächter-Kampf: { 1: 6.90423882325042, 2: 4.25177004492337, 3: 6.13509699287586, 4: 4.08767195645446, 5: 5.09375428668476, 6: 5.37658003748566, 7: 4.70638074567038, 8: 7.89689636367851, 9: 9.64399696598672, 10: 8.80709562916709, 11: 6.40272336830628, 12: 7.25764009580786, 13: 6.94231798550384, 14: 10.1515461119452, 15: 15.7918109343308 }
+SIMBOT NICHTS BEZAHLBAR je Zone, Minuten am Stück: { 1: 6.7381530603541, 2: 4.13800290269538, 3: 5.91505435167798, 4: 3.922513765879, 5: 3.97472156051826, 6: 3.80638547678454, 7: 2.30149223036451, 8: 4.16524812858249, 9: 8.0247400073762, 10: 7.87519057456533, 11: 5.05404520820781, 12: 7.0171444564737, 13: 9.12613713630041, 14: 12.7644726992223, 15: 7.0325457102402 }
+SIMBOT LEER Zone 1: 8 min zwischen Upgrade Schneller Schwung und Fund Ecke 1 a
+SIMBOT LEER Zone 2: 4 min zwischen Ausbau huette 2 und Ausbau werkbank 2
+SIMBOT LEER Zone 3: 8 min zwischen Upgrade Combo-Meister und Reihe notizbuch
+SIMBOT LEER Zone 4: 8 min zwischen Upgrade Flinker Paco und Fund Flasche im Brunnen
+SIMBOT LEER Zone 5: 8 min zwischen Ausbau schmiede 3 und Fund Bananenschiff
+SIMBOT LEER Zone 6: 6 min zwischen Badehaus Stufe 2 und laster 2
+SIMBOT LEER Zone 7: 5 min zwischen Reihe riesenkunst und Wunsch tanzboden 2
+SIMBOT LEER Zone 8: 7 min zwischen Reihe flasche und Ausbau werkbank 3
+SIMBOT LEER Zone 9: 8 min zwischen Reihe inselkonzert und Fund Ecke 9 a
+SIMBOT LEER Zone 10: 8 min zwischen Wunsch ziel3 0 und Fund Ecke 10 a
+SIMBOT LEER Zone 11: 8 min zwischen Ausbau rucksack 4 und Fund Schildkröte Trude
+SIMBOT LEER Zone 12: 8 min zwischen Ausbau huette 4 und Fund Große Kuckucksuhr
+SIMBOT LEER Zone 13: 8 min zwischen Kettensäge und Fund Schlafender Riese
+SIMBOT LEER Zone 14: 8 min zwischen Fähigkeit Erdstampfer 2 und Fund Ecke 14 a
+SIMBOT LEER Zone 15: 8 min zwischen Fähigkeit Holzsog 1 und Fund Chamäleon Kalle
+SIMBOT RUNDE 1 WEG z2 0.6, z3 1.2, z4 1.9, z5 2.6, z6 3.3, z7 3.5, z8 3.9, z9 4.6, z10 5.4, z11 6.3, z12 7.2, z13 8.1, z14 8.8, z15 9.7 Mega-Baum steht nach 10.0 Std
+SIMBOT RUNDE 1 INHALT Kapitel 2, Wächter 15, Szenen 0, Leute fertig 0, Ereignisse <null>, Jahr , Orte [], fehlen [], Insel 0
+SIMBOT KAUFPAUSE Zone 1: 7 min bis Upgrade Flinke Stiefel
+SIMBOT KAUFPAUSE Zone 2: 25 min bis Upgrade Lernfähig
+SIMBOT KAUFPAUSE Zone 3: 7 min bis Upgrade Setzling
+SIMBOT KAUFPAUSE Zone 4: 13 min bis Upgrade Langer Atem
+SIMBOT KAUFPAUSE Zone 5: 12 min bis Ausbau schmiede 3
+SIMBOT KAUFPAUSE Zone 6: 7 min bis Waffe Flößerhaken
+SIMBOT KAUFPAUSE Zone 7: 16 min bis Wunsch tanzboden 1
+SIMBOT KAUFPAUSE Zone 8: 10 min bis Waffe Keilarmbrust
+SIMBOT KAUFPAUSE Zone 9: 17 min bis Wunsch ziel2 0
+SIMBOT KAUFPAUSE Zone 10: 21 min bis Waffe Harzspritze
+SIMBOT KAUFPAUSE Zone 11: 12 min bis Wunsch tier_tukan 0
+SIMBOT KAUFPAUSE Zone 12: 12 min bis Wunsch tier_schildkroete 1
+SIMBOT KAUFPAUSE Zone 13: 7 min bis Wunsch tier_schildkroete 0
+SIMBOT KAUFPAUSE Zone 14: 20 min bis Wunsch regenbogen 1
+SIMBOT KAUFPAUSE Zone 15: 19 min bis Wunsch krabbe 1
+SIMBOT WUNDER 1 von 12 wach, Bäume { "14": 300, "15": 191 }
+SIMBOT MELDUNGEN je 10 min: [11, 11, 12, 16, 15, 15, 10, 32, 11, 8, 7, 25, 13, 9, 7, 15, 8, 9, 9, 22, 15, 20, 17, 19, 14, 7, 15, 18, 9, 13, 9, 10, 18, 10, 8, 14, 8, 19, 14, 11, 12, 9, 9, 26, 10, 10, 11, 7, 16, 12, 8, 11, 13, 9, 7, 11, 8, 10, 17, 8, 0]
+SIMBOT WEG z2 0.6, z3 1.2, z4 1.9, z5 2.6, z6 3.3, z7 3.5, z8 3.9, z9 4.6, z10 5.4, z11 6.3, z12 7.2, z13 8.1, z14 8.8, z15 9.7 
+SIMBOT ERFOLGE 9 von 19, offen: baum10k, boss1, mio, mrd, blatt, licht5, helfer20, basis3, team, mega
+SIMBOT ende nach 10.0 Std (83706 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=1844
