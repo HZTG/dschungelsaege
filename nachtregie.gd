@@ -178,7 +178,7 @@ func _beginn(nm: String, o: Vector3) -> bool:
 ## Host, jedes Bild solange gesucht wird
 func _weitersuchen() -> void:
 	var nm: String = such.nm
-	var o := _suchen()
+	var o := _suchen(1.5 * maxf(1.0, Engine.time_scale))  # im Zeitraffer (Prüf-Spieler) gleich viel je Spielsekunde
 	if o == Vector3.INF:
 		return
 	var m := modul_(nm)

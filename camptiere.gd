@@ -331,6 +331,7 @@ func moosi_lage(dz: float) -> Array:
 
 func _moosi(delta: float, lp: Vector3) -> void:
 	var la := moosi_lage(main.day_time)
+	la[0] = fk.rudi._bogen_um(la[0])   # Update 224: außen um den Totempfahl, nicht mitten durch
 	if lp.distance_to(la[0]) > 70.0:
 		if not moosi.is_empty():
 			moosi.n.visible = false

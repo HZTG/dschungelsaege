@@ -239,7 +239,7 @@ func kurz(knapp := false) -> String:
 		return tr("Heute (%d von %d)" % [n, l.size()])
 	for z in l:
 		if not geschafft(z):
-			var stand := "" if z[0] == "zone" or fortschritt(z)[1] <= 1.0 else "  " + stand_text(z)
+			var stand := "" if z[0] == "zone" or fortschritt(z)[1] <= 1.0 else "  " + stand_text(z).replace(" ", "\u00a0")  # die Zahlen bleiben in einer Zeile
 			return tr("Heute (%d von %d)" % [n, l.size()]) + ": " + ziel_text(z) + stand
 	return ""
 

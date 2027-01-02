@@ -160,7 +160,7 @@ func _brett_kauf() -> void:
 	var w: Node = main.funktionen.wuensche
 	for id in w.offen():
 		if main.money >= w.preis(id):
-			w.kaufen(id, "Bot")
+			w.kaufen(id, main._pname(1))
 			neu("Wunsch %s %d" % [id, w.teile(id)])
 			spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
 			spar_t = uhr
@@ -175,6 +175,13 @@ func _brett_kauf() -> void:
 		nichts_t = uhr
 
 
+func _kaufpause(was: String) -> void:
+	var k := (uhr - kauf_t) / 60.0
+	if k > float(kauf_leer.get(main.unlocked_zone, [0.0])[0]):
+		kauf_leer[main.unlocked_zone] = [k, was]
+	kauf_t = uhr
+
+
 ## etwas Neues für den Spieler: merkt sich die längste Strecke ohne Neues in jeder Zone
 func neu(was: String) -> void:
 	var m := (uhr - neu_t) / 60.0
@@ -182,10 +189,7 @@ func neu(was: String) -> void:
 	if m > float(leer.get(z, [0.0])[0]):
 		leer[z] = [m, neu_was, was]
 	if ["Bau ", "Wunsch", "Upgrade", "Ausbau", "Waffe", "Fähig", "Transport"].any(func(x): return was.begins_with(x)):  # vv-mitte: so lange wartet man auf den nächsten Kauf
-		var k := (uhr - kauf_t) / 60.0
-		if k > float(kauf_leer.get(main.unlocked_zone, [0.0])[0]):
-			kauf_leer[main.unlocked_zone] = [k, was]
-		kauf_t = uhr
+		_kaufpause(was)
 	print("SIMBOT NEU %.2f Std Zone %d: %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, was, m])
 	neu_t = uhr
 	neu_was = was
@@ -514,6 +518,7 @@ func _kaufen() -> void:
 		(o[1] as Callable).call()
 		if main.money < vor:
 			var nun := _kaufstand()
+			_kaufpause("einer Stufe")  # Update 224: auch Rucksack, Mühle und Karten sind ein Kauf, vorher sahen die Pausen doppelt so lang aus
 			print("SIMBOT KAUF %.2f Std Zone %d: %s für %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, ", ".join(nun.keys().filter(func(k): return nun[k] != stand.get(k, 0)).map(func(k): return "%s %s" % [k, nun[k]])), main.fmt(vor - main.money), (uhr - spar_t) / 60.0])
 		if main.money >= vor:
 			return  # ging nicht (eine Sperre, die der Prüf-Spieler nicht kennt)
@@ -561,7 +566,7 @@ func _optionen() -> Array:
 		main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1  # der Prüf-Spieler sucht das Schiff im Baum nicht selbst
 	for id in main.funktionen.wuensche.offen():  # vv-mitte: Sachen nur zum Spaß, erst wenn nichts Nützliches billiger ist
 		o.append([main.funktionen.wuensche.preis(id), func():
-			main.funktionen.wuensche.kaufen(id, "Bot")
+			main.funktionen.wuensche.kaufen(id, main._pname(1))
 			neu("Wunsch %s %d" % [id, main.funktionen.wuensche.teile(id)])])
 	if nz <= main.MAX_ZONE:
 		if main.lvl_fehlt(nz) > 0:
@@ -685,7 +690,7 @@ func _waechter() -> void:
 	if not kn.is_empty():
 		ziel_id = int(kn[0])
 	var s: Dictionary = main.specials[ziel_id]
-	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 1.5, 0, 0)
+	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 2.8, 0, 0)
 	if letzter_ort.distance_to(stand) > 3.0:
 		warte += letzter_ort.distance_to(stand) / _tempo()
 		letzter_ort = stand

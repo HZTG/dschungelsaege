@@ -59,6 +59,9 @@ var back_logs: Array = []
 var pivot: Node3D
 var spring: SpringArm3D
 var cam: Camera3D
+## Update 224: alles in der Hand ist winzig und dafür ganz nah vor der Kamera. Im Bild ist das genau gleich groß, aber es steckt in keiner Wand mehr
+const NAH := 0.3
+var nah: Node3D
 var view_pivot: Node3D       # Werkzeug vor der Kamera in der Ego-Ansicht
 var _vm_yaw := 0.0           # Update 89: letzte Blickrichtung fuer das Nachschwingen der Hand
 var _vm_pitch := 0.0
@@ -73,6 +76,7 @@ var vm_dreh := Vector3(0.15, 0.35, 0.0)     # Grundhaltung beim Hacken
 var vm_ruhe := [Vector3(0.52, -0.6, -0.7), Vector3(-0.3, 0.65, 0.25)]   # Runde 218: am PC sonst unten rechts in der Ecke, Stiel schräg, Klinge nach vorn: der Blick zur Mitte bleibt frei
 var _vm_halt := 1.0          # 1 = Ruhe, 0 = Hacken
 var vm_ort := Vector3(0.38, -0.42, -0.65)   # Hand mit Werkzeug vor der Kamera. Handy: kleiner und weiter innen, neben den Knöpfen
+const VM_DING := Vector3(0.36, -0.36, -0.68)   # Gegenstand aus der Leiste in der Hand
 var view_tools: Array = []
 var chop_timer := 0.0
 var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
@@ -299,8 +303,11 @@ func _ready() -> void:
 		spring = SpringArm3D.new()
 		spring.position.x = 0.9  # Kamera leicht ueber die Schulter
 		spring.spring_length = 5.0
-		spring.collision_mask = 1
-		spring.add_excluded_object(get_rid())
+		spring.collision_mask = 0   # die Wände prüft arm_laenge
+		var luft := SphereShape3D.new()   # eine Kugel statt des Bildrands: so bleibt ringsum Abstand
+		luft.radius = KAM_LUFT
+		spring.shape = luft
+		arm_ausser(get_rid(), true)
 		pivot.add_child(spring)
 		cam = Camera3D.new()
 		cam.current = true
@@ -317,7 +324,10 @@ func _ready() -> void:
 			vm_ruhe = [vm_ort, vm_dreh]
 		view_pivot.position = vm_ort
 		view_pivot.rotation = vm_dreh
-		cam.add_child(view_pivot)
+		nah = Node3D.new()
+		nah.scale = Vector3.ONE * NAH
+		cam.add_child(nah)
+		nah.add_child(view_pivot)
 		hand = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
 		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
 		hand.scale *= 1.3  # der Griff mit Wicklung ist dick, die Finger sollen herumreichen
@@ -510,7 +520,7 @@ func sicht_oben(an: bool) -> void:
 		main.touch.halle_ich = false  # in der Glücks-Halle gleich neu entscheiden
 	spring.position.x = 0.0 if an else 0.9 * zoom_k()
 	spring.spring_length = (MOB_DIST if an else 5.0) * zoom_k()
-	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
+	spring.collision_mask = 0   # Bäume sollen die Kamera von oben nicht wegdrücken
 	cam.fov = sichtfeld()
 	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
 		m.set_shader_parameter("mob_fade", 2 if an else laub_fade())
@@ -551,6 +561,7 @@ func toggle_view() -> void:
 	spring.position.x = 0.0 if first_person else 0.9 * zoom_k()
 	pivot.position.y = auge_y() + ritt_y()
 	model.visible = not first_person
+	zu_nah = false
 	view_pivot.visible = first_person
 	cam.fov = sichtfeld()
 	main.leaf_shader.set_shader_parameter("mob_fade", laub_fade())
@@ -581,17 +592,100 @@ func kamera_normal() -> void:
 	spring.position.x = 0.0 if first_person or mob else 0.9 * zoom_k()
 
 
-## Kamera-Arm für dieses Bild. Hinter Stamm oder Wand kommt sie sofort heran, danach fährt sie ruhig zurück statt bei jedem Baum zu springen
-var arm_eng := false
+## Kamera von hinten für dieses Bild: Länge des Arms, dazu setzt es den Versatz zur Schulter. Eine Kugel fliegt vom Kopf schräg zum Platz der Kamera,
+## so beginnt der Weg nie schon in einer Wand (Update 224: vorher sprang das Bild dann bis zu fünf Meter vor und zurück).
+## Läuft nur kurz ein Pfosten durchs Bild, bleibt sie stehen. Steht wirklich etwas dazwischen, fährt sie heran, und ruhig wieder zurück.
+const KAM_LUFT := 0.25       # so weit bleibt die Kamera von allem Festen weg, Balken und Simse stehen oft etwas über
+const KAM_WARTE := 0.2       # so lange darf etwas dazwischen sein
+const KAM_RUHE := 0.25       # so lange muss der Weg frei sein, bevor sie zurückfährt
+const KAM_MIT := 0.6         # so kleine Stücke (Meter) geht sie sofort mit
+const NAH_PAUSE := 0.5
+var arm_ohne: Array[RID] = []   # Laster, Waldbahn und so weiter, worin man gerade sitzt
+var arm_w := 5.0             # gewünschte Länge, folgt dem Zoom
+var arm_k := 1.0             # so viel davon ist gerade ausgefahren
+var arm_aus := -1.0          # Länge vom letzten Bild. Stimmt sie nicht mehr, hat ein anderes Modul die Kamera gestellt
+var arm_t := 0.0             # so lange ist schon etwas dazwischen
+var arm_ruhe := 0.0
+var nah_t := 0.0
+var zu_nah := false          # mit dem Rücken zur Wand ist der eigene Kopf direkt vor der Kamera und verdeckt das halbe Bild, dann ist er weg
 func arm_laenge(ziel: float, delta: float) -> float:
 	ziel *= _fahrt_weit()
-	var frei := spring.get_hit_length()
-	if frei < spring.spring_length - 0.05:
-		arm_eng = true
-		spring.spring_length = frei + 0.25
-	elif arm_eng and spring.spring_length > ziel - 0.1:
-		arm_eng = false
-	return minf(lerpf(spring.spring_length, ziel, minf(1.0, delta * (3.0 if arm_eng else 10.0))), arm_max())
+	if absf(spring.spring_length - arm_aus) > 0.01:
+		arm_w = spring.spring_length
+		arm_k = 1.0
+	arm_w = lerpf(arm_w, ziel, minf(1.0, delta * 10.0))
+	var lang := minf(arm_w, arm_max())
+	var seite := 0.9 * zoom_k() if spring.position.x > 0.0 else 0.0   # im Laster und in der Bahn sitzt sie in der Mitte
+	var hin := pivot.global_basis.orthonormalized() * Vector3(seite, 0, lang)
+	_arm_schritt(_arm_frei(hin), hin, delta)
+	if seite > 0.0:
+		spring.position.x = maxf(0.01, seite * arm_k)
+	arm_aus = lang * arm_k
+	_zu_nah(arm_aus, delta)
+	return arm_aus
+
+
+func _arm_schritt(frei: float, hin: Vector3, delta: float) -> void:
+	if frei > arm_k - 0.001:
+		arm_t = 0.0
+		arm_ruhe += delta
+		if arm_ruhe > KAM_RUHE:
+			arm_k = lerpf(arm_k, frei, minf(1.0, delta * 3.0))
+		return
+	arm_t += delta
+	arm_ruhe = 0.0
+	if (arm_k - frei) * hin.length() < KAM_MIT:
+		arm_k = frei
+	elif _arm_steckt(pivot.global_position + hin * arm_k):   # in der Wand sieht man nichts: in drei, vier Bildern heraus
+		arm_k = lerpf(arm_k, frei, minf(1.0, delta * 30.0))
+	elif arm_t > KAM_WARTE:
+		arm_k = lerpf(arm_k, frei, minf(1.0, delta * 14.0))
+
+
+## Wie weit (0 bis 1) kommt die Kamera vom Kopf aus?
+func _arm_frei(hin: Vector3) -> float:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = spring.shape
+	q.collision_mask = 1
+	q.exclude = arm_ohne
+	q.transform.origin = pivot.global_position
+	q.motion = hin
+	var raum := get_world_3d().direct_space_state
+	var frei: float = raum.cast_motion(q)[0]
+	if frei > 0.0:
+		return frei
+	var h := raum.intersect_ray(PhysicsRayQueryParameters3D.create(q.transform.origin, q.transform.origin + hin, 1, arm_ohne))   # der Kopf streift schon etwas
+	return 1.0 if h.is_empty() else maxf(0.02, (q.transform.origin.distance_to(h.position) - KAM_LUFT) / hin.length())
+
+
+func _arm_steckt(ort: Vector3) -> bool:
+	var k := SphereShape3D.new()
+	k.radius = 0.12
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = k
+	q.collision_mask = 1
+	q.exclude = arm_ohne
+	q.transform.origin = ort
+	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Der eigene Kopf ist erst nach kurzer Ruhe wieder da, sonst blinkt er an jeder Ecke
+func _zu_nah(weit: float, delta: float) -> void:
+	var eng := weit < (1.35 if zu_nah else 1.1) * zoom_k()
+	nah_t = NAH_PAUSE if eng else nah_t - delta
+	eng = eng or zu_nah and nah_t > 0.0
+	if eng != zu_nah:
+		zu_nah = eng
+		model.visible = not eng
+
+
+func arm_ausser(k: RID, an: bool) -> void:
+	arm_ohne.erase(k)
+	if an:
+		arm_ohne.append(k)
+		spring.add_excluded_object(k)
+	else:
+		spring.remove_excluded_object(k)
 
 
 func arm_max() -> float:
@@ -1242,6 +1336,10 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var ruht := smoothstep(0.0, 1.0, _vm_halt)
 	var ort: Vector3 = vm_ort.lerp(vm_ruhe[0], ruht)
 	var dreh: Vector3 = vm_dreh.lerp(vm_ruhe[1], ruht)
+	var ding := view_pivot.get_node_or_null("LeisteHand") as Node3D
+	if ding and ding.visible and not main.mobile:   # Update 224: Banane, Trank und Kleinkram lagen wie die ruhende Axt fast ganz unter dem Bildrand
+		ort = VM_DING
+		dreh = Vector3(0.1, 0.3, 0.0)
 	var f: float = minf(1.0, delta * 9.0)
 	var rx: float = dreh.x + sin(_vm_t * 1.6) * 0.012  # ruhiges Atmen
 	var aus := 0.0   # ausgeholt
@@ -1297,7 +1395,9 @@ func _idle_anim(delta: float, moved: float) -> void:
 		if idle_next <= 0.0:
 			idle_next = randf_range(3.0, 5.0)
 			idle_kind = bew.pause_neu(idle_t > 18.0) if idle_kind == "" or idle_t > 18.0 else ""  # dazwischen steht er einfach da
-			if idle_kind == "pfeifen" and main.has_method("float_text"):
+			if self == main.local_player:
+				pass  # Update 224: über dem eigenen Kopf schwebt nichts, das Gähnen und Pfeifen sehen nur die anderen
+			elif idle_kind == "pfeifen" and main.has_method("float_text"):
 				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
 				main.float_text(global_position + Vector3(0.3, 2.8, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)

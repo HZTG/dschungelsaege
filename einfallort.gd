@@ -39,6 +39,7 @@ func ort_da() -> bool:
 		fk._roden(node, get("PLATZ"))
 	node.visible = true
 	fk.pflanzen_neu(node.position)
+	main.zonen.neu_um(node.position)
 	return true
 
 
@@ -142,11 +143,11 @@ func _besetzt(q: Vector3, r: float) -> bool:
 
 
 ## Freie Stelle am Boden rund um p (für wandernde Sachen), Vector3.INF = keine
-func stelle(p: Vector3, von: float, bis: float, r := 0.9, ri := Vector3.ZERO) -> Vector3:
+func stelle(p: Vector3, von: float, bis: float, r := 0.9, ri := Vector3.ZERO, versuche := 60) -> Vector3:
 	var z: int = main.zone_at(p)
 	if z < 1:
 		return Vector3.INF
-	for v in 60:
+	for v in versuche:
 		var w := randf() * TAU
 		if ri != Vector3.ZERO:
 			w = atan2(ri.z, ri.x) + randf_range(-0.8, 0.8)
