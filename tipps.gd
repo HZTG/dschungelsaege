@@ -17,7 +17,7 @@ const TIPPS := {
 		"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Keine Zeit? Sie wartet im Rucksack, bis du sie ziehst.",
 		"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 		"Tipp: Schau einen Musiker am Lagerfeuer an und drück [E], dann macht er Pause oder spielt wieder mit.",
-		"Tipp: [M] öffnet die große Weltkarte. Mit dem Mausrad zoomst du, bis du jeden Baum und jedes Gebäude im Camp siehst.",
+		"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt: erst Zonen und Orte, dann jeder Baum und jedes Gebäude im Camp.",
 		"Tipp: Drück dreimal [E] an einem Stumpf, dann gräbst du ihn aus. Darunter wohnt manchmal jemand.",
 		"Tipp: Opas allererster Stumpf steht in Zone 1 neben einem Waldweg. Da steckt noch etwas drin!",
 		"Tipp: Hängt eine Kiste in einer Baumkrone? Fäll den Baum, dann fällt sie runter!",
@@ -73,7 +73,7 @@ const TIPPS := {
 		"Tipp: Als Beute gibt es acht besondere Äxte, und jede kann etwas anderes. Findest du eine noch einmal, wird sie besser.",
 		"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spielgeburtstag) gibt es Deko, Geschenke und mehr Geld.",
 		"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
-		"Tipp: F3 zeigt die wichtigsten Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht, das Mausrad zoomt.",
+		"Tipp: F3 zeigt die wichtigsten Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht. Mit dem Mausrad zoomst du die Kamera.",
 		"Tipp: Vor der Bühne leuchtet ein Platz. Stell dich drauf, such dir ein Instrument aus, und schon spielst du mit der Band im Nachtdschungel!",
 	],
 	"erfinder": [
