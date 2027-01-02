@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 223
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 16649
-Welt gebaut in 32875 ms
+Bäume: 223350  ms: 13690
+Welt gebaut in 32605 ms
 WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
      at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
 WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
@@ -625,54 +625,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -685,143 +637,84 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RKLADEN 1208 ms, gemerkt 0, geholt 409
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RKKAL 88 ms
 RK fährt 467
-RKGPU bisher 978
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
-RIESEN217 steht in Zone 7
-ERROR: The object does not have any 'meta' values with the key 'maul'.
-   at: get_meta (core/object/object.cpp:1054)
+RKGPU bisher 409
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
 ERROR: Condition "f.is_null()" is true.
@@ -918,6 +811,120 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RK ruhe: Bilder 1458, Median 28.6 ms, 99% 45.7, max 60.7, über 16 ms 1458 | Mittel _warten 6.5, _physik 3.8, main.gd 3.2, _z1deferred 2.2,   _process:overlay_accdelta 2.2, hud2.gd 0.7, _z2timer 0.5, meinbaum.gd 0.4, netze.gd 0.4, sprechblasen.gd 0.3
+RK   ruhe Bild 661 60.7 ms: main.gd 26.9,   _process:_local_autodelta 24.5,   _server_tick:_specials_tickdelta 23.8, _z1deferred 8.0, _physik 4.5
+RK   ruhe Bild 668 60.4 ms: main.gd 33.1,   _process:_local_autodelta 31.9,   _server_tick:_specials_tickdelta 31.5, _warten 4.5, _physik 4.5
+RK   ruhe Bild 1062 57.6 ms: main.gd 9.8, _physik 6.6,   _process:overlay_accdelta 6.4, _z1deferred 5.0, _warten 4.6
+RK   ruhe Bild 1133 56.0 ms: _warten 11.2, schrift.gd 5.3, _physik 4.9, main.gd 3.2, _z1deferred 2.5
+RK   ruhe Bild 12 52.9 ms: _warten 18.0, netze.gd 5.5, _physik 5.3, _z1deferred 3.0, hud2.gd 2.8
+RK   ruhe Bild 1195 50.6 ms: _physik 8.1, main.gd 7.8, _warten 6.5, _z1deferred 6.3,   _process:overlay_accdelta 5.1
+RK   ruhe Bild 19 49.8 ms: _warten 17.2, _physik 5.6, main.gd 4.6,   _process:overlay_accdelta 3.1, _z1deferred 2.6
+RK   ruhe Bild 52 48.9 ms: _warten 16.1, _physik 5.8, _z1deferred 3.8, schrift.gd 2.6, main.gd 2.1
+RK   ruhe Bild 20 48.2 ms: _warten 17.7, _physik 5.6, hud2.gd 2.7, schrift.gd 2.6, _z1deferred 2.6
+RK   ruhe Bild 44 47.7 ms: _warten 16.1, _physik 5.3, main.gd 3.4, schrift.gd 2.6, _z1deferred 2.5
+RK   ruhe Bild 221 47.6 ms: _warten 15.2, main.gd 8.5, _physik 4.2,   _process:_footprints_tick 3.4,   _process:overlay_accdelta 3.0
+RK   ruhe Bild 28 47.2 ms: _warten 17.2, _physik 4.8, _z1deferred 3.7, schrift.gd 2.6, hud2.gd 2.3
+RK   ruhe Bild 51 46.6 ms: _warten 17.5, main.gd 8.9, _physik 4.4,   _process:overlay_accdelta 3.8,   _process:_footprints_tick 3.5
+RK   ruhe Bild 220 46.4 ms: _warten 14.4, _physik 4.8, _z1deferred 4.8, main.gd 2.9, kurs.gd 2.4
+RKRUF speichern 0 5.5 ms
+RKRUF speichern 1 4.0 ms
+RKRUF speichern 2 4.0 ms
+RK speichern: Bilder 150, Median 27.6 ms, 99% 44.3, max 83.9, über 16 ms 150 | Mittel _warten 4.8, _physik 3.7, main.gd 3.1, _z1deferred 2.4,   _process:overlay_accdelta 1.4, _z2timer 0.8, hud2.gd 0.6, netze.gd 0.5, meinbaum.gd 0.4, sprechblasen.gd 0.3
+RK   speichern Bild 0 83.9 ms: _z2timer 39.9, _warten 6.5, _ruf 5.5, _physik 5.4, main.gd 4.6
+RK   speichern Bild 135 44.3 ms: _warten 9.1, netze.gd 7.4, main.gd 4.5, _physik 4.4,   _process:overlay_accdelta 3.2
+RK   speichern Bild 143 43.0 ms: _warten 12.2, main.gd 5.7, _physik 4.9,   _process:overlay_accdelta 3.9, schrift.gd 2.6
+RK   speichern Bild 147 41.1 ms: _warten 10.6, main.gd 7.0, _physik 4.7,   _process:overlay_accdelta 4.6, _z1deferred 1.6
+RKRUF rand neu 17.8 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RK neue zone frei: Bilder 91, Median 29.9 ms, 99% 180.8, max 180.8, über 16 ms 91 | Mittel _warten 4.5, _physik 4.1, main.gd 3.4, _z1deferred 2.5,   _process:overlay_accdelta 1.6, wiesen.gd 1.6, _z2timer 0.8, quatsch.gd 0.7, hud2.gd 0.7, netze.gd 0.5
+RK   neue zone frei Bild 1 180.8 ms: quatsch.gd 62.6, fern_klettern9.gd 34.1, _warten 14.1, _z1deferred 10.2, campfest.gd 8.3, neu:feuerwerk.glb 0.0
+RK   neue zone frei Bild 0 72.1 ms: _z2timer 21.4, _ruf 17.8, _z5rest 12.3, _physik 6.1, _z4loeschen 2.2
+RK   neue zone frei Bild 4 71.3 ms: musikanten.gd 39.8, _warten 6.3, _physik 5.9, _z1deferred 3.8, main.gd 1.6
+RK   neue zone frei Bild 67 45.4 ms: _warten 9.8, main.gd 6.8, _physik 5.4,   _process:overlay_accdelta 3.9, _z1deferred 3.7
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RIESEN217 steht in Zone 8
+RK zonen hin: Bilder 311, Median 45.8 ms, 99% 87.2, max 101.4, über 16 ms 311 | Mittel _warten 7.4, _z1deferred 6.9, main.gd 5.0, _physik 4.7, funktionen.gd 3.9, wiesen.gd 3.0,   _process:overlay_accdelta 1.6,   _process:_footprints_tick 1.4, _z5rest 1.1, zonen.gd 1.0
+RK   zonen hin Bild 34 101.4 ms: funktionen.gd 29.1, _z1deferred 14.6, _warten 11.7, main.gd 9.0, _physik 5.8
+RK   zonen hin Bild 218 101.2 ms: zonen.gd 55.0, _z1deferred 10.1, main.gd 5.4, wiesen.gd 4.9, _warten 4.5
+RK   zonen hin Bild 22 93.9 ms: netze.gd 28.4, _warten 16.7, _z1deferred 8.6, _physik 7.4, main.gd 4.7
+RK   zonen hin Bild 264 87.2 ms: wildtiere.gd 17.9, _z1deferred 12.8, main.gd 10.8, funktionen.gd 9.2, _warten 9.2
+RK   zonen hin Bild 42 86.0 ms: funktionen.gd 33.9, _z1deferred 12.2, main.gd 11.5, _warten 8.8,   _process:_footprints_tick 6.1
+RK   zonen hin Bild 36 84.8 ms: funktionen.gd 36.8, _z1deferred 12.8, main.gd 8.3, _physik 6.2, _warten 5.7
+RK   zonen hin Bild 162 83.8 ms: _z1deferred 27.3, main.gd 15.8,   _process:overlay_accdelta 9.9, funktionen.gd 8.4, _warten 5.0
+RK   zonen hin Bild 228 82.8 ms: funktionen.gd 23.2, _z1deferred 11.2, main.gd 8.4, _warten 7.5, wiesen.gd 5.4
+RK   zonen hin Bild 78 82.1 ms: funktionen.gd 23.6, _z1deferred 14.2, main.gd 8.7, _warten 8.4, _physik 5.4
+RK   zonen hin Bild 130 81.9 ms: netze.gd 27.4, _warten 14.6, _z1deferred 14.1, main.gd 4.9, _physik 4.2
+RK   zonen hin Bild 41 81.6 ms: funktionen.gd 38.4, _physik 5.8, _warten 5.5, wiesen.gd 3.7, _z4loeschen 3.1
+RK   zonen hin Bild 100 80.5 ms: funktionen.gd 27.7, _z1deferred 14.4, _warten 9.3, wiesen.gd 5.6, _physik 5.1
+RK   zonen hin Bild 46 78.9 ms: funktionen.gd 25.9, _z1deferred 11.2, _warten 8.2, _physik 5.3, main.gd 5.2
+RK   zonen hin Bild 66 77.8 ms: funktionen.gd 19.3, _z1deferred 14.5, main.gd 10.5, _warten 8.6, wiesen.gd 5.7
+RK   zonen hin Bild 67 75.2 ms: funktionen.gd 32.1, _warten 8.7, wiesen.gd 6.0, _physik 5.1, schrift.gd 2.8
+RK   zonen hin Bild 38 74.8 ms: _z1deferred 11.1, _warten 8.8, funktionen.gd 8.4, _physik 6.2, zonen.gd 5.8
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RK zonen zurueck: Bilder 392, Median 32.2 ms, 99% 58.4, max 80.3, über 16 ms 392 | Mittel _z1deferred 6.3, _physik 4.2, _warten 4.0, main.gd 3.9,   _process:overlay_accdelta 1.6, wiesen.gd 1.5, _z5rest 0.7, netze.gd 0.7, hud2.gd 0.7,   _process:_footprints_tick 0.6
+RK   zonen zurueck Bild 274 80.3 ms: netze.gd 27.9, _z1deferred 15.0, _warten 12.5, _physik 4.8, wiesen.gd 4.8
+RK   zonen zurueck Bild 386 73.2 ms: _z1deferred 16.7, main.gd 13.5,   _process:overlay_accdelta 9.8, _physik 8.5, _warten 6.6
+RK   zonen zurueck Bild 268 64.5 ms: _z1deferred 17.7, _physik 6.2, _warten 5.9, main.gd 5.8, schrift.gd 4.2
+RK   zonen zurueck Bild 278 58.4 ms: _z1deferred 14.5, _warten 12.4, _physik 6.1, wiesen.gd 5.3, main.gd 5.2
+RK   zonen zurueck Bild 282 57.2 ms: _z1deferred 14.2, _warten 11.8, main.gd 4.7, _physik 4.7,   _process:overlay_accdelta 3.0
+RK   zonen zurueck Bild 204 56.4 ms: _z1deferred 18.1, main.gd 5.2, _physik 4.9, wiesen.gd 4.4,   _process:overlay_accdelta 3.3
+RK   zonen zurueck Bild 240 55.2 ms: _z1deferred 14.9, _warten 5.2, wiesen.gd 4.9, _physik 4.9, main.gd 4.7
+RK   zonen zurueck Bild 390 55.1 ms: _z1deferred 10.0, _warten 5.8, _physik 5.5, main.gd 4.7, wiesen.gd 4.4
+RK   zonen zurueck Bild 228 54.8 ms: _z1deferred 13.9, _physik 5.6, _warten 5.5, wiesen.gd 5.0, main.gd 4.5
+RK   zonen zurueck Bild 254 54.6 ms: _z1deferred 14.8, _warten 5.2, wiesen.gd 4.9, main.gd 4.8, _physik 4.4
+RK   zonen zurueck Bild 286 54.6 ms: _z1deferred 16.7, main.gd 9.5, wiesen.gd 5.3, _physik 4.7,   _process:_footprints_tick 4.2
+RK   zonen zurueck Bild 264 53.7 ms: _z1deferred 14.6, ecken.gd 6.0, _warten 5.2, main.gd 4.7, _physik 4.6
+RK   zonen zurueck Bild 296 53.6 ms: _z1deferred 14.5, _warten 5.6, _physik 5.4, main.gd 4.7, wiesen.gd 4.6
+RK   zonen zurueck Bild 182 53.4 ms: _z1deferred 10.5, _warten 10.2, main.gd 4.9, _physik 4.3,   _process:overlay_accdelta 3.4
+RK   zonen zurueck Bild 324 53.2 ms: _z1deferred 12.6, _physik 5.3, main.gd 5.2, _warten 4.8,   _process:overlay_accdelta 3.1
+RK   zonen zurueck Bild 190 53.0 ms: _z1deferred 13.0, main.gd 11.9, _warten 7.7,   _process:_footprints_tick 6.9, wiesen.gd 4.7
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -940,166 +947,190 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
+RK ins dorf: Bilder 172, Median 33.3 ms, 99% 65.5, max 83.6, über 16 ms 172 | Mittel _warten 5.8, _physik 4.1, main.gd 3.9, netze.gd 3.5, _z1deferred 2.4,   _process:overlay_accdelta 1.6, wiesen.gd 0.8, hud2.gd 0.7, _z2timer 0.6,   _process:_footprints_tick 0.5
+RK   ins dorf Bild 0 83.6 ms: netze.gd 29.6, _warten 20.8, _z1deferred 8.3, _physik 5.2, main.gd 4.7
+RK   ins dorf Bild 2 65.5 ms: _warten 12.2, _z1deferred 7.1, main.gd 6.7, _physik 6.2, _z4loeschen 4.0
+RK   ins dorf Bild 143 65.2 ms: netze.gd 28.9, _warten 12.2, _physik 5.5, _z1deferred 3.8, main.gd 1.6
+RK   ins dorf Bild 1 51.3 ms: _warten 12.2, _physik 5.8, _z4loeschen 3.5, netze.gd 3.2, _z1deferred 3.2
+RK   ins dorf Bild 7 51.1 ms: _warten 10.0, _physik 6.0, kreise.gd 5.7, _z1deferred 3.7, netze.gd 3.2
+RK   ins dorf Bild 17 49.3 ms: main.gd 5.5, _physik 5.1, netze.gd 4.9, wiesen.gd 3.8, _z1deferred 3.8
+RKRUF regen 0.8 ms
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RK regen: Bilder 449, Median 32.4 ms, 99% 44.5, max 45.9, über 16 ms 449 | Mittel _warten 5.1, _physik 4.1, main.gd 3.6, netze.gd 3.3, _z1deferred 2.2,   _process:overlay_accdelta 1.6, hud2.gd 0.6, _z2timer 0.6, meinbaum.gd 0.4, sprechblasen.gd 0.4
+RK   regen Bild 212 45.9 ms: _warten 5.4, _physik 5.0, main.gd 4.8, netze.gd 3.2,   _process:overlay_accdelta 3.1
+RK   regen Bild 286 45.1 ms: _warten 10.7, _physik 5.3, main.gd 4.8,   _process:overlay_accdelta 3.3, netze.gd 3.2
+RK   regen Bild 260 45.0 ms: _warten 5.4, main.gd 5.2, _physik 5.1, netze.gd 3.3,   _process:overlay_accdelta 3.2
+RK   regen Bild 275 44.8 ms: netze.gd 10.8, _warten 9.4, _physik 4.7, _z1deferred 2.6, main.gd 2.2
+RK   regen Bild 284 44.5 ms: _warten 11.0, main.gd 9.3, _physik 5.5,   _process:_footprints_tick 3.9,   _process:overlay_accdelta 3.9
+RK   regen Bild 142 43.9 ms: _warten 9.7, main.gd 6.5, _physik 4.3, _z1deferred 3.9,   _process:overlay_accdelta 3.9
+RK   regen Bild 278 43.9 ms: _warten 10.7, main.gd 5.0, _physik 4.4, netze.gd 3.2,   _process:overlay_accdelta 3.2
+RK   regen Bild 280 42.6 ms: _warten 10.5, main.gd 5.2, _physik 4.9, _z1deferred 3.5,   _process:overlay_accdelta 3.3
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RK band true
+RKRUF band 77.0 ms
+RK band 0: Bilder 468, Median 22.8 ms, 99% 41.2, max 124.4, über 16 ms 468 | Mittel netze.gd 3.3, _physik 3.0, hud2.gd 1.1, _warten 0.9, main.gd 0.8, _z1deferred 0.8, _z2timer 0.7, meinbaum.gd 0.4, kreise.gd 0.3, bandheld_pruef.gd 0.3
+RK   band 0 Bild 0 124.4 ms: _z2timer 78.4, _ruf 77.0, _physik 5.4, main.gd 5.4, _z5rest 5.2
+RK   band 0 Bild 1 59.6 ms: banddschungel.gd 10.2, bandshow.gd 8.6, _warten 7.5, _physik 5.3, netze.gd 3.5, neu:banddschungel210.glb 0.0, neu:bandohren215.glb 0.0, neu:bandshow216.glb 0.0
+RK   band 0 Bild 6 59.0 ms: look.gd 8.7, bandhut.gd 8.3, _warten 7.5, _physik 4.6, schrift.gd 3.9
+RK   band 0 Bild 2 54.6 ms: bandheld_pruef.gd 10.7, _z1deferred 8.3, _warten 7.4, _physik 4.9, netze.gd 3.4
+RK   band 0 Bild 83 41.2 ms: _z1deferred 6.7, _physik 4.1, netze.gd 3.2, _warten 2.6, kurs.gd 2.4
+RK   band 0 Bild 3 38.2 ms: _warten 5.9, _physik 4.3, netze.gd 3.3, main.gd 2.9, _z1deferred 2.6
+RK   band 0 Bild 210 31.7 ms: netze.gd 3.2, _physik 3.0, schrift.gd 2.9, hud2.gd 1.9, main.gd 1.6
+RK   band 0 Bild 345 31.6 ms: netze.gd 3.3, _physik 3.1, schrift.gd 2.9, main.gd 2.0, hud2.gd 2.0
+RKRUF band weg 1.6 ms
+RK band weg 0: Bilder 73, Median 27.4 ms, 99% 44.4, max 44.4, über 16 ms 73 | Mittel _physik 3.7, netze.gd 3.4, main.gd 3.3, _z1deferred 2.2,   _process:overlay_accdelta 1.2, _warten 1.0, _z2timer 0.7, hud2.gd 0.6, meinbaum.gd 0.4, _z5rest 0.3
+RK   band weg 0 Bild 23 44.4 ms: main.gd 8.6, netze.gd 6.8,   _process:overlay_accdelta 5.6, _physik 5.3, _z1deferred 4.3
+RK   band weg 0 Bild 25 43.2 ms: main.gd 9.7,   _process:overlay_accdelta 6.9, netze.gd 6.6, _physik 4.7, _z1deferred 2.5
+RK   band weg 0 Bild 0 41.9 ms: _z2timer 10.4, _z5rest 7.8, _physik 4.2, netze.gd 3.2, main.gd 1.9
+RK   band weg 0 Bild 26 37.5 ms: _physik 8.3, netze.gd 3.4, schrift.gd 3.1, main.gd 2.3, _z1deferred 1.6
+RK band true
+RKRUF band 72.8 ms
+RK band 1: Bilder 481, Median 22.0 ms, 99% 33.6, max 102.6, über 16 ms 481 | Mittel netze.gd 3.4, _physik 3.0, main.gd 0.8, _z1deferred 0.8, _warten 0.8, _z2timer 0.7, hud2.gd 0.5, meinbaum.gd 0.4, kreise.gd 0.3, bandheld_pruef.gd 0.3
+RK   band 1 Bild 0 102.6 ms: _z2timer 75.1, _ruf 72.8, _physik 5.5, netze.gd 3.3, main.gd 1.7
+RK   band 1 Bild 479 51.4 ms: netze.gd 8.0, _physik 7.3, _warten 3.1, campschmuck.gd 2.1, _z1deferred 1.8
+RK   band 1 Bild 480 48.2 ms: netze.gd 6.7, _physik 5.0, main.gd 4.0, _warten 2.7,   _process:_local_autodelta 2.2
+RK   band 1 Bild 2 38.5 ms: bandheld_pruef.gd 7.9, _physik 3.9, netze.gd 3.3, _z1deferred 2.1, jukebox.gd 1.5
+RK   band 1 Bild 324 33.6 ms: netze.gd 3.4, _physik 3.2, schrift.gd 3.0, main.gd 2.4, _z4loeschen 1.9
+RK   band 1 Bild 189 32.3 ms: netze.gd 3.2, _physik 3.0, schrift.gd 2.9, main.gd 2.2, _z4loeschen 1.7
+RK   band 1 Bild 156 32.0 ms: _physik 4.2, netze.gd 3.2, _warten 2.5, main.gd 2.2, _z4loeschen 1.8
+RK   band 1 Bild 57 30.5 ms: netze.gd 3.4, _physik 3.0, schrift.gd 2.9, main.gd 2.2, _z4loeschen 1.8
+RKRUF band weg 1.4 ms
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RK band weg 1: Bilder 71, Median 27.9 ms, 99% 42.0, max 42.0, über 16 ms 71 | Mittel _physik 3.7, netze.gd 3.4, main.gd 3.2, _warten 2.2, _z1deferred 2.2,   _process:overlay_accdelta 1.4, _z2timer 0.7, hud2.gd 0.6, meinbaum.gd 0.4, sprechblasen.gd 0.4
+RK   band weg 1 Bild 0 42.0 ms: _z2timer 10.4, _z5rest 6.6, _physik 5.0, netze.gd 3.1, _warten 1.5
+RK   band weg 1 Bild 61 40.2 ms: _warten 6.4, main.gd 5.2, _physik 4.1, _z1deferred 4.1, netze.gd 3.2
+RK   band weg 1 Bild 22 37.7 ms: main.gd 4.9, _z1deferred 3.9, _physik 3.8, netze.gd 3.3,   _process:overlay_accdelta 3.2
+RK   band weg 1 Bild 51 37.2 ms: netze.gd 10.1, _warten 5.0, main.gd 4.5, _physik 3.3,   _process:overlay_accdelta 3.2
+RKRUF lieder 0.1 ms
+RKRUF noten 7.5 ms
+RKRUF laenger 6465 0.2 ms
+RKRUF packen 6465 0.6 ms
+RKRUF auspacken 0.2 ms
+RKRUF play_song 0.3 ms
+RKRUF lieder 0.1 ms
+RKRUF noten 4.7 ms
+RKRUF laenger 3717 0.1 ms
+RKRUF packen 3717 0.4 ms
+RKRUF auspacken 0.1 ms
+RKRUF play_song 0.1 ms
+RKRUF lieder 0.1 ms
+RKRUF noten 6.9 ms
+RKRUF laenger 6063 0.2 ms
+RKRUF packen 6063 0.4 ms
+RKRUF auspacken 0.2 ms
+RKRUF play_song 0.0 ms
+RK fabrik 0: Bilder 188, Median 33.4 ms, 99% 67.5, max 75.1, über 16 ms 188 | Mittel _z1deferred 5.2, _physik 4.1, main.gd 4.1, netze.gd 3.5, _warten 2.5,   _process:overlay_accdelta 1.6, wiesen.gd 1.4, _z2timer 0.7, schrift.gd 0.7, hud2.gd 0.7
+RK   fabrik 0 Bild 106 75.1 ms: netze.gd 32.3, _warten 11.3, schrift.gd 7.5, _physik 5.2, main.gd 2.0
+RK   fabrik 0 Bild 113 67.5 ms: _z1deferred 14.5, _warten 11.1, schrift.gd 7.2, wiesen.gd 5.9, main.gd 5.6
+RK   fabrik 0 Bild 79 65.5 ms: _z1deferred 14.9, main.gd 8.7, schrift.gd 6.2, wiesen.gd 5.6, _physik 4.6
+RK   fabrik 0 Bild 127 64.7 ms: _z1deferred 13.7, schrift.gd 7.0, _warten 5.9, wiesen.gd 5.7, main.gd 5.6
+RK   fabrik 0 Bild 141 62.0 ms: _z1deferred 13.1, main.gd 9.7, _warten 5.9, wiesen.gd 5.8, schrift.gd 5.6
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RK fabrik 1: Bilder 118, Median 39.1 ms, 99% 57.2, max 61.0, über 16 ms 118 | Mittel _z1deferred 7.3, _physik 4.9, main.gd 3.9, netze.gd 3.5, _warten 2.9,   _process:overlay_accdelta 1.6, hud2.gd 0.7, schrift.gd 0.6, _z2timer 0.5, meinbaum.gd 0.4
+RK   fabrik 1 Bild 5 61.0 ms: _z4loeschen 8.3, schrift.gd 6.7, wiesen.gd 5.3, _physik 4.9, kreise.gd 4.7
+RK   fabrik 1 Bild 94 57.2 ms: _z1deferred 14.7, netze.gd 12.2, _warten 8.0, _physik 5.2, main.gd 5.0
+RK   fabrik 1 Bild 26 56.0 ms: _z1deferred 13.0, schrift.gd 6.2, main.gd 5.8, _physik 4.6, _warten 4.4
+RK   fabrik 1 Bild 4 50.4 ms: main.gd 10.8, _z1deferred 10.0,   _process:_footprints_tick 5.8, _physik 4.9, wiesen.gd 4.5
+RK   fabrik 1 Bild 100 50.3 ms: _z1deferred 14.4, _warten 8.1, main.gd 5.7, _physik 5.4,   _process:overlay_accdelta 3.7
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RK neuer tag: Bilder 277, Median 36.2 ms, 99% 62.8, max 70.8, über 16 ms 277 | Mittel _warten 7.7, _physik 4.3, main.gd 3.8, netze.gd 3.7, _z1deferred 2.3,   _process:overlay_accdelta 1.8, hud2.gd 0.6, _z2timer 0.5, meinbaum.gd 0.4, schrift.gd 0.4
+RK   neuer tag Bild 139 70.8 ms: netze.gd 30.4, _warten 12.8, _physik 5.0, main.gd 4.5,   _process:overlay_accdelta 3.1
+RK   neuer tag Bild 37 67.1 ms: _warten 16.5, main.gd 9.6, _physik 5.9,   _process:overlay_accdelta 4.4, _z1deferred 4.1
+RK   neuer tag Bild 32 62.8 ms: _warten 17.9, wummbo.gd 8.1, emma.gd 7.0, _physik 4.2, netze.gd 3.8
+RK   neuer tag Bild 36 62.5 ms: _warten 13.7, chamaeleon.gd 10.9, _physik 5.8, lichtung216.gd 4.0, netze.gd 3.7, neu:spaet204.glb 0.0
+RK   neuer tag Bild 198 58.3 ms: netze.gd 9.2, _warten 6.4, main.gd 5.4, _physik 5.1, schrift.gd 4.8
+RK   neuer tag Bild 12 57.4 ms: netze.gd 29.8, _warten 6.9, _physik 4.2, _z1deferred 2.4, main.gd 1.6
+RK   neuer tag Bild 196 55.6 ms: netze.gd 7.0, _physik 6.7, _warten 6.6, main.gd 3.6, _z1deferred 3.3
+RK   neuer tag Bild 33 53.8 ms: _warten 19.0, _physik 5.9, main.gd 4.7, netze.gd 3.9,   _process:overlay_accdelta 3.1
+RK   neuer tag Bild 239 53.4 ms: main.gd 7.5, _warten 7.5,   _process:overlay_accdelta 5.4, schrift.gd 4.9, _physik 4.8
+RK   neuer tag Bild 231 50.9 ms: _warten 8.4, main.gd 6.0, _physik 5.7,   _process:overlay_accdelta 4.5, netze.gd 3.6
 ERROR: The object does not have any 'meta' values with the key 'maul'.
    at: get_meta (core/object/object.cpp:1054)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-RK fenster zum ersten Mal: 186 Fenster, Summe 10174 ms, schlimmstes 438, Mitte 42, über 50 ms 68
-RK   F1 einstellungen_lizenz 438.2 ms: _warten 416.4, main.gd 4.2, _physik 3.3, _zeitgeber 3.3, hud2.gd 0.6
-RK   F1 fk_bandbuch 284.4 ms: _zeitgeber 266.4, _ruf 208.1, _physik 5.0, main.gd 1.6, netze.gd 0.4
-RK   F1 tagebuch2 169.0 ms: _warten 148.6, main.gd 4.5, _zeitgeber 3.1, _physik 2.6, hud2.gd 0.6
-RK   F1 buch_blaetter 156.7 ms: _zeitgeber 136.0, _ruf 131.9, _physik 5.2, main.gd 4.3, netze.gd 0.4
-RK   F1 upgbaum0 152.7 ms: _warten 132.4, _zeitgeber 3.2, _physik 2.8, main.gd 1.7, sprechblasen.gd 0.6
-RK   F1 tafel_start 151.6 ms: _zeitgeber 130.5, _ruf 125.9, _physik 5.1, main.gd 1.6, ecken.gd 0.9, neu:holztafel.glb 0.0
-RK   F1 inventar3 121.9 ms: _warten 103.5, _zeitgeber 3.7, _physik 3.2, main.gd 1.6, sprechblasen.gd 0.6
-RK   F1 look0 102.0 ms: _warten 87.1, _zeitgeber 2.8, _physik 1.8, main.gd 1.2, hud2.gd 0.7
-RK   F1 fritz2 100.8 ms: _warten 83.5, _zeitgeber 3.1, main.gd 2.1, _physik 1.7, hud2.gd 0.8
-RK   F1 look3 100.2 ms: _warten 80.7, main.gd 4.4, _physik 2.6, _zeitgeber 1.9, hud2.gd 1.1
-RK   F1 look2 98.5 ms: _warten 82.1, _zeitgeber 2.9, _physik 2.1, main.gd 1.4, hud2.gd 0.7
-RK   F1 fk_entdeckerwand 97.9 ms: _zeitgeber 70.2, _ruf 57.2, _physik 5.3, main.gd 4.0, hud2.gd 0.5
-RK   F1 schmiede 97.7 ms: _warten 65.0, _physik 5.4, zonen.gd 4.9, _zeitgeber 4.1, wiesen.gd 4.1
-RK   F1 beute 97.7 ms: _warten 78.4, _physik 4.2, _zeitgeber 1.7, main.gd 1.6, gerede.gd 1.1
-RK   F1 inventar0 95.5 ms: _warten 74.0, _physik 3.3, _zeitgeber 2.2, main.gd 1.6, hud2.gd 0.9
-RK   F1 fabrik 94.6 ms: _warten 68.4, _physik 4.9, _zeitgeber 3.7, schrift.gd 2.7, hud2.gd 2.1
-RK   F1 muehle 93.9 ms: ecken.gd 44.2, _warten 10.3, _zeitgeber 7.4, wiesen.gd 6.0, _physik 5.1
-RK   F1 tierhaus_leer 91.9 ms: _warten 73.0, _physik 3.2, _zeitgeber 2.8, main.gd 1.3, tiere.gd 1.3
-RK   F1 erfinder 89.5 ms: _warten 69.2, _physik 4.5, _zeitgeber 2.2, main.gd 1.9, raten.gd 0.7
-RK   F1 fk_gitarre 88.3 ms: _zeitgeber 68.5, _ruf 57.6, _physik 5.6, main.gd 1.2, netze.gd 0.4
-RK   F1 look_ho 88.1 ms: _warten 70.3, _physik 2.8, _zeitgeber 1.9, main.gd 1.7, gerede.gd 1.1
-RK   F1 inventar1 86.9 ms: _warten 69.1, _physik 3.3, _zeitgeber 2.3, main.gd 1.8, hud2.gd 1.3
-RK   F1 aexte0 84.8 ms: _warten 61.4, main.gd 4.2, _physik 3.5, gerede.gd 3.3, _zeitgeber 2.4
-RK   F1 tagebuch3 83.4 ms: _warten 66.5, _zeitgeber 3.7, _physik 2.2, main.gd 1.2, hud2.gd 0.9
-RK   F1 einstellungen5 82.5 ms: _warten 62.2, main.gd 4.3, _physik 3.4, _zeitgeber 2.0, sprechblasen.gd 0.5
-RK   F1 mehr_muehle 82.5 ms: _zeitgeber 44.1, _warten 7.9, main.gd 7.3, _physik 7.0, wiesen.gd 4.4
-RK   F1 mehr_schmiede 81.4 ms: _warten 57.3, main.gd 3.8, _zeitgeber 3.3, _physik 3.1, ecken.gd 1.0
-RK   F1 fritz3 81.0 ms: _warten 59.9, main.gd 4.1, _physik 2.0, _zeitgeber 1.8, ecken.gd 0.9
-RK   F1 upgbaum1 79.1 ms: _warten 59.2, _physik 3.8, _zeitgeber 2.0, main.gd 1.5, ecken.gd 0.9
-RK   F1 fritz0 78.1 ms: _warten 61.0, _zeitgeber 4.0, _physik 2.1, main.gd 1.6, hud2.gd 0.6
-RK   F1 welt_regal 76.8 ms: ecken.gd 37.5, _zeitgeber 8.6, _physik 5.5, _warten 4.5, main.gd 2.7
-RK   F1 altar 76.2 ms: _warten 55.7, main.gd 3.9, _physik 3.2, _zeitgeber 3.1, netze.gd 0.4
-RK   F1 bonsai 75.3 ms: _warten 56.8, _zeitgeber 3.3, _physik 2.5, main.gd 1.3, gerede.gd 1.1
-RK   F1 platz_suchen 74.6 ms: _zeitgeber 53.4, _ruf 41.7, _physik 4.7, main.gd 4.0, hud2.gd 0.5
-RK   F1 upgbaum2 72.4 ms: _warten 54.8, _physik 3.0, _zeitgeber 1.9, main.gd 1.2, jukebox.gd 0.9
-RK   F1 mehr_altar 70.0 ms: _warten 46.3, main.gd 4.9, _physik 4.3, _zeitgeber 2.2, hud2.gd 0.9
-RK   F1 garage 69.8 ms: _warten 48.6, _zeitgeber 5.0, _physik 3.6, main.gd 1.8, hud2.gd 0.8
-RK   F1 fk_bandwahl 66.6 ms: _zeitgeber 47.9, _ruf 36.3, _physik 5.6, main.gd 1.6, hud2.gd 0.5
-RK   F1 mehr_garage 66.5 ms: _warten 45.9, _physik 3.7, _zeitgeber 2.2, main.gd 2.0, hud2.gd 0.8
-RK   F1 buch_notiz3 66.4 ms: _zeitgeber 48.2, _ruf 44.9, _physik 5.7, main.gd 1.1, netze.gd 0.4
-RK   F1 tierhaus 66.1 ms: _warten 46.3, _zeitgeber 5.5, _physik 2.6, main.gd 2.0, netze.gd 0.4
-RK   F1 inventar2 65.8 ms: _warten 46.4, _physik 3.3, _zeitgeber 3.2, main.gd 1.8, sprechblasen.gd 0.5
-RK   F1 look4 65.5 ms: _warten 47.2, main.gd 4.2, _physik 2.5, _zeitgeber 1.8, hud2.gd 0.7
-RK   F1 look_ja 64.6 ms: _warten 40.0, _zeitgeber 6.6, _physik 3.2, main.gd 2.2, hud2.gd 1.1
-RK   F1 weltkarte 63.8 ms: _warten 43.6, _zeitgeber 4.9, _physik 3.2, main.gd 1.6, gerede.gd 1.0
-RK fenster noch einmal: 186 Fenster, Summe 9771 ms, schlimmstes 497, Mitte 41, über 50 ms 54
-RK   F2 einstellungen6 497.2 ms: _warten 478.5, _physik 3.1, _zeitgeber 3.0, main.gd 2.0, hud2.gd 0.9
-RK   F2 einstellungen_lizenz 440.8 ms: _warten 419.3, _zeitgeber 3.9, _physik 3.2, main.gd 2.2, hud2.gd 0.5
-RK   F2 fk_bandbuch 294.4 ms: _zeitgeber 270.6, _ruf 202.5, _physik 5.5, main.gd 3.4, raten.gd 0.7
-RK   F2 tagebuch2 165.8 ms: _warten 146.8, _zeitgeber 3.5, _physik 2.3, main.gd 2.2, hud2.gd 0.7
-RK   F2 inventar3 122.9 ms: _warten 96.2, _zeitgeber 5.4, _physik 3.3, schrift.gd 2.9, main.gd 2.3
-RK   F2 look0 118.7 ms: _warten 91.9, _zeitgeber 5.9, main.gd 5.0, _physik 3.6, gerede.gd 1.1
-RK   F2 look_ho 102.9 ms: _warten 77.4, main.gd 5.1, _zeitgeber 4.6, _physik 4.2, hud2.gd 1.1
-RK   F2 welt_regal 93.0 ms: ecken.gd 45.3, _zeitgeber 8.8, _warten 6.1, _physik 5.9, wiesen.gd 4.0
-RK   F2 look3 91.8 ms: _warten 74.2, _zeitgeber 2.9, _physik 2.7, main.gd 1.8, hud2.gd 0.7
-RK   F2 buch_notiz3 88.2 ms: _zeitgeber 57.8, _ruf 48.3, _physik 8.8, main.gd 3.9, netze.gd 0.6
-RK   F2 mehr_schmiede 85.9 ms: _warten 64.2, _physik 4.6, main.gd 2.3, _zeitgeber 2.1, hud2.gd 0.9
-RK   F2 fritz3 84.0 ms: _warten 64.8, _physik 3.4, _zeitgeber 3.1, main.gd 2.1, hud2.gd 0.7
-RK   F2 inventar1 82.5 ms: _warten 57.2, _physik 4.3, schrift.gd 3.0, _zeitgeber 2.2, main.gd 2.0
-RK   F2 fk_gitarre 80.6 ms: _zeitgeber 55.4, _ruf 41.8, _physik 7.0, main.gd 2.5, netze.gd 0.6
-RK   F2 tagebuch3 79.9 ms: _warten 60.4, main.gd 4.2, _physik 3.1, _zeitgeber 2.0, hud2.gd 0.7
-RK   F2 fk_entdeckerwand 76.6 ms: _zeitgeber 53.2, _ruf 37.4, _physik 5.2, main.gd 2.8, raten.gd 0.7
-RK   F2 muehle 76.1 ms: ecken.gd 36.5, _zeitgeber 8.4, _physik 4.8, _warten 3.7, kreise.gd 3.2
-RK   F2 erfinder 75.2 ms: _warten 50.9, main.gd 4.9, _physik 3.2, _zeitgeber 2.1, ecken.gd 0.9
-RK   F2 schmiede 74.8 ms: ecken.gd 44.9, _zeitgeber 5.1, _physik 4.8, kreise.gd 3.7, main.gd 2.3
-RK   F2 platz_suchen 74.1 ms: _zeitgeber 50.2, _ruf 40.0, _physik 5.7, main.gd 4.9, netze.gd 0.5
-RK   F2 fabrik 73.8 ms: _warten 52.0, _zeitgeber 5.1, _physik 2.9, main.gd 2.8, hud2.gd 1.1
-RK   F2 look4 72.8 ms: _warten 50.7, _zeitgeber 4.6, _physik 3.3, main.gd 2.3, hud2.gd 0.8
-RK   F2 aexte0 72.5 ms: _warten 49.2, main.gd 4.4, _zeitgeber 4.2, _physik 3.7, hud2.gd 1.0
-RK   F2 upgbaum1 71.7 ms: _warten 53.3, main.gd 4.1, _physik 2.4, _zeitgeber 1.8, hud2.gd 0.6
-RK   F2 fk_bandwahl 70.5 ms: _zeitgeber 46.4, _ruf 34.0, _physik 5.5, main.gd 1.8, ecken.gd 1.0
-RK   F2 einstellungen5 70.5 ms: _warten 50.5, main.gd 4.4, _zeitgeber 3.7, _physik 2.2, hud2.gd 0.5
-RK   F2 buch_notiz1 70.0 ms: _zeitgeber 40.9, _ruf 17.9, _physik 10.7, main.gd 2.7, hud2.gd 0.8
-RK   F2 inventar0 69.5 ms: _warten 43.4, main.gd 4.8, _physik 4.1, _zeitgeber 2.1, ecken.gd 1.0
-RK   F2 mehr_muehle 67.8 ms: _zeitgeber 40.0, _physik 5.4, _warten 5.2, wiesen.gd 3.4, main.gd 2.6
-RK   F2 bonsai 66.0 ms: _warten 50.7, _physik 2.1, _zeitgeber 1.7, main.gd 1.5, gerede.gd 0.7
-RKGPU im Spiel geholt (netze): 6027, flaechen: 0
+RKMODELLE fehlten 52 von 234, zusammen 325 ms: besuch199.glb 34(24), ecken198.glb 30(21), verborgen.glb 18(15), winter.glb 15(11), mega_innen.glb 13(11), einrichtung.glb 12(8), himmel.glb 10(8), waldwunsch.glb 9(8), orte180.glb 9(7), band198.glb 9(6), letzte.glb 8(6), burg.glb 8(6), hausgast.glb 7(5), basis.glb 7(6), stube198.glb 6(5), grossmomente.glb 6(4), fernort.glb 5(4), harmlos_halle.glb 5(4), nacht217.glb 5(3), anfang.glb 5(4), stempel.glb 4(3), harmlos_geheim.glb 4(3), vogelband215.glb 4(3), harmlos_stand.glb 4(3), buehne198.glb 4(3), konzert198.glb 4(3), mondtheater.glb 4(3), schildinsel.glb 3(3), kuckuck.glb 3(2), holztafel.glb 3(2), harmlos_klopfer.glb 3(2), ent.glb 3(2), waldneu.glb 3(2), moebel.glb 3(2), wegblick.glb 3(2), laster.glb 2(2), riese.glb 2(2), harmlos_items.glb 2(2), baumschiff.glb 2(2), grotte.glb 2(2), koennen.glb 2(1), geysir.glb 2(1), hecke_weit.glb 2(1), blumenkuebel.glb 2(1), waldlieder.glb 1(1), bandfans215.glb 1(1), bananenschiff.glb 1(1), runenjuwel.glb 1(1), rucksack3d.glb 1(1), figur222.glb 1(0), ente.glb 0(0), bandkampf215.glb 0(0)
+RKGPU im Spiel geholt (netze): 6790, flaechen: 0
 RK ende
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
@@ -1110,10 +1141,10 @@ ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
+ERROR: 4 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=822
+FERTIG code=0 sekunden=488
