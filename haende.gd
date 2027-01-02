@@ -442,12 +442,28 @@ func _process(delta: float) -> void:
 	if bau_nach > 0.0:
 		_nagel(lp.hammer_t)
 		return
+	if main.funktionen and lp.hand:
+		lp.hand.visible = not main.funktionen.stumpfsitz.axt_weg(lp.peer_id)
+	if main.funktionen and main.funktionen.stumpf.zieht.has(lp.peer_id):  # Update 223: beide Fäuste am Wurzelhaken
+		_ziehen(main.funktionen.stumpf.zieht[lp.peer_id][0])
+		return
 	if trage != "":
 		_tragen(bob)
 
 
+func _ziehen(haken: Node3D) -> void:
+	if not is_instance_valid(haken):
+		return
+	var lang: float = haken.get_child(0).scale.z
+	var dreh := Basis(Quaternion(Vector3.UP, (rig.global_basis.inverse() * haken.global_basis.z).normalized()))
+	_zeige(r_griff, rig.to_local(haken.to_global(Vector3(0, 0, lang - 0.1))), dreh * _faust(false, 0.0, 0.0, 0.0))
+	_zeige(l_griff, rig.to_local(haken.to_global(Vector3(0, 0, lang - 0.45))), dreh * _faust(true, 0.0, 0.0, 0.0))
+
+
 func _trage_zustand() -> String:
 	var me: int = main._my_id()
+	if main.funktionen and main.funktionen.stumpfsitz.ich_sitze():  # Update 223: die Stämme liegen neben dem Stumpf
+		return ""
 	var h2 = main.holz2
 	if h2:
 		for id in h2.riesen:

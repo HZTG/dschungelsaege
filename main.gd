@@ -952,6 +952,10 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
+		elif arg == "--seltenzwei":  # Update 223: Boss in alter Zone, Hutjagd, Wurzelhaken und Stumpf-Sitz zu zweit
+			var se2: Node = load("res://selten_zweit.gd").new()
+			se2.main = self
+			add_child(se2)
 		elif arg == "--gastzwei":  # Runde 217: ein ganz neuer Freund kommt in eine Welt, die schon läuft
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
@@ -3894,6 +3898,14 @@ func spawn_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		return
 	_make_special(id, type, boss, pos, mx, hp)
 	play_sfx("funkeln", null, -6.0)
+	if type == "boss" and hp >= mx and local_player and _flat(local_player.global_position).distance_to(pos) < 90.0:  # Update 223: er wacht auf und steht nicht einfach da
+		var pv: Node3D = specials[id].pivot
+		pv.scale = Vector3(1.0, 0.04, 1.0)
+		var tw := pv.create_tween()
+		tw.tween_property(pv, "scale", Vector3.ONE, 1.8).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		play_sfx("hk_aechz_1", pos + Vector3(0, 4, 0), 4.0, 0.6, false, "Hacken")
+		_shake_near(pos, 0.5, 60.0)
+		chips(pos + Vector3(0, 0.6, 0), Color(0.36, 0.24, 0.14), 40)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -13663,6 +13675,8 @@ func _shot() -> void:
 		if "=" in a132:
 			var nur := a132.get_slice("=", 1).split(",")
 			shot_posen = shot_posen.filter(func(po): return Array(nur).any(func(x): return str(po[0]).begins_with(x)))
+	if "--seltenbilder" in args and local_player and funktionen:  # Update 223: Plätze, an denen heute nichts steht
+		load("res://selten_zweit.gd").posen(self)
 	for a_spass in args:  # Kontrollbilder: --spass=wetterwette,brunnen,duell,flohmarkt,musikanten,messen
 		if a_spass.begins_with("--spass=") and local_player and funktionen:
 			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
