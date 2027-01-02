@@ -680,6 +680,7 @@ func _ego_bauen() -> void:
 	w.visible = false
 	ego.add_child(w)
 	ego_teile["waffe"] = w
+	ego_teile["faust2"] = main.haende.neue_hand(true, ego)   # rechts an der Kelle
 	ego_teile["faust"] = main.haende.neue_hand(true, ego)   # Update 224: vorher schwebten Waffe, Topf und Spritze ohne Hand im Bild
 
 
@@ -720,6 +721,7 @@ func _ego(delta: float) -> void:
 	tt.koeder.visible = zeigt == "koeder"
 	tt.waffe.visible = zeigt == "wurf"
 	_ego_faust(lp, rechts)
+	tt.faust2.visible = zeigt == "topf"
 	var a := ego_t
 	var k := minf(1.0, delta * 12.0)
 	ego.position = ego.position.lerp(Vector3(0.36 if rechts else -0.36, -0.4, -0.7), k)
@@ -736,6 +738,8 @@ func _ego(delta: float) -> void:
 				tt.topf.rotation.z = sin(a * 40.0) * 0.12 * exp(-a * 3.0)
 			else:
 				tt.kelle.rotation = Vector3(-0.3, 0, 0.5)
+			tt.faust2.transform = Transform3D(main.haende.hand_basis(tt.kelle.basis.orthonormalized(), false).scaled(Vector3.ONE * 1.15), tt.kelle.position)
+			main.haende.ellbogen(tt.faust2, Vector3(1.1, -0.95, -0.3))
 		"spritze":
 			tt.rohr.position = Vector3(0.1, 0.05, 0)
 			tt.rohr.rotation = Vector3(0.05, 0.3, 0)

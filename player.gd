@@ -303,11 +303,11 @@ func _ready() -> void:
 		spring = SpringArm3D.new()
 		spring.position.x = 0.9  # Kamera leicht ueber die Schulter
 		spring.spring_length = 5.0
-		spring.collision_mask = 1
+		spring.collision_mask = 0   # die Wände prüft arm_laenge
 		var luft := SphereShape3D.new()   # eine Kugel statt des Bildrands: so bleibt ringsum Abstand
 		luft.radius = KAM_LUFT
 		spring.shape = luft
-		spring.add_excluded_object(get_rid())
+		arm_ausser(get_rid(), true)
 		pivot.add_child(spring)
 		cam = Camera3D.new()
 		cam.current = true
@@ -520,7 +520,7 @@ func sicht_oben(an: bool) -> void:
 		main.touch.halle_ich = false  # in der Glücks-Halle gleich neu entscheiden
 	spring.position.x = 0.0 if an else 0.9 * zoom_k()
 	spring.spring_length = (MOB_DIST if an else 5.0) * zoom_k()
-	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
+	spring.collision_mask = 0   # Bäume sollen die Kamera von oben nicht wegdrücken
 	cam.fov = sichtfeld()
 	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
 		m.set_shader_parameter("mob_fade", 2 if an else laub_fade())
@@ -592,35 +592,98 @@ func kamera_normal() -> void:
 	spring.position.x = 0.0 if first_person or mob else 0.9 * zoom_k()
 
 
-## Kamera-Arm für dieses Bild. Hinter Stamm oder Wand kommt sie sofort heran, danach fährt sie ruhig zurück statt bei jedem Baum zu springen
-var arm_eng := false
-var zu_nah := false          # Update 224: mit dem Rücken zur Wand ist der eigene Kopf direkt vor der Kamera und verdeckt das halbe Bild, dann ist er weg
+## Kamera von hinten für dieses Bild: Länge des Arms, dazu setzt es den Versatz zur Schulter. Eine Kugel fliegt vom Kopf schräg zum Platz der Kamera,
+## so beginnt der Weg nie schon in einer Wand (Update 224: vorher sprang das Bild dann bis zu fünf Meter vor und zurück).
+## Läuft nur kurz ein Pfosten durchs Bild, bleibt sie stehen. Steht wirklich etwas dazwischen, fährt sie heran, und ruhig wieder zurück.
+const KAM_LUFT := 0.25       # so weit bleibt die Kamera von allem Festen weg, Balken und Simse stehen oft etwas über
+const KAM_WARTE := 0.2       # so lange darf etwas dazwischen sein
+const KAM_RUHE := 0.25       # so lange muss der Weg frei sein, bevor sie zurückfährt
+const KAM_MIT := 0.6         # so kleine Stücke (Meter) geht sie sofort mit
+const NAH_PAUSE := 0.5
+var arm_ohne: Array[RID] = []   # Laster, Waldbahn und so weiter, worin man gerade sitzt
+var arm_w := 5.0             # gewünschte Länge, folgt dem Zoom
+var arm_k := 1.0             # so viel davon ist gerade ausgefahren
+var arm_aus := -1.0          # Länge vom letzten Bild. Stimmt sie nicht mehr, hat ein anderes Modul die Kamera gestellt
+var arm_t := 0.0             # so lange ist schon etwas dazwischen
+var arm_ruhe := 0.0
+var nah_t := 0.0
+var zu_nah := false          # mit dem Rücken zur Wand ist der eigene Kopf direkt vor der Kamera und verdeckt das halbe Bild, dann ist er weg
 func arm_laenge(ziel: float, delta: float) -> float:
 	ziel *= _fahrt_weit()
-	if not first_person and not mob and spring.position.x > 0.0:
-		_schulter(delta)
-	var frei := spring.get_hit_length()
-	var eng := not first_person and frei < (0.9 if zu_nah else 0.7) * zoom_k()
+	if absf(spring.spring_length - arm_aus) > 0.01:
+		arm_w = spring.spring_length
+		arm_k = 1.0
+	arm_w = lerpf(arm_w, ziel, minf(1.0, delta * 10.0))
+	var lang := minf(arm_w, arm_max())
+	var seite := 0.9 * zoom_k() if spring.position.x > 0.0 else 0.0   # im Laster und in der Bahn sitzt sie in der Mitte
+	var hin := pivot.global_basis.orthonormalized() * Vector3(seite, 0, lang)
+	_arm_schritt(_arm_frei(hin), hin, delta)
+	if seite > 0.0:
+		spring.position.x = maxf(0.01, seite * arm_k)
+	arm_aus = lang * arm_k
+	_zu_nah(arm_aus, delta)
+	return arm_aus
+
+
+func _arm_schritt(frei: float, hin: Vector3, delta: float) -> void:
+	if frei > arm_k - 0.001:
+		arm_t = 0.0
+		arm_ruhe += delta
+		if arm_ruhe > KAM_RUHE:
+			arm_k = lerpf(arm_k, frei, minf(1.0, delta * 3.0))
+		return
+	arm_t += delta
+	arm_ruhe = 0.0
+	if (arm_k - frei) * hin.length() < KAM_MIT or _arm_steckt(pivot.global_position + hin * arm_k):
+		arm_k = frei
+	elif arm_t > KAM_WARTE:
+		arm_k = lerpf(arm_k, frei, minf(1.0, delta * 14.0))
+
+
+## Wie weit (0 bis 1) kommt die Kamera vom Kopf aus?
+func _arm_frei(hin: Vector3) -> float:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = spring.shape
+	q.collision_mask = 1
+	q.exclude = arm_ohne
+	q.transform.origin = pivot.global_position
+	q.motion = hin
+	var raum := get_world_3d().direct_space_state
+	var frei: float = raum.cast_motion(q)[0]
+	if frei > 0.0:
+		return frei
+	var h := raum.intersect_ray(PhysicsRayQueryParameters3D.create(q.transform.origin, q.transform.origin + hin, 1, arm_ohne))   # der Kopf streift schon etwas
+	return 1.0 if h.is_empty() else maxf(0.02, (q.transform.origin.distance_to(h.position) - KAM_LUFT) / hin.length())
+
+
+func _arm_steckt(ort: Vector3) -> bool:
+	var k := SphereShape3D.new()
+	k.radius = 0.12
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = k
+	q.collision_mask = 1
+	q.exclude = arm_ohne
+	q.transform.origin = ort
+	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Der eigene Kopf ist erst nach kurzer Ruhe wieder da, sonst blinkt er an jeder Ecke
+func _zu_nah(weit: float, delta: float) -> void:
+	var eng := weit < (1.35 if zu_nah else 1.1) * zoom_k()
+	nah_t = NAH_PAUSE if eng else nah_t - delta
+	eng = eng or zu_nah and nah_t > 0.0
 	if eng != zu_nah:
 		zu_nah = eng
 		model.visible = not eng
-	if frei < spring.spring_length - 0.05:
-		arm_eng = true
-		spring.spring_length = frei + 0.25
-	elif arm_eng and spring.spring_length > ziel - 0.1:
-		arm_eng = false
-	return minf(lerpf(spring.spring_length, ziel, minf(1.0, delta * (3.0 if arm_eng else 10.0))), arm_max())
 
 
-## Steht rechts eine Wand, rückt die Kamera zur Mitte. Sonst begänne der Arm schon in der Wand und man sähe nur Bretter
-const KAM_LUFT := 0.25       # so weit bleibt die Kamera von allem Festen weg, Balken und Simse stehen oft etwas über
-func _schulter(delta: float) -> void:
-	var weit := 0.9 * zoom_k()
-	var von := pivot.global_position
-	var q := PhysicsRayQueryParameters3D.create(von, von + pivot.global_basis.x.normalized() * (weit + KAM_LUFT), 1, [get_rid()])
-	var h := get_world_3d().direct_space_state.intersect_ray(q)
-	var frei := weit if h.is_empty() else clampf(von.distance_to(h.position) - KAM_LUFT, 0.01, weit)
-	spring.position.x = frei if frei < spring.position.x else lerpf(spring.position.x, frei, minf(1.0, delta * 3.0))
+func arm_ausser(k: RID, an: bool) -> void:
+	arm_ohne.erase(k)
+	if an:
+		arm_ohne.append(k)
+		spring.add_excluded_object(k)
+	else:
+		spring.remove_excluded_object(k)
 
 
 func arm_max() -> float:

@@ -747,6 +747,9 @@ func _netz(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float, m
 ## Auf den bestellten Weg warten, so lange tastet er sich an der Wand entlang
 func _fragen(d: Dictionary, n: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float) -> Vector3:
 	_bestelle(n, von, ziel)
+	n.auftrag.warte += dt
+	if n.auftrag.warte > 3.0:        # kommt im Spiel nicht vor, nur wenn eine Prüfung Minuten in einem einzigen Bild rechnet
+		main.wegnetz.sofort()
 	var p := schritt(d, von, ziel, weit, dt)
 	d["fest"] = false
 	return p

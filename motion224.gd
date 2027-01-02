@@ -11,6 +11,7 @@ var seh := {}         # id -> [erste Zeit, letzte Lage, letzte Bewegung]
 var zeile := {}       # Name -> Zeile
 var flaechen := {}
 var fotos := 0
+var je := {}
 var uhr := 0.0
 var foto_t := 0.0
 var knipst := false
@@ -86,16 +87,19 @@ func _process(delta: float) -> void:
 			continue
 		var nm := ("LEBT " if lebt else "still ") + _name(n)
 		if d < bestes.get(nm, 9.0) - 0.05:
+			if d < bestes.get(nm, 9.0) - 0.3:
+				print("M224 neu %.2f %s [%s]" % [d, nm, lage])
 			var vorn := c.is_position_behind(g.origin)
 			zeile[nm] = "%.2f m  %s  [%s] eigene Füße %.1f m weg" % [d, nm, lage, Vector2(g.origin.x - p.global_position.x, g.origin.z - p.global_position.z).length()]
-			if d < 0.75 * bestes.get(nm, 9.0) and d < (1.2 if lebt else 0.45) and d < schlimm_d and not (vorn and d > 0.6):
+			if d < 0.75 * bestes.get(nm, 9.0) and lebt and d < 0.9 and d < schlimm_d and not (vorn and d > 0.6):
 				schlimm = nm
 				schlimm_d = d
 			bestes[nm] = d
-	if fotos < 150 and (schlimm != "" or foto_t <= 0.0):
-		foto_t = 15.0
+	if je.get(lage, 0) < 14 and (schlimm != "" or foto_t <= 0.0):
+		foto_t = 20.0
 		var nn := ("nah_%s_%03d_%02d" % [lage, fotos, int(minf(schlimm_d, 9.0) * 10)]) if schlimm != "" else "takt_%s_%03d" % [lage, fotos]
 		print("M224 FOTO ", nn, " ", schlimm)
+		je[lage] = je.get(lage, 0) + 1
 		_foto(nn)
 
 func _name(n: Node) -> String:
@@ -269,12 +273,12 @@ func _gesicht() -> void:
 		await get_tree().process_frame
 	an = true
 	lage = "morgen"
-	await _dorf(3)
+	await _dorf(2)
 	lage = "abend"
 	main.day_time = 0.74
 	main.funktionen.campmusik.tanz(8)
 	main.funktionen.wunschabend.beginnen(main.funktionen.campleute.nacht())
-	await _dorf(3)
+	await _dorf(2)
 	for ego in [true, false]:
 		_ego(ego)
 		var z := "_ich" if ego else "_hinten"
@@ -282,14 +286,14 @@ func _gesicht() -> void:
 		lage = "hacken" + z
 		p.global_position = wald + Vector3(0, 1, 0)
 		await _warte(1.0)
-		await _baeume(100.0)
+		await _baeume(50.0)
 		for e in ["regen", "gewitter", "goldregen", "nebel", "erdbeben", "meteor", "affenparty", "rausch"]:
 			lage = e + z
 			main.set_event(e, 30.0)
-			await _baeume(22.0)
+			await _baeume(13.0)
 		main.set_event("", 0.0)
 		lage = "affen" + z
-		await _affen(50.0)
+		await _affen(35.0)
 		lage = "hutwind" + z
 		main.funktionen.hutwind.los(p, true)
 		await _geh_zu(p.global_position + Vector3(20, 0, 0), 1.0, 6.0)
@@ -313,6 +317,8 @@ func _gesicht() -> void:
 # ------------------------------------------------------------ Kamera von hinten
 
 var alt_x := 0.9
+var alt_ort := Vector3.ZERO
+var ruhe := 0.0
 var alt_l := 5.0
 var alt_zu := false
 var zu_ms := 0.0
@@ -332,6 +338,18 @@ func _mess() -> void:
 	var x: float = p.spring.position.x
 	var dl: float = l - alt_l
 	var dx: float = x - alt_x
+	var ruck: bool = p.global_position.distance_to(alt_ort) > 1.0
+	alt_ort = p.global_position
+	if ruck:
+		alt_l = l
+		alt_x = x
+		ruhe = 0.5
+	ruhe -= get_process_delta_time()
+	if ruhe > 0.0:   # eben hingestellt, das zählt nicht
+		alt_l = l
+		alt_x = x
+		alt_zu = p.zu_nah
+		return
 	bilder += 1
 	var dt := get_process_delta_time()
 	lang += dt

@@ -159,7 +159,7 @@ func neu_bei(p: Vector3) -> void:
 
 ## Einen Weg bestellen. Fertig ist er, wenn auftrag.fertig stimmt (ein paar Bilder später), dann steht er in auftrag.weg
 func bestelle(a: Vector3, b: Vector3) -> Dictionary:
-	var auftrag := {"a": a, "b": b, "stufe": 0, "nochmal": true, "fertig": false, "weg": []}
+	var auftrag := {"a": a, "b": b, "stufe": 0, "nochmal": true, "warte": 0.0, "fertig": false, "weg": []}
 	schlange.append(auftrag)
 	return auftrag
 
