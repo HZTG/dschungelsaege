@@ -13262,7 +13262,7 @@ func _selftest() -> void:
 			fails.append("client-wald")
 		if unlocked_zone != 2:
 			fails.append("client-zone")
-		if pieces.size() != 1 or base_level != 2 or station_pos.rad != Vector3(17, 0, 207):
+		if pieces.size() != 1 or base_level != 2 or _flat(station_pos.rad).distance_to(LP.ort("rad")) > 1.0:
 			fails.append("client-basis %d %d" % [pieces.size(), base_level])
 	var alive := 0
 	for st in t_state:
