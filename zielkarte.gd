@@ -57,7 +57,7 @@ func naechstes() -> Dictionary:
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var tut: Node = m.tutor
 	var lernt: bool = tut != null and not tut.fertig()
-	if lernt and tut.hinweis < 0:  # Update 197: ein Hinweis unterwegs verdrängt das große Ziel nicht, er steht als kleine Zeile darunter
+	if lernt and (tut.hinweis < 0 or tut.schritte[tut.schritt()][3] == "store"):  # Update 197: ein Hinweis unterwegs verdrängt das große Ziel nicht, er steht als kleine Zeile darunter. Nur beim Einlagern doch: sonst sagt Lumi "blauer Kreis" und die Karte "grüner Kreis"
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s

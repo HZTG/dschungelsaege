@@ -954,6 +954,8 @@ func _zone_wechsel(z: int, im_wald: bool) -> void:
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	if jetzt < float(titel_cd.get(z, 0.0)):
 		return  # am Rand hin und her: nicht dauernd
+	if main.meld._lernt():
+		return  # bei den ersten Schritten redet nur Lumi, der Titel kommt beim nächsten Mal
 	titel_cd[z] = jetzt + (600.0 if z > 1 else INF)  # durch Zone 1 geht man bei jedem Weg aus dem Camp
 	main.meld.zone(str(main.ZONES[z].name).to_upper(), main.draussen.wald.regel_text(z))  # Update 160: die Regel der Zone
 

@@ -24,6 +24,11 @@ var zu_t := 0.0
 var e_ab := 0.0
 var spruenge := 0
 var minute := 0
+var bilder := "user://snap_m"
+var gast_ab := INF
+var geld_alt := 0.0
+var offen := []
+var alle_meld := ""
 var leer := {}             # Ziel -> wie oft vergeblich
 
 
@@ -31,12 +36,49 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--minuten="):
 			minuten = float(a.substr(10))
+		elif a.begins_with("--bilder="):
+			bilder = a.substr(9)
+		elif a.begins_with("--gastnach="):
+			gast_ab = float(a.substr(11)) * 60.0
+
+
+## Ein ganz neuer Freund kommt dazu, mit eigenem leerem Spielstand
+func _gast() -> void:
+	gast_ab = INF
+	sag("FREUND STARTET")
+	var hier := ProjectSettings.globalize_path("user://")
+	OS.set_environment("XDG_DATA_HOME", hier + "gast")
+	var a := ["--path", ".", "--", "--join=127.0.0.1", "--port=%d" % main.PORT, "--deutsch", "--lowq", "--simbotmensch", "--echt", "--minuten=8", "--bilder=" + hier + "snap_gast"]
+	if headless():
+		a = ["--headless"] + a
+	OS.create_process(OS.get_executable_path(), a + (["--fotos"] if "--fotos" in OS.get_cmdline_user_args() else []))
 
 
 func _los() -> void:
 	letzter = main._flat(main.local_player.global_position)
+	if "--ab2" in OS.get_cmdline_user_args() or "--ab3" in OS.get_cmdline_user_args():
+		_ab_zwei()
 	if headless():
 		main.local_player.set_meta("reel", 1)  # ohne Fenster gibt es keine gefangene Maus, sonst steht er
+
+
+## --ab2: gleich kurz vor die offene Hecke, mit dem, was man nach gut 35 Minuten hat
+func _ab_zwei() -> void:
+	main.cfg.tut = main.tutor.FERTIG
+	for k in main.baustellen.BAU:
+		if int(main.baustellen.BAU[k][1]) == 1:
+			main.baustellen._gebaut()[k] = true
+	main.stationen.auffrischen()
+	main.prog.merge({"hecke": 2, "lvl": 1, "spielzeit": 2100.0}, true)
+	if "--ab3" in OS.get_cmdline_user_args():  # Wächter vor Zone 3
+		main.unlocked_zone = 2
+		main.prog.lvl = 3
+		main.prog.erase("hecke")
+	main.tool_level = 3 if main.unlocked_zone < 2 else 10  # so weit kommt man, bis das Level reicht
+	main.bag_level = 3
+	main.mill_level = 3
+	main.money = 1600.0
+	main._send_team(0, "")
 
 
 func sag(was: String) -> void:
@@ -44,9 +86,9 @@ func sag(was: String) -> void:
 
 
 func _neu(k: String, v: String, foto := false) -> void:
-	if str(war.get(k, "")) == v:
+	if str(war.get(k, "")) == _ohne_zahl(v):
 		return
-	war[k] = v
+	war[k] = _ohne_zahl(v)
 	if v == "":
 		return
 	sag("%s: %s" % [k, v.replace("\n", " / ")])
@@ -62,28 +104,43 @@ func _neu(k: String, v: String, foto := false) -> void:
 func _foto() -> void:
 	if not "--fotos" in OS.get_cmdline_user_args() or t < foto_ab or DisplayServer.get_name() == "headless":
 		return
-	foto_ab = t + 12.0
+	foto_ab = t + (12.0 if t < 300.0 else 25.0)
 	await get_tree().create_timer(1.2).timeout
 	foto_n += 1
-	get_viewport().get_texture().get_image().save_png("user://snap_m%03d_%02d%02d.png" % [foto_n, int(t) / 60, int(t) % 60])
+	get_viewport().get_texture().get_image().save_png("%s%03d_%02d%02d.png" % [bilder, foto_n, int(t) / 60, int(t) % 60])
 
 
 func _schauen() -> void:
 	var tu: Node = main.tutor
 	_neu("LUMI", tu.tafel_text.get_parsed_text() if tu.tafel and tu.tafel.visible else "", true)
 	var m: Dictionary = main.meld.jetzt
+	alle_meld = (alle_meld + str(m.get("text", "")) + str(m.get("zeile", ""))).right(1500) if not m.is_empty() and not str(m.get("text", "")) in alle_meld else alle_meld
 	_neu("MELDUNG", (str(m.get("titel", "")) + " | " + str(m.get("text", ""))).trim_prefix(" | ") if not m.is_empty() else "", true)
 	_neu("FENSTER", main.overlay_kind, true)
 	_neu("FILM", "läuft" if main.film.an else "", true)
 	var q: Node = main.hud2.quests
 	if not q.ziel.is_empty():
-		_neu("KARTE", "%s. %s [%s]" % [q.ziel.titel, _ohne_zahl(q.ziel.text), q.ziel.ort], true)
+		_neu("KARTE", "%s. %s [%s]" % [q.ziel.titel, q.ziel.text, q.ziel.ort], true)
 		_neu("KARTE2", "%s %s" % [q.spar_lbl.text if q.spar_box.visible else "", q.kauf.text if q.kauf.visible else ""] if q.spar_box.visible or q.kauf.visible else "")
 	_neu("EREIGNIS", main.world_event, true)
 	_neu("NACHT", "ja" if main.is_night() else "", true)
-	_neu("LEVEL", str(int(main.prog.get("lvl", 0)) + 1))
-	_neu("ZONE", str(main.unlocked_zone), true)
-	_neu("AXT", "%d %s" % [main.tool_level, main.TOOL_TIERS[main.tool_tier()].name])
+	for z in [["LEVEL", main.weg_level()], ["ZONE", main.unlocked_zone]]:
+		if int(war.get(z[0], -1)) != z[1]:
+			war[z[0]] = z[1]
+			sag("%s: %d" % z)
+			_foto()
+
+
+## Geld, das ohne ein Wort kommt: eine Belohnung, die keiner merkt
+func _geld() -> void:
+	if main.money > geld_alt + 0.5 and main.money - geld_alt >= main.unlocked_zone * 10.0:
+		offen.append([t, main.money - geld_alt])
+	geld_alt = main.money
+	for e in offen.duplicate():
+		if t - e[0] > 3.0:
+			offen.erase(e)
+			if str(main.fmt(e[1])) not in alle_meld:
+				sag("STUMMES GELD +%s" % main.fmt(e[1]))
 
 
 func _ohne_zahl(s: String) -> String:
@@ -97,13 +154,19 @@ func _process(delta: float) -> void:
 		_los()
 	t += delta
 	_schauen()
+	_geld()
+	if t > gast_ab:
+		_gast()
 	var lp = main.local_player
 	weg_m += minf(main._flat(lp.global_position).distance_to(letzter), 2.0)
 	letzter = main._flat(lp.global_position)
 	if int(t / 60.0) > minute:
 		minute = int(t / 60.0)
-		sag("MINUTE %d  Axt %d  Level %d  Rucksack %d/%d  gelaufen %d m  tut %d  macht %s  bei %s  Bilder/s %d" % [minute, main.tool_level, int(main.prog.get("lvl", 0)) + 1, int(main.carry.get(1, 0)), main.bag_cap(), roundi(weg_m), main.tutor.schritt(), tat, Vector3i(main.local_player.global_position), Engine.get_frames_per_second()])
+		sag("MINUTE %d  Axt %d  Level %d  Rucksack %d/%d  gelaufen %d m  tut %d  macht %s  bei %s  noch %d Bäume  Bilder/s %d" % [minute, main.tool_level, main.weg_level(), int(main.carry.get(main._my_id(), 0)), main.bag_cap(), roundi(weg_m), main.tutor.schritt(), tat, Vector3i(main.local_player.global_position), main.baeume_fehlen(main.unlocked_zone + 1), Engine.get_frames_per_second()])
 		weg_m = 0.0
+		if main.waechter._waechter_id() >= 0 and main.hud2.quests.ziel.get("id", "") == "waechter":
+			var w: Dictionary = main.specials[main.waechter._waechter_id()]
+			sag("WÄCHTER %d von %d Leben, Knoten %d" % [w.hp, w.max, main.waechter.knoten_ids().size()])
 	if t > minuten * 60.0:
 		sag("ENDE, %d Mal feststeckend versetzt" % spruenge)
 		set_process(false)
@@ -128,6 +191,8 @@ func _wechsel(neu_: String) -> void:
 
 func _handeln(delta: float) -> void:
 	var lp = main.local_player
+	var tu: Node = main.tutor
+	var schritt_ := str(tu.schritte[tu.schritt()][3]) if not tu.fertig() else ""
 	if main.anfang.phase == "figur":
 		_still()
 		zu_t += delta
@@ -157,22 +222,27 @@ func _handeln(delta: float) -> void:
 			zu_t = 0.0
 			main.schmiede2.klick()
 		return
+	if main.holz2.schiebe_ich() and schritt_ != "karre":  # Karre ausprobiert, wieder abstellen
+		zu_t += delta
+		if zu_t > 2.0:
+			zu_t = 0.0
+			main.holz2.req_karre(false)
+		return
 	zu_t = 0.0
 	if not headless() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	tat_t += delta
-	var tu: Node = main.tutor
 	var z: Dictionary = main.hud2.quests.ziel
 	var schritt := str(tu.schritte[tu.schritt()][3]) if not tu.fertig() else ""
 	if tu.fertig() == false and tu.bau_k != "":
 		schritt = "bau"
-	var hat: int = int(main.carry.get(1, 0))
+	var hat: int = int(main.carry.get(main._my_id(), 0))
 	if schritt == "inv" and tu.step_t > 4.0:
 		main.open_overlay("inventar")
 	elif schritt == "werte" and tu.step_t > 4.0:
 		main.inv_tab = 1
 		main.open_overlay("inventar")
-		while main.pstat_free(1) > 0:
+		while main.pstat_free(main._my_id()) > 0:
 			main.req_stat("kraft")
 	elif schritt == "bauen" and tu.step_t > 4.0:
 		main.toggle_build()
@@ -186,7 +256,7 @@ func _handeln(delta: float) -> void:
 		_geh(main.hud2.abgabe(lp.global_position), 0.6, delta)
 	elif _sammeln(delta, hat):
 		pass
-	elif (schritt in ["nah", "karre", "hebel", "upgbaum", "tool", "store"] or schritt == "bau" and tu.ziel != Vector3.INF) and tu.ziel != Vector3.INF and not tu.weit_weg() and int(leer.get(schritt + str(tu.ziel), 0)) < 3:
+	elif (schritt in ["nah", "karre", "hebel", "upgbaum", "tool", "store", "freund"] or schritt == "bau" and tu.ziel != Vector3.INF) and tu.ziel != Vector3.INF and not tu.weit_weg() and int(leer.get(schritt + str(tu.ziel), 0)) < 3:
 		_wechsel("lumi " + schritt)
 		_ziel_tun(tu.ziel, schritt + str(tu.ziel), delta, "tool" if schritt == "tool" else "")
 	elif z.get("wichtig", false) and z.pos != Vector3.INF and z.id != "faellen" and not str(z.id).begins_with("lumi") and int(leer.get(z.id, 0)) < 3:
@@ -267,8 +337,6 @@ func _ziel_tun(o: Vector3, id: String, delta: float, kauf := "") -> void:
 		_kaufen(kauf)
 	elif not main.interact.ziel.is_empty():
 		main._interact()
-	if id.begins_with("zone") or id == "zone":
-		main.req_buy("zone")
 
 
 func _kaufen(id: String) -> void:
@@ -305,17 +373,29 @@ func _sammeln(delta: float, hat: int) -> bool:
 	_geh(best, 0.4, delta)
 	if tat_t > 25.0:
 		leer["drop%d" % war.drop] = 1
+		sag("UNERREICHBAR %s %s, ich %s" % [main.drops[war.drop].type, main.drops[war.drop].node.global_position, lp.global_position] if main.drops.has(war.drop) else "UNERREICHBAR weg")
 		tat_t = 0.0
 	return true
 
 
 func _waechter(delta: float) -> void:
-	_geh(main.hud2.quests.ziel.pos, 3.2, delta)
-	_hau(main.hud2.quests.ziel.pos, delta)
+	var lp = main.local_player
+	var o: Vector3 = main.hud2.quests.ziel.pos
+	var r: float = main.specials[main.waechter._waechter_id()].r if main.waechter._waechter_id() >= 0 else 1.0
+	for k in main.waechter.knoten_ids():  # erst die Wurzelknoten
+		var q: Vector3 = main.specials[k].pos
+		if r > 1.0 or main._flat(q).distance_to(main._flat(lp.global_position)) < main._flat(o).distance_to(main._flat(lp.global_position)):
+			o = q
+			r = 0.6
+	if _geh(o, r + 1.6, delta):
+		_hau(o, delta)
+	elif main._flat(o).distance_to(main._flat(lp.global_position)) < r + 1.7:
+		_hau(o, delta)
 
 
 func _hau(o: Vector3, delta: float) -> void:
-	_blick(o + Vector3(0, 1.3, 0), delta, main.local_player.cam.global_position)  # die Kamera steht neben der Schulter
+	var lp = main.local_player
+	_blick(lp.weak.global_position if is_instance_valid(lp.weak) and lp.weak.visible and lp.weak.global_position.distance_to(o) < 4.0 else o + Vector3(0, 1.3, 0), delta, main.local_player.cam.global_position)  # die Kamera steht neben der Schulter
 	main.local_player.set_meta("autochop", true)
 	Input.action_press("chop")
 

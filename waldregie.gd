@@ -125,7 +125,7 @@ func _zwei_baeume(pp: Vector3) -> Array:
 # ---------------------------------------------------------------- Sturm: Früchte und Hüte
 
 func _sturm(delta: float) -> void:
-	if main.unwetter == null or float(main.unwetter.ziel()[1]) < 0.5:
+	if main.unwetter == null or float(main.unwetter.ziel()[1]) < 0.5 or main.anfangs_ruhe():
 		sturm_t = minf(sturm_t, 14.0)
 		return
 	sturm_t -= delta

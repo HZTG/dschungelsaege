@@ -238,6 +238,7 @@ var voll_t := 0.0
 var platt := false
 var letzter_ort := Vector3.ZERO
 var naechste := INF        # so nah war man dem Ziel schon
+var frech_ziel := Vector3.INF
 var kapitel: Array = KAPITEL
 var kurz: Array = KURZ
 var buch: Array = BUCH
@@ -800,10 +801,12 @@ func _hinweis_suchen(delta: float) -> void:
 	if int(main.cfg.tut) == AUS or main.overlay_kind != "" or main.build_mode or main.film.an:
 		return
 	ruhe_t -= delta
-	if ruhe_t > 0.0 and not alles:
+	if (ruhe_t > 0.0 or not main.meld.frei() or main.meld._waechter_nah()) and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
 		return
 	ruhe_t = maxf(ruhe_t, 1.0)
 	for i in range(basis, n()):
+		if schritte[i][3] == "store" and not alles and int(main.carry.get(main._my_id(), 0)) == 0:
+			continue  # mit leerem Rucksack gibt es nichts einzulagern
 		if not _schluessel(schritte[i]) in _gesehen() and (alles or _dran(str(schritte[i][5]))):
 			hinweis = i
 			shown = -1
@@ -824,8 +827,10 @@ func _dran(k: String) -> bool:
 			return not (main.prog.get("hw", []) as Array).is_empty()
 		"geld":
 			return main.tool_level >= 1 and main.meinbaum != null and main.meinbaum.mein_pos() != null
-		"zone2":
-			return main.unlocked_zone >= 2
+		"huette":  # wer schon einen Helfer hat, weiß, wie man ihn einstellt
+			return main.baustellen.steht(k) and (main.prog.get("hw", []) as Array).is_empty()
+		"zone2":  # erst wenn die Meldungen zur neuen Zone durch sind
+			return main.unlocked_zone >= 2 and main.meld.zeit > main.meld.verteilt_bis
 		"zone3":
 			return main.unlocked_zone >= 3
 		"spaeter":
@@ -868,6 +873,9 @@ func _frech_tick(delta: float) -> void:
 		steh_t = 0.0
 		frech("steht")
 	if ziel != Vector3.INF:
+		if ziel.distance_to(frech_ziel) > 3.0:
+			frech_ziel = ziel
+			naechste = INF  # Lumi zeigt woanders hin: dafür kann keiner etwas
 		var ab: float = main._flat(lp.global_position).distance_to(main._flat(ziel))
 		naechste = minf(naechste, ab)
 		if ab > naechste + 30.0:
