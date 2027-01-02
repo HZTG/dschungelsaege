@@ -50,7 +50,7 @@ const KURZ_S := 60.0
 ## mit Abstand, das Nützlichste (weiter vorn) zuerst. Neue Hinweise, die nach einer Zone kommen, hier eintragen.
 const NACH_KURZ := ["GOLDBAUM", "WALD-ENT", "JUWELENBAUM", "BOSSALARM", "Folge den Pfeilen am Boden!", "Der wandernde Händler", "glüht ein Baum im Morgenrot", "das Maßband ein", "kichert im Gebüsch"]  # bald vorbei, danach fällt es weg
 const NACH_ZONE := ["Neue Bauplätze im Camp:", "Neuer Bauplatz im Camp:", "NEUER BAUPLATZ: ", "NEU: Die Mine", "NEU: Mine Etage", "NEU: In der Schmiede", "NEU IM CAMP: ", "Die Glückskarte liegt", "steht ein neues Fragezeichen",
-	"schnüffelt ein Schweinchen", "Heute steht im Camp etwas Komisches", "Heute ist Fest auf der Festwiese", "Ein Glühwürmchen fliegt"]
+	"schnüffelt ein Schweinchen", "Heute steht im Camp etwas Komisches", "Heute ist Fest auf der Festwiese", "schnieft sehr laut", "Ein Glühwürmchen fliegt"]
 const NACH_DAUER := 300.0   # so lange nach dem Öffnen wird verteilt
 const NACH_ABSTAND := 30.0
 const NACH_KURZ_S := 90.0

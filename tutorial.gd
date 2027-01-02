@@ -829,8 +829,8 @@ func _dran(k: String) -> bool:
 			return main.tool_level >= 1 and main.meinbaum != null and main.meinbaum.mein_pos() != null
 		"huette":  # wer schon einen Helfer hat, weiß, wie man ihn einstellt
 			return main.baustellen.steht(k) and (main.prog.get("hw", []) as Array).is_empty()
-		"zone2":
-			return main.unlocked_zone >= 2
+		"zone2":  # erst wenn die Meldungen zur neuen Zone durch sind
+			return main.unlocked_zone >= 2 and main.meld.zeit > main.meld.verteilt_bis
 		"zone3":
 			return main.unlocked_zone >= 3
 		"spaeter":

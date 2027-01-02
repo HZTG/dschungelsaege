@@ -24,6 +24,8 @@ var zu_t := 0.0
 var e_ab := 0.0
 var spruenge := 0
 var minute := 0
+var bilder := "user://snap_m"
+var gast_ab := INF
 var geld_alt := 0.0
 var offen := []
 var alle_meld := ""
@@ -34,6 +36,22 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--minuten="):
 			minuten = float(a.substr(10))
+		elif a.begins_with("--bilder="):
+			bilder = a.substr(9)
+		elif a.begins_with("--gastnach="):
+			gast_ab = float(a.substr(11)) * 60.0
+
+
+## Ein ganz neuer Freund kommt dazu, mit eigenem leerem Spielstand
+func _gast() -> void:
+	gast_ab = INF
+	sag("FREUND STARTET")
+	var hier := ProjectSettings.globalize_path("user://")
+	OS.set_environment("XDG_DATA_HOME", hier + "gast")
+	var a := ["--path", ".", "--", "--join=127.0.0.1", "--port=%d" % main.PORT, "--deutsch", "--lowq", "--simbotmensch", "--echt", "--minuten=8", "--bilder=" + hier + "snap_gast"]
+	if headless():
+		a = ["--headless"] + a
+	OS.create_process(OS.get_executable_path(), a + (["--fotos"] if "--fotos" in OS.get_cmdline_user_args() else []))
 
 
 func _los() -> void:
@@ -56,7 +74,7 @@ func _ab_zwei() -> void:
 		main.unlocked_zone = 2
 		main.prog.lvl = 3
 		main.prog.erase("hecke")
-	main.tool_level = 3
+	main.tool_level = 3 if main.unlocked_zone < 2 else 10  # so weit kommt man, bis das Level reicht
 	main.bag_level = 3
 	main.mill_level = 3
 	main.money = 1600.0
@@ -86,10 +104,10 @@ func _neu(k: String, v: String, foto := false) -> void:
 func _foto() -> void:
 	if not "--fotos" in OS.get_cmdline_user_args() or t < foto_ab or DisplayServer.get_name() == "headless":
 		return
-	foto_ab = t + 12.0
+	foto_ab = t + (12.0 if t < 300.0 else 25.0)
 	await get_tree().create_timer(1.2).timeout
 	foto_n += 1
-	get_viewport().get_texture().get_image().save_png("user://snap_m%03d_%02d%02d.png" % [foto_n, int(t) / 60, int(t) % 60])
+	get_viewport().get_texture().get_image().save_png("%s%03d_%02d%02d.png" % [bilder, foto_n, int(t) / 60, int(t) % 60])
 
 
 func _schauen() -> void:
@@ -137,6 +155,8 @@ func _process(delta: float) -> void:
 	t += delta
 	_schauen()
 	_geld()
+	if t > gast_ab:
+		_gast()
 	var lp = main.local_player
 	weg_m += minf(main._flat(lp.global_position).distance_to(letzter), 2.0)
 	letzter = main._flat(lp.global_position)
@@ -144,6 +164,9 @@ func _process(delta: float) -> void:
 		minute = int(t / 60.0)
 		sag("MINUTE %d  Axt %d  Level %d  Rucksack %d/%d  gelaufen %d m  tut %d  macht %s  bei %s  noch %d Bäume  Bilder/s %d" % [minute, main.tool_level, main.weg_level(), int(main.carry.get(main._my_id(), 0)), main.bag_cap(), roundi(weg_m), main.tutor.schritt(), tat, Vector3i(main.local_player.global_position), main.baeume_fehlen(main.unlocked_zone + 1), Engine.get_frames_per_second()])
 		weg_m = 0.0
+		if main.waechter._waechter_id() >= 0 and main.hud2.quests.ziel.get("id", "") == "waechter":
+			var w: Dictionary = main.specials[main.waechter._waechter_id()]
+			sag("WÄCHTER %d von %d Leben, Knoten %d" % [w.hp, w.max, main.waechter.knoten_ids().size()])
 	if t > minuten * 60.0:
 		sag("ENDE, %d Mal feststeckend versetzt" % spruenge)
 		set_process(false)

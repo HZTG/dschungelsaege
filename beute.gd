@@ -311,7 +311,7 @@ func geben(peer: int, a: Dictionary, pos: Vector3, quelle: String, still := fals
 	if not still:
 		beute_fx.rpc(pn, a, pos, quelle)
 	if quelle == "verrueckt":
-		main._tell(peer, "%s" % verrueckt.LISTE[int(a.m) - verrueckt.AB][1])
+		main._tell(peer, "Deine neue Axt: %s. %s" % [name_von(a), verrueckt.LISTE[int(a.m) - verrueckt.AB][1]])
 
 
 ## Host: diese Axt hat man schon. Die bessere bleibt (am selben Platz, also auch in der Hand), die andere wird zu Splittern.
