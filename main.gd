@@ -960,6 +960,10 @@ func _ready() -> void:
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
 			add_child(gz)
+		elif arg == "--spielezwei":  # Update 224: Bowling, Kürbisball, Rodeln, Schneeball mit Freunden
+			var spz: Node = load("res://spiele_zweit.gd").new()
+			spz.main = self
+			add_child(spz)
 		elif arg == "--ruhezwei":  # Update 223: Hut, Sitzen, Haken, Aufwachen und Regen mit Freunden
 			var ruz: Node = load("res://ruhe_zweit.gd").new()
 			ruz.main = self

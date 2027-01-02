@@ -121,6 +121,8 @@ func _bilder() -> void:
 	var g: Node = fk.stimmung.guss
 	var heim: Vector3 = g.LP.MITTE
 	main.local_player.global_position = heim + Vector3(260, 0.3, 0)
+	main.set_event.rpc("", 0.0)   # hat es vorhin schon von selbst geregnet, war der Tänzer schon da
+	await _bis("es ist trocken", func(): return not g.nass, 20.0)
 	await _warte(2.0)
 	main.set_event.rpc("regen", 300.0)
 	await _bis("es regnet", func(): return g.nass, 20.0)
