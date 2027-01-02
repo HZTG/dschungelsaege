@@ -1,13 +1,13 @@
 {
- "version": 222,
+ "version": 223,
  "de": [
-  "Meisterschlag wie im Film, Schatztruhen schlägst du mit der Axt auf.",
-  "Große Tattoos, passende Hüte, freie Farben. Oben alles aus geschnitztem Holz.",
-  "Tiere laufen dir nicht mehr ins Gesicht und gehen um Häuser herum."
+  "Im Wald ist Ruhe: viel weniger Ereignisse, und Verstecktes ist jetzt wirklich selten.",
+  "Halte [E] am Stumpf: Der Wurzelhaken räumt ringsum alle Stümpfe und Stämme weg. Mit [Strg] setzt du dich hin.",
+  "Jeder Baum fällt anders, Boss-Bäume wachen auch in alten Zonen auf, und der Wind klaut deinen Hut."
  ],
  "en": [
-  "Master strike like in a movie, and you smash treasure chests with your axe.",
-  "Big tattoos, hats that fit, free colours. Carved wood display at the top.",
-  "Animals no longer run into your face and walk around houses."
+  "The forest is calm: far fewer events, and hidden things are truly rare now.",
+  "Hold [E] at a stump: the root hook clears all stumps and logs around you. Press [Ctrl] to sit down.",
+  "Every tree falls differently, boss trees also wake up in old zones, and the wind steals your hat."
  ]
 }

@@ -4126,7 +4126,7 @@ func _specials_tick(delta: float) -> void:
 		golds += 1 if s.type == "gold" else 0
 		bosses += 1 if s.type == "boss" else 0
 	if gold_acc <= 0.0 and (golds >= 2 or ereignisse.luecke()):
-		gold_acc = randf_range(300.0, 480.0)
+		gold_acc = randf_range(600.0, 960.0)   # 223: halb so oft, Adrian: "Ereignisse passieren viel zu oft"
 		if golds < 2:
 			_spawn_random_special("gold")
 	if boss_acc <= 0.0 and (bosses >= 1 or ereignisse.luecke()):
@@ -4142,7 +4142,7 @@ func _specials_tick(delta: float) -> void:
 		for s in specials.values():
 			has_juwel = has_juwel or s.type == "juwel"
 		if has_juwel or ereignisse.luecke():
-			juwel_acc = randf_range(500.0, 800.0)
+			juwel_acc = randf_range(1000.0, 1600.0)
 			if not has_juwel:
 				_spawn_random_special("juwel")
 	_juwel_flee(delta)
@@ -4152,7 +4152,7 @@ func _specials_tick(delta: float) -> void:
 		for s in specials.values():
 			has_ent = has_ent or s.type == "ent"
 		if has_ent or ereignisse.luecke():
-			ent_acc = randf_range(900.0, 1300.0)
+			ent_acc = randf_range(1500.0, 2200.0)
 			if not has_ent:
 				_spawn_random_special("ent")
 	_ent_walk(delta)
@@ -6234,7 +6234,7 @@ func _fill_garage() -> void:
 func _fill_hafen() -> void:
 	overlay_title.text = "LANDEPLATZ FÜRS LUFTSCHIFF"
 	if ship.is_empty():
-		guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "Gerade ist kein Luftschiff da", "Es kommt alle 10 Minuten und zahlt den [b]dreifachen Preis[/b] für eine Holzart.", [], "card_off")
+		guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "Gerade ist kein Luftschiff da", "Es kommt alle 20 Minuten und zahlt den [b]dreifachen Preis[/b] für eine Holzart.", [], "card_off")
 		return
 	var rest := int(ship.left)
 	var k: PanelContainer = guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "%d x %s" % [int(ship.want), ZONES[int(ship.zone)].wood], "Aus Zone %d. Komm mit dem Holz her, es wird von selbst geladen." % int(ship.zone), [], "card_max")
@@ -6742,7 +6742,7 @@ func _interact_prompt() -> String:
 		"lichtung":
 			return "Geheime Lichtung (schon entdeckt: +2 %% Geld)" if lichtung_found(t[1]) else "[E] Geheime Lichtung entdecken!"
 		"hafen":
-			return "[E] Luftschiffauftrag" if not ship.is_empty() else "Landeplatz fürs Luftschiff (das Schiff kommt alle 10 Minuten)"
+			return "[E] Luftschiffauftrag" if not ship.is_empty() else "Landeplatz fürs Luftschiff (das Schiff kommt alle 20 Minuten)"
 		_:
 			return "[E] " + BUILDINGS[t[0]].name
 
@@ -9759,7 +9759,7 @@ const POWER := [
 	{"name": "Wasserrad", "mult": 1.5, "price": 25000.0},
 	{"name": "Dampfmaschine", "mult": 2.2, "price": 600000.0},
 ]
-const SHIP_EVERY := 600.0
+const SHIP_EVERY := 1200.0
 const SHIP_STAY := 180.0
 
 var fab_open := false
