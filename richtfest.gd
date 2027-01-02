@@ -149,7 +149,7 @@ func dach(was: String) -> Vector3:
 		if not is_instance_valid(c):
 			continue
 		for mi in [c] + c.find_children("*", "MeshInstance3D", true, false):
-			if not mi is MeshInstance3D or mi.mesh == null or mi.layers == 0 or not mi.is_visible_in_tree():
+			if not mi is MeshInstance3D or mi.mesh == null or not main.baustellen._an(mi, c):
 				continue
 			var b: AABB = mi.global_transform * mi.get_aabb()
 			if b.end.y > hoch and b.end.y < 30.0 and main.LP._drin([g[0].origin.x, g[0].origin.z, rad_to_deg(g[0].basis.get_euler().y), g[1], g[2]], b.get_center(), 0.5):
