@@ -38,8 +38,25 @@ func _ready() -> void:
 
 func _los() -> void:
 	letzter = main._flat(main.local_player.global_position)
+	if "--ab2" in OS.get_cmdline_user_args():
+		_ab_zwei()
 	if headless():
 		main.local_player.set_meta("reel", 1)  # ohne Fenster gibt es keine gefangene Maus, sonst steht er
+
+
+## --ab2: gleich kurz vor die offene Hecke, mit dem, was man nach gut 35 Minuten hat
+func _ab_zwei() -> void:
+	main.cfg.tut = main.tutor.FERTIG
+	for k in main.baustellen.BAU:
+		if int(main.baustellen.BAU[k][1]) == 1:
+			main.baustellen._gebaut()[k] = true
+	main.stationen.auffrischen()
+	main.prog.merge({"hecke": 2, "lvl": 1, "spielzeit": 2100.0}, true)
+	main.tool_level = 3
+	main.bag_level = 3
+	main.mill_level = 3
+	main.money = 1600.0
+	main._send_team(0, "")
 
 
 func sag(was: String) -> void:
@@ -147,6 +164,8 @@ func _wechsel(neu_: String) -> void:
 
 func _handeln(delta: float) -> void:
 	var lp = main.local_player
+	var tu: Node = main.tutor
+	var schritt_ := str(tu.schritte[tu.schritt()][3]) if not tu.fertig() else ""
 	if main.anfang.phase == "figur":
 		_still()
 		zu_t += delta
@@ -176,11 +195,16 @@ func _handeln(delta: float) -> void:
 			zu_t = 0.0
 			main.schmiede2.klick()
 		return
+	if main.holz2.schiebe_ich() and schritt_ != "karre":  # Karre ausprobiert, wieder abstellen
+		zu_t += delta
+		if zu_t > 2.0:
+			zu_t = 0.0
+			main.holz2.req_karre(false)
+		return
 	zu_t = 0.0
 	if not headless() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	tat_t += delta
-	var tu: Node = main.tutor
 	var z: Dictionary = main.hud2.quests.ziel
 	var schritt := str(tu.schritte[tu.schritt()][3]) if not tu.fertig() else ""
 	if tu.fertig() == false and tu.bau_k != "":
@@ -286,8 +310,6 @@ func _ziel_tun(o: Vector3, id: String, delta: float, kauf := "") -> void:
 		_kaufen(kauf)
 	elif not main.interact.ziel.is_empty():
 		main._interact()
-	if id.begins_with("zone") or id == "zone":
-		main.req_buy("zone")
 
 
 func _kaufen(id: String) -> void:
