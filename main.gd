@@ -12229,11 +12229,8 @@ func _selftest() -> void:
 		var sp: String = SPRACHE.new().selbsttest()
 		if sp != "":
 			fails.append("sprache " + sp)
-		var nf: bool = SPRACHE.nur_finger
-		SPRACHE.nur_finger = false
 		var englisch: Translation = SPRACHE.new()
-		SPRACHE.nur_finger = nf
-		if not mobile:  # Namen, die in Sätze eingesetzt werden, brauchen einen eigenen Eintrag
+		if not SPRACHE.nur_finger:  # Namen, die in Sätze eingesetzt werden, brauchen einen eigenen Eintrag
 			var namen: Array = ZONES.slice(1).map(func(e): return e.wood) + funktionen.campmusik.TITEL
 			for liste in [ZONES.slice(1), PIECES, BOSSES, ITEMS.values(), BUILDINGS.values()]:
 				namen += liste.map(func(e): return e.name)
