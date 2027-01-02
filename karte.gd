@@ -112,7 +112,8 @@ func _bilder_frisch() -> void:
 		for lage in b.lagen:
 			lage.visible = true
 			lage.queue_redraw()
-			await get_tree().process_frame
+			if not offen:  # schaut schon jemand hin, zählt jedes Bild
+				await get_tree().process_frame
 		b.vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await get_tree().process_frame
 	malt = false
