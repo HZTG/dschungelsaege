@@ -109,7 +109,7 @@ func _anlegen() -> void:
 	if pl.is_empty():
 		return
 	var weg_ := _suche(main._flat(pl[randi() % pl.size()].global_position))
-	if weg_.is_empty() or not n.main.ereignisse.darf("leuchtspur"):
+	if weg_.is_empty():
 		return
 	suchen = false
 	fach()["pts"] = weg_

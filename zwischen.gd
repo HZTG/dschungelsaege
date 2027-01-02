@@ -106,8 +106,8 @@ func takt(an: bool) -> void:
 	warte = 20.0
 	var e: Array = da.pick_random()
 	var k := szene(e[1])
-	if k != "" and main.ereignisse.darf("zwischen:" + k) and not starten(k, e[0].global_position, Vector3(-sin(e[0].yaw), 0, -cos(e[0].yaw))):
-		main.ereignisse.doch_nicht("zwischen:" + k)
+	if k != "":
+		starten(k, e[0].global_position, Vector3(-sin(e[0].yaw), 0, -cos(e[0].yaw)))
 
 
 ## Die nächste Szene für Zone z, "" = alles gespielt

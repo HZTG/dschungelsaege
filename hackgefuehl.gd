@@ -455,8 +455,9 @@ func _stellen(s: int, winkel: float) -> void:
 # ================================================================ Der Baum fällt
 
 const FALL_N := 10
+const NEIGE := 0.1          # so weit neigt er sich im ersten Viertel (rad)
 const STILLE := [0.05, 0.1, 0.34]  # Update 158: so lange passiert nach dem letzten Schlag gar nichts (klein, mittel, dick), steckt in main.FALL_ZEIT
-const FA := preload("res://fallart.gd")  # Update 223: jede Baumsorte fällt auf ihre Art
+const LIEGT := 0.24         # so lange liegt er, dann zerfällt er in Stämme
 var faelle: Array = []      # Vorrat: {n, teile, mats, scheibe, an, ...}
 var fall_i := 0
 var rumms_ms := 0
@@ -525,18 +526,13 @@ func faellen(i: int, dir: Vector3) -> void:
 	e.t = 0.0
 	e.baum = i
 	e.stur = i == main.stur.baum
-	e.weise = "gerade" if e.stur or main.hs.ms.faellt_langsam(i) else FA.art(main.t_zone[i])[0]
-	e.zone = int(main.t_zone[i])
-	e.atem = main.funktionen != null and main.funktionen.stimmung.atem.haelt(i)  # Update 223: der Wald hält die Luft an
-	e.still = 0.0 if e.stur else (main.funktionen.stimmung.atem.STILL if e.atem else STILLE[e.dick])
+	e.still = 0.0 if e.stur else STILLE[e.dick]
 	e.laut = ab <= 45.0
 	e.ton = _dick_ton(i)
 	e.unten = false
 	e.an = true
 	kerben.erase(i)
-	if e.atem:
-		main.funktionen.stimmung.atem.los(i, ab)
-	elif e.dick == 2 and ab < 14.0:
+	if e.dick == 2 and ab < 14.0:
 		ton.stille_t = STILLE[2]
 
 
@@ -552,13 +548,6 @@ func _bricht(e: Dictionary) -> void:
 		ton.spiel("hk_aechz_%d" % (randi() % 2), e.angel + Vector3(0, e.h * 0.4, 0), -4.0, hoehe * randf_range(0.85, 0.95))
 	if not e.stur:
 		ton.spiel("hk_sturz", e.angel + e.dir * e.h * 0.4 + Vector3(0, e.h * 0.4, 0), -9.0 + 2.0 * e.dick, 1.0)
-		_sortenklang(FA.art(e.zone)[1], e.angel + Vector3(0, e.h * 0.5, 0), e)
-
-
-## Update 223: der eigene Klang der Baumsorte, dicke Bäume tiefer und lauter
-func _sortenklang(name: String, wo: Vector3, e: Dictionary) -> void:
-	if name != "" and main.sfx.has(name):
-		ton.spiel(name, wo, -8.0 + 3.5 * e.dick, float(FA.art(e.zone)[3]) * lerpf(1.0, e.ton, 0.6) * randf_range(0.95, 1.05))
 
 
 ## sturbaum.gd: sein Gesicht hängt am fallenden Stamm
@@ -628,26 +617,26 @@ func _fallen(delta: float) -> void:
 		e.t += delta
 		if e.still >= 0.0:
 			if e.t < e.still:
-				e.n.basis = Basis(e.achse, e.a0 + (0.003 * sin(e.t * 47.0) * smoothstep(0.4, 1.0, e.t / e.still) if e.atem else 0.0))
+				e.n.basis = Basis(e.achse, e.a0)
 				continue
 			e.ab = e.still
 			_bricht(e)
 		var u: float = (e.t - e.ab) / (e.T - e.ab)
 		var w: float
-		var schmal := 1.0
 		if e.stur and u < 1.0:
 			w = main.stur.fallwinkel(u, e.a1)
+		elif u < 0.25:  # neigt sich zögernd, zittert
+			var v := u / 0.25
+			w = lerpf(e.a0, NEIGE, v * v * (3.0 - 2.0 * v)) + sin(e.t * 60.0) * 0.004 * v
 		elif u < 1.0:
-			w = FA.winkel(e.weise, u, e.a0, e.a1) + (sin(e.t * 60.0) * 0.004 * (u / 0.25) if u < 0.25 else 0.0)
+			w = lerpf(NEIGE, e.a1, pow((u - 0.25) / 0.75, 2.6))
 		else:
 			var k: float = e.t - e.T
 			if not e.unten:
 				e.unten = true
-				aufprall(e.angel, e.dir, e.h, e.r, e.dick, e.c1, 0.0 if e.stur else float(FA.art(e.zone)[4]))
-				if e.laut and not e.stur:
-					_sortenklang(FA.art(e.zone)[2], e.angel + e.dir * e.h * 0.6, e)
-			w = e.a1 - FA.feder(e.weise, k, e.dick)
-			var liegt: float = 1.5 if e.stur else FA.liegt(e.weise)
+				aufprall(e.angel, e.dir, e.h, e.r, e.dick, e.c1)
+			w = e.a1 - (0.05 + 0.02 * e.dick) * exp(-k * 9.0) * absf(sin(k * 17.0))  # federt einmal nach
+			var liegt := 1.5 if e.stur else LIEGT
 			if k > liegt:
 				var q := (k - liegt) / 0.16
 				if q >= 1.0:
@@ -656,16 +645,13 @@ func _fallen(delta: float) -> void:
 					continue
 				if q * 0.16 <= delta:
 					splitter(e.angel + e.dir * e.h * 0.35 + Vector3(0, 0.4, 0), Vector3.UP, e.c0, e.innen, e.dick > 0)
-				schmal = 1.0 - q
-		var d := Vector2.ZERO if e.stur else FA.drall(e.weise, u if u < 1.0 else 1.0 + e.t - e.T)  # dreht sich um den eigenen Stamm, schwankt zur Seite
-		var mitte: Vector3 = -e.dir * e.r * 0.95
-		var lage := Basis(e.dir, d.y) * Basis(e.achse, w)
-		var rund := Basis(Vector3.UP, d.x)
-		e.n.transform = Transform3D(lage * rund * Basis.from_scale(Vector3(schmal, 1.0, schmal)), e.angel + lage * (mitte - rund * mitte))
+				e.n.basis = Basis(e.achse, w) * Basis.from_scale(Vector3(1.0 - q, 1.0, 1.0 - q))
+				continue
+		e.n.basis = Basis(e.achse, w)
 
 
 ## Aufschlag: Staub entlang des Stamms, Laub, Rumms, Bodenbeben. Kleine Bäume klein, dicke groß.
-func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfarbe: Color, lauter := 0.0) -> void:
+func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfarbe: Color) -> void:
 	if headless or main.local_player == null:
 		return
 	var mitte := main._flat(von) + dir * h * 0.6 as Vector3
@@ -685,7 +671,7 @@ func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfar
 	var leiser := -7.0 if ms - rumms_ms < 160 else 0.0  # Domino: viele auf einmal bleiben angenehm
 	rumms_ms = ms
 	var stufe := 0 if r < 0.5 else (1 if r < 1.15 else 2)
-	ton.spiel("hk_rumms_%d" % stufe, von + dir * h * 0.5, [-5.0, -1.0, 2.0][stufe] + leiser + lauter, randf_range(0.94, 1.06))
+	ton.spiel("hk_rumms_%d" % stufe, von + dir * h * 0.5, [-5.0, -1.0, 2.0][stufe] + leiser, randf_range(0.94, 1.06))
 	if dick == 2:  # Update 158: der Boden bebt nach, Erde spritzt, die Nachbarn zittern
 		_puste("rinde_gross", von + dir * h * 0.8 + Vector3(0, 0.2 - von.y, 0), Color(0.36, 0.26, 0.17), Vector3.UP)
 		if ab < 16.0:
@@ -964,7 +950,6 @@ func selbsttest() -> Array:
 		klang[k] = z
 	if not (bebt(0, 1.0)[0] < bebt(1, 0.0)[0] and bebt(1, 1.0)[0] < bebt(2, 0.0)[0] and bebt(2, 1.0)[1] > bebt(2, 0.0)[1]):
 		f.append("hacken: Beben passt nicht zur Größe")
-	f.append_array(FA.selbsttest(main))
 	if KL.messen("") > 0:
 		f.append("hacken: Klang zu laut, zu leise oder knackst")
 	var i := 0

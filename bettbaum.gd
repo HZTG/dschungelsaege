@@ -49,11 +49,7 @@ func _host() -> void:
 		elif int(d.get("w", -1)) != tag():
 			var neu := d.duplicate()
 			neu["w"] = tag()
-			if int(d.n) == 0 and waechst(tag() - int(d.tag), 0.0 if not main.ereignisse.frei else randf()):
-				if not main.ereignisse.darf("bettbaum"):
-					if main.day_time > 0.45:   # heute nicht mehr
-						_setze(nm, neu, false)
-					continue
+			if int(d.n) == 0 and waechst(tag() - int(d.tag), randf()):
 				neu["n"] = HIEBE
 				neu["tag"] = tag()
 				_setze(nm, neu)

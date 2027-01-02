@@ -100,10 +100,10 @@ func frei(p: Vector3) -> bool:
 # ---------------------------------------------------------------- Host
 
 func _host() -> void:
-	if int(main.unlocked_zone) < AB_ZONE or tag() < AB_TAG or int(st().get("tag", -1)) == tag() or main.ereignisse.ruht():
+	if int(main.unlocked_zone) < AB_ZONE or tag() < AB_TAG or int(st().get("tag", -1)) == tag():
 		return
 	var p := platz_suchen()
-	if p == Vector3.INF or not main.ereignisse.darf("tagesding"):
+	if p == Vector3.INF:
 		acc = -30.0  # gerade steht überall jemand, später wieder
 		return
 	var vor: Array = st().get("vor", []) if st().get("vor") is Array else []

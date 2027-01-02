@@ -97,8 +97,6 @@ func komm(p: Node, art := "") -> bool:
 				art = tages_art() if selten else naechster_wanderer()
 			else:
 				selten = SELTEN.has(art)
-			if not main.ereignisse.darf("wanderer:" + art):
-				return false
 			if selten:
 				merke("besuch", "tag", tag())
 			fertig_ = false

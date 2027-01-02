@@ -161,7 +161,7 @@ func melden() -> void:
 func geheimnisse() -> Array:
 	var a := []
 	for i in d.ecken.dinge.size():
-		if d.ecken.stand_von(i) < 2 and d.ecken.steht(i) and int(d.ecken.ort(i).z) <= int(main.unlocked_zone):
+		if d.ecken.stand_von(i) < 2 and int(d.ecken.ort(i).z) <= int(main.unlocked_zone):
 			a.append(d.ecken.ort(i).p)
 	for z in range(2, int(main.unlocked_zone) + 1):
 		if not main.lichtung_found(z):

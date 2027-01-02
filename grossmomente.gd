@@ -126,10 +126,7 @@ func _plan(delta: float) -> void:
 		m["kommt"] = waehlen()
 	if m.kommt == "" or not tageszeit(m.kommt) or not passt():
 		bereit = 12.0  # Welt-Ereignisse dürfen solange laufen
-	elif not main.ereignisse.darf("gross:" + m.kommt, true):
-		bereit = 12.0
 	elif not starten(m.kommt):
-		main.ereignisse.doch_nicht("gross:" + m.kommt)
 		bereit = 12.0
 		kein_platz += 1
 		if kein_platz >= 5:  # hier passt das nicht hin: diese Runde ist eine andere Art dran

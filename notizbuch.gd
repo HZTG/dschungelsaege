@@ -38,7 +38,6 @@ func auf(teil: int) -> void:
 	if _buch().aktiv:
 		_buch().zu()
 	var marken: Array = range(TEILE.size()).map(func(i): return [TEILE[i][0], i * 2])
-	marken.append(["Tagebuch", func(): fk.stimmung.blatt.auf()])  # Update 223
 	marken.append(["Groß", _gross])
 	_buch().zeigen(EINBAND, TEILE.size() * 2, _seite, marken, teil * 2)
 
@@ -152,7 +151,7 @@ func wege() -> Array:
 	if main.inseln_open():
 		l.append(["Floß zu den Inseln", main.FLOSS_POS])
 	for m in fk.module:
-		if m.get("titel") and m.node and m.node.visible and m.get("wild") and (not m.has_method("liegt_heute") or m.liegt_heute()):
+		if m.get("titel") and m.node and m.node.visible and m.get("wild"):
 			l.append([m.titel, m.node.global_position])
 	return l.slice(0, 13).map(func(e): return [e[0], main._flat(e[1]).distance_to(main._flat(ich)), _pfeil(e[1] - ich)])
 
