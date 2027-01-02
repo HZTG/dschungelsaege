@@ -306,7 +306,7 @@ func vorlesen(text: String) -> void:
 
 @rpc("authority", "call_local", "unreliable")
 func gespeichert() -> void:
-	if headless or main.ui_root == null:
+	if headless or main.ui_root == null or main.overlay_kind != "":   # ein Fenster ist offen: die Schrift läge halb darunter
 		return
 	if save_lbl == null:
 		save_lbl = Label.new()
