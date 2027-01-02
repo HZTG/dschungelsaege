@@ -13,7 +13,7 @@ var headless := DisplayServer.get_name() == "headless"
 const MAX_AEXTE := 16          # die verrückten Äxte zählen nicht mit
 const MAX_ST := 5
 const ZIEL := 24.0             # Schläge einer gewöhnlichen Axt der eigenen Zone ohne Boni, Krit und Combo (mit denen ~8-12)
-const CHANCE := 0.012          # je gefälltem Baum
+const CHANCE := 0.019          # je gefälltem Baum
 const SELTEN := [
 	{"n": "Gewöhnlich", "c": Color(0.82, 0.8, 0.74), "m": 1.0, "w": 60.0, "t": 1, "spl": 1},
 	{"n": "Gut", "c": Color(0.45, 0.9, 0.35), "m": 1.08, "w": 26.0, "t": 2, "spl": 2},

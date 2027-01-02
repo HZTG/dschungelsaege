@@ -17224,8 +17224,8 @@ func req_stat(k: String) -> void:
 
 # ---------------------------------------------------------------- v17: Lieblingsaxt, Schaerfe, Hitze, Meisterschaft, Rekorde, Titel, Team-Combo
 
-const MASTERY_STEPS := [25, 100, 400, 1500, 5000]
-const TITLES := [[0, "Grünschnabel"], [30, "Holzhacker"], [150, "Baumfäller"], [600, "Waldmeister"], [2500, "Baumflüsterer"], [10000, "Holzlegende"]]
+const MASTERY_STEPS := [15, 60, 250, 950, 3000]  # Runde 225: wer wie ein Mensch spielt, fällt etwa vier Bäume je Minute statt sieben
+const TITLES := [[0, "Grünschnabel"], [20, "Holzhacker"], [90, "Baumfäller"], [360, "Waldmeister"], [1500, "Baumflüsterer"], [6000, "Holzlegende"]]
 const RECORDS := {"combo": "Längste Combo", "domino": "Größte Dominokette", "verkauf": "Meistes Geld auf einmal"}
 var tree_hitter := {}   # Baum -> [peer, ms] fuer Team-Combos
 var saw_heat := 0.0
@@ -22400,7 +22400,7 @@ func _ensure_auftraege() -> void:
 
 ## So viele Staemme will der Grossauftrag. Der Pruef-Spieler verkauft allein in Zone 3 etwa 450 je Stunde, in Zone 10 etwa 700, in Zone 20 etwa 350
 static func gross_menge(z: int) -> int:
-	return 800 + 160 * z
+	return 500 + 100 * z
 
 
 ## So viele Punkte braucht eine der zehn Stufen vom Jahreszeiten-Pfad
