@@ -1,0 +1,1264 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 223
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 223350  ms: 10366
+Welt gebaut in 22958 ms
+WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
+     at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
+WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
+     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RUCKEL RECHNER 68 ms
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+RIESEN217 steht in Zone 7
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RUCKEL Fenster zum 1. Mal: 186, zusammen 5993 ms, längstes 341, über 50 ms: 18
+RUCKEL    einstellungen_lizenz 340.8 ms: Warten 332.3, Uhren, Tweens, Löschen 1.4, Physik 1.4, main.gd 0.7, hud2.gd 0.3
+RUCKEL    upgbaum0 124.8 ms: Warten 109.1, Uhren, Tweens, Löschen 3.1, Physik 1.5, hud2.gd 1.1, main.gd 1.0
+RUCKEL    buch_blaetter 123.4 ms: Uhren, Tweens, Löschen 113.4, Aufruf 110.2, Physik 3.0, main.gd 0.6, wildtiere.gd 0.3
+RUCKEL    fk_bandbuch 112.5 ms: Uhren, Tweens, Löschen 100.2, Aufruf 91.4, Physik 2.9, main.gd 0.9, ecken.gd 0.7
+RUCKEL    inventar3 101.4 ms: Warten 76.9, fern_domino.gd 8.0,   fern_domino._such_schritt 7.9, main.gd 3.3, Physik 2.2
+RUCKEL    tagebuch2 99.7 ms: Warten 88.4, Uhren, Tweens, Löschen 1.5, main.gd 1.2, Physik 0.9, baustellen.gd 0.7
+RUCKEL    inventar0 80.6 ms: Warten 58.2, Uhren, Tweens, Löschen 3.0, Physik 2.8, main.gd 2.1, wiesen.gd 1.6
+RUCKEL    fritz2 73.3 ms: Warten 64.1, Uhren, Tweens, Löschen 1.4, Physik 0.9, main.gd 0.7, baustellen.gd 0.7
+RUCKEL    inventar1 67.8 ms: Warten 49.9, main.gd 5.7,   _process:_footprints_tick 3.1, Uhren, Tweens, Löschen 2.6,   _process:overlay_accdelta 1.7
+RUCKEL    fk_entdeckerwand 65.4 ms: Uhren, Tweens, Löschen 55.1, Aufruf 46.1, Physik 3.3, main.gd 0.6, netze.gd 0.3
+RUCKEL    einstellungen5 64.0 ms: Warten 47.1, Uhren, Tweens, Löschen 3.4, main.gd 3.3,   _process:overlay_accdelta 2.2, Physik 1.8
+RUCKEL    inventar2 60.7 ms: Warten 44.3, main.gd 3.4,   _process:overlay_accdelta 2.1, Physik 2.0, Uhren, Tweens, Löschen 1.7
+RUCKEL    einstellungen-1 57.5 ms: Warten 32.2, fern_domino.gd 7.3,   fern_domino._such_schritt 7.2, main.gd 3.2, Physik 2.5
+RUCKEL    tagebuch3 57.2 ms: Warten 46.2, Uhren, Tweens, Löschen 1.8, gerede.gd 1.6, main.gd 1.2, Physik 0.9
+RUCKEL    fritz0 55.9 ms: Warten 47.6, Uhren, Tweens, Löschen 1.3, Physik 0.9, main.gd 0.9, netze.gd 0.3
+RUCKEL    look2 53.8 ms: Warten 39.4, main.gd 2.5, Uhren, Tweens, Löschen 2.4,   _process:overlay_accdelta 1.8, Physik 1.3
+RUCKEL    aexte0 52.2 ms: Warten 39.2, Uhren, Tweens, Löschen 3.1, main.gd 2.7,   _process:overlay_accdelta 2.1, Physik 1.3
+RUCKEL    fabrik 51.2 ms: Warten 35.8, Uhren, Tweens, Löschen 1.8, main.gd 1.6, Physik 1.6, baustellen.gd 1.3
+RUCKEL    look0 49.6 ms: Warten 40.1, Uhren, Tweens, Löschen 2.2, main.gd 1.1, Physik 0.9, hud2.gd 0.4
+RUCKEL    fk_bandwahl 49.1 ms: Uhren, Tweens, Löschen 36.6, Aufruf 27.4, Physik 2.3, main.gd 0.8, raten.gd 0.6
+RUCKEL    einstellungen3 48.5 ms: Warten 35.1,   stationen._treffer 6.8,   stationen._treffer_boxen 6.6, Uhren, Tweens, Löschen 2.6, Physik 1.8
+RUCKEL    mehr_altar 47.3 ms: Uhren, Tweens, Löschen 27.0, Warten 5.2, Physik 3.2, wiesen.gd 2.8, main.gd 1.4
+RUCKEL    altar 45.6 ms: Uhren, Tweens, Löschen 11.2, spaetzonen.gd 5.2, Warten 4.7, main.gd 4.3,   _process:_footprints_tick 3.3
+RUCKEL    einstellungen0 45.2 ms: Warten 31.4, Uhren, Tweens, Löschen 2.4, Physik 1.8, schrift.gd 1.7, main.gd 1.1
+RUCKEL    upgbaum2 45.1 ms: main.gd 22.5,   _process:_local_autodelta 21.6,   _server_tick:_specials_tickdelta 21.0,   main._spawn_random_special 21.0,   zonen.weg_vom_ort 15.2
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "!E" is true. Continuing.
+   at: create_outline (scene/resources/mesh.cpp:751)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+RUCKEL Fenster zum 2. Mal: 186, zusammen 5286 ms, längstes 364, über 50 ms: 6
+RUCKEL    einstellungen6 364.3 ms: Warten 355.9, main.gd 1.4, Uhren, Tweens, Löschen 1.3, Physik 0.5, netze.gd 0.3
+RUCKEL    einstellungen_lizenz 315.7 ms: Warten 306.6, Uhren, Tweens, Löschen 2.2, Physik 1.0, main.gd 0.9, netze.gd 0.2
+RUCKEL    tagebuch2 96.7 ms: Warten 86.0, main.gd 2.6,   _process:overlay_accdelta 1.9, Uhren, Tweens, Löschen 1.2, Physik 1.0
+RUCKEL    fk_bandbuch 82.8 ms: Uhren, Tweens, Löschen 72.4, Aufruf 64.7, Physik 3.1, main.gd 0.8, hud2.gd 0.4
+RUCKEL    inventar3 70.7 ms: Warten 62.0, Uhren, Tweens, Löschen 1.5, Physik 1.0, main.gd 0.9, hud2.gd 0.3
+RUCKEL    fritz2 59.6 ms: Warten 49.9, Uhren, Tweens, Löschen 1.7, Physik 0.9, main.gd 0.9, baustellen.gd 0.7
+RUCKEL    fk_entdeckerwand 49.7 ms: Uhren, Tweens, Löschen 39.9, Aufruf 30.5, Physik 2.9, main.gd 0.8, hud2.gd 0.4
+RUCKEL    tagebuch3 48.6 ms: Warten 37.4, schrift.gd 1.7, Uhren, Tweens, Löschen 1.3, Physik 0.9, main.gd 0.9
+RUCKEL    fritz0 48.1 ms: Warten 33.2, Uhren, Tweens, Löschen 1.6, Physik 1.4, main.gd 1.2, gerede.gd 0.9
+RUCKEL    look_ho 47.1 ms: Warten 36.7, Uhren, Tweens, Löschen 1.5, main.gd 1.2, Physik 1.2, gerede.gd 0.7
+RUCKEL    fk_gitarre 46.3 ms: Uhren, Tweens, Löschen 35.8, Aufruf 26.9, Physik 3.0, main.gd 0.8, baustellen.gd 0.7
+RUCKEL    look0 45.0 ms: Warten 36.8, Uhren, Tweens, Löschen 1.4, main.gd 1.1, Physik 0.6, netze.gd 0.3
+RUCKEL    einstellungen5 43.6 ms: Warten 35.2, Uhren, Tweens, Löschen 1.3, main.gd 1.0, Physik 0.9, netze.gd 0.3
+RUCKEL    inventar1 43.2 ms: Warten 33.0, Uhren, Tweens, Löschen 2.3, Physik 1.0, main.gd 0.9, welt3.gd 0.7
+RUCKEL    look3 43.2 ms: Warten 32.0, Uhren, Tweens, Löschen 2.3, main.gd 1.2, Physik 1.0, baustellen.gd 0.8
+RUCKEL    aexte0 43.2 ms: Warten 32.2, main.gd 2.5, Uhren, Tweens, Löschen 2.4,   _process:overlay_accdelta 1.7, Physik 1.0
+RUCKEL    fk_bandwahl 42.4 ms: Uhren, Tweens, Löschen 30.8, Aufruf 22.5, Physik 2.4, main.gd 0.8, ecken.gd 0.7
+RUCKEL    aexte1 42.0 ms: Warten 31.6, Uhren, Tweens, Löschen 2.2, main.gd 1.2, Physik 0.9, raten.gd 0.3
+RUCKEL    fritz3 41.2 ms: Warten 27.1, main.gd 2.8, Uhren, Tweens, Löschen 2.2,   _process:overlay_accdelta 1.8, Physik 0.9
+RUCKEL    weltkarte 38.5 ms: Warten 18.2, Physik 2.7, main.gd 2.6, Uhren, Tweens, Löschen 1.6, ecken.gd 1.0
+RUCKEL    fabrik 38.3 ms: Warten 28.0, Uhren, Tweens, Löschen 2.8, main.gd 1.2, Physik 0.9, netze.gd 0.3
+RUCKEL    look4 37.3 ms: Warten 24.9, Uhren, Tweens, Löschen 2.2, main.gd 1.0, Physik 0.9, gerede.gd 0.7
+RUCKEL    erfinder 37.1 ms: Warten 24.5, schrift.gd 1.8, Uhren, Tweens, Löschen 1.3, baustellen.gd 1.3, main.gd 0.9
+RUCKEL    inventar0 36.0 ms: Warten 26.7, Uhren, Tweens, Löschen 1.8, Physik 1.0, main.gd 0.9, raten.gd 0.3
+RUCKEL    einstellungen3 35.7 ms: Warten 25.3, Uhren, Tweens, Löschen 3.1, main.gd 1.1, Physik 1.0, netze.gd 0.3
+RUCKEL ENDE fenster
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 164: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=654
