@@ -1,0 +1,95 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 223350  ms: 11325
+Welt gebaut in 24526 ms
+TUTLAUF     4 s  Schritt 1/22    Na endlich wach! Ich bin Lumi. Zieh links, dann läufst du.
+TUTLAUF     8 s  Schritt 2/22    Wisch rechts über den Bildschirm: So schaust du dich um.
+TUTLAUF    12 s  Schritt 3/22    Jetzt fäll den Baum: Geh nah hin und tipp auf die Axt.
+TUTLAUF    21 s  Schritt 4/22    Geht doch! Lauf über die Stämme, dann trägst du sie.
+TUTLAUF    28 s  Schritt 5/22    Zieh ganz weit über den Kreis hinaus, dann rennst du.
+TUTLAUF    30 s  Schritt 6/22    Rucksack voll? Ab in den grünen Kreis am Sägebock!
+TUTLAUF    36 s  Schritt 7/22  schmiede  Das Geld reicht! Drück [Benutzen] an der Bautafel, dann entsteht hier: Schmiede.
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Schmiede bauen lassen (Opa zahlt)
+TUTLAUF   Baumeister fängt an: schmiede
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Schmiede: noch 19 s)
+TUTLAUF   Mithämmern: 18.6 -> 4.5 s
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Schmiede: noch 3 s)
+TUTMELDUNG    45 s   | Fertig gebaut: Schmiede!  (0 warten)
+TUTLAUF    48 s  Schritt 7/22    Schleif die Axt am Amboss mit [Benutzen]. Nicht den Finger!
+TUTFENSTER    49 s  schmiede
+TUTLAUF   [Benutzen]: ["schmiede"] [E] Schmiede
+TUTFENSTER    51 s  zu
+TUTLAUF   Knopf angetippt: VERBESSERN  Axt-Stufe 1
+TUTLAUF    52 s  Schritt 8/22    Jetzt der Dicke da! Mit der scharfen Axt geht das ruckzuck.
+TUTLAUF    74 s  Schritt 9/22    Oh oh, da kommt Opa. Steh gerade und lächle!
+TUTLAUF    85 s  Schritt 10/22  lager  Das Geld reicht! Drück [Benutzen] an der Bautafel, dann entsteht hier: Holzlager.
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Holzlager bauen lassen (Opa zahlt)
+TUTLAUF   Baumeister fängt an: lager
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Holzlager: noch 19 s)
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Holzlager: noch 3 s)
+TUTMELDUNG    93 s   | Fertig gebaut: Holzlager!  (0 warten)
+TUTLAUF    97 s  Schritt 10/22    Bring Holz ins Holzlager. Lauf einfach in den blauen Kreis!
+TUTLAUF   102 s  Schritt 4/22    Geht doch! Lauf über die Stämme, dann trägst du sie.
+TUTLAUF   104 s  Schritt 10/22    Bring Holz ins Holzlager. Lauf einfach in den blauen Kreis!
+TUTLAUF   111 s  Schritt 11/22    Mach das Holzlager größer. Geh hin und drück [Benutzen]!
+TUTMELDUNG   116 s   | Das Holzlager ist voll (40 / 40). Bau es mit [E] aus!  (0 warten)
+TUTFENSTER   135 s  fk_Kapitel
+TUTLAUF   [Benutzen]: ["fk", &"Kapitel", "pfahl"] [E] Eure Kapitel ansehen
+TUTFENSTER   136 s  zu
+TUTMELDUNG   142 s   | Das Holzlager ist voll (40 / 40). Bau es mit [E] aus!  (0 warten)
+TUTFENSTER   161 s  fk_Kapitel
+TUTLAUF   [Benutzen]: ["fk", &"Kapitel", "pfahl"] [E] Eure Kapitel ansehen
+TUTFENSTER   162 s  zu
+TUTLAUF   163 s  Schritt 12/22    Den Rest schaffst du allein. Hoffe ich. Ich passe auf!
+TUTMELDUNG   167 s   | Dein Rucksack ist der Knopf unten links neben der Leiste. Er leuchtet.  (0 warten)
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   168 s  Schritt 13/22    Oben rechts wechselst du die Ansicht. Tipp mal auf [Ego-Sicht]!
+TUTLAUF   172 s  Schritt 14/22    Rückenweh? Im Holzlager steht eine Schubkarre. Schieb sie mit [Benutzen]!
+TUTMELDUNG   174 s   | Hier entscheidet ihr nach Kapitel 3 etwas.  (0 warten)
+TUTLAUF   [Benutzen]: ["h2", "schieben"] [E] Schubkarre schieben
+TUTLAUF   178 s  Schritt 15/22    Du hast was Neues gefunden! Schau mit [Rucksack] in den Rucksack.
+TUTFENSTER   178 s  inventar
+TUTFENSTER   179 s  zu
+TUTLAUF   179 s  Schritt 16/22  holzhof  Hier kommt später etwas hin: Holzhof. Hack weiter bis Zone 2!
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Holzhof bauen lassen für 460
+TUTLAUF   Baumeister fängt an: holzhof
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Holzhof: noch 82 s)
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Holzhof: noch 3 s)
+TUTMELDUNG   188 s   | Fertig gebaut: Holzhof!  (0 warten)
+TUTLAUF   192 s  Schritt 17/22    Der Hebel hier: Verkaufen oder Einlagern. Such dir was aus.
+TUTMELDUNG   192 s   | 1 Holz verkauft: +13 Geld  (0 warten)
+TUTLAUF   197 s  Schritt 18/22    Das ist dein eigener Baum. Nicht fällen! Drück [Benutzen] für Upgrades.
+TUTFENSTER   197 s  upgbaum
+TUTLAUF   [Benutzen]: ["hof_hebel"] [E] Hebel auf EINLAGERN stellen
+TUTFENSTER   198 s  zu
+TUTMELDUNG   198 s   | Heute in Zone 2: Ein Baum sieht schlecht. Darum trägt er heute alle Brillen auf einmal.  (0 warten)
+TUTLAUF   198 s  Schritt 19/22    Du hast einen freien Punkt! Drück [Mehr > Werte] und verteil ihn.
+TUTFENSTER   199 s  inventar
+TUTFENSTER   200 s  zu
+TUTMELDUNG   200 s   | Heute in Zone 2: Ein Baum sieht schlecht. Darum trägt er heute alle Brillen auf einmal.  (0 warten)
+TUTLAUF   200 s  Schritt 20/22  huette  Als Nächstes bauen wir: Helfermarkt. Hack und verkauf Holz, bis du 1,38 K Geld hast.
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Helfermarkt bauen lassen für 1.38 K
+TUTLAUF   Baumeister fängt an: huette
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helfermarkt: noch 82 s)
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helfermarkt: noch 3 s)
+TUTMELDUNG   209 s   | Fertig gebaut: Helfermarkt!  (0 warten)
+TUTFENSTER   209 s  huette
+TUTLAUF   212 s  Schritt 20/22    An der Bank warten Bewerber. [Benutzen] stellt einen ein.
+TUTFENSTER   212 s  zu
+TUTMELDUNG   213 s   | Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo.  (0 warten)
+TUTLAUF   217 s  Schritt 21/22    Mit [Mehr > Bauen] baust du Fließbänder. Dann läuft das Holz selbst!
+TUTLAUF   221 s  Schritt 22/22    Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.
+TUTMELDUNG   221 s   | 1.00 K Geld verdient!  Bonus +50  (0 warten)
+TUTFENSTER   226 s  tippbuch
+TUTLAUF FAIL ["Schritt 11 (ausbau ) geht nicht: Figur (39.16652, 0.00015, 281.581), Ziel (42.4, 0.0, 277.7), Hinweis \'[E] Eure Kapitel ansehen\', Lage fenster"]
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=1 sekunden=258
