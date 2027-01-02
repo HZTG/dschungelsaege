@@ -1,0 +1,126 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 223350  ms: 11722
+Welt gebaut in 24827 ms
+TUTLAUF     4 s  Schritt 1/29    Na endlich wach! Ich bin Lumi. Zieh links, dann läufst du.
+TUTLAUF     5 s  Schritt 2/29    Wisch rechts über den Bildschirm: So schaust du dich um.
+TUTLAUF     5 s  Schritt 3/29    Jetzt fäll den Baum: Geh nah hin und tipp auf die Axt.
+TUTLAUF    10 s  Schritt 4/29    Geht doch! Lauf über die Stämme, dann trägst du sie.
+TUTLAUF    12 s  Schritt 5/29    Jetzt der Dicke da! Trau dich, er beißt nicht.
+TUTMELDUNG    33 s   | MEISTERSCHLAG! Holzfäller30 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!  (0 warten)
+TUTLAUF    34 s  Schritt 6/29    Oh oh, da kommt Opa. Steh gerade und lächle!
+TUTLAUF    47 s  Schritt 7/29    Zieh ganz weit über den Kreis hinaus, dann rennst du.
+TUTLAUF    48 s  Schritt 8/29    Rucksack voll? Ab in den grünen Kreis am Sägebock!
+TUTMELDUNG    48 s   | 2 Holz verkauft: +20 Geld  (0 warten)
+TUTLAUF    50 s  Schritt 9/29  schmiede  Das Geld reicht! Drück [Benutzen] an der Bautafel, dann entsteht hier: Schmiede.
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Schmiede bauen lassen für 60
+TUTLAUF   Baumeister fängt an: schmiede
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Schmiede: noch 19 s)
+TUTLAUF   Mithämmern: 18.6 -> 4.5 s
+TUTLAUF   [Benutzen]: ["bst", "schmiede"] [E] Mithämmern   (Schmiede: noch 3 s)
+TUTMELDUNG    58 s   | Fertig gebaut: Schmiede!  (0 warten)
+TUTLAUF    62 s  Schritt 9/29    Schleif die Axt am Amboss mit [Benutzen]. Nicht den Finger!
+TUTFENSTER    64 s  schmiede
+TUTLAUF   [Benutzen]: ["schmiede"] [E] Schmiede
+TUTFENSTER    66 s  zu
+TUTMELDUNG    66 s   | Geschliffen!  Schaden 6.3 → 7.1  (0 warten)
+TUTLAUF   Knopf angetippt: VERBESSERN  Axt-Stufe 1
+TUTLAUF    67 s  Schritt 10/29    Den Rest schaffst du allein. Hoffe ich. Ich passe auf!
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF    68 s  Schritt 11/29    Oben rechts wechselst du die Ansicht. Tipp mal auf [Ego-Sicht]!
+TUTMELDUNG    69 s   | Dein Rucksack ist der Knopf unten links neben der Leiste. Er leuchtet.  (0 warten)
+TUTLAUF    69 s  Schritt 12/29  lager  Als Nächstes bauen wir: Holzlager. Hack und verkauf Holz, bis du 120 Geld hast.
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Holzlager bauen lassen für 120
+TUTLAUF   Baumeister fängt an: lager
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Holzlager: noch 71 s)
+TUTLAUF   [Benutzen]: ["bst", "lager"] [E] Mithämmern   (Holzlager: noch 3 s)
+TUTMELDUNG    77 s   | Fertig gebaut: Holzlager!  (0 warten)
+TUTLAUF    81 s  Schritt 12/29    Holzlager! Lauf in den blauen Kreis, dann stapelt es sich.
+TUTMELDUNG    86 s   | Holzfäller30 hat 1 Holz ins Holzlager gelegt (1 / 40).  (0 warten)
+TUTLAUF    88 s  Schritt 13/29    Rückenweh? Im Holzlager steht eine Schubkarre. Schieb sie mit [Benutzen]!
+TUTMELDUNG    89 s   | Hier entscheidet ihr nach Kapitel 3 etwas.  (0 warten)
+TUTLAUF   [Benutzen]: ["h2", "schieben"] [E] Schubkarre schieben
+TUTLAUF    94 s  Schritt 14/29    Du hast was Neues gefunden! Schau mit [Rucksack] in den Rucksack.
+TUTFENSTER    94 s  inventar
+TUTFENSTER    95 s  zu
+TUTLAUF    95 s  Schritt 15/29  holzhof  Hier kommt später etwas hin: Holzhof. Hack weiter bis Zone 2!
+TUTMELDUNG    96 s   | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).  (0 warten)
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Holzhof bauen lassen für 460
+TUTLAUF   Baumeister fängt an: holzhof
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Holzhof: noch 82 s)
+TUTLAUF   [Benutzen]: ["bst", "holzhof"] [E] Mithämmern   (Holzhof: noch 3 s)
+TUTMELDUNG   104 s   | Fertig gebaut: Holzhof!  (0 warten)
+TUTLAUF   108 s  Schritt 16/29    Der Hebel hier: Verkaufen oder Einlagern. Such dir was aus.
+TUTLAUF   110 s  Schritt 17/29    Liefer auf vielen Wegen, dann gibt es einen Bonus!
+TUTMELDUNG   111 s   | Heute in Zone 1: Ein Baum hängt heute voller Glocken. Hau darauf, dann spielt er ein Lied.  (0 warten)
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   112 s  Schritt 18/29    Das ist dein eigener Baum. Nicht fällen! Drück [Benutzen] für Upgrades.
+TUTFENSTER   112 s  upgbaum
+TUTLAUF   [Benutzen]: ["hof_hebel"] [E] Hebel auf EINLAGERN stellen
+TUTFENSTER   113 s  zu
+TUTLAUF   113 s  Schritt 19/29    Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?
+TUTLAUF   124 s  Schritt 20/29    Du hast einen freien Punkt! Drück [Mehr > Werte] und verteil ihn.
+TUTFENSTER   125 s  inventar
+TUTFENSTER   126 s  zu
+TUTMELDUNG   126 s   | Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo.  (0 warten)
+TUTLAUF   126 s  Schritt 21/29  erfinder  Als Nächstes bauen wir: Baumeisterhütte. Hack und verkauf Holz, bis du 360 Geld hast.
+TUTLAUF   [Benutzen]: ["bst", "erfinder"] [E] Baumeisterhütte bauen lassen für 360
+TUTLAUF   Baumeister fängt an: erfinder
+TUTLAUF   [Benutzen]: ["bst", "erfinder"] [E] Mithämmern   (Baumeisterhütte: noch 71 s)
+TUTMELDUNG   131 s   | 1.00 K Geld verdient!  Bonus +50  (0 warten)
+TUTLAUF   [Benutzen]: ["bst", "erfinder"] [E] Mithämmern   (Baumeisterhütte: noch 3 s)
+TUTMELDUNG   134 s   | Fertig gebaut: Baumeisterhütte!  (0 warten)
+TUTMELDUNG   137 s   | Steht noch nicht, erst bauen lassen  (0 warten)
+TUTLAUF   138 s  Schritt 22/29  werkstatt  Als Nächstes bauen wir: Werkstatt. Hack und verkauf Holz, bis du 440 Geld hast.
+TUTLAUF   [Benutzen]: ["bst", "werkstatt"] [E] Werkstatt bauen lassen für 440
+TUTLAUF   Baumeister fängt an: werkstatt
+TUTLAUF   [Benutzen]: ["bst", "werkstatt"] [E] Mithämmern   (Werkstatt: noch 71 s)
+TUTLAUF   [Benutzen]: ["bst", "werkstatt"] [E] Mithämmern   (Werkstatt: noch 3 s)
+TUTMELDUNG   146 s   | Fertig gebaut: Werkstatt!  (0 warten)
+TUTLAUF   150 s  Schritt 22/29    An der Werkbank bastelst du Keile, Sandalen und mehr.
+TUTLAUF   152 s  Schritt 23/29    Ein Juwel! In der Schmiede machst du damit Runen für die Axt.
+TUTLAUF   155 s  Schritt 24/29  huette  Als Nächstes bauen wir: Helfermarkt. Hack und verkauf Holz, bis du 1,38 K Geld hast.
+TUTMELDUNG   156 s   | Ein GOLDBAUM ist in Zone 1 erschienen! Folgt dem goldenen Lichtstrahl!  (0 warten)
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Helfermarkt bauen lassen für 1.38 K
+TUTLAUF   Baumeister fängt an: huette
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helfermarkt: noch 82 s)
+TUTLAUF   [Benutzen]: ["bst", "huette"] [E] Mithämmern   (Helfermarkt: noch 3 s)
+TUTMELDUNG   163 s   | Fertig gebaut: Helfermarkt!  (0 warten)
+TUTFENSTER   164 s  huette
+TUTMELDUNG   166 s   | Schnitzerin Lotte wartet am Holzhoftor und will Bambus-Stämme (Zone 1).  (0 warten)
+TUTLAUF   166 s  Schritt 24/29    An der Bank warten Bewerber. [Benutzen] stellt einen ein.
+TUTFENSTER   166 s  zu
+TUTLAUF   169 s  Schritt 25/29    Setz den Helfer irgendwo ab. Genau da arbeitet er dann.
+TUTLAUF   171 s  Schritt 26/29    Mit [Mehr > Bauen] baust du Fließbänder. Dann läuft das Holz selbst!
+TUTMELDUNG   172 s   | BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet.  (0 warten)
+TUTLAUF   173 s  Schritt 27/29  altar  Hier kommt später etwas hin: Steinaltar. Hack weiter bis Zone 16!
+TUTMELDUNG   173 s   | Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt.  (0 warten)
+TUTLAUF   [Benutzen]: ["bst", "altar"] [E] Steinaltar bauen lassen für 22.4 K
+TUTLAUF   Baumeister fängt an: altar
+TUTMELDUNG   176 s   | Ziel geschafft: Holt zwei Erfolge oder Medaillen (+10 Geld)  (2 warten)
+TUTLAUF   [Benutzen]: ["bst", "altar"] [E] Mithämmern   (Steinaltar: noch 179 s)
+TUTMELDUNG   179 s   | 3 Ziele für heute geschafft! Jeder bekommt eine Goldene Frucht.  (2 warten)
+TUTMELDUNG   182 s   | ERFOLG: Tief im Dschungel!  +15  (2 warten)
+TUTLAUF   [Benutzen]: ["bst", "altar"] [E] Mithämmern   (Steinaltar: noch 3 s)
+TUTFENSTER   182 s  altar
+TUTMELDUNG   184 s   | ERFOLG: Wo noch keiner war!  +15  (2 warten)
+TUTLAUF   185 s  Schritt 27/29    Der Talentbaum! Für jedes goldene Sägeblatt lernst du hier etwas.
+TUTFENSTER   185 s  zu
+TUTMELDUNG   187 s   | Fritz spielt: Alle hüpfen, Baum fällt  (Wunsch von Fritz)   +10 % Geld solange Musik läuft  (1 warten)
+TUTLAUF   188 s  Schritt 28/29    Ganz hinten im Wald steht der Mega-Baum. Opa träumt nachts von ihm.
+TUTLAUF   [Benutzen]: ["lumi"] [E] Weiter
+TUTLAUF   189 s  Schritt 29/29    Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.
+TUTMELDUNG   190 s   | Fertig gebaut: Steinaltar!  (1 warten)
+TUTFENSTER   192 s  tippbuch
+TUTLAUF OK in 192 s
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 2 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=224
