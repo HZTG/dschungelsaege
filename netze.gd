@@ -166,6 +166,7 @@ func laden(nebenbei := Callable()) -> void:
 		await schrift.bauen()
 	if main.funktionen:
 		main.funktionen.bandheld.ruhe.saal.vorab(main)  # Runde 210: sonst stünde das Bild beim ersten Lied
+	main.holztafel.vorab()
 	await _vorholen()
 	eilig = false
 	_speicher_schreiben()
