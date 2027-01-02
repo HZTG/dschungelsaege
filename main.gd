@@ -7789,13 +7789,23 @@ func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 
 	spawn_drop.rpc(id, pos, type, zone, q)
 
 
-## Fällt ein Baum über die geschlossene Hecke, bleibt sein Holz davor liegen. Dahinter kam keiner heran (Update 224)
+## Fällt ein Baum über die geschlossene Hecke oder den Zaun der Fabrik, bleibt sein Holz davor liegen. Dahinter kam keiner heran (Update 224)
 func _vor_hecke(p: Vector3) -> Vector3:
 	var rand: float = ZR[unlocked_zone]
 	var d := _dist_c(p)
-	if unlocked_zone >= MAX_ZONE or d < rand - 3.0 or d > rand + 20.0:
+	if unlocked_zone < MAX_ZONE and d >= rand - 3.0 and d <= rand + 20.0:
+		p = grenze(atan2(p.z - CENTER.z, p.x - CENTER.x), rand - 3.0)
+	# Der Zaun der Fabrik ist zu hoch zum Springen: das Holz bleibt auf der Seite liegen, auf der einer hackt
+	var f := p - FAB_POS
+	if not is_instance_valid(fab_fence) or absf(f.x) > FAB_HALF + 1.5 or absf(f.z) < 8.0 or absf(f.z) > FAB_HALF + 9.0:
 		return p
-	return grenze(atan2(p.z - CENTER.z, p.x - CENTER.x), rand - 3.0)
+	var innen := false
+	for q in players_node.get_children():
+		var n: Vector3 = q.global_position - FAB_POS
+		innen = innen or absf(n.x) < FAB_HALF + 1.0 and absf(n.z) < FAB_HALF + 1.0 and n.distance_to(f) < 12.0
+	if innen or absf(f.z) < FAB_HALF + 2.0:
+		p.z = FAB_POS.z + signf(f.z) * (FAB_HALF + (-1.0 if innen else 2.2))
+	return p
 
 
 @rpc("authority", "call_local", "reliable")
@@ -11701,6 +11711,8 @@ func _selftest() -> void:
 		for i in 24:  # Update 224: Holz landet nie hinter der geschlossenen Hecke
 			if unlocked_zone < MAX_ZONE and zone_at(_vor_hecke(grenze(i * TAU / 24.0, ZR[unlocked_zone] + 9.0))) > unlocked_zone:
 				fails.append("holz hinter der hecke %d" % i)
+		if is_instance_valid(fab_fence) and _vor_hecke(FAB_POS + Vector3(-5, 0, 11)).z < FAB_POS.z + FAB_HALF + 1.5:
+			fails.append("holz hinter dem fabrikzaun")
 		me.position = st_ort("muehle", Vector3(0, 0.5, -4))
 		await get_tree().create_timer(1.2).timeout
 		if money < 6:

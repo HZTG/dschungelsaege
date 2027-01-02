@@ -29,6 +29,7 @@ var gast_ab := INF
 var geld_alt := 0.0
 var offen := []
 var alle_meld := ""
+var drop_t := {}
 var leer := {}             # Ziel -> wie oft vergeblich
 
 
@@ -371,7 +372,8 @@ func _sammeln(delta: float, hat: int) -> bool:
 		return false
 	_wechsel("sammeln")
 	_geh(best, 0.4, delta)
-	if tat_t > 25.0:
+	drop_t[war.drop] = float(drop_t.get(war.drop, 0.0)) + delta
+	if drop_t[war.drop] > 20.0:
 		leer["drop%d" % war.drop] = 1
 		sag("UNERREICHBAR %s %s, ich %s" % [main.drops[war.drop].type, main.drops[war.drop].node.global_position, lp.global_position] if main.drops.has(war.drop) else "UNERREICHBAR weg")
 		tat_t = 0.0
