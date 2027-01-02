@@ -131,7 +131,8 @@ func _plaetze(s: int) -> Array:
 	var b: Node = main.baustellen
 	if b.alle and zwang < 0:
 		return []
-	var l: Array = b.BAU.keys().filter(func(k): return (not b.steht(k) or zwang >= 0) and not b.offen().has(k) and not k in b.dran() and not b.stellen.has(k))
+	var gleich: Array = b.dran()   # einmal fragen: für jedes Haus neu hielt das jede Sekunde das Bild 25 ms an
+	var l: Array = b.BAU.keys().filter(func(k): return (not b.steht(k) or zwang >= 0) and not b.offen().has(k) and not k in gleich and not b.stellen.has(k))
 	l = l.filter(func(k):
 		var g: Array = b._grund(k)
 		return g[1] > 5.0 and g[2] > 4.5)
