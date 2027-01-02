@@ -109,6 +109,7 @@ func _bilder() -> void:
 	if fk.stumpf.zieht.has(77):
 		fk.stumpf.zieht[77][1] = Time.get_ticks_msec() + 200   # beim Foto ist er mitten im Ruck
 	await _knips("haken", bo + Vector3(3.2, 1.8, 3.2), bo + Vector3(0, 0.8, 0.9))
+	await _meister(ada, hin)
 	var w: Vector3 = fk.stumpf.wegstelle(2, 1.0)
 	main.local_player.global_position = w + Vector3(5, 0.3, 3)
 	hin.call(w + Vector3(1.6, 0, 0), PI / 2)
@@ -145,6 +146,36 @@ func _bilder() -> void:
 		fk.stimmung.wach.los(ada, art)
 		await _warte(1.2)
 		await _knips("morgen_%d" % art, p + ab.normalized().rotated(Vector3.UP, 0.5) * 3.6 + Vector3(0, 1.7, 0), p + Vector3(0, 0.8, 0))
+
+
+## Adas Meisterschlag, wie ihn ein Freund daneben sieht: ausholen, treffen, der Baum fällt
+func _meister(ada: Node3D, hin: Callable) -> void:
+	var o: Vector3 = fk.stumpf.wegstelle(3, 1.0)
+	var l: Array = main._trees_near(o, 40.0).filter(func(i): return main.t_state[i] == 0 and main.t_size[i] == 2)
+	if l.is_empty():
+		_pruef(false, "kein dicker Baum für den Meisterschlag")
+		return
+	l.sort_custom(func(a, b): return main.tree_pos(a).distance_to(o) < main.tree_pos(b).distance_to(o))
+	var i: int = l[0]
+	var tp: Vector3 = main.tree_pos(i)
+	var d: Vector3 = (o - tp).normalized()
+	var bei: Vector3 = tp + d * (main.tree_r(i) + 1.2)
+	hin.call(bei, atan2(d.x, d.z))
+	main.local_player.global_position = bei + d * 6.0 + Vector3(0, 0.3, 0)
+	await _warte(3.0)
+	var ms_: Node = main.hs.ms
+	ms_.los(77, i)
+	_pruef(ms_.laeufe.has(77), "Adas Meisterschlag läuft beim Freund")
+	var k: Vector3 = bei + d.rotated(Vector3.UP, 1.0) * 4.5 + Vector3(0, 1.8, 0)
+	await _bis("sie holt aus", func(): return not ms_.laeufe.has(77) or ms_.laeufe[77].t > 1.9, 20.0)
+	await _knips("meister_1", k, bei + Vector3(0, 1.3, 0))
+	await _bis("sie schlägt", func(): return not ms_.laeufe.has(77) or ms_.laeufe[77].t >= 3.0, 20.0)
+	main.hs.meister_fx(77, i)
+	main.fell_tree(i, -d)
+	await _knips("meister_2", k, bei + Vector3(0, 1.3, 0))
+	await _warte(0.8)
+	await _knips("meister_3", k + d * 4.0, bei + Vector3(0, 2.0, 0))
+	await _bis("und es ist wieder vorbei", func(): return not ms_.laeufe.has(77), 30.0)
 
 
 func _gleich(wer: Array, ausdruck: String, soll: Variant, was: String) -> void:
