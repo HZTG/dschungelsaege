@@ -5682,6 +5682,8 @@ const OHNE_BLATT := ["juwel", "rucksack3d", "tippbuch", "holztafel"]
 
 
 func open_overlay(kind: String) -> void:
+	for o in overlay_body.find_children("*", "OptionButton", true, false):  # offene Auswahl erst zuklappen: mitsamt dem Fenster gelöscht, stürzt Godot ab
+		o.get_popup().hide()
 	var was := overlay_kind
 	overlay_kind = kind
 	if kind != was:
