@@ -31,172 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 223
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223350  ms: 16808
-Welt gebaut in 32752 ms
-WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
-     at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
-WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
-     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Bäume: 223350  ms: 16762
+Welt gebaut in 32432 ms
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -845,25 +681,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SCHAU gesicht BAUM [@Node3D@17621|sturbaum:WeichRand 0.2x0.2x0.2 @(-1718.3, 1.5, 624.4)] bei (-1718.3, 1.5, 624.4)
-SCHAU gesicht SCHWEBT @Node3D@17621/@MeshInstance3D@17622 y=1.35 bis 1.58
-SCHAU gesicht SCHWEBT @Node3D@17621/@MeshInstance3D@17623 y=1.38 bis 1.55
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST 25_gesicht ok
-SNAP 25_gesicht
-SCHAU spaet_mega25 SCHWEBT Leben/@Node3D@51/@MeshInstance3D@50 y=0.15 bis 1.24
-SCHAU spaet_mega25 SCHWEBT @Node3D@10019/@Node3D@10020/@Node3D@10025/@MeshInstance3D@10026 y=16.90 bis 21.10
-SCHAU spaet_mega25 SCHWEBT @Node3D@10019/@Node3D@10020/@Node3D@10025/@MeshInstance3D@10029 y=16.90 bis 21.10
-SCHAU spaet_mega25 SCHWEBT @Node3D@10019/@Node3D@10020/@Node3D@10025/mouth y=15.39 bis 16.31
-SCHAU spaet_mega25 SCHWEBT @Node3D@10019/@Node3D@10020/MTPflaster0 y=1.00 bis 6.00
-SCHAU spaet_mega25 SCHWEBT @Node3D@10019/@Node3D@10020/MTPflaster1 y=1.00 bis 6.00
-SCHAU spaet_mega25 SCHWEBT @Node3D@10019/@Node3D@10020/MTPflaster2 y=1.00 bis 6.00
-SCHAU spaet_mega25 SCHWEBT Spaet25/@MeshInstance3D@18898 y=2.58 bis 7.44
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -874,84 +691,29 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST 25_spaet_mega25 ok
-SNAP 25_spaet_mega25
-SCHAU mega IN [et25/@Node3D@18629/@MeshInstance3D@18640|mega_innen:MIBoden0 26.0x2.0x26.0 @(0.0, 0.8, -1177.0)] <-> [et25/@Node3D@18629/@MeshInstance3D@18650|mega_innen:MKaefigMitte 4.2x4.0x4.2 @(-4.5, 1.5, -1170.9)] tiefe 2.19 bei (-4.5, 0.8, -1170.9)
-SCHAU mega IN [et25/@Node3D@18629/@MeshInstance3D@18640|mega_innen:MIBoden0 26.0x2.0x26.0 @(0.0, 0.8, -1177.0)] <-> [et25/@Node3D@18629/@MeshInstance3D@18659|mega_innen:MKaefigMitte 3.8x4.0x3.8 @(-7.2, 1.5, -1179.3)] tiefe 2.14 bei (-7.2, 0.8, -1179.3)
-SCHAU mega IN [et25/@Node3D@18629/@MeshInstance3D@18640|mega_innen:MIBoden0 26.0x2.0x26.0 @(0.0, 0.8, -1177.0)] <-> [et25/@Node3D@18629/@MeshInstance3D@18668|mega_innen:MKaefigMitte 3.0x4.0x3.0 @(0.0, 1.5, -1184.6)] tiefe 1.89 bei (0.0, 0.8, -1184.6)
-SCHAU mega IN [et25/@Node3D@18629/@MeshInstance3D@18640|mega_innen:MIBoden0 26.0x2.0x26.0 @(0.0, 0.8, -1177.0)] <-> [et25/@Node3D@18629/@MeshInstance3D@18677|mega_innen:MKaefigMitte 3.8x4.0x3.8 @(7.2, 1.5, -1179.3)] tiefe 2.00 bei (7.2, 0.8, -1179.3)
-SCHAU mega IN [et25/@Node3D@18629/@MeshInstance3D@18640|mega_innen:MIBoden0 26.0x2.0x26.0 @(0.0, 0.8, -1177.0)] <-> [et25/@Node3D@18629/@MeshInstance3D@18686|mega_innen:MKaefigMitte 4.2x4.0x4.2 @(4.5, 1.5, -1170.9)] tiefe 2.15 bei (4.5, 0.8, -1170.9)
-SCHAU mega IN [et25/@Node3D@18629/@MeshInstance3D@18667|mega_innen:MKaefigOben 2.2x12.0x7.9 @(0.1, 9.1, -1181.2)] <-> [et25/@Node3D@18629/@MeshInstance3D@18668|mega_innen:MKaefigMitte 3.0x4.0x3.0 @(0.0, 1.5, -1184.6)] tiefe 0.15 bei (0.1, 3.3, -1184.1)
-SCHAU mega IN [et25/@Node3D@18629/@MeshInstance3D@18685|mega_innen:MKaefigOben 6.4x12.0x7.7 @(2.4, 9.1, -1173.5)] <-> [et25/@Node3D@18629/@MeshInstance3D@18686|mega_innen:MKaefigMitte 4.2x4.0x4.2 @(4.5, 1.5, -1170.9)] tiefe 0.15 bei (4.0, 3.3, -1171.3)
-SCHAU mega IN [et25/@Node3D@18630/@MeshInstance3D@18694|mega_innen:MIBoden1 21.8x1.9x21.8 @(0.0, 26.2, -1177.0)] <-> [et25/@Node3D@18630/@MeshInstance3D@18696|mega_innen:MHarzdeko 23.5x22.7x22.7 @(-0.0, 37.1, -1177.4)] tiefe 1.36 bei (0.0, 26.5, -1177.0)
-SCHAU mega IN [et25/@Node3D@18630/@MeshInstance3D@18694|mega_innen:MIBoden1 21.8x1.9x21.8 @(0.0, 26.2, -1177.0)] <-> [et25/@Node3D@18630/@MeshInstance3D@18697|mega_innen:MFass 2.8x1.7x2.8 @(-0.5, 26.9, -1171.4)] tiefe 0.47 bei (-0.5, 26.6, -1171.4)
-SCHAU mega IN [et25/@Node3D@18630/@MeshInstance3D@18694|mega_innen:MIBoden1 21.8x1.9x21.8 @(0.0, 26.2, -1177.0)] <-> [et25/@Node3D@18630/@MeshInstance3D@18703|letzte:KeilKiste 2.2x1.3x1.9 @(2.3, 26.6, -1172.0)] tiefe 0.55 bei (2.3, 26.6, -1172.0)
-SCHAU mega SCHWEBT @Node3D@10019/@Node3D@10020/@Node3D@10025/@MeshInstance3D@10026 y=18.26 bis 19.74
-SCHAU mega SCHWEBT @Node3D@10019/@Node3D@10020/@Node3D@10025/@MeshInstance3D@10028 y=20.45 bis 21.81
-SCHAU mega SCHWEBT @Node3D@10019/@Node3D@10020/@Node3D@10025/@MeshInstance3D@10029 y=18.26 bis 19.74
-SCHAU mega SCHWEBT @Node3D@10019/@Node3D@10020/@Node3D@10025/@MeshInstance3D@10031 y=20.45 bis 21.81
-SCHAU mega SCHWEBT @Node3D@10019/@Node3D@10020/@Node3D@10025/mouth y=15.39 bis 16.31
-SCHAU mega SCHWEBT @Node3D@10019/@Node3D@10020/MTPflaster1 y=1.00 bis 6.00
-SCHAU mega SCHWEBT @Node3D@10019/@Node3D@10020/MTPflaster2 y=1.00 bis 6.00
-SCHAU mega SCHWEBT @MeshInstance3D@18531 y=9.60 bis 10.43
-SCHAU mega SCHWEBT Spaet25/@Node3D@18629/@MeshInstance3D@18642 y=4.37 bis 9.75
-SCHAU mega SCHWEBT Spaet25/@Node3D@18630/@MeshInstance3D@18694 y=25.30 bis 27.15
-SCHAU mega SCHWEBT Spaet25/@MeshInstance3D@18898 y=2.70 bis 7.49
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST mega ok
-SNAP mega
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 KONTRAST tal0 ok
 SNAP tal0
-KONTRAST tal1 ok
-SNAP tal1
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST tal2 ok
-SNAP tal2
-KONTRAST tal3 ok
-SNAP tal3
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 2 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
+ERROR: 2 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 164: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 211: leaked 174752 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 212: leaked 283972 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
+ERROR: 6 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=420
+FERTIG code=0 sekunden=230
