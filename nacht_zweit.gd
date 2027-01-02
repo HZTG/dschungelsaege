@@ -116,6 +116,8 @@ func _gast1() -> void:
 	m.use(["hand", 0])
 	await _bis(func(): return m.st.ph == "hand", 4.0)
 	_pruef(m.st.ph == "hand", "hält die Hand")
+	var quer := 1.5 * (1.0 if randf() < 0.5 else -1.0)
+	var lang := 4
 	for i in 400:
 		if m.st.get("ph", "") != "hand":
 			break
@@ -123,11 +125,14 @@ func _gast1() -> void:
 		var war: Vector3 = lp.global_position
 		lp.global_position = war.move_toward(m.st.bett + Vector3(0, 0.3, 0), 0.45)
 		await _warte(0.1)
-		if main._flat(lp.global_position - war).length() < 0.2:   # ein Stamm: außen herum
-			var quer := randf_range(1.0, 2.2) * (1.0 if randf() < 0.5 else -1.0)
-			for k in randi_range(3, 10):
+		if main._flat(lp.global_position - war).length() < 0.2:   # ein Stamm oder der lange Zaun: auf einer Seite bleiben, jedes Mal weiter
+			for k in lang:
 				lp.global_position += ri.rotated(Vector3.UP, quer) * 0.45
 				await _warte(0.1)
+			lang += 4
+			if lang > 28:   # diese Seite ist zu
+				lang = 4
+				quer = -quer
 	await _warte(0.5)
 	if m.st.ph == "bett":
 		_hin(m.st.bett + Vector3(2.0, 0, 0))
