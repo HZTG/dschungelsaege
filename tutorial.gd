@@ -805,8 +805,9 @@ func _hinweis_suchen(delta: float) -> void:
 		return
 	ruhe_t = maxf(ruhe_t, 1.0)
 	for i in range(basis, n()):
-		if schritte[i][3] == "store" and not alles and int(main.carry.get(main._my_id(), 0)) == 0:
-			continue  # mit leerem Rucksack gibt es nichts einzulagern
+		var hat: int = int(main.carry.get(main._my_id(), 0))
+		if not alles and (hat == 0 if schritte[i][3] == "store" else hat >= main.bag_cap() and schritte[i][2] != ""):
+			continue  # leer gibt es nichts einzulagern, und mit vollem Rucksack will man erst verkaufen
 		if not _schluessel(schritte[i]) in _gesehen() and (alles or _dran(str(schritte[i][5]))):
 			hinweis = i
 			shown = -1
