@@ -270,7 +270,7 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 		if main.draussen and z >= main.draussen.posten.AB_ZONE:
 			alle.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
 	if main.draussen:  # Update 149
-		var leer: Array = main.draussen.ecken.leere() + main.draussen.verborgen.leere()
+		var leer: Array = main.draussen.ecken.leere() + main.draussen.verborgen.leere() + main.draussen.spaet.wald_leer()
 		for k in main.draussen.spaet.kreise():
 			if not k[0] in leer:
 				alle.append(k)
