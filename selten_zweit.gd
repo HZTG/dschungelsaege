@@ -128,7 +128,7 @@ func _boss(ada: int) -> void:
 	main.boss_acc = 0.0
 	await _bis("er wacht auf", func(): return main.specials.values().any(func(s): return s.type == "boss"), 10.0)
 	await _foto(ada, "boss_1")
-	await _warte(1.0)
+	await _warte(0.4)
 	await _foto(ada, "boss_2")
 	await _warte(1.5)
 	await _foto(ada, "boss_3")
