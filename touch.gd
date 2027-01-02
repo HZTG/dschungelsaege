@@ -764,7 +764,7 @@ func _tippbare_messen(wo: String) -> Array:
 			if not b.is_empty():
 				f.append("touch %s liegt unter dem Knopf %s" % [name_c, b.id])
 			elif oben != c and not c.is_ancestor_of(oben):
-				f.append("touch %s liegt unter %s" % [name_c, oben])
+				f.append("touch %s liegt unter %s %s" % [name_c, main.get_path_to(oben) if oben else "nichts", str(oben.get("text")) if oben else ""])
 			elif c != main.hotbar.bar and _darf_laufen() and not _finger_kommt_an(p):
 				f.append("touch %s: der Finger kommt nicht an" % name_c)
 	return f
