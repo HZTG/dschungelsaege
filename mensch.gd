@@ -38,7 +38,7 @@ func _ready() -> void:
 
 func _los() -> void:
 	letzter = main._flat(main.local_player.global_position)
-	if "--ab2" in OS.get_cmdline_user_args():
+	if "--ab2" in OS.get_cmdline_user_args() or "--ab3" in OS.get_cmdline_user_args():
 		_ab_zwei()
 	if headless():
 		main.local_player.set_meta("reel", 1)  # ohne Fenster gibt es keine gefangene Maus, sonst steht er
@@ -52,6 +52,10 @@ func _ab_zwei() -> void:
 			main.baustellen._gebaut()[k] = true
 	main.stationen.auffrischen()
 	main.prog.merge({"hecke": 2, "lvl": 1, "spielzeit": 2100.0}, true)
+	if "--ab3" in OS.get_cmdline_user_args():  # Wächter vor Zone 3
+		main.unlocked_zone = 2
+		main.prog.lvl = 3
+		main.prog.erase("hecke")
 	main.tool_level = 3
 	main.bag_level = 3
 	main.mill_level = 3
@@ -138,7 +142,7 @@ func _process(delta: float) -> void:
 	letzter = main._flat(lp.global_position)
 	if int(t / 60.0) > minute:
 		minute = int(t / 60.0)
-		sag("MINUTE %d  Axt %d  Level %d  Rucksack %d/%d  gelaufen %d m  tut %d  macht %s  bei %s  noch %d Bäume  Bilder/s %d" % [minute, main.tool_level, main.weg_level(), int(main.carry.get(1, 0)), main.bag_cap(), roundi(weg_m), main.tutor.schritt(), tat, Vector3i(main.local_player.global_position), main.baeume_fehlen(main.unlocked_zone + 1), Engine.get_frames_per_second()])
+		sag("MINUTE %d  Axt %d  Level %d  Rucksack %d/%d  gelaufen %d m  tut %d  macht %s  bei %s  noch %d Bäume  Bilder/s %d" % [minute, main.tool_level, main.weg_level(), int(main.carry.get(main._my_id(), 0)), main.bag_cap(), roundi(weg_m), main.tutor.schritt(), tat, Vector3i(main.local_player.global_position), main.baeume_fehlen(main.unlocked_zone + 1), Engine.get_frames_per_second()])
 		weg_m = 0.0
 	if t > minuten * 60.0:
 		sag("ENDE, %d Mal feststeckend versetzt" % spruenge)
@@ -209,13 +213,13 @@ func _handeln(delta: float) -> void:
 	var schritt := str(tu.schritte[tu.schritt()][3]) if not tu.fertig() else ""
 	if tu.fertig() == false and tu.bau_k != "":
 		schritt = "bau"
-	var hat: int = int(main.carry.get(1, 0))
+	var hat: int = int(main.carry.get(main._my_id(), 0))
 	if schritt == "inv" and tu.step_t > 4.0:
 		main.open_overlay("inventar")
 	elif schritt == "werte" and tu.step_t > 4.0:
 		main.inv_tab = 1
 		main.open_overlay("inventar")
-		while main.pstat_free(1) > 0:
+		while main.pstat_free(main._my_id()) > 0:
 			main.req_stat("kraft")
 	elif schritt == "bauen" and tu.step_t > 4.0:
 		main.toggle_build()

@@ -238,6 +238,7 @@ var voll_t := 0.0
 var platt := false
 var letzter_ort := Vector3.ZERO
 var naechste := INF        # so nah war man dem Ziel schon
+var frech_ziel := Vector3.INF
 var kapitel: Array = KAPITEL
 var kurz: Array = KURZ
 var buch: Array = BUCH
@@ -826,6 +827,8 @@ func _dran(k: String) -> bool:
 			return not (main.prog.get("hw", []) as Array).is_empty()
 		"geld":
 			return main.tool_level >= 1 and main.meinbaum != null and main.meinbaum.mein_pos() != null
+		"huette":  # wer schon einen Helfer hat, weiß, wie man ihn einstellt
+			return main.baustellen.steht(k) and (main.prog.get("hw", []) as Array).is_empty()
 		"zone2":
 			return main.unlocked_zone >= 2
 		"zone3":
@@ -870,6 +873,9 @@ func _frech_tick(delta: float) -> void:
 		steh_t = 0.0
 		frech("steht")
 	if ziel != Vector3.INF:
+		if ziel.distance_to(frech_ziel) > 3.0:
+			frech_ziel = ziel
+			naechste = INF  # Lumi zeigt woanders hin: dafür kann keiner etwas
 		var ab: float = main._flat(lp.global_position).distance_to(main._flat(ziel))
 		naechste = minf(naechste, ab)
 		if ab > naechste + 30.0:

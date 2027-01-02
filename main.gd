@@ -7322,6 +7322,15 @@ func kicked(msg: String) -> void:
 	_show_menu.call_deferred(msg)
 
 
+## Wer es selbst geschafft hat, sieht dafür schon ein Banner. Allein kommt der Satz nur in die Zeitung, sonst steht dasselbe zweimal da
+func _send_freunde(msg: String) -> void:
+	if players_node.get_child_count() > 1:
+		_send_team(0, msg)
+		return
+	funktionen.zeitung.ereignis(msg)
+	_send_team(0, "")
+
+
 func _send_team(to: int, msg: String) -> void:
 	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies, blades, talents, season, season_earned]
 	if to == 0:
@@ -19402,12 +19411,7 @@ func _found_page(sender: int) -> void:
 	sync_prog.rpc(prog)
 	if not prog.book.has("item_seite"):
 		prog.book["item_seite"] = 0
-	var fund := "%s hat eine Tagebuchseite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()]
-	if players_node.get_child_count() > 1:
-		_send_team(0, fund)
-	else:  # allein sagt es schon das Banner, sonst kommt dasselbe zweimal
-		funktionen.zeitung.ereignis(fund)
-		_send_team(0, "")
+	_send_freunde("%s hat eine Tagebuchseite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
 	page_fx.rpc(b.size())
 
 
