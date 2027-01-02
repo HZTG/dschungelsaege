@@ -129,16 +129,12 @@ func tat(_s: int, _i: int) -> void:
 func _geheim() -> Vector3:
 	var e: Node = main.draussen.ecken
 	var best := Vector3.INF
-	var nr_ := -1
 	var ab_ := INF
 	for n in e.dinge:
 		var o: Dictionary = e.ort(n.z)
 		if int(o.z) <= int(main.unlocked_zone) and e.stand_von(n.z) != 2 and o.p.distance_to(node.position) < ab_:
 			ab_ = o.p.distance_to(node.position)
 			best = o.p
-			nr_ = n.z
-	if nr_ >= 0:
-		e.gesehen(nr_)   # sonst wäre er morgen vielleicht nicht mehr da
 	return best
 
 

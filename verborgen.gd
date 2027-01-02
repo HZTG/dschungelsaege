@@ -176,19 +176,13 @@ func offen(i: int) -> bool:
 	return int(ORTE[i][2]) <= int(main.unlocked_zone) and float(main.prog.get("wn", {}).get("t", 0.0)) >= AB_MIN * 60.0
 
 
-## Steht der Ort heute im Wald? (fundplan.gd) Was Lumi schon verraten hat, bleibt bis zum Fund, der Gang hält auch sein Tor offen
-func steht(i: int) -> bool:
-	return offen(i) and (i == STUMPF or i >= GANG or stand_von(i) == 1 or stand_von(i) == 0 and hat("h", i)
-		or main.fundplan.da("verb" + ORTE[i][4], int(ORTE[i][2]), ort(i).p) or i in [TOR_A, TOR_B] and main.players_node.get_children().any(func(p): return p.global_position.distance_to(ort(GANG).p) < 110.0))
-
-
 func tuer(i: int) -> bool:
 	return i >= TUER and i < GANG
 
 
 ## Was das Glühwürmchen spürt (waldneu.gd)
 func geheimnisse() -> Array:
-	var a: Array = range(GANG).filter(func(i): return i != STUMPF and steht(i) and stand_von(i) < 2 and not (i < STUMPF and hat("k", i)) and not (tuer(i) and not dinge[i].bereit())).map(func(i): return ort(i).p)
+	var a: Array = range(GANG).filter(func(i): return i != STUMPF and offen(i) and stand_von(i) < 2 and not (i < STUMPF and hat("k", i)) and not (tuer(i) and not dinge[i].bereit())).map(func(i): return ort(i).p)
 	if d.himmel.krater_ort() != Vector3.INF:
 		a.append(d.himmel.krater_ort())
 	return a
@@ -234,7 +228,7 @@ func bild(i: int) -> String:
 func karte() -> Array:
 	var a := []
 	for i in GANG:
-		if stand_von(i) > 0 and steht(i) and not (i < STUMPF and hat("k", i)):
+		if stand_von(i) > 0 and not (i < STUMPF and hat("k", i)):
 			a.append([ort(i).p, ORTE[i][4], bild(i), entdeckt(i)])
 	return a
 
@@ -274,7 +268,7 @@ func _hinweis(delta: float) -> void:
 	if float(main.prog.get("spass169", {}).get("t", 9999.0)) < 240.0:  # im Camp ist gerade erst etwas Neues aufgetaucht (spassort.gd)
 		return
 	for i in range(TUER, GANG):  # das Camp ist gewachsen: alle erfahren, dass eine alte Tür jetzt aufgeht
-		if steht(i) and dinge[i].bereit() and stand_von(i) < 2 and not hat("h", i):
+		if offen(i) and dinge[i].bereit() and stand_von(i) < 2 and not hat("h", i):
 			_sag_hinweis(i, 0)
 			return
 	for p in main.players_node.get_children():
@@ -282,7 +276,7 @@ func _hinweis(delta: float) -> void:
 			continue
 		var z: int = main.zone_at(p.global_position)
 		for i in GANG:
-			if int(ORTE[i][2]) == z and ORTE[i][5] != "" and not tuer(i) and steht(i) and stand_von(i) < 2 and not hat("h", i):
+			if int(ORTE[i][2]) == z and ORTE[i][5] != "" and not tuer(i) and offen(i) and stand_von(i) < 2 and not hat("h", i):
 				_sag_hinweis(i, p.peer_id)
 				return
 
@@ -315,10 +309,10 @@ func _strom() -> void:
 	var gebaut := false
 	for n in dinge:
 		var weit: float = pp.distance_to(ort(n.z).p)
-		if n.node == null and not gebaut and weit < SICHT and steht(n.z):
+		if n.node == null and not gebaut and offen(n.z) and weit < SICHT:
 			errichten(n.z)
 			gebaut = true
-		elif n.node and (weit > SICHT + 30.0 or not steht(n.z)):
+		elif n.node and weit > SICHT + 30.0:
 			abreissen(n.z)
 		elif n.node:
 			n.zeigen()

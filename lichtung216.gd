@@ -68,8 +68,7 @@ func _process(delta: float) -> void:
 	if takt <= 0.0:
 		takt = 1.0
 		if multiplayer.is_server() and not hier() and main.tutor.fertig() and not main.anfangs_ruhe():
-			if main.ereignisse.darf("lichtung") and not suchen():
-				main.ereignisse.doch_nicht("lichtung")
+			suchen()
 		_abgleich()
 	if headless:
 		return

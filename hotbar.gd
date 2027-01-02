@@ -319,7 +319,7 @@ func _axt_zurueck() -> void:
 func _in_hand(p: Node, k: String) -> void:
 	var arbeitet: bool = p.hammer_t > 0.0 or (p.is_local() and main.build_mode)
 	var affe: bool = main.schleichen.haelt(p.peer_id)  # hat einen Affenschwanz in der Hand
-	p.tool_pivot.visible = (k == "" or arbeitet) and not affe and not p.haende_voll() and not main.funktionen.stimmung.wach.wer.has(p.peer_id)
+	p.tool_pivot.visible = (k == "" or arbeitet) and not affe and not p.haende_voll()
 	var ist: bool = k != "" and k != "#waffe" and k != "gitarre" and not arbeitet and not affe and not main.rauchen.zeigt(p.peer_id, k)  # Gitarre: gitarre.gd hält sie mit beiden Händen
 	_modell(p.arm_r, k if ist else "", Vector3(0, -0.5, -0.12), 0.3, Vector3(PI / 2, 0, 0))
 	if p.view_pivot:

@@ -395,8 +395,6 @@ func _wetter_takt(z: int) -> void:
 func _strahl_legen(pp: Vector3, z: int) -> void:
 	var li: Array = main.zonen.LICHT.get(z, [])
 	var hell: float = clampf(main.licht_hell * 1.2 - 0.2, 0.0, 1.0) * (0.0 if li.is_empty() or main.draussen.klima.regnet() or main.world_event == "gewitter" else 1.0) * (1.0 - sturm)
-	var morgen: float = main.funktionen.stimmung.nebel.staerke  # Update 223: im Morgennebel stehen die Strahlen richtig in der Luft
-	hell = maxf(hell * (1.0 + 1.1 * morgen), 0.0 if li.is_empty() else 0.7 * morgen)
 	strahl_mat.set_shader_parameter("hell", hell * (0.2 if z in [7, 20, 21, 22] else 0.13) * (1.25 if main.mobile else 1.0))
 	strahlen.visible = hell > 0.01
 	if hell <= 0.01:

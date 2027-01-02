@@ -95,10 +95,6 @@ func _suchen() -> void:
 	var meiden := []
 	for z in range(ab, clampi(int(main.unlocked_zone), ab, bis_zone) + 1):
 		meiden += w.meiden(z)
-		if not sofort:  # jede Zone rechnet lange: eine je Bild, sonst hakt es an jedem neuen Morgen
-			await get_tree().process_frame
-			if not is_inside_tree():
-				return
 	var best := PackedVector3Array()
 	for i in main.TRAILS:
 		var p: PackedVector3Array = await w.strecke(posmod(tag + i, main.TRAILS), r0, r1, frei, 12, meiden)

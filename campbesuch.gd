@@ -121,12 +121,9 @@ func _host(delta: float) -> void:
 		pause -= delta
 		if pause <= 0.0:
 			pause = 15.0
-			var l: Array = main.ereignisse.waehle("gast", bekannte().filter(_kann))
+			var l := bekannte().filter(_kann)
 			if not l.is_empty() and _im_camp() and not fk.campfest.laeuft() and fk.konzert.phase == "":  # beim Konzert ist die Straße voll
-				var z: int = l.pick_random()
-				if not main.ereignisse.darf("gast:%d" % z):
-					return
-				kommt(z)
+				kommt(l.pick_random())
 				pause = randf_range(PAUSE[0], PAUSE[1])
 	for g in gaeste.duplicate():
 		_schritt(g, delta)

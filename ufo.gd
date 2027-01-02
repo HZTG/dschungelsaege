@@ -71,8 +71,7 @@ func _host(delta: float) -> void:
 			ab_t -= delta
 			if ab_t <= 0.0:
 				ab_t = 10.0
-				if main.ereignisse.darf("ufo", true) and not start():
-					main.ereignisse.doch_nicht("ufo")
+				start()
 		"holt":
 			if uhr > HOLT_S:
 				lage.rpc("weg", pos, [], 0.0)

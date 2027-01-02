@@ -157,8 +157,9 @@ func _dorf(w: float) -> void:
 		f.n.visible = true
 		f.n.position = t0 + quer * x[0] + vor * x[1]
 		f.n.rotation.y = atan2(-vor.x, -vor.z) + 0.5 * sin(i * 2.3)
-		f.bein_l.rotation.x = 0.6 if i % 2 else -0.6
-		f.bein_r.rotation.x = -f.bein_l.rotation.x
+		if f.has("bein_l"):
+			f.bein_l.rotation.x = 0.6 if i % 2 else -0.6
+			f.bein_r.rotation.x = -f.bein_l.rotation.x
 		g._haelt(f)
 	if g.taenzer:
 		g.taenzer.f.n.position = t0 + Vector3(0, 0.3, 0)

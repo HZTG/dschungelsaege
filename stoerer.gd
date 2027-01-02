@@ -100,8 +100,7 @@ func _spawn_zufall() -> void:
 	var a: String = moegl.pick_random()
 	if a == "bande" and (_bande_da() or randf() > (0.7 if main.kg_gunst() == 0 else 0.35)):
 		a = "ferkel"
-	if main.ereignisse.darf("stoerer:" + a) and spawn(a, p.peer_id) == 0:
-		main.ereignisse.doch_nicht("stoerer:" + a)
+	spawn(a, p.peer_id)
 
 
 func _bande_da() -> bool:
