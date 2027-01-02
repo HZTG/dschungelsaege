@@ -5099,7 +5099,14 @@ func _wood_style(alpha := 0.94) -> StyleBoxTexture:
 ## Kleines gerendertes Icon (res://icons, aus Blender) oder null
 ## Das echte Modell einer Sache (art/items.py): größte Kante gr Meter, steht auf seinem Nullpunkt
 func item_modell(mi: MeshInstance3D, item: String, gr: float) -> void:
-	mi.mesh = glb_mesh("res://models/items.glb", item) if item != "gitarre" else glb_mesh("res://models/gitarre.glb", "Gitarre")
+	match item:
+		"gitarre":
+			mi.mesh = glb_mesh("res://models/gitarre.glb", "Gitarre")
+		"honig":   # Update 224: das Glas steht bei den Bienen und ist dort viel kleiner gebaut. Vorher hielt man eine leere Hand
+			mi.mesh = glb_mesh("res://models/bienenzucht.glb", "Honigglas")
+			gr *= 4.0
+		_:
+			mi.mesh = glb_mesh("res://models/items.glb", item)
 	mi.material_override = null
 	mi.scale = Vector3.ONE * gr
 
