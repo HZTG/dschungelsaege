@@ -90,7 +90,7 @@ func _suche(z: int, i: int) -> Dictionary:
 		meiden.append([d.spaet.ort(z).p, float(d.spaet.DINGE[z][2]) + 2.0])
 	for j in _plaetze.size():
 		if int(_plaetze[j].z) >= z - 1:
-			meiden.append([_plaetze[j].p, R + ((24.0 if z > 1 else 12.0) if int(_plaetze[j].z) == z else 6.0)])
+			meiden.append([_plaetze[j].p, R + ((24.0 if z > 1 else 9.0) if int(_plaetze[j].z) == z else 6.0)])
 	var best := {}
 	for dk in main.TRAILS:
 		var k: int = (z * 2 + i * 3 + dk) % main.TRAILS

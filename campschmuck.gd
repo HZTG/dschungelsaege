@@ -487,19 +487,12 @@ const KETTE_H := 4.0
 ## Lichterketten: Platz (von Laterne zu Laterne, die Tore bleiben frei) und Biergarten der Taverne
 func _ketten() -> void:
 	var paare := []
-	var r: float = main.campwege.PLATZ_R + 0.9
-	const N := preload("res://campwege.gd").LATERNEN
-	for i in N:
-		if i % (N / 4) == N / 4 - 1:   # über den vier Straßen bleibt es frei
-			continue
-		var a := (i + 0.5) * TAU / N
-		var enden := []
-		for w in [a, a + TAU / N]:  # an der Laterne, auch wenn sie ein Stück weitergerückt ist
-			var p: Vector3 = LP.MITTE + Vector3(cos(w), 0, sin(w)) * r
-			for q in platz_lat:
-				p = q if q.distance_to(p) < 3.6 else p
-			enden.append(p + Vector3(0, KETTE_H, 0))
-		paare.append(enden + [0.2])
+	for v in 4:   # Viertel für Viertel von Laterne zu Laterne, über den vier Straßen bleibt es frei (Runde 225: keine Stange ohne Laterne)
+		var reihe: Array = platz_lat.map(func(q): return [fposmod(atan2(q.z - LP.MITTE.z, q.x - LP.MITTE.x), TAU), q]).filter(func(e): return int(e[0] / (PI * 0.5)) == v)
+		reihe.sort_custom(func(a, b): return a[0] < b[0])
+		for i in range(1, reihe.size()):
+			paare.append([reihe[i - 1][1] + Vector3(0, KETTE_H, 0), reihe[i][1] + Vector3(0, KETTE_H, 0), 0.2])
+	var stangen := paare.size()
 	if main.funktionen and main.funktionen.taverne and main.funktionen.taverne.node:
 		var t: Transform3D = main.funktionen.taverne.node.global_transform
 		var ecken := [Vector3(-4.0, 3.2, 1.1), Vector3(-4.6, 2.95, -8.6), Vector3(4.6, 2.95, -8.6), Vector3(4.6, 2.95, -1.0), Vector3(4.0, 3.2, 1.1)]
@@ -507,7 +500,7 @@ func _ketten() -> void:
 			paare.append([t * ecken[i], t * ecken[i + 1], 0.38 if i % 2 == 0 else 0.45])
 	var kabel := SurfaceTool.new()
 	kabel.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in N / 4 * 3:  # Stange an der Laterne, damit die Kette über den Tafeln hängt statt davor
+	for i in stangen:  # Stange an der Laterne, damit die Kette über den Tafeln hängt statt davor
 		for p in [paare[i][0], paare[i][1]]:
 			kabel.append_from(BoxMesh.new(), 0, Transform3D(Basis.from_scale(Vector3(0.09, KETTE_H, 0.09)), p - Vector3(0, KETTE_H * 0.5, 0)))
 	var birnen := SurfaceTool.new()
