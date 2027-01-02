@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 223
-Bäume: 223350  ms: 10096
-Welt gebaut in 20900 ms
+Bäume: 223350  ms: 8812
+Welt gebaut in 18742 ms
 money after sell=114.0
 SPAET Trude: 160 m Weg, engste Stelle 2.8 m ([(363.6528, 0.0, 416.4955), 9.0])
 SPAET Wal: tiefster Punkt über dem Wald 33.6 m, bis 68 m weit
@@ -193,22 +193,15 @@ GROSSMOMENT stille: 4 von 4 am Weg, 6 von 6 im tiefen Wald
 GROSSMOMENT stille zu Ende nach 135 s
 GROSSMOMENT tausch: 4 von 4 am Weg, 6 von 6 im tiefen Wald
 GROSSMOMENT tausch zu Ende nach 155 s
-EREIGNIS 5.2 min klein wanderer:0
-EREIGNIS 21.8 min klein nacht:0
-EREIGNIS 37.0 min klein wanderer:1
-EREIGNIS 53.0 min klein viele:0
-EREIGNIS 65.8 min GROSS gross:0
-EREIGNIS 76.3 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 76.3 min klein wanderer:2
+EREIGNIS 5.2 min klein gast:0
+EREIGNIS 17.0 min klein viele:0
+EREIGNIS 33.8 min klein nacht:0
+EREIGNIS 47.7 min klein nacht:1
+EREIGNIS 58.3 min klein nacht:2
+EREIGNIS 71.8 min GROSS gross:0
 EREIGNIS 89.0 min klein viele:1
-EREIGNIS 105.8 min klein nacht:1
-EREIGNIS 119.7 min klein nacht:2
-EREIGNIS 125.5 min klein gast:0
-EREIGNIS 137.8 min GROSS gross:1
-EREIGNIS 153.8 min klein nacht:3
-EREIGNIS 166.8 min klein nacht:4
-EREIGNIS 179.3 min klein nacht:0
+EREIGNIS 105.8 min klein nacht:3
+EREIGNIS 118.7 min klein nacht:4
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
@@ -291,6 +284,7 @@ ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
+EREIGNIS 125.5 min klein kasduell
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
@@ -373,7 +367,6 @@ ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
-EREIGNIS 193.0 min klein viele:2
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
@@ -452,6 +445,7 @@ ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
+EREIGNIS 138.8 min GROSS gross:1
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
@@ -512,6 +506,7 @@ ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
+EREIGNIS 153.8 min klein nacht:0
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
@@ -522,7 +517,6 @@ ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
-EREIGNIS 205.3 min GROSS gross:2
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
@@ -537,6 +531,7 @@ ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
+EREIGNIS 165.8 min klein nacht:1
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
@@ -561,335 +556,28 @@ ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-EREIGNIS 217.0 min klein viele:3
-EREIGNIS 229.2 min klein viele:4
-EREIGNIS 243.8 min klein kasduell
-EREIGNIS 261.8 min klein nacht:1
-EREIGNIS 275.5 min GROSS gross:0
-EREIGNIS 287.3 min klein nacht:2
-EREIGNIS 305.0 min klein viele:5
-EREIGNIS 321.8 min klein nacht:3
-EREIGNIS 333.8 min klein nacht:4
-EREIGNIS 349.2 min GROSS gross:1
-EREIGNIS 363.0 min klein wanderer:3
-EREIGNIS 377.0 min klein viele:6
-EREIGNIS 389.7 min klein wanderer:4
-EREIGNIS 400.7 min klein eins
-EREIGNIS 413.7 min GROSS gross:2
-EREIGNIS 423.8 min klein gast:1
-EREIGNIS 435.5 min klein wanderer:5
-EREIGNIS 449.0 min klein viele:7
-EREIGNIS 465.8 min klein nacht:0
-EREIGNIS 476.7 min GROSS gross:0
-EREIGNIS 489.8 min klein nacht:1
-EREIGNIS 505.0 min klein viele:8
-EREIGNIS 521.0 min klein viele:9
-EREIGNIS 533.0 min klein wanderer:6
-EREIGNIS 545.3 min GROSS gross:1
-EREIGNIS 561.8 min klein nacht:2
-EREIGNIS 575.7 min klein nacht:3
-EREIGNIS 593.0 min klein viele:10
-EREIGNIS 603.8 min klein kasduell
-EREIGNIS 616.0 min GROSS gross:2
-EREIGNIS 633.8 min klein nacht:4
-EREIGNIS 645.8 min klein nacht:0
-EREIGNIS 657.8 min klein nacht:1
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-ERROR: Can't take value from empty array.
-   at: front (core/variant/array.cpp:333)
-EREIGNIS 673.0 min klein viele:11
-EREIGNIS 686.5 min GROSS gross:0
-EREIGNIS 701.5 min klein wanderer:7
-EREIGNIS 712.8 min klein viele:12
-EREIGNIS 723.8 min klein gast:2
-EREIGNIS 737.0 min klein viele:13
-EREIGNIS 748.7 min GROSS gross:1
-EREIGNIS 761.3 min klein viele:14
-EREIGNIS 773.8 min klein viele:15
-EREIGNIS 789.8 min klein nacht:2
-EREIGNIS 803.8 min klein nacht:3
-EREIGNIS 814.7 min GROSS gross:2
-EREIGNIS 825.8 min klein nacht:4
-EREIGNIS 841.0 min klein viele:16
-EREIGNIS 845.5 min klein kasduell
-EREIGNIS 861.8 min klein nacht:0
-EREIGNIS 874.8 min GROSS gross:0
-EREIGNIS 889.0 min klein viele:17
-EREIGNIS 902.7 min klein wanderer:8
-EREIGNIS 917.0 min klein viele:18
-EREIGNIS 933.8 min klein nacht:1
-EREIGNIS 947.5 min GROSS gross:1
-EREIGNIS 958.3 min klein nacht:2
-EREIGNIS 963.8 min klein gast:3
-EREIGNIS 977.5 min klein platzlos
+EREIGNIS 181.0 min klein viele:2
+EREIGNIS 197.0 min klein viele:3
+EREIGNIS 211.5 min GROSS gross:2
+EREIGNIS 225.8 min klein nacht:2
+EREIGNIS 239.3 min klein nacht:3
+EREIGNIS 243.8 min klein gast:1
+EREIGNIS 255.2 min klein wanderer:0
+EREIGNIS 269.0 min klein viele:4
+EREIGNIS 281.2 min GROSS gross:0
+EREIGNIS 293.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 977.5 min klein wanderer:9
-EREIGNIS 989.5 min klein wanderer:10
-EREIGNIS 1000.5 min klein wanderer:11
-EREIGNIS 1014.2 min GROSS gross:2
-EREIGNIS 1029.8 min klein nacht:3
-EREIGNIS 1043.7 min klein nacht:4
-EREIGNIS 1061.0 min klein viele:19
-EREIGNIS 1072.5 min klein platzlos
+EREIGNIS 293.5 min klein wanderer:1
+EREIGNIS 305.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1072.5 min klein wanderer:12
-EREIGNIS 1086.5 min GROSS gross:0
-EREIGNIS 1101.8 min klein nacht:0
-EREIGNIS 1115.5 min klein nacht:1
-EREIGNIS 1127.8 min klein nacht:2
+EREIGNIS 305.8 min klein wanderer:2
+EREIGNIS 321.8 min klein nacht:4
+EREIGNIS 333.8 min klein nacht:0
+EREIGNIS 344.7 min GROSS gross:1
+EREIGNIS 357.8 min klein nacht:1
+EREIGNIS 363.8 min klein kasduell
+EREIGNIS 381.8 min klein nacht:2
+EREIGNIS 395.5 min klein nacht:3
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
@@ -1034,47 +722,547 @@ ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
-EREIGNIS 1141.0 min klein viele:0
-EREIGNIS 1145.0 min klein kasduell
-EREIGNIS 1155.7 min GROSS gross:1
-EREIGNIS 1169.8 min klein platzlos
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 413.0 min klein viele:5
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 424.0 min GROSS gross:2
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 441.8 min klein nacht:4
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 455.7 min klein nacht:0
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 470.0 min klein wanderer:3
+EREIGNIS 485.0 min klein viele:6
+EREIGNIS 497.3 min GROSS gross:0
+EREIGNIS 508.7 min klein eins
+EREIGNIS 525.8 min klein nacht:1
+EREIGNIS 537.8 min klein nacht:2
+EREIGNIS 543.8 min klein gast:2
+EREIGNIS 557.3 min GROSS gross:1
+EREIGNIS 573.8 min klein nacht:3
+EREIGNIS 585.8 min klein nacht:4
+EREIGNIS 601.0 min klein viele:7
+EREIGNIS 615.8 min klein wanderer:4
+EREIGNIS 629.0 min klein viele:8
+EREIGNIS 641.8 min GROSS gross:2
+EREIGNIS 657.8 min klein nacht:0
+EREIGNIS 665.5 min klein kasduell
+EREIGNIS 677.2 min klein wanderer:5
+EREIGNIS 693.8 min klein nacht:1
+EREIGNIS 709.0 min GROSS gross:0
+EREIGNIS 723.5 min klein wanderer:6
+EREIGNIS 737.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1169.8 min klein wanderer:0
-EREIGNIS 1181.8 min klein platzlos
+EREIGNIS 737.5 min klein wanderer:7
+EREIGNIS 753.8 min klein nacht:2
+EREIGNIS 766.5 min klein nacht:3
+EREIGNIS 777.5 min GROSS gross:1
+EREIGNIS 783.8 min klein gast:3
+EREIGNIS 796.2 min klein wanderer:8
+EREIGNIS 809.0 min klein viele:9
+EREIGNIS 820.5 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1181.8 min klein wanderer:1
-EREIGNIS 1197.8 min klein nacht:3
-EREIGNIS 1213.0 min klein viele:1
-EREIGNIS 1224.2 min GROSS gross:2
-EREIGNIS 1237.2 min klein nachts
-EREIGNIS 1252.3 min klein platzlos
+EREIGNIS 820.5 min klein wanderer:9
+EREIGNIS 837.5 min GROSS gross:2
+EREIGNIS 853.0 min klein viele:10
+EREIGNIS 863.8 min klein nacht:4
+EREIGNIS 874.7 min klein nacht:0
+EREIGNIS 886.0 min klein nacht:1
+EREIGNIS 899.7 min GROSS gross:0
+EREIGNIS 903.8 min klein kasduell
+EREIGNIS 917.0 min klein viele:11
+EREIGNIS 929.0 min klein wanderer:10
+EREIGNIS 945.8 min klein nacht:2
+EREIGNIS 960.2 min GROSS gross:1
+EREIGNIS 975.2 min klein viele:12
+EREIGNIS 989.0 min klein viele:13
+EREIGNIS 1005.8 min klein nacht:3
+EREIGNIS 1021.0 min klein viele:14
+EREIGNIS 1035.8 min GROSS gross:2
+EREIGNIS 1049.5 min klein wanderer:11
+EREIGNIS 1065.8 min klein nacht:4
+EREIGNIS 1081.0 min klein viele:15
+EREIGNIS 1085.0 min klein gast:4
+EREIGNIS 1097.0 min klein viele:16
+EREIGNIS 1111.2 min GROSS gross:0
+EREIGNIS 1126.2 min klein nacht:0
+EREIGNIS 1141.0 min klein viele:17
+EREIGNIS 1156.0 min klein wanderer:12
+EREIGNIS 1169.0 min klein viele:18
+EREIGNIS 1180.7 min GROSS gross:1
+EREIGNIS 1192.5 min klein viele:19
+EREIGNIS 1205.5 min klein kasduell
+EREIGNIS 1221.8 min klein nacht:1
+EREIGNIS 1235.0 min klein nacht:2
+EREIGNIS 1250.0 min GROSS gross:2
+EREIGNIS 1264.8 min klein platzlos
 EREIGNIS zurueck platzlos
-EREIGNIS 1252.3 min klein wanderer:2
-EREIGNIS 1263.2 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 1263.2 min klein wanderer:3
-EREIGNIS 1277.0 min klein viele:2
-EREIGNIS 1289.8 min GROSS gross:0
-EREIGNIS 1301.0 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 1301.0 min klein wanderer:4
-EREIGNIS 1313.0 min klein viele:3
-EREIGNIS 1323.8 min klein gast:4
-EREIGNIS 1336.2 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 1336.2 min klein wanderer:5
-EREIGNIS 1349.2 min klein platzlos
-EREIGNIS zurueck platzlos
-EREIGNIS 1349.2 min klein wanderer:6
-EREIGNIS 1363.7 min GROSS gross:1
-EREIGNIS 1377.8 min klein nacht:4
-EREIGNIS 1391.3 min klein nacht:0
-EREIGNIS 1403.5 min klein nacht:1
-EREIGNIS 1415.3 min klein nacht:2
-EREIGNIS 1427.5 min GROSS gross:2
-EREIGNIS 1442.7 min klein wanderer:7
-EREIGNIS 1457.0 min klein viele:4
-EREIGNIS 1473.8 min klein nacht:3
+EREIGNIS 1264.8 min klein wanderer:0
+EREIGNIS 1281.8 min klein nacht:3
+EREIGNIS 1295.2 min klein nacht:4
+EREIGNIS 1309.0 min klein viele:0
+EREIGNIS 1320.7 min GROSS gross:0
+EREIGNIS 1324.7 min klein gast:5
+EREIGNIS 1341.8 min klein nacht:0
+EREIGNIS 1353.8 min klein nacht:1
+EREIGNIS 1367.0 min klein nacht:2
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
@@ -1239,15 +1427,461 @@ ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
-EREIGNIS 1487.5 min GROSS gross:0
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
 ERROR: Can't take value from empty array.
    at: front (core/variant/array.cpp:333)
+EREIGNIS 1381.0 min klein viele:1
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 1395.7 min GROSS gross:1
+EREIGNIS 1413.8 min klein nacht:3
+EREIGNIS 1426.2 min klein nacht:4
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 1441.0 min klein viele:2
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 1445.0 min klein kasduell
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+ERROR: Can't take value from empty array.
+   at: front (core/variant/array.cpp:333)
+EREIGNIS 1457.0 min klein viele:3
+EREIGNIS 1471.0 min GROSS gross:2
+EREIGNIS 1486.3 min klein nacht:0
 EREIGNISUHR 25 h: 113 Ereignisse, 49 Arten
 FUNDPLAN früher 179 Sachen auf einmal, jetzt im Schnitt 18.2
-ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 4980
-KLANG erzeugt in 669 ms
+ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 162, 23: 79, 22: 76, 21: 69, "nebel": 67, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 34, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 9, 6: 4, 4: 2, 2: 1, 3: 2, 5: 3 } ms 4403
+KLANG erzeugt in 571 ms
 KLANG hk_holz_0_0    0.34 s  spitze 0.60  rms -22.7 dB
 KLANG hk_holz_0_1    0.34 s  spitze 0.58  rms -22.7 dB
 KLANG hk_holz_0_2    0.34 s  spitze 0.60  rms -22.7 dB
@@ -1366,7 +2000,7 @@ KLANG bett_wind      6.00 s  spitze 0.50  rms -20.2 dB
 KLANG bett_wasser    6.00 s  spitze 0.50  rms -19.1 dB
 KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
 KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
-HACKSPASS dicke 403 reißen im Schnitt 0.30 junge mit, Funde 2284 von 223350 Bäumen
+HACKSPASS dicke 397 reißen im Schnitt 0.31 junge mit, Funde 2284 von 223350 Bäumen
 HANDWERK selftest done
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
@@ -1374,14 +2008,14 @@ ERROR: Spielstand: Zahl ohne Wert (nan) nahe {"a":[nan,-inf,2.5],"b":{"c":nan},"
    at: push_error (core/variant/variant_utility.cpp:1098)
 ERROR: ConfigFile parse error at user://speicher_probe.cfg:2: Expected value, got 'EOF'.
    at: _parse (core/io/config_file.cpp:303)
-BEUTE selbsttest [] aexte 6 lvl-zone2 2 xp0 102.0
+BEUTE selbsttest [] aexte 5 lvl-zone2 2 xp0 102.0
 SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
 SELFTEST welt6 geprüft (6 Teile)
 INDUSTRIE selbsttest ok
 WERKBANK2 selbsttest ok
 SACHEN selbsttest ok
 MORGENROT 260 von 223350 Bäumen an Tag 3, in 24 Zonen
-WIESEN 4990 Büschel in 24 Blöcken, 14.1 ms je Block, Vorarbeit höchstens 2.0 ms
+WIESEN 4990 Büschel in 24 Blöcken, 12.0 ms je Block, Vorarbeit höchstens 1.7 ms
 ZONENLEUTE Platzsuche 0 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 2 Bäumen
@@ -1392,15 +2026,15 @@ ERROR: Decompression failed.
 U163 KRUEMEL (125.3276, 0.0, 459.1031) Abstand Dorf 94
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-BOWLING gerade 10, schief 9, Rand 0, Zufall 5.2, alle zehn 27 von 200
+BOWLING gerade 10, schief 9, Rand 0, Zufall 5.2, alle zehn 22 von 200
 TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
-KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [5, 3]
+KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [4, 4]
 RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
-SCHNEEBALL Vorsprung im Schnitt: { "wirft": 8.0, "nichts": -9.5 }
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 9.66666666666667, "nichts": -8.0 }
 FERNORT momo Zone 12 (-553.6817, 0.0, 401.191) Bäume weg 0 Fehler: []
 FERNORT popcorn Zone 16 (185.0447, 0.0, -467.004) Bäume weg 0 Fehler: []
 FERNORT hatschi Zone 19 (-1126.908, 0.0, 428.8929) Bäume weg 0 Fehler: []
-WOLKENSCHAFE drin nach 32 s: 15
+WOLKENSCHAFE drin nach 23 s: 15
 FERNORT schafe Zone 20 (919.1783, 0.0, -125.276) Bäume weg 0 Fehler: []
 FERNORT kranich Zone 21 (618.6616, 0.0, 1209.189) Bäume weg 0 Fehler: []
 FERNORT vogelband Zone 7 (178.8581, 0.0, 582.1035) Bäume weg 0 Fehler: []
@@ -1488,7 +2122,7 @@ BURG 46 Treffer allein
 WALDWUNSCH burg Zone 5 frei 4.2 []
 WUENSCHE ["ziel1 2.50 K", "ziel2 3.80 K", "ziel3 3.00 K", "tanzboden 700", "glitzerkugel 1.10 K", "tier_tukan 4.10 K", "tier_krokodil 3.50 K", "tier_affe 3.00 K", "tier_schildkroete 2.40 K", "seifenblasen 2.80 K", "regenbogen 2.00 K", "klopsine 2.80 K", "krabbe 2.30 K", "krabben_kinder 1.80 K", "krabben_hut 1.90 K", "blechdrache 2.20 K", "drachen_baby 2.30 K", "drachen_feuer 3.20 K", "schaukelstuhl 2.50 K", "riesen_katze 2.80 K", "riesen_lampe 3.30 K", "kettenflieger 4.30 K", "gluehglas 3.90 K", "pilz_kapelle 2.60 K", "sumo 4.60 K", "sumo_huhn 3.90 K", "blueten_kanone 6.00 K", "riesenrad 8.40 K", "rad_lichter 6.00 K", "rad_musik 7.20 K", "sternrakete 10.4 K", "feuer_stern 8.00 K", "feuer_kapi 5.30 K", "holzriese 18.1 K", "riese_hut 11.2 K", "riese_herz 11.2 K", "burg 247 K", "burg_turm 1.00 Mio", "burg_gang 897 K", "burg_saal 692 K", "burg_schleuder 254 K", "burg_drache 295 K"] Zonen-Preise ["7.83 K", "9.90 K", "12.5 K", "15.8 K", "20.9 K", "27.7 K", "36.6 K", "48.5 K", "64.1 K", "84.9 K", "112 K", "148 K", "196 K", "259 K", "343 K", "455 K", "602 K", "796 K", "1.05 Mio", "1.39 Mio"]
 CAMPBESUCH hängen: []
-KLAVIER 32.0 s Musik in 217 ms, 689 kB
+KLAVIER 32.0 s Musik in 189 ms, 689 kB
 FERNORT streit Zone 3 (135.8377, 0.0, 318.5351) Bäume weg 0 Fehler: []
 FERNORT netz Zone 5 (-119.5787, 0.0, 131.8999) Bäume weg 0 Fehler: []
 FERNORT schlange Zone 2 (111.8896, 0.0, 299.9361) Bäume weg 12 Fehler: []
@@ -1505,7 +2139,7 @@ GROSSTIER TanteEmma je freie Zone ab 3: [17, 18, 31, 38, 45, 66, 66]
 GROSSTIER TanteEmma: 66 m Weg, Zone 6 bis 8, engste Stelle 2.9 m (halbe Breite 2.6)
 GROSSTIER Wummbo je freie Zone ab 7: [30, 39, 39]
 GROSSTIER Wummbo: 39 m Weg, Zone 7 bis 7, engste Stelle 5.9 m (halbe Breite 5.0)
-DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 300 ms, längster 12 ms
+DOMINO 28 Stämme, 103 m weit, 59 Bäume im Weg, 78 Schritte, 273 ms, längster 11 ms
 FERNORT domino Zone 6 (223.5897, 0.0, 389.7235) Bäume weg 0 Fehler: []
 FERNORT tilda Zone 1 (-82.38013, 0.0, 299.2738) Bäume weg 6 Fehler: []
 KULLERTAL Strecke 752 m, Abkürzung 106 statt 138 m
@@ -1516,13 +2150,13 @@ EISANGELN alle zehn nach 13 Zügen
 DACKELSCHLITTEN 46 m, ohne Wurst 57 s, mit Wurst 26 s
 BOBFAHRT 474 m, ohne Lenken [41.1, 3, 15.4], gut gelenkt [32.2, 0, 17.1] [Sekunden, umgekippt, m/s]
 EISHOCKEY Pinguine allein: Tor 1 nach 46 s
-SEIFENKISTE Zeiten { "[0, 0, 0, 0]": 45.0, "[1, 2, 0, 5]": 43.4, "[2, 0, 1, 2]": 44.1, "[3, 1, 2, 1]": 40.9, "[4, 3, 2, 4]": 42.8, "[3, 3, 2, 2]": 41.7 }
+SEIFENKISTE Zeiten { "[0, 0, 0, 0]": 45.1, "[1, 2, 0, 5]": 43.3, "[2, 0, 1, 2]": 43.9, "[3, 1, 2, 1]": 40.7, "[4, 3, 2, 4]": 42.9, "[3, 3, 2, 2]": 42.0 }
 YETI Zone 3, Socke 39 m weg
 FERNORT yeti Zone 3 (135.4444, 0.0, 319.4545) Bäume weg 0 Fehler: []
-REGIE Zone 1: Platz in 24 von 30 Fällen
-REGIE Zone 2: Platz in 25 von 30 Fällen
-REGIE Zone 3: Platz in 28 von 30 Fällen
-REGIE Zone 6: Platz in 17 von 30 Fällen
+REGIE Zone 1: Platz in 23 von 30 Fällen
+REGIE Zone 2: Platz in 28 von 30 Fällen
+REGIE Zone 3: Platz in 27 von 30 Fällen
+REGIE Zone 6: Platz in 16 von 30 Fällen
 FERNORT telefon Zone 2 (108.6143, 0.0, 191.0782) Bäume weg 9 Fehler: []
 FERNORT maulwurf Zone 1 (63.8928, 0.0, 195.7791) Bäume weg 8 Fehler: []
 FERNORT windrad Zone 5 (-118.0041, 0.0, 130.6668) Bäume weg 0 Fehler: []
@@ -1539,23 +2173,23 @@ FERNORT loch8 Zone 8 (-467.575, 0.0, 250.0381) Bäume weg 0 Fehler: []
 FERNORT loch10 Zone 10 (397.1431, 0.0, 433.4477) Bäume weg 0 Fehler: []
 FERNORT loch13 Zone 13 (568.3071, 0.0, 35.68153) Bäume weg 0 Fehler: []
 GROSSMOMENT affe zu Ende nach 0 s
-RIESEN217 ohne Platz: [], Suche je Zone 14 ms
+RIESEN217 ohne Platz: [], Suche je Zone 17 ms
 RIESEN217 reine Hackzeit: allein 105 s, zu zweit 178 s, zu viert 214 s
 LICHTUNG216 Platz gefunden: 8 von 8
-NACHTGLUT 140 Pflanzen, 25 Felder in 26.6 ms
+NACHTGLUT 140 Pflanzen, 25 Felder in 23.6 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 2.6 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 2.7 ms
 NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
 NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 3.3 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 3.1 ms
 NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
-NACHTREGIE nachtparty Radius 4.7, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 1.7 ms
+NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
+NACHTREGIE mondleiter Radius 4.1, Aufbau 4.3 ms
 NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
-NACHTREGIE nachtparty Radius 4.7, Aufbau 0.0 ms
-NACHTREGIE mondleiter Radius 4.8, Aufbau 1.5 ms
-NACHTREGIE gespenst Radius 3.2, Aufbau 0.2 ms
-NACHTREGIE Platz gefunden: 12 von 12, im Schnitt 12 Bilder zu 1,5 ms
+NACHTREGIE nachtparty Radius 5.4, Aufbau 0.0 ms
+NACHTREGIE mondleiter Radius 4.8, Aufbau 1.8 ms
+NACHTREGIE gespenst Radius 3.2, Aufbau 0.1 ms
+NACHTREGIE Platz gefunden: 12 von 12, im Schnitt 9 Bilder zu 1,5 ms
 WALDPLATZ { "stiefel": 25, "versteck": 71, "schwer": 50, "ding": 292, "zerhau": 165, "knochen": 12 }, Anfang 0 ms, längster Schritt 0 ms, Fehler: []
 U125 SELBSTTEST 290 Module, Fehler: []
 TIPPS passend in Zone 1, 3, 8, 25: [111, 303, 373, 455]
@@ -1685,9 +2319,9 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
-   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
-ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:108)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
@@ -2218,7 +2852,7 @@ ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 FAEHIG selbsttest []
 U107 fenster+fabrik+minikarte geprueft, gemalt=366
-fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +262.173780000303 { "Bretter": 20, "Geld": 262.17378 }
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +257.574239999522 { "Bretter": 20, "Geld": 257.57424 }
 ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
    at: call (modules/gdscript/gdscript_lambda_callable.cpp:240)
 WARNING: incorrect header check
@@ -2227,8 +2861,8 @@ ERROR: Decompression failed.
    at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
 PROBE ENDE Zone 2
 PROBE ENDE Zone 2
-FAHRER Runde in 127 s, 8 Stämme, 1.82 K Geld
-Figur: höchstens 6858 Dreiecke, 90 Netze gemerkt
+FAHRER Runde in 127 s, 8 Stämme, 1.80 K Geld
+Figur: höchstens 6418 Dreiecke, 90 Netze gemerkt
 ERROR: Attempt to call RPC with unknown peer ID: 71.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 72.
@@ -2237,8 +2871,8 @@ ERROR: Attempt to call RPC with unknown peer ID: 73.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 76.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-NEBELTAL selbsttest ok, Stufen 5 Äxte 9
-SELFTEST FAIL ["fingertext bilder224.gd:56: L224 F4: holt zurück ", "fingertext bilder224.gd:63: L224 F4: halten überspringt "] id=1 players=1 money=1.10 Mio tool=0 trees=223350 alive=221029 drops=332 specials=2
+NEBELTAL selbsttest ok, Stufen 5 Äxte 11
+SELFTEST OK [] id=1 players=1 money=1.09 Mio tool=0 trees=223350 alive=221029 drops=301 specials=2
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
@@ -2276,4 +2910,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 38 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=416
+FERTIG code=0 sekunden=385
