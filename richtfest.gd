@@ -171,7 +171,18 @@ func dach(was: String) -> Vector3:
 func _haus(was: String) -> Array:
 	var g: Array = main.baustellen._grund(was)
 	var fl := [g[0].origin.x, g[0].origin.z, rad_to_deg(g[0].basis.get_euler().y), g[1], g[2]]
-	return main.get_children().filter(func(c): return c is Node3D and c != node and not c is MultiMeshInstance3D and c.position != Vector3.ZERO and main.LP._drin(fl, c.position, 0.0)) + main.station_nodes.values().filter(func(c): return main.LP._drin(fl, c.global_position, 0.0))
+	var aus := []
+	var stapel: Array = main.get_children().map(func(c): return [c, 0])
+	while not stapel.is_empty():   # Runde 225: viele Häuser hängen zwei, drei Knoten tief (Badehaus, Taverne)
+		var e: Array = stapel.pop_back()
+		var c: Node = e[0]
+		if c == node or c == main.players_node or c is CanvasLayer or c is Control or c is Camera3D or c is MultiMeshInstance3D:
+			continue
+		if c is Node3D and c.global_position != Vector3.ZERO and main.LP._drin(fl, c.global_position, 0.0):
+			aus.append(c)
+		elif int(e[1]) < 4:
+			stapel.append_array(c.get_children().map(func(x): return [x, int(e[1]) + 1]))
+	return aus
 
 
 func _kranz(was: String) -> void:
@@ -336,6 +347,9 @@ func selbsttest() -> Array:
 	var was := "taverne"
 	if dach(was).y < 2.0:
 		f.append("richtfest Dach %s" % [dach(was)])
+	var flach: Array = main.baustellen.BAU.keys().filter(func(x): return dach(x).y < 0.5)   # Runde 225: an jedem Haus hängt der Kranz oben
+	if not flach.is_empty():
+		f.append("richtfest ohne Dach %s" % [flach])
 	fertig(was)
 	warten.clear()
 	los(was)
