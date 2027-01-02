@@ -25,6 +25,21 @@ static func posen(m: Node, teil: String) -> void:
 			if z in [8, 12]:
 				m.shot_posen.append(["tafel%d" % z, func(): await _ort(m, ["tafel", m.draussen.wald.riesen.ort(z), 5.0])])
 		return
+	if teil == "insel":  # mit den Augen des Spielers auf jeder Insel
+		m.prog["inseln"] = true
+		for k in m.INSELN.size():
+			for j in 3:
+				m.shot_posen.append(["insel%d_%d" % [k, j], func():
+					_ruhig(m)
+					var c: Vector3 = m.INSELN[k].pos
+					var a := Vector3.FORWARD.rotated(Vector3.UP, TAU * j / 3.0 + 0.5)
+					var p: Vector3 = m._flat(c) + a * float(m.INSELN[k].r) * 0.75
+					m._pose(p + Vector3(0, 0.5, 0), m._flat(c) + a.rotated(Vector3.UP, 1.2) * 8.0, -0.12)
+					await m.get_tree().create_timer(4.0).timeout])
+		return
+	if teil.begins_with("kampf"):
+		_kampf(m, teil)
+		return
 	var g := teil.substr(3).split("-")
 	for z in range(int(g[0]), int(g[-1]) + 1):
 		if teil.begins_with("weg"):
@@ -41,6 +56,122 @@ static func posen(m: Node, teil: String) -> void:
 				m.local_player.cam.make_current()
 				m._pose(e + Vector3(0, 0.3, 24).rotated(Vector3.UP, k * PI / 2.0), e, -0.02)
 				await m.get_tree().create_timer(6.0).timeout])
+
+
+## Wächter, Bosse und besondere Bäume, so wie man sie beim Hacken sieht (mit Anzeigen, ohne --nohud): kampf1 Wächter, kampf2 Bosse, kampf3 der Rest
+static func _kampf(m: Node, teil: String) -> void:
+	var tr_: Node = m.waechter.trick
+	var nah := func(s: Dictionary, weit: float, seit := 0.0):
+		var innen: Vector3 = (m._flat(m.CENTER) - m._flat(s.pos)).normalized()
+		m._pose(s.pos + innen.rotated(Vector3.UP, seit) * (float(s.r) + weit) + Vector3(0, 0.2, 0), s.pos, 0.1)
+	var warte := func(sek: float): await m.get_tree().create_timer(sek).timeout
+	if teil == "kampf1":
+		for a in tr_.ARTEN:
+			m.shot_posen.append(["w_%s_weit" % a, func():
+				_ruhig(m)
+				tr_._pose_art(a, 16.0)
+				await warte.call(4.0)])
+			m.shot_posen.append(["w_%s_nah" % a, func():
+				nah.call(m.specials[m.waechter._waechter_id()], 1.6)
+				await warte.call(0.5)])
+			m.shot_posen.append(["w_%s_neck" % a, func():  # was er zwischen den Tricks macht
+				var id: int = m.waechter._waechter_id()
+				tr_.aus(false)
+				nah.call(m.specials[id], 5.0)
+				var art: String = tr_.ARTEN[a].neck[-1]
+				var s: Dictionary = m.specials[id]
+				await warte.call(1.0)
+				m.waechter.angriff(id, art, [s.pos + Vector3(4, 0, 9), s.pos + Vector3(-4, 0, 10), s.pos + Vector3(0, 0, 8)])
+				await warte.call(0.0 if art == "welle" else 0.4)])
+		m.shot_posen.append(["w_verdutzt", func():
+			nah.call(m.specials[m.waechter._waechter_id()], 9.0)
+			tr_.aus(true)
+			tr_.verdutzt = 60.0])
+	var boss := func(typ: String, b: int, z: int) -> int:
+		for k in m.specials.keys():
+			m.specials[k].node.queue_free()
+			m.specials.erase(k)
+		m.unlocked_zone = z
+		var id: int = m._spawn_random_special(typ, m._polar(z, -PI / 2, 0.55) + Vector3(8, 0, 0))
+		if typ == "boss":
+			var p: Vector3 = m.specials[id].pos
+			m.specials[id].node.queue_free()
+			m.specials.erase(id)
+			m.spawn_special(id, typ, b, p, 1000.0, 1000.0)
+		return id
+	if teil == "kampf2":
+		for b in m.BOSSES.size():
+			for w in [["weit", 15.0], ["nah", 1.6]]:
+				m.shot_posen.append(["b%d_%s" % [b, w[0]], func():
+					_ruhig(m)
+					var id: int = boss.call("boss", b, 4 + 4 * b) if w[0] == "weit" else m.specials.keys()[0]
+					nah.call(m.specials[id], w[1])
+					await warte.call(4.0 if w[0] == "weit" else 0.5)
+					m.set_special_hp(id, 600.0)])
+			if b in [0, 3]:
+				m.shot_posen.append(["b%d_faellt" % b, func():
+					var s: Dictionary = m.specials[m.specials.keys()[0]]
+					nah.call(s, 7.0)
+					m._damage_special(1, m.specials.keys()[0], 1e12)
+					await warte.call(1.4)])
+				m.shot_posen.append(["b%d_liegt" % b, warte.bind(2.5)])
+	if teil == "kampf3":
+		for e in [["gold", 3], ["juwel", 6], ["ent", 8]]:
+			for w in [["weit", 14.0], ["nah", 1.8]]:
+				m.shot_posen.append(["%s_%s" % [e[0], w[0]], func():
+					_ruhig(m)
+					var id: int = boss.call(e[0], 0, e[1]) if w[0] == "weit" else m.specials.keys()[0]
+					nah.call(m.specials[id], w[1])
+					await warte.call(4.0 if w[0] == "weit" else 0.1)])
+		m.shot_posen.append(["ent_stampft", func():
+			var id: int = m.specials.keys()[0]
+			nah.call(m.specials[id], 5.0)
+			m.ent_stomp(id)])
+		for w in [["weit", 18.0], ["nah", 1.8], ["welle", 6.0]]:
+			m.shot_posen.append(["riese_" + w[0], func():
+				_ruhig(m)
+				m.waechter.exp_ende = m.waechter._now() + 900.0
+				var id: int = boss.call("gold", 0, 25) if w[0] == "weit" else 0
+				if w[0] == "weit":
+					m.specials[id].node.queue_free()
+					m.specials.erase(id)
+					m.waechter.stufe = 5
+					m.waechter._stufe_spawn()
+				var rid: int = m.waechter._riese_id()
+				var s: Dictionary = m.specials[rid]
+				m._pose(s.pos + Vector3(0.5, 0.3, float(s.r) + w[1]), s.pos, 0.1)
+				if w[0] == "weit":
+					await warte.call(5.0)
+				elif w[0] == "welle":
+					m.waechter.angriff(rid, "welle", [])])
+		for z in [5, 12]:
+			for k in ["flext", "weicht", "faengt", "gaehnt", "faellt", "liegt"]:
+				m.shot_posen.append(["stur%d_%s" % [z, k], func():
+					_ruhig(m)
+					var st: Node = m.stur
+					if k == "flext":
+						m.unlocked_zone = 25
+						var ziel: Vector3 = m._polar(z, -PI / 2, 0.55)
+						var best := -1
+						for i in m.t_pos.size():
+							if m.t_zone[i] == z and m.t_size[i] == 2 and m.t_state[i] == 0 and (best < 0 or m.tree_pos(i).distance_to(ziel) < m.tree_pos(best).distance_to(ziel)):
+								best = i
+						var tp: Vector3 = m.draussen.wald.riesen.ort(z) if z == 12 else m.tree_pos(best)
+						if z == 12:
+							best = m.draussen.wald.riesen.baum[z]
+						var d: Vector3 = (m._flat(m.zonen._weg_punkt(0, m._eucl_c(tp))) - tp).normalized() if z != 12 else m.draussen.wald.riesen._zum_weg(tp)
+						m._pose(tp + d * (m.tree_r(best) + 2.2) + Vector3(0, 0.3, 0), tp, 0.15)
+						await warte.call(5.0)
+						st.wecken(best, 1)
+						await warte.call(0.3)
+					elif k == "faellt":
+						m.fell_tree(st.baum, m.local_player.global_basis.z * -1.0)
+						await warte.call(1.5)
+					elif k == "liegt":
+						await warte.call(3.0)
+					else:
+						st.stur_streich(k, 1)
+						await warte.call(0.0)])
 
 
 static func _ruhig(m: Node) -> void:

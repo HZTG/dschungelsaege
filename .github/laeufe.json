@@ -1,1 +1,6 @@
-[{"name":"weg","bild":true,"minuten":60,"args":"--shot --host --port=7000 --nohud --lowq --deutsch --wait=20 --zonenschau=weg1-25 --posen=02_w0,03_w0,09_w0,10_w3,10_w4,11_w2,17_w4,19_w0,25_w3,05_w3,07_w0,14_w0"},{"name":"wegmob","bild":true,"minuten":60,"args":"--mobile --shot --host --port=7000 --nohud --lowq --deutsch --wait=20 --zonenschau=weg10-10 --posen=10_w3,10_w4"},{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},{"name":"mob","bild":false,"minuten":30,"args":"--host --port=7000 --mobile --selftest"},{"name":"zwei","bild":false,"minuten":40,"args":"--host --port=7000 --koopzwei"}]
+[{"name":"k1","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf1"},
+{"name":"k2","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf2"},
+{"name":"k3","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf3"},
+{"name":"inseln","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --zonenschau=insel --weltschau=inseln --schildinsel"},
+{"name":"o4","bild":true,"minuten":100,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --zonenschau=ort4-4"},
+{"name":"o910","bild":true,"minuten":110,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --zonenschau=ort9-10"}]
