@@ -4056,6 +4056,8 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 	var s: Dictionary = specials[id]
 	var now := Time.get_ticks_msec()
 	s.last = now
+	if s.type == "knoten" and specials.has(waechter._waechter_id()):  # wer seine Knoten schlägt, kämpft: er heilt dabei nicht
+		specials[waechter._waechter_id()].kampf = now
 	if s.type == "mega":  # Update 165: Stufen statt Leben
 		var mg: Node = draussen.spaet.dinge[25]
 		if not mg.hieb(sender, dmg):
@@ -4199,7 +4201,7 @@ func _specials_tick(delta: float) -> void:
 		var now := Time.get_ticks_msec()
 		for id in specials:
 			var s: Dictionary = specials[id]
-			if s.hp > 0.0 and s.hp < s.max and now - int(s.last) > 30000 and not s.has("wartet"):
+			if s.hp > 0.0 and s.hp < s.max and now - maxi(int(s.last), int(s.get("kampf", 0))) > 30000 and not s.has("wartet"):
 				s.hp = minf(s.max, s.hp + s.max * 0.02)
 				set_special_hp.rpc(id, s.hp)
 
@@ -8625,7 +8627,8 @@ const KLAU_PAUSE := 20.0
 var klau_zeit := {}   # Host: Spieler -> Spielzeit beim letzten Diebstahl
 
 func _gerade_beklaut(peer: int) -> bool:
-	return klau_zeit.has(peer) and absf(float(prog.get("spielzeit", 0.0)) - float(klau_zeit[peer])) < KLAU_PAUSE
+	var seit := float(prog.get("spielzeit", 0.0)) - float(klau_zeit.get(peer, -1e9))
+	return seit < KLAU_PAUSE and seit > -netzwelt.NEU_RUHE  # weiter vorn: eine andere Welt
 
 
 func _monkey_step(i: int, dt: float) -> void:
@@ -11306,7 +11309,7 @@ func _invite_row(parent: Node) -> void:
 	var code: String = einladen.mein_code()
 	var satz: String = "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ..."
 	if einladen.netz == null and code != "" and internet_ip == "":  # der Weg nach draußen geht nur auf, bevor die Welt startet
-		satz = "Dein Code: %s\nEr geht nur im selben WLAN. Für überall: Öffne im Hauptmenü einmal „Freunde“ und starte deine Welt dann neu." % code
+		satz = "Dein Code: %s\nEr geht nur im selben WLAN. Für überall: Öffne im Hauptmenü einmal „Mit Freunden spielen“ und starte deine Welt dann neu." % code
 	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", satz, [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
 
 
@@ -14261,6 +14264,8 @@ func _shot() -> void:
 				open_overlay("einstellungen")])
 			shot_posen.append(["look%d_fab" % i, func(): open_overlay("fabrik")])
 	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
+		if ar.begins_with("--seite=") and local_player:
+			load("res://seite224.gd").posen(self, ar.get_slice("=", 1))
 		if ar.begins_with("--campschau=") and local_player:
 			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
 		if ar.begins_with("--zonenschau=") and local_player:  # Update 224: Rundgang durch alle Zonen (zonenschau.gd)

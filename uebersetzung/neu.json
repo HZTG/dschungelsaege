@@ -1,13 +1,13 @@
 {
- "version": 223,
+ "version": 224,
  "de": [
-  "Im Wald ist Ruhe: viel weniger Ereignisse, und Verstecktes ist jetzt wirklich selten.",
-  "Halte [E] am Stumpf: Der Wurzelhaken räumt alles ringsum weg. [Strg] zum Hinsetzen.",
-  "Jeder Baum fällt anders. Bosse gibt es auch in alten Zonen. Der Wind klaut deinen Hut."
+  "Es ruckelt viel weniger, und die Kamera bleibt ruhig, auch mit dem Rücken zur Wand.",
+  "Zone 1 bis 3 sind runder: Wächter sind fairer, und der Lohn passt besser zur Arbeit.",
+  "Sachen stecken nicht mehr ineinander, und durch Leute läufst du nicht mehr hindurch."
  ],
  "en": [
-  "The forest is calm: far fewer events, and hidden things are truly rare now.",
-  "Hold [E] at a stump: the root hook clears everything around you. [Ctrl] to sit down.",
-  "Every tree falls differently. Bosses in old zones too. The wind steals your hat."
+  "Far less stutter, and the camera stays calm, even with your back to a wall.",
+  "Zones 1 to 3 feel better: guardians are fairer and rewards match your work.",
+  "Things no longer clip into each other, and you can't walk through people anymore."
  ]
 }
