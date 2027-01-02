@@ -1,1 +1,1 @@
-[{"name":"m1","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile --deutsch"},{"name":"m2","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile"},{"name":"m3","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile --deutsch"}]
+[{"name":"m1","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile --deutsch"},{"name":"m3","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile --deutsch"}]

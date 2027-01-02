@@ -200,7 +200,6 @@ func brett(c: Control, r: Rect2) -> void:
 
 
 func schrift(c: Control, t: String, p: Vector2, gr: int, f: Color, breit := -1.0, wie := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	t = main.SPRACHE.komma(t)
 	c.draw_string_outline(main.font_bold, p, t, wie, breit, gr, 6, Color(0.1, 0.05, 0.02, f.a))
 	c.draw_string(main.font_bold, p, t, wie, breit, gr, f)
 

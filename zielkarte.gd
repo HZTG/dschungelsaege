@@ -434,7 +434,7 @@ func _zeigen() -> void:
 	if ziel.id != kennung:
 		gleich_s = 0.0
 	var klein := zu()
-	heute.text = m.SPRACHE.komma(m.funktionen.rueckkehr.kurz(klein))
+	heute.text = m.funktionen.rueckkehr.kurz(klein)
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
 	var schritt_: bool = lernt and str(ziel.id).begins_with("lumi") and ziel.id != "lumi_bau"  # Runde 217: Lumis Tafel sagt schon alles, hier reichen Wort und Richtung
@@ -478,7 +478,7 @@ func _zeigen() -> void:
 		_huepfen()
 	kasten.reset_size()
 	if heute.visible and m.mobile and not klein and not _passt():  # der Satz ist lang und die Knöpfe darunter sind groß: dann nur, wie viele
-		heute.text = m.SPRACHE.komma(m.funktionen.rueckkehr.kurz(true))
+		heute.text = m.funktionen.rueckkehr.kurz(true)
 		kasten.reset_size()
 		if not _passt():
 			heute.visible = false

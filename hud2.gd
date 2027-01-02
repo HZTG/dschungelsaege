@@ -674,7 +674,7 @@ func _ring_draw() -> void:
 	if tex:
 		m.guistil.bild_eng(ring, tex, Rect2(10, 9, 32, 32))
 	# Name und Leben stehen zusammen hier, unter dem Fadenkreuz nur noch, was man tun soll
-	var stand: String = m.SPRACHE.komma("%s / %s" % [m.fmt(inf.hp), m.fmt(inf.max)])
+	var stand: String = "%s / %s" % [m.fmt(inf.hp), m.fmt(inf.max)]
 	var sb: float = m.font_bold.get_string_size(stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	ring.draw_string(m.font_bold, Vector2(w - 12.0 - sb, 22), stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.85))
 	var name: String = m.tr(str(inf.get("name", "")).get_slice("  (", 0))  # "(Wächter der Zone 4)" passt nicht hinein und steht über seinem Kopf
