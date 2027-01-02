@@ -224,6 +224,7 @@ func _weg_rein() -> Array:
 func _neu(id: String) -> void:
 	var n := Node3D.new()
 	n.name = "Stammkunde_" + id
+	n.set_meta("baustelle", true)   # Update 225: netze.gd fasst sie nicht mit dem Holzhof zusammen (da standen nur noch zwei Beine)
 	main.add_child(n)
 	var nm := "Sk" + id.capitalize()
 	var m: MeshInstance3D = cl.mi(nm, n)

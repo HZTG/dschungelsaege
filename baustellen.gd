@@ -19,11 +19,11 @@ const BAU := {
 	"lager": ["Holzlager", 1, 0.15, ["Lagerhalle"], "Holz lagern, Schubkarre holen"],
 	"rucksack": ["Rucksackladen", 1, 0.25, ["rucksack"], "Mehr Holz auf einmal tragen"],
 	"muehle": ["Sägemühle", 1, 0.35, ["muehle", "HolzTurm", "Windrad", "MessTafel"], "Dein Holz wird mehr wert"],
-	"erfinder": ["Baumeisterhütte", 1, 0.45, ["erfinder"], "Hier baust du Stationen aus"],
+	"erfinder": ["Baumeisterbude", 1, 0.45, ["erfinder"], "Hier wohnt er und macht Stationen größer"],
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
 	"huette": ["Helfermarkt", 2, 0.45, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
-	"platz": ["Tafeln am Lagerfeuer", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Teamziele, Tagebuch und mehr"],
+	"platz": ["Tafeln am Dorfplatz", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Teamziele, Tagebuch und mehr"],
 	"badehaus": ["Badehaus", 2, 0.7, ["Badehaus"], "Sauber und flink"],
 	"schrank": ["Kleiderschrank", 2, 0.5, ["Kleiderschrank"], "Gesicht, Körper und Kleidung"],
 	"fotowand": ["Fotowand", 2, 0.6, ["FotoWand"], "Deine Bilder für alle"],
@@ -99,6 +99,7 @@ var zu_flaechen: Array = []  # [Fläche, Schlüssel]: noch nicht gebaut
 var versteckt := {}        # Schlüssel -> {Knoten: war sichtbar}
 var kollision := {}        # Schlüssel -> {Körper: Ebene}
 var orte := {}             # Knoten -> letzter Ort (was läuft, wird nie versteckt)
+var film_k := ""           # Runde 224: dieses Gebäude wird gerade im Film gezeigt
 var filme: Array = []      # [Schlüssel, Stufe]: noch nicht gezeigt, weil man weit weg war
 var bock: Node3D
 var acc := 0.0
@@ -173,7 +174,7 @@ func _flaeche(nm: String) -> Array:
 func _grund(k: String) -> Array:
 	if k.begins_with("st:"):
 		var d: Node3D = main.stationen.tische[k.substr(3)].deko
-		return [d.global_transform * Transform3D(Basis(), Vector3(-0.6, 0, -0.1)), 5.9, 2.9]
+		return [d.global_transform.orthonormalized() * Transform3D(Basis(), Vector3(-0.6, 0, -0.1)), 5.9, 2.9]
 	var e := _flaeche(BAU[k][3][0])
 	return [Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[2]))), Vector3(e[0], 0, e[1])), float(e[3]), float(e[4])]
 
@@ -224,12 +225,13 @@ func _migrieren() -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func req_bauen(k: String) -> void:
+func req_bauen(k: String, beim_chef := false) -> void:
 	if not multiplayer.is_server() or not BAU.has(k) or steht(k) or offen().has(k) or main.unlocked_zone < int(BAU[k][1]):
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
-	if p == null or main._flat(p.global_position).distance_to(main._flat(tafel_ort(k))) > 12.0:
+	if p == null or not beim_chef and main._flat(p.global_position).distance_to(main._flat(tafel_ort(k))) > 12.0 \
+			or beim_chef and (not k in dran() or main._flat(p.global_position).distance_to(LP.MITTE) > LP.AUSSEN_R + 20.0):  # Runde 224: bestellt beim Baumeister, überall im Camp
 		return
 	if main.money < preis(k):
 		main._tell(s, main.geld_fehlt(preis(k)))
@@ -337,6 +339,8 @@ func fertig_fx(k: String, n: int) -> void:
 		if not main.prog.has("gebaut"):
 			main.prog["gebaut"] = {}
 		main.prog.gebaut[k] = true
+		main.funktionen.richtfest.fertig(k)
+		main.funktionen.bauamt.fertig(k)
 	else:
 		if not main.prog.has("st_lvl"):
 			main.prog["st_lvl"] = {}
@@ -366,8 +370,6 @@ func _process(delta: float) -> void:
 	else:
 		for k in offen():
 			offen()[k][0] = maxf(0.0, float(offen()[k][0]) - delta)
-	if not headless:
-		_meister(delta)
 	if alle and offen().is_empty() and stellen.is_empty() and filme.is_empty():
 		return
 	acc -= delta
@@ -495,24 +497,6 @@ func _abgleich() -> void:
 				_aufdecken(k)
 				main.schilder.setzen()
 	_bock()
-
-
-## Der Baumeister wartet vor seiner Hütte und klopft an seinem Hammer, solange er auf keiner Baustelle steht
-var meister := {}
-func _meister(delta: float) -> void:
-	var hut: Node3D = main.stationen.hut
-	if hut == null:
-		return
-	if meister.is_empty():
-		var s := {"leute": [], "n": hut}
-		_arbeiter(s, "holz", Vector3(-1.5, 0, -3.3), 0.25, 3)
-		meister = s.leute[0]
-	meister.n.visible = offen().is_empty()
-	if not meister.n.visible or not hut.is_visible_in_tree():
-		return
-	meister.phase += delta * 2.0
-	(meister.arm_r as Node3D).rotation.x = 1.0 + sin(meister.phase) * 0.18
-	(meister.kopf as Node3D).rotation.y = sin(meister.phase * 0.35) * 0.45
 
 
 ## Sägebock mit Kasse: hier verkauft man, bis die Sägemühle steht
@@ -755,8 +739,7 @@ func _neu(k: String, art: String) -> Dictionary:
 	_geruest(s, b, t)
 	_teil(n, "Baumaterial", Vector3(clampf(tl.x + 3.4, -b * 0.5 + 4.4, b * 0.5 - 1.2), 0, -t * 0.5 - 0.9), 0.15) if b > 5.0 else null
 	s["leute"] = []
-	_arbeiter(s, "holz", Vector3(tl.x + 1.9, 0, -t * 0.5 - 0.25), PI, 3)
-	_arbeiter(s, "affe", Vector3(b * 0.5 + 0.15, 0, 0.0), PI / 2, 0)
+	_arbeiter(s, "affe", Vector3(s.vorn.x + s.breit * 0.5 + 0.15, 0, 0.0), PI / 2, 0)
 	if b > 9.0:
 		_saeger(s, Vector3(b * 0.5 - 1.7, 0, -t * 0.5 - 1.35))
 	if b > 7.0:
@@ -821,6 +804,14 @@ func _viele(n: Node3D, mesh: String, xfs: Array) -> MultiMeshInstance3D:
 func _geruest(s: Dictionary, b: float, t: float) -> void:
 	var stock := clampi(ceili(float(s.puppe.hoch) / 2.1), 1, 4)
 	s["stock"] = []
+	var mitte := Vector3.ZERO
+	var mass: AABB = s.puppe.mass
+	if mass.size != Vector3.ZERO:   # kleiner Stand, kleines Gerüst
+		b = clampf(mass.size.x + 1.4, 2.0, b)
+		t = clampf(mass.size.z + 1.4, 2.0, t)
+		mitte = Vector3(mass.get_center().x, 0, mass.get_center().z)
+	s["vorn"] = mitte + Vector3(0, 0, -t * 0.5 - 0.3)   # hier hämmern sie
+	s["breit"] = b
 	for l in stock:
 		var xf := []
 		for seite in 4:
@@ -832,13 +823,13 @@ func _geruest(s: Dictionary, b: float, t: float) -> void:
 					continue
 				var x := (float(i) + 0.5) / m * lang - lang * 0.5
 				var pos: Vector3 = [Vector3(x, 0, -t * 0.5 + 0.1), Vector3(b * 0.5 - 0.1, 0, x), Vector3(x, 0, t * 0.5 - 0.1), Vector3(-b * 0.5 + 0.1, 0, x)][seite]
-				xf.append(Transform3D(Basis(Vector3.UP, [0.0, -PI / 2, PI, PI / 2][seite]) * Basis.from_scale(Vector3(lang / m / 2.4, 1, 0.75)), pos + Vector3(0, l * 2.1, 0)))
+				xf.append(Transform3D(Basis(Vector3.UP, [0.0, -PI / 2, PI, PI / 2][seite]) * Basis.from_scale(Vector3(lang / m / 2.4, 1, 0.75)), mitte + pos + Vector3(0, l * 2.1, 0)))
 		var st := Node3D.new()
 		s.n.add_child(st)
 		_viele(st, "Geruest", xf)
 		st.visible = false
 		s.stock.append(st)
-	s["leiter"] = _teil(s.n, "Leiter", Vector3(b * 0.5 + 0.35, 0, t * 0.2), PI / 2)
+	s["leiter"] = _teil(s.n, "Leiter", mitte + Vector3(b * 0.5 + 0.35, 0, t * 0.2), PI / 2)
 	s.leiter.rotation.z = 0.12
 
 
@@ -976,7 +967,7 @@ func _vorbilder(k: String, stufe := 0) -> Array:
 	if k.begins_with("st:"):
 		var st := k.substr(3)
 		var n: int = stufe if stufe > 0 else main.stationen.stufe(st) + 1
-		var d: Transform3D = (main.stationen.tische[st].deko as Node3D).global_transform
+		var d: Transform3D = (main.stationen.tische[st].deko as Node3D).global_transform.orthonormalized()   # auf Stufe 1 ist die Wand klein
 		if n >= 2 and n <= 5:
 			out.append([main.glb_mesh(GLB, "An_%s%d" % [st, n]), d, null])
 			out.append([main.glb_mesh(main.ausbau.GLB, main.ausbau.TEILE[st][n - 2][0]), d * Transform3D(Basis(), Vector3(main.ausbau.PLATZ_X[n - 2], 0, 0)), null])
@@ -1004,12 +995,20 @@ var s_wurzeln := {}        # Schlüssel -> versteckte Knoten beim Baubeginn
 
 
 func _an(mi: Node3D, wurzel: Node3D) -> bool:
+	if mi is VisualInstance3D and mi.layers == 0:
+		return false   # Stufe 1: das große Haus gibt es noch nicht (stationswuchs.gd)
 	var p: Node = mi
 	while p != wurzel:
 		if p is Node3D and not p.visible:
 			return false
 		p = p.get_parent()
 	return true
+
+
+## Der kleine Stand, solange von der Station noch nicht mehr dasteht (stationswuchs.gd), sonst null
+func klein_stand(k: String) -> Node3D:
+	var w: Node = main.funktionen.stationswuchs if main.funktionen else null
+	return w.stand[k] if w and w.stand.has(k) and w.da.get(k, 0) == 1 else null
 
 
 ## Zerlegt die Vorbilder in Bänder: jedes Dreieck kommt nach seiner Höhe dran, so wachsen Wände vor dem Dach
@@ -1020,10 +1019,16 @@ func _puppe(k: String, stufe := 0) -> Dictionary:
 	main.add_child(wurzel)
 	var vor := _vorbilder(k, stufe)
 	var box := AABB()
+	var stand := klein_stand(k) if stufe <= 1 else null
 	for v in vor:
+		if stand and v[2] != null and not stand.is_ancestor_of(v[2]):
+			continue   # Bretterstapel und Preistafel am Rand zählen nicht, sonst wird es wieder riesig
 		var b: AABB = v[1] * (v[0] as Mesh).get_aabb()
 		box = b if box.size == Vector3.ZERO else box.merge(b)
 	var g := _grund(k)
+	if box.size != Vector3.ZERO and not k.begins_with("st:"):   # was weit über den Bauplatz ragt, schickt die Filmkamera nicht in den Wald
+		var feld: AABB = g[0] * AABB(Vector3(-g[1] * 0.5 - 1.5, -1.0, -g[2] * 0.5 - 1.5), Vector3(g[1] + 3.0, 40.0, g[2] + 3.0))
+		box = box.intersection(feld) if box.intersects(feld) else box
 	if box.size == Vector3.ZERO:
 		box = AABB(g[0].origin - Vector3(g[1], 0, g[2]) * 0.4, Vector3(g[1] * 0.8, 3.0, g[2] * 0.8))
 	var y0 := maxf(box.position.y, 0.0)
@@ -1078,7 +1083,14 @@ func _puppe(k: String, stufe := 0) -> Dictionary:
 				mi.mesh = netze[i]
 				baender[i].add_child(mi)
 				mi.global_transform = v[1]
-	return {"n": wurzel, "baender": baender, "box": box, "hoch": h, "an": 0}
+	# Update 225: so groß ist das Gebäude von seinem Platz aus gesehen, danach richtet sich das Gerüst
+	var mass := AABB()
+	for v in vor:
+		if stand and v[2] != null and not stand.is_ancestor_of(v[2]):
+			continue
+		var m: AABB = (g[0] as Transform3D).affine_inverse() * v[1] * (v[0] as Mesh).get_aabb()
+		mass = m if mass.size == Vector3.ZERO else mass.merge(m)
+	return {"n": wurzel, "baender": baender, "box": box, "hoch": h, "an": 0, "mass": mass}
 
 
 ## f = 0..1: so viel vom Gebäude steht. Neue Stücke fallen von oben an ihren Platz.
@@ -1119,7 +1131,9 @@ func _bau_bild(k: String, s: Dictionary, delta: float, f := -1.0) -> void:
 		s.balken.position.x = 0.98 - f * 0.98
 	_puppe_stand(s.puppe, f * 0.97, weit < 40.0)
 	for i in s.stock.size():
-		var da: bool = f * 1.5 >= float(i) / s.stock.size()
+		var da: bool = f * 1.5 >= float(i) / s.stock.size() and film_k in ["", k]   # Update 225: im Film steht kein Gerüst vom Nachbarn vor der Kamera
+		if film_k != "" and not da:
+			s.stock[i].visible = false
 		if da and not s.stock[i].visible:
 			s.stock[i].visible = true
 			s.stock[i].scale.y = 0.05
@@ -1225,8 +1239,9 @@ func zeigen(k: String, g: Array) -> void:
 	main.add_child(s.n)
 	s.n.global_transform = g[0]
 	_geruest(s, g[1], g[2])
-	_arbeiter(s, "holz", Vector3(-g[1] * 0.25, 0, -g[2] * 0.5 - 0.3), PI, 3)
-	_arbeiter(s, "affe", Vector3(g[1] * 0.2, 0, -g[2] * 0.5 - 0.3), PI, 0)
+	s.leute.append(main.funktionen.bauchef.figur(s.n, s.vorn - Vector3(s.breit * 0.25, 0, 0), PI))
+	film_k = k
+	_arbeiter(s, "affe", s.vorn + Vector3(s.breit * 0.2, 0, 0), PI, 0)
 	var merk := {"zu": 0.0, "fertig": false}
 	var tick := func(t: float) -> void:
 		var d: float = t - merk.zu
@@ -1242,6 +1257,7 @@ func zeigen(k: String, g: Array) -> void:
 			for fg in s.leute:
 				(fg.k as Node3D).create_tween().set_loops(4).tween_property(fg.k, "position:y", 0.35, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var ende := func() -> void:
+		film_k = ""
 		s.puppe.n.queue_free()
 		s.n.queue_free()
 		for e in echte:
@@ -1462,6 +1478,21 @@ func posen(sp: Array) -> void:
 			_weg("schmiede")
 			zeigen("schmiede", _grund("schmiede"))
 			while main.film.an and main.film.t < zt:
+				await get_tree().process_frame
+			main.film.set_process(false)])
+	for k in BAU.keys().slice(0, 12):   # Update 225: bei keinem Haus steckt die Filmkamera in einem Dach
+		sp.append(["bau_kino_" + k, func():
+			main.film.set_process(true)
+			if main.film.an:
+				main.film.beenden()
+			main.local_player.position = tafel_ort(k) + Vector3(0, 0.5, -4)
+			await warte.call(0.3)
+			main.prog.baustelle.clear()
+			for alt in stellen.keys():
+				_weg(alt)
+			main.prog.gebaut[k] = true
+			zeigen(k, _grund(k))
+			while main.film.an and main.film.t < 3.4:
 				await get_tree().process_frame
 			main.film.set_process(false)])
 	sp.append(["bau_ausbau", func():

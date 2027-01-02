@@ -111,6 +111,8 @@ func beet_fx(i: int, was: String) -> void:
 	if headless or node == null:
 		return
 	var p: Vector3 = node.global_transform * (BEETE[i] + Vector3(0, 0.6, 0))
+	if was != "ernten":
+		fk.gartenleben.wuchs(i)  # Update 224: man sieht es hochschießen
 	match was:
 		"pflanzen":
 			main.chips(p, Color(0.45, 0.3, 0.15), 8)
@@ -152,6 +154,7 @@ func matte_fx() -> void:
 func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Gaertnerei"
+	node.set_meta("camp_ding", true)
 	main.add_child(node)
 	# Update 149: Gewächshaus mit Sonnenblume (art/wohnen.py), Mauer und Glas halten den Spieler auf, vorn die Tür
 	fk.teil(node, GLB, "GwHaus", Vector3.ZERO)

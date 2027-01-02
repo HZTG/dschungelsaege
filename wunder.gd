@@ -46,7 +46,7 @@ func _init() -> void:
 
 ## So viele Bäume der Zone braucht das Wunder (etwa ein Drittel der Zeit, die man dort bleibt, die letzten drei Zonen sind kurz)
 static func noetig(z: int) -> int:
-	return 300 if z < 23 else 150
+	return 180 if z < 23 else 90
 
 
 func baeume(z: int) -> int:
@@ -461,7 +461,7 @@ func _bild_land(z: int, fx: bool) -> void:
 	if b.is_empty():
 		print("WUNDERBILD keine Stelle ", z)
 		return
-	main.prog["wunder"] = {"n": {"15": 180, "18": noetig(18), "24": noetig(24), "25": noetig(25)}, "w": {"24": 1}}
+	main.prog["wunder"] = {"n": {"15": 110, "18": noetig(18), "24": noetig(24), "25": noetig(25)}, "w": {"24": 1}}
 	await main.zonen._bild(b)
 	main.ui_root.visible = true
 	land_acc = 0.0

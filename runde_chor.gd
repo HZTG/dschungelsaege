@@ -1,5 +1,5 @@
 extends Node
-## Update 181: der Runden-Chor am Platz. Ab Runde 2 steht dort ein offenes Holzhaus mit Regalen. Für jede geschaffte Runde setzt sich
+## Update 181: der Runden-Chor am Westtor. Ab Runde 2 steht dort ein offenes Holzhaus mit Regalen. Für jede geschaffte Runde setzt sich
 ## ein geschnitzter Kopf aufs Dach (bis zur Pyramide aus sechs), und die Borte unterm Dach wechselt die Farbe. In den Regalen stehen
 ## Andenken: kleine Modelle von allem Großen, das ihr in irgendeiner Runde gefunden habt (prog.runde.andenken).
 ## Die Köpfe singen einen Kanon, jeder setzt später ein: jeden Morgen und bei [E]. [E] zeigt auch alle Runden in einem Fenster.

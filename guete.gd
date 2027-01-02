@@ -107,6 +107,7 @@ func verkauft(peer: int, lst: Array) -> void:
 	var je := [0, 0, 0, 0]
 	for l in lst:
 		je[clampi(int(l[2]) if (l as Array).size() > 2 else 1, 0, 3)] += 1
+	main.funktionen.haendler224.verkauft(peer, je)  # Update 224: Münzen in die Truhe, der Händler staunt
 	if je[2] + je[3] > 0:
 		main._tell(peer, "Holzqualität: %d prächtig (x2), %d schön (x1,4), %d normal, %d rissig." % [je[3], je[2], je[1], je[0]])
 

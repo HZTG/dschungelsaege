@@ -19,11 +19,9 @@ const OFENROHR := Vector3(-1.344, 4.75, 0.9)
 const TUER := Vector3(0, 1.3, -1.8)
 const STUFE := Vector3(0.3, 0.18, -2.42)
 const DRIN := Vector3(0, 0, -0.75)
+const LP := preload("res://lagerplan.gd")
 const DAVOR := Vector3(0, 0, -3.9)
 const HOCH := 1.8            # so hoch ist die Tür: wer größer ist, zieht den Kopf ein
-## Vom Stamm um das Feuer herum auf die Südstraße
-const HIN := [Vector3(-3.7, 0, 271.2), Vector3(-2.6, 0, 272.4), Vector3(-0.4, 0, 273.6), Vector3(0.3, 0, 277.0), Vector3(-0.8, 0, 300.0), Vector3(-0.4, 0, 327.0), Vector3(0.8, 0, 330.6)]
-const WEG := [Vector3(0.8, 0, 332.4), Vector3(0.0, 0, 336.0), Vector3(0.0, 0, 350.0)]
 const AUSBAU := {5: "GastExtra1", 9: "GastExtra2"}  # ab Zone: Blumen, dann Bänkchen und Wimpel
 const GUTE_NACHT := "Gute Nacht! Weckt mich nicht vor dem Frühstück."
 const LEER := "Keiner da. Nur das Kissen schnarcht noch ein bisschen."
@@ -104,8 +102,8 @@ func unterwegs() -> bool:
 func _wege() -> void:
 	if hin.is_empty():
 		var hier := Transform3D(Basis(Vector3.UP, node.rotation.y), node.position)  # frisch gebaut wächst sie noch, darum ohne Größe
-		hin = [main._flat(fk.campleute.gast_n.global_position)] + HIN + [hier * DAVOR, hier * DRIN]
-		raus = [hier * DAVOR] + WEG
+		hin = [main._flat(fk.campleute.gast_n.global_position)] + Array(LP.weg(fk.campleute.gast_n.global_position, hier * DAVOR)) + [hier * DAVOR, hier * DRIN]
+		raus = [hier * DAVOR] + Array(LP.weg(hier * DAVOR, LP.MITTE + Vector3(0, 0, LP.AUSSEN_R)))
 
 
 static func laenge(w: Array) -> float:

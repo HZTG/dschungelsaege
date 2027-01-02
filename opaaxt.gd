@@ -8,7 +8,7 @@ extends Node
 ## - Übungsstamm: zwei gleiche Holztürme, links schlägt dein Werkzeug, rechts das nächste. So sieht man vor dem Kauf, was es bringt.
 ## Daten: prog.beute[Name].a (Modell 20 bis 24 = Stufe 1 bis 5), prog.beute[Name].opa_n {Aufgabe: Zahl}
 
-const WACHS := 20
+const WACHS := 12
 const NAEHE := 9.0             # so nah muss man bei Opa stehen (Host prüft)
 const ST := [
 	{"n": "Opas Axt", "ab": 1, "s": 2, "t": {"riese": 0.4, "wucht": 0.4}, "kann": "Schwer und schartig. Gut gegen dicke Bäume.", "auf": {}, "gib": {}, "wort": ""},

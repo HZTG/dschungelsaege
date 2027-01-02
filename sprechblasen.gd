@@ -15,7 +15,7 @@ const ZIPFEL := 16.0
 const FERN := 11.0            # ab hier kleinere Schrift
 const TAKT := 0.1
 const HART := INF
-const ZAHL := ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+const KURZ := 18              # "HONK!" darf gleich wieder weg und steht nicht unter Nachlesen
 
 var main: Node
 var flaeche: Control
@@ -111,15 +111,19 @@ func _suchen(cam: Camera3D) -> void:
 			brabbeln.neu(b, b.global_position.distance_to(cam.global_position))
 
 
-## Update 224: dieser Satz ist noch nicht zu Ende gelesen, aber die Figur schweigt schon oder sagt das Nächste (jeder Druck auf [E] gibt
-## einen neuen Spruch). Dann bleibt er stehen, der nächste kommt danach. Zahlen und kurze Rufe (Countdown, Takt) gehen sofort weiter.
+## Update 224: Figuren nehmen ihren Satz oft weg, bevor man fertig ist. Dann bleibt er stehen, bis man ihn gelesen hat.
+## Nicht, wenn man selbst weitergedrückt hat, die Figur weg ist oder nur eine Zahl weiterzählt
 func _haelt(b: Label3D) -> bool:
 	var e: Dictionary = an.get(b, {})
-	var satz: String = e.get("satz", "")
-	if satz.length() < 16 or e.da > minf(main.tor.lesezeit(satz.length()), 4.0) or b.visible and b.atr(b.text) == satz:
+	if float(e.get("lese", 0.0)) <= 0.0 or Time.get_ticks_msec() - main.meld.e_ms < main.meld.FRAGE_MS:
 		return false
 	var p := b.get_parent() as Node3D
-	return (p == null or p.is_visible_in_tree()) and not ZAHL.any(func(z): return z in satz)
+	if p == null or not p.is_visible_in_tree() or b.global_position.distance_to(e.ort) > 6.0:
+		return false
+	if not b.visible or b.text == "" or b.modulate.a < 0.99:
+		return true
+	var neu_: String = b.atr(b.text)
+	return neu_ != e.satz and main.meld.ziffern.sub(neu_, "#", true) != main.meld.ziffern.sub(e.satz, "#", true)
 
 
 ## Steht eine Wand oder ein Stamm dazwischen? Was dicht vor der Figur ist, zählt nicht: das ist meist sie selbst
@@ -211,8 +215,12 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 			an.erase(b)
 			continue
 		var haelt := _haelt(b)
-		var weg: bool = e.zu or not haelt and (not b.is_visible_in_tree() or b.text == "")
-		e.da = e.get("da", 0.0) + delta
+		var weg: bool = e.zu or (not haelt and (not b.is_visible_in_tree() or b.text == ""))
+		if e.a > 0.5 and not main.meld.fliegt() and main.overlay_kind == "" and e.has("lese") and e.r.has_area() and not e.get("draussen", true):
+			e.lese -= delta
+			if e.lese <= 0.0 and not e.fertig:
+				e.fertig = true
+				main.meld.gelesen("", e.satz)
 		e.a = move_toward(e.a, 0.0 if weg else 1.0, delta * 7.0)
 		if weg and (e.a <= 0.0 or not e.has("tp")):
 			an.erase(b)
@@ -301,8 +309,12 @@ func _text(b: Label3D, e: Dictionary, d: float) -> void:
 		return
 	if e.get("satz", "") != s:
 		e.satz = s
-		e.da = 0.0
 		e.mund = 0.4 + s.length() * 0.05  # so lange redet er
+		e.ort = b.global_position
+		e.lese = main.meld.lesezeit(s.length()) if s.length() >= KURZ else 0.0
+		e.fertig = s.length() < KURZ
+		if s.length() >= KURZ:
+			main.meld.merken("leute", "", s, true)
 	e.key = key
 	e.gr = gross
 	var tp := TextParagraph.new()
@@ -332,7 +344,7 @@ func _malen() -> void:
 		return
 	for b in an:
 		var e: Dictionary = an[b]
-		var a: float = e.a * (b.modulate.a if is_instance_valid(b) else 0.0)
+		var a: float = e.a * (0.0 if not is_instance_valid(b) else 1.0 if _haelt(b) else b.modulate.a)
 		if a <= 0.01 or e.get("draussen", true) or not e.r.has_area() or not e.has("tp"):
 			continue
 		var r := Rect2(e.s + e.v, e.g)

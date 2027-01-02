@@ -6,7 +6,7 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/feste.glb"  # art/feste.py
-const FEST := Vector3(65, 0, 335)  # Festplatz suedoestlich vom Camp (hinter dem Rundweg)
+const FEST := Vector3(68, 0, 337)  # Festplatz suedoestlich vom Camp (hinter dem Rundweg)
 const WURF_N := 5
 const WURF_PREISE := 3
 const RINGE := [[0.08, 50], [0.2, 30], [0.34, 20], [0.48, 10], [0.62, 5]]

@@ -44,7 +44,7 @@ const SCHRITTE := [
 	[2, "Das ist dein eigener Baum. Nicht fällen! Drück [E] für Upgrades.", "meinbaum", "upgbaum", "zeigen", "geld"],
 	[2, "Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?", "meinbaum", "zeit", "zeigen", "geld"],
 	[2, "Du hast einen freien Punkt! Drück [O] und verteil ihn.", "", "werte", "folgen", "werte"],
-	[2, "In der Baumeisterhütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
+	[2, "Sag dem Baumeister, was er größer machen soll. Er freut sich!", "erfinder", "nah", "zeigen", "erfinder"],
 	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln", "werkstatt"],
 	[2, "Ein Juwel! In der Schmiede machst du damit Runen für die Axt.", "schmiede", "nah", "zeigen", "juwel"],
 	[3, "An der Bank warten Bewerber. [E] stellt einen ein.", "bank", "nah", "zeigen", "huette"],
@@ -114,7 +114,7 @@ const BUCH := [
 	 ["Holzturm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
-	 ["Baumeisterhütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
+	 ["Baumeister", "Drück [E] bei ihm und sag ihm, was er bauen soll. Er läuft hin und hämmert los. Stationen baust du auch direkt dort aus."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Runen", "[K] hebt deine Axt vor die Augen. Zieh die Runen in andere Fassungen."],
 	 ["Dominokraft", "Gibt es an deinem eigenen Baum im Camp. Jede Stufe reißt mehr Bäume mit um."]],
@@ -137,13 +137,13 @@ const BUCH := [
 	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Gesicht, Körper, Kleidung, Haare und Hut. Drei Aussehen kannst du dir merken."],
 	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
 	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],
-	 ["Abends am Feuer", "Jeden Abend sitzt ein anderer Gast am Feuer und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
+	 ["Abends am Feuer", "Jeden Abend kommt ein anderer Gast ins Dorf und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
 	 ["Tiere im Camp", "Gans Gerda bewacht das Holzlager. Schildkröte Moosi trägt einen Garten auf dem Panzer: Gieß ihn jeden Tag, dann wächst er. Und im Wald von Zone 2 braucht jemand Hilfe."],
 	 ["Dein Tagebuch", "Es liegt auf dem Lesepult am Platz. Darin steht, was du jeden Tag angestellt hast. In die Bücher der anderen darfst du auch gucken."],
 	 ["Geheime Orte", "Sie sind nur an manchen Tagen da und jedes Mal woanders. Siehst du etwas Komisches im Wald, dann geh gleich hin."],
 	 ["Lieblingsplatz", "Steh oft an derselben Stelle im Camp. Dann bekommst du dort deinen eigenen Stuhl."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
-	 ["Tafeln am Feuer", "Es gibt vier Gruppen: Teamwand, Aufgabenwand, Erinnerungsecke und Postecke. Über jeder Gruppe hängt ein Schild."],
+	 ["Tafeln im Dorf", "Teamwand, Aufgabenwand und Postecke stehen am Dorfplatz, die Erinnerungsecke steht im Westen. Über jeder Gruppe hängt ein Schild."],
 	 ["Möbel aufstellen", "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber."],
 	 ["Glückshalle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink. An der Tafel am Badehaus baust du es aus. Die Wetterstation zeigt Regen und Ereignisse vorher."],
@@ -216,7 +216,7 @@ const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läu
 	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
 ## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei
-const WO := {"Axtständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Holzturm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeisterhütte": "erfinder", "Werkbank": "werkbank",
+const WO := {"Axtständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Holzturm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister": "erfinder", "Werkbank": "werkbank",
 	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Taverne": "Taverne", "Glückshalle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetterwette": "WetterWette", "Holzfällerduell": "DuellPlatz", "Affenflohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
 
 # ---- Zustand
@@ -257,10 +257,11 @@ var ziel := Vector3.INF
 var ziel_baum := -1
 var ziel_t := 0.0
 var spur_t := 0.0
+var gesagt := ""           # Lumis letzter Satz nach dem Tutorial
+var warten: Array = []     # der nächste, wenn der fertig gelesen ist
 var lese_t := 0.0          # so lange steht der Satz sichtbar da
 var getan := false         # Schritt erledigt, der Satz aber noch nicht gelesen
 var letzter := ""          # Lumis letzter Satz, [F4] zeigt ihn wieder
-var wartet := ""           # kommt, sobald der Satz davor gelesen ist
 var f4_ms := -1
 var brett: Control         # "[E] Weiter", füllt sich (lesetor.gd)
 const TALK_S := 10.0
@@ -495,12 +496,16 @@ func reden() -> bool:
 func sagen(txt: String) -> void:
 	if not fertig():
 		return
-	if talk_t > 0.0 and tafel and not gelesen():
-		wartet = txt  # erst den Satz davor zu Ende lesen lassen
+	if talk_t > 0.5 and txt != gesagt:  # erst zu Ende lesen lassen
+		main.meld.merken("lumi", "Lumi", tr(txt), true)
+		if not txt in warten and warten.size() < 2:
+			warten.append(txt)
 		return
 	_sagen(txt, "")
+	gesagt = txt
 	letzter = txt
-	talk_t = TALK_S
+	main.meld.merken("lumi", "Lumi", tr(txt), true)
+	talk_t = main.meld.lesezeit(tr(txt).length())
 	main.play_sfx("coin", null, -10.0, 2.2)
 
 
@@ -884,7 +889,7 @@ func _hinweis_suchen(delta: float) -> void:
 	ruhe_t -= delta
 	if main.meld._waechter_nah():
 		ruhe_t = maxf(ruhe_t, 20.0)  # auch nicht in der Sekunde, in der er fällt
-	if (ruhe_t > 0.0 or not main.meld.frei() or main.hud2.quests.ziel.get("id", "") == "zone") and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
+	if (ruhe_t > 0.0 or not main.meld.frei() or (main.hud2.quests and main.hud2.quests.ziel.get("id", "") == "zone")) and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
 		return
 	ruhe_t = maxf(ruhe_t, 1.0)
 	for i in range(basis, n()):
@@ -980,7 +985,6 @@ func frech(k: String) -> void:
 		var merk := letzter  # [F4] soll den Tipp zeigen, nicht die Frechheit
 		sagen(satz)
 		letzter = merk
-		talk_t = 5.0
 	else:
 		_sagen(satz, "Lumi")
 		frech_t = 4.5
@@ -1088,7 +1092,11 @@ func ziel_pos(k: String) -> Vector3:
 						best = (dr.node as Node3D).global_position
 			return best
 		"karre":
-			return main.holz2.stand_pos() if main.holz2 else Vector3.INF
+			if main.holz2 == null:
+				return Vector3.INF
+			var kar: Dictionary = main.holz2.karren.get(main._my_id(), {})   # Update 225: genau auf die eigene Karre, in der Mitte vom Stand gab es nichts zu drücken
+			var mitte: Vector3 = main.holz2.stand_pos()
+			return mitte if kar.is_empty() or main._flat(kar.pos).distance_to(mitte) > 8.0 else main._flat(kar.pos)
 		"schmiede":  # Update 201: genau auf den Amboss, sonst schwebt der Pfeil über dem Dach und man steht vor dem Waffen-Regal
 			if main.schmiede2 and main.schmiede2.st:
 				return main.schmiede2.st.global_transform * main.schmiede2.P_AMBOSS
@@ -1183,11 +1191,12 @@ func _fertig_tick(delta: float) -> void:
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
 	var tisch: bool = _schmiedet() or (main.mobile and main.touch.am_tisch())  # sie wartet, bis man fertig gespielt hat
-	talk_t -= 0.0 if tisch or not main.ui_root.visible or main.overlay_kind != "" else delta
-	if wartet != "" and (talk_t <= 0.0 or gelesen()):
-		var w := wartet
-		wartet = ""
-		sagen(w)
+	if talk_t > 0.0 and not tisch and main.overlay_kind == "" and not main.meld.fliegt():
+		talk_t -= delta
+		if talk_t <= 0.0:
+			main.meld.gelesen("Lumi", tr(gesagt))
+	elif talk_t <= 0.0 and not warten.is_empty() and main.overlay_kind == "":
+		sagen(warten.pop_front())
 	if main.mobile and not tisch and gelesen() and talk_t < 4.0 and not main.interact.ziel.is_empty():
 		talk_t = 0.0  # Handy: Sprechblasen und Hinweise der Leute lägen sonst unter Lumis Tafel
 	tafel.visible = talk_t > 0.0 and main.overlay_kind == "" and not tisch
@@ -1875,7 +1884,7 @@ func selbsttest() -> Array:
 	for w in ["Holzhof", "Hebel", "viele Wege", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerberbank", "Fließbänder", "Schubkarre", "Baumeister", "Runen"]:
 		if not w in text:
 			f.append("buch ohne " + w)
-	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:
+	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 32.0:
 		f.append("pult")
 	if lt.size() != 8:
 		f.append("lehrling %d" % lt.size())
