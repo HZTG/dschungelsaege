@@ -111,6 +111,8 @@ func beet_fx(i: int, was: String) -> void:
 	if headless or node == null:
 		return
 	var p: Vector3 = node.global_transform * (BEETE[i] + Vector3(0, 0.6, 0))
+	if was != "ernten":
+		fk.gartenleben.wuchs(i)  # Update 224: man sieht es hochschießen
 	match was:
 		"pflanzen":
 			main.chips(p, Color(0.45, 0.3, 0.15), 8)

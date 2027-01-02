@@ -41,6 +41,7 @@ static var FORM := {
 	"tagesgabe": {"tag": "", "ding": "", "n": 2, "wer": [""], "geld": 0},
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
 	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
+	"hausmorgen": {"*": 0}, "statuen": {"*": 0}, "hausgast": {"*": {"tag": 0, "wer": "", "mit": [""], "dank": ""}}, "auftragwelt": {"*": {"i": "", "n": "", "t": 0, "x": 0, "z": 0, "r": 0}},   # Update 224
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
 	"mieter": {"*": [3, 0, 0]},
 	"bettbaum": {"*": {"tag": 0, "n": 0, "w": 0}},

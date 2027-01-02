@@ -700,6 +700,9 @@ func _lampen_suchen() -> void:
 	nacht = -1.0
 
 
+var fenster_warm := -1.0
+
+
 func _process(delta: float) -> void:
 	if headless or matt == null:
 		return
@@ -716,10 +719,12 @@ func _process(delta: float) -> void:
 	if main._glb_cache.size() != dateien:
 		_lampen_suchen()
 	var h := clampf(0.5 + 2.0 * cos(main.day_time * TAU), 0.0, 1.0)  # 0 Tag, 1 Nacht (wie main._update_daylight)
-	if absf(h - nacht) > 0.01:
+	var warm: float = main.funktionen.laternenlauf.glut() if main.funktionen and main.day_time > 0.5 else h  # Update 224: in den Fenstern wird es warm, während die Kinder durchs Dorf laufen
+	if absf(h - nacht) > 0.01 or absf(warm - fenster_warm) > 0.01:
 		nacht = h
+		fenster_warm = warm
 		for m in lampen:
-			(m as StandardMaterial3D).emission_energy_multiplier = lerpf(TAG_E, NACHT_E, h)
+			(m as StandardMaterial3D).emission_energy_multiplier = lerpf(TAG_E, NACHT_E, warm)
 		main.boden_mat.set_shader_parameter("nacht", h)
 
 
