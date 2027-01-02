@@ -16,10 +16,10 @@ var headless := DisplayServer.get_name() == "headless"
 ## Was steht bei welchem Ort? (Reihenfolge = Wichtigkeit, was nicht passt, fällt weg)
 const DINGE := {
 	"muehle": ["Brennholz", "Bretter", "Saegebock", "Kisten"], "schreinerei": ["Bretter", "Werkzeugkiste"], "garage": ["Kisten", "Werkzeugkiste"],
-	"schmiede": ["Trog", "Blumenkasten"], "erfinder": ["Saegebock", "Bretter"], "Koehlerplatz": ["Brennholz"], "werkbank": ["Bretter"], "truhe": ["Brennholz"],
+	"schmiede": ["Trog", "Blumenkasten"], "Koehlerplatz": ["Brennholz"], "werkbank": ["Bretter"], "truhe": ["Brennholz"],
 	"HelferWerkplatz": ["Werkzeugkiste"], "Baumschule": ["Karre", "Kuebel"], "BerufsTafel": ["Bank"],
-	"Holzhof": ["Handkarren", "Brennholz"], "rucksack": ["Kisten", "Faesser"], "auktion": ["Kisten", "Faesser"], "Karawane": ["Heu", "Trog", "Handkarren"],
-	"Brot": ["Kisten", "Bank", "Blumenkasten"], "AffenStand": ["Faesser"], "Flohmarkt": ["Kisten"], "Laster": ["Brennholz"], "hafen": ["Kisten", "Faesser"],
+	"Holzhof": ["Handkarren", "Brennholz"], "rucksack": ["Kisten"], "auktion": ["Kisten", "Faesser"], "Karawane": ["Heu", "Trog", "Handkarren"],
+	"Brot": ["Kisten", "Bank", "Blumenkasten"], "AffenStand": ["Faesser"], "Flohmarkt": ["Kisten"], "hafen": ["Kisten", "Faesser"],
 	"Grundstueck0": ["Beet", "Bank", "Blumenkasten", "Waescheleine"], "Grundstueck1": ["Beet", "Kuebel", "Waescheleine", "Blumenkasten"], "Grundstueck2": ["Beet", "Bank", "Blumenkasten", "Waescheleine"], "Grundstueck3": ["Beet", "Kuebel", "Waescheleine", "Blumenkasten"],
 	"Gaertnerei": ["Huehnerstall", "Karre", "Beet"], "KapiStall": ["Heu", "Trog"], "GeschenkeBaum": ["Bank"],
 	"Halle": ["Kuebel", "Kuebel", "Blumenkasten"], "Taverne": ["Faesser", "Brennholz", "Kuebel", "Blumenkasten"], "Tierhaus": ["Waescheleine"], "huette": ["Blumenkasten"], "Museum": ["Kuebel", "Kuebel", "Staffelei", "Gartenbank"], "teich": ["Angelzeug", "Bank"],
@@ -28,7 +28,7 @@ const DINGE := {
 }
 const MODELL := {"Karre": "Schubkarre"}   # "Schubkarre" heißt in campcheck.gd die fahrbare: diese hier wird mitgeprüft
 const HOCH := {"Brennholz": 1.4, "Kisten": 1.0, "Faesser": 1.1, "Handkarren": 1.0, "Karre": 0.7, "Heu": 0.9, "Huehnerstall": 1.8, "Saegebock": 0.9, "Trog": 0.5, "Bretter": 0.6, "Bank": 0.5, "Beet": 0.5, "Kuebel": 0.8, "Werkzeugkiste": 0.6}
-const FAHNEN := [[15.0, 45.0], [15.0, 135.0], [15.0, -135.0], [15.0, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
+const FAHNEN := [[30.7, 54.0], [30.7, 123.0], [30.7, -117.0], [30.7, -48.0], [70.0, 57.0], [70.0, 126.0]]   # Abstand, Winkel
 const HUHN_N := 7
 const REIHE := ["Gartenbank", "Blumenkasten", "Blumenkasten"]   # so wechselt es sich an den Gassen und Straßen ab
 const REIHE_ABST := 8.0
@@ -190,29 +190,31 @@ func _stellen(k: String, d: String) -> void:
 			return
 
 
-## Runde 215: Bänke und Blumenkästen am Rand der Gassen und Hauptstraßen, das Gesicht zum Weg
+## Runde 215: Bänke und Blumenkästen an allen Straßen (nur nicht am Rundweg), das Gesicht zum Weg
 func _wegreihe() -> void:
 	var nr := 0
-	for w in [[Vector3(1, 0, 0), -LP.GASSE_Z, LP.GASSE_B], [Vector3(1, 0, 0), LP.GASSE_Z, LP.GASSE_B], [Vector3(1, 0, 0), 0.0, LP.STR_B], [Vector3(0, 0, 1), 0.0, LP.STR_B]]:
-		var lang: Vector3 = w[0]
-		var quer := Vector3(lang.z, 0, lang.x)
-		for s in [-1.0, 1.0]:
-			var t := -62.0
-			while t < 62.0:
+	var rest := 0.0
+	for l in LP.linien():
+		if l[2] == LP.RUND_B:
+			continue
+		var lang: Vector3 = (l[1] - l[0]).normalized()
+		var quer := Vector3(-lang.z, 0, lang.x)
+		var weite: float = l[0].distance_to(l[1])
+		while rest < weite:
+			for s in [-1.0, 1.0]:
 				var d: String = REIHE[nr % REIHE.size()]
 				var ab := _mass(d)
 				for i in 8:   # steht dort etwas, rückt es ein Stück weiter
-					var p: Vector3 = LP.MITTE + lang * (t + i * 0.75) + quer * (float(w[1]) + s * (float(w[2]) * 0.5 + 0.35 - ab.position.z))
-					if w[1] == LP.GASSE_Z and s > 0.0 and p.x < -22.0:   # hier biegt der Holzlaster aus (fahrer_weg.gd)
-						continue
-					if p.distance_to(LP.MITTE) < LP.PLATZ_R + 8.0:   # am Platz stehen Schneemänner, Kürbisse und Blumen (campjahr.gd)
+					var p: Vector3 = l[0] + lang * (rest + i * 0.75) + quer * s * (float(l[2]) * 0.5 + 0.35 - ab.position.z)
+					if p.distance_to(LP.MITTE) < LP.PLATZ_R + 7.0 or p.distance_to(LP.MITTE) > LP.TOR_X - 1.0:   # am Platz stehen Schneemänner, Kürbisse und Blumen (campjahr.gd)
 						continue
 					var xf := Transform3D(Basis.looking_at(-quer * s), p)
 					if _passt(xf, ab) and main.lplan.flaeche(p, "", 1.8) == "":   # Ausbauten ragen vorn über die Grundfläche
 						_merken(d, LP.viertel_bei(p), xf, ab)
 						nr += 1
 						break
-				t += REIHE_ABST
+			rest += REIHE_ABST
+		rest -= weite
 
 
 func _merken(d: String, k: String, xf: Transform3D, ab: AABB) -> void:
@@ -313,7 +315,7 @@ func _dazu(arr: Array, a: Array, xf: Transform3D, farbe: Color) -> void:
 func _stueck(o: Vector3) -> String:
 	if main.mobile:
 		return "%d_%d" % [floori((o.x - LP.MITTE.x) / DEKO_FELD), floori((o.z - LP.MITTE.z) / DEKO_FELD)]
-	return "%s_%d" % [LP.viertel_bei(o), int(Vector2(o.x - LP.MITTE.x, o.z - LP.MITTE.z).length() > 40.0)]
+	return "%s_%d" % [LP.viertel_bei(o), int(Vector2(o.x - LP.MITTE.x, o.z - LP.MITTE.z).length() > LP.RING_R)]
 
 
 func _dinge_bauen() -> void:
@@ -369,8 +371,8 @@ func _wegrand() -> void:
 		if not je.has(key):
 			je[key] = []
 		je[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * gr), p))
-	for i in 17000:
-		var p := LP.MITTE + Vector3(rng.randf_range(-82, 82), 0, rng.randf_range(-82, 82))
+	for i in 24000:
+		var p := LP.MITTE + Vector3(rng.randf_range(-84, 84), 0, rng.randf_range(-84, 84))
 		var d := LP.strasse_abst(p)
 		if d > 0.1 and d < 0.8 and d < 0.2 + noise(p) * 0.8 and main.lplan.flaeche(p, "", 0.1) == "" and not main.lplan.deko_nah(p, 0.2) and frei_weg(p):
 			setze.call(p, false)
@@ -485,10 +487,13 @@ const KETTE_H := 4.0
 func _ketten() -> void:
 	var paare := []
 	var r: float = main.campwege.PLATZ_R + 0.9
-	for i in 4:
-		var a := PI / 8 + i * PI / 2
+	const N := preload("res://campwege.gd").LATERNEN
+	for i in N:
+		if i % (N / 4) == N / 4 - 1:   # über den vier Straßen bleibt es frei
+			continue
+		var a := (i + 0.5) * TAU / N
 		var enden := []
-		for w in [a, a + PI / 4]:  # an der Laterne, auch wenn sie ein Stück weitergerückt ist
+		for w in [a, a + TAU / N]:  # an der Laterne, auch wenn sie ein Stück weitergerückt ist
 			var p: Vector3 = LP.MITTE + Vector3(cos(w), 0, sin(w)) * r
 			for q in platz_lat:
 				p = q if q.distance_to(p) < 3.6 else p
@@ -501,7 +506,7 @@ func _ketten() -> void:
 			paare.append([t * ecken[i], t * ecken[i + 1], 0.38 if i % 2 == 0 else 0.45])
 	var kabel := SurfaceTool.new()
 	kabel.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 4:  # Stange an der Laterne, damit die Kette über den Tafeln hängt statt davor
+	for i in N / 4 * 3:  # Stange an der Laterne, damit die Kette über den Tafeln hängt statt davor
 		for p in [paare[i][0], paare[i][1]]:
 			kabel.append_from(BoxMesh.new(), 0, Transform3D(Basis.from_scale(Vector3(0.09, KETTE_H, 0.09)), p - Vector3(0, KETTE_H * 0.5, 0)))
 	var birnen := SurfaceTool.new()
@@ -627,16 +632,15 @@ func licht(tag: float) -> void:
 func licht_neu() -> void:
 	if headless or main.boden_mat == null:
 		return
-	const N := 168
+	const N := int(LP.MASKE_M)
 	var feld := PackedFloat32Array()
 	feld.resize(N * N)
 	var quellen := []
 	for t in main.viertel.laternen_weg + main.viertel.laternen_fest:
 		quellen.append([(t as Transform3D).origin, 5.0, 0.9])
-	for i in 8:
-		var a := PI / 8 + i * PI / 4
-		quellen.append([LP.MITTE + Vector3(cos(a), 0, sin(a)) * (main.campwege.PLATZ_R + 0.4), 5.5, 0.8])
-	quellen.append([LP.MITTE, 12.0, 0.9])
+	for p in platz_lat:
+		quellen.append([p, 5.5, 0.8])
+	quellen.append([LP.MITTE, 17.0, 0.9])
 	for k in LP.PLAN:
 		var e: Array = LP.PLAN[k]
 		if e[6] != "mitte" and float(e[3]) * float(e[4]) > 28.0 and not str(k).begins_with("MeinBaum"):

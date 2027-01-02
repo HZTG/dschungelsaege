@@ -152,6 +152,7 @@ func matte_fx() -> void:
 func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Gaertnerei"
+	node.set_meta("camp_ding", true)
 	main.add_child(node)
 	# Update 149: Gewächshaus mit Sonnenblume (art/wohnen.py), Mauer und Glas halten den Spieler auf, vorn die Tür
 	fk.teil(node, GLB, "GwHaus", Vector3.ZERO)

@@ -28,6 +28,8 @@ const TIPPS := {
 		"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
 		"Tipp: Unter Aufgaben [L] steht, was im Camp auf dich wartet. Den Lohn für euer Ziel für heute bekommt ihr sofort.",
 		"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfällerlevel. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, Zone 10 ab Level 18.",
+		"Tipp: Vom Dorfplatz gehen vier Straßen ab, der Ringweg verbindet sie. Dahinter liegen die Viertel. Vor jedem Gebäude steht ein Schild.",
+		"Tipp: Im Viertel Wohnen hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus.",
 		"Tipp: Hack ohne Pause, dann wächst die Combo. Ab 10, 25 und 50 Treffern haust du +10, +20 und +35 % fester zu, und die Axt glüht.",
 		"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
 		"Tipp: [Q] wirft einen Stamm aus dem Rucksack nach vorn, halten wirft mehrere. Freunde können sie aufheben!",
@@ -353,8 +355,8 @@ const TIPPS := {
 		"Tipp: Spring von oben in einen Laubhaufen oder mit Anlauf in ein Schlammloch! Den Matsch wäschst du am Waschbach ab.",
 	],
 	"platz": [
-		"Psst... nachts flattern Nachtfalter um die Lichter, und im Wald wachsen Leuchtpilze. Alles kommt in den Falterkasten am Lagerfeuer.",
-		"Tipp: Die Tafeln am Lagerfeuer stehen in vier Gruppen: Team, Aufgaben, Erinnerungen und Post. Schilder darüber sagen, wo was ist.",
+		"Psst... nachts flattern Nachtfalter um die Lichter, und im Wald wachsen Leuchtpilze. Alles kommt in den Falterkasten im Westen vom Dorf.",
+		"Tipp: Die Tafeln im Dorf stehen in vier Gruppen: Team, Aufgaben, Erinnerungen und Post. Schilder darüber sagen, wo was ist.",
 		"Tipp: Hast du Möbel im Rucksack, zum Beispiel einen Stuhl oder ein Fass? Wähl das Stück im Rucksack aus und stell es im Camp auf.",
 	],
 }
