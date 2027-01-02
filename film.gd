@@ -24,6 +24,7 @@ var hinweis: Label
 const DAUER := 6.4
 const TITEL_AB := 4.1
 const BOGEN := 0.95
+const VIELE := 300             # mehr Stücke sind Gras und Blumen
 
 
 func kann() -> bool:
@@ -107,11 +108,21 @@ func _davor(p: Vector3) -> int:
 	var naeher := mitte + (p - mitte) * 0.45  # was am Gebäude selbst liegt, zählt nicht
 	var welt: World3D = main.get_viewport().world_3d
 	var n := 10 if main._tree_near(p, 1.0) or not welt.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, naeher, 1)).is_empty() else 0
-	for id in RenderingServer.instances_cull_ray(mitte + (p - mitte) * 1.12, naeher, welt.scenario):
-		var m := instance_from_id(id) as MeshInstance3D
-		if m and m.is_visible_in_tree():
+	var von := mitte + (p - mitte) * 1.12
+	for id in RenderingServer.instances_cull_ray(von, naeher, welt.scenario):
+		var m = instance_from_id(id)
+		if m is MeshInstance3D and m.mesh and m.is_visible_in_tree():
 			var gr: Vector3 = (m.global_transform * m.get_aabb()).size
 			n += int(gr.y > 0.6 and maxf(gr.x, gr.z) < 16.0)   # ohne Boden, Wege und was über das halbe Dorf reicht
+		elif m is MultiMeshInstance3D and m.multimesh and m.multimesh.mesh and m.multimesh.instance_count <= VIELE and m.is_visible_in_tree():   # Tore und Gerüste
+			var b: AABB = m.multimesh.mesh.get_aabb()
+			if b.size.y < 0.6:
+				continue
+			for i in m.multimesh.instance_count:
+				var zu: Transform3D = (m.global_transform * m.multimesh.get_instance_transform(i)).affine_inverse()
+				if b.intersects_segment(zu * von, zu * naeher):
+					n += 1
+					break
 	return n
 
 
