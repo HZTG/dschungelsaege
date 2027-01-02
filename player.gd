@@ -1621,7 +1621,8 @@ func _freikommen(delta: float, soll: Vector2) -> void:
 		return
 	klemm_t = 0.0
 	var hier := global_transform.translated(Vector3(0, 0.05, 0))
-	if range(8).any(func(w): return not test_move(hier, Vector3(0, 0, 0.3).rotated(Vector3.UP, w * PI / 4.0))):
+	var haengt := not is_on_floor() and velocity.y < -20.0   # fällt seit Sekunden und kommt nicht vom Fleck: hängt zwischen zwei Kanten
+	if not haengt and range(8).any(func(w): return not test_move(hier, Vector3(0, 0, 0.3).rotated(Vector3.UP, w * PI / 4.0))):
 		if not is_on_wall():   # nichts im Weg und doch kein Schritt: alter Schwung, der nicht mehr stimmt
 			lauf = Vector2.ZERO
 			push = Vector3.ZERO
