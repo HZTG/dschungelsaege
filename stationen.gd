@@ -9,7 +9,7 @@ var headless := DisplayServer.get_name() == "headless"
 const KAT_ST := ["schmiede", "rucksack", "muehle", "garage", "werkbank", "huette", "trophaeen"]  # Index = main.UPG_CATS
 const MAX_STUFE := 5
 const ST_ZONE := [0, 1, 2, 5, 8, 14]        # Zone, ab der Stufe i gebaut werden kann
-const ST_HOLZ := [0, 0, 25, 45, 200, 500]  # Holz aus dem Lager für Stufe i
+const ST_HOLZ := [0, 0, 25, 30, 200, 500]  # Holz aus dem Lager für Stufe i
 
 var tische := {}       # station -> {deko: Knoten der Anbauten neben der Station} (früher stand hier auch ihr Modelltisch)
 var sig := ""
