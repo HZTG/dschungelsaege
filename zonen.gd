@@ -539,14 +539,12 @@ func _stream(pp: Vector3, in_hoehle: bool) -> void:
 				best = k
 	if best.x == 999999:
 		return
-	var neu := 0  # erst die Orte ringsum ausrechnen (je Takt höchstens zwei), dann bauen: kein Ruckler
+	var ende := Time.get_ticks_usec() + 3000  # erst die Orte ringsum ausrechnen (je Bild höchstens 3 ms), dann bauen: kein Ruckler
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
-			if not _site_cache.has(best + Vector2i(dx, dz)):
-				site(best + Vector2i(dx, dz))
-				neu += 1
-				if neu >= 2:
-					return
+			if not _site_cache.has(best + Vector2i(dx, dz)) and not vorrechnen(best + Vector2i(dx, dz), ende):
+				scan_t = 0.0  # im nächsten Bild weiter
+				return
 	bloecke[best] = _bau_block(best)
 
 
