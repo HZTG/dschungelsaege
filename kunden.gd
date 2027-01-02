@@ -230,7 +230,7 @@ func _tick(key: String, f: Dictionary, delta: float) -> void:
 		if nah and not gegruesst.has(key) and not main.tutor.lf.voll():  # beim ersten Lernen spricht nur Lumi
 			gegruesst[key] = true
 			var nm: String = main.ITEMS[f.i].name if main.ITEMS.has(f.i) else f.i
-			var hallo: String = SPRUECHE[f.k].pick_random()
+			var hallo: String = main.funktionen.kundengeschichten.grund(f.k, f.i)  # Update 224: jeder sagt, warum er es braucht
 			if main.kunde_lvl(f.k) >= 2 and lp:
 				hallo = "Schön, dich wiederzusehen, %s! " % lp.player_name + hallo
 			_sag(f, "%s\nIch hätte gern %d× %s." % [hallo, f.n_soll - f.got, nm])
@@ -310,7 +310,7 @@ func use(t: Array) -> void:
 	if f.is_empty():
 		return
 	if _habe(f.i) <= 0:
-		_sag(f, "Hast du schon was für mich? Die Werkbank steht in der Schreinerei!")
+		_sag(f, SPRUECHE[f.k].pick_random() if randf() < 0.6 else "Hast du schon was für mich? Die Werkbank steht in der Schreinerei!")
 		return
 	main.req_deliver.rpc_id(1, int(f.oi), str(f.i))
 

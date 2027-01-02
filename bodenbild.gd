@@ -19,7 +19,7 @@ uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;
 uniform vec4 fenster = vec4(0.0);  // so weit ist das nahe Bild fertig: x von, z von, x bis, z bis
 uniform vec3 welt;                 // Mitte und Breite des groben Bilds
 uniform vec2 camp;
-uniform float lager_m = 168.0;
+uniform float lager_m = 184.0;
 uniform float nacht = 0.0;
 #include "res://shaders/holzwelt.gdshaderinc"
 varying vec2 wp;

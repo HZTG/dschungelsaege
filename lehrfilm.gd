@@ -79,7 +79,7 @@ func hilfe(bed: String) -> void:
 			var n: int = mini(3, main.bag_cap())
 			main.set_carry.rpc(me, n, n * main.zone_value(1), PackedByteArray([1, 1, 1].slice(0, n)))
 			main.play_sfx("pop", null, -2.0)
-			_lohn_zeigen(tr("Opa drückt dir %d Stämme in die Hand" % n))
+			_lohn_zeigen(tr("Opa steckt dir %d Stämme in den Sack" % n))
 	elif bed == "tool" and tu.bau_k == "" and not geschenkt and main.tool_level == 0 and main.money < main.tool_price():
 		geschenkt = true
 		var dazu: float = main.tool_price() - main.money
@@ -290,10 +290,9 @@ func _f_tragen() -> void:
 	orte.append(orte[-1] + seite * 1.6)
 	for p in orte + [um.lerp(ort, 0.5), ort]:
 		main.anfang._busch_weg(p, 1.8)
-	var stapel := []
-	var merk := {"i": 0}
+	var merk := {"i": 0, "n": 0}
 	var tick := func(t: float, delta: float) -> void:
-		var pose := "trag" if not stapel.is_empty() else "steh"
+		var pose := "trag" if merk.n > 0 else "steh"
 		if t < 1.3 or merk.i >= orte.size():
 			tu._lehr_anim("wink" if t < 1.3 else pose, 0.0, t, delta)
 			return
@@ -303,28 +302,15 @@ func _f_tragen() -> void:
 					holz[merk.i].visible = false
 				main.play_sfx("pop", orte[merk.i], -2.0, 1.0 + 0.15 * merk.i)
 				main.chips(orte[merk.i] + Vector3(0, 0.6, 0), Color(0.95, 0.78, 0.42), 8)
-				stapel.append(_stamm_oben(stapel.size()))
+				merk.n += 1
+				tu.lt.sack.scale = Vector3.ONE * tu.SACK_GR * lerpf(0.6, 1.0, minf(1.0, merk.n / 3.0))  # mit jedem Stamm dicker
 			merk.i += 1
 	var weg := func(t: float) -> Array: return [ort.lerp(um, 0.08 * smoothstep(0.0, 6.2, t)), um]
-	_szene("tragen", 6.4, weg, [[0.5, "Hinlaufen reicht. Das Holz hüpft von allein auf den Rücken."], [3.6, "Drei Stämme passen drauf. Dann quietscht der Rücken."]], tick, func() -> void:
-		for s in stapel:
-			if s != tu.lt.stamm:
-				s.queue_free()
+	_szene("tragen", 6.4, weg, [[0.5, "Hinlaufen reicht. Das Holz hüpft von allein in den Sack."], [3.6, "Der Sack wird immer dicker. Der Lehrling auch."]], tick, func() -> void:
+		tu.lt.sack.scale = Vector3.ONE * tu.SACK_GR
 		for n in holz:
 			if is_instance_valid(n):
 				n.visible = true)
-
-
-## Der erste Stamm ist der, den der Lehrling immer trägt, die anderen liegen darauf
-func _stamm_oben(nr: int) -> Node3D:
-	var erster: MeshInstance3D = tu.lt.stamm
-	if nr == 0:
-		return erster
-	var s: MeshInstance3D = erster.duplicate()
-	erster.get_parent().add_child(s)
-	s.visible = true
-	s.position = erster.position + Vector3(0, 0.3 * nr, 0.02 * nr)
-	return s
 
 
 ## Kamera-Platz seitlich im Wald, ohne Baum dazwischen
@@ -603,7 +589,7 @@ func lohn(bed: String) -> void:
 		"felled":
 			t = tr("Dein erster Baum liegt!")
 		"carry":
-			t = tr("%d Stämme auf dem Rücken" % n) if n > 1 else tr("Ein Stamm auf dem Rücken")
+			t = tr("%d Stämme im Sack" % n) if n > 1 else tr("Ein Stamm im Sack")
 		"sold":
 			t = tr("+%s Geld" % main.fmt(main.money - geld_ab)) if main.money > geld_ab else ""
 		"tool":
@@ -746,9 +732,45 @@ func selbsttest() -> Array:
 	return f
 
 
+## Ein Film in Schritten, damit er auch ohne Grafikkarte zügig durchläuft: alle 1,2 Sekunden ein Bild
+func _filmbild(nm: String) -> void:
+	main.cfg.tut = tu.FERTIG
+	var lp = main.local_player
+	if nm == "faellen":
+		lp.global_position = main.SPAWN + Vector3(0, 0.5, 0)
+	elif nm == "tragen":
+		for id in main.drops:
+			if str(main.drops[id].type) == "holz" and is_instance_valid(main.drops[id].node):
+				lp.global_position = main._flat(main.drops[id].node.global_position) + Vector3(6, 0.5, 6)
+		await get_tree().create_timer(0.5).timeout
+	else:
+		lp.global_position = main._flat(main.FIRE_POS) + Vector3(0, 0.5, 12)
+	main.build_all_near(lp.global_position)
+	await get_tree().create_timer(1.5).timeout
+	if main.film.an:
+		main.film.beenden()
+	main.film.set_process(false)
+	call("_f_" + nm)
+	if not laeuft:
+		print("FILMBILD %s: kein Film" % nm)
+	var bis := 1.0
+	while main.film.an:
+		main.film._process(0.05)
+		if main.film.an and main.film.t > bis:
+			await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("user://snap_f_%s_%03d.png" % [nm, int(bis * 10)])
+			bis += 1.2
+	main.film.set_process(true)
+	await get_tree().create_timer(3.0).timeout
+
+
+
 ## --bild225: Karte, Holzpfeil, Ladeszenen
 func posen() -> void:
 	var sp: Array = main.shot_posen
+	for nm in ["faellen", "tragen", "verkaufen", "axt", "lager", "voll", "ueberblick", "meinbaum", "helfer"]:
+		sp.append(["film_" + nm, func(): await _filmbild(nm)])
 	sp.append(["rat", func():
 		main.cfg.tut = tu.FERTIG
 		main.carry[main._my_id()] = 9999  # voller Rucksack: das Ziel hat einen Ort

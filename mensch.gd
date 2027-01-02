@@ -456,11 +456,14 @@ func _hau(o: Vector3, delta: float, wer: String) -> void:
 func _hacken(delta: float, schritt: String) -> void:
 	var lp = main.local_player
 	if baum < 0 or main.t_state[baum] != 0 or tat_t > 60.0 or schritt in ["felled", "dick"] and main.tutor.ziel_baum >= 0 and main.tutor.ziel_baum != baum:
-		if tat == "hacken" and tat_t > 60.0:
+		var zu_lange := tat == "hacken" and tat_t > 60.0
+		if zu_lange:
 			sag("60 s am selben Baum %d, Leben %.0f, %.1f m weg, im Blick: %s" % [baum, main.t_hp[baum], main._flat(lp.global_position).distance_to(main._flat(main.tree_pos(baum))), _im_blick()])
 		tat_t = 0.0
 		var z: int = main.unlocked_zone
 		var hier: Vector3 = lp.global_position
+		if zu_lange:   # etwas steht vor dem Baum: ein Mensch nimmt dann einen anderen
+			hier += Vector3(18.0, 0, 0).rotated(Vector3.UP, randf() * TAU)
 		if main.zone_at(hier) != z and not main.hud2.quests.ziel.is_empty() and main.hud2.quests.ziel.pos != Vector3.INF:
 			hier = main.hud2.quests.ziel.pos
 		baum = main.tutor.ziel_baum if schritt in ["felled", "dick"] else main._worker_find_tree(hier)

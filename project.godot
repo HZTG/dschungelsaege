@@ -8,6 +8,8 @@ run/max_fps=120
 config/quit_on_go_back=false
 config/icon="res://icon.png"
 config/project_settings_override="user://grafik.cfg"
+boot_splash/bg_color=Color(0.1, 0.07, 0.04, 1)
+boot_splash/show_image=false
 config/features=PackedStringArray("4.4")
 
 [audio]

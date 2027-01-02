@@ -57,6 +57,12 @@ func _init() -> void:
 	titel = "Festwiese"
 
 
+## Im neuen Dorf ist Zone 1 schmal: ist dort kein Platz, liegt die Festwiese in Zone 2 (offen ist sie erst ab Zone 2)
+func suche(z: int, r: float) -> Dictionary:
+	var o := super(z, r)
+	return super(z + 1, r) if o.is_empty() else o
+
+
 func offen() -> bool:
 	return alle or int(main.unlocked_zone) >= 2
 
@@ -677,7 +683,7 @@ func selbsttest() -> Array:
 	var alt := [node.visible, node.position, main.local_player.global_position, main.unlocked_zone, main.prog.get("fest217"), main.money, main.inv.duplicate(true), node.rotation]
 	main.unlocked_zone = maxi(2, alt[3])
 	if suche(1, radius).is_empty():
-		f.append("wochenende: kein Platz in Zone 1")
+		f.append("wochenende: kein Platz in Zone 1 und 2")
 	node.visible = true
 	main.local_player.global_position = node.global_position + Vector3(0, 0.2, 0)
 	var me := ich_id()
