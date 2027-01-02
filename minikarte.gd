@@ -246,57 +246,6 @@ func _inseln(auf: Callable, c: Vector2, rin: float, sc: float) -> void:
 	_ausgang(auf, c, rin, m.DOCK_END + Vector3(2.6, 0, 0.5))
 
 
-## Alle Bäume der Karte in einem Stück: es dreht und schiebt sich mit. Neu gesucht wird erst nach drei Punkten Weg oder einer Sekunde
-## (vorher malte jeder Baum zehnmal je Sekunde seinen eigenen Kreis, das waren die kleinen Hänger beim Laufen durch den Wald)
-var wald: MultiMesh
-var wald_m := Vector3.INF
-var wald_sc := 1.0
-var wald_bis := 0
-
-
-func _baeume(pos: Vector3, c: Vector2, rin: float, sc: float, dreh: float) -> void:
-	if wald_m == Vector3.INF or main._flat(pos - wald_m).length() * sc > 3.0 or absf(sc - wald_sc) > 0.02 * sc or Time.get_ticks_msec() > wald_bis:
-		_wald_neu(pos, rin, sc)
-	if wald.instance_count > 0:
-		karte.draw_set_transform(c + Vector2(wald_m.x - pos.x, wald_m.z - pos.z).rotated(dreh) * sc, dreh, Vector2(sc, sc))
-		karte.draw_multimesh(wald, null)
-		karte.draw_set_transform(Vector2.ZERO)
-
-
-func _wald_neu(pos: Vector3, rin: float, sc: float) -> void:
-	if wald == null:
-		wald = MultiMesh.new()
-		wald.mesh = _punkt(Color(0.14, 0.3, 0.12, 0.7))
-	wald_m = pos
-	wald_sc = sc
-	wald_bis = Time.get_ticks_msec() + 1000
-	var r := maxf(1.2, sc * 0.9) / sc
-	var weit := rin / sc - r
-	var o := Vector2(pos.x, pos.z)
-	var t_pos: PackedVector2Array = main.t_pos
-	var t_state: PackedByteArray = main.t_state
-	var da := PackedVector2Array()
-	for cx in range(floori((pos.x - weit) / main.CHUNK), floori((pos.x + weit) / main.CHUNK) + 1):
-		for cz in range(floori((pos.z - weit) / main.CHUNK), floori((pos.z + weit) / main.CHUNK) + 1):
-			for i in main.chunk_trees.get(Vector2i(cx, cz), PackedInt32Array()):
-				if t_state[i] == 0 and t_pos[i].distance_squared_to(o) < weit * weit:
-					da.append(t_pos[i] - o)
-	wald.instance_count = da.size()
-	for i in da.size():
-		wald.set_instance_transform_2d(i, Transform2D(0.0, Vector2(r, r), 0.0, da[i]))
-
-
-## Runde Scheibe mit Radius 1
-func _punkt(farbe: Color) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_color(farbe)
-	for k in 12:
-		for w in [-1, k, k + 1]:
-			st.add_vertex(Vector3.ZERO if w < 0 else Vector3(cos(TAU * w / 12.0), sin(TAU * w / 12.0), 0))
-	return st.commit()
-
-
 func _malen() -> void:
 	var m = main
 	var lp = m.local_player
@@ -367,7 +316,22 @@ func _malen() -> void:
 			if q1.distance_to(c) < rin and q2.distance_to(c) < rin:
 				karte.draw_line(q1, q2, Color(0.15, 0.1, 0.05, 0.45), 2.0)
 	# Bäume in der Nähe
-	_baeume(pos, c, rin, sc, dreh)
+	var tr := maxf(1.2, sc * 0.9)
+	var cs := cos(dreh) * sc
+	var sn := sin(dreh) * sc
+	var grenze := (rin - tr) * (rin - tr)
+	var t_pos: PackedVector2Array = m.t_pos
+	var t_state: PackedByteArray = m.t_state
+	for cx in range(floori((pos.x - SICHT) / m.CHUNK), floori((pos.x + SICHT) / m.CHUNK) + 1):
+		for cz in range(floori((pos.z - SICHT) / m.CHUNK), floori((pos.z + SICHT) / m.CHUNK) + 1):
+			for i in m.chunk_trees.get(Vector2i(cx, cz), PackedInt32Array()):
+				if t_state[i] != 0:
+					continue
+				var rx: float = t_pos[i].x - pos.x  # ohne Lambda: das sind ein paar hundert Bäume
+				var rz: float = t_pos[i].y - pos.z
+				var q := Vector2(rx * cs - rz * sn, rx * sn + rz * cs)
+				if q.length_squared() < grenze:
+					karte.draw_circle(c + q, tr, Color(0.14, 0.3, 0.12, 0.7))
 	# Trampelpfade zwischen den Zonen
 	for k in m.TRAILS:
 		var rr := maxf(float(m.ZR[0]), d_c - SICHT * 1.5)
@@ -385,7 +349,7 @@ func _malen() -> void:
 	if fp.distance_to(c) + pr < rin:
 		karte.draw_circle(fp, pr, Color(0.55, 0.47, 0.36))
 		karte.draw_circle(fp, maxf(2.0, sc * 1.2), Color(1, 0.55, 0.15))
-	if m.campwege and "strecken" in m.campwege and d_c < float(m.ZR[0]) + SICHT * 1.5:
+	if m.campwege and "strecken" in m.campwege:
 		for st in m.campwege.strecken:
 			var von: Vector3 = st[0]
 			var bis: Vector3 = st[1]

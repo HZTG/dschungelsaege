@@ -45,10 +45,8 @@ static func laenger(data: PackedInt32Array) -> PackedInt32Array:
 		return data
 	var out := PackedInt32Array()
 	for k in ceili(float(LANG) / ende):
-		var teil := data.slice(0, data.size() / 3 * 3)
-		for i in range(1, teil.size(), 3):
-			teil[i] += k * ende
-		out.append_array(teil)
+		for i in data.size() / 3:
+			out.append_array([data[i * 3], data[i * 3 + 1] + k * ende, data[i * 3 + 2]])
 	return out
 
 

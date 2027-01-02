@@ -4184,26 +4184,19 @@ func _besonderer_platz(ab: int, luft: float, versuche := 60, bis := unlocked_zon
 ## Vorrat, einen Versuch alle halbe Sekunde, groß genug für jeden Baum
 func _vorrat_tick(delta: float) -> void:
 	vorrat_t += delta
-	if vorrat_ziel != Vector3.INF:
-		if not zonen.ringsum_bekannt(vorrat_ziel, Time.get_ticks_usec() + 2000):  # im nächsten Bild weiter: alle neun Blöcke auf einmal dauerten 30 ms
-			return
-		var platz: Vector3 = zonen.weg_vom_ort(vorrat_ziel, VORRAT_LUFT)
-		vorrat_ziel = Vector3.INF
-		if zone_at(platz) <= unlocked_zone and _besonderer_frei(platz, VORRAT_LUFT, zone_at(platz)):  # weg_vom_ort kann über die Zonengrenze schieben
-			if vorrat_alt:
-				boss_alt = platz
-			else:
-				vorrat = platz
-		return
-	if vorrat_t < 0.5 or zonen == null:
+	if vorrat_t < 0.5:
 		return
 	vorrat_t = 0.0
-	vorrat_alt = boss_will_alt and boss_alt == Vector3.INF and unlocked_zone > 3
-	if vorrat_alt or vorrat == Vector3.INF:
-		var z := randi_range(1, unlocked_zone - 3) if vorrat_alt else randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
-		vorrat_ziel = _polar(z, randf() * TAU, randf_range(0.25, 0.75))
-		if draussen:
-			vorrat_ziel = draussen.spaet.weg_davon(vorrat_ziel, VORRAT_LUFT)
+	if boss_will_alt and boss_alt == Vector3.INF and unlocked_zone > 3:
+		var alt := _besonderer_platz(1, VORRAT_LUFT, 1, unlocked_zone - 3)
+		if _besonderer_frei(alt, VORRAT_LUFT, zone_at(alt)):
+			boss_alt = alt
+		return
+	if vorrat != Vector3.INF:
+		return
+	var pos := _besonderer_platz(maxi(1, unlocked_zone - 2), VORRAT_LUFT, 1)
+	if zone_at(pos) <= unlocked_zone and _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):  # weg_vom_ort kann über die Zonengrenze schieben
+		vorrat = pos
 
 
 func _vorrat_nehmen(ab: int, luft: float) -> Vector3:
@@ -4219,8 +4212,6 @@ const BOSS_ALT := 0.34         # Anteil der Bossbäume, die in einer alten Zone 
 var boss_will_alt := randf() < BOSS_ALT
 var boss_alt := Vector3.INF    # Host: Platz dafür, auf Vorrat gesucht
 var vorrat := Vector3.INF
-var vorrat_ziel := Vector3.INF # dieser Platz wird gerade geprüft
-var vorrat_alt := false        # er ist für einen Boss in einer alten Zone
 var vorrat_t := 0.0
 
 
@@ -5120,8 +5111,8 @@ func icon_tex(name: String) -> Texture2D:
 
 func _make_theme() -> Theme:
 	var th := Theme.new()
-	font_med = ZEICHEN.an(load("res://fonts/Fredoka-Medium.ttf"))
-	font_bold = ZEICHEN.an(load("res://fonts/Fredoka-Bold.ttf"))
+	font_med = load("res://fonts/Fredoka-Medium.ttf")
+	font_bold = load("res://fonts/Fredoka-Bold.ttf")
 	th.default_font = font_med
 	th.default_font_size = 19
 	th.set_stylebox("panel", "PanelContainer", _wood_style())
@@ -10778,7 +10769,6 @@ const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const MAUSPROBE := preload("res://mausprobe.gd")
 const UEBER := preload("res://ueberspiel.gd")
-const ZEICHEN := preload("res://zeichen.gd")
 const HARMLOS_PRUEF := preload("res://harmlos_pruef.gd")
 const PLATTFORM := preload("res://plattform.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
@@ -12277,7 +12267,6 @@ func _selftest() -> void:
 		fails.append_array(komfort.handytest.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(UEBER.selbsttest())
-		fails.append_array(ZEICHEN.selbsttest())
 		fails.append_array(HARMLOS_PRUEF.pruefen(self))
 		fails.append_array(_klang_test())
 		fails.append_array(SPRACHE.streamer_test())
@@ -12551,9 +12540,7 @@ func _selftest() -> void:
 		if fplatz.filter(func(p): return _besonderer_frei(p, 4.0, zone_at(p))).size() < 39:
 			fails.append("besonderer Baum findet keinen freien Platz")
 		vorrat = Vector3.INF
-		for i in 5000:  # ein Platz entsteht über viele Bilder verteilt
-			if vorrat != Vector3.INF:
-				break
+		for i in 60:
 			_vorrat_tick(0.6)
 		var vp := vorrat
 		if vp == Vector3.INF or _vorrat_nehmen(1, 6.0) != vp or vorrat != Vector3.INF or _vorrat_nehmen(1, 6.0) == vp:

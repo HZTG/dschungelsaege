@@ -68,8 +68,8 @@ func _welt(l: Label3D) -> void:
 	if not main.mobile or l.font_size < WELT_AB or l.font == null or not l.font in [main.font_med, main.font_bold]:
 		return
 	if not _welt_zu.has(l.font):
-		var f: FontFile = main.ZEICHEN.an(l.font.duplicate())
-		main.ZEICHEN.scharf(f, 1.0)
+		var f: FontFile = l.font.duplicate()
+		f.oversampling = 1.0
 		_welt_zu[l.font] = f
 	l.font = _welt_zu[l.font]
 
