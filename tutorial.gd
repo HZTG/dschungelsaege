@@ -68,7 +68,7 @@ const NAH := {"holzhof": 9.0, "meinbaum": 7.0, "buch": 4.0}
 ## Tipps-Buch: Kapitel -> [Überschrift, Text]
 const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Die weiche Stelle in der Rinde macht dreifachen Schaden."],
-	 ["Im Takt hacken", "Hau genau dann zu, wenn der Rand der weichen Stelle hell aufblitzt. Das macht mehr Schaden. Einfach gedrückt halten geht genauso gut wie früher."],
+	 ["Im Takt hacken", "Hau genau dann zu, wenn der Rand der weichen Stelle hell aufblitzt. Das macht mehr Schaden. Einfach gedrückt halten geht aber auch."],
 	 ["Rinde sprengen", "Triff bei dicken Bäumen dreimal die weiche Stelle, dann platzt die Rinde auf."],
 	 ["Meisterschlag", "Hau bei einem dicken Baum im Takt auf die weiche Stelle. Einmal am Tag fällt er dann mit einem einzigen Hieb, und du siehst es wie im Film. Mit der Leertaste überspringst du das."],
 	 ["Der sture Baum", "Manchmal wacht ein dicker Baum auf und ärgert dich. Hack einfach weiter. In seiner Nase steckt ein Krafttrank."],
@@ -80,7 +80,7 @@ const BUCH := [
 	 ["Stämme werfen [Q]", "Drück [Q] und ein Stamm fliegt nach vorn. Halten wirft mehrere. Freunde können sie aufheben."],
 	 ["Das Camp wächst", "Am Anfang steht fast nur das Lagerfeuer. An jeder Bautafel lässt du mit [E] ein Gebäude bauen. Hämmer mit [E] mit, dann ist es schneller fertig. In jeder neuen Zone kommen Bauplätze dazu."],
 	 ["Was soll ich als Nächstes machen?", "Die Karte rechts oben sagt es dir immer. Darunter steht, wofür du gerade sparst. Im Camp führen dich Pfeile am Boden hin. Die ganze Liste steht auf der Holztafel."],
-	 ["Neue Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen oder von hinten. [F1] blendet alle Anzeigen aus und wieder ein."],
+	 ["Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen oder von hinten. [F1] blendet alle Anzeigen aus und wieder ein."],
 	 ["Helfer holen dein Holz", "Lass gefälltes Holz einfach liegen. Nach ein paar Sekunden kommen deine freien Helfer, sammeln es ein und verkaufen es für den halben Preis. Selbst tragen bringt mehr. Nachts schlafen sie."],
 	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
 	 ["Fähigkeiten", "In späteren Zonen lernst du sie in der Schmiede und verbesserst sie dort bis Stufe 5. Unten siehst du, welche Taste welche auslöst."],
@@ -801,12 +801,15 @@ func _hinweis_suchen(delta: float) -> void:
 	if int(main.cfg.tut) == AUS or main.overlay_kind != "" or main.build_mode or main.film.an:
 		return
 	ruhe_t -= delta
-	if (ruhe_t > 0.0 or not main.meld.frei() or main.meld._waechter_nah()) and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
+	if main.meld._waechter_nah():
+		ruhe_t = maxf(ruhe_t, 20.0)  # auch nicht in der Sekunde, in der er fällt
+	if (ruhe_t > 0.0 or not main.meld.frei() or main.hud2.quests.ziel.get("id", "") == "zone") and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
 		return
 	ruhe_t = maxf(ruhe_t, 1.0)
 	for i in range(basis, n()):
-		if schritte[i][3] == "store" and not alles and int(main.carry.get(main._my_id(), 0)) == 0:
-			continue  # mit leerem Rucksack gibt es nichts einzulagern
+		var hat: int = int(main.carry.get(main._my_id(), 0))
+		if not alles and (hat == 0 if schritte[i][3] == "store" else hat >= main.bag_cap() and schritte[i][2] != ""):
+			continue  # leer gibt es nichts einzulagern, und mit vollem Rucksack will man erst verkaufen
 		if not _schluessel(schritte[i]) in _gesehen() and (alles or _dran(str(schritte[i][5]))):
 			hinweis = i
 			shown = -1

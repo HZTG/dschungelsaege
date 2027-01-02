@@ -70,6 +70,7 @@ var nest: Node                # affennest.gd (Zone 1: Affennest, Opas Stumpf, Sc
 var schleife: Node            # schleife.gd (der Affe bringt den Stamm zurück)
 var gaeste_dinge := {}        # vv-mitte: Nummer ab -10 abwärts -> mitfahrt.gd (Sachen im Camp, auf denen man sitzt)
 var schilder := {}            # Zone -> Node3D
+var _schild_orte := {}       # Zone -> schild_ort()
 var spiegel: ArrayMesh        # das Schild mit dem Pfeil nach links
 var _orte := {}
 var _wald := {}
@@ -255,6 +256,15 @@ func wald_orte() -> Dictionary:
 	return _wald
 
 
+## Update 224: Holzburg und Riesen-Ei gibt es erst später, bis dahin war dort eine kahle Wiese. Jetzt wächst Gras wie ringsum
+func wald_leer() -> Array:
+	var w := wald_orte()
+	var fk: Node = main.funktionen
+	if fk == null:
+		return []
+	return ["burg", "riesenei"].filter(func(k): return w.has(k) and not fk.get(k).gekauft() and (k != "burg" or main.season < fk.wuensche.BURG_AB)).map(func(k): return w[k].p)
+
+
 func _feld_dazu(c: Array) -> void:
 	var n := ceili(c[1] / 8.0)
 	for dx in range(-n, n + 1):
@@ -430,15 +440,55 @@ static func _spiegeln(m: Mesh) -> ArrayMesh:
 
 
 ## Krummes Holz-Schild am Weg: der Pfeil zeigt zum Platz, lesbar aus beiden Richtungen
-func _schild(z: int) -> void:
+## [Platz, Richtung der Vorderseite, Richtung zum Ort]
+func schild_ort(z: int) -> Array:
+	if _schild_orte.has(z):
+		return _schild_orte[z]
 	var o := ort(z)
 	var zu: Vector3 = main._flat(o.p - o.weg).normalized()
 	var vor := zu.cross(Vector3.UP)  # den Weg entlang
 	if vor.dot(main._flat(main.CENTER - o.weg)) < 0.0:
 		vor = -vor  # die Vorderseite schaut Richtung Camp: von dort kommt man
+	var s := -4.6 if z == 11 else 2.4  # Trude biegt Richtung Camp ab
+	var da: Vector3 = o.weg + zu * 3.3 + vor * s
+	for k in [0.0, 1.2, -1.2, 2.4, -2.4, 3.6, -3.6, 4.8]:  # Update 224: nicht mitten in einem Stamm
+		if not stamm_da(o.weg + zu * 3.3 + vor * (s + k), 1.1):
+			da = o.weg + zu * 3.3 + vor * (s + k)
+			break
+	_schild_orte[z] = [da, vor, zu]
+	return _schild_orte[z]
+
+
+## Steht oder stand hier ein Baum? Anders als main._tree_near ist egal, ob er gerade gefällt ist: er wächst nach
+func stamm_da(p: Vector3, r: float) -> bool:
+	var q := Vector2(p.x, p.z)
+	var c := Vector2i((q / main.CHUNK).floor())
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			for i in main.chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if q.distance_to(main.t_pos[i]) < r + main.tree_r(i):
+					return true
+	return false
+
+
+## Update 224: vor und hinter jedem Schild wächst kein großes Blatt mehr über die Schrift (nur Unterholz, die Bäume bleiben, wie sie sind)
+func schild_kreise() -> Array:
+	var l := []
+	for z in DINGE:
+		if not ort(z).is_empty():
+			var o := schild_ort(z)
+			for k in [-3.6, -1.6, 1.6, 3.6]:
+				l.append([o[0] + o[1] * k, 1.9])
+	return l
+
+
+func _schild(z: int) -> void:
+	var o := schild_ort(z)
+	var vor: Vector3 = o[1]
+	var zu: Vector3 = o[2]
 	var n := Node3D.new()
 	main.add_child(n)
-	n.global_position = o.weg + zu * 3.3 + vor * (-4.6 if z == 11 else 2.4)  # Trude biegt Richtung Camp ab
+	n.global_position = o[0]
 	n.rotation.y = atan2(-vor.x, -vor.z)
 	# zwei Bretter an einem Pfosten, sonst steht er mitten in der Schrift auf der Rückseite. Beide Pfeile zeigen zum Platz, eins davon ist das Spiegelbild
 	var vorn: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)

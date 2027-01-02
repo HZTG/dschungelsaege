@@ -36,12 +36,11 @@ static func setzen(i: int) -> void:
 		an = null
 	TranslationServer.set_locale("de")  # ohne echten Wechsel meldet Godot den fertigen Schildern nichts (englischer Rechner)
 	englisch_an = i == 1
-	if i == 1 or finger or streamer or not tasten.is_empty() or PLATTFORM.harmlos():
-		nur_finger = i != 1
-		TranslationServer.set_locale("en" if nur_finger else "de")
-		an = new()
-		an.locale = "de" if nur_finger else "en"
-		TranslationServer.add_translation(an)
+	nur_finger = i != 1  # auch Deutsch läuft hier durch: Kommazahlen, Tasten, Streamer
+	TranslationServer.set_locale("en" if nur_finger else "de")
+	an = new()
+	an.locale = "de" if nur_finger else "en"
+	TranslationServer.add_translation(an)
 	TranslationServer.set_locale("en" if i == 1 else "de")
 
 
@@ -321,9 +320,14 @@ static var knopf_merken := {}
 static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|\\(H\\)|hover)|Springen: ab|Jump: get")
 
 
-## Kommazahl: auf Deutsch 6,12, auf Englisch 6.12
+## Kommazahl in einem fertigen Text: auf Deutsch 6,12, auf Englisch 6.12. Im Code und im Netz steht immer 6.12.
+## Alles Übersetzte läuft von selbst hier durch, nur selbst gemalte Schrift und Schilder ohne Übersetzung rufen es auf.
+## Kein Komma bekommen: 1.2.3 und Adressen, das Datum 02.01., "Version 1.1", Namen wie Mia1.5
+static var komma_re := RegEx.create_from_string("(?<![\\d.,_A-Za-wyzÄÖÜäöüß])(?<!Version |Linux |Godot )(?!\\d\\d\\.\\d\\d\\. )(\\d+)\\.(\\d{1,2})(?!\\d|\\.\\d)")
+
+
 static func komma(s: String) -> String:
-	return s if englisch_an else s.replace(".", ",")
+	return s if englisch_an or not "." in s else komma_re.sub(s, "$1,$2", true)
 
 
 static func fuer_finger(s: String, englisch: bool) -> String:
@@ -434,6 +438,8 @@ func _get_message(src: StringName, _ctx: StringName) -> StringName:
 	elif not tasten.is_empty():
 		s = tasten_text(s)
 	s = verdecken(s)
+	if deutsch:
+		s = komma(s)
 	if s != roh:
 		if fertig.size() > SPEICHER:
 			fertig.clear()
@@ -528,6 +534,7 @@ func _suchen(s: String, tiefe: int) -> String:
 ## "" = alles gut
 func selbsttest() -> String:
 	var t = get_script().new()
+	t.deutsch = false
 	t.voll = {}
 	t.muster = {}
 	t.merken = {}
@@ -536,4 +543,14 @@ func selbsttest() -> String:
 			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["(Bambus)", "(Bamboo)"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"], ["NEU: BAMBUS", "NEW: BAMBOO"], ["Bambus  ·  2 von 3 wach", "Bamboo  ·  2 of 3 awake"], ["[b]Bambus[/b]  ·  Weiter [b]3[/b]  (1 / 2 Punkte)", "[b]Bamboo[/b]  ·  Go on [b]3[/b]  (1 / 2 points)"], ["[b]Bambus[/b]  ·  kostet 3 Geld", "[b]Bamboo[/b]  ·  costs 3 money"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]
-	return ""
+	var war := englisch_an
+	englisch_an = false
+	for p in [["x3.98 → x4.26", "x3,98 → x4,26"], ["[b]4.21 K[/b] von -1.10 Mio.", "[b]4,21 K[/b] von -1,10 Mio."], ["Preis x4.2. Los", "Preis x4,2. Los"], ["02.01. um 02:31 Uhr", "02.01. um 02:31 Uhr"], ["24.12.2026", "24.12.2026"],
+			["192.168.1.5:7000", "192.168.1.5:7000"], ["Version 1.1", "Version 1.1"], ["Zone 5. 3 Bäume", "Zone 5. 3 Bäume"], ["4,21 K", "4,21 K"]]:
+		if komma(p[0]) != p[1]:
+			englisch_an = war
+			return "komma %s -> %s" % [p[0], komma(p[0])]
+	englisch_an = true
+	var eng := komma("x3.98")
+	englisch_an = war
+	return "" if eng == "x3.98" else "komma englisch " + eng

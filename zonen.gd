@@ -217,6 +217,11 @@ func kennt(key: Vector2i) -> bool:
 
 ## site() stückweise bis zur Uhrzeit ende (Mikrosekunden): true, sobald das Ergebnis da ist. Am Stück dauert es bis 80 ms.
 func vorrechnen(key: Vector2i, ende: int) -> bool:
+	if ende > 0 and not _roh_cache.has(key):
+		for e in [Vector2(0.5, 0.5), Vector2.ZERO, Vector2.ONE, Vector2(0, 1), Vector2(1, 0), Vector2(-1, -1), Vector2(-1, 0.5), Vector2(0.5, -1)]:  # auch die Nachbarn, die site() fragt
+			var z: int = main.zone_at(Vector3(key.x + e.x, 0, key.y + e.y) * CELL)
+			if z > 0 and z <= main.MAX_ZONE and not main.funktionen.zonenleute.vorab_da(z):  # _blick_platz braucht ihn, am Stück 70 ms
+				return false
 	for d in [Vector2i.ZERO, Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1)]:
 		_roh(key + d, ende)
 		if not _roh_cache.has(key + d):
@@ -450,6 +455,15 @@ func masse(key: Vector2i) -> Array:
 	return out
 
 
+## Sucht die Landmarken, die weg_vom_ort(p) braucht, bis zur Uhrzeit ende (Mikrosekunden). true = alle da
+func ringsum_bekannt(p: Vector3, ende: int) -> bool:
+	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+	for i in 9:
+		if not vorrechnen(k0 + Vector2i(i % 3 - 1, i / 3 - 1), ende):
+			return false
+	return true
+
+
 ## main._spawn_random_special: Besondere Bäume nicht mitten in eine Landmarke setzen
 func weg_vom_ort(p: Vector3, r: float) -> Vector3:
 	if main.draussen:  # Update 149
@@ -539,14 +553,12 @@ func _stream(pp: Vector3, in_hoehle: bool) -> void:
 				best = k
 	if best.x == 999999:
 		return
-	var neu := 0  # erst die Orte ringsum ausrechnen (je Takt höchstens zwei), dann bauen: kein Ruckler
+	var ende := Time.get_ticks_usec() + 3000  # erst die Orte ringsum ausrechnen (je Bild höchstens 3 ms), dann bauen: kein Ruckler
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
-			if not _site_cache.has(best + Vector2i(dx, dz)):
-				site(best + Vector2i(dx, dz))
-				neu += 1
-				if neu >= 2:
-					return
+			if not _site_cache.has(best + Vector2i(dx, dz)) and not vorrechnen(best + Vector2i(dx, dz), ende):
+				scan_t = 0.0  # im nächsten Bild weiter
+				return
 	bloecke[best] = _bau_block(best)
 
 
@@ -577,10 +589,24 @@ func _abbau(k: Vector2i) -> void:
 	n.queue_free()
 
 
+## Update 224: die Orte aus prog.fk_platz (Goldschnäbel, Riesenpilz ...) sucht der Host erst später, sie standen manchmal halb in einer Landmarke
+func _verdeckt(s: Array) -> bool:
+	return main.funktionen != null and s[3].any(func(c): return main.funktionen.waldplatz.belegt(c[0], float(c[1]) - 1.5))
+
+
+## einfallort.ort_da: ein neuer Ort steht jetzt, die Blöcke ringsum gleich noch einmal bauen
+func neu_um(p: Vector3) -> void:
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var k := Vector2i(floori(p.x / CELL) + dx, floori(p.z / CELL) + dz)
+			if bloecke.has(k):
+				_abbau(k)
+
+
 func _bau_block(key: Vector2i) -> Node3D:
 	var m := masse(key)
 	var s := site(key)
-	if not s.is_empty() and s[1] == "blick" and _besetzt(s[0]):
+	if not s.is_empty() and (s[1] == "blick" and _besetzt(s[0]) or _verdeckt(s)):
 		s = []  # hier steht schon etwas (Musikant, Bauwerk ...)
 	if m.is_empty() and s.is_empty():
 		return null
@@ -713,6 +739,8 @@ func _ort_schlucht(o: Node3D) -> void:
 	for sz in [-0.82, 0.82]:  # Geländer: man fällt nicht runter
 		_kiste(o, Vector3(10.4, 1.1, 0.12), Vector3(0, FELS_H + 0.55, sz))
 	_teil(o, "Bach", Vector3.ZERO, PI / 2.0)  # der Bach läuft quer unter der Brücke durch
+	for sz in [-1.0, 1.0]:  # Update 224: an beiden Enden ein Tümpel, vorher hörte das Wasser eckig im Gras auf
+		_teil(o, "Tuempel", Vector3(0, 0.01, 5.0 * sz), sz).scale = Vector3(0.36, 1, 0.36)
 	bruecken.append([br, br.global_position, o.global_basis])
 
 
@@ -1138,7 +1166,7 @@ func ort_von(art: String, zone := 0) -> Array:
 			if absi(main.zone_at(mitte) - zone) > 1:
 				continue
 			var s := site(Vector2i(kx, kz))
-			if s.is_empty() or s[1] != art or main.zone_at(s[0]) != zone:
+			if s.is_empty() or s[1] != art or main.zone_at(s[0]) != zone or _verdeckt(s):
 				continue
 			if irgend.is_empty():
 				irgend = s

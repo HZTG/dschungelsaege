@@ -93,8 +93,8 @@ func still() -> void:
 	schild.visible = false
 
 
-## Einen Schritt zum Ziel (um Wände herum, wenn wand = true). true = da
-func geh(ziel: Vector3, v: float, delta: float, um_wand := false) -> bool:
+## Einen Schritt zum Ziel (um Wände herum). true = da
+func geh(ziel: Vector3, v: float, delta: float, um_wand := true) -> bool:
 	var hier := global_position
 	var weg := Vector3(ziel.x - hier.x, 0, ziel.z - hier.z)
 	if weg.length() < 0.12:
