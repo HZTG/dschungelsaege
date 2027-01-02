@@ -461,6 +461,14 @@ func ringsum_bekannt(p: Vector3, ende: int) -> bool:
 
 ## main._spawn_random_special: Besondere Bäume nicht mitten in eine Landmarke setzen
 func weg_vom_ort(p: Vector3, r: float) -> Vector3:
+	var __a := Time.get_ticks_usec()
+	var __r = _x_weg_vom_ort(p, r)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  zonen.weg_vom_ort"] = int(main.mt_log.get("  zonen.weg_vom_ort", 0)) + __k
+	return __r
+
+
+func _x_weg_vom_ort(p: Vector3, r: float) -> Vector3:
 	if main.draussen:  # Update 149
 		p = main.draussen.spaet.weg_davon(p, r)
 	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))

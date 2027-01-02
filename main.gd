@@ -2825,12 +2825,19 @@ func _blocked(p: Vector3, z: int, pflanzen := false) -> bool:
 
 ## Mauer am Rand der freien Zonen und Laster in jeder freien Zone
 func _rebuild_zone_stuff(uz: int) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__rebuild_zone_stuff(uz)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main._rebuild_zone_stuff"] = int(self.mt_log.get("  main._rebuild_zone_stuff", 0)) + __k
+
+
+func _x__rebuild_zone_stuff(uz: int) -> void:
 	if uz == built_zone:
 		return
 	built_zone = uz
 	get_tree().create_timer(4.0).timeout.connect(func():  # während alle feiern: der Platz der Waldleute drei Zonen weiter, sonst hielt das später beim Laufen das Bild an
 		if funktionen:
-			funktionen.zonenleute.ort(mini(MAX_ZONE, uz + 3)))
+			funktionen.zonenleute.ort_vorab(mini(MAX_ZONE, uz + 3)))
 	if wall_holder:
 		wall_holder.queue_free()
 	if truck_holder:
@@ -2858,6 +2865,13 @@ const HECKE_BLOCK := 12  # Stücke zu 6 m
 
 
 func _build_wall(r: float, color: Color, parent: Node) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__build_wall(r, color, parent)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main._build_wall"] = int(self.mt_log.get("  main._build_wall", 0)) + __k
+
+
+func _x__build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 50: die Mauer folgt dem krummen Zonenrand (r = Zonen-Abstand)
 	var stellen: Array = preload("res://zonentor.gd").hecke(self, r, draussen.wald.tor if draussen else null)
 	var n := stellen.size()
@@ -3727,6 +3741,13 @@ func _special_size(type: String) -> Vector2:
 
 
 func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp: float) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__make_special(id, type, boss, pos, mx, hp)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main._make_special"] = int(self.mt_log.get("  main._make_special", 0)) + __k
+
+
+func _x__make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp: float) -> void:
 	var sz := _special_size(type)
 	var r := sz.x
 	var h := sz.y
@@ -4255,6 +4276,14 @@ func _besonderer_frei(pos: Vector3, luft: float, z: int) -> bool:
 
 
 func _spawn_random_special(type: String, near := Vector3.INF) -> int:
+	var __a := Time.get_ticks_usec()
+	var __r = _x__spawn_random_special(type, near)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main._spawn_random_special"] = int(self.mt_log.get("  main._spawn_random_special", 0)) + __k
+	return __r
+
+
+func _x__spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var r := _special_size(type).x
 	var luft := r + (7.0 if type == "boss" else 3.0)
 	var pos := near
@@ -7407,6 +7436,13 @@ func kicked(msg: String) -> void:
 
 
 func _send_team(to: int, msg: String) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__send_team(to, msg)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main._send_team"] = int(self.mt_log.get("  main._send_team", 0)) + __k
+
+
+func _x__send_team(to: int, msg: String) -> void:
 	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies, blades, talents, season, season_earned]
 	if to == 0:
 		if funktionen and msg != "":
@@ -7420,6 +7456,13 @@ func _send_team(to: int, msg: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func sync_team(data: Array, msg: String) -> void:
+	var __a := Time.get_ticks_usec()
+	_x_sync_team(data, msg)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main.sync_team"] = int(self.mt_log.get("  main.sync_team", 0)) + __k
+
+
+func _x_sync_team(data: Array, msg: String) -> void:
 	if data.size() < 9:
 		return
 	if msg != "" and Time.get_ticks_msec() - last_click_ms < 2500:
@@ -7751,6 +7794,13 @@ func set_tree_hp(idx: int, hp: float) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func set_tree_states(ids: PackedInt32Array, st: int) -> void:
+	var __a := Time.get_ticks_usec()
+	_x_set_tree_states(ids, st)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main.set_tree_states"] = int(self.mt_log.get("  main.set_tree_states", 0)) + __k
+
+
+func _x_set_tree_states(ids: PackedInt32Array, st: int) -> void:
 	for i in ids:
 		if i >= 0 and i < t_pos.size():
 			t_state[i] = st
@@ -7760,6 +7810,13 @@ func set_tree_states(ids: PackedInt32Array, st: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func fell_tree(idx: int, dir: Vector3) -> void:
+	var __a := Time.get_ticks_usec()
+	_x_fell_tree(idx, dir)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main.fell_tree"] = int(self.mt_log.get("  main.fell_tree", 0)) + __k
+
+
+func _x_fell_tree(idx: int, dir: Vector3) -> void:
 	if idx < 0 or idx >= t_pos.size():
 		return
 	t_state[idx] = 0
@@ -7802,6 +7859,13 @@ func regrow(idx: int) -> void:
 ## Fuer Neue: welche Baeume schon weg oder angehauen sind
 @rpc("authority", "call_local", "reliable")
 func sync_forest(ids: PackedInt32Array, st: PackedByteArray, dids: PackedInt32Array, dhp: PackedFloat32Array) -> void:
+	var __a := Time.get_ticks_usec()
+	_x_sync_forest(ids, st, dids, dhp)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main.sync_forest"] = int(self.mt_log.get("  main.sync_forest", 0)) + __k
+
+
+func _x_sync_forest(ids: PackedInt32Array, st: PackedByteArray, dids: PackedInt32Array, dhp: PackedFloat32Array) -> void:
 	for k in mini(ids.size(), st.size()):
 		var i := ids[k]
 		if i >= 0 and i < t_pos.size():
@@ -9967,6 +10031,13 @@ func sync_market(m: Array, h: Array) -> void:
 
 
 func _set_carry_list(peer: int, lst: Array) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__set_carry_list(peer, lst)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main._set_carry_list"] = int(self.mt_log.get("  main._set_carry_list", 0)) + __k
+
+
+func _x__set_carry_list(peer: int, lst: Array) -> void:
 	carry_list[peer] = lst
 	var v := 0.0
 	for l in lst:
@@ -15796,6 +15867,13 @@ func confetti_at(pos: Vector3) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func sync_prog(d: Dictionary) -> void:
+	var __a := Time.get_ticks_usec()
+	_x_sync_prog(d)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in self: self.mt_log["  main.sync_prog"] = int(self.mt_log.get("  main.sync_prog", 0)) + __k
+
+
+func _x_sync_prog(d: Dictionary) -> void:
 	prog = d
 	boni_frisch()
 	if Time.get_ticks_msec() - last_click_ms < 2500:
@@ -19985,10 +20063,16 @@ func _fill_erfolge() -> void:
 	var done: Array = prog.get("erf", [])
 	overlay_title.text = "ERFOLGE  %d / %d" % [done.size(), ERFOLGE.size()]
 	var grid: GridContainer = guistil.raster(overlay_body, 3)
+	var n := 0
 	for nur in [true, false]:  # geschaffte zuerst
 		for e in ERFOLGE:
 			var got: bool = e[0] in done
 			if got == nur:
+				n += 1
+				if n > 15 and n % 5 == 0:  # was unter dem Rand liegt, kommt in den nächsten Bildern: alle auf einmal hielten das Bild 0,1 s an
+					await get_tree().process_frame
+					if not is_instance_valid(grid) or grid.is_queued_for_deletion():
+						return
 				var c: PanelContainer = guistil.kachel(grid, "", guistil.GOLD, ("✓ " if got else "") + e[1], e[2], [], "card_max" if got else "card_off")
 				c.custom_minimum_size.x = 270
 

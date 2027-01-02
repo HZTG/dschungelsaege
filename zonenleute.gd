@@ -157,8 +157,20 @@ const SICHT_MIN := 0.15
 
 
 func ort(z: int) -> Dictionary:
-	if _orte.has(z):
-		return _orte[z]
+	if not _orte.has(z):
+		_suche(z, INF)
+	return _orte[z]
+
+
+## Dasselbe im Voraus und in kleinen Stücken (am Stück hielt es das Bild bis zu 60 ms an)
+func ort_vorab(z: int) -> void:
+	if not _orte.has(z):
+		await _suche(z, 1500.0)
+
+
+## am_stueck: nach so vielen µs kommt erst das nächste Bild. INF = alles sofort, _orte[z] steht, wenn der Aufruf zurück ist
+func _suche(z: int, am_stueck: float) -> void:
+	var los := Time.get_ticks_usec()
 	var o := {"p": main._polar(z, z * 0.7, 0.6), "ry": 0.0, "d": [], "z": Vector3.ZERO}
 	var da := false
 	var luft := {}  # Update 196: jeder Platz wird für bis zu sechs Sichtweiten gefragt, die Suche hielt das Bild bis zu 3 Sekunden an
@@ -178,6 +190,9 @@ func ort(z: int) -> Dictionary:
 					var p: Vector3 = pt + quer * ab
 					if da:
 						break
+					if Time.get_ticks_usec() - los > am_stueck:
+						await get_tree().process_frame
+						los = Time.get_ticks_usec()
 					if sicht > 0.0:
 						if not luft.has(p):
 							luft[p] = _sicht(pt, quer * ab, [0.8, 0.55, 0.3] if z > 2 else [0.88, 0.76, 0.64, 0.52, 0.4, 0.28])
@@ -195,11 +210,17 @@ func ort(z: int) -> Dictionary:
 	for v in 400:
 		if o.d.size() >= 5:
 			break
+		if Time.get_ticks_usec() - los > am_stueck:
+			await get_tree().process_frame
+			los = Time.get_ticks_usec()
 		var w := rng.randf() * TAU
 		var p2: Vector3 = o.p + Vector3(cos(w), 0, sin(w)) * rng.randf_range(11.0, 28.0 + v * 0.06)
 		if _frei(p2, 0.6, z) and o.d.all(func(x): return p2.distance_to(x) > 7.0):
 			o.d.append(p2)
 	for v in 200:
+		if Time.get_ticks_usec() - los > am_stueck:
+			await get_tree().process_frame
+			los = Time.get_ticks_usec()
 		var w2 := rng.randf() * TAU
 		var p3: Vector3 = o.p + Vector3(cos(w2), 0, sin(w2)) * rng.randf_range(50.0, 70.0)
 		if _frei(p3, 0.6, z):
@@ -207,8 +228,8 @@ func ort(z: int) -> Dictionary:
 			break
 	if o.z == Vector3.ZERO:
 		o.z = o.d.back() if not o.d.is_empty() else o.p + Vector3(20, 0, 0)
-	_orte[z] = o
-	return o
+	if not _orte.has(z):  # inzwischen hat ihn jemand sofort gebraucht
+		_orte[z] = o
 
 
 ## Blumen und Gras lassen den Platz der Figur frei

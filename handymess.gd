@@ -206,6 +206,14 @@ func _campab() -> void:
 				RenderingServer.instance_set_layer_mask(g.get_instance(), g.layers)
 			for f in felder:
 				RenderingServer.instance_set_visible(f.inst, true)
+			var schatten := {}  # welche kleinen Sachen werfen noch Schatten?
+			for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+				var gr := (g.global_transform * g.get_aabb()).size
+				var tz = main.netze.teil_zu.get(g.get_instance_id())
+				if g.is_visible_in_tree() and not (tz and not tz.lose) and g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and maxf(gr.x, maxf(gr.y, gr.z)) < 0.6 and g.global_position.distance_to(cam.global_position) < 60.0 and not g is Label3D:
+					var ks: String = str(main.get_path_to(g)).left(40).rstrip("0123456789@") + (" " + g.mesh.resource_path.get_file() if g is MeshInstance3D and g.mesh else g.get_class())
+					schatten[ks] = int(schatten.get(ks, 0)) + 1
+			print("CAMPAB %s kleine Schatten %d: %s" % [wo, schatten.values().reduce(func(x, y): return x + y, 0), _oben(schatten, 40)])
 			print("CAMPAB %s q%d Durchsichtiges %d Aufrufe, Körper wach %d, Paare %d" % [wo, q, z[0] - ohne[0], Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS), Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS)])
 			if "--bilder" in args:
 				main.ui_root.visible = false

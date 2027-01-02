@@ -351,6 +351,12 @@ func _wege() -> void:
 	_stell(main.CENTER + Vector3(0, 0.3, 16), main.CENTER)
 	await _warte(8.0)
 	_bericht("ins Dorf")
+	var ek: Node = main.draussen.ecken
+	for i in ek.dinge.size():
+		if ek.dinge[i].node == null:
+			_tu("geheimer Ort %s" % ek.dinge[i].art, ek.errichten.bind(i))
+			await _warte(0.3)
+	_bericht("geheime Orte bauen", 12)
 	main.draussen.klima.force = ""
 	_tu("Regen", main.set_event.bind("regen", 40.0))
 	await _warte(20.0)

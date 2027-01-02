@@ -62,6 +62,7 @@ var acc := 0.0
 var frei_z := {}               # Zone -> Platz: hier sind die Büsche schon weg
 var such_acc := 0.0
 var alle: Array = []            # Mesh-Liste für eine Such-Runde
+var sucht := false             # Host: gerade läuft eine Suche
 var hoer_z := 0
 var hoer_t := 0.0
 var fenster_z := 1
@@ -102,34 +103,56 @@ func _frei(p: Vector3, z: int, r := 1.9) -> bool:
 
 ## Freier Fleck neben einem Trampelpfad: nah genug, dass man ihn beim Vorbeilaufen hört und sieht
 func suche(z: int, meshes: Array, breit := 1.9, platz_ := PLATZ) -> Array:
+	for i in _reihen(z).size() * main.TRAILS:
+		var o := _am_weg(z, i, meshes, breit, platz_)
+		if not o.is_empty():
+			return o
+	return []
+
+
+## Dasselbe in kleinen Stücken (am Stück hielt es das Bild 35 ms an): erst nur die Modelle ringsum, dann jedes Bild ein Weg
+func suche_sanft(z: int, meshes: Array, breit := 1.9, platz_ := PLATZ) -> Array:
+	var nah := []
+	for i in meshes.size():
+		if i % 400 == 0:
+			await get_tree().process_frame
+		if is_instance_valid(meshes[i]) and meshes[i].is_inside_tree() and absi(main.zone_at(meshes[i].global_position) - z) <= 1:
+			nah.append(meshes[i])
+	for i in _reihen(z).size() * main.TRAILS:
+		await get_tree().process_frame
+		var o := _am_weg(z, i, nah, breit, platz_)
+		if not o.is_empty():
+			return o
+	return []
+
+
+func _reihen(z: int) -> Array:
+	return [0.78, 0.86, 0.92, 0.7, 0.62] if z == 1 else [0.45, 0.35, 0.55, 0.65, 0.28, 0.75, 0.2, 0.85, 0.5, 0.4, 0.6, 0.3, 0.7, 0.24, 0.8, 0.14, 0.92]
+
+
+func _am_weg(z: int, nr: int, meshes: Array, breit: float, platz_: AABB) -> Array:
+	var q: float = lerpf(main.ZR[z - 1], main.ZR[z], _reihen(z)[nr / main.TRAILS])
+	var k: int = (z * 3 + nr) % main.TRAILS
+	var r := q
+	var a: float = main.trail_angle(k, r)
+	for n in 3:
+		r = main._eucl_c(main._at_q(a, q))
+		a = main.trail_angle(k, r)
+	var weg: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
 	var probe := Node3D.new()
 	main.add_child(probe)
 	var out := []
-	for fr in ([0.78, 0.86, 0.92, 0.7, 0.62] if z == 1 else [0.45, 0.35, 0.55, 0.65, 0.28, 0.75, 0.2, 0.85, 0.5, 0.4, 0.6, 0.3, 0.7, 0.24, 0.8, 0.14, 0.92]):
-		var q: float = lerpf(main.ZR[z - 1], main.ZR[z], fr)
-		for i in main.TRAILS:
-			var k: int = (z * 3 + i) % main.TRAILS
-			var r := q
-			var a: float = main.trail_angle(k, r)
-			for n in 3:
-				r = main._eucl_c(main._at_q(a, q))
-				a = main.trail_angle(k, r)
-			var weg: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
-			for off in [4.6, -4.6, 5.6, -5.6, 7.0, -7.0, 8.5, -8.5, 10.0, -10.0] + ([12.0, -12.0, 14.0, -14.0, 16.0, -16.0] if breit > 1.9 else []):  # im dichten Wald (Zone 9) steht das Haus weiter weg
-				var p: Vector3 = main._flat(weg + Vector3(-sin(a), 0, cos(a)) * float(off))
-				if not _frei(p, z, breit) or breit > 1.9 and (absf(float(off)) < breit + 3.0 or pos(z) != Vector3.INF and pos(z).distance_to(p) < 25.0):  # Häuser (bandsuche.gd) brauchen mehr Platz
-					continue
-				var zu: Vector3 = main._flat(weg) - p
-				probe.position = p
-				probe.rotation.y = atan2(-zu.x, -zu.z)
-				if not meshes.is_empty() and not main.stationen._treffer(probe, meshes, platz_).is_empty():
-					continue
-				out = [snappedf(p.x, 0.01), snappedf(p.z, 0.01), snappedf(probe.rotation.y, 0.001)]
-				break
-			if not out.is_empty():
-				break
-		if not out.is_empty():
-			break
+	for off in [4.6, -4.6, 5.6, -5.6, 7.0, -7.0, 8.5, -8.5, 10.0, -10.0] + ([12.0, -12.0, 14.0, -14.0, 16.0, -16.0] if breit > 1.9 else []):  # im dichten Wald (Zone 9) steht das Haus weiter weg
+		var p: Vector3 = main._flat(weg + Vector3(-sin(a), 0, cos(a)) * float(off))
+		if not _frei(p, z, breit) or breit > 1.9 and (absf(float(off)) < breit + 3.0 or pos(z) != Vector3.INF and pos(z).distance_to(p) < 25.0):  # Häuser (bandsuche.gd) brauchen mehr Platz
+			continue
+		var zu: Vector3 = main._flat(weg) - p
+		probe.position = p
+		probe.rotation.y = atan2(-zu.x, -zu.z)
+		if not meshes.is_empty() and not main.stationen._treffer(probe, meshes, platz_).is_empty():
+			continue
+		out = [snappedf(p.x, 0.01), snappedf(p.z, 0.01), snappedf(probe.rotation.y, 0.001)]
+		break
 	main.remove_child(probe)
 	probe.queue_free()
 	return out
@@ -137,15 +160,20 @@ func suche(z: int, meshes: Array, breit := 1.9, platz_ := PLATZ) -> Array:
 
 ## Host: pro Runde höchstens eine Zone, damit nichts ruckelt
 func _host_platz() -> void:
-	var o := orte().duplicate()
-	for z in range(1, main.unlocked_zone + 1):
-		if z > main.MAX_ZONE or o.has(str(z)):
+	if sucht:
+		return
+	for z in range(1, mini(main.unlocked_zone, main.MAX_ZONE) + 1):
+		if orte().has(str(z)):
 			continue
+		sucht = true
 		if alle.is_empty():
 			alle = main.find_children("*", "MeshInstance3D", true, false)
-		o[str(z)] = suche(z, alle)
+		var l: Array = await suche_sanft(z, alle)
+		sucht = false
+		var o := orte().duplicate()
+		o[str(z)] = l
 		main.prog["musiker"] = o
-		if o[str(z)].size() == 3:
+		if l.size() == 3:
 			fk.pflanzen_neu(pos(z))
 		if z == mini(main.unlocked_zone, main.MAX_ZONE):
 			alle = []
@@ -156,6 +184,13 @@ func _host_platz() -> void:
 # ---------------------------------------------------------------- Figur bauen
 
 func _bauen(z: int) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__bauen(z)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  musikanten._bauen"] = int(main.mt_log.get("  musikanten._bauen", 0)) + __k
+
+
+func _x__bauen(z: int) -> void:
 	var o: Array = orte()[str(z)]
 	if frei_z.get(z) != pos(z):  # Büsche, die schon standen, bevor der Platz bekannt war (Mitspieler, alter Spielstand)
 		frei_z[z] = pos(z)
@@ -167,6 +202,14 @@ func _bauen(z: int) -> void:
 
 ## Figur mit Instrument und Ton, im Wald und als Vorgruppe auf dem Platz (konzertschau.gd)
 func figur_bauen(z: int, eltern: Node, ort_: Vector3, dreh: float) -> Dictionary:
+	var __a := Time.get_ticks_usec()
+	var __r = _x_figur_bauen(z, eltern, ort_, dreh)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  musikanten.figur_bauen"] = int(main.mt_log.get("  musikanten.figur_bauen", 0)) + __k
+	return __r
+
+
+func _x_figur_bauen(z: int, eltern: Node, ort_: Vector3, dreh: float) -> Dictionary:
 	var L: Array = LEUTE[z]
 	var n := Node3D.new()
 	n.name = "Musikant%d" % z
@@ -307,6 +350,13 @@ func _haende(z: int) -> Array:
 
 
 func _spielen(z: int, ab_s: float) -> void:
+	var __a := Time.get_ticks_usec()
+	_x__spielen(z, ab_s)
+	var __k := Time.get_ticks_usec() - __a
+	if __k > 800 and "mt_log" in main: main.mt_log["  musikanten._spielen"] = int(main.mt_log.get("  musikanten._spielen", 0)) + __k
+
+
+func _x__spielen(z: int, ab_s: float) -> void:
 	for h in da[z].haende:
 		h.i = 0
 	da[z].pause = PAUSE_S
