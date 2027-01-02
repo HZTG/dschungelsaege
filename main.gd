@@ -23517,6 +23517,7 @@ func _build_lava(p: Vector3, r: float) -> void:
 
 func _make_bat(c: Vector3, a: float, r: float, sp: float) -> Dictionary:
 	var n := Node3D.new()
+	n.position = c  # Update 224: sonst lagen alle, bis man in ihre Höhle kam, auf einem Haufen im Wald
 	add_child(n)
 	var body := MeshInstance3D.new()
 	body.mesh = glb_mesh("res://models/minen.glb", "Fledermaus")
