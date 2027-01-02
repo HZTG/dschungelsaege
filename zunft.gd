@@ -105,7 +105,7 @@ func rolle_tat(peer: int, k: String, amount: float) -> void:
 		rol[nm] = mine
 		main.prog.rol = rol
 		aufgabe_fx.rpc(peer, k, a[1], geld)
-		main._send_team(0, "%s hat die %s-Aufgabe geschafft: %s!" % [nm, rolle_name(k), a[1]])
+		main._send_freunde("%s hat die %s-Aufgabe geschafft: %s!" % [nm, rolle_name(k), a[1]])
 
 
 @rpc("authority", "call_local", "reliable")

@@ -25,7 +25,8 @@ const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGESBONUS", "Holzpreise:", "NEU 
 ## Update 178: in Zone 1 kamen alle zehn Sekunden Meldungen. Das hier zählt weiter mit, sagt es aber erst ab Zone 2
 const AB_ZONE_2 := ["NEUER REKORD", "TAGESBONUS", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "Holzqualität:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
-	"Freunde im selben WLAN", "ERFOLG:"]
+	"Freunde im selben WLAN", "Hochzeitsringe", "voll Sägemehl", "neue Tiere eingezogen", "Die Jahreszeit wechselt"]
+## Was man bekommen hat (Erfolg, Tagesbonus einmal am Tag, Opas Lohn), steht absichtlich nicht hier: sonst erfuhr man vier von fünf nie.
 ## Update 178: Nettes, das ständig passiert. Davon kommt alle fünf Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
 const BEIWERK := ["NEUER REKORD", "Holzqualität:", "DOMINO x", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
 	"Opas Axt hat sich", " und arbeitet etwas schneller", "Eure Axt", " zerlegt: +", "Aus dem Fund werden Axtsplitter",
@@ -52,7 +53,7 @@ const KURZ_S := 60.0
 ## mit Abstand, das Nützlichste (weiter vorn) zuerst. Neue Hinweise, die nach einer Zone kommen, hier eintragen.
 const NACH_KURZ := ["GOLDBAUM", "WALD-ENT", "JUWELENBAUM", "BOSSALARM", "Folge den Pfeilen am Boden!", "Der wandernde Händler", "glüht ein Baum im Morgenrot", "das Maßband ein", "kichert im Gebüsch"]  # bald vorbei, danach fällt es weg
 const NACH_ZONE := ["Neue Bauplätze im Camp:", "Neuer Bauplatz im Camp:", "NEUER BAUPLATZ: ", "NEU: Die Mine", "NEU: Mine Etage", "NEU: In der Schmiede", "NEU IM CAMP: ", "Die Glückskarte liegt", "steht ein neues Fragezeichen",
-	"schnüffelt ein Schweinchen", "Heute steht im Camp etwas Komisches", "Ein Glühwürmchen fliegt"]
+	"schnüffelt ein Schweinchen", "Heute steht im Camp etwas Komisches", "Heute ist Fest auf der Festwiese", "schnieft sehr laut", "Ein Glühwürmchen fliegt"]
 const NACH_DAUER := 300.0   # so lange nach dem Öffnen wird verteilt
 const NACH_ABSTAND := 30.0
 const NACH_KURZ_S := 90.0
@@ -198,12 +199,6 @@ func _nach() -> Array:
 
 
 func klein(t: String) -> void:
-	var tm_g := gezaehlt
-	_klein0(t)
-	print("TM ", "zeigt " if gezaehlt > tm_g else "weg ", int(main.zeit_tm()), " ", t)
-
-
-func _klein0(t: String) -> void:
 	if _selbst_gekauft(t) or SIEHT_MAN.any(func(n): return n in t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _spaeter(t, [t]) or _gebremst(t):
 		return
 	_klein(t)
@@ -301,7 +296,6 @@ func zone_weg() -> void:
 
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
-	print("TM DA ", int(main.zeit_tm()), " ", d.art, " | ", d.titel, " | ", d.text, " | ", d.zeile)
 	if not "Holz verkauft" in d.text:
 		gezaehlt += 1
 	d.n = 1
@@ -665,7 +659,8 @@ func selbsttest() -> Array:
 	klein("Der WÄCHTER von Zone 3 ist gefallen!")
 	klein("Ein Affe hat Mia ein Holz geklaut!")
 	klein("Ein Affe hat Tom ein Holz geklaut!")
-	if schlange.size() != 2:
+	klein("Opas Auftrag geschafft! +5 Geld.")
+	if schlange.size() != 3:
 		f.append("meldungen: Wichtiges oder Eiliges falsch %s" % [schlange])
 	schlange = []
 	bei = merk[3]

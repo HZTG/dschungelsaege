@@ -9,9 +9,6 @@ static func posen(m: Node, teil: String) -> void:
 	m.unlocked_zone = m.MAX_ZONE
 	if m.draussen.neu:
 		m.draussen.neu.daten()["t"] = 99999.0
-	if teil == "meinung":
-		_meinung(m)
-		return
 	if teil == "platz":  # findet jeder wilde Ort in einer neuen Welt noch einen Platz?
 		m.shot_posen.append(["platz", func():
 			await m.get_tree().create_timer(30.0).timeout
@@ -268,38 +265,3 @@ static func _hoehe(m: Node, wer: String, p: Vector3, r: float) -> void:
 			was = "SCHWEBT"
 		if was != "":
 			print("SCHAU %s %s %s y=%.2f bis %.2f" % [wer, was, m.get_path_to(a[0]), w.position.y, w.end.y])
-
-
-static func _meinung(m: Node) -> void:
-	var c: Vector3 = m._flat(m.CENTER)
-	var hin := func(p: Vector3, z: Vector3, ego: bool, zeit: float, wetter: String, warte: float):
-		m.world_event = ""
-		m.day_time = zeit
-		m.draussen.klima.force = wetter
-		m._pose(p + Vector3(0, 0.3, 0), z, -0.12)
-		if not ego:
-			m.local_player.toggle_view()
-		m.zonen.sofort(p)
-		await m.get_tree().create_timer(warte).timeout
-		var kp: Vector3 = m.local_player.cam.global_position
-		for id in RenderingServer.instances_cull_aabb(AABB(kp - Vector3.ONE * 1.5, Vector3.ONE * 3.0), m.get_world_3d().scenario):
-			var h := instance_from_id(id) as MeshInstance3D
-			if h and h.mesh:
-				print("NAH %s %s %s" % [m.get_path_to(h), h.mesh.resource_name, h.global_transform * h.get_aabb()])
-	for w in [["tag", 0.45, "trocken"], ["nacht", 0.95, "trocken"], ["regen", 0.45, "regen"]]:
-		for k in 4:
-			var d := Vector3.FORWARD.rotated(Vector3.UP, k * PI / 2.0 + 0.2)
-			m.shot_posen.append(["%s_dorf%d" % [w[0], k], hin.bind(c + d * 9.0, c + d * 40.0, k % 2 == 1, w[1], w[2], 4.0)])
-		for z in [1, 3, 5, 18]:
-			var q: float = lerpf(m.ZR[z - 1], m.ZR[z], 0.5)
-			var r: float = m.ZR[0]
-			while r < m.ZR[25] * 1.3 and m._dist_c(m.zonen._weg_punkt(0, r)) < q:
-				r += 1.0
-			for ego in [true, false]:
-				m.shot_posen.append(["%s_z%02d_%s" % [w[0], z, "ego" if ego else "hinten"], hin.bind(m.zonen._weg_punkt(0, r), m.zonen._weg_punkt(0, r + 15.0), ego, w[1], w[2], 4.0)])
-	for l in m.find_children("*", "MeshInstance3D", true, false):
-		if str(l.name) in ["Opa", "_Opa", "_Baeckerin", "_Ausrufer"]:
-			m.shot_posen.append(["leute_%s" % str(l.name).to_lower().lstrip("_"), func():
-				var p: Vector3 = l.global_position
-				var v: Vector3 = -l.global_basis.z.normalized()
-				await hin.call(m._flat(p) + v * 1.2, p, false, 0.45, "trocken", 3.0)])

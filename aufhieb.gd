@@ -411,6 +411,8 @@ func _weg(key: String) -> void:
 	da.erase(key)
 	if d.eigen and is_instance_valid(d.n):
 		d.n.queue_free()
+	elif is_instance_valid(d.koerper):  # das Päckchen bleibt liegen, der Körper kommt beim nächsten Mal neu (sonst stapeln sie sich)
+		d.koerper.queue_free()
 
 
 func _process(delta: float) -> void:

@@ -635,7 +635,7 @@ func _rucksack_zeigen(wo: String) -> void:
 		main._set_cfg("rucksack_da", true)
 	elif wo == "spiel" and not rucksack_zeigen and not mehr and not main.my_inv.is_empty() and (main.tutor == null or int(main.cfg.get("tut", 0)) >= main.tutor.basis):
 		rucksack_zeigen = true
-		main.notify_local("Dein Rucksack hat jetzt einen eigenen Knopf. Er leuchtet unten links neben der Leiste.")
+		main.notify_local("Dein Rucksack ist der Knopf unten links neben der Leiste. Er leuchtet.")
 
 
 ## Schleichen bleibt an, bis man noch einmal tippt. Ist sein Knopf weg (Laster, Boot, Huckepack), käme man nicht mehr heraus
