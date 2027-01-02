@@ -1,0 +1,22 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 223350  ms: 16943
+Welt gebaut in 30746 ms
+PROBE --grossmoment=affe true
+MELD 0.0 klein |  | Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+MELD 0.0 klein |  | Neuer Fensterlook: Stein! Einstellungen, Reiter Anzeige.
+MELD 0.0 klein |  | Lumberjack0 hat etwas entdeckt: Berta und Bruno! +13 Geld
+MELD 0.0 klein |  | Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt.
+MELD 0.0 klein |  | Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.
+MELD 0.1 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 9! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 0.4 klein |  | Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp.
+MELD 2.0 klein |  | Das Exportluftschiff ist gelandet! Es kauft 34 x Nebelholz zum DREIFACHEN Preis (3 Minuten).
+MELD 4.0 klein |  | Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben.
+MELD 4.0 klein |  | BOSSALARM in einer alten Zone! Kokoskanone ist in Zone 3 aufgewacht. Er ist zäh, aber er lohnt sich!
+MELD 5.0 klein |  | Ein JUWELENBAUM ist in Zone 8 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+MELD 5.0 klein |  | BÖRSENGLOCKE!  Bananenholz ist plötzlich x1.60 wert. Schnell verkaufen!
+MELD 5.4 klein |  | Holzmarkt: Bananenholz ist gerade heiß begehrt (x1.35)!
+MELD 7.0 klein |  | Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!
+MELD 7.0 gross | DSCHUNGELREGEN | Überall sprießen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.
+FERTIG code=124 sekunden=480
