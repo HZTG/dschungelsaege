@@ -915,6 +915,8 @@ func _geschafft(i: int) -> void:
 		lf.lohn(str(schritte[i][3]))
 		holz_holen = holz_holen and str(schritte[i][3]) != "store"
 		main.cfg.tut = i + 1 if i + 1 < basis else FERTIG
+		if holz_holen and str(schritte[i][3]) == "carry":  # das Holz ist fürs Lager: nicht noch einmal "Ab in den grünen Kreis" sagen, sonst verkauft man es wieder
+			main.cfg.tut = _nr("store")
 	else:
 		_gesehen().append(_schluessel(schritte[i]))
 		hinweis = -1
