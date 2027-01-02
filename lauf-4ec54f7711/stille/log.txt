@@ -1,0 +1,21 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 223350  ms: 8833
+Welt gebaut in 20028 ms
+PROBE --grossmoment=stille true
+MELD 0.0 klein |  | Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+MELD 0.0 klein |  | Neuer Fensterlook: Stein! Einstellungen, Reiter Anzeige.
+MELD 0.0 klein |  | Lumberjack83 hat etwas entdeckt: Berta und Bruno! +13 Geld
+MELD 0.0 klein |  | Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt.
+MELD 0.0 klein |  | Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.
+MELD 0.1 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 9! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 0.4 klein |  | Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp.
+MELD 2.0 klein |  | Das Exportluftschiff ist gelandet! Es kauft 36 x Orchideenholz zum DREIFACHEN Preis (3 Minuten).
+MELD 4.0 klein |  | Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben.
+MELD 4.0 klein |  | BOSSALARM! Opa Eiche ist in Zone 8 erwacht! Alle hin, sonst heilt er sich!
+MELD 5.0 klein |  | Ein JUWELENBAUM ist in Zone 8 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+MELD 5.0 klein |  | BÖRSENGLOCKE!  Teak ist plötzlich x1.60 wert. Schnell verkaufen!
+MELD 5.4 klein |  | Holzmarkt: Teak ist gerade heiß begehrt (x1.35)!
+MELD 7.0 klein |  | Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!
+FERTIG code=124 sekunden=480
