@@ -320,6 +320,8 @@ func _dinge_bauen() -> void:
 	var je := {}
 	for s in stellen:
 		var me: Mesh = _netz(s[0])
+		if s[0] == "Waescheleine":  # Update 223: die Wäsche selbst hängt extra, bei Regen wird sie hereingeholt
+			me = preload("res://regenleute.gd").teilen(me)[0]
 		var o: Vector3 = (s[2] as Transform3D).origin
 		var q := _stueck(o)
 		if not je.has(q):

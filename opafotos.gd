@@ -79,7 +79,7 @@ func passt(i: int, cam: Transform3D) -> Array:
 func takt(an: bool) -> void:
 	if not an:
 		return
-	if multiplayer.is_server() and not _s().has("i") and float(n.daten().get("t", 0.0)) >= float(fach().get("ab", 0.0)):
+	if multiplayer.is_server() and not _s().has("i") and float(n.daten().get("t", 0.0)) >= float(fach().get("ab", 0.0)) and not n.main.ereignisse.ruht():
 		_hinlegen()
 	var s := _s()
 	var hier: bool = s.has("i") and int(s.st) == 0
@@ -115,7 +115,7 @@ func _hinlegen() -> void:
 		if weit > 25.0 and weit < bei_:
 			best = p
 			bei_ = weit
-	if best == Vector3.INF:
+	if best == Vector3.INF or not n.main.ereignisse.darf("foto:%d" % i):
 		return
 	fach()["i"] = i
 	fach()["p"] = [snappedf(best.x, 0.1), snappedf(best.z, 0.1)]

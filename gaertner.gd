@@ -57,7 +57,7 @@ func _neu_() -> void:
 
 
 func _process(delta: float) -> void:
-	if main == null or not main.in_game or main.prog.is_empty() or main.local_player == null or not main.draussen.verborgen.offen(LABY):
+	if main == null or not main.in_game or main.prog.is_empty() or main.local_player == null or not main.draussen.verborgen.steht(LABY):
 		return
 	uhr += delta
 	if multiplayer.is_server():
