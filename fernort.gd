@@ -53,7 +53,12 @@ func offen() -> bool:
 
 ## Steht der Ort heute im Wald? (fundplan.gd, nur die fern_*.gd)
 func liegt_heute() -> bool:
-	return alle or not str(get_script().resource_path).begins_with("res://fern_") or main.fundplan.da("fern_" + art, wild, node.position)
+	return alle or not str(get_script().resource_path).begins_with("res://fern_") or wartet() or main.fundplan.da("fern_" + art, wild, node.position)
+
+
+## Angefangen und nur über mehrere Camp-Tage zu schaffen? Dann bleibt der Ort da, bis es fertig ist, sonst käme nie jemand ans Ende
+func wartet() -> bool:
+	return false
 
 
 func bauen() -> void:
@@ -154,6 +159,7 @@ func _process(delta: float) -> void:
 		drin = Node3D.new()
 		node.add_child(drin)
 		aufbau()
+		main.unterholz.platz_da(node.position, radius)
 	elif drin and weit > SICHT + 30.0:
 		_abbau()
 	if drin:

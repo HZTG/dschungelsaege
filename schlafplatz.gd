@@ -79,7 +79,7 @@ func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.prog.is_empty() or main.local_player == null or main.draussen == null:
 		return
 	uhr += delta
-	var da := laeuft() and ort_da()
+	var da := (laeuft() or not liege.is_empty()) and ort_da()   # liegt schon jemand, hält ein offener Tipp von Lumi die Nacht nicht an
 	var spieler := alle_spieler()
 	for i in liege.keys():
 		if not spieler.has(i) and i > 0:   # unter 0 nur in der Prüfung

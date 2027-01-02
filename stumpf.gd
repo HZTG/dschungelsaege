@@ -216,6 +216,8 @@ func _holz_weg(s: int, o: Vector3, weit: float) -> void:
 		main.wood_store += lager.size()
 		main._send_team(0, "")
 		buendel_fx.rpc(o, PackedInt32Array(lager))
+	if main._player(s) == null:   # mitten im Zug gegangen
+		return
 	if da.size() > lager.size():
 		main._tell(s, "Rucksack und Holzlager sind voll. Der Rest bleibt liegen.")
 	elif not lager.is_empty():  # alles andere sieht man
@@ -732,6 +734,21 @@ func posen() -> void:
 			foto = -1.0
 			req_haken(b[0])
 			await get_tree().create_timer(bild[1]).timeout])
+	for bild in [["ich_ramm", 0.22], ["ich_zug", 0.56], ["ich_ruck", 0.88]]:  # mit eigenen Augen
+		main.shot_posen.append(["stumpf_haken_" + bild[0], func():
+			main.day_time = 0.45
+			var o: Vector3 = main._at_q(main.trail_angle(1, lerpf(main.ZR[1], main.ZR[2], 0.4)), lerpf(main.ZR[1], main.ZR[2], 0.4))
+			var b: Array = main._trees_near(o, 45.0)
+			b.sort_custom(func(a, c): return main.tree_pos(a).distance_squared_to(o) < main.tree_pos(c).distance_squared_to(o))
+			main.set_tree_states(PackedInt32Array([b[0]]), 1)
+			main._pose(main.tree_pos(b[0]) + (o - main.tree_pos(b[0])).normalized() * (main.tree_r(b[0]) + 1.3), main.tree_pos(b[0]), -0.45)
+			main.local_player.cam.current = true
+			for z in zieht.values():
+				z[0].queue_free()
+			zieht.clear()
+			haken_fx(b[0], main._my_id(), PackedInt32Array())
+			foto = bild[1]
+			await get_tree().create_timer(1.0).timeout])
 	main.shot_posen.append(["stumpf_wachsen", func():
 		main.unlocked_zone = maxi(2, main.unlocked_zone)
 		var o: Vector3 = main._at_q(main.trail_angle(1, lerpf(main.ZR[1], main.ZR[2], 0.4)), lerpf(main.ZR[1], main.ZR[2], 0.4))

@@ -726,9 +726,9 @@ const SPASS_TIPPS := [
 	["aufhieb", "Tipp: Schatzkisten, Truhen und Geschenke kannst du mit der Axt aufschlagen. Vier Hiebe, dann fliegt der Deckel."],
 	["riesen217", "Tipp: Irgendwo am Waldweg steht ein Wanderriese. Hackt ihn zusammen um, danach könnt ihr bis zum nächsten Tag auf ihm herumlaufen."],
 	["riesen217", "Tipp: Auf einem gefallenen Riesen ziehen winzige Leute ein. Sie streiten sich um die besten Plätze. Schlichte, dann werden ihre Häuser schön."],
-	["lichtung216", "Tipp: Die wandernde Lichtung steht jeden Tag woanders. In der Mitte liegt immer etwas Neues. Halt im Wald die Augen offen!"],
+	["lichtung216", "Tipp: Ab und zu steht irgendwo im Wald die wandernde Lichtung. In der Mitte liegt immer etwas Neues. Halt die Augen offen!"],
 	["nachtglut", "Tipp: Nachts leuchten im Wald Pflanzen. Lauf mitten durch: Zwölf verschiedene spielen dir ein Lied."],
-	["nachtregie", "Tipp: Jede Nacht passiert im Wald etwas anderes. Sei leise und hör hin, dann findest du es."],
+	["nachtregie", "Tipp: In manchen Nächten ist im Wald etwas los. Sei leise und hör hin, dann findest du es."],
 	["schlafwandler", "Tipp: Ein Schlafwandler wacht auf, wenn du rennst oder er auf einen Ast tritt. Freunde räumen den Weg frei."],
 	["gespenst", "Tipp: Gespenst Bettina hat Angst vor Menschen. Geh langsam, und erschreck dich, wenn sie Buh macht."],
 	["polarlicht", "Tipp: Wo das Polarlicht den Boden berührt, wächst Himmelsgemüse. Es gibt sechs Sorten."],
@@ -1189,10 +1189,10 @@ func frei_halten(p: Vector3) -> bool:
 
 
 ## Pflanzen rund um einen neuen Ort neu setzen lassen (main baut fehlende Blöcke in der Nähe von selbst wieder auf)
-func pflanzen_neu(p: Vector3) -> void:
+func pflanzen_neu(p: Vector3, r := 6.0) -> void:
 	main.pflanz_stand += 1
-	for x in [-6.0, 6.0]:
-		for z in [-6.0, 6.0]:
+	for x in [-r, r]:
+		for z in [-r, r]:
 			var k := Vector2i(floori((p.x + x) / main.CHUNK), floori((p.z + z) / main.CHUNK))
 			for mmi in main.plant_vis.get(k, []):
 				mmi.queue_free()

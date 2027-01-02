@@ -216,7 +216,7 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	for w in [["duenn", 1, 3], ["dick", 2, 6]]:
+	for w in [["duenn", 1, 3], ["dick", 2, 6], ["ich", 2, 6]]:
 		main.shot_posen.append(["stumpfsitz_" + w[0], func():
 			main.day_time = 0.45
 			main.draussen.klima.force = "trocken"
@@ -231,7 +231,10 @@ func posen() -> void:
 			var v: Vector3 = (o - main.tree_pos(i)).normalized()
 			main._pose(main.tree_pos(i) + v * (main.tree_r(i) + 1.2), main.tree_pos(i), -0.25)
 			main._set_carry_list(main._my_id(), range(int(w[2])).map(func(_k): return [2, 1.0, 1]))
-			aussen(main.tree_pos(i) + v.rotated(Vector3.UP, 0.5) * (main.tree_r(i) + 4.2) + Vector3(0, 1.8, 0), main.tree_pos(i) + Vector3(0, 0.8, 0))
+			if w[0] == "ich":
+				main.local_player.cam.current = true
+			else:
+				aussen(main.tree_pos(i) + v.rotated(Vector3.UP, 0.5) * (main.tree_r(i) + 4.2) + Vector3(0, 1.8, 0), main.tree_pos(i) + Vector3(0, 0.8, 0))
 			await get_tree().create_timer(1.5).timeout
 			main.local_player.global_position = main.tree_pos(i) + v * (main.tree_r(i) + 1.0) + Vector3(0, 0.1, 0)
 			ms.clear()

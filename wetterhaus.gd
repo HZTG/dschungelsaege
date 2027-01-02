@@ -109,6 +109,7 @@ func ziehen() -> String:
 	var k: String = str(main.prog.get("wetterstation", {}).get("k", ""))
 	if not main.EVENTS.has(k):
 		k = _los()
+		daten("wetterstation")["k"] = k   # was die Uhr erlaubt, kommt auch
 	if not fest and not main.ereignisse.frei:
 		main.event_acc = 10.0
 		if k != "" and not (k == "finsternis" and (main.day_time < 0.27 or main.day_time > 0.72)) and main.ereignisse.darf("welt:" + k, k in GROSS):
@@ -124,13 +125,15 @@ func ziehen() -> String:
 
 
 func _los() -> String:
-	var l: Array = main.ereignisse.waehle("welt", main.EVENTS.keys().filter(func(a): return not a in GROSS or main.ereignisse.rest(true) < 600.0))
+	var alle: Array = main.EVENTS.keys().filter(func(a): return a != "ausbruch" or main.unlocked_zone >= main.VULKAN_ZONE)
+	var l := alle
+	if not main.ereignisse.frei:   # kurz vor ihrer Zeit gehen die großen vor, sonst ziehen nur die kleinen
+		l = main.ereignisse.waehle("welt", GROSS.filter(func(a): return a in alle)) if main.ereignisse.rest(true) < 600.0 else []
+		if l.is_empty():
+			l = main.ereignisse.waehle("welt", alle.filter(func(a): return not a in GROSS))
 	if l.is_empty():
 		return ""
-	var k: String = l.pick_random()
-	if k == "ausbruch" and main.unlocked_zone < main.VULKAN_ZONE:
-		k = "erdbeben"
-	return k
+	return l.pick_random()
 
 
 func ereignis_in() -> float:
@@ -145,11 +148,19 @@ func _host(delta: float) -> void:
 	var w := daten("wetterstation")
 	if not main.EVENTS.has(str(w.get("k", ""))):
 		w["k"] = _los()
+	var bald: bool = main.ereignisse.rest(true) < 600.0
+	if not fest and not main.ereignisse.frei and (str(w.k) in GROSS) != bald:   # die großen kamen sonst fast nie dran: in den zehn Minuten vor ihrer Zeit gehen sie vor
+		var g := _los()
+		if (g in GROSS) == bald:
+			w["k"] = g
+			w["um"] = 0.0
 	var um: float = jetzt() + float(main.event_acc) + (float(main.event_left) if main.world_event != "" else 0.0)
 	if not fest and not main.ereignisse.frei:
 		um = maxf(um, jetzt() + main.ereignisse.rest(str(w.k) in GROSS) + 60.0)
 	var dz := fposmod(float(main.day_time) + (um - jetzt()) / main.DAY_SECONDS, 1.0)
-	if str(w.k) == "finsternis" and (dz < 0.27 or dz > 0.78):  # nachts gibt es keine Sonnenfinsternis (main macht Nebel daraus)
+	if str(w.k) == "finsternis" and (dz < 0.27 or dz > 0.72) and not fest and not main.ereignisse.frei:   # sie wartet auf den Morgen
+		um += fposmod(0.28 - dz, 1.0) * main.DAY_SECONDS
+	elif str(w.k) == "finsternis" and (dz < 0.27 or dz > 0.78):  # nachts gibt es keine Sonnenfinsternis (main macht Nebel daraus)
 		w["k"] = "nebel"
 		w["um"] = 0.0
 	if absf(um - float(w.get("um", 0.0))) > (8.0 if fest or main.ereignisse.frei else 50.0):
