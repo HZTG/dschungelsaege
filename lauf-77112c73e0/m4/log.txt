@@ -1,0 +1,1182 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 223
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 223350  ms: 10554
+Welt gebaut in 22732 ms
+WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
+     at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
+WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
+     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS start_ms=29115 lade_ms=22903 speicher=830 MB hoechstens=833 MB
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+CAMPAB Runden fertig, start_ms 29115, lade_ms 22903, Speicher 977 MB (höchstens 987), Bildspeicher 537 MB, davon Texturen 313
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+CAMPAB zone3 q2 Welt 497 Aufrufe 704788 Dreiecke, Schatten 0/255240, Anzeige 142, Lampen 2, Netze 229
+CAMPAB zone3 kleine Schatten 3: Players/1/@Node3D@10570/@SpringArm3D  1, Players/1/@Node3D@10570/@SpringArm3D aexte.glb::ArrayMesh_2ghce 1, @Node3D@20489/@Node3D@20490/@MeshInstanc waldorte214.glb::ArrayMesh_ktb1t 1
+CAMPAB zone3 q2 Durchsichtiges 18 Aufrufe, Körper wach 1, Paare 8
+WER zone3 Schilder im Netz 0, in 0 Feldern
+WERVIEL zone3 Leben/@MultiMeshInstance3D@ Multi x26, Netz  , Sicht 0, [P: (21.41846, 0.753063, 385.6431), S: (51.72623, 0.198417, 48.7374)]
+WERSTOFF zone3 @StaticBody3D@675/@MeshInstance3D@ MeshI [""]
+WERGRUND zone3 @StaticBody3D@675/@MeshInstance3D@ MeshI | nicht fest ArrayMesh [false] flach <null> kand false 147m
+WERGRUND zone3 @MeshInstance3D@ MeshI:Mineneingang | nicht fest ArrayMeshminen.glb::ArrayMesh_rfyhj [true, true, true, true, true, true, true, true, true, true, true] flach -1 kand false 136m
+WERSTOFF zone3 ZonenLandschaft/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 ZonenLandschaft/@Node3D@ MeshI | nicht fest ArrayMeshblickfang.glb::ArrayMesh_me5dv [false] flach <null> kand false 91m
+WERGRUND zone3 KruemelStumpf MeshI:Hackklotz | nicht fest ArrayMeshaffendorf.glb::ArrayMesh_5re5y [true, true] flach <null> kand false 93m
+WERVIEL zone3 @MultiMeshInstance3D@ Multi x26, Netz  , Sicht 0, [P: (126.2205, 0.05, 384.3634), S: (36.70304, 0.16, 73.88928)]
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_rih6w [false] flach <null> kand false 14m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_pke53 [false] flach <null> kand false 15m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_0jued [false] flach <null> kand false 14m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_hlt2i [false] flach <null> kand false 14m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_7324j [false] flach <null> kand false 14m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_0jued [false] flach <null> kand false 13m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_hlt2i [false] flach <null> kand false 13m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_7324j [false] flach <null> kand false 13m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_crjyp [false] flach <null> kand false 13m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_r3no7 [false] flach <null> kand false 13m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_pcugo [false] flach <null> kand false 14m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_pcugo [false] flach <null> kand false 14m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_mckat [false] flach <null> kand false 11m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_yqpy7 [false] flach <null> kand false 12m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_0jued [false] flach <null> kand false 11m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_hlt2i [false] flach <null> kand false 11m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_7324j [false] flach <null> kand false 11m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_0jued [false] flach <null> kand false 10m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_hlt2i [false] flach <null> kand false 10m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_7324j [false] flach <null> kand false 10m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_er3i3 [false] flach <null> kand false 10m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_wpsnc [false] flach <null> kand false 10m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_f4lbp [false] flach <null> kand false 11m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_f4lbp [false] flach <null> kand false 10m
+WERLABEL zone3 Das ist kein Laub. D bill=1 [false, false, false, 0, 0, <null>, 0.0, <Object#null>, 0, 0.0, 0, 3]
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_r0vgf [false] flach <null> kand false 11m
+WERSTOFF zone3 FernStreit/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernStreit/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_2ipgb [false] flach <null> kand false 11m
+WERSTOFF zone3 FernNetz/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernNetz/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_krogd [false] flach <null> kand false 103m
+WERSTOFF zone3 FernNetz/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernNetz/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_krogd [false] flach <null> kand false 95m
+WERSTOFF zone3 FernNetz/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernNetz/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_fkkc5 [false] flach <null> kand false 99m
+WERSTOFF zone3 FernNetz/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernNetz/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_um23g [false] flach <null> kand false 99m
+WERSTOFF zone3 FernNetz/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernNetz/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_um23g [false] flach <null> kand false 99m
+WERSTOFF zone3 FernNetz/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernNetz/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_a6we2 [false] flach <null> kand false 99m
+WERSTOFF zone3 FernNetz/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernNetz/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_hnhl2 [false] flach <null> kand false 103m
+WERSTOFF zone3 FernNetz/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernNetz/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_k482u [false] flach <null> kand false 99m
+WERSTOFF zone3 KopfHoehleEingang/@MeshInstance3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 KopfHoehleEingang/@MeshInstance3D@ MeshI | nicht fest ArrayMeshhoehle.glb::ArrayMesh_lg5c1 [false] flach <null> kand false 52m
+WERSTOFF zone3 KopfHoehleEingang/@MeshInstance3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 KopfHoehleEingang/@MeshInstance3D@ MeshI | nicht fest ArrayMeshhoehle.glb::ArrayMesh_mjxnw [false] flach <null> kand false 52m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_j7n70 [false] flach <null> kand false 47m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_6ixrj [false] flach <null> kand false 48m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 47m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 48m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 49m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 49m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 48m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 47m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 46m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 46m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 46m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 46m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 47m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 48m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 49m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 49m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_r6flp [false] flach <null> kand false 49m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_h76xy [false] flach <null> kand false 48m
+WERSTOFF zone3 FernKlettern 4/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 FernKlettern 4/@Node3D@ MeshI | nicht fest ArrayMeshwald216.glb::ArrayMesh_bvxlq [false] flach <null> kand false 48m
+WERVIEL zone3 @MultiMeshInstance3D@ Multi x9, Netz  , Sicht 0, [P: (-0.0005, -50.0005, 0.0), S: (67.06583, 58.90233, 424.6463)]
+WERGRUND zone3 @Node3D@8412/@MeshInstance3D@ MeshI | nicht fest ArrayMeshtempel.glb::ArrayMesh_g1pu6 [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true] flach -1 kand false 291m
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Gras x166, Netz unterholz_Gras unterholz.glb::ArrayMesh_2ln5r, Sicht 55, [P: (-0.682368, 0.0, 399.3), S: (41.26269, 0.949867, 41.33484)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Streu x20, Netz unterholz_Streu unterholz.glb::ArrayMesh_iwmtq, Sicht 80, [P: (0.00729, -0.010297, 401.5348), S: (40.17643, 0.17623, 37.50238)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Farn x58, Netz unterholz_Farn unterholz.glb::ArrayMesh_f3td8, Sicht 80, [P: (-0.96648, 0.0, 398.7318), S: (41.77745, 0.771091, 41.91263)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Busch x22, Netz unterholz_Busch unterholz.glb::ArrayMesh_sg2aa, Sicht 80, [P: (-0.169367, -0.032902, 407.4689), S: (39.88138, 1.377994, 32.22049)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Breitblatt x33, Netz unterholz_Breitblatt unterholz.glb::ArrayMesh_7nkld, Sicht 80, [P: (-1.276196, 0.0, 401.3446), S: (41.69454, 1.397057, 40.25995)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Fels x9, Netz unterholz_Fels unterholz.glb::ArrayMesh_3d0w6, Sicht 80, [P: (0.946704, -0.23807, 406.1039), S: (39.48754, 1.578149, 31.09253)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Pilz x2, Netz unterholz_Pilz unterholz.glb::ArrayMesh_4ardf, Sicht 80, [P: (1.215449, 0.0, 418.8815), S: (35.56213, 0.58578, 11.10397)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x2, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 80, [P: (15.55554, 0.0, 425.2866), S: (18.69171, 0.648605, 14.35574)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Farn x21, Netz unterholz_Farn unterholz.glb::ArrayMesh_f3td8, Sicht 80, [P: (0.063967, 0.0, 438.5072), S: (41.07005, 0.796696, 42.29471)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Busch x21, Netz unterholz_Busch unterholz.glb::ArrayMesh_sg2aa, Sicht 80, [P: (-0.116666, -0.030746, 439.9704), S: (32.99668, 1.287711, 41.18488)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Breitblatt x41, Netz unterholz_Breitblatt unterholz.glb::ArrayMesh_7nkld, Sicht 80, [P: (2.849113, 0.0, 438.501), S: (37.056, 1.887736, 42.6413)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x7, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 80, [P: (0.554738, 0.0, 440.0279), S: (37.85518, 0.612624, 17.40137)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Streu x45, Netz unterholz_Streu unterholz.glb::ArrayMesh_iwmtq, Sicht 80, [P: (-1.077288, -0.010283, 438.6308), S: (41.978, 0.175978, 42.51779)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Fels x2, Netz unterholz_Fels unterholz.glb::ArrayMesh_3d0w6, Sicht 80, [P: (17.50818, -0.200939, 443.5749), S: (21.97855, 1.332006, 12.46292)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x7, Netz unterholz_Margerite unterholz.glb::ArrayMesh_tm0xx, Sicht 80, [P: (5.740912, 0.0, 456.173), S: (28.36302, 0.647195, 22.95959)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Breitblatt x14, Netz unterholz_Breitblatt unterholz.glb::ArrayMesh_7nkld, Sicht 80, [P: (40.35319, 0.0, 477.936), S: (41.73551, 1.679112, 17.61795)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x5, Netz unterholz_Margerite unterholz.glb::ArrayMesh_tm0xx, Sicht 80, [P: (40.7558, 0.0, 482.932), S: (39.45315, 0.665529, 6.70755)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Farn x106, Netz unterholz_Farn unterholz.glb::ArrayMesh_f3td8, Sicht 80, [P: (78.60594, 0.0, 399.4099), S: (42.78751, 0.804159, 42.25272)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Busch x14, Netz unterholz_Busch unterholz.glb::ArrayMesh_sg2aa, Sicht 80, [P: (79.47467, -0.035592, 400.4004), S: (41.13274, 1.490653, 39.81369)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Pilz x12, Netz unterholz_Pilz unterholz.glb::ArrayMesh_4ardf, Sicht 80, [P: (80.66123, 0.0, 402.1433), S: (37.38321, 0.644234, 38.07385)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Breitblatt x24, Netz unterholz_Breitblatt unterholz.glb::ArrayMesh_7nkld, Sicht 80, [P: (79.85924, 0.0, 403.735), S: (40.64839, 1.318221, 33.98734)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Fels x10, Netz unterholz_Fels unterholz.glb::ArrayMesh_3d0w6, Sicht 80, [P: (81.65659, -0.212453, 407.6258), S: (37.18183, 1.408337, 29.02872)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Farn x34, Netz unterholz_Farn unterholz.glb::ArrayMesh_f3td8, Sicht 80, [P: (79.41756, 0.0, 438.6696), S: (41.16592, 0.780701, 40.07748)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Breitblatt x42, Netz unterholz_Breitblatt unterholz.glb::ArrayMesh_7nkld, Sicht 80, [P: (81.03574, 0.0, 439.5525), S: (39.40568, 1.582934, 40.8504)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Pilz x1, Netz unterholz_Pilz unterholz.glb::ArrayMesh_4ardf, Sicht 80, [P: (98.46367, 0.0, 444.479), S: (0.729942, 0.513409, 0.650909)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Busch x28, Netz unterholz_Busch unterholz.glb::ArrayMesh_sg2aa, Sicht 80, [P: (82.06618, -0.034948, 442.9651), S: (38.29951, 1.463693, 36.53214)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x19, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 80, [P: (80.21758, 0.0, 443.6937), S: (37.48684, 0.714679, 33.29404)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Streu x34, Netz unterholz_Streu unterholz.glb::ArrayMesh_iwmtq, Sicht 80, [P: (82.90286, -0.010755, 441.0735), S: (38.32847, 0.184062, 39.06)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x48, Netz unterholz_Margerite unterholz.glb::ArrayMesh_tm0xx, Sicht 75, [P: (-0.415717, 0.0, 400.0319), S: (40.07928, 0.750211, 39.99991)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x53, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 75, [P: (0.070187, 0.0, 400.5709), S: (39.28143, 0.789938, 39.8558)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Lupine x39, Netz unterholz_Lupine unterholz.glb::ArrayMesh_apktk, Sicht 75, [P: (-0.213211, 0.0, 401.1431), S: (40.27588, 1.032111, 37.5271)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x37, Netz unterholz_Margerite unterholz.glb::ArrayMesh_tm0xx, Sicht 75, [P: (40.81448, 0.0, 401.6262), S: (39.39085, 0.809022, 38.68054)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x49, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 75, [P: (40.22691, 0.0, 412.1678), S: (40.15834, 0.71992, 28.24344)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Lupine x30, Netz unterholz_Lupine unterholz.glb::ArrayMesh_apktk, Sicht 75, [P: (39.9763, 0.0, 404.9292), S: (38.50367, 1.002894, 35.02939)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Gras x116, Netz unterholz_Gras unterholz.glb::ArrayMesh_2ln5r, Sicht 55, [P: (39.40717, 0.0, 401.083), S: (41.28506, 0.932966, 39.50632)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Farn x61, Netz unterholz_Farn unterholz.glb::ArrayMesh_f3td8, Sicht 80, [P: (38.85181, 0.0, 399.2828), S: (41.90115, 0.750058, 37.8287)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Busch x17, Netz unterholz_Busch unterholz.glb::ArrayMesh_sg2aa, Sicht 80, [P: (40.76218, -0.035469, 399.5839), S: (38.82782, 1.485507, 40.6203)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Breitblatt x20, Netz unterholz_Breitblatt unterholz.glb::ArrayMesh_7nkld, Sicht 80, [P: (39.17324, 0.0, 406.755), S: (39.24434, 1.389995, 34.474)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Fels x14, Netz unterholz_Fels unterholz.glb::ArrayMesh_3d0w6, Sicht 80, [P: (40.08994, -0.243691, 399.7871), S: (38.35816, 1.615409, 36.91574)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Pilz x3, Netz unterholz_Pilz unterholz.glb::ArrayMesh_4ardf, Sicht 80, [P: (40.91518, 0.0, 406.2184), S: (31.12621, 0.720369, 18.45459)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x2, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 80, [P: (44.23233, 0.0, 438.4998), S: (7.398045, 0.545008, 1.022583)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Streu x18, Netz unterholz_Streu unterholz.glb::ArrayMesh_iwmtq, Sicht 80, [P: (38.81918, -0.010035, 398.9581), S: (41.7925, 0.171743, 41.65921)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x78, Netz unterholz_Margerite unterholz.glb::ArrayMesh_tm0xx, Sicht 75, [P: (39.83798, 0.0, 439.8395), S: (37.59171, 0.785489, 40.16327)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x83, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 75, [P: (39.67215, 0.0, 439.7079), S: (40.54293, 0.75415, 38.42221)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Lupine x52, Netz unterholz_Lupine unterholz.glb::ArrayMesh_apktk, Sicht 75, [P: (39.67555, 0.0, 440.2378), S: (40.46727, 1.043172, 38.87842)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x131, Netz unterholz_Margerite unterholz.glb::ArrayMesh_tm0xx, Sicht 75, [P: (79.61784, 0.0, 407.9897), S: (40.36031, 0.822034, 32.29807)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x136, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 75, [P: (79.92085, 0.0, 409.6522), S: (40.47193, 0.788675, 30.42587)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Lupine x110, Netz unterholz_Lupine unterholz.glb::ArrayMesh_apktk, Sicht 75, [P: (81.31809, 0.0, 408.3026), S: (39.09917, 1.067203, 31.50552)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Gras x170, Netz unterholz_Gras unterholz.glb::ArrayMesh_2ln5r, Sicht 55, [P: (39.41328, 0.0, 439.5485), S: (41.36997, 0.970867, 40.96124)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Farn x23, Netz unterholz_Farn unterholz.glb::ArrayMesh_f3td8, Sicht 80, [P: (40.73095, 0.0, 441.4815), S: (38.75967, 0.803184, 39.68689)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Busch x14, Netz unterholz_Busch unterholz.glb::ArrayMesh_sg2aa, Sicht 80, [P: (41.31468, -0.032407, 439.1276), S: (35.17616, 1.357247, 40.08145)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Breitblatt x25, Netz unterholz_Breitblatt unterholz.glb::ArrayMesh_7nkld, Sicht 80, [P: (39.77736, 0.0, 441.6849), S: (37.71025, 1.809395, 39.04892)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x6, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 80, [P: (51.53121, 0.0, 443.0847), S: (23.05727, 0.656076, 16.82584)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Streu x32, Netz unterholz_Streu unterholz.glb::ArrayMesh_iwmtq, Sicht 80, [P: (40.33701, -0.009735, 440.3745), S: (41.08879, 0.166605, 39.1673)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Fels x3, Netz unterholz_Fels unterholz.glb::ArrayMesh_3d0w6, Sicht 80, [P: (50.61907, -0.116494, 445.8724), S: (19.53205, 0.772228, 6.375916)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x7, Netz unterholz_Margerite unterholz.glb::ArrayMesh_tm0xx, Sicht 80, [P: (45.37404, 0.0, 465.0768), S: (30.36124, 0.646546, 14.8548)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x87, Netz unterholz_Margerite unterholz.glb::ArrayMesh_tm0xx, Sicht 75, [P: (-0.378479, 0.0, 439.6395), S: (40.76251, 0.807288, 40.77261)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x70, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 75, [P: (0.394798, 0.0, 440.2857), S: (39.97916, 0.720282, 39.63333)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Lupine x56, Netz unterholz_Lupine unterholz.glb::ArrayMesh_apktk, Sicht 75, [P: (-0.340171, 0.0, 440.2574), S: (40.50621, 1.010973, 39.72308)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x58, Netz unterholz_Margerite unterholz.glb::ArrayMesh_tm0xx, Sicht 75, [P: (82.46556, 0.0, 439.4362), S: (36.62995, 0.803378, 13.58807)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x68, Netz unterholz_Mohn unterholz.glb::ArrayMesh_hly3m, Sicht 75, [P: (80.3288, 0.0, 439.9359), S: (39.71693, 0.786857, 14.89801)]
+WERVIEL zone3 @Node3D@8743/@MultiMeshInstance3D@ Multi:Lupine x35, Netz unterholz_Lupine unterholz.glb::ArrayMesh_apktk, Sicht 75, [P: (80.75752, 0.0, 439.7787), S: (38.07494, 1.04485, 12.7507)]
+WERGRUND zone3 Players/ MeshI | neu ArrayMesh [true, true, true] flach <null> kand false 1m
+WERGRUND zone3 Players/ MeshI | neu ArrayMesh [true, true, true] flach <null> kand false 1m
+WERGRUND zone3 Players/ MeshI | neu ArrayMeshaexte.glb::ArrayMesh_2ghce [true, true, true, true, true] flach <null> kand false 1m
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x134, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (-44.38699, 6.886864, 436.9105), S: (49.66677, 8.806945, 41.86386)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x11, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (-22.39256, 6.767298, 468.4853), S: (26.49289, 11.23189, 17.14398)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x138, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (-0.594438, 0.0, 400.3371), S: (40.99922, 11.96, 30.51651)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneFarn x138, Netz baeume_KroneFarn baeume.glb::ArrayMesh_sgq1s, Sicht 150, [P: (-5.668702, 5.665751, 395.9168), S: (51.43223, 7.782192, 40.7897)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x34, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (-0.420399, 0.0, 427.0819), S: (41.49517, 13.13, 13.71228)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x34, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (-3.351573, 6.886864, 423.3888), S: (48.07084, 8.806945, 20.64835)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x76, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (-0.938429, -0.0005, 439.5419), S: (41.75886, 13.1305, 26.12274)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x76, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (-5.527906, -0.000521, 435.8275), S: (49.54423, 15.69433, 33.12073)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x85, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (-0.498593, 0.0, 459.4805), S: (41.35204, 14.3, 20.8837)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x85, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (-5.547832, 6.767298, 455.5517), S: (51.24781, 11.23189, 28.96167)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammWurzel x21, Netz baeume_StammWurzel baeume.glb::ArrayMesh_rjorf, Sicht 150, [P: (49.9991, 0.0, 400.2019), S: (28.52402, 10.79, 11.31638)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneTanne x21, Netz baeume_KroneTanne baeume.glb::ArrayMesh_1o1vc, Sicht 150, [P: (47.65525, 1.751892, 397.9374), S: (33.67808, 10.00921, 15.78506)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x53, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (39.2118, -0.0005, 402.337), S: (40.53792, 11.9605, 37.59076)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneFarn x53, Netz baeume_KroneFarn baeume.glb::ArrayMesh_sgq1s, Sicht 150, [P: (34.57751, -0.000639, 398.2222), S: (49.43998, 13.44858, 46.26318)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x13, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (39.2973, 0.0, 429.0121), S: (24.73684, 13.13, 11.36108)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x13, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (36.08009, 6.886864, 424.9956), S: (30.96698, 8.806945, 19.13031)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x74, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (39.23302, -0.0005, 439.1623), S: (40.71496, 13.1305, 27.04675)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x74, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (36.07426, -0.000521, 436.0675), S: (48.52819, 15.69433, 33.31351)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x59, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (39.55526, 0.0, 459.7562), S: (35.97289, 14.3, 20.81467)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x59, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (34.38686, 6.767298, 454.6772), S: (45.17182, 11.23189, 30.82217)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x104, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (81.26965, 0.0, 399.4261), S: (39.29784, 11.96, 41.16437)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneFarn x104, Netz baeume_KroneFarn baeume.glb::ArrayMesh_sgq1s, Sicht 150, [P: (76.91991, 5.665751, 394.4258), S: (48.34639, 7.782192, 51.2821)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x12, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (79.89252, -0.0005, 439.6003), S: (30.40876, 11.9605, 5.198151)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneFarn x12, Netz baeume_KroneFarn baeume.glb::ArrayMesh_sgq1s, Sicht 150, [P: (74.27784, -0.000639, 433.4778), S: (40.92323, 13.44858, 15.81619)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x102, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (80.18084, -0.0005, 445.1363), S: (40.08012, 13.1305, 36.0126)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x102, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (77.14773, -0.000521, 442.036), S: (47.52119, 15.69433, 43.76825)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneFarn x22, Netz baeume_KroneFarn baeume.glb::ArrayMesh_sgq1s, Sicht 150, [P: (113.9944, 5.665751, 395.3591), S: (21.47727, 7.782192, 36.50949)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x104, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (124.2444, 0.0, 399.3212), S: (36.32726, 13.13, 40.26288)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x104, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (121.8021, 6.886864, 395.6181), S: (41.57775, 8.806945, 47.35715)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x82, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (119.2525, -0.0005, 439.0479), S: (34.62942, 13.1305, 40.26468)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x82, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (114.7028, -0.000521, 435.4018), S: (42.52943, 15.69433, 46.69022)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x28, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (140.806, 0.0, 442.9756), S: (19.3578, 14.3, 36.39722)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x28, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (136.6891, 6.767298, 438.6399), S: (28.2545, 11.23189, 45.67099)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x11, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (156.6968, 6.886864, 399.5791), S: (48.47327, 11.48761, 45.36298)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x117, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (159.4334, 0.0, 399.5313), S: (38.81232, 14.3, 40.85123)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x117, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (154.8924, 6.767298, 395.159), S: (48.07765, 11.23189, 50.01242)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke2 , Sicht 0, [P: (379.782, -0.314415, 428.3113), S: (8.681793, 6.182553, 66.6348)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke0 , Sicht 0, [P: (347.5162, -0.357617, 492.1502), S: (36.52261, 5.885615, 57.38242)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke1 , Sicht 0, [P: (343.8266, -0.313855, 498.6287), S: (37.79688, 6.208199, 56.01492)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke2 , Sicht 0, [P: (339.7244, -0.313766, 504.2667), S: (39.36325, 6.120275, 55.99976)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke0 , Sicht 0, [P: (304.5272, -0.361971, 557.1314), S: (38.2858, 6.12374, 59.97296)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke1 , Sicht 0, [P: (301.1976, -0.313459, 562.8477), S: (37.63336, 6.169676, 60.35052)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke2 , Sicht 0, [P: (297.358, -0.314358, 568.0187), S: (37.93158, 6.177048, 61.84637)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke0 , Sicht 0, [P: (253.0043, -0.361724, 626.6837), S: (47.46617, 6.110188, 58.80609)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x3, Netz hecke_Hecke1 , Sicht 0, [P: (247.6183, -0.313485, 633.3155), S: (48.9653, 6.172263, 56.37952)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke2 , Sicht 0, [P: (241.2026, -0.311012, 639.2202), S: (51.75569, 5.855896, 54.42255)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke0 , Sicht 0, [P: (168.7873, -0.360789, 690.4359), S: (75.47748, 6.059064, 13.33594)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke1 , Sicht 0, [P: (160.8642, -0.311064, 693.9374), S: (76.66106, 5.936865, 9.57428)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke2 , Sicht 0, [P: (152.2934, -0.314476, 691.8267), S: (78.86388, 6.188376, 11.94019)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke0 , Sicht 0, [P: (81.44, -0.3582, 666.3004), S: (74.02393, 5.917478, 28.4978)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke1 , Sicht 0, [P: (75.38088, -0.313858, 665.3005), S: (71.70612, 6.208465, 26.51947)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke2 , Sicht 0, [P: (68.9208, -0.313961, 664.4774), S: (70.7141, 6.138948, 24.50201)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke0 , Sicht 0, [P: (11.47198, -0.361875, 664.0333), S: (59.69239, 6.118496, 16.04559)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke1 , Sicht 0, [P: (5.723433, -0.313599, 664.2128), S: (59.04093, 6.183363, 18.81927)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke2 , Sicht 0, [P: (-0.690408, -0.314246, 664.175), S: (59.91389, 6.166302, 22.26062)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke0 , Sicht 0, [P: (-64.60518, -0.361874, 683.2642), S: (66.92297, 6.118421, 31.64758)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke1 , Sicht 0, [P: (-71.13822, -0.313321, 686.8785), S: (67.05435, 6.156267, 29.1037)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke2 , Sicht 0, [P: (-78.24568, -0.311382, 690.1069), S: (68.27318, 5.891416, 26.40436)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke0 , Sicht 0, [P: (-136.1654, -0.360785, 681.282), S: (60.18904, 6.058846, 35.16632)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke1 , Sicht 0, [P: (-140.5167, -0.311409, 674.9623), S: (57.61881, 5.970372, 41.42059)]
+WERVIEL zone3 @Node3D@14573/@MultiMeshInstance3D@ Multi x4, Netz hecke_Hecke2 , Sicht 0, [P: (-144.9764, -0.314505, 667.6574), S: (55.92937, 6.191182, 48.02692)]
+WERSTOFF zone3 @Node3D@15144/@MeshInstance3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@15144/@MeshInstance3D@ MeshI | nicht fest ArrayMeshblickfang.glb::ArrayMesh_qqv4a [false] flach <null> kand false 33m
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x124, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (-40.58755, -0.0005, 479.951), S: (41.29472, 14.3005, 33.70502)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x124, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (-45.66857, -0.000632, 473.8712), S: (51.33741, 17.99982, 40.59506)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammWurzel x23, Netz baeume_StammWurzel baeume.glb::ArrayMesh_rjorf, Sicht 150, [P: (-31.4966, -0.0005, 507.5921), S: (31.70615, 15.4705, 13.41177)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x23, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (-31.49663, -0.000521, 503.3447), S: (35.88967, 18.37499, 22.74725)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammWurzel x103, Netz baeume_StammWurzel baeume.glb::ArrayMesh_rjorf, Sicht 150, [P: (-39.48104, -0.0005, 519.5754), S: (40.25133, 15.4705, 35.23645)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x103, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (-44.54528, -0.000521, 515.9145), S: (48.5439, 18.37499, 42.20197)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x62, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (-0.101459, 0.0, 479.5388), S: (40.45599, 14.3, 20.27197)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x62, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (-5.704755, 6.767298, 474.7549), S: (51.72837, 11.23189, 29.39282)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammWurzel x100, Netz baeume_StammWurzel baeume.glb::ArrayMesh_rjorf, Sicht 150, [P: (-0.393365, 0.0, 490.6931), S: (41.27688, 15.47, 30.28156)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x100, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (-4.521886, 8.203049, 486.4276), S: (49.90959, 10.17142, 38.43539)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammWurzel x43, Netz baeume_StammWurzel baeume.glb::ArrayMesh_rjorf, Sicht 150, [P: (-0.7581, 0.0, 519.2642), S: (39.55572, 15.47, 20.63092)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x43, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (-5.657385, 8.203049, 515.1904), S: (46.82269, 10.17142, 29.41589)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x88, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (1.395616, 0.0, 529.9924), S: (39.52134, 16.64, 30.77252)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneMoos x88, Netz baeume_KroneMoos baeume.glb::ArrayMesh_7s2kh, Sicht 150, [P: (-3.411679, 7.048012, 526.6423), S: (47.76046, 12.84046, 38.58887)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x58, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (39.95816, 0.0, 479.2771), S: (40.42559, 14.3, 21.41333)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x58, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (34.35348, 6.767298, 474.197), S: (50.85386, 11.23189, 32.93701)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammWurzel x92, Netz baeume_StammWurzel baeume.glb::ArrayMesh_rjorf, Sicht 150, [P: (39.41209, 0.0, 490.1317), S: (40.90624, 15.47, 30.69266)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x92, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (35.14588, 8.203049, 485.3865), S: (48.46921, 10.17142, 39.06448)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammWurzel x32, Netz baeume_StammWurzel baeume.glb::ArrayMesh_rjorf, Sicht 150, [P: (40.95073, 0.0, 518.6373), S: (39.06442, 15.47, 12.36322)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x32, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (37.44347, 8.203049, 513.7821), S: (46.01223, 10.17142, 20.33142)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x91, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (39.57977, 0.0, 527.0019), S: (41.30374, 16.64, 34.2182)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneMoos x91, Netz baeume_KroneMoos baeume.glb::ArrayMesh_7s2kh, Sicht 150, [P: (35.24958, 7.048012, 522.8617), S: (49.94915, 12.84046, 42.51898)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x65, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (79.72511, -0.0005, 479.2764), S: (40.18866, 14.3005, 35.78714)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x65, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (74.38396, -0.000632, 474.6868), S: (49.35896, 17.99982, 44.80643)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammWurzel x26, Netz baeume_StammWurzel baeume.glb::ArrayMesh_rjorf, Sicht 150, [P: (79.01717, 0.0, 503.045), S: (32.80395, 15.47, 18.04724)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x26, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (74.85851, 8.203049, 499.2977), S: (40.23455, 10.17142, 25.45905)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammWurzel x72, Netz baeume_StammWurzel baeume.glb::ArrayMesh_rjorf, Sicht 150, [P: (80.39753, 0.0, 519.1746), S: (39.83023, 15.47, 30.88135)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneRund x72, Netz baeume_KroneRund baeume.glb::ArrayMesh_d1123, Sicht 150, [P: (76.55656, 8.203049, 515.3823), S: (47.29788, 10.17142, 38.50311)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammBrett x48, Netz baeume_StammBrett baeume.glb::ArrayMesh_sy1m8, Sicht 150, [P: (79.27802, 0.0, 537.3765), S: (41.38006, 16.64, 24.32788)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x101, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (119.1654, 0.0, 479.7996), S: (41.38, 14.3, 37.35321)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x101, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (114.0323, 6.767298, 475.3213), S: (52.11646, 11.23189, 47.52042)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x80, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (159.5555, 0.0, 439.6273), S: (28.75473, 14.3, 39.46466)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x80, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (154.6645, 6.767298, 433.7343), S: (38.6268, 11.23189, 50.74634)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:StammPalme x26, Netz baeume_StammPalme baeume.glb::ArrayMesh_0y53p, Sicht 150, [P: (159.3427, 0.0, 478.7366), S: (17.18384, 14.3, 26.63434)]
+WERVIEL zone3 @MultiMeshInstance3D@ Multi:KroneBanane x26, Netz baeume_KroneBanane baeume.glb::ArrayMesh_jmgbr, Sicht 150, [P: (153.1664, 6.767298, 472.6607), S: (28.18561, 11.23189, 36.90942)]
+WERSTOFF zone3 Kreis_lkw3_0/KreisLaub MeshI [""]
+WERGRUND zone3 Kreis_lkw3_0/KreisLaub MeshI | nicht fest PlaneMesh [false] flach <null> kand false 36m
+WERSTOFF zone3 Kreis_lkw3_0/@MeshInstance3D@ MeshI [""]
+WERGRUND zone3 Kreis_lkw3_0/@MeshInstance3D@ MeshI | nicht fest CylinderMesh [false] flach <null> kand false 35m
+WERLABEL zone3 VERKAUFEN bill=0 [false, false, false, 0, 1, <null>, 0.0, <Object#null>, 0, 0.0, 0, 3]
+WERGRUND zone3 Musikant4/@MeshInstance3D@ MeshI | nicht fest ArrayMeshspass.glb::ArrayMesh_pf1hr [true, true, true] flach -1 kand false 38m
+WERSTOFF zone3 Musikant4/@Node3D@ MeshI ["diffuse_mode=2", "specular_mode=2", "vertex_color_use_as_albedo=true", "albedo_texture=", "uv1_triplanar=true", "texture_filter=0"]
+WERGRUND zone3 Musikant4/@Node3D@ MeshI | nicht fest ArrayMeshholzfaeller.glb::ArrayMesh_lc5vr [false, true, true, true, true, true] flach -1 kand false 38m
+WERGRUND zone3 Musikant4/@Node3D@ MeshI | nicht fest ArrayMeshholzfaeller.glb::ArrayMesh_6w0a6 [true, true, true, true, true] flach -1 kand false 38m
+WERGRUND zone3 Musikant4/@Node3D@ MeshI | nicht fest ArrayMeshholzfaeller.glb::ArrayMesh_n8oe8 [true, true, true, true, true] flach -1 kand false 38m
+WERSTOFF zone3 Musikant4/@Node3D@ MeshI ["gesicht.gdshader"]
+WERGRUND zone3 Musikant4/@Node3D@ MeshI | nicht fest ArrayMeshholzfaeller.glb::ArrayMesh_s2uqa [true, false, false, true, true, true, false, true, true, true] flach -1 kand false 38m
+WERSTOFF zone3 Musikant4/@Node3D@ MeshI ["diffuse_mode=2", "specular_mode=2", "vertex_color_use_as_albedo=true", "albedo_texture=", "uv1_triplanar=true", "texture_filter=0"]
+WERGRUND zone3 Musikant4/@Node3D@ MeshI | nicht fest ArrayMeshholzfaeller.glb::ArrayMesh_wukta [false, true] flach <null> kand false 38m
+WERSTOFF zone3 Musikant4/@Node3D@ MeshI ["diffuse_mode=2", "specular_mode=2", "vertex_color_use_as_albedo=true", "albedo_texture=", "uv1_triplanar=true", "texture_filter=0"]
+WERGRUND zone3 Musikant4/@Node3D@ MeshI | nicht fest ArrayMeshholzfaeller.glb::ArrayMesh_4oiua [false, true] flach <null> kand false 38m
+WERGRUND zone3 Musikant4/@Node3D@ MeshI | nicht fest ArrayMeshdorf.glb::ArrayMesh_8xdxt [true, true, true, true, true] flach -1 kand false 38m
+WERGRUND zone3 @MeshInstance3D@ MeshI:Laub0 | nicht fest ArrayMeshwelt3.glb::ArrayMesh_i5wsd [true, true, true, true] flach -1 kand false 8m
+WERGRUND zone3 @MeshInstance3D@ MeshI:Laub1 | nicht fest ArrayMeshwelt3.glb::ArrayMesh_hq36s [true, true, true, true] flach -1 kand false 43m
+WERGRUND zone3 @MeshInstance3D@ MeshI:Laub1 | nicht fest ArrayMeshwelt3.glb::ArrayMesh_hq36s [true, true, true, true] flach -1 kand false 41m
+WERGRUND zone3 Tor4_1/@MeshInstance3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_m6w7d [true, true, true, true, true, true] flach <null> kand true 24m
+WERGRUND zone3 Tor4_1/@Node3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_82f1y [true, true, true, true, true] flach <null> kand true 24m
+WERGRUND zone3 Tor4_1/@Node3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_82f1y [true, true, true, true, true] flach <null> kand true 24m
+WERGRUND zone3 Tor4_1/@MeshInstance3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_nqigq [true, true, true, true] flach <null> kand true 24m
+WERLABEL zone3 ZONE 4 bill=0 [false, false, false, 0, 1, <null>, 0.0, <Object#null>, 0, 0.0, 0, 3]
+WERLABEL zone3 RUBBER FOREST bill=0 [false, false, false, 0, 1, <null>, 0.0, <Object#null>, 0, 0.0, 0, 3]
+WERGRUND zone3 Tor4_1/@MeshInstance3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_nqigq [true, true, true, true] flach <null> kand true 25m
+WERLABEL zone3 ZONE 3 bill=0 [false, false, false, 0, 1, <null>, 0.0, <Object#null>, 0, 0.0, 0, 3]
+WERLABEL zone3 FERN HOLLOW bill=0 [false, false, false, 0, 1, <null>, 0.0, <Object#null>, 0, 0.0, 0, 3]
+WERGRUND zone3 Tor4_1/@MeshInstance3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_jdcdd [true, true, true, true, true] flach <null> kand true 21m
+WERLABEL zone3 HIER GILT bill=0 [false, false, false, 0, 1, <null>, 0.0, <Object#null>, 0, 0.0, 0, 3]
+WERLABEL zone3 Thick trees pay off. bill=0 [false, false, false, 0, 1, <null>, 0.0, <Object#null>, 0, 0.0, 0, 3]
+WERGRUND zone3 Tor5_1/@MeshInstance3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_8f3ih [true, true, true, true, true, true, true, true, true] flach <null> kand true 70m
+WERGRUND zone3 Tor5_1/@Node3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_82f1y [true, true, true, true, true] flach <null> kand true 67m
+WERGRUND zone3 Tor5_1/@Node3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_82f1y [true, true, true, true, true] flach <null> kand true 66m
+WERGRUND zone3 Tor5_1/@MeshInstance3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_nqigq [true, true, true, true] flach <null> kand true 65m
+WERGRUND zone3 Tor5_1/@MeshInstance3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_nqigq [true, true, true, true] flach <null> kand true 75m
+WERGRUND zone3 Tor5_1/@MeshInstance3D@ MeshI | fest ArrayMeshwaldzonen.glb::ArrayMesh_jdcdd [true, true, true, true, true] flach <null> kand true 63m
+WERSTOFF zone3 @Node3D@20392/@MeshInstance3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@20392/@MeshInstance3D@ MeshI | nicht fest ArrayMeshwald214.glb::ArrayMesh_yuyxt [false] flach <null> kand false 4m
+WERSTOFF zone3 @Node3D@20392/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@20392/@Node3D@ MeshI | nicht fest ArrayMeshwald214.glb::ArrayMesh_wfr6v [false] flach <null> kand false 4m
+WERSTOFF zone3 @Node3D@20392/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@20392/@Node3D@ MeshI | nicht fest ArrayMeshwald214.glb::ArrayMesh_2is5d [false] flach <null> kand false 4m
+WERSTOFF zone3 @Node3D@20392/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@20392/@Node3D@ MeshI | nicht fest ArrayMeshwald214.glb::ArrayMesh_4heom [false] flach <null> kand false 4m
+WERSTOFF zone3 @Node3D@20483/@MeshInstance3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@20483/@MeshInstance3D@ MeshI | nicht fest ArrayMeshwald214.glb::ArrayMesh_kry58 [false] flach <null> kand false 36m
+WERSTOFF zone3 @Node3D@20483/@MeshInstance3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@20483/@MeshInstance3D@ MeshI | nicht fest ArrayMeshwald214.glb::ArrayMesh_ysg3a [false] flach <null> kand false 36m
+WERSTOFF zone3 @Node3D@20486/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@20486/@Node3D@ MeshI | nicht fest ArrayMeshwald214.glb::ArrayMesh_bx5bc [false] flach <null> kand false 55m
+WERSTOFF zone3 @Node3D@20489/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@20489/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_sp2yw [false] flach <null> kand false 45m
+WERSTOFF zone3 @Node3D@20489/@Node3D@ MeshI ["blickfang.gdshader"]
+WERGRUND zone3 @Node3D@20489/@Node3D@ MeshI | nicht fest ArrayMeshwaldorte214.glb::ArrayMesh_ktb1t [false] flach <null> kand false 45m
+WER zone3 280/0 43500 =MeshInstance3D x98
+WER zone3 180/0 659692 =MultiMeshInstance3D x161
+WER zone3 38/0 3176 Tor4_1/@MeshInstance3D@ MeshI x4
+WER zone3 38/0 3940 FernStreit/@Node3D@ MeshI x26
+WER zone3 37/0 2071 FernKlettern 4/@Node3D@ MeshI x19
+WER zone3 36/0 2354 Tor5_1/@MeshInstance3D@ MeshI x4
+WER zone3 30/0 2960 Musikant4/@Node3D@ MeshI x7
+WER zone3 25/0 380240 @Node3D@14573/@MultiMeshInstance3D@ Multi x25
+WER zone3 24/0 3262 @MultiMeshInstance3D@ Multi:KroneRund x17
+WER zone3 22/0 2392 @MultiMeshInstance3D@ Multi:StammPalme x15
+WER zone3 20/0 1288 Tor4_1/@Node3D@ MeshI x2
+WER zone3 19/0 2476 Players/ MeshI x3
+WER zone3 15/0 1724 @MultiMeshInstance3D@ Multi:KroneBanane x12
+WER zone3 14/0 1056 @MultiMeshInstance3D@ Multi:StammBrett x10
+WER zone3 14/0 360 =Label3D x8
+WER zone3 12/0 344 Tor4_1/@MeshInstance3D@ Label x6
+WER zone3 12/0 85540 @MultiMeshInstance3D@ Multi:KroneFarn x5
+WER zone3 10/0 37070 @MultiMeshInstance3D@ Multi:StammWurzel x9
+WER zone3 10/0 1288 Tor5_1/@Node3D@ MeshI x2
+WER zone3 9/0 168 @Node3D@20392/@Node3D@ MeshI x3
+WER zone3 9/0 14688 @Node3D@8743/@MultiMeshInstance3D@ Multi:Mohn x11
+WER zone3 8/0 3693 FernNetz/@Node3D@ MeshI x8
+WER zone3 7/0 23700 @Node3D@8743/@MultiMeshInstance3D@ Multi:Margerite x9
+WER zone3 6/0 19320 @Node3D@8743/@MultiMeshInstance3D@ Multi:Lupine x6
+WER zone3 5/0 48420 @Node3D@8743/@MultiMeshInstance3D@ Multi:Farn x6
+WER zone3 5/0 8008 @Node3D@8743/@MultiMeshInstance3D@ Multi:Busch x6
+WER zone3 5/0 10296 @Node3D@8743/@MultiMeshInstance3D@ Multi:Breitblatt x7
+WER zone3 5/0 2280 @Node3D@8743/@MultiMeshInstance3D@ Multi:Fels x5
+WER zone3 4/0 380 @Node3D@20489/@Node3D@ MeshI x2
+WER zone3 4/0 3062 KopfHoehleEingang/@MeshInstance3D@ MeshI x2
+WER zone3 4/0 290 @Node3D@20483/@MeshInstance3D@ MeshI x2
+WER zone3 4/0 5060 @Node3D@8743/@MultiMeshInstance3D@ Multi:Streu x5
+WER zone3 4/0 5076 @Node3D@8743/@MultiMeshInstance3D@ Multi:Pilz x4
+WER zone3 3/0 180 @MultiMeshInstance3D@ Multi:KroneTanne x1
+WER zone3 3/0 137 @Node3D@20392/@MeshInstance3D@ MeshI x1
+WER zone3 3/0 54 @StaticBody3D@675/@MeshInstance3D@ MeshI x1
+WER zone3 2/0 9680 @Node3D@8412/@MeshInstance3D@ MeshI x1
+WER zone3 2/0 10998 @Node3D@8743/@MultiMeshInstance3D@ Multi:Gras x3
+WER zone3 2/0 1530 @Node3D@15144/@MeshInstance3D@ MeshI x1
+WER zone3 2/0 226 @MultiMeshInstance3D@ Multi x2
+WER zone3 2/0 16 Kreis_lkw3_0/@Label3D@ Label x1
+WER zone3 2/0 80 KruemelStumpf MeshI:Hackklotz x1
+WER zone3 2/0 528 @Node3D@20486/@Node3D@ MeshI x1
+WER zone3 2/0 1109 @MeshInstance3D@ MeshI:Mineneingang x1
+WER zone3 2/0 1480 @MeshInstance3D@ MeshI:Laub1 x2
+WER zone3 1/0 500 @MeshInstance3D@ MeshI:Laub0 x1
+WER zone3 1/0 160 Musikant4/@MeshInstance3D@ MeshI x1
+WER zone3 1/0 640 Kreis_lkw3_0/@MeshInstance3D@ MeshI x1
+WER zone3 1/0 2 Kreis_lkw3_0/KreisLaub MeshI x1
+WER zone3 1/0 56 =CPUParticles3D x1
+WER zone3 1/0 56 KopfHoehleEingang/@CPUParticles3D@ CPUPa x1
+WER zone3 1/0 454 ZonenLandschaft/@Node3D@ MeshI x1
+WER zone3 1/0 156 Leben/@MultiMeshInstance3D@ Multi x1
+WER zone3 0/0 0 =Netze
+CAMPAB SUMME q2 [497, 704788, 0, 255240, 142, 22661]
+KONTRAST mess ok
+SNAP mess
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 164: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=481
