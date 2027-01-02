@@ -318,7 +318,9 @@ func bauen() -> void:
 		kasten.mouse_filter = MOUSE_FILTER_STOP
 		kasten.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and modulate.a > 0.5:
-				tippen())
+				tippen()
+				if not zu() and main.tutor:  # aufgeklappt: Lumis letzter Satz kommt mit
+					main.tutor.nochmal())
 
 
 ## [Balken, Schrift darauf]

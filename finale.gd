@@ -37,6 +37,8 @@ var bar_t := 0.0
 var flug_cam: Camera3D
 var credits: CanvasLayer
 var flug_t := -1.0
+var skip: Control             # Brett "halten: überspringen" (lesetor.gd)
+var halten: RefCounted
 var flug_tw: Tween
 
 
@@ -176,6 +178,9 @@ func _process(delta: float) -> void:
 		bar_box.visible = bar_t > 0.0 and flug_t < 0.0
 	if flug_t >= 0.0:
 		flug_t += delta
+		skip.setze(halten.anteil())
+		if halten.anteil() >= 1.0:
+			_end_flight()
 
 
 func _mega() -> Dictionary:
@@ -559,10 +564,9 @@ func _build_credits() -> void:
 		l.add_theme_constant_override("outline_size", 8)
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		v.add_child(l)
-	var skip := Label.new()
-	skip.text = "[Leertaste] überspringen"
-	skip.add_theme_font_size_override("font_size", 16)
-	skip.position = Vector2(vs.x - 240, vs.y - 40)
+	halten = main.tor.Halten.new()
+	skip = main.tor.neues_brett("Halten: überspringen" if main.mobile else "[Leertaste] halten: überspringen", 16)
+	skip.position = Vector2(vs.x - 24, vs.y - 48) - Vector2(skip.custom_minimum_size.x, 0)
 	credits.add_child(skip)
 	var tw := v.create_tween()
 	tw.tween_interval(0.1)
@@ -571,9 +575,8 @@ func _build_credits() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if flug_t > 0.8 and event.is_pressed() and (event.is_action("jump") or event.is_action("ui_cancel")):
+	if flug_t >= 0.0 and halten and halten.druck(event, false):
 		get_viewport().set_input_as_handled()
-		_end_flight()
 
 
 func _end_flight() -> void:
