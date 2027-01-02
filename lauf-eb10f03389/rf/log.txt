@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 223
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 222799  ms: 11135
-Welt gebaut in 25915 ms
+Bäume: 222799  ms: 9509
+Welt gebaut in 22480 ms
 WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
      at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
 WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
@@ -605,6 +605,68 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+DBGD schmiede (45.11627, 3.181479, 282.7641) /root/Main/@Node3D@2997/station_schmiede/KleinStand/@MeshInstance3D@7864bau224_StandPlaneRot
+DBGD lager (24.44645, 7.46, 282.9646) /root/Main/Hallenbau_Lagerhalle/Hallenbauwerkhallen_Lagerhalle
+DBGD rucksack (-27.9957, 3.916, 278.0835) /root/Main/@Node3D@2997/station_rucksack/@MeshInstance3D@3085handel_RucksackLaden
+DBGD muehle (55.19385, 6.19, 296.8122) /root/Main/@Node3D@2997/station_muehle/@Node3D@3011/@MeshInstance3D@3022saegewerk_PreisTafel
+DBGD erfinder (67.55495, 3.061278, 303.8708) /root/Main/@Node3D@2997/station_erfinder/BaumeisterBude/@MeshInstance3D@7846bau224_BudeHaus
+DBGD werkstatt (17.16, 9.085745, 312.47) /root/Main/Hallenbau_Werkstatthalle/Hallenbau_Blattwerkhallen_HallenBlatt
+DBGD holzhof (8.772662, 5.386161, 297.0292) /root/Main/Holzhof/@MeshInstance3D@5029handel_Holzhof
+DBGD huette (-8.065671, 3.4344, 297.5158) /root/Main/@Node3D@2997/station_huette/@MeshInstance3D@3123helferhof_HelferMarkt
+DBGD platz (-16.62912, 4.513639, 292.9804) /root/Main/TeamBrett/@MeshInstance3D@5791platz_TeamBrett
+DBGD badehaus (-68.76, 5.55, 279.95) /root/Main/Badehaus/@MeshInstance3D@13996handel_Badehaus
+DBGD schrank (-33.56772, 4.02, 265.7052) /root/Main/Kleiderschrank/@MeshInstance3D@4785kleiderschrank_Schrank
+DBGD fotowand (35.83902, 4.92, 203.9642) /root/Main/FotoWand/@MeshInstance3D@6551spassviertel_FotoWand
+DBGD freunde (-53.14426, 1.33, 296.7281) /root/Main/FreundeHuetten/@Node3D@6230/@MeshInstance3D@6231funde_FreundPlatz
+DBGD teich (33.29506, 3.246185, 212.4009) /root/Main/@Node3D@2997/station_teich/@MeshInstance3D@3317teich_Teich
+DBGD garage (36.61915, 3.581865, 301.1145) /root/Main/@Node3D@2997/station_garage/KleinStand/@MeshInstance3D@7879bau224_StandPlaneGelb
+DBGD tierhaus (-70.84232, 1.122442, 241.8752) /root/Main/WaschbaerTonnen/@MeshInstance3D@7179affendorf_Tonne
+DBGD taverne (10.14147, 10.4802, 229.5924) /root/Main/Taverne/@Node3D@6270/@MeshInstance3D@6271spassviertel_Taverne
+DBGD wetter (-21.79338, 4.89, 197.7587) /root/Main/Wetterstation/@MeshInstance3D@14061orte7_WindFahne
+DBGD markthalle (-17.55491, 9.6, 312.6747) /root/Main/Hallenbau_Markthalle/Hallenbauhandel_Markthalle
+DBGD gaertnerei (-9.479861, 15.59079, 227.4852) /root/Main/Gaertnerei/@MeshInstance3D@6469wohnen_BhKrone
+DBGD wette (40.83752, 4.35, 206.4588) /root/Main/WetterWette/@MeshInstance3D@6628spassviertel_WetterTafel
+DBGD duell (53.63205, 5.318612, 219.963) /root/Main/DuellPlatz/@MeshInstance3D@6663spassviertel_DuellTor
+DBGD natur (-62.4175, 3.973664, 227.9089) /root/Main/NaturEcke/@MeshInstance3D@6605wohnen_NaturLaube
+DBGD rad (40.00003, 6.520182, 264.9401) /root/Main/@Node3D@2997/station_rad/@MeshInstance3D@5852spassviertel_RadGestell
+DBGD halle (30.15, 0.0, 254.64) NIX
+DBGD schreinerei (41.21456, 9.45, 292.3753) /root/Main/@Node3D@2997/station_schreinerei/@MeshInstance3D@3319werkviertel_Schreinerei
+DBGD trophaeen (47.72378, 3.2808, 210.9934) /root/Main/@Node3D@2997/station_trophaeen/@MeshInstance3D@3154spassviertel_Trophaeen
+DBGD waschbach (-65.92938, 2.25, 305.0416) /root/Main/Waschbach/@MeshInstance3D@5731handel_Waschbach
+DBGD schule (15.45997, 2.542, 343.1476) /root/Main/Baumschule/@MeshInstance3D@5940helferhof_Baumschule
+DBGD hafen (-45.94639, 6.74, 314.9784) /root/Main/@Node3D@2997/station_hafen/@MeshInstance3D@3164handel_HafenPad
+DBGD koehler (46.68463, 3.35, 311.6086) /root/Main/Koehlerplatz/@MeshInstance3D@5374werkviertel_Koehlerplatz
+DBGD portal (-7.019946, 5.269999, 242.8599) /root/Main/@Node3D@2997/station_portal/@MeshInstance3D@3146abenteuer_Portal
+DBGD sternwarte (-17.5, 0.0, 183.4) NIX
+DBGD karawane (-36.80895, 2.85, 293.0363) /root/Main/KaraWarten/@MeshInstance3D@8136schau198_KaraPfahl
+DBGD papier (56.40436, 7.242518, 319.607) /root/Main/Papiermuehle/@MeshInstance3D@14101werkviertel_Papiermuehle
+DBGD museum (48.21647, 11.63, 225.0325) /root/Main/Museum/@MeshInstance3D@5985museum_Museum
+DBGD wettbewerb (59.8336, 4.95, 261.5085) /root/Main/WochenWettbewerb/@MeshInstance3D@8277spassviertel_WettBrett
+DBGD zeitung (-40.80941, 4.198784, 333.0924) /root/Main/Zeitung/@MeshInstance3D@14160handel_ZeitungsHaus
+DBGD flohmarkt (-45.63136, 3.211502, 329.3962) /root/Main/Flohmarkt/@MeshInstance3D@6715handel_FlohStand
+DBGD expedition (-3.509869, 6.6, 196.2002) /root/Main/ExpeditionsTor/Ausguck/@MeshInstance3D@5964abenteuer_Ausguck
+DBGD skulptur (42.69762, 4.497623, 244.4301) /root/Main/SkulpturenPark/@MeshInstance3D@8333spassviertel_ParkSchild
+DBGD harz (59.96002, 5.6, 316.05) /root/Main/Harzkueche/@MeshInstance3D@14203werkviertel_HarzKueche
+DBGD brunnen (67.83941, 5.91662, 238.4169) /root/Main/Wunschbrunnen/@MeshInstance3D@6650spassviertel_Brunnen
+DBGD leuchtturm (-23.63734, 16.95, 340.7038) /root/Main/Leuchtturm/@MeshInstance3D@14249handel_Leuchtturm
+DBGD ruhm (16.5424, 7.35, 225.7441) /root/Main/Ruhmeshalle/@MeshInstance3D@14281spassviertel_Ruhmeshalle
+DBGD wippe (-20.99259, 6.2, 328.7249) /root/Main/KapiWippe/@MeshInstance3D@14477wunschdinge_WippeTurm
+DBGD karussell (18.08825, 6.900001, 330.9186) /root/Main/Karussell/@MeshInstance3D@14509wunschdinge_KarussellRund
+DBGD klausi (35.75008, 1.9275, 264.8299) /root/Main/Klausi/RekordTafel/@MeshInstance3D@17173rekord_RekordTafel
+DBGD elefant (28.01356, 5.400744, 324.9927) /root/Main/RiesenElefant/@MeshInstance3D@14584wunschdinge_ElefantKopf
+DBGD altar (-8.932288, 5.526887, 210.2101) /root/Main/@Node3D@2997/station_altar/@Node3D@3290/@MeshInstance3D@3291altar_UrAltar
+DBGD wunder (-63.41018, 4.523147, 278.9064) /root/Main/WunderGarten/@MeshInstance3D@14339wunder_WunderGarten
+DBGD kugelbahn (19.25999, 10.4, 210.6604) /root/Main/Kugelbahn/@MeshInstance3D@14621spaetbauten_KugelTurm
+DBGD wolken (50.1676, 5.6, 305.1194) /root/Main/WolkenMaschine/@MeshInstance3D@14664spaetbauten_WolkenKessel
+DBGD nussknacker (-59.69953, 6.053463, 262.6566) /root/Main/Nussknacker/@MeshInstance3D@14702spaetbauten_NkLeib
+DBGD seifenblasen (-20.73855, 4.716991, 209.7934) /root/Main/SeifenWanne/@Node3D@14736/@MeshInstance3D@14737spaetbauten_SeifenRing
+DBGD spiegelhaus (-11.85807, 5.1, 344.7717) /root/Main/SpiegelHaus/@MeshInstance3D@14761spaetbauten_SpiegelHaus
+DBGD minicamp (-36.34, 5.15, 320.0301) /root/Main/MiniCamp/@MeshInstance3D@14789spaetbauten_MiniTisch
+DBGD spieluhr (57.61271, 2.87, 246.7225) /root/Main/Spieluhr/@Node3D@14923/@MeshInstance3D@14924spaetbauten_UhrScheibe
+DBGG /root/Main/Koehlerplatz/@MeshInstance3D@5374 [P: (38.65232, -0.4, 306.9656), S: (10.99496, 3.75, 11.07413)]
+DBGG /root/Main/Players/1/@Node3D@10808/@SpringArm3D@10809/@Camera3D@10810/@Node3D@10811/@Node3D@10812/@MeshInstance3D@10813 [P: (41.82875, 2.969921, 312.0918), S: (0.091389, 0.082307, 0.092499)]
+DBGG /root/Main/Players/1/@Node3D@10808/@SpringArm3D@10809/@Camera3D@10810/@Node3D@10811/@Node3D@10812/@MeshInstance3D@10813/@MeshInstance3D@10814 [P: (41.8707, 2.88176, 312.1273), S: (0.259094, 0.163806, 0.140228)]
+DBGG /root/Main/Players/1/@Node3D@10808/@SpringArm3D@10809/@Camera3D@10810/@Node3D@10811/@Node3D@10812/@Node3D@10815/@MeshInstance3D@10832 [P: (41.7659, 2.949692, 312.0398), S: (0.113579, 0.178386, 0.112976)]
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -639,8 +701,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_schmiede ok
-SNAP gang5_schmiede
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -657,8 +717,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_schmiede_danach ok
-SNAP gang5_schmiede_danach
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -689,131 +747,41 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_muehle ok
-SNAP gang5_muehle
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_muehle_danach ok
-SNAP gang5_muehle_danach
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_garage ok
-SNAP gang5_garage
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_garage_danach ok
-SNAP gang5_garage_danach
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_taverne ok
-SNAP gang5_taverne
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_taverne_danach ok
-SNAP gang5_taverne_danach
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_badehaus ok
-SNAP gang5_badehaus
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-KONTRAST gang5_badehaus_danach ok
-SNAP gang5_badehaus_danach
+KONTRAST rf_dbg ok
+SNAP rf_dbg
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
-ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N5GLES39MultiMeshE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 164: leaked 3564 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 536: leaked 5460 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Buffer with GL ID of 39433: leaked 80 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 39434: leaked 32 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 39435: leaked 12 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 39436: leaked 382992 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 39437: leaked 80 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 39438: leaked 32 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 39439: leaked 12 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 39441: leaked 1799472 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=515
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=210
