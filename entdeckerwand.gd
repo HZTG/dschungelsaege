@@ -343,7 +343,7 @@ func fill() -> void:
 		var r: GridContainer = g.raster(body)
 		for i in offen_.size():
 			var e: Array = offen_[i]
-			var k: PanelContainer = g.kachel(r, e[2], g.GOLD, tr("??? in Zone %d") % e[3], e[5] if i < 2 else tr("Hier fehlt noch ein Bild."), [], "card_off")
+			var k: PanelContainer = g.kachel(r, e[2], g.GOLD, tr("??? in Zone %d") % e[3], e[5] if i < 2 else tr("Das habt ihr noch nicht gefunden."), [], "card_off")
 			for t in k.find_children("*", "TextureRect", true, false):
 				t.modulate = Color(0.1, 0.06, 0.04)
 	var da: Array = auf.filter(func(e): return e[4])

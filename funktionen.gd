@@ -705,19 +705,19 @@ const SPASS_TIPPS := [
 	["stumpf", "Tipp: Halt [E] an einem Stumpf. Dann reißt der Wurzelhaken ringsum alle Stümpfe heraus und räumt die Stämme weg. Zu zweit reicht er weiter."],
 	["stumpfsitz", "Tipp: Mit [Strg] setzt du dich auf einen Stumpf. Die Axt steckt so lange im Holz, und deine Stämme liegen daneben."],
 	["hutwind", "Tipp: Wenn der Wind deinen Hut nimmt, lauf hinterher. Beim dritten Mal erwischst du ihn. Außer jemand anderes ist schneller."],
-	["tagesbaum", "Tipp: Jeden Tag ist irgendwo im Wald ein Baum geschmückt. Auf der Weltkarte steht, wo."],
+	["tagesbaum", "Tipp: Ab und zu ist irgendwo im Wald ein Baum geschmückt. Dann zeigt ihn dir die Weltkarte."],
 	["wanderer", "Tipp: Kommt dir im Wald jemand Komisches entgegen? Sprich ihn an. Beim nächsten Mal erzählt er weiter."],
-	["wanderer", "Tipp: Jeden Tag kommt ein seltener Besucher durch den Wald. Er bleibt stehen, wenn du nah genug bist."],
+	["wanderer", "Tipp: Ab und zu kommt ein seltener Besucher durch den Wald. Er bleibt stehen, wenn du nah genug bist."],
 	["waldregie", "Tipp: Weht der Wind einen Hut vorbei, dann lauf hinein. Zwei Hüte übereinander gehen auch."],
 	["fern_telefon", "Tipp: In Zone 2 klingelt eine Wurzel. Geh ruhig ran, der ganze Wald möchte dich sprechen."],
 	["fern_maulwurf", "Tipp: In Zone 1 bringt ein Maulwurf Pakete. Er kommt immer am falschen Hügel heraus. Lauf schnell hin und wink!"],
-	["fern_brief", "Tipp: In Zone 2 schreibt ein Baum Briefe. Jeden Tag kommen drei neue Beschwerden über seine Nachbarn."],
+	["fern_brief", "Tipp: In Zone 2 schreibt ein Baum Briefe. Jedes Mal beschwert er sich über andere Nachbarn."],
 	["fern_pilzlift", "Tipp: Stell dich in Zone 3 auf den kleinen Pilz am großen Pilz. Er bringt dich elf Meter nach oben."],
 	["fern_klettern", "Tipp: Auf drei besondere Bäume kannst du hinaufklettern. Sie stehen in Zone 4, 9 und 13. Oben wartet ein Nest."],
 	["fern_windrad", "Tipp: Das Windrad in Zone 5 schläft immer ein. Kitzle es wach und stell dich davor, dann pustet es dich hoch."],
 	["fern_hecken", "Tipp: Schneide in Zone 6 die drei Büsche. Nachts laufen sie herum, und du darfst auf ihnen reiten."],
 	["fern_treibsand", "Tipp: Der Sand in Zone 7 kitzelt. Lauf ruhig hinein, er spuckt dich wieder aus."],
-	["fern_froesche", "Tipp: In Zone 8 singen vier Frösche jeden Tag ein neues Lied. Tipp sie in derselben Reihenfolge an."],
+	["fern_froesche", "Tipp: In Zone 8 singen vier Frösche jedes Mal ein neues Lied. Tipp sie in derselben Reihenfolge an."],
 	["fern_loch", "Tipp: In Zone 8, 10 und 13 gibt es kleine Höhlen. Hinten führt ein Gang zur nächsten."],
 	["gaertner", "Tipp: Im Labyrinth in Zone 10 irrt Gustav herum. Er hat es selbst gepflanzt. Führ ihn hinaus!"],
 	["fern_krimi", "Tipp: In Zone 11 hat jemand einen Kuchen gegessen. Frag alle drei, dann zeig auf den Dieb."],
@@ -746,7 +746,7 @@ const NEUORT_TIPPS := [
 	["laden", "Tipp: Im kleinen Laden kannst du handeln. Ein guter Witz macht Kunden großzügig, zu viel Gier vertreibt sie."],
 	["festwiese", "Tipp: Auf der Festwiese wechseln sich Zirkus und Holzfällerwettkampf ab. Die Tafel dort sagt dir, was als Nächstes kommt."],
 	["rivale", "Tipp: Kasimir von Span gibt gern an. Wer seine Aufgaben schafft, merkt irgendwann, dass er eigentlich nett ist."],
-	["kasduell", "Tipp: Alle paar Camptage fordert Kasimir euch heraus. Wer verliert, trägt bis zum nächsten Mal ein Huhn auf dem Kopf."],
+	["kasduell", "Tipp: Ab und zu fordert Kasimir euch heraus. Wer verliert, trägt danach ein Huhn auf dem Kopf."],
 	["biber", "Tipp: Legt den Bibern Holz hin. Jeden Tag bauen sie ein Stück weiter, bis ein richtiger See mit Fischen da ist."],
 	["seefische", "Tipp: Im Bibersee schwimmen zehn eigene Fische. Bei Regen, bei Nacht und in jeder Jahreszeit kommen andere. Der Schatten verrät, wer da ist."],
 	["rathaus", "Tipp: In jedem Kapitel wählt das Camp einen neuen Bürgermeister im Rathausbaum. Auch ein Huhn darf antreten."],
@@ -809,7 +809,7 @@ const NEUORT_TIPPS := [
 	["pizza", "Tipp: In der Köhlerei steht ein Tisch für Pizza. Du darfst wirklich alles darauflegen, sogar einen alten Stiefel."],
 	["erfinder215", "Tipp: Auf der Erfinderbühne lernst du den Beruf Erfinder. Bau eine Maschine und schau, was sie wirklich tut."],
 	["rudi", "Tipp: Pumpel, das Eichhörnchen, hat Schulden. Fast jeden Camptag geht seine Geschichte weiter. Schau unter Was wartet auf dich."],
-	["campstreit", "Tipp: Am Vormittag zanken nördlich vom Feuer oft zwei Leute um ein Ding. Kitzle sie, dann vertragen sie sich."],
+	["campstreit", "Tipp: Zanken sich am Vormittag zwei Leute nördlich vom Feuer? Kitzle sie, dann vertragen sie sich."],
 	["marotten", "Tipp: Jeder Helfer hat eine Marotte. Schau dir die Bewerber auf der Bank an, bevor du einen einstellst."],
 	["campkatze", "Tipp: Fräulein Quer liegt immer dort, wo du gerade hinwillst. Sieh sie genau an, dann kannst du sie streicheln."],
 	["zucht", "Tipp: Aus zwei verschiedenen Samen wächst im Zuchtgarten ein Baum, den es sonst nirgends gibt."],
@@ -833,7 +833,7 @@ func spass_tipps() -> Array:
 	if int(main.unlocked_zone) >= 11:  # Runde 196
 		t.append("Tipp: Bei Kullers Turm in Zone 11 darfst du die Hebel auch umlegen, während er schon rollt.")
 	if tagesding._da():  # Update 168
-		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
+		t.append("Tipp: Ab und zu steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
 	if campbesuch.offen():
 		t.append("Tipp: Wem du im Wald geholfen hast, der besucht dich vielleicht im Camp. Red mit ihm, er hat etwas dabei.")
 	if radiospur.offen():

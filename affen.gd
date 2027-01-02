@@ -667,7 +667,7 @@ func _ego_bauen() -> void:
 	ego = Node3D.new()
 	ego.position = Vector3(-0.36, -0.4, -0.7)
 	ego.rotation = Vector3(0.1, -0.3, 0)
-	lp.cam.add_child(ego)
+	lp.nah.add_child(ego)
 	for t in [["topf", "Topf"], ["kelle", "Kelle"], ["rohr", "SpritzeRohr"], ["kolben", "SpritzeKolben"], ["koeder", "Koeder"]]:
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.glb_mesh(GLB, t[1])
@@ -680,6 +680,18 @@ func _ego_bauen() -> void:
 	w.visible = false
 	ego.add_child(w)
 	ego_teile["waffe"] = w
+	ego_teile["faust"] = main.haende.neue_hand(true, ego)   # Update 224: vorher schwebten Waffe, Topf und Spritze ohne Hand im Bild
+
+
+## Die Hand am Griff: so wie am Axtstiel (player.gd), links gespiegelt
+func _ego_faust(lp: Node, rechts: bool) -> void:
+	var s := 1.0 if rechts else -1.0
+	var f: Node3D = ego_teile.faust
+	f.visible = true
+	f.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0 * s)), not rechts)
+	f.scale *= 1.3
+	f.position = Vector3(0.035 * s, -0.02, 0.085)
+	main.haende.ellbogen(f, Vector3(1.3 * s, -0.95, -0.45))
 
 
 func _ego(delta: float) -> void:
@@ -707,6 +719,7 @@ func _ego(delta: float) -> void:
 	tt.kolben.visible = zeigt == "spritze"
 	tt.koeder.visible = zeigt == "koeder"
 	tt.waffe.visible = zeigt == "wurf"
+	_ego_faust(lp, rechts)
 	var a := ego_t
 	var k := minf(1.0, delta * 12.0)
 	ego.position = ego.position.lerp(Vector3(0.36 if rechts else -0.36, -0.4, -0.7), k)

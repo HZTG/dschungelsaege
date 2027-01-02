@@ -112,7 +112,46 @@ func probe() -> void:
 	await _tasten()
 	await _hinein()
 	await _umwege()
+	await wer_steckt()
 	print("PROBE fertig")
+
+
+## Update 224: wer läuft im Lager durch Festes? Je Tageszeit 90 s zusehen, fünfmal je Sekunde jeden angemeldeten Läufer auf Bauchhöhe prüfen
+func wer_steckt() -> void:
+	main.local_player.global_position = _boden(main.CENTER + Vector3(0, 0, 8))
+	for uhr in [["morgens", 0.28, ""], ["mittags", 0.5, ""], ["Regen", 0.55, "regen"], ["abends", 0.76, ""], ["nachts", 0.92, ""]]:
+		main.day_time = uhr[1]
+		main.world_event = uhr[2]
+		main.event_left = 200.0
+		await _warte(6.0)
+		var je := {}
+		var gesehen := {}
+		for i in 450:
+			await _warte(0.2)
+			for e in regel.liste:
+				if not is_instance_valid(e.n) or not e.n.is_visible_in_tree() or main._flat(e.n.global_position).distance_to(main._flat(main.CENTER)) > 76.0:
+					continue
+				var n: Node3D = e.n
+				var k: String = n.get_script().resource_path.get_file() if n.get_script() else String(n.name).rstrip("0123456789@")
+				var vor: Vector3 = gesehen.get(n, Vector3.INF)
+				gesehen[n] = n.global_position
+				if vor == Vector3.INF or vor.distance_to(n.global_position) < 0.03:
+					continue                 # sitzt oder steht: dort gehört er hin
+				var x: Dictionary = je.get_or_add(k, {"n": 0, "drin": 0, "wo": {}})
+				x.n += 1
+				var q := PhysicsPointQueryParameters3D.new()
+				q.position = n.global_position + Vector3(0, 0.7, 0)
+				q.collision_mask = 1
+				for h in main.get_world_3d().direct_space_state.intersect_point(q, 4):
+					if h.collider is StaticBody3D and not n.is_ancestor_of(h.collider):
+						x.drin += 1
+						var wo := "%s/%s %.0f,%.0f" % [h.collider.get_parent().name, h.collider.name, q.position.x - main.CENTER.x, q.position.z - main.CENTER.z]
+						x.wo[wo] = int(x.wo.get(wo, 0)) + 1
+						break
+		for k in je:
+			var l: Array = je[k].wo.keys()
+			l.sort_custom(func(a, b): return je[k].wo[a] > je[k].wo[b])
+			print("STECKT %s %s: %d von %d Blicken in Festem %s" % [uhr[0], k, je[k].drin, je[k].n, l.slice(0, 4).map(func(w): return "%s x%d" % [w, je[k].wo[w]])])
 
 
 func _warte(s: float) -> void:
@@ -458,7 +497,7 @@ func _quer(c: Vector3, r: float) -> Array:
 		var eng := false
 		for k in 8:
 			var s := Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0)
-			eng = eng or main.lplan._wand(a, s, 1.2) or main.lplan._wand(b, s, 1.2)
+			eng = eng or main.lplan._steckt(a) or main.lplan._steckt(b) or main.lplan._wand(a, s, 1.2) or main.lplan._wand(b, s, 1.2)
 		if not eng and not _treffer(a, b).is_empty():
 			return [a, b]
 	return []
@@ -553,6 +592,35 @@ func _umwege() -> void:
 func _alle_haeuser() -> void:
 	main.local_player.global_position = _boden(main.CENTER + Vector3(0, 0, 6))
 	await _warte(2.0)
+	var fragen := 0
+	var us := 0
+	var laengste := 0
+	for i in 200:
+		var w1 := Vector3.FORWARD.rotated(Vector3.UP, i * 0.7) * (20.0 + i % 45)
+		var t0 := Time.get_ticks_usec()
+		main.wegnetz.weg(main.CENTER + w1, main.CENTER - w1)
+		var dt := Time.get_ticks_usec() - t0
+		fragen += 1
+		us += dt
+		laengste = maxi(laengste, dt)
+	for sprung in [true, false]:
+		main.wegnetz.netz.jumping_enabled = sprung
+		var ts := 0
+		var tm := 0
+		for i in 200:
+			var w1 := Vector3.FORWARD.rotated(Vector3.UP, i * 0.7) * (20.0 + i % 45)
+			var von: Vector2i = main.wegnetz._frei_bei(main.CENTER + w1)
+			var nach: Vector2i = main.wegnetz._frei_bei(main.CENTER - w1)
+			var t0 := Time.get_ticks_usec()
+			main.wegnetz.netz.get_point_path(von, nach)
+			ts += Time.get_ticks_usec() - t0
+			tm = maxi(tm, Time.get_ticks_usec() - t0)
+		print("PROBE nur Suche, Sprünge %s: Mittel %.2f ms, längste %.2f ms" % [sprung, ts / 200000.0, tm / 1000.0])
+	main.wegnetz.netz.jumping_enabled = false
+	var t1 := Time.get_ticks_usec()
+	for i in 100:
+		main.wegnetz._process(0.01)
+	print("PROBE Wegenetz: fertig %s, beim Füllen höchstens %.2f ms je Bild, danach %.3f ms je Bild, eine Frage quer durchs Lager im Mittel %.2f ms, längste %.2f ms" % [main.wegnetz.fertig, main.wegnetz.maximal_us / 1000.0, (Time.get_ticks_usec() - t1) / 100000.0, us / fragen / 1000.0, laengste / 1000.0])
 	for muss in [true, false]:
 		var wege := 0
 		var da := 0
@@ -570,6 +638,13 @@ func _alle_haeuser() -> void:
 				var v := Vector3.FORWARD.rotated(Vector3.UP, w * TAU / 8.0)
 				var a: Vector3 = main._flat(c) + v * 8.0
 				var b: Vector3 = main._flat(c) - v * 8.0
+				for r in [8.0, 10.0, 12.0, 6.0]:     # Anfang und Ziel müssen im Freien liegen, nicht im Block des Nachbarhauses
+					a = main._flat(c) + v * r
+					b = main._flat(c) - v * r
+					if not main.lplan._steckt(a) and not main.lplan._steckt(b):
+						break
+				if main.lplan._steckt(a) or main.lplan._steckt(b):
+					continue
 				if range(8).any(func(k): return main.lplan._wand(a, Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0), 1.0) or main.lplan._wand(b, Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0), 1.0)):
 					continue
 				if _treffer(a, b).is_empty():
@@ -581,6 +656,7 @@ func _alle_haeuser() -> void:
 				var t := 0.0
 				var durch := 0
 				while t < 60.0 and p.distance_to(b) > 0.2:
+					main.wegnetz.gefragt = [0, 0]      # hier laufen alle Schritte in einem Bild
 					var q: Vector3 = main.lplan.geh(d, p, b, 2.2 / 60.0, 1.0 / 60.0, muss)
 					durch += int(not _treffer(p, q).is_empty())
 					p = q

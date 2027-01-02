@@ -85,10 +85,10 @@ func _rand_neu() -> void:
 func _vp() -> SubViewport:
 	var fein := clampf(ceilf(main.get_window().size.y * 0.85 / SEITE.y * 2.0) * 0.5, 1.0, 3.0)
 	if schrift == null:
-		schrift = main.font_med.duplicate()
-		schrift_fett = main.font_bold.duplicate()
-	schrift.oversampling = fein
-	schrift_fett.oversampling = fein
+		schrift = main.ZEICHEN.an(main.font_med.duplicate())
+		schrift_fett = main.ZEICHEN.an(main.font_bold.duplicate())
+	main.ZEICHEN.scharf(schrift, fein)
+	main.ZEICHEN.scharf(schrift_fett, fein)
 	var v := SubViewport.new()
 	v.size = Vector2i(SEITE * fein)
 	v.size_2d_override = Vector2i(SEITE)

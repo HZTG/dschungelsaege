@@ -1681,7 +1681,10 @@ func selbsttest() -> Array:
 	_wisch(1, size * Vector2(0.6, 0.35), Vector2(120, 0))
 	var axt := _finde("axt")
 	_tipp(2, axt, true)
-	await warte.call(0.5)
+	for i in 20:   # so lange, bis er losläuft: auf einem langsamen Rechner sind 0,5 s nur ein paar Bilder
+		await warte.call(0.1)
+		if i >= 4 and lp.global_position.distance_to(ab) >= 0.4:
+			break
 	if lp.global_position.distance_to(ab) < 0.4:
 		f.append("touch: Joystick bewegt nicht (%.2f m)" % lp.global_position.distance_to(ab))
 	if not Input.is_action_pressed("sprint"):

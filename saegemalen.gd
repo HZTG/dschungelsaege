@@ -108,7 +108,7 @@ func _galerie() -> void:
 	if roh.size() == N.x * N.y:
 		feld_ = roh
 		_neu_malen()
-		titel_l.text = "„%s“\n%s" % [tr(WORTE[clampi(int(b[1]), 0, WORTE.size() - 1)][0]), tr("von %s") % str(b[2])]
+		titel_l.text = tr("„%s“") % tr(WORTE[clampi(int(b[1]), 0, WORTE.size() - 1)][0]) + "\n" + tr("von %s") % str(b[2])
 
 
 func _leeren() -> void:

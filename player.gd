@@ -59,6 +59,9 @@ var back_logs: Array = []
 var pivot: Node3D
 var spring: SpringArm3D
 var cam: Camera3D
+## Update 224: alles in der Hand ist winzig und dafür ganz nah vor der Kamera. Im Bild ist das genau gleich groß, aber es steckt in keiner Wand mehr
+const NAH := 0.3
+var nah: Node3D
 var view_pivot: Node3D       # Werkzeug vor der Kamera in der Ego-Ansicht
 var _vm_yaw := 0.0           # Update 89: letzte Blickrichtung fuer das Nachschwingen der Hand
 var _vm_pitch := 0.0
@@ -73,6 +76,7 @@ var vm_dreh := Vector3(0.15, 0.35, 0.0)     # Grundhaltung beim Hacken
 var vm_ruhe := [Vector3(0.52, -0.6, -0.7), Vector3(-0.3, 0.65, 0.25)]   # Runde 218: am PC sonst unten rechts in der Ecke, Stiel schräg, Klinge nach vorn: der Blick zur Mitte bleibt frei
 var _vm_halt := 1.0          # 1 = Ruhe, 0 = Hacken
 var vm_ort := Vector3(0.38, -0.42, -0.65)   # Hand mit Werkzeug vor der Kamera. Handy: kleiner und weiter innen, neben den Knöpfen
+const VM_DING := Vector3(0.36, -0.36, -0.68)   # Gegenstand aus der Leiste in der Hand
 var view_tools: Array = []
 var chop_timer := 0.0
 var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
@@ -300,6 +304,9 @@ func _ready() -> void:
 		spring.position.x = 0.9  # Kamera leicht ueber die Schulter
 		spring.spring_length = 5.0
 		spring.collision_mask = 1
+		var luft := SphereShape3D.new()   # eine Kugel statt des Bildrands: so bleibt ringsum Abstand
+		luft.radius = KAM_LUFT
+		spring.shape = luft
 		spring.add_excluded_object(get_rid())
 		pivot.add_child(spring)
 		cam = Camera3D.new()
@@ -317,7 +324,10 @@ func _ready() -> void:
 			vm_ruhe = [vm_ort, vm_dreh]
 		view_pivot.position = vm_ort
 		view_pivot.rotation = vm_dreh
-		cam.add_child(view_pivot)
+		nah = Node3D.new()
+		nah.scale = Vector3.ONE * NAH
+		cam.add_child(nah)
+		nah.add_child(view_pivot)
 		hand = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
 		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
 		hand.scale *= 1.3  # der Griff mit Wicklung ist dick, die Finger sollen herumreichen
@@ -551,6 +561,7 @@ func toggle_view() -> void:
 	spring.position.x = 0.0 if first_person else 0.9 * zoom_k()
 	pivot.position.y = auge_y() + ritt_y()
 	model.visible = not first_person
+	zu_nah = false
 	view_pivot.visible = first_person
 	cam.fov = sichtfeld()
 	main.leaf_shader.set_shader_parameter("mob_fade", laub_fade())
@@ -583,15 +594,33 @@ func kamera_normal() -> void:
 
 ## Kamera-Arm für dieses Bild. Hinter Stamm oder Wand kommt sie sofort heran, danach fährt sie ruhig zurück statt bei jedem Baum zu springen
 var arm_eng := false
+var zu_nah := false          # Update 224: mit dem Rücken zur Wand ist der eigene Kopf direkt vor der Kamera und verdeckt das halbe Bild, dann ist er weg
 func arm_laenge(ziel: float, delta: float) -> float:
 	ziel *= _fahrt_weit()
+	if not first_person and not mob and spring.position.x > 0.0:
+		_schulter(delta)
 	var frei := spring.get_hit_length()
+	var eng := not first_person and frei < (0.9 if zu_nah else 0.7) * zoom_k()
+	if eng != zu_nah:
+		zu_nah = eng
+		model.visible = not eng
 	if frei < spring.spring_length - 0.05:
 		arm_eng = true
 		spring.spring_length = frei + 0.25
 	elif arm_eng and spring.spring_length > ziel - 0.1:
 		arm_eng = false
 	return minf(lerpf(spring.spring_length, ziel, minf(1.0, delta * (3.0 if arm_eng else 10.0))), arm_max())
+
+
+## Steht rechts eine Wand, rückt die Kamera zur Mitte. Sonst begänne der Arm schon in der Wand und man sähe nur Bretter
+const KAM_LUFT := 0.25       # so weit bleibt die Kamera von allem Festen weg, Balken und Simse stehen oft etwas über
+func _schulter(delta: float) -> void:
+	var weit := 0.9 * zoom_k()
+	var von := pivot.global_position
+	var q := PhysicsRayQueryParameters3D.create(von, von + pivot.global_basis.x.normalized() * (weit + KAM_LUFT), 1, [get_rid()])
+	var h := get_world_3d().direct_space_state.intersect_ray(q)
+	var frei := weit if h.is_empty() else clampf(von.distance_to(h.position) - KAM_LUFT, 0.01, weit)
+	spring.position.x = frei if frei < spring.position.x else lerpf(spring.position.x, frei, minf(1.0, delta * 3.0))
 
 
 func arm_max() -> float:
@@ -1242,6 +1271,10 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var ruht := smoothstep(0.0, 1.0, _vm_halt)
 	var ort: Vector3 = vm_ort.lerp(vm_ruhe[0], ruht)
 	var dreh: Vector3 = vm_dreh.lerp(vm_ruhe[1], ruht)
+	var ding := view_pivot.get_node_or_null("LeisteHand") as Node3D
+	if ding and ding.visible and not main.mobile:   # Update 224: Banane, Trank und Kleinkram lagen wie die ruhende Axt fast ganz unter dem Bildrand
+		ort = VM_DING
+		dreh = Vector3(0.1, 0.3, 0.0)
 	var f: float = minf(1.0, delta * 9.0)
 	var rx: float = dreh.x + sin(_vm_t * 1.6) * 0.012  # ruhiges Atmen
 	var aus := 0.0   # ausgeholt
@@ -1297,7 +1330,9 @@ func _idle_anim(delta: float, moved: float) -> void:
 		if idle_next <= 0.0:
 			idle_next = randf_range(3.0, 5.0)
 			idle_kind = bew.pause_neu(idle_t > 18.0) if idle_kind == "" or idle_t > 18.0 else ""  # dazwischen steht er einfach da
-			if idle_kind == "pfeifen" and main.has_method("float_text"):
+			if self == main.local_player:
+				pass  # Update 224: über dem eigenen Kopf schwebt nichts, das Gähnen und Pfeifen sehen nur die anderen
+			elif idle_kind == "pfeifen" and main.has_method("float_text"):
 				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
 				main.float_text(global_position + Vector3(0.3, 2.8, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)

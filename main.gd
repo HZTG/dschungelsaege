@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 222  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 223  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const KOPIE_FORM := preload("res://weltkopie.gd")
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -136,9 +136,9 @@ vec4 boden_farbe(vec2 ort, float nah) {  // a = so viel heller ist die Stelle we
 		if (hier >= 0) { zc = insel_gras[hier]; pa = vec4(insel_fleck[hier], 0.3); }
 #endif
 		float lum = dot(col, vec3(0.3, 0.59, 0.11)) / dot((ga + gb) * 0.5, vec3(0.3, 0.59, 0.11));
-		col = mix(col, zc * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
 		float pn = noise(pp * 0.13 + 31.0) * 0.65 + noise(pp * 0.7 + 7.0) * 0.35;
-		col = mix(col, pa.rgb * (0.85 + 0.3 * n), step(1.0 - pa.a, pn) * zf);
+		zc = mix(zc, pa.rgb, step(1.0 - pa.a, pn));  // Update 224: Flecken färben das Gras nur um, sonst wirken sie wie schwarze Löcher
+		col = mix(col, zc * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
 	}
 	float dirt = clamp(max(max(path, trail) * 0.9, max(fa * 0.85, ha)), 0.0, 1.0);
 	dirt = step(0.45 + (hash(floor(pp * 3.0) + 3.1) - 0.5) * 0.18, dirt);  // harte, leicht gepixelte Kante
@@ -272,16 +272,16 @@ const ZONE_GROUND := [
 	[Color(0.38, 0.58, 0.26), Color(0.6, 0.58, 0.5), 0.26],     # Bambus-Schlucht: heller Stein
 	[Color(0.58, 0.44, 0.18), Color(0.82, 0.38, 0.14), 0.4],    # Herbst-Ahornwald: Laub
 	[Color(0.6, 0.57, 0.36), Color(0.3, 0.48, 0.25), 0.3],      # Mangroven-Ufer: Sand mit Gras
-	[Color(0.42, 0.32, 0.28), Color(0.66, 0.26, 0.13), 0.16],     # Vulkanhang: Kohle, Glutrisse
+	[Color(0.5, 0.38, 0.32), Color(0.66, 0.26, 0.13), 0.16],     # Vulkanhang: Kohle, Glutrisse
 	[Color(0.42, 0.42, 0.4), Color(0.3, 0.3, 0.3), 0.32],       # Aschewald: Asche
 	[Color(0.38, 0.48, 0.56), Color(0.62, 0.8, 0.92), 0.16],    # Kristallgrotte: Kristallsplitter
-	[Color(0.2, 0.3, 0.38), Color(0.36, 0.42, 0.78), 0.2],      # Leuchtpilz-Wald: Indigo-Moos
+	[Color(0.28, 0.42, 0.52), Color(0.4, 0.46, 0.84), 0.2],      # Leuchtpilz-Wald: Indigo-Moos
 	[Color(0.52, 0.66, 0.56), Color(0.8, 0.85, 0.82), 0.26],    # Wolkenwald: Nebel-Moos
 	[Color(0.42, 0.6, 0.3), Color(0.94, 0.68, 0.78), 0.34],     # Kirschbluetengarten: Blueten
 	[Color(0.66, 0.58, 0.24), Color(0.88, 0.74, 0.3), 0.32],    # Goldener Hain
-	[Color(0.26, 0.32, 0.5), Color(0.38, 0.4, 0.72), 0.22],     # Sternenwald
+	[Color(0.33, 0.41, 0.63), Color(0.44, 0.46, 0.82), 0.22],     # Sternenwald
 	[Color(0.58, 0.72, 0.7), Color(0.74, 0.7, 0.92), 0.24],     # Kristall-Hain: Prismen
-	[Color(0.4, 0.3, 0.44), Color(0.55, 0.36, 0.68), 0.26],     # Uralt-Grenze
+	[Color(0.5, 0.39, 0.57), Color(0.6, 0.4, 0.74), 0.26],     # Uralt-Grenze
 ]
 ## Licht und Farbstil machen Farben kraeftiger: Bodenfarben vorher etwas entsaettigen (nicht zu bunt)
 func _ground_mild(c: Color) -> Color:
@@ -558,6 +558,7 @@ var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewer
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
 var laufregel: Node = preload("res://laufregel.gd").new()  # Update 222: Tiere und Leute halten Abstand vom Spieler
+var wegnetz: Node = preload("res://wegnetz.gd").new()  # Update 222: Wege um die Häuser im Lager
 var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
@@ -809,6 +810,8 @@ func _ready() -> void:
 	_setup_input()
 	laufregel.main = self
 	add_child(laufregel)
+	wegnetz.main = self
+	add_child(wegnetz)
 	get_tree().node_added.connect(_on_node_added)
 	for k in BUILDINGS:
 		station_pos[k] = LP.station(k)
@@ -960,6 +963,10 @@ func _ready() -> void:
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
 			add_child(gz)
+		elif arg == "--spielezwei":  # Update 224: Bowling, Kürbisball, Rodeln, Schneeball mit Freunden
+			var spz: Node = load("res://spiele_zweit.gd").new()
+			spz.main = self
+			add_child(spz)
 		elif arg == "--ruhezwei":  # Update 223: Hut, Sitzen, Haken, Aufwachen und Regen mit Freunden
 			var ruz: Node = load("res://ruhe_zweit.gd").new()
 			ruz.main = self
@@ -2359,6 +2366,9 @@ func _build_world() -> void:
 		var lg := gras_satt(_ground_mild(g)).srgb_to_linear()  # Shader rechnet linear (grass_a/b sind source_color)
 		tints.append(Vector3(lg.r, lg.g, lg.b))
 		var lp: Color = _ground_mild(gb[1]).srgb_to_linear()
+		if lp.get_luminance() < lg.get_luminance():  # Update 224: dunkle Flecken sahen wie braune und schwarze Löcher im Gras aus
+			lp = lp.lerp(lg, 0.5)
+			lp *= lg.get_luminance() * 0.92 / lp.get_luminance()
 		patches.append(Color(lp.r, lp.g, lp.b, gb[2]))
 	gmat.set_shader_parameter("ztint", tints)
 	gmat.set_shader_parameter("zpatch", patches)
@@ -2824,6 +2834,9 @@ func _rebuild_zone_stuff(uz: int) -> void:
 	if uz == built_zone:
 		return
 	built_zone = uz
+	get_tree().create_timer(4.0).timeout.connect(func():  # während alle feiern: der Platz der Waldleute drei Zonen weiter, sonst hielt das später beim Laufen das Bild an
+		if funktionen:
+			funktionen.zonenleute.ort(mini(MAX_ZONE, uz + 3)))
 	if wall_holder:
 		wall_holder.queue_free()
 	if truck_holder:
@@ -4184,19 +4197,26 @@ func _besonderer_platz(ab: int, luft: float, versuche := 60, bis := unlocked_zon
 ## Vorrat, einen Versuch alle halbe Sekunde, groß genug für jeden Baum
 func _vorrat_tick(delta: float) -> void:
 	vorrat_t += delta
-	if vorrat_t < 0.5:
+	if vorrat_ziel != Vector3.INF:
+		if not zonen.ringsum_bekannt(vorrat_ziel, Time.get_ticks_usec() + 2000):  # im nächsten Bild weiter: alle neun Blöcke auf einmal dauerten 30 ms
+			return
+		var platz: Vector3 = zonen.weg_vom_ort(vorrat_ziel, VORRAT_LUFT)
+		vorrat_ziel = Vector3.INF
+		if zone_at(platz) <= unlocked_zone and _besonderer_frei(platz, VORRAT_LUFT, zone_at(platz)):  # weg_vom_ort kann über die Zonengrenze schieben
+			if vorrat_alt:
+				boss_alt = platz
+			else:
+				vorrat = platz
+		return
+	if vorrat_t < 0.5 or zonen == null:
 		return
 	vorrat_t = 0.0
-	if boss_will_alt and boss_alt == Vector3.INF and unlocked_zone > 3:
-		var alt := _besonderer_platz(1, VORRAT_LUFT, 1, unlocked_zone - 3)
-		if _besonderer_frei(alt, VORRAT_LUFT, zone_at(alt)):
-			boss_alt = alt
-		return
-	if vorrat != Vector3.INF:
-		return
-	var pos := _besonderer_platz(maxi(1, unlocked_zone - 2), VORRAT_LUFT, 1)
-	if zone_at(pos) <= unlocked_zone and _besonderer_frei(pos, VORRAT_LUFT, zone_at(pos)):  # weg_vom_ort kann über die Zonengrenze schieben
-		vorrat = pos
+	vorrat_alt = boss_will_alt and boss_alt == Vector3.INF and unlocked_zone > 3
+	if vorrat_alt or vorrat == Vector3.INF:
+		var z := randi_range(1, unlocked_zone - 3) if vorrat_alt else randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
+		vorrat_ziel = _polar(z, randf() * TAU, randf_range(0.25, 0.75))
+		if draussen:
+			vorrat_ziel = draussen.spaet.weg_davon(vorrat_ziel, VORRAT_LUFT)
 
 
 func _vorrat_nehmen(ab: int, luft: float) -> Vector3:
@@ -4212,6 +4232,8 @@ const BOSS_ALT := 0.34         # Anteil der Bossbäume, die in einer alten Zone 
 var boss_will_alt := randf() < BOSS_ALT
 var boss_alt := Vector3.INF    # Host: Platz dafür, auf Vorrat gesucht
 var vorrat := Vector3.INF
+var vorrat_ziel := Vector3.INF # dieser Platz wird gerade geprüft
+var vorrat_alt := false        # er ist für einen Boss in einer alten Zone
 var vorrat_t := 0.0
 
 
@@ -5096,7 +5118,14 @@ func _wood_style(alpha := 0.94) -> StyleBoxTexture:
 ## Kleines gerendertes Icon (res://icons, aus Blender) oder null
 ## Das echte Modell einer Sache (art/items.py): größte Kante gr Meter, steht auf seinem Nullpunkt
 func item_modell(mi: MeshInstance3D, item: String, gr: float) -> void:
-	mi.mesh = glb_mesh("res://models/items.glb", item) if item != "gitarre" else glb_mesh("res://models/gitarre.glb", "Gitarre")
+	match item:
+		"gitarre":
+			mi.mesh = glb_mesh("res://models/gitarre.glb", "Gitarre")
+		"honig":   # Update 224: das Glas steht bei den Bienen und ist dort viel kleiner gebaut. Vorher hielt man eine leere Hand
+			mi.mesh = glb_mesh("res://models/bienenzucht.glb", "Honigglas")
+			gr *= 4.0
+		_:
+			mi.mesh = glb_mesh("res://models/items.glb", item)
 	mi.material_override = null
 	mi.scale = Vector3.ONE * gr
 
@@ -5111,8 +5140,8 @@ func icon_tex(name: String) -> Texture2D:
 
 func _make_theme() -> Theme:
 	var th := Theme.new()
-	font_med = load("res://fonts/Fredoka-Medium.ttf")
-	font_bold = load("res://fonts/Fredoka-Bold.ttf")
+	font_med = ZEICHEN.an(load("res://fonts/Fredoka-Medium.ttf"))
+	font_bold = ZEICHEN.an(load("res://fonts/Fredoka-Bold.ttf"))
 	th.default_font = font_med
 	th.default_font_size = 19
 	th.set_stylebox("panel", "PanelContainer", _wood_style())
@@ -5682,6 +5711,8 @@ const OHNE_BLATT := ["juwel", "rucksack3d", "tippbuch", "holztafel"]
 
 
 func open_overlay(kind: String) -> void:
+	for o in overlay_body.find_children("*", "OptionButton", true, false):  # offene Auswahl erst zuklappen: mitsamt dem Fenster gelöscht, stürzt Godot ab
+		o.get_popup().hide()
 	var was := overlay_kind
 	overlay_kind = kind
 	if kind != was:
@@ -6258,7 +6289,7 @@ func _shop_icon(kind: String) -> String:
 
 func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	var can := money >= price
-	var t: String = guistil.roh(desc).replace("->", "→")
+	var t := tr(desc).replace("->", "→")
 	var pfeil := t.find("→")  # Update 39: der neue Wert grün und fett
 	if pfeil >= 0:
 		var ende := t.find(".", pfeil)
@@ -7867,7 +7898,7 @@ func _server_take(sender: int, id: int) -> void:
 func _tell(peer: int, msg: String) -> void:
 	if peer == 1:
 		notify_local(msg)
-	else:
+	elif peer in multiplayer.get_peers():   # er kann inzwischen gegangen sein
 		notify.rpc_id(peer, msg)
 
 
@@ -7927,7 +7958,7 @@ func _send_inv(peer: int) -> void:
 		rem[b] = maxf(0.0, float(buffs[peer][b]) - now)
 	if peer == 1:
 		set_inv(inv.get(peer, {}), rem, neu)
-	else:
+	elif peer in multiplayer.get_peers():
 		set_inv.rpc_id(peer, inv.get(peer, {}), rem, neu)
 
 
@@ -10769,6 +10800,7 @@ const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const MAUSPROBE := preload("res://mausprobe.gd")
 const UEBER := preload("res://ueberspiel.gd")
+const ZEICHEN := preload("res://zeichen.gd")
 const HARMLOS_PRUEF := preload("res://harmlos_pruef.gd")
 const PLATTFORM := preload("res://plattform.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
@@ -12227,8 +12259,11 @@ func _selftest() -> void:
 		var sp: String = SPRACHE.new().selbsttest()
 		if sp != "":
 			fails.append("sprache " + sp)
+		var nf: bool = SPRACHE.nur_finger
+		SPRACHE.nur_finger = false
 		var englisch: Translation = SPRACHE.new()
-		if not SPRACHE.nur_finger:  # Namen, die in Sätze eingesetzt werden, brauchen einen eigenen Eintrag
+		SPRACHE.nur_finger = nf
+		if not mobile:  # Namen, die in Sätze eingesetzt werden, brauchen einen eigenen Eintrag
 			var namen: Array = ZONES.slice(1).map(func(e): return e.wood) + funktionen.campmusik.TITEL
 			for liste in [ZONES.slice(1), PIECES, BOSSES, ITEMS.values(), BUILDINGS.values()]:
 				namen += liste.map(func(e): return e.name)
@@ -12267,6 +12302,7 @@ func _selftest() -> void:
 		fails.append_array(komfort.handytest.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(UEBER.selbsttest())
+		fails.append_array(ZEICHEN.selbsttest())
 		fails.append_array(HARMLOS_PRUEF.pruefen(self))
 		fails.append_array(_klang_test())
 		fails.append_array(SPRACHE.streamer_test())
@@ -12540,7 +12576,9 @@ func _selftest() -> void:
 		if fplatz.filter(func(p): return _besonderer_frei(p, 4.0, zone_at(p))).size() < 39:
 			fails.append("besonderer Baum findet keinen freien Platz")
 		vorrat = Vector3.INF
-		for i in 60:
+		for i in 5000:  # ein Platz entsteht über viele Bilder verteilt
+			if vorrat != Vector3.INF:
+				break
 			_vorrat_tick(0.6)
 		var vp := vorrat
 		if vp == Vector3.INF or _vorrat_nehmen(1, 6.0) != vp or vorrat != Vector3.INF or _vorrat_nehmen(1, 6.0) == vp:
@@ -14154,6 +14192,8 @@ func _shot() -> void:
 	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
 		if ar.begins_with("--campschau=") and local_player:
 			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
+		if ar.begins_with("--zonenschau=") and local_player:  # Update 224: Rundgang durch alle Zonen (zonenschau.gd)
+			preload("res://zonenschau.gd").posen(self, ar.get_slice("=", 1))
 		if ar.begins_with("--weltschau=") and local_player:
 			preload("res://weltschau.gd").posen(self, ar.get_slice("=", 1))
 		elif ar == "--camp0" and "--anfangbild" in args:
@@ -18254,7 +18294,7 @@ func _radio_out_tick() -> void:
 		if radio_out.is_empty():
 			return
 		var c: Array = radio_out.pop_front()
-		if c[0] == 1 and multiplayer.is_server():
+		if not c[0] in multiplayer.get_peers():   # ich selbst, oder er ist mitten im Schicken gegangen
 			continue
 		radio_chunk.rpc_id(c[0], c[1], c[2], c[3], c[4])
 
@@ -23512,6 +23552,7 @@ func _build_lava(p: Vector3, r: float) -> void:
 
 func _make_bat(c: Vector3, a: float, r: float, sp: float) -> Dictionary:
 	var n := Node3D.new()
+	n.position = c  # Update 224: sonst lagen alle, bis man in ihre Höhle kam, auf einem Haufen im Wald
 	add_child(n)
 	var body := MeshInstance3D.new()
 	body.mesh = glb_mesh("res://models/minen.glb", "Fledermaus")

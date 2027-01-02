@@ -78,7 +78,7 @@ func fels_pos(k: Vector2i) -> Vector3:
 	var z: int = main.zone_at(p)
 	if z <= 0 or z > main.MAX_ZONE or main._meadow(p) or main._on_trail(p, 3.5) or main._flat(p).distance_to(main._flat(main.CENTER)) < 60.0 or (main.draussen and main.draussen.spaet.frei_halten(p, 2.0)):
 		return Vector3.INF
-	if main.in_hain(p + (main.HAIN_POS - p).limit_length(4.0)) or main.lplan.flaeche(p, "", 2.0) != "":  # Update 132: nicht im Hain-Zaun, nicht auf Bauplätzen
+	if main.in_hain(p + (main.HAIN_POS - p).limit_length(4.0)) or main.lplan.flaeche(p, "", 2.0) != "" or (z >= 2 and p.distance_to(main.lichtung_pos(z)) < 8.5):  # Update 132: nicht im Hain-Zaun, nicht auf Bauplätzen, 224: nicht im Steinkreis
 		return Vector3.INF
 	var key := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))  # nicht in einem Stamm (auch gefällte zählen)
 	for dx in [-1, 0, 1]:

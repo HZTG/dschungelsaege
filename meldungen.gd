@@ -474,7 +474,7 @@ func platz() -> Rect2:
 		if mess and mess.visible:  # die Ruckel-Messung steht am selben Rand
 			oben_l = maxf(oben_l, mess.get_global_rect().end.y + 6.0)
 		return Rect2(sp.position.x, oben_l, breit, u.y * 0.3)
-	if main.overlay_kind == "" and main.stats_panel and main.stats_panel.visible:
+	if (main.overlay_kind == "" or not main.mobile) and main.stats_panel and main.stats_panel.visible:   # auch neben der Holztafel
 		links = maxf(links, main.stats_panel.get_global_rect().end.x - main.ui_root.global_position.x + 10.0)
 	var rechts: float = u.x - 16.0
 	if main.overlay_kind == "holztafel":
