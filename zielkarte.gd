@@ -51,6 +51,12 @@ func _z(id: String, icon: String, titel: String, was: String, pos := Vector3.INF
 	return {"id": id, "icon": icon, "titel": titel, "text": was, "pos": pos, "ort": wo, "wichtig": wichtig}
 
 
+## Der Wächter liegt, sein Holz füllt den Rucksack: dann geht es zuerst durchs Tor, nicht zurück zum Lager (ab Zone 3 kostet die Hecke nichts)
+func _tor_frei() -> bool:
+	var nz: int = main.unlocked_zone + 1
+	return nz >= main.waechter.AB_ZONE and nz <= main.MAX_ZONE and not main.probe.zu() and main.lvl_fehlt(nz) <= 0 and not main.waechter.blockiert(nz)
+
+
 ## Immer genau ein Ziel, nie leer. Von oben nach unten: das Dringendste zuerst.
 func naechstes() -> Dictionary:
 	var m = main
@@ -74,7 +80,7 @@ func naechstes() -> Dictionary:
 		var iz: Dictionary = m.draussen.insel.zielkarte()
 		if not iz.is_empty():
 			return _z("insel_" + iz.titel, iz.icon, iz.titel, iz.text, iz.pos, iz.ort, true)
-	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap():
+	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap() and not _tor_frei():
 		var bau := sparen()
 		if m.raten.nur_holz(bau, m.money):  # Update 207
 			return _z("voll_lager", "st_holzlager", "Dein Rucksack ist voll", m.raten.holz_satz(bau), m.kreise.lager(), "Holzlager", true)
