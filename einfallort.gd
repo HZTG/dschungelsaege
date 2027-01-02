@@ -10,6 +10,7 @@ var wild := 0
 var radius := 3.0
 var titel := ""
 var such_ab := 0              # ms: vorher sucht der Host nicht noch einmal nach einem Platz
+static var sucher: Node       # Host: wer gerade einen Platz sucht, immer nur einer
 var gerodet := 0             # in dieser Runde sind die Bäume auf dem Platz weg
 
 
@@ -43,14 +44,38 @@ func ort_da() -> bool:
 
 
 ## Steht der Platz fest? Der Host sucht ihn beim ersten Mal
-func _finden() -> bool:
+func _finden(sofort := false) -> bool:
 	var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
 	var f: Array = fp.get(str(node.name), [])
 	if f.size() == 4 and not (multiplayer.is_server() and (main.draussen.bahn.frei_halten(Vector3(f[0], 0, f[1]), radius) or Vector3(f[0], 0, f[1]).distance_to(main._flat(fk.zonenleute.ort(wild).p)) < radius + 2.0)):  # Update 172: ältere Welten haben ihn vielleicht auf der Bahnstrecke, seit vv-kauf auch neben der Figur der Zone
 		return true
 	if not multiplayer.is_server() or Time.get_ticks_msec() < such_ab:
 		return false
-	var o := suche(wild, radius)
+	if not sofort:
+		if not is_instance_valid(sucher):
+			sucher = self
+			_such_sanft()
+		return false
+	return _platz_merken(suche(wild, radius))
+
+
+## Jedes Bild ein Stück: am Stück hielt die Suche das Bild 40 ms an, wenn eine neue Zone aufging
+func _such_sanft() -> void:
+	await fk.zonenleute.ort_vorab(wild)
+	var meiden := _meide(wild)
+	var best := {}
+	for reihe in REIHEN:
+		for dk in main.TRAILS:
+			await get_tree().process_frame
+			best = _am_weg(wild, radius, dk, reihe, meiden, best)
+		if not best.is_empty():
+			break
+	sucher = null
+	_platz_merken(suche(wild, radius) if best.is_empty() else best)  # manche Orte suchen dann noch woanders (yeti.gd)
+
+
+func _platz_merken(o: Dictionary) -> bool:
+	var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
 	if o.is_empty():
 		such_ab = Time.get_ticks_msec() + 60000
 		return false
@@ -77,29 +102,34 @@ func _meide(z: int) -> Array:
 
 
 ## Platz neben einem Waldweg der Zone: nichts Gebautes in der Nähe, möglichst wenig Bäume. {p, ry, baeume}
+const REIHEN := [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6],
+			[0.0, 0.2, 0.29, 0.35, 0.45, 0.51, 0.63, 0.69, 0.78], [4.0, 0.2, 0.26, 0.32, 0.45, 0.51, 0.66, 0.72, 0.8], [9.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75], [13.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75],
+			[17.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], [22.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]]  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
 func suche(z: int, r: float) -> Dictionary:
 	var meiden := _meide(z)
 	var best := {}
-	for reihe in [[0.0, 0.42, 0.55, 0.32, 0.66], [0.0, 0.48, 0.38, 0.6, 0.26, 0.72], [3.0, 0.42, 0.55, 0.48, 0.38, 0.6], [6.0, 0.42, 0.55, 0.48, 0.38, 0.6],
-			[0.0, 0.2, 0.29, 0.35, 0.45, 0.51, 0.63, 0.69, 0.78], [4.0, 0.2, 0.26, 0.32, 0.45, 0.51, 0.66, 0.72, 0.8], [9.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75], [13.0, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75]]:  # vv-kauf: nur, wenn sonst nichts frei ist, auch etwas weiter weg vom Weg (erste Zahl)
+	for reihe in REIHEN:
+		for dk in main.TRAILS:
+			best = _am_weg(z, r, dk, reihe, meiden, best)
 		if not best.is_empty():
 			break
-		for dk in main.TRAILS:
-			var k: int = (z * 2 + nr + dk) % main.TRAILS
-			for f in reihe.slice(1):
-				var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
-				var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
-				var weg: Vector3 = main._at_q(a, q)
-				var quer := Vector3(-sin(a), 0, cos(a))
-				for seite in [1.0, -1.0]:
-					var p: Vector3 = weg + quer * seite * (r + 3.4 + reihe[0])
-					if not _platz_frei(p, r, z, meiden):
-						continue
-					var n := 0
-					for i in main._trees_near(p, r + 2.0):
-						n += 1
-					if best.is_empty() or n < int(best.baeume):
-						best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n}
+	return best
+
+
+func _am_weg(z: int, r: float, dk: int, reihe: Array, meiden: Array, best: Dictionary) -> Dictionary:
+	var k: int = (z * 2 + nr + dk) % main.TRAILS
+	for f in reihe.slice(1):
+		var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
+		var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
+		var weg: Vector3 = main._at_q(a, q)
+		var quer := Vector3(-sin(a), 0, cos(a))
+		for seite in [1.0, -1.0]:
+			var p: Vector3 = weg + quer * seite * (r + 3.4 + reihe[0])
+			if not _platz_frei(p, r, z, meiden):
+				continue
+			var n: int = main._trees_near(p, r + 2.0).size()
+			if best.is_empty() or n < int(best.baeume):
+				best = {"p": p, "ry": atan2(quer.x * seite, quer.z * seite), "baeume": n}
 	return best
 
 

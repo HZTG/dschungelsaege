@@ -163,9 +163,9 @@ func _process(delta: float) -> void:
 
 func _host_tick(delta: float) -> void:
 	spawn_acc -= delta
-	if spawn_acc <= 0.0:
+	var nz: int = main.unlocked_zone + 1
+	if spawn_acc <= 0.0 and (nz > main.MAX_ZONE or spawn_acc < -5.0 or main.zonen.ringsum_bekannt(waechter_pos(nz), Time.get_ticks_usec() + 2000)):  # erst die Orte rundherum rechnen, in Stücken
 		spawn_acc = 4.0
-		var nz: int = main.unlocked_zone + 1
 		if nz <= main.MAX_ZONE and blockiert(nz) and _waechter_id() < 0:
 			_weiterkaempfen(main._spawn_random_special("waechter", waechter_pos(nz)), nz)
 	var wid := _waechter_id()
@@ -1172,7 +1172,7 @@ func _selbsttest_laden() -> String:
 		if a != "alt":
 			main.prog["waechter_kampf"] = k
 		main.local_player.global_position = s.pos + Vector3(300, 1, 0)
-		spawn_acc = 0.0
+		spawn_acc = -6.0
 		_host_tick(0.01)
 		id = _waechter_id()
 		if id < 0:

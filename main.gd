@@ -646,6 +646,7 @@ var t_pos := PackedVector2Array()
 var t_zone := PackedByteArray()      # 0 = Ewiger Hain
 var t_size := PackedByteArray()
 var t_rot := PackedFloat32Array()
+var hain_ids := PackedInt32Array()  # Bäume vom Hain und den Inseln: beim Öffnen einer Zone alle 222 000 durchzugehen hielt das Bild 40 ms an
 var t_hp := PackedFloat32Array()
 var t_state := PackedByteArray()     # 0 steht, 1 Stumpf, 2 weg (Platz fuer Bossbaum)
 var chunk_trees := {}                # Vector2i -> PackedInt32Array
@@ -952,6 +953,10 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
+		elif arg.begins_with("--ruckelmess"):  # was hält ein Bild an? (ruckelmess.gd)
+			var rm: Node = load("res://ruckelmess.gd").new()
+			rm.main = self
+			add_child(rm)
 		elif arg == "--seltenzwei":  # Update 223: Boss in alter Zone, Hutjagd, Wurzelhaken und Stumpf-Sitz zu zweit
 			var se2: Node = load("res://selten_zweit.gd").new()
 			se2.main = self
@@ -2826,7 +2831,7 @@ func _rebuild_zone_stuff(uz: int) -> void:
 	built_zone = uz
 	get_tree().create_timer(4.0).timeout.connect(func():  # während alle feiern: der Platz der Waldleute drei Zonen weiter, sonst hielt das später beim Laufen das Bild an
 		if funktionen:
-			funktionen.zonenleute.ort(mini(MAX_ZONE, uz + 3)))
+			funktionen.zonenleute.ort_vorab(mini(MAX_ZONE, uz + 3)))
 	if wall_holder:
 		wall_holder.queue_free()
 	if truck_holder:
@@ -2851,6 +2856,7 @@ func _rebuild_zone_stuff(uz: int) -> void:
 
 
 const HECKE_BLOCK := 12  # Stücke zu 6 m
+const HECKE_WEIT := 120.0  # so weit weg (Mitte vom Block) reicht das einfache Modell
 
 
 func _build_wall(r: float, color: Color, parent: Node) -> void:
@@ -2881,9 +2887,13 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 88 (Adrian: "Die Hecke muss schöner sein"): sichtbar ist eine echte Dschungel-Hecke (art/hecke.py),
 	# drei Varianten, Laub in der Farbe der naechsten Zone. Die Kollision bleibt die 7 m hohe Box.
 	var vars: Array = []
-	for v in 3:
-		var hm: Mesh = glb_mesh("res://models/hecke_weit.glb" if mobile else "res://models/hecke.glb", ("HeckeWeit%d" if mobile else "Hecke%d") % v)  # Handy: Klötze ohne Kanten, ein Viertel der Dreiecke
+	for v in 6:  # 0 bis 2 genau, 3 bis 5 für weit weg und fürs Handy: Klötze ohne Kanten, ein Viertel der Dreiecke
+		if mobile and v < 3:
+			vars.append(null)
+			continue
+		var hm: Mesh = glb_mesh("res://models/hecke.glb", "Hecke%d" % v) if v < 3 else glb_mesh("res://models/hecke_weit.glb", "HeckeWeit%d" % (v - 3))
 		if hm == null:
+			vars.clear()
 			break
 		hm = hm.duplicate()
 		for si in hm.get_surface_count():
@@ -2911,20 +2921,25 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		var seg := p0.distance_to(p1) + 0.6
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
-		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
+		stuecke.get_or_add([i / HECKE_BLOCK, i % 3], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
 	for b in stuecke:
-		var vm := MultiMesh.new()
-		vm.transform_format = MultiMesh.TRANSFORM_3D
-		vm.mesh = vars[b[1]]
-		vm.instance_count = stuecke[b].size()
-		for k in stuecke[b].size():
-			vm.set_instance_transform(k, stuecke[b][k])
-		var vi := MultiMeshInstance3D.new()
-		vi.multimesh = vm
-		vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mobile:
-			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
-		parent.add_child(vi)
+		for weit in [true] if mobile else [false, true]:
+			var vm := MultiMesh.new()
+			vm.transform_format = MultiMesh.TRANSFORM_3D
+			vm.mesh = vars[b[1] + (3 if weit else 0)]
+			vm.instance_count = stuecke[b].size()
+			for k in stuecke[b].size():
+				vm.set_instance_transform(k, stuecke[b][k])
+			var vi := MultiMeshInstance3D.new()
+			vi.multimesh = vm
+			vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if mobile:
+				vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
+			elif weit:  # die Hecken bis zum Horizont waren ein Drittel aller Dreiecke im Bild
+				vi.visibility_range_begin = HECKE_WEIT
+			else:
+				vi.visibility_range_end = HECKE_WEIT
+			parent.add_child(vi)
 
 
 func _build_hain() -> void:
@@ -3167,6 +3182,10 @@ func _build_trees() -> void:
 	if not OS.has_feature("template") or not _baumliste_lesen():  # beim Entwickeln immer frisch rechnen
 		_baeume_rechnen()
 		hp_alt = _hp_tabelle()
+	hain_ids.clear()
+	for i in t_zone.size():
+		if t_zone[i] == 0 or t_zone[i] > MAX_ZONE:
+			hain_ids.append(i)
 	print("Bäume: ", t_pos.size(), "  ms: ", Time.get_ticks_msec() - t_start)
 
 
@@ -7360,8 +7379,8 @@ func sync_team(data: Array, msg: String) -> void:
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
-		for i in t_pos.size():
-			if (t_zone[i] == 0 or t_zone[i] > MAX_ZONE) and t_state[i] == 0:
+		for i in hain_ids:
+			if t_state[i] == 0:
 				t_hp[i] = tree_max_hp(i)
 	_rebuild_zone_stuff(zone)
 	magnet_level = clampi(int(data[5]), 0, 10)
@@ -19888,10 +19907,16 @@ func _fill_erfolge() -> void:
 	var done: Array = prog.get("erf", [])
 	overlay_title.text = "ERFOLGE  %d / %d" % [done.size(), ERFOLGE.size()]
 	var grid: GridContainer = guistil.raster(overlay_body, 3)
+	var n := 0
 	for nur in [true, false]:  # geschaffte zuerst
 		for e in ERFOLGE:
 			var got: bool = e[0] in done
 			if got == nur:
+				n += 1
+				if n > 15 and n % 5 == 0:  # was unter dem Rand liegt, kommt in den nächsten Bildern: alle auf einmal hielten das Bild 0,1 s an
+					await get_tree().process_frame
+					if not is_instance_valid(grid) or grid.is_queued_for_deletion():
+						return
 				var c: PanelContainer = guistil.kachel(grid, "", guistil.GOLD, ("✓ " if got else "") + e[1], e[2], [], "card_max" if got else "card_off")
 				c.custom_minimum_size.x = 270
 

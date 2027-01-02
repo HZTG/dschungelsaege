@@ -217,6 +217,9 @@ func kennt(key: Vector2i) -> bool:
 
 ## site() stückweise bis zur Uhrzeit ende (Mikrosekunden): true, sobald das Ergebnis da ist. Am Stück dauert es bis 80 ms.
 func vorrechnen(key: Vector2i, ende: int) -> bool:
+	var z: int = main.zone_at(Vector3((key.x + 0.5) * CELL, 0, (key.y + 0.5) * CELL))
+	if ende > 0 and z > 0 and z <= main.MAX_ZONE and not main.funktionen.zonenleute.vorab_da(z):  # _blick_platz braucht ihn, am Stück 70 ms
+		return false
 	for d in [Vector2i.ZERO, Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1)]:
 		_roh(key + d, ende)
 		if not _roh_cache.has(key + d):
