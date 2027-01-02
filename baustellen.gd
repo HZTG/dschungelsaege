@@ -1115,7 +1115,9 @@ func _bau_bild(k: String, s: Dictionary, delta: float, f := -1.0) -> void:
 		s.balken.position.x = 0.98 - f * 0.98
 	_puppe_stand(s.puppe, f * 0.97, weit < 40.0)
 	for i in s.stock.size():
-		var da: bool = f * 1.5 >= float(i) / s.stock.size()
+		var da: bool = f * 1.5 >= float(i) / s.stock.size() and film_k in ["", k]   # Update 225: im Film steht kein Gerüst vom Nachbarn vor der Kamera
+		if film_k != "" and not da:
+			s.stock[i].visible = false
 		if da and not s.stock[i].visible:
 			s.stock[i].visible = true
 			s.stock[i].scale.y = 0.05
