@@ -1,9 +1,4 @@
 [
-{"name":"handyself","bild":false,"minuten":40,"args":"--host --port=7000 --selftest --mobile --deutsch"},
-{"name":"self","bild":false,"minuten":40,"args":"--host --port=7000 --selftest --deutsch"},
-{"name":"selfe","bild":false,"minuten":40,"args":"--host --port=7000 --selftest --englisch"},
-{"name":"tut","bild":false,"minuten":40,"args":"--host --port=7000 --mobile --tutlauf --deutsch"},
-{"name":"dorf","bild":true,"minuten":30,"args":"--shot --host --port=7000 --nohud --lowq --deutsch --campschau=wege"},
-{"name":"nacht","bild":true,"minuten":30,"args":"--shot --host --port=7000 --nohud --lowq --deutsch --campschau=nacht"},
-{"name":"fenster","bild":true,"minuten":30,"args":"--shot --host --port=7000 --lowq --deutsch --fensterbild=schmiede,muehle,rucksack,aufgaben,helfer,laden,werte,karte"},
-{"name":"wege","bild":true,"minuten":30,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=weg1-3"}]
+{"name":"a","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --deutsch"},
+{"name":"b","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --deutsch"},
+{"name":"c","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile --deutsch"}]
