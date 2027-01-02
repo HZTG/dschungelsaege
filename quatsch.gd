@@ -1141,6 +1141,9 @@ func selbsttest() -> Array:
 	var alt_inv: Dictionary = main.inv.get(1, {}).duplicate()
 	if zaeh("boss", 1) != 1.0 or absf(zaeh("boss", 2) - 2.0) > 0.001 or absf(zaeh("gold", 2) - 1.3) > 0.001 or zaeh("knoten", 4) != 1.0 or not _nur_nahe():
 		f.append("team: Boss-Zähigkeit")
+	var zu: Array = [1, 2, 3, 4].map(func(n): return n * main.handwerk.RIESE_MULT[n] / main.handwerk.RIESE_MULT[1] / zaeh("waechter", n))  # mit jedem Freund geht der Wächter schneller
+	if zu[1] < 2.0 or zu[2] < zu[1] or zu[3] < zu[2]:
+		f.append("team: Wächter mit Freunden %s" % [zu])
 	if schicht(0) != 0 or schicht(4) != 1 or schicht(99) != 3:
 		f.append("team: Sägemehl-Schichten")
 	var b: Node3D = main._spawn_player(77)  # ein zweiter Spieler nur für die Prüfung

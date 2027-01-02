@@ -963,6 +963,10 @@ func _ready() -> void:
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
 			add_child(gz)
+		elif arg == "--simbotmensch":  # Update 224: die erste Stunde wie ein Mensch, mit Protokoll
+			var me: Node = load("res://mensch.gd").new()
+			me.main = self
+			add_child(me)
 		elif arg == "--spielezwei":  # Update 224: Bowling, Kürbisball, Rodeln, Schneeball mit Freunden
 			var spz: Node = load("res://spiele_zweit.gd").new()
 			spz.main = self
@@ -2684,6 +2688,7 @@ func zone_preis_fest(z: int) -> float:
 ## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
 ## Update 224: Lebenspunkte je Zone nach dem Prüf-Spieler (drei Läufe). Zone 5 bis 8 fielen nach 75 bis 120 Sekunden, der in Zone 24 erst nach 377.
 ## Jetzt wächst es gleichmäßig von zweieinhalb auf fünf Minuten. Bossbäume genauso. Was hier fehlt, zählt 1.
+const SCHWACH_S := 200.0    # so lange hackt man allein höchstens am Stamm, egal mit welcher Axt
 const WAECHTER_ZAEH := {2: 0.62, 3: 0.7, 4: 0.85, 5: 1.7, 6: 1.45, 7: 1.4, 8: 1.75, 9: 1.15, 10: 1.25, 11: 1.4, 12: 1.15, 13: 1.05, 14: 0.9, 15: 0.9, 16: 0.98, 17: 0.82, 18: 0.95, 19: 0.87, 20: 0.78, 21: 0.84, 22: 0.77, 23: 0.72, 24: 0.65}
 const ERSTE_HECKE := 1.5  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
@@ -4002,7 +4007,10 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit) * waechter.schild_mult(s.type, sender)
+	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit)
+	if s.type in ["waechter", "boss"]:  # Update 224: mit einer schlechten Axt dauerte der erste Wächter allein fast eine halbe Stunde
+		dmg = maxf(dmg, float(s.max) * tool_cd_fuer(sender) / (SCHWACH_S * handwerk.RIESE_MULT[1]))
+	dmg *= waechter.schild_mult(s.type, sender)
 	if handwerk and s.type != "mega":  # Update 165: am Mega-Baum zählt die Zeit, nicht die Wucht (spaet_mega.gd)
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
 	if s.type == "waechter":
@@ -7347,6 +7355,15 @@ func kicked(msg: String) -> void:
 	_show_menu.call_deferred(msg)
 
 
+## Wer es selbst geschafft hat, sieht dafür schon ein Banner. Allein kommt der Satz nur in die Zeitung, sonst steht dasselbe zweimal da
+func _send_freunde(msg: String) -> void:
+	if players_node.get_child_count() > 1:
+		_send_team(0, msg)
+		return
+	funktionen.zeitung.ereignis(msg)
+	_send_team(0, "")
+
+
 func _send_team(to: int, msg: String) -> void:
 	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies, blades, talents, season, season_earned]
 	if to == 0:
@@ -7787,6 +7804,7 @@ func squash_player(peer: int) -> void:
 # ---------------------------------------------------------------- Holz und Gegenstaende am Boden
 
 func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 1) -> void:
+	pos = _vor_hecke(pos)
 	pos.y = 0.3
 	var id := next_drop_id
 	next_drop_id += 1
@@ -7802,6 +7820,25 @@ func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 
 	if q != 1:
 		guete.drop_q[id] = q  # Update 121
 	spawn_drop.rpc(id, pos, type, zone, q)
+
+
+## Fällt ein Baum über die geschlossene Hecke oder den Zaun der Fabrik, bleibt sein Holz davor liegen. Dahinter kam keiner heran (Update 224)
+func _vor_hecke(p: Vector3) -> Vector3:
+	var rand: float = ZR[unlocked_zone]
+	var d := _dist_c(p)
+	if unlocked_zone < MAX_ZONE and d >= rand - 3.0 and d <= rand + 20.0:
+		p = grenze(atan2(p.z - CENTER.z, p.x - CENTER.x), rand - 3.0)
+	# Der Zaun der Fabrik ist zu hoch zum Springen: das Holz bleibt auf der Seite liegen, auf der einer hackt
+	var f := p - FAB_POS
+	if not is_instance_valid(fab_fence) or absf(f.x) > FAB_HALF + 1.5 or absf(f.z) < 8.0 or absf(f.z) > FAB_HALF + 9.0:
+		return p
+	var innen := false
+	for q in players_node.get_children():
+		var n: Vector3 = q.global_position - FAB_POS
+		innen = innen or absf(n.x) < FAB_HALF + 1.0 and absf(n.z) < FAB_HALF + 1.0 and n.distance_to(f) < 12.0
+	if innen or absf(f.z) < FAB_HALF + 2.0:
+		p.z = FAB_POS.z + signf(f.z) * (FAB_HALF + (-1.0 if innen else 2.2))
+	return p
 
 
 @rpc("authority", "call_local", "reliable")
@@ -8114,13 +8151,16 @@ func verkauf_buchen(sender: int, earned: float, satz: String) -> void:
 		sold_fx(earned)
 	else:
 		sold_fx.rpc_id(sender, earned)
+	if players_node.get_child_count() < 2 and satz.begins_with("%s hat "):  # allein liest man nicht dauernd den eigenen Namen
+		_send_team(0, "%d Holz verkauft: +%s Geld" % [n, fmt(earned)])
+		return
 	_send_team(0, satz % [_pname(sender), n, fmt(earned)])
 
 
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
 func sell_mult(sender: int) -> float:
 	# Update 114: hier standen nach dem Zusammenführen drei return-Zeilen, nur die erste galt (Klima, Turm und Skulpturen fehlten)
-	return mill_mult() * bleib_mult() * glueck(sender) * jz_sell() * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * beute.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
+	return STAMM_MEHR * mill_mult() * bleib_mult() * glueck(sender) * jz_sell() * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * beute.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
 			* (haus.komfort_mult(sender) if haus else 1.0) * (draussen.klima.trocken_mult() if draussen else 1.0) * (bauwerk.geld_mult() if bauwerk else 1.0)
 
 
@@ -11711,6 +11751,11 @@ func _selftest() -> void:
 				await get_tree().create_timer(0.3).timeout
 		if int(carry.get(1, 0)) < 1:
 			fails.append("aufheben")
+		for i in 24:  # Update 224: Holz landet nie hinter der geschlossenen Hecke
+			if unlocked_zone < MAX_ZONE and zone_at(_vor_hecke(grenze(i * TAU / 24.0, ZR[unlocked_zone] + 9.0))) > unlocked_zone:
+				fails.append("holz hinter der hecke %d" % i)
+		if is_instance_valid(fab_fence) and _vor_hecke(FAB_POS + Vector3(-5, 0, 11)).z < FAB_POS.z + FAB_HALF + 1.5:
+			fails.append("holz hinter dem fabrikzaun")
 		me.position = st_ort("muehle", Vector3(0, 0.5, -4))
 		await get_tree().create_timer(1.2).timeout
 		if money < 6:
@@ -16748,9 +16793,14 @@ const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 
 
 const XP_GLATT := {3: 0.76, 4: 0.76, 11: 1.2, 12: 1.2, 13: 1.3, 14: 1.3, 15: 1.1, 16: 1.1, 19: 1.35, 20: 1.35, 21: 1.2, 22: 1.2, 23: 1.15, 24: 1.15, 25: 1.15, 26: 1.15, 29: 0.9, 30: 0.9, 31: 0.92, 32: 0.92, 39: 1.1, 40: 1.1, 41: 0.8, 42: 0.8, 43: 1.12, 44: 1.12, 45: 1.12, 46: 1.12}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang. Update 224: Zone 7, 8 und 11 waren nach einer halben Stunde vorbei, 16 und 17 dauerten dreimal so lange
 
+## Ein Mensch fällt in der Minute nur etwa 0,63 mal so viele Bäume, wie der Prüf-Spieler früher (Update 224, simbot.gd): er läuft, sammelt, kauft und
+## schaut. Damit die Zonen trotzdem so lang dauern wie geplant, braucht jedes Level weniger Bäume, und jeder Stamm bringt mehr (STAMM_MEHR).
+const BAEUME := 0.63
+const STAMM_MEHR := 1.5
+
 
 func xp_need(lv: int) -> float:
-	return roundf(XP_GLATT.get(lv, 1.0) * maxf(XP_FRUEH if lv >= 2 else 0.0, 120.0 * pow(1.12, mini(lv, XP_KNICK)) * pow(XP_SPAET, maxi(0, lv - XP_KNICK))))  # 1 XP je gefälltem Baum (auch Domino)
+	return roundf((1.0 if lv < 1 else BAEUME) * XP_GLATT.get(lv, 1.0) * maxf(XP_FRUEH if lv >= 2 else 0.0, 120.0 * pow(1.12, mini(lv, XP_KNICK)) * pow(XP_SPAET, maxi(0, lv - XP_KNICK))))  # 1 XP je gefälltem Baum (auch Domino)
 
 
 ## Angezeigtes Level, das Zone z braucht (Zone 2 ab Level 2, Zone 25 ab Level 48)
@@ -19442,7 +19492,7 @@ func _found_page(sender: int) -> void:
 	sync_prog.rpc(prog)
 	if not prog.book.has("item_seite"):
 		prog.book["item_seite"] = 0
-	_send_team(0, "%s hat eine Tagebuchseite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
+	_send_freunde("%s hat eine Tagebuchseite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
 	page_fx.rpc(b.size())
 
 
@@ -19450,7 +19500,7 @@ func _found_page(sender: int) -> void:
 func page_fx(n: int) -> void:
 	tb_tab = TB_TABS.size() - 1  # [J] schlägt gleich die Legende auf, vor Zone 3 im Tagebuch, danach in Opas Notizbuch
 	funktionen.notizbuch.letzte = 4
-	show_banner("TAGEBUCHSEITE %d" % n, "Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
+	show_banner("TAGEBUCHSEITE %d" % n, "+1 % Geld für immer. Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
 	play_fanfare()
 
 

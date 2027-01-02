@@ -46,7 +46,15 @@ var waechter_id := -1
 var waechter_ab := 0.0            # Uhr, als er losging (der Weg zählt mit, spät sind das Minuten)
 var kampf := [0.0, 0.0, 0.0, 0.0, 0]  # Update 224: Weg, Stamm, Knoten, Tricks in Sekunden, Zahl der Tricks
 var letzter_ort := Vector3.ZERO
-const KRIT := 0.3       # so oft trifft ein guter Spieler den leuchtenden Ring
+## Update 224: so schnell wie ein normaler Mensch, nicht wie ein perfekter. Vorher holte er Stämme ohne Weg, kaufte im Vorbeigehen und stand nie still,
+## das waren 7,7 Bäume in der Minute. Der Prüfer mit Beinen (mensch.gd, läuft, sammelt und kauft wirklich) ist die Bremse nach unten.
+const KRIT := 0.2       # so oft trifft man den leuchtenden Ring
+const ZIELEN := 1.5     # Sekunden je Baum: hinstellen, hinschauen, um den Stamm herum
+const STAMM := 0.7      # je Stamm, den man holt
+const LADEN := 10.0     # am Verkaufs-Kreis: hinein, schauen, was es gab, wieder los
+const KAUF := 8.0       # je Kauf: durchs Lager zum Gebäude, lesen, drücken
+const PAUSE := 1.15     # Lumi zuhören, Meldungen, sich umsehen
+const AUSWEICHEN := 1.25  # am Wächter: Wellen und Nüssen aus dem Weg gehen
 const SCHRITT := 0.4     # so viel Spielzeit rechnet ein Bild
 const MAX_SCALE := 150.0
 var neu_t := 0.0          # wann zuletzt etwas Neues kam
@@ -138,7 +146,7 @@ func _process(delta: float) -> void:
 	if uhr >= stunden * 3600.0 or main.won or runden > 1 and main.season >= runden and uhr - ab > 3600.0:
 		_ende()
 		return
-	warte -= delta
+	warte -= delta / PAUSE
 	for _n in 30:  # mehrere Schritte je Bild, die Zeit dazwischen geht nicht verloren
 		if warte > 0.0:
 			break
@@ -478,6 +486,7 @@ func _suchen() -> void:
 	_spieler().global_position = stand + Vector3(0, 1, 0)
 	letzter_ort = stand
 	schlaege = 0
+	main.combo.erase(1)  # auf dem Weg reißt die Serie ab, im Zeitraffer hielt sie ewig
 	zustand = "hacken"
 
 
@@ -485,7 +494,7 @@ func _hacken() -> void:
 	_spieler().global_position = letzter_ort + Vector3(0, 1, 0)
 	if main.t_state[ziel] != 0:
 		schlaege_liste.append(schlaege)
-		warte += main.fall_time(ziel) + 2.0
+		warte += main.fall_time(ziel) + 2.0 + ZIELEN
 		zustand = "sammeln"
 		return
 	warte += main.tool_cd()
@@ -500,6 +509,7 @@ func _sammeln() -> void:
 		var d: Dictionary = main.drops[id]
 		if d.type == "holz" and is_instance_valid(d.node) and main._flat(d.node.global_position).distance_to(ziel_pos) < 16.0:
 			main._server_take(1, id)
+			warte += STAMM
 	if int(main.carry.get(1, 0)) >= main.bag_cap(1):
 		_verkaufen()
 	zustand = "suchen"
@@ -513,7 +523,7 @@ func _verkaufen() -> void:
 		if d < bd:
 			bd = d
 			best = main._flat(p)
-	warte += bd / _tempo() + 4.0
+	warte += bd / _tempo() + LADEN
 	_spieler().global_position = best + Vector3(0, 1, 0)
 	lager_dran = not lager_dran
 	if lager_noetig > 0 and lager_dran:  # für den Stations-Ausbau: jede zweite Ladung ins Holzlager, den Rest verkauft er
@@ -573,6 +583,7 @@ func _kaufen() -> void:
 		spar_t = uhr
 		nichts_t = uhr
 		geld_alt = main.money
+		warte += KAUF
 
 
 ## Runde 212: für die Zeile "SIMBOT KAUF", auch Schleifen und höhere Stufen
@@ -748,8 +759,8 @@ func _waechter() -> void:
 		letzter_ort = stand
 		return
 	_spieler().global_position = stand + Vector3(0, 1, 0)
-	warte += main.tool_cd()
-	kampf[2 if ziel_id != waechter_id else 1] += main.tool_cd()
+	warte += main.tool_cd() * AUSWEICHEN
+	kampf[2 if ziel_id != waechter_id else 1] += main.tool_cd() * AUSWEICHEN
 	main.last_hit[1] = 0
 	main.req_chop_special(ziel_id, randf() < KRIT)
 

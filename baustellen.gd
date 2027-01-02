@@ -355,8 +355,7 @@ func fertig_fx(k: String, n: int) -> void:
 	var o: Vector3 = g[0].origin
 	var lp = main.local_player
 	if lp and is_instance_valid(lp) and lp.global_position.distance_to(o) > FILM_NAH:
-		_aufdecken(k)  # weit weg: steht schon, die Szene kommt, wenn man wieder vorbeischaut
-		main.show_banner("FERTIG: " + tr(titel(k)).to_upper(), "Schau vorbei, der Baumeister wartet auf dich!")
+		_aufdecken(k)  # weit weg: steht schon, die Szene kommt, wenn man wieder vorbeischaut. "Fertig gebaut" hat der Host schon allen gesagt
 
 
 func _process(delta: float) -> void:
