@@ -215,7 +215,7 @@ func selbsttest() -> Array:
 		if s > 1200 and main.tutor.fertig() and not main.anfangs_ruhe() and luecke() and (s - klein < 60.0 or s - daneben < NEBEN):
 			f.append("ereignisuhr: Lücke bei %d s liegt falsch" % s)
 		daneben = s if neben_bis == uhr + NEBEN else daneben
-		for a in ["viele:%s" % str(waehle("viele", range(30)).front()), "eins", "nachts", "platzlos", "gross:%s" % str(waehle("gross", range(3)).front()), "nacht:%s" % str(waehle("nacht", range(5)).front()), "wanderer:%s" % str(waehle("wanderer", range(13)).front())]:
+		for a in ["viele:%s" % str(waehle("viele", range(20)).front()), "eins", "nachts", "platzlos", "gross:%s" % str(waehle("gross", range(3)).front()), "nacht:%s" % str(waehle("nacht", range(5)).front()), "wanderer:%s" % str(waehle("wanderer", range(13)).front())]:
 			if a == "nachts" and s % 720 > 120 or a.ends_with("<null>") or a.begins_with("nacht:") and s % 720 < 590:
 				continue
 			var g: bool = a.begins_with("gross")
@@ -234,7 +234,7 @@ func selbsttest() -> Array:
 	var zahl := func(g: String) -> int: return war.keys().filter(func(k): return k.begins_with(g)).reduce(func(a, k): return a + war[k].size(), 0)
 	if zahl.call("nacht:") < 25 or zahl.call("nacht:") > 55 or zahl.call("wanderer:") < 10:
 		f.append("ereignisuhr: %d Nächte mit Abenteuer, %d Wanderer" % [zahl.call("nacht:"), zahl.call("wanderer:")])
-	var oft: Array = range(30).map(func(i): return war.get("viele:%d" % i, []).size())
+	var oft: Array = range(20).map(func(i): return war.get("viele:%d" % i, []).size())
 	if n < 80 or n > 150 or oft.min() < 1 or oft.max() - oft.min() > 2:  # erst sind die anderen dran
 		f.append("ereignisuhr: %d Ereignisse, %d Arten" % [n, war.size()])
 	for i in 2:

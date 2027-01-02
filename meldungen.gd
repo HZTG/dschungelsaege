@@ -283,8 +283,6 @@ func zone_weg() -> void:
 
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
-	if main and main.prog:
-		print("MELD %.1f %s | %s | %s" % [float(main.prog.get("spielzeit", 0.0)) / 60.0, d.art, d.titel, str(d.text).replace("\n", " ").left(140)])
 	if not "Holz verkauft" in d.text:
 		gezaehlt += 1
 	d.n = 1
