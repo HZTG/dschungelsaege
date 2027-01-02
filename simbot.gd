@@ -43,7 +43,8 @@ var spar_naechste := 600.0
 var reihe: Array = []
 var helfer_alt := 0.0
 var waechter_id := -1
-var waechter_ab := 0.0            # Uhr am Anfang des Kampfs
+var waechter_ab := 0.0            # Uhr, als er losging (der Weg zählt mit, spät sind das Minuten)
+var kampf := [0.0, 0.0, 0.0, 0.0, 0]  # Update 224: Weg, Stamm, Knoten, Tricks in Sekunden, Zahl der Tricks
 var letzter_ort := Vector3.ZERO
 const KRIT := 0.3       # so oft trifft ein guter Spieler den leuchtenden Ring
 const SCHRITT := 0.4     # so viel Spielzeit rechnet ein Bild
@@ -510,18 +511,21 @@ func _kaufen() -> void:
 		if opt.is_empty():
 			return
 		opt.sort_custom(func(a, b): return a[0] * (0.5 if a.size() > 2 else 1.0) < b[0] * (0.5 if b.size() > 2 else 1.0))  # für etwas Neues spart ein Mensch lieber
-		var o: Array = opt[0]
-		if main.money < float(o[0]):
-			return
 		var vor: float = main.money
 		var stand := _kaufstand()
-		(o[1] as Callable).call()
+		for o in opt:
+			if main.money < float(o[0]):
+				return
+			(o[1] as Callable).call()
+			if main.money < vor:
+				break  # Update 224: sonst ging es nicht (eine Sperre, die der Prüf-Spieler nicht kennt), dann nimmt er das Nächste
+			print("SIMBOT SPERRE %.2f Std Zone %d Preis %s %s" % [uhr / 3600.0, main.unlocked_zone, main.fmt(float(o[0])), main.UPGRADES.keys().filter(func(k): return main.upg_price(k) == float(o[0]))])
 		if main.money < vor:
 			var nun := _kaufstand()
 			_kaufpause("einer Stufe")  # Update 224: auch Rucksack, Mühle und Karten sind ein Kauf, vorher sahen die Pausen doppelt so lang aus
 			print("SIMBOT KAUF %.2f Std Zone %d: %s für %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, ", ".join(nun.keys().filter(func(k): return nun[k] != stand.get(k, 0)).map(func(k): return "%s %s" % [k, nun[k]])), main.fmt(vor - main.money), (uhr - spar_t) / 60.0])
 		if main.money >= vor:
-			return  # ging nicht (eine Sperre, die der Prüf-Spieler nicht kennt)
+			return
 		spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
 		spar_t = uhr
 		nichts_t = uhr
@@ -677,12 +681,16 @@ func _waechter() -> void:
 		if waechter_id >= 0:
 			neu("Wächter")
 			print("SIMBOT %.2f Std: Wächter vor Zone %d gefällt nach %.0f s" % [uhr / 3600.0, main.unlocked_zone + 1, uhr - waechter_ab])
+			print("SIMBOT KAMPF Zone %d: Weg dorthin %.0f s, dann Stamm %.0f s, Knoten %.0f s, %d Tricks %.0f s" % [main.unlocked_zone + 1, kampf[0], kampf[1], kampf[2], kampf[4], kampf[3]])
+			kampf = [0.0, 0.0, 0.0, 0.0, 0]
 		waechter_id = -1
 		zustand = "suchen"
 		main.req_buy("zone")  # Update 200: die Hecke ist gleich daneben, da geht ein Mensch sofort durch
 		return
 	if main.waechter.trick.laeuft():  # Update 199: der Trick kostet so viel Zeit wie ein Mensch dafür braucht
 		warte += main.waechter.trick.bot_sekunden()
+		kampf[3] += main.waechter.trick.bot_sekunden()
+		kampf[4] += 1
 		main.waechter.trick.schluss(true)
 		return
 	var ziel_id := waechter_id
@@ -693,10 +701,12 @@ func _waechter() -> void:
 	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 2.8, 0, 0)
 	if letzter_ort.distance_to(stand) > 3.0:
 		warte += letzter_ort.distance_to(stand) / _tempo()
+		kampf[0 if kampf[1] + kampf[2] == 0.0 else 2] += letzter_ort.distance_to(stand) / _tempo()
 		letzter_ort = stand
 		return
 	_spieler().global_position = stand + Vector3(0, 1, 0)
 	warte += main.tool_cd()
+	kampf[2 if ziel_id != waechter_id else 1] += main.tool_cd()
 	main.last_hit[1] = 0
 	main.req_chop_special(ziel_id, randf() < KRIT)
 
