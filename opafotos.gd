@@ -115,6 +115,8 @@ func _hinlegen() -> void:
 		if weit > 25.0 and weit < bei_:
 			best = p
 			bei_ = weit
+	if not f.is_empty():
+		n.main.ereignisse.zuerst("foto:%d" % i)   # wer angefangen hat, soll die Reihe auch fertig bekommen
 	if best == Vector3.INF or not n.main.ereignisse.darf("foto:%d" % i):
 		return
 	fach()["i"] = i

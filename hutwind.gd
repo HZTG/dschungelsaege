@@ -139,6 +139,12 @@ func _host() -> void:
 			return
 
 
+## Wer jetzt erst kommt, sieht den Hut dort liegen und nicht auf dem Kopf
+func fuer_neue(id: int) -> void:
+	if not st.is_empty():
+		flug.rpc_id(id, st.s, st.o + Vector3(0, 0.1, 0), st.o, st.hop, st.tier, st.rede)
+
+
 ## wer: der Fänger, 0 = von allein
 @rpc("authority", "call_local", "reliable")
 func zurueck(wer: int) -> void:

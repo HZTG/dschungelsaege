@@ -37,6 +37,10 @@ func fertig() -> bool:
 	return fk.stiefel.ENDE in fk.stiefel.da_zonen()
 
 
+func wartet() -> bool:
+	return fk.stiefel.zahl() > 0 and not fk.stiefel.ENDE in fk.stiefel.da_zonen()
+
+
 func aufbau() -> void:
 	glied = []
 	an_fuss = -1
