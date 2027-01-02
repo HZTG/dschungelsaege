@@ -217,6 +217,13 @@ func kennt(key: Vector2i) -> bool:
 
 ## site() stückweise bis zur Uhrzeit ende (Mikrosekunden): true, sobald das Ergebnis da ist. Am Stück dauert es bis 80 ms.
 func vorrechnen(key: Vector2i, ende: int) -> bool:
+	var a := Time.get_ticks_usec()
+	var x := _vorr(key, ende)
+	if Time.get_ticks_usec() - a > 7000: print('RKTEIL vorrechnen ', key, ' zone ', main.zone_at(Vector3(key.x * CELL, 0, key.y * CELL)), ' ', (Time.get_ticks_usec() - a) / 1000.0, ' spitze ', teuer)
+	return x
+
+var teuer := []
+func _vorr(key: Vector2i, ende: int) -> bool:
 	for d in [Vector2i.ZERO, Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1)]:
 		_roh(key + d, ende)
 		if not _roh_cache.has(key + d):
@@ -270,7 +277,10 @@ func _roh(key: Vector2i, ende := 0) -> Array:
 			var kr := kreise(art, p, rot)
 			var ok := true
 			for c in kr:
-				if main.zone_at(c[0]) != z or not frei(c[0], c[1], art == "mangrove", z, Vector2i(999999, 0)):
+				var fa := Time.get_ticks_usec()
+				var fx: bool = main.zone_at(c[0]) != z or not frei(c[0], c[1], art == "mangrove", z, Vector2i(999999, 0))
+				if Time.get_ticks_usec() - fa > 4000: teuer = ['frei', c, z, Time.get_ticks_usec() - fa]
+				if fx:
 					ok = false
 					break
 			if ok:

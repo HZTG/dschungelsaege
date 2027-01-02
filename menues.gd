@@ -392,11 +392,11 @@ func _welt_aufraeumen() -> void:
 		await get_tree().process_frame
 	await main.perf_tune()
 	main.perf_us = 1500
-	await main.netze.laden(_modelle if main.mobile else Callable())
+	await main.netze.laden(_modelle)
 
 
-## Handy: Modelle, die sonst mitten im Laufen laden und das Bild anhalten
+## Modelle, die sonst mitten im Laufen laden und das Bild anhalten
 func _modelle() -> void:
-	for pfad in ["ecken198", "runden", "winter", "spezial"]:
+	for pfad in ["ecken198", "runden", "winter", "spezial"] + ([] if main.mobile else ["besuch199", "verborgen", "mega_innen", "einrichtung"]):
 		main.glb_mesh("res://models/%s.glb" % pfad, "")
 		await get_tree().process_frame

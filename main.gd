@@ -5136,8 +5136,8 @@ func icon_tex(name: String) -> Texture2D:
 
 func _make_theme() -> Theme:
 	var th := Theme.new()
-	font_med = load("res://fonts/Fredoka-Medium.ttf")
-	font_bold = load("res://fonts/Fredoka-Bold.ttf")
+	font_med = ZEICHEN.an(load("res://fonts/Fredoka-Medium.ttf"))
+	font_bold = ZEICHEN.an(load("res://fonts/Fredoka-Bold.ttf"))
 	th.default_font = font_med
 	th.default_font_size = 19
 	th.set_stylebox("panel", "PanelContainer", _wood_style())
@@ -10871,6 +10871,7 @@ const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const MAUSPROBE := preload("res://mausprobe.gd")
 const UEBER := preload("res://ueberspiel.gd")
+const ZEICHEN := preload("res://zeichen.gd")
 const HARMLOS_PRUEF := preload("res://harmlos_pruef.gd")
 const PLATTFORM := preload("res://plattform.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
@@ -12369,6 +12370,7 @@ func _selftest() -> void:
 		fails.append_array(komfort.handytest.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(UEBER.selbsttest())
+		fails.append_array(ZEICHEN.selbsttest())
 		fails.append_array(HARMLOS_PRUEF.pruefen(self))
 		fails.append_array(_klang_test())
 		fails.append_array(SPRACHE.streamer_test())
