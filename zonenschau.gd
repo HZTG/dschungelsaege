@@ -281,6 +281,11 @@ static func _meinung(m: Node) -> void:
 			m.local_player.toggle_view()
 		m.zonen.sofort(p)
 		await m.get_tree().create_timer(warte).timeout
+		var kp: Vector3 = m.local_player.cam.global_position
+		for id in RenderingServer.instances_cull_aabb(AABB(kp - Vector3.ONE * 1.5, Vector3.ONE * 3.0), m.get_world_3d().scenario):
+			var h := instance_from_id(id) as MeshInstance3D
+			if h and h.mesh:
+				print("NAH %s %s %s" % [m.get_path_to(h), h.mesh.resource_name, h.global_transform * h.get_aabb()])
 	for w in [["tag", 0.45, "trocken"], ["nacht", 0.95, "trocken"], ["regen", 0.45, "regen"]]:
 		for k in 4:
 			var d := Vector3.FORWARD.rotated(Vector3.UP, k * PI / 2.0 + 0.2)

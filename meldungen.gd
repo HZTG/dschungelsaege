@@ -27,10 +27,10 @@ const AB_ZONE_2 := ["NEUER REKORD", "TAGESBONUS", "NEU IM SAMMELBUCH", "Neu im S
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
 	"Freunde im selben WLAN", "ERFOLG:"]
 ## Update 178: Nettes, das ständig passiert. Davon kommt alle fünf Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
-const BEIWERK := ["NEUER REKORD", "Holzqualität:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
+const BEIWERK := ["NEUER REKORD", "Holzqualität:", "DOMINO x", "ROLLE ", "Holzmarkt:", " hat eine Tagebuchseite gefunden", "Für Opas Axt:",
 	"Opas Axt hat sich", " und arbeitet etwas schneller", "Eure Axt", " zerlegt: +", "Aus dem Fund werden Axtsplitter",
 	" ist jetzt Stufe ", " lässt bauen: ", "Holzpreise:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "-Samen! Bring ihn",
-	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "ERFOLG:", "TAGESBONUS", "längeren Bart!",
+	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "Neu im Sammelbuch:", "längeren Bart!",
 	"Freunde im selben WLAN", "Tipp: ", "RUHMESHALLE:", "ist vieles billiger", "Neues Thema beim", "hängt ein neues Plakat", "ist zurück und hat ins Regal", "Die Baukapis sind bereit", "Mega-Baum hat sich gerührt"]
 const BEI_PAUSE := 300.0
 ## Update 224: das sieht man sowieso (im Regal, am Geldzähler, am Himmel, am Helfer selbst), darum sagt es keiner mehr
