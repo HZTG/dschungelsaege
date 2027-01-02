@@ -306,9 +306,15 @@ func _leiste_zeigen() -> void:
 	if leiste == null:
 		_leiste_bauen()
 	leiste.visible = true
+	_leiste_platz()   # gleich, sonst liegt sie ein Bild lang auf der Leiste mit der Axt
 	for k in 8:
 		(tasten[k] as Button).text = ("%d" % (k + 1)) if ich == TROMMEL else ("%s" % NOTEN_NAME[k] if main.mobile else "%d\n%s" % [k + 1, NOTEN_NAME[k]])
 	_status()
+
+
+func _leiste_platz() -> void:
+	# schmales Handy, Tablet: über Joystick und [Weglegen]
+	leiste.offset_bottom = -250.0 if main.mobile and main.ui_root.size.x < 1400.0 else -120.0
 
 
 func _leiste_bauen() -> void:
@@ -623,8 +629,7 @@ func _ich_tick() -> void:
 		weglegen()
 		return
 	leiste.visible = main.overlay_kind == ""
-	# schmales Handy, Tablet: über Joystick und [Weglegen]
-	leiste.offset_bottom = -250.0 if main.mobile and main.ui_root.size.x < 1400.0 else -120.0
+	_leiste_platz()
 	if auf:
 		var s := floori((Time.get_ticks_msec() - auf_ms) / (ACHTEL * 2.0))
 		if s != auf_schlag:
