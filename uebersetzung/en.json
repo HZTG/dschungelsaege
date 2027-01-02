@@ -3609,7 +3609,7 @@
 "NEBELRIESE  (wehrt sich!)": "MIST GIANT  (fights back!)",
 "NEBELHOLZ": "MISTWOOD",
 "NEBELTAG": "FOGGY DAY",
-"NEBELTAL  Stufe %d/%d   %d:%02d   %s": "MISTY VALLEY  Level %d/%d   %d:%02d   %s",
+"NEBELTAL  Stufe %d/%d   %d:%02d\n%s": "MISTY VALLEY  Level %d/%d   %d:%02d\n%s",
 "NEU IM CAMP: ": "NEW AT CAMP: ",
 "NEU IM SAMMELBUCH: %s!  (+2%% Geld für immer, jetzt +%d%%)": "NEW IN THE COLLECTION BOOK: %s!  (+2%% money forever, now +%d%%)",
 "NEU: ": "NEW: ",

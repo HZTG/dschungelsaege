@@ -3748,7 +3748,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	var n := Node3D.new()
 	n.position = pos
 	add_child(n)
-	var face_dir := Vector3(CENTER.x, 0, CENTER.z)
+	var face_dir: Vector3 = Vector3(CENTER.x, 0, CENTER.z) if type != "nebelriese" else waechter.EXP_POS  # Update 224: im Nebeltal schaute er zur Seite statt ins Tal
 	if face_dir.distance_to(pos) > 1.0:
 		n.look_at(face_dir, Vector3.UP)  # Gesicht schaut Richtung Camp
 	var pivot := Node3D.new()
@@ -3830,7 +3830,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	body.set_meta("special_id", id)
 	var cs := CollisionShape3D.new()
 	var sh := CylinderShape3D.new()
-	sh.radius = r
+	sh.radius = {"waechter": waechter.trick.dick(zone_at(pos)), "boss": 5.2, "nebelriese": 5.2}.get(type, r)  # Update 224: so dick, wie man sie sieht. Vorher stand man beim Hacken in den Wurzeln und sah nur Rinde
 	sh.height = h
 	cs.shape = sh
 	cs.position.y = h / 2.0
@@ -11690,7 +11690,7 @@ func _selftest() -> void:
 		# Bossbaum: spawnen, hauen, heilen
 		var bid := _spawn_random_special("boss", SPAWN + Vector3(0, -1, -40))
 		await get_tree().create_timer(0.3).timeout
-		me.position = specials[bid].pos + Vector3(specials[bid].r + 1.0, 0.5, 0)
+		me.position = specials[bid].pos + Vector3(specials[bid].r + 2.8, 0.5, 0)
 		await get_tree().create_timer(0.3).timeout
 		last_hit[1] = 0
 		req_chop_special(bid, true)

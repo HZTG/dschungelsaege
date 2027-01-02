@@ -72,7 +72,7 @@ static func _kampf(m: Node, teil: String) -> void:
 				tr_._pose_art(a, 16.0)
 				await warte.call(4.0)])
 			m.shot_posen.append(["w_%s_nah" % a, func():
-				nah.call(m.specials[m.waechter._waechter_id()], 1.6)
+				nah.call(m.specials[m.waechter._waechter_id()], 2.6)
 				await warte.call(0.5)])
 			m.shot_posen.append(["w_%s_neck" % a, func():  # was er zwischen den Tricks macht
 				var id: int = m.waechter._waechter_id()
@@ -101,7 +101,7 @@ static func _kampf(m: Node, teil: String) -> void:
 		return id
 	if teil == "kampf2":
 		for b in m.BOSSES.size():
-			for w in [["weit", 15.0], ["nah", 1.6]]:
+			for w in [["weit", 15.0], ["nah", 2.5]]:
 				m.shot_posen.append(["b%d_%s" % [b, w[0]], func():
 					_ruhig(m)
 					var id: int = boss.call("boss", b, 4 + 4 * b) if w[0] == "weit" else m.specials.keys()[0]
@@ -127,7 +127,7 @@ static func _kampf(m: Node, teil: String) -> void:
 			var id: int = m.specials.keys()[0]
 			nah.call(m.specials[id], 5.0)
 			m.ent_stomp(id)])
-		for w in [["weit", 18.0], ["nah", 1.8], ["welle", 6.0]]:
+		for w in [["weit", 18.0], ["nah", 2.4], ["welle", 6.0]]:
 			m.shot_posen.append(["riese_" + w[0], func():
 				_ruhig(m)
 				m.waechter.exp_ende = m.waechter._now() + 900.0

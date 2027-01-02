@@ -1,6 +1,6 @@
 [{"name":"k1","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf1"},
+{"name":"k23","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf3"},
 {"name":"k2","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf2"},
-{"name":"k3","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --zonenschau=kampf3"},
-{"name":"inseln","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --zonenschau=insel --weltschau=inseln --schildinsel"},
-{"name":"o4","bild":true,"minuten":100,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --zonenschau=ort4-4"},
-{"name":"o910","bild":true,"minuten":110,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --zonenschau=ort9-10"}]
+{"name":"fern","bild":true,"minuten":60,"args":"--shot --host --port=7000 --lowq --deutsch --wait=20 --nohud --zonenschau=ort5-19 --posen=11_fern_axtbaum,07_vogelband,19_fern_pilz,05_tor"},
+{"name":"self","bild":false,"minuten":30,"args":"--host --port=7000 --selftest"},
+{"name":"wzwei","bild":false,"minuten":40,"args":"--host --port=7000 --waechterzwei"}]

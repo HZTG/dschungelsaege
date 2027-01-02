@@ -122,6 +122,8 @@ func _build_lanterns() -> void:
 		var n := MeshInstance3D.new()
 		n.mesh = m
 		n.position = lantern_pos(z)
+		if preload("res://zonentor.gd").ART.get(z) == "TorStamm":  # Update 224: der hohle Stamm ist länger, sie stand halb darin
+			n.position.z -= 1.0
 		n.rotation.y = PI  # Lampe haengt zum Weg hin
 		n.set_meta("eigen", true)  # das Glas wechselt den Stoff: netze.gd fasst es nicht zusammen
 		add_child(n)
@@ -280,7 +282,7 @@ func _welle_tick(delta: float) -> void:
 			lp.push = off.normalized() * 16.0
 			lp.velocity.y = 5.0
 			lp.shake(0.4)
-			main.float_text(lp.global_position + Vector3(0, 2.5, 0), "Weggeschubst! (Springen hilft)", Color(0.85, 0.6, 1.0), 48)
+			main.float_text(lp.global_position + Vector3(0, 2.5, 0), "Weggeschubst! (Springen hilft)", Color(0.85, 0.6, 1.0), 110)  # groß: man fliegt davon weg
 	if k >= 1.0:
 		welle.node.queue_free()
 		welle = {}
