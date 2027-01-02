@@ -2863,6 +2863,7 @@ func _x__rebuild_zone_stuff(uz: int) -> void:
 
 
 const HECKE_BLOCK := 12  # Stücke zu 6 m
+const HECKE_WEIT := 120.0  # so weit weg (Mitte vom Block) reicht das einfache Modell
 
 
 func _build_wall(r: float, color: Color, parent: Node) -> void:
@@ -2900,9 +2901,10 @@ func _x__build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 88 (Adrian: "Die Hecke muss schöner sein"): sichtbar ist eine echte Dschungel-Hecke (art/hecke.py),
 	# drei Varianten, Laub in der Farbe der naechsten Zone. Die Kollision bleibt die 7 m hohe Box.
 	var vars: Array = []
-	for v in 3:
-		var hm: Mesh = glb_mesh("res://models/hecke_weit.glb" if mobile else "res://models/hecke.glb", ("HeckeWeit%d" if mobile else "Hecke%d") % v)  # Handy: Klötze ohne Kanten, ein Viertel der Dreiecke
+	for v in 6:  # 0 bis 2 genau, 3 bis 5 für weit weg und fürs Handy: Klötze ohne Kanten, ein Viertel der Dreiecke
+		var hm: Mesh = glb_mesh("res://models/hecke.glb", "Hecke%d" % v) if v < 3 else glb_mesh("res://models/hecke_weit.glb", "HeckeWeit%d" % (v - 3))
 		if hm == null:
+			vars.clear()
 			break
 		hm = hm.duplicate()
 		for si in hm.get_surface_count():
@@ -2930,20 +2932,25 @@ func _x__build_wall(r: float, color: Color, parent: Node) -> void:
 		var seg := p0.distance_to(p1) + 0.6
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
-		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
+		stuecke.get_or_add([i / HECKE_BLOCK, i % 3], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
 	for b in stuecke:
-		var vm := MultiMesh.new()
-		vm.transform_format = MultiMesh.TRANSFORM_3D
-		vm.mesh = vars[b[1]]
-		vm.instance_count = stuecke[b].size()
-		for k in stuecke[b].size():
-			vm.set_instance_transform(k, stuecke[b][k])
-		var vi := MultiMeshInstance3D.new()
-		vi.multimesh = vm
-		vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mobile:
-			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
-		parent.add_child(vi)
+		for weit in [true] if mobile else [false, true]:
+			var vm := MultiMesh.new()
+			vm.transform_format = MultiMesh.TRANSFORM_3D
+			vm.mesh = vars[b[1] + (3 if weit else 0)]
+			vm.instance_count = stuecke[b].size()
+			for k in stuecke[b].size():
+				vm.set_instance_transform(k, stuecke[b][k])
+			var vi := MultiMeshInstance3D.new()
+			vi.multimesh = vm
+			vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if mobile:
+				vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
+			elif weit:  # die Hecken bis zum Horizont waren ein Drittel aller Dreiecke im Bild
+				vi.visibility_range_begin = HECKE_WEIT
+			else:
+				vi.visibility_range_end = HECKE_WEIT
+			parent.add_child(vi)
 
 
 func _build_hain() -> void:

@@ -162,13 +162,6 @@ func _baeume(a: Vector3, b: Vector3) -> PackedInt32Array:
 
 
 func _reihe_roden() -> void:
-	var __a := Time.get_ticks_usec()
-	_x__reihe_roden()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  fern_domino._reihe_roden"] = int(main.mt_log.get("  fern_domino._reihe_roden", 0)) + __k
-
-
-func _x__reihe_roden() -> void:
 	gerodet_reihe = int(main.season)
 	for i in punkte.size():
 		if i >= punkte.size():
