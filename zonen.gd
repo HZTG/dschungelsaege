@@ -713,6 +713,8 @@ func _ort_schlucht(o: Node3D) -> void:
 	for sz in [-0.82, 0.82]:  # Geländer: man fällt nicht runter
 		_kiste(o, Vector3(10.4, 1.1, 0.12), Vector3(0, FELS_H + 0.55, sz))
 	_teil(o, "Bach", Vector3.ZERO, PI / 2.0)  # der Bach läuft quer unter der Brücke durch
+	for sz in [-1.0, 1.0]:  # Update 224: an beiden Enden ein Tümpel, vorher hörte das Wasser eckig im Gras auf
+		_teil(o, "Tuempel", Vector3(0, 0.01, 5.0 * sz), sz).scale = Vector3(0.36, 1, 0.36)
 	bruecken.append([br, br.global_position, o.global_basis])
 
 
