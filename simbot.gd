@@ -685,7 +685,7 @@ func _waechter() -> void:
 	if not kn.is_empty():
 		ziel_id = int(kn[0])
 	var s: Dictionary = main.specials[ziel_id]
-	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 1.5, 0, 0)
+	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 2.8, 0, 0)
 	if letzter_ort.distance_to(stand) > 3.0:
 		warte += letzter_ort.distance_to(stand) / _tempo()
 		letzter_ort = stand

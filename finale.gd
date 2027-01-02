@@ -282,7 +282,7 @@ func _welle_tick(delta: float) -> void:
 			lp.push = off.normalized() * 16.0
 			lp.velocity.y = 5.0
 			lp.shake(0.4)
-			main.float_text(lp.global_position + Vector3(0, 2.5, 0), "Weggeschubst! (Springen hilft)", Color(0.85, 0.6, 1.0), 48)
+			main.float_text(lp.global_position + Vector3(0, 2.5, 0), "Weggeschubst! (Springen hilft)", Color(1.0, 0.92, 0.5), 110)  # groß: man fliegt davon weg
 	if k >= 1.0:
 		welle.node.queue_free()
 		welle = {}

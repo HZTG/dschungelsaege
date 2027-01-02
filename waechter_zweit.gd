@@ -255,7 +255,7 @@ func _gast() -> void:
 func _hacken(sid: int) -> void:
 	await _bis("der Wächter steht", func(): return main.specials.has(sid), 5.0)
 	var s: Dictionary = main.specials[sid]
-	await _setzen(s.pos + (main._flat(main.CENTER) - main._flat(s.pos)).normalized() * (float(s.r) + 2.0) + Vector3(0, 0.3, 0))
+	await _setzen(s.pos + (main._flat(main.CENTER) - main._flat(s.pos)).normalized() * (float(s.r) + 2.8) + Vector3(0, 0.3, 0))
 	var t := 15.0
 	while tk.art == "" and not main.waechter.schild_an and t > 0.0:
 		main.req_chop_special.rpc_id(1, sid, false)
@@ -319,14 +319,14 @@ func _schritt_loesen(sid: int) -> void:
 					return
 		"panzer":
 			var hin: float = tk._winkel(s, lp)
-			if absf(angle_difference(float(tk.x[0]), hin)) > deg_to_rad(140.0) or lp.global_position.distance_to(s.pos) < float(s.r) + 2.0 and tk.hinten(s, lp):   # erst ganz herum, dann hin
-				await _gehen(s.pos, float(s.r) + 1.4, 1.0)
+			if absf(angle_difference(float(tk.x[0]), hin)) > deg_to_rad(140.0) or lp.global_position.distance_to(s.pos) < float(s.r) + 3.4 and tk.hinten(s, lp):   # erst ganz herum, dann hin
+				await _gehen(s.pos, float(s.r) + 2.8, 1.0)
 				if tk.hinten(s, lp):
 					main.req_chop_special.rpc_id(1, sid, false)
 					await _warte(0.15)
 			else:
 				var w: float = hin - 0.5 * signf(angle_difference(hin, float(tk.x[0])))
-				await _gehen(s.pos + Vector3(sin(w), 0, cos(w)) * (float(s.r) + 3.0), 0.5, 0.2)
+				await _gehen(s.pos + Vector3(sin(w), 0, cos(w)) * (float(s.r) + 2.9), 0.5, 0.2)
 		"wolke":
 			var w: float = tk._winkel(s, lp) + 0.5
 			await _gehen(s.pos + Vector3(sin(w), 0, cos(w)) * (float(s.r) + 5.0), 0.5, 0.2)
@@ -364,7 +364,7 @@ func _gehen(p: Vector3, nah: float, sek := 6.0) -> void:
 		var sid: int = main.waechter._waechter_id()
 		if sid >= 0:   # der Stamm steht im Weg
 			var m: Vector3 = main._flat(main.specials[sid].pos - lp.global_position)
-			var r: float = float(main.specials[sid].r) + 1.6
+			var r: float = float(main.specials[sid].r) + 2.6
 			if m.length() < d.length() and m.length() < r + 3.0 and m.normalized().dot(d.normalized()) > 0.3:
 				d = m.rotated(Vector3.UP, (1.0 if m.cross(d).y > 0.0 else -1.0) * asin(minf(1.0, r / m.length())))
 		if seit > 0.35:   # hängt an einem Baum: ein Stück zur Seite
