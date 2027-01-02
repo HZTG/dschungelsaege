@@ -667,9 +667,11 @@ func _tanzen(delta: float, lp: Vector3) -> void:
 		if d.length() > 0.15:  # kommt oder geht: hüpft den Weg entlang
 			if soll:
 				n.visible = true
-			var u := d.normalized()
-			n.position += u * minf(d.length(), delta * (3.6 if soll else 2.6))
-			n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 9.0))
+			var vor := n.position
+			n.position = main.lplan.geh(f, vor, vor + d, delta * (3.6 if soll else 2.6), delta, true)   # um Häuser herum statt hindurch
+			var u := n.position - vor
+			if u.length_squared() > 0.000001:
+				n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 9.0))
 			var g := Time.get_ticks_msec() * 0.012 + k
 			f.k.position.y = absf(sin(g)) * 0.12
 			if f.has("bein_l"):

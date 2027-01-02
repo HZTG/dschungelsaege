@@ -6,7 +6,7 @@ extends Node
 
 const LP := preload("res://lagerplan.gd")
 const ZELLE := 0.5
-const HALB := 78.0           # halbe Seite des Netzes, Mitte = Lagerfeuer. Außerhalb dieses Kreises ist Wald: Bäume sind nur in Spielernähe fest
+const HALB := LP.AUSSEN_R - 2.0   # halbe Seite des Netzes, Mitte = Lagerfeuer. Außerhalb dieses Kreises ist Wald: Bäume sind nur in Spielernähe fest
 const DICK := 0.31           # halbe Breite eines Läufers, etwas mehr als die Fühler in lagerplan._wand
 const FUELL_US := 1000       # so lange (Mikrosekunden) je Bild beim ersten Füllen
 const PFLEGE := 10           # Zellen je Bild danach

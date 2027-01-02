@@ -1,1 +1,1 @@
-[{"name":"regel","bild":true,"minuten":60,"args":"--host --port=7000 --shot --regelprobe"}]
+[{"name": "ich", "bild": true, "minuten": 40, "args": "--host --port=7000 --shot --wait=1 --bilder224 --teil224=ich"}, {"name": "aussen", "bild": true, "minuten": 40, "args": "--host --port=7000 --shot --wait=1 --bilder224 --teil224=aussen"}, {"name": "kam", "bild": true, "minuten": 40, "args": "--host --port=7000 --shot --wait=1 --bilder224 --teil224=kam"}, {"name": "figur", "bild": true, "minuten": 40, "args": "--host --port=7000 --shot --wait=1 --figurbild --solo=figur"}]

@@ -133,8 +133,6 @@ func wer_steckt() -> void:
 					continue
 				var n: Node3D = e.n
 				var k: String = n.get_script().resource_path.get_file() if n.get_script() else String(n.name).rstrip("0123456789@")
-				if n.has_meta("wer"):
-					k = str(n.get_meta("wer"))
 				var vor: Vector3 = gesehen.get(n, Vector3.INF)
 				gesehen[n] = n.global_position
 				if vor == Vector3.INF or vor.distance_to(n.global_position) < 0.03:

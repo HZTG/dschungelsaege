@@ -33,9 +33,6 @@ func dazu(n: Node3D, abstand := 1.5, wie := {}) -> void:
 	var e := {"n": n, "r": abstand, "koerper": float(wie.get("koerper", 0.0)), "huepft": bool(wie.get("huepft", false)), "fest": bool(wie.get("fest", false)),
 		"aus": wie.get("aus", Callable()), "off": Vector3.ZERO, "zuletzt": Vector3.INF, "basis": Vector3.ZERO, "hoch": 0.0, "t": randf() * TAU, "eng": 0.0, "durch": false}
 	liste.append(e)
-	if "--regelprobe" in OS.get_cmdline_user_args():
-		var st := get_stack()
-		n.set_meta("wer", str(st[2 if st.size() > 2 and "passanten" in str(st[1].source) else 1].source).get_file() if st.size() > 1 else "?")
 
 
 ## Fliegendes: derselbe Ort, aber nie direkt vor den Augen
