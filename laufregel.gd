@@ -12,7 +12,7 @@ const ICH_R := 0.4           # halbe Breite des Spielers
 const KLEMMT_S := 1.0
 const HOCH := 2.5            # steht einer auf dem Dach, läuft das Tier unten ungestört
 const KOPF := "(Kopf|Head|_Kunde\\d|_Helfer\\d|_Opa|_Baeckerin|_Ausrufer)"   # daran erkennt man Leute, die nur dastehen
-const KOPF_R := 0.3
+const LEUTE_S := 3.0         # wer so lange gegen einen drückt, will wirklich durch
 const SEITE := [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]
 
 var main: Node
@@ -20,7 +20,7 @@ var headless := DisplayServer.get_name() == "headless"
 var liste: Array = []
 var nah: Array = []
 var leute := {}              # Update 224: Kopf -> {n, k ...}. Auch wer nur dasteht, ist fest, sonst läuft man ihm mitten durchs Gesicht
-var ist_kopf := {}
+var ist_kopf := {}           # Netz im Bild -> halbe Breite, 0 = kein Kopf
 var kopf_re := RegEx.create_from_string(KOPF)
 var takt := 0.0
 var orte := {}               # Spieler -> Ort im letzten Bild
@@ -108,15 +108,16 @@ func _leute_suchen(lp: Node3D) -> void:
 			continue
 		if not ist_kopf.has(id):
 			var b := h.get_aabb().size
-			ist_kopf[id] = maxf(b.x, b.z) < 1.3 and kopf_re.search(str(h.name) + " " + h.mesh.resource_name) != null
-		if not ist_kopf[id]:
+			var kopf := maxf(b.x, b.z) < 2.0 and kopf_re.search(str(h.name) + " " + h.mesh.resource_name) != null
+			ist_kopf[id] = clampf(maxf(b.x, b.z) * 0.5 - 0.05, 0.3, 0.5) if kopf else 0.0
+		if ist_kopf[id] == 0.0:
 			continue
 		var v: Node = h
 		while v and v != main and not eigen.has(v) and v != main.players_node:
 			v = v.get_parent()
 		if v != main:
 			continue
-		da[h] = leute.get(h, {"n": h, "koerper": KOPF_R, "eng": 0.0, "durch": true})
+		da[h] = leute.get(h, {"n": h, "koerper": ist_kopf[id], "eng": 0.0, "durch": true, "warte": LEUTE_S})
 		_koerper(da[h])
 	for h in leute:
 		if not da.has(h):
@@ -244,7 +245,7 @@ func _klemmt(e: Dictionary, lp: Node3D, p: Vector3, delta: float) -> void:
 		e["eng_ort"] = lp.global_position
 	else:
 		e.eng = float(e.eng) + delta
-	if ab < -0.12 or e.eng > KLEMMT_S:
+	if ab < -0.12 or e.eng > float(e.get("warte", KLEMMT_S)):
 		e.durch = true
 	elif ab > 0.2:
 		e.durch = false
