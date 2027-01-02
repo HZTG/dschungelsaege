@@ -157,7 +157,7 @@ func darf(k: String, gross := false) -> bool:
 func luecke() -> bool:
 	if frei or not main.tutor.fertig() or main.anfangs_ruhe():
 		return true
-	if float(stand().t) > KLEIN.x - 60.0 or float(stand().t) < 210.0 or uhr < neben_bis:
+	if float(stand().t) > KLEIN.x - 60.0 or float(stand().t) < 210.0 or uhr < neben_bis or main.draussen.karawane.zieht_ein(60.0):
 		return false
 	neben_bis = uhr + NEBEN
 	return true
