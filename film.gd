@@ -86,20 +86,19 @@ func _los(titel: String, unter: String, tick: Callable, ende: Callable) -> void:
 func _bester_winkel(vorn: Vector3) -> float:
 	var a := atan2(vorn.x, vorn.z)
 	var best := a
-	var best_n := 1 << 30
+	var best_n := INF
 	var best_hoch := hoch
+	var start := hoch
 	for h in [hoch, hoch * 1.7]:
 		hoch = h
 		for ab in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, PI]:
-			var n := 0
+			var n := absf(ab) * 2.0 + (1.0 if h > start else 0.0)   # am liebsten von vorn: ein Pfosten im Bild ist besser als die Rückwand
 			for f in [-0.5, 0.0, 0.5]:
 				n += _davor(_ort(a + ab + f * BOGEN))
 			if n < best_n:
 				best_n = n
 				best = a + ab
 				best_hoch = h
-			if n == 0:
-				return best
 	hoch = best_hoch
 	return best
 
