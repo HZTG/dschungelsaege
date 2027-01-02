@@ -9,7 +9,7 @@ const WUNSCH_MAX := 1500
 
 static var da := {}          # Name -> Listen wie bei surface_get_arrays, sicher sind nur Ecken, Normalen, Farben, Dreiecke
 static var neue := 0         # so viele stehen noch nicht in der Datei
-static var an := false       # nur Handy (netze.laden)
+static var an := false       # ab netze.laden
 static var spiel := false    # das Ladebild ist weg
 static var wunsch := {}      # Modell-Name -> true
 static var wunsch_neu := false
