@@ -1,0 +1,564 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 223350  ms: 11263
+Welt gebaut in 22595 ms
+MENSCH 00:00 Z2 1.60 K  LUMI: Awake at last! I am Lumi. Chop down the tree:  left-click !
+MENSCH 00:00 Z2 1.60 K  LEVEL: 4
+MENSCH 00:00 Z2 1.60 K  ZONE: 2
+MELD 120.0 klein |  | 1.00 K Geld verdient!  Bonus +50
+MENSCH 00:00 Z2 1.65 K  MELDUNG: 1.00 K Geld verdient!  Bonus +50
+MENSCH 00:00 Z2 1.65 K  ZWEI AUF EINMAL (LUMI und MELDUNG)
+MENSCH 00:00 Z2 1.65 K  KARTE: Fäll den Wächter vor Zone 3. Schlag zuerst die leuchtenden Wurzelknoten kaputt, dann den Stamm. [Wächter]
+MENSCH 00:00 Z2 1.65 K  KARTE2: Put 25 more wood in the wood storage, then you can upgrade the Smithy. You can afford: Build Lumber Yard (Building Plot)
+MELD 120.0 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MENSCH 00:02 Z2 1.65 K  MELDUNG: Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MENSCH 00:03 Z2 1.65 K  STUMMES GELD +1.60 K
+MELD 120.1 klein |  | TAGESBONUS Tag 1 (Serie: 1 Tage)! +80 Geld und Kokosnuss für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!
+MELD 120.1 klein |  | Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo.
+MENSCH 00:06 Z2 1.73 K  FREUND STARTET
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+MENSCH 00:06 Z2 1.73 K  STUMMES GELD +80
+MENSCH 00:07 Z2 1.73 K  MELDUNG: TAGESBONUS Tag 1 (Serie: 1 Tage)! +80 Geld und Kokosnuss für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!
+Dschungelsäge Version 223
+MENSCH 00:14 Z2 1.73 K  MELDUNG: Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo.
+MELD 120.3 klein |  | Der Wächter ist zäh, aber du schaffst ihn allein. Mit einem Freund geht es dreimal so schnell!
+MENSCH 00:20 Z2 1.73 K  MELDUNG: Der Wächter ist zäh, aber du schaffst ihn allein. Mit einem Freund geht es dreimal so schnell!
+Bäume: 223350  ms: 11556
+Welt gebaut in 23602 ms
+MELD 120.6 klein |  | Holzfäller8 gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.
+MENSCH 00:35 Z2 1.73 K  MELDUNG: Holzfäller8 gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.
+MELD 120.6 klein |  | Holzfäller8 gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.
+MENSCH 00:00 Z2 1.73 K  LUMI: Na endlich wach! Ich bin Lumi. Hau den Baum um:  Linksklick !
+MENSCH 00:00 Z2 1.73 K  MELDUNG: Holzfäller8 gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.
+MENSCH 00:00 Z2 1.73 K  ZWEI AUF EINMAL (LUMI und MELDUNG)
+MENSCH 00:00 Z2 1.73 K  LEVEL: 4
+MENSCH 00:00 Z2 1.73 K  ZONE: 2
+MELD 120.6 klein |  | ERFOLG: Zusammen stark!  +299
+MENSCH 00:00 Z2 2.03 K  KARTE: Fäll den Baum. Lumi zeigt dir den Weg. / Schritt 1 von 5. [Lumi]
+MELD 120.6 klein |  | Holzfäller8 ist neu hier. Sagt Hallo und fällt zusammen einen Baum!
+MENSCH 00:00 Z2 2.03 K  LUMI: Willkommen bei Lumberjack65! Folge den Pfeilen und sag Hallo!
+MENSCH 00:00 Z2 2.03 K  ZWEI AUF EINMAL (MELDUNG und LUMI)
+MENSCH 00:00 Z2 2.03 K  KARTE: Lauf zu deinem Freund. Lumi zeigt dir den Weg. / Schritt 1 von 5. [Lumi]
+MENSCH 00:03 Z2 2.03 K  STUMMES GELD +1.73 K
+MENSCH 00:39 Z2 2.03 K  STUMMES GELD +299
+MENSCH 00:03 Z2 2.03 K  STUMMES GELD +299
+MENSCH 00:40 Z2 2.03 K  MELDUNG: ERFOLG: Zusammen stark!  +299
+MENSCH 00:42 Z2 2.03 K  MELDUNG: Holzfäller8 ist neu hier. Sagt Hallo und fällt zusammen einen Baum!
+MELD 120.7 klein |  | Von Lumberjack65 für dich: eine gute Axt für Zone 1!
+MENSCH 00:08 Z2 2.03 K  MELDUNG: Von Lumberjack65 für dich: eine gute Axt für Zone 1!
+MELD 120.8 klein |  | Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MELD 120.8 klein |  | Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MENSCH 00:11 Z2 2.03 K  MELDUNG: Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MENSCH 00:47 Z2 2.03 K  MELDUNG: Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MELD 120.8 klein |  | Lumberjack65 zerschlägt einen Wurzelknoten! Noch 1.
+MELD 120.8 klein |  | Lumberjack65 zerschlägt einen Wurzelknoten! Noch 1.
+MENSCH 00:16 Z2 2.03 K  MELDUNG: Lumberjack65 zerschlägt einen Wurzelknoten! Noch 1.
+MENSCH 00:52 Z2 2.03 K  MELDUNG: Lumberjack65 zerschlägt einen Wurzelknoten! Noch 1.
+MENSCH 00:17 Z2 2.03 K  LUMI: Fällt zusammen einen Baum! Geh nah hin, dann  Linksklick .
+MENSCH 00:17 Z2 2.03 K  ZWEI AUF EINMAL (MELDUNG und LUMI)
+MENSCH 00:17 Z2 2.03 K  KARTE: Fäll den Baum. Lumi zeigt dir den Weg. / Schritt 2 von 5. [Lumi]
+MELD 120.9 klein |  | Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MELD 120.9 klein |  | Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MENSCH 00:18 Z2 2.03 K  MELDUNG: Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MENSCH 00:18 Z2 2.03 K  ZWEI AUF EINMAL (LUMI und MELDUNG)
+MENSCH 00:55 Z2 2.03 K  MELDUNG: Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MENSCH 00:22 Z2 2.03 K  LUMI: Euer Baum! Lauf über die Stämme, dann trägst du sie.
+MENSCH 00:22 Z2 2.03 K  KARTE: Sammle die Stämme ein. Lumi zeigt dir den Weg. / Schritt 3 von 5. [Lumi]
+MELD 121.0 klein |  | Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+MENSCH 00:23 Z2 2.03 K  MELDUNG: Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+MENSCH 00:23 Z2 2.03 K  ZWEI AUF EINMAL (LUMI und MELDUNG)
+MENSCH 00:23 Z2 2.03 K  LUMI: Ab in den grünen Kreis! Das Geld gehört euch allen.
+MENSCH 00:23 Z2 2.03 K  ZWEI AUF EINMAL (MELDUNG und LUMI)
+MENSCH 00:23 Z2 2.03 K  KARTE: Verkauf das Holz. Lumi zeigt dir den Weg. / Schritt 4 von 5. [Lumi]
+MENSCH 01:00 Z2 2.03 K  MINUTE 1  Axt 10  Level 4  Rucksack 0/11  gelaufen 226 m  tut 999  macht karte waechter  bei (-8, 0, 151)  noch 1 Bäume  Bilder/s 120
+MENSCH 01:00 Z2 2.03 K  WÄCHTER 4673 von 8818 Leben, Knoten 0
+MELD 121.0 klein |  | Ein GOLDBAUM ist in Zone 2 erschienen! Folgt dem goldenen Lichtstrahl!
+MENSCH 01:00 Z2 2.03 K  MELDUNG: Ein GOLDBAUM ist in Zone 2 erschienen! Folgt dem goldenen Lichtstrahl!
+MELD 121.0 klein |  | ERFOLG: Erster Baum!  +299
+MENSCH 01:00 Z2 2.33 K  KARTE2: Put 25 more wood in the wood storage, then you can upgrade the Smithy. You can afford: Build Lumber Yard (Building Plot)
+MELD 121.0 klein |  | Ziel geschafft: Holt zwei Erfolge oder Medaillen (+199 Geld)
+MELD 121.0 klein |  | Ziel geschafft: Holt zwei Erfolge oder Medaillen (+199 Geld)
+MENSCH 01:02 Z2 2.53 K  MELDUNG: ERFOLG: Erster Baum!  +299
+MENSCH 00:27 Z2 2.53 K  STUMMES GELD +299
+MENSCH 01:03 Z2 2.53 K  STUMMES GELD +199
+MENSCH 00:27 Z2 2.53 K  STUMMES GELD +199
+MENSCH 00:27 Z2 2.53 K  MELDUNG: Ziel geschafft: Holt zwei Erfolge oder Medaillen (+199 Geld)
+MENSCH 01:05 Z2 2.53 K  MELDUNG: Ziel geschafft: Holt zwei Erfolge oder Medaillen (+199 Geld)
+MELD 121.1 klein |  | Holzfäller8 hat 1 Holz verkauft: +34 Geld
+MENSCH 00:30 Z2 2.56 K  LUMI: Fällen, bauen, Quatsch machen: Du darfst hier alles! Viel Spaß!
+MENSCH 00:30 Z2 2.56 K  KARTE: Fäll den Wächter vor Zone 3. Schlag zuerst die leuchtenden Wurzelknoten kaputt, dann den Stamm. [Wächter]
+MENSCH 01:08 Z2 2.56 K  MELDUNG: Holzfäller8 hat 1 Holz verkauft: +34 Geld
+MENSCH 00:33 Z2 2.56 K  STUMMES GELD +34
+MENSCH 00:37 Z2 2.56 K  KARTE2: Bring noch 25 Holz ins Lager, dann kannst du die Schmiede ausbauen. Schon bezahlbar: Holzhof bauen (Bauplatz)
+MELD 121.2 klein |  | Opa: „Noch so ein Hungriger. Da, drei Melonen. Und jetzt hilf mit!“
+MENSCH 00:37 Z2 2.56 K  MELDUNG: Opa: „Noch so ein Hungriger. Da, drei Melonen. Und jetzt hilf mit!“
+MELD 121.3 klein |  | TEAM-COMBO!  Holzfäller8 + Lumberjack65: +20 % Schaden
+MELD 121.3 klein |  | TEAM-COMBO!  Holzfäller8 + Lumberjack65: +20 % Schaden
+MENSCH 01:21 Z2 2.56 K  MELDUNG: TEAM-COMBO!  Holzfäller8 + Lumberjack65: +20 % Schaden
+MENSCH 00:45 Z2 2.56 K  MELDUNG: TEAM-COMBO!  Holzfäller8 + Lumberjack65: +20 % Schaden
+MELD 121.3 klein |  | TEAM-COMBO!  Lumberjack65 + Holzfäller8: +20 % Schaden
+MELD 121.3 klein |  | TEAM-COMBO!  Lumberjack65 + Holzfäller8: +20 % Schaden
+MELD 121.4 klein |  | Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MELD 121.3 klein |  | Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MENSCH 01:24 Z2 2.56 K  MELDUNG: TEAM-COMBO!  Lumberjack65 + Holzfäller8: +20 % Schaden
+MENSCH 00:48 Z2 2.56 K  MELDUNG: TEAM-COMBO!  Lumberjack65 + Holzfäller8: +20 % Schaden
+MELD 121.4 klein |  | Lumberjack65 zerschlägt einen Wurzelknoten! Noch 1.
+MELD 121.4 klein |  | Lumberjack65 zerschlägt einen Wurzelknoten! Noch 1.
+MELD 121.4 klein |  | Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MELD 121.4 klein |  | Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MELD 121.4 klein |  | TEAM-COMBO!  Lumberjack65 + Holzfäller8: +20 % Schaden
+MELD 121.4 klein |  | TEAM-COMBO!  Lumberjack65 + Holzfäller8: +20 % Schaden
+MENSCH 01:28 Z2 2.56 K  MELDUNG: Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MENSCH 00:53 Z2 2.56 K  MELDUNG: Der WÄCHTER zieht einen WURZELSCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.
+MELD 121.5 klein |  | Der WÄCHTER von Zone 3 ist gefallen! Letzter Schlag: Lumberjack65. +598 Geld!  Die Hecke zu Zone 3 ist offen, hin und [E]!
+MELD 121.5 klein |  | Der WÄCHTER von Zone 3 ist gefallen! Letzter Schlag: Lumberjack65. +598 Geld!  Die Hecke zu Zone 3 ist offen, hin und [E]!
+MENSCH 01:29 Z2 3.16 K  KARTE: Öffne Zone 3. Geh zur Hecke und drück [E]. [Hecke]
+MENSCH 01:29 Z2 3.16 K  KARTE2: Put 25 more wood in the wood storage, then you can upgrade the Smithy. 
+MENSCH 00:53 Z2 3.16 K  KARTE: Öffne Zone 3. Geh zur Hecke und drück [E]. [Hecke]
+MENSCH 00:53 Z2 3.16 K  KARTE2: Bring noch 25 Holz ins Lager, dann kannst du die Schmiede ausbauen. 
+MELD 121.5 klein |  | Im Wald sind neue Tiere eingezogen: ein Otter, ein Tukan und ein Gürteltier. Schaut euch einmal um!
+MELD 121.5 klein |  | Im Wald sind neue Tiere eingezogen: ein Otter, ein Tukan und ein Gürteltier. Schaut euch einmal um!
+MENSCH 01:32 Z2 3.16 K  STUMMES GELD +598
+MENSCH 00:56 Z2 3.16 K  STUMMES GELD +598
+MENSCH 01:33 Z2 3.16 K  MELDUNG: Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MENSCH 00:58 Z2 3.16 K  MELDUNG: Der Wurzelschild ist weg! Jetzt alle an den Stamm!
+MENSCH 01:00 Z2 3.16 K  MINUTE 1  Axt 10  Level 4  Rucksack 11/11  gelaufen 397 m  tut 999  macht verkaufen  bei (-35, 0, 164)  noch 1 Bäume  Bilder/s 120
+MENSCH 01:00 Z2 3.16 K  MELDUNG: Der WÄCHTER von Zone 3 ist gefallen! Letzter Schlag: Lumberjack65. +598 Geld!  Die Hecke zu Zone 3 ist offen, hin und [E]!
+MENSCH 01:36 Z2 3.16 K  MELDUNG: Der WÄCHTER von Zone 3 ist gefallen! Letzter Schlag: Lumberjack65. +598 Geld!  Die Hecke zu Zone 3 ist offen, hin und [E]!
+MENSCH 01:37 Z2 3.16 K  TASTE: [E] Hecke aufschlagen: Zone 3 (der Wächter ist gefallen) (karte zone)
+MELD 121.6 klein |  | Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+MELD 121.6 klein |  | Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+MELD 121.6 klein |  | Lumberjack65 hat den Weg in Zone 3 (Farnsenke) gekauft!
+MENSCH 01:01 Z3 3.16 K  ZONE: 3
+MENSCH 01:37 Z3 3.16 K  ZONE: 3
+MENSCH 01:01 Z3 3.16 K  KARTE: Dein Rucksack ist voll. Bring noch 25 Holz ins Lager, dann kannst du die Schmiede ausbauen. [Holzlager]
+MENSCH 01:01 Z3 3.16 K  KARTE2: Bring noch 25 Holz ins Lager, dann kannst du die Schmiede ausbauen. Schon bezahlbar: Holzhof bauen (Bauplatz)
+MENSCH 01:37 Z3 3.16 K  KARTE: Fäll Bäume in Zone 3. 203 more trees and your level is high enough for zone 4. [Zone 3]
+MENSCH 01:37 Z3 3.16 K  KARTE2: Put 25 more wood in the wood storage, then you can upgrade the Smithy. You can afford: Build Lumber Yard (Building Plot)
+MELD 121.6 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 4! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MELD 121.6 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 4! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MENSCH 01:38 Z3 3.16 K  KARTE2: Put 25 more wood in the wood storage, then you can upgrade the Sawmill. You can afford: Build Lumber Yard (Building Plot)
+MENSCH 01:02 Z3 3.16 K  KARTE: Dein Rucksack ist voll. Bring noch 25 Holz ins Lager, dann kannst du die Sägemühle ausbauen. [Holzlager]
+MENSCH 01:02 Z3 3.16 K  KARTE2: Bring noch 25 Holz ins Lager, dann kannst du die Sägemühle ausbauen. Schon bezahlbar: Holzhof bauen (Bauplatz)
+MELD 121.7 klein |  | Holzfäller8 hat 11 Holz verkauft: +582 Geld
+MENSCH 01:05 Z3 3.74 K  KARTE: Fäll Bäume in Zone 3. Noch 203 Bäume, dann reicht dein Level für Zone 4. [Zone 3]
+MENSCH 01:08 Z3 3.74 K  MELDUNG: Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+MENSCH 01:43 Z3 3.74 K  MELDUNG: Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+MENSCH 01:44 Z3 3.74 K  STUMMES GELD +582
+MENSCH 01:08 Z3 3.74 K  STUMMES GELD +582
+MENSCH 01:10 Z3 3.74 K  MELDUNG: Lumberjack65 hat den Weg in Zone 3 (Farnsenke) gekauft!
+MENSCH 01:46 Z3 3.74 K  MELDUNG: Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 4! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MENSCH 01:13 Z3 3.74 K  MELDUNG: Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 4! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+MENSCH 01:51 Z3 3.74 K  MELDUNG: Holzfäller8 hat 11 Holz verkauft: +582 Geld
+MENSCH 01:58 Z3 3.74 K  TASTE: [E] Lumber Yard bauen lassen für 460 (kauf bau_holzhof)
+MENSCH 01:59 Z3 3.28 K  LUMI: Wood storage! Walk into the blue circle and the wood stacks itself.
+MENSCH 01:59 Z3 3.28 K  KARTE: Leg Holz ins Lager. Lumi zeigt dir den Weg. [Lumi]
+MENSCH 01:59 Z3 3.28 K  KARTE2: Put 25 more wood in the wood storage, then you can upgrade the Smithy. You can afford: Build Helper Market (Building Plot)
+MENSCH 01:24 Z3 3.28 K  KARTE2: Bring noch 25 Holz ins Lager, dann kannst du die Schmiede ausbauen. Schon bezahlbar: Helfermarkt bauen (Bauplatz)
+MENSCH 02:00 Z3 3.28 K  MINUTE 2  Axt 10  Level 4  Rucksack 9/11  gelaufen 208 m  tut 7  macht lumi store  bei (-16, 0, 273)  noch 203 Bäume  Bilder/s 120
+MENSCH 01:29 Z3 3.28 K  TASTE: [E] Helfermarkt bauen lassen für 1.38 K (kauf bau_huette)
+MENSCH 02:06 Z3 1.90 K  KARTE2: Put 25 more wood in the wood storage, then you can upgrade the Smithy. You can afford: Build Campfire Boards (Building Plot)
+MENSCH 02:06 Z3 1.90 K  TASTE: nichts zu drücken (lumi store)
+MENSCH 01:30 Z3 1.90 K  KARTE2: Bring noch 25 Holz ins Lager, dann kannst du die Schmiede ausbauen. Schon bezahlbar: Tafeln am Lagerfeuer bauen (Bauplatz)
+MELD 122.1 klein |  | Neue Bauplätze im Camp: Angelteich und Garage. Danach kommt mehr.
+MENSCH 02:07 Z3 1.90 K  MELDUNG: Neue Bauplätze im Camp: Angelteich und Garage. Danach kommt mehr.
+MELD 122.1 klein |  | Neue Bauplätze im Camp: Angelteich und Garage. Danach kommt mehr.
+MENSCH 01:31 Z3 1.90 K  MELDUNG: Neue Bauplätze im Camp: Angelteich und Garage. Danach kommt mehr.
+MENSCH 01:33 Z3 1.90 K  TASTE: [E] Tafeln am Lagerfeuer bauen lassen für 920 (kauf bau_platz)
+MENSCH 01:33 Z3 981  KARTE2: Du sparst für: Spitzhacke Schon bezahlbar: Tafeln am Lagerfeuer bauen (Bauplatz)
+MENSCH 02:09 Z3 981  KARTE2: You are saving for: Pickaxe You can afford: Build Campfire Boards (Building Plot)
+MENSCH 01:33 Z3 981  KARTE2: Du sparst für: Schmiede ausbauen / Dazu fehlen noch 25 Holz im Lager. Schon bezahlbar: Bessere Sägemühle (Sägemühle)
+MENSCH 02:10 Z3 981  KARTE2: You are saving for: Upgrade Smithy / You also need 25 more wood in the wood storage. You can afford: Better sawmill (Sawmill)
+MELD 122.2 klein |  | NEU IM SAMMELBUCH: Tempeljuwel!  (+2% Geld für immer, jetzt +8%)
+MENSCH 01:36 Z3 981  MELDUNG: NEU IM SAMMELBUCH: Tempeljuwel!  (+2% Geld für immer, jetzt +8%)
+MENSCH 01:38 Z3 981  TASTE: [E] Sägemühle (kauf mill3)
+MENSCH 01:38 Z3 981  KAUF GING NICHT mill
+MENSCH 01:39 Z3 981  KAUF GING NICHT mill
+MELD 122.4 klein |  | Ein Affe hat Lumberjack65 ein Holz UND die Mütze geklaut! Hau oder schieß ihn!
+MELD 122.4 klein |  | Der Affe rennt mit dem Holz nach Hause. Lauf ihm nach!
+MENSCH 02:26 Z3 981  MELDUNG: Ein Affe hat Lumberjack65 ein Holz UND die Mütze geklaut! Hau oder schieß ihn!
+MELD 122.4 klein |  | Ein Affe hat Lumberjack65 ein Holz UND die Mütze geklaut! Hau oder schieß ihn!
+MELD 122.4 klein |  | Der Affe rennt mit dem Holz nach Hause. Lauf ihm nach!
+MENSCH 01:51 Z3 981  MELDUNG: Ein Affe hat Lumberjack65 ein Holz UND die Mütze geklaut! Hau oder schieß ihn!
+MENSCH 02:29 Z3 981  MELDUNG: Der Affe rennt mit dem Holz nach Hause. Lauf ihm nach!
+MENSCH 01:55 Z3 981  MELDUNG: Der Affe rennt mit dem Holz nach Hause. Lauf ihm nach!
+MENSCH 02:33 Z3 981  KARTE2: You are saving for: Upgrade Smithy / You also need 25 more wood in the wood storage. / Only 5 more trees! You can afford: Better sawmill (Sawmill)
+MENSCH 02:00 Z3 981  MINUTE 2  Axt 10  Level 4  Rucksack 0/11  gelaufen 354 m  tut 999  macht hacken  bei (8, 1, 261)  noch 202 Bäume  Bilder/s 120
+MELD 122.6 klein |  | Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+MENSCH 02:37 Z3 981  MELDUNG: Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+MELD 122.8 klein |  | Holzfäller8 hat etwas entdeckt: Das Kullertal! +137 Geld
+MENSCH 02:46 Z3 1.12 K  MELDUNG: Holzfäller8 hat etwas entdeckt: Das Kullertal! +137 Geld
+MELD 122.8 klein |  | Holzfäller8 hat etwas entdeckt: Das Kullertal! +137 Geld
+MENSCH 02:11 Z3 1.12 K  MELDUNG: Holzfäller8 hat etwas entdeckt: Das Kullertal! +137 Geld
+MENSCH 03:00 Z3 1.12 K  MINUTE 3  Axt 10  Level 4  Rucksack 11/11  gelaufen 412 m  tut 7  macht verkaufen  bei (36, 0, 288)  noch 199 Bäume  Bilder/s 120
+MELD 123.3 klein |  | Lumberjack65 hat 11 Holz verkauft: +478 Geld
+MENSCH 02:44 Z3 1.60 K  MELDUNG: Lumberjack65 hat 11 Holz verkauft: +478 Geld
+MELD 123.4 klein |  | Fertig gebaut: Holzhof!
+MELD 123.4 klein |  | Fertig gebaut: Holzhof!
+MENSCH 03:22 Z3 1.60 K  MELDUNG: Fertig gebaut: Holzhof!
+MENSCH 02:47 Z3 1.60 K  MELDUNG: Fertig gebaut: Holzhof!
+MENSCH 03:22 Z3 1.60 K  STUMMES GELD +478
+MENSCH 03:23 Z3 1.60 K  KARTE2: You are saving for: Build Bathhouse You can afford: Better sawmill (Sawmill)
+MENSCH 02:48 Z3 1.60 K  KARTE2: Du sparst für: Badehaus bauen Schon bezahlbar: Bessere Sägemühle (Sägemühle)
+MELD 123.5 klein |  | Fertig gebaut: Helfermarkt!
+MELD 123.4 klein |  | Fertig gebaut: Helfermarkt!
+MENSCH 03:29 Z3 1.60 K  MELDUNG: Fertig gebaut: Helfermarkt!
+MENSCH 02:53 Z3 1.60 K  MELDUNG: Fertig gebaut: Helfermarkt!
+MENSCH 03:29 Z3 1.60 K  KARTE: Fäll Bäume in Zone 3. 199 more trees and your level is high enough for zone 4. [Zone 3]
+MENSCH 03:29 Z3 1.60 K  KARTE2: You are saving for: Build Bathhouse You can afford: Build Wardrobe (Building Plot)
+MENSCH 02:54 Z3 1.60 K  KARTE2: Du sparst für: Badehaus bauen Schon bezahlbar: Kleiderschrank bauen (Bauplatz)
+MELD 123.5 klein |  | Fertig gebaut: Tafeln am Lagerfeuer!
+MENSCH 03:32 Z3 1.60 K  MELDUNG: Fertig gebaut: Tafeln am Lagerfeuer!
+MELD 123.5 klein |  | Fertig gebaut: Tafeln am Lagerfeuer!
+MENSCH 02:57 Z3 1.60 K  MELDUNG: Fertig gebaut: Tafeln am Lagerfeuer!
+MENSCH 03:33 Z3 1.60 K  KARTE2: You are saving for: Build Photo Wall / Only 5 more trees! You can afford: Build Wardrobe (Building Plot)
+MENSCH 02:58 Z3 1.60 K  KARTE2: Du sparst für: Fotowand bauen / Nur noch 4 Bäume! Schon bezahlbar: Kleiderschrank bauen (Bauplatz)
+MENSCH 03:00 Z3 1.60 K  MINUTE 3  Axt 10  Level 4  Rucksack 1/11  gelaufen 214 m  tut 999  macht kauf bau_schrank  bei (-12, 0, 167)  noch 199 Bäume  Bilder/s 120
+MENSCH 03:16 Z3 1.60 K  TASTE: [E] Kleiderschrank bauen lassen für 1.53 K (kauf bau_schrank)
+MENSCH 03:16 Z3 66  KARTE2: Du sparst für: Kleiderschrank bauen Schon bezahlbar: Kleiderschrank bauen (Bauplatz)
+MENSCH 03:52 Z3 66  KARTE2: You are saving for: Build Wardrobe You can afford: Build Wardrobe (Building Plot)
+MENSCH 03:17 Z3 66  KARTE2: Du sparst für: Größerer Rucksack / Verkauf dein Holz, dann reicht es! 
+MENSCH 03:53 Z3 66  KARTE2: You are saving for: Bigger backpack / Only 1 more tree! 
+MENSCH 04:00 Z3 66  MINUTE 4  Axt 10  Level 4  Rucksack 0/11  gelaufen 388 m  tut 999  macht hacken  bei (14, 0, 276)  noch 199 Bäume  Bilder/s 120
+MELD 124.2 klein |  | BOSSALARM! Bananenriese ist in Zone 1 erwacht! Alle hin, sonst heilt er sich!
+MENSCH 04:14 Z3 66  LUMI: Sore back? There is a wheelbarrow in the wood storage. Push it with  E !
+MENSCH 04:14 Z3 66  MELDUNG: BOSSALARM! Bananenriese ist in Zone 1 erwacht! Alle hin, sonst heilt er sich!
+MENSCH 04:14 Z3 66  ZWEI AUF EINMAL (LUMI und MELDUNG)
+MELD 124.2 klein |  | BOSSALARM! Bananenriese ist in Zone 1 erwacht! Alle hin, sonst heilt er sich!
+MENSCH 03:38 Z3 66  MELDUNG: BOSSALARM! Bananenriese ist in Zone 1 erwacht! Alle hin, sonst heilt er sich!
+MENSCH 04:16 Z3 66  TASTE: nichts zu drücken (lumi karre)
+MELD 124.4 klein |  | Bootsbauerin Mara wartet am Holzhoftor und will Kiefer-Stämme (Zone 2).
+MENSCH 04:24 Z3 66  MELDUNG: Bootsbauerin Mara wartet am Holzhoftor und will Kiefer-Stämme (Zone 2).
+MELD 124.4 klein |  | Bootsbauerin Mara wartet am Holzhoftor und will Kiefer-Stämme (Zone 2).
+MENSCH 03:49 Z3 66  MELDUNG: Bootsbauerin Mara wartet am Holzhoftor und will Kiefer-Stämme (Zone 2).
+MELD 124.5 klein |  | ERFOLG: Sammler!  +205
+MENSCH 04:30 Z3 271  MELDUNG: ERFOLG: Sammler!  +205
+MELD 124.5 klein |  | ERFOLG: Sammler!  +205
+MENSCH 03:54 Z3 271  MELDUNG: ERFOLG: Sammler!  +205
+MENSCH 04:30 Z3 271  KARTE2: You are saving for: Build Photo Wall 
+MENSCH 03:55 Z3 271  KARTE2: Du sparst für: Fotowand bauen 
+MENSCH 04:31 Z3 271  KARTE2: You are saving for: Build Photo Wall You can afford: Hire a helper (Bench at the campfire)
+MENSCH 03:55 Z3 271  KARTE2: Du sparst für: Fotowand bauen Schon bezahlbar: Stell einen Helfer ein (Bank am Lagerfeuer)
+MENSCH 04:31 Z3 271  KARTE2: You are saving for: Build Photo Wall You can afford: Better sawmill (Sawmill)
+MENSCH 03:56 Z3 271  KARTE2: Du sparst für: Fotowand bauen Schon bezahlbar: Bessere Sägemühle (Sägemühle)
+MENSCH 04:00 Z3 271  MINUTE 4  Axt 10  Level 4  Rucksack 3/11  gelaufen 293 m  tut 999  macht hacken  bei (5, 0, 122)  noch 198 Bäume  Bilder/s 120
+MELD 124.8 klein |  | MEISTERSCHLAG! Holzfäller8 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MELD 124.8 klein |  | MEISTERSCHLAG! Holzfäller8 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MENSCH 04:14 Z3 271  MELDUNG: MEISTERSCHLAG! Holzfäller8 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MENSCH 04:50 Z3 271  MELDUNG: MEISTERSCHLAG! Holzfäller8 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MENSCH 05:00 Z3 271  MINUTE 5  Axt 10  Level 4  Rucksack 0/11  gelaufen 295 m  tut 8  macht hacken  bei (41, 0, 279)  noch 195 Bäume  Bilder/s 120
+MELD 125.0 klein |  | Freunde im selben WLAN oder in deinem Radmin-Netz können zu dir kommen. Dein Code: AFA-CAC4
+MENSCH 05:00 Z3 271  MELDUNG: Freunde im selben WLAN oder in deinem Radmin-Netz können zu dir kommen. Dein Code: AFA-CAC4
+MELD 125.1 klein |  | Das Holz für die Hochzeitsringe reicht! Schaut am Traubogen vorbei.
+MELD 125.1 klein |  | Das Holz für die Hochzeitsringe reicht! Schaut am Traubogen vorbei.
+MENSCH 04:29 Z3 271  MELDUNG: Das Holz für die Hochzeitsringe reicht! Schaut am Traubogen vorbei.
+MENSCH 05:05 Z3 271  MELDUNG: Das Holz für die Hochzeitsringe reicht! Schaut am Traubogen vorbei.
+MENSCH 04:32 Z3 271  KARTE: Dein Rucksack ist voll. Bring das Holz zu einem grünen Kreis und verkauf es. [Abgabe]
+MELD 125.3 klein |  | Fertig gebaut: Kleiderschrank!
+MELD 125.3 klein |  | Fertig gebaut: Kleiderschrank!
+MENSCH 05:16 Z3 271  MELDUNG: Fertig gebaut: Kleiderschrank!
+MENSCH 04:40 Z3 271  MELDUNG: Fertig gebaut: Kleiderschrank!
+MENSCH 05:17 Z3 271  KARTE2: You are saving for: Build Friends' huts You can afford: Better sawmill (Sawmill)
+MENSCH 04:41 Z3 271  KARTE2: Du sparst für: Hütten für Freunde bauen Schon bezahlbar: Bessere Sägemühle (Sägemühle)
+MELD 125.4 klein |  | Holzfäller8 hat 11 Holz verkauft: +331 Geld
+MENSCH 05:23 Z3 601  MELDUNG: Holzfäller8 hat 11 Holz verkauft: +331 Geld
+MENSCH 04:48 Z3 601  KARTE: Fäll Bäume in Zone 3. Noch 194 Bäume, dann reicht dein Level für Zone 4. [Zone 3]
+MENSCH 04:51 Z3 601  STUMMES GELD +331
+MENSCH 05:00 Z3 601  MINUTE 5  Axt 10  Level 4  Rucksack 0/11  gelaufen 215 m  tut 999  macht hacken  bei (-18, 0, 138)  noch 194 Bäume  Bilder/s 120
+MENSCH 05:56 Z3 601  TASTE: [E] Sägemühle (kauf mill3)
+MELD 125.9 klein |  | Lumberjack65 hat eine schnellere Sägemühle gekauft!
+MENSCH 05:56 Z3 412  GEKAUFT mill für 189
+MENSCH 05:20 Z3 412  MELDUNG: Lumberjack65 hat eine schnellere Sägemühle gekauft!
+MENSCH 05:57 Z3 109  GEKAUFT mill für 303
+MENSCH 05:21 Z3 109  KARTE2: Du sparst für: Bessere Sägemühle / Nur noch 1 Baum! Schon bezahlbar: Bessere Sägemühle (Sägemühle)
+MENSCH 05:57 Z3 109  KARTE2: You are saving for: Better sawmill / Only 3 more trees! You can afford: Better sawmill (Sawmill)
+MENSCH 05:58 Z3 109  KARTE2: You are saving for: Hire a helper / Only 2 more trees! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 05:22 Z3 109  KARTE2: Du sparst für: Stell einen Helfer ein / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 05:59 Z3 109  FENSTER: inventar
+MENSCH 05:59 Z3 109  NACHT: ja
+MENSCH 05:24 Z3 109  NACHT: ja
+MENSCH 06:00 Z3 109  MINUTE 6  Axt 10  Level 4  Rucksack 0/11  gelaufen 279 m  tut 999  macht kauf bag3  bei (0, 0, 286)  noch 190 Bäume  Bilder/s 120
+MENSCH 06:00 Z3 109  KARTE2: You are saving for: Hire a helper / Only 1 more tree! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 06:06 Z3 109  TASTE: [E] Rucksackladen (kauf bag3)
+MENSCH 06:06 Z3 23  GEKAUFT bag für 86
+MELD 126.0 klein |  | Lumberjack65 hat einen größeren Rucksack gekauft!
+MENSCH 05:30 Z3 23  MELDUNG: Lumberjack65 hat einen größeren Rucksack gekauft!
+MENSCH 06:06 Z3 23  KARTE2: You are saving for: Bigger backpack / Only 1 more tree! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 05:30 Z3 23  KARTE2: Du sparst für: Größerer Rucksack / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 06:06 Z3 23  KARTE2: You are saving for: Fine Finish / Only 1 more tree! 
+MENSCH 05:30 Z3 23  KARTE2: Du sparst für: Feiner Schliff / Verkauf dein Holz, dann reicht es! 
+MELD 126.5 klein |  | Du bist ganz voll Sägemehl! Spring zweimal schnell hintereinander, dann schüttelst du es ab.
+MENSCH 05:55 Z3 23  MELDUNG: Du bist ganz voll Sägemehl! Spring zweimal schnell hintereinander, dann schüttelst du es ab.
+MENSCH 06:00 Z3 23  MINUTE 6  Axt 10  Level 4  Rucksack 10/13  gelaufen 292 m  tut 999  macht hacken  bei (4, 0, 133)  noch 188 Bäume  Bilder/s 120
+MELD 126.8 klein |  | Ein JUWELENBAUM ist in Zone 3 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+MENSCH 06:47 Z3 23  LUMI: The lumber yard is up! All wood arrives here now.
+MENSCH 06:47 Z3 23  MELDUNG: Ein JUWELENBAUM ist in Zone 3 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+MENSCH 06:47 Z3 23  ZWEI AUF EINMAL (LUMI und MELDUNG)
+MELD 126.8 klein |  | Ein JUWELENBAUM ist in Zone 3 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+MENSCH 06:11 Z3 23  MELDUNG: Ein JUWELENBAUM ist in Zone 3 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+MENSCH 06:48 Z3 23  KARTE2: You are saving for: Fine Finish / Sell your wood, then it is enough! 
+MENSCH 06:21 Z3 23  KARTE: Dein Rucksack ist voll. Bring das Holz zu einem grünen Kreis und verkauf es. [Abgabe]
+MENSCH 07:00 Z3 23  MINUTE 7  Axt 10  Level 4  Rucksack 2/13  gelaufen 336 m  tut 10  macht lumi nah  bei (6, 0, 285)  noch 185 Bäume  Bilder/s 120
+MELD 127.2 klein |  | Holzfäller8 hat 13 Holz verkauft: +731 Geld
+MENSCH 07:10 Z3 754  MELDUNG: Holzfäller8 hat 13 Holz verkauft: +731 Geld
+MENSCH 06:34 Z3 754  TASTE: nichts zu drücken (karte voll)
+MENSCH 07:10 Z3 754  KARTE2: You are saving for: Build Friends' huts / Only 4 more trees! 
+MENSCH 06:35 Z3 754  KARTE: Fäll Bäume in Zone 3. Noch 185 Bäume, dann reicht dein Level für Zone 4. [Zone 3]
+MENSCH 06:35 Z3 754  KARTE2: Du sparst für: Hütten für Freunde bauen / Nur noch 5 Bäume! 
+MENSCH 07:11 Z3 754  KARTE2: You are saving for: Build Friends' huts / Only 4 more trees! You can afford: Better sawmill (Sawmill)
+MENSCH 06:35 Z3 754  KARTE2: Du sparst für: Hütten für Freunde bauen / Nur noch 5 Bäume! Schon bezahlbar: Bessere Sägemühle (Sägemühle)
+MELD 127.2 klein |  | ROLLE TRÄGER: Stufe 3!  +1 % schneller laufen
+MENSCH 06:36 Z3 754  MELDUNG: ROLLE TRÄGER: Stufe 3!  +1 % schneller laufen
+MENSCH 06:37 Z3 754  STUMMES GELD +731
+MENSCH 07:15 Z3 754  TASTE: [E] Sägemühle (kauf mill5)
+MENSCH 07:15 Z3 270  GEKAUFT mill für 484
+MELD 127.2 klein |  | Lumberjack65 hat eine schnellere Sägemühle gekauft!
+MENSCH 06:39 Z3 270  MELDUNG: Lumberjack65 hat eine schnellere Sägemühle gekauft!
+MENSCH 07:15 Z3 270  KARTE2: You are saving for: Better sawmill / Only 1 more tree! You can afford: Better sawmill (Sawmill)
+MENSCH 06:39 Z3 270  KARTE2: Du sparst für: Bessere Sägemühle / Nur noch 2 Bäume! Schon bezahlbar: Bessere Sägemühle (Sägemühle)
+MENSCH 07:16 Z3 270  KARTE2: You are saving for: Better sawmill / Only 4 more trees! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 06:40 Z3 270  KARTE2: Du sparst für: Bessere Sägemühle / Nur noch 5 Bäume! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 07:21 Z3 270  TASTE: [E] Rucksackladen (kauf bag4)
+MENSCH 07:21 Z3 136  GEKAUFT bag für 133
+MELD 127.3 klein |  | Lumberjack65 hat einen größeren Rucksack gekauft!
+MENSCH 06:45 Z3 136  MELDUNG: Lumberjack65 hat einen größeren Rucksack gekauft!
+MENSCH 07:21 Z3 136  KARTE2: You are saving for: Hire a helper / Sell your wood, then it is enough! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 06:45 Z3 136  KARTE2: Du sparst für: Stell einen Helfer ein / Nur noch 1 Baum! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 07:22 Z3 136  KARTE2: You are saving for: Bigger backpack / Sell your wood, then it is enough! You can afford: Fine Finish (Your tree in camp)
+MENSCH 06:46 Z3 136  KARTE2: Du sparst für: Größerer Rucksack / Nur noch 1 Baum! Schon bezahlbar: Feiner Schliff (Dein Baum im Camp)
+MENSCH 06:48 Z3 136  TASTE: nichts zu drücken (kauf upg_preis0)
+MENSCH 06:48 Z3 136  KAUF GING NICHT upg_preis
+MENSCH 06:49 Z3 136  KAUF GING NICHT upg_preis
+MENSCH 07:25 Z3 136  TASTE: nichts zu drücken (kauf upg_preis0)
+MENSCH 07:25 Z3 56  GEKAUFT upg_preis für 80
+MELD 127.4 klein |  | Lumberjack65: Feiner Schliff Stufe 1
+MENSCH 06:50 Z3 56  MELDUNG: Lumberjack65: Feiner Schliff Stufe 1
+MENSCH 07:26 Z3 56  KARTE2: You are saving for: Fine Finish / Sell your wood, then it is enough! You can afford: Fine Finish (Your tree in camp)
+MENSCH 06:50 Z3 56  KARTE2: Du sparst für: Feiner Schliff / Nur noch 1 Baum! Schon bezahlbar: Feiner Schliff (Dein Baum im Camp)
+MENSCH 07:26 Z3 56  KARTE2: You are saving for: Fine Finish / Sell your wood, then it is enough! 
+MENSCH 06:50 Z3 56  KARTE2: Du sparst für: Feiner Schliff / Nur noch 1 Baum! 
+MENSCH 07:00 Z3 56  MINUTE 7  Axt 10  Level 4  Rucksack 0/15  gelaufen 308 m  tut 999  macht hacken  bei (6, 0, 153)  noch 185 Bäume  Bilder/s 120
+MENSCH 07:06 Z3 56  KARTE2: Du sparst für: Feiner Schliff / Verkauf dein Holz, dann reicht es! 
+MELD 127.7 klein |  | Holzfäller8 hat einen Wegweiser entdeckt: ZONE 3 · FARNSENKE. Die Seilbahn fährt jetzt dorthin.
+MELD 127.7 klein |  | Holzfäller8 hat einen Wegweiser entdeckt: ZONE 3 · FARNSENKE. Die Seilbahn fährt jetzt dorthin.
+MENSCH 07:43 Z3 56  MELDUNG: Holzfäller8 hat einen Wegweiser entdeckt: ZONE 3 · FARNSENKE. Die Seilbahn fährt jetzt dorthin.
+MENSCH 07:07 Z3 56  MELDUNG: Holzfäller8 hat einen Wegweiser entdeckt: ZONE 3 · FARNSENKE. Die Seilbahn fährt jetzt dorthin.
+MENSCH 07:51 Z3 56  LUMI: This lever: sell or store. Take your pick.
+MENSCH 08:00 Z3 56  MINUTE 8  Axt 10  Level 4  Rucksack 2/15  gelaufen 347 m  tut 11  macht lumi hebel  bei (32, 0, 274)  noch 181 Bäume  Bilder/s 120
+MELD 128.4 klein |  | Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach!
+MELD 128.4 klein |  | Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach!
+MENSCH 07:48 Z3 56  MELDUNG: Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach!
+MENSCH 08:24 Z3 56  MELDUNG: Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach!
+MENSCH 08:31 Z3 355  KARTE2: You are saving for: Better sawmill / Only 3 more trees! 
+MENSCH 08:31 Z3 355  KARTE2: You are saving for: Better sawmill / Only 3 more trees! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 07:55 Z3 355  KARTE2: Du sparst für: Bessere Sägemühle / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Stell einen Helfer ein (Bank am Lagerfeuer)
+MENSCH 07:56 Z3 355  KARTE: Dein Rucksack ist voll. Bring das Holz zu einem grünen Kreis und verkauf es. [Abgabe]
+MENSCH 07:56 Z3 355  KARTE2: Du sparst für: Bessere Sägemühle / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 08:33 Z3 355  STUMMES GELD +299
+MENSCH 07:58 Z3 355  STUMMES GELD +299
+MENSCH 08:00 Z3 355  MINUTE 8  Axt 10  Level 4  Rucksack 15/15  gelaufen 183 m  tut 999  macht verkaufen  bei (-12, 0, 147)  noch 176 Bäume  Bilder/s 120
+MELD 128.7 klein |  | Holzfäller8 hat 15 Holz verkauft: +1.19 K Geld
+MENSCH 08:44 Z3 1.55 K  MELDUNG: Holzfäller8 hat 15 Holz verkauft: +1.19 K Geld
+MENSCH 08:44 Z3 1.55 K  KARTE2: You are saving for: Build Photo Wall / Only 2 more trees! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 08:08 Z3 1.55 K  KARTE: Fäll Bäume in Zone 3. Noch 176 Bäume, dann reicht dein Level für Zone 4. [Zone 3]
+MENSCH 08:08 Z3 1.55 K  KARTE2: Du sparst für: Fotowand bauen / Nur noch 3 Bäume! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 08:44 Z3 1.55 K  KARTE2: You are saving for: Build Photo Wall / Only 2 more trees! You can afford: Build Friends' huts (Building Plot)
+MENSCH 08:08 Z3 1.55 K  KARTE2: Du sparst für: Fotowand bauen / Nur noch 3 Bäume! Schon bezahlbar: Hütten für Freunde bauen (Bauplatz)
+MENSCH 08:11 Z3 1.55 K  STUMMES GELD +1.19 K
+MENSCH 08:54 Z3 1.55 K  TASTE: [E] Friends' huts bauen lassen für 1.23 K (kauf bau_freunde)
+MENSCH 08:54 Z3 315  KARTE2: You are saving for: Build Friends' huts You can afford: Build Friends' huts (Building Plot)
+MENSCH 08:18 Z3 315  KARTE2: Du sparst für: Hütten für Freunde bauen Schon bezahlbar: Hütten für Freunde bauen (Bauplatz)
+MENSCH 08:55 Z3 315  KARTE2: You are saving for: Better sawmill / Only 4 more trees! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 08:19 Z3 315  KARTE2: Du sparst für: Bessere Sägemühle / Nur noch 5 Bäume! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 08:56 Z3 315  LUMI: Deliver in many ways and you get the variety bonus!
+MENSCH 09:00 Z3 315  MINUTE 9  Axt 10  Level 4  Rucksack 2/15  gelaufen 374 m  tut 12  macht hacken  bei (-32, 0, 290)  noch 176 Bäume  Bilder/s 121
+MENSCH 09:04 Z3 315  TASTE: [E] Rucksackladen (kauf bag5)
+MENSCH 09:04 Z3 108  GEKAUFT bag für 207
+MENSCH 09:04 Z3 108  KARTE2: You are saving for: Bigger backpack / Sell your wood, then it is enough! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 08:29 Z3 108  KARTE2: Du sparst für: Größerer Rucksack / Nur noch 1 Baum! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 08:29 Z3 108  KARTE2: Du sparst für: Stell einen Helfer ein / Nur noch 1 Baum! Schon bezahlbar: Feiner Schliff (Dein Baum im Camp)
+MELD 129.1 klein |  | Affe Fips will fliegen! Im Südwesten vom Camp dürft ihr ihn werfen. Wer kommt am weitesten?
+MENSCH 09:05 Z3 108  MELDUNG: Affe Fips will fliegen! Im Südwesten vom Camp dürft ihr ihn werfen. Wer kommt am weitesten?
+MELD 129.1 klein |  | Affe Fips will fliegen! Im Südwesten vom Camp dürft ihr ihn werfen. Wer kommt am weitesten?
+MENSCH 08:29 Z3 108  MELDUNG: Affe Fips will fliegen! Im Südwesten vom Camp dürft ihr ihn werfen. Wer kommt am weitesten?
+MENSCH 09:06 Z3 108  KARTE2: You are saving for: Hire a helper / Sell your wood, then it is enough! You can afford: Fine Finish (Your tree in camp)
+MENSCH 08:31 Z3 108  KAUF GING NICHT upg_preis
+MENSCH 08:32 Z3 108  KAUF GING NICHT upg_preis
+MENSCH 09:09 Z3 108  TASTE: nichts zu drücken (kauf upg_preis1)
+MENSCH 09:09 Z3 28  GEKAUFT upg_preis für 80
+MELD 129.2 klein |  | Lumberjack65: Feiner Schliff Stufe 2
+MENSCH 08:33 Z3 28  KARTE2: Du sparst für: Feiner Schliff / Nur noch 1 Baum! Schon bezahlbar: Feiner Schliff (Dein Baum im Camp)
+MENSCH 09:09 Z3 28  KARTE2: You are saving for: Sharp Edge / Sell your wood, then it is enough! 
+MENSCH 08:34 Z3 28  KARTE2: Du sparst für: Scharfe Schneide / Nur noch 1 Baum! 
+MENSCH 08:36 Z3 28  MELDUNG: Lumberjack65: Feiner Schliff Stufe 2
+EREIGNIS 129.4 min klein lichtung
+MELD 129.5 klein |  | Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+MENSCH 08:56 Z3 28  MELDUNG: Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+MENSCH 08:57 Z3 28  KARTE2: Du sparst für: Scharfe Schneide / Verkauf dein Holz, dann reicht es! 
+MENSCH 09:00 Z3 28  MINUTE 9  Axt 10  Level 4  Rucksack 2/17  gelaufen 337 m  tut 999  macht hacken  bei (27, 0, 131)  noch 175 Bäume  Bilder/s 120
+MELD 129.6 klein |  | Holzfäller8 hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!
+MELD 129.6 klein |  | Holzfäller8 hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!
+MENSCH 09:36 Z3 554  MELDUNG: Holzfäller8 hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!
+MENSCH 09:36 Z3 554  KARTE2: You are saving for: Better sawmill / Only 1 more tree! You can afford: Hire a helper (Bench at the campfire)
+MENSCH 09:00 Z3 554  KARTE2: Du sparst für: Bessere Sägemühle / Nur noch 1 Baum! 
+MENSCH 09:01 Z3 554  KARTE2: Du sparst für: Bessere Sägemühle / Nur noch 1 Baum! Schon bezahlbar: Stell einen Helfer ein (Bank am Lagerfeuer)
+MENSCH 09:01 Z3 554  MELDUNG: Holzfäller8 hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!
+MENSCH 09:02 Z3 554  KARTE2: Du sparst für: Bessere Sägemühle / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Stell einen Helfer ein (Bank am Lagerfeuer)
+MENSCH 09:39 Z3 554  STUMMES GELD +526
+MENSCH 09:03 Z3 554  STUMMES GELD +526
+MENSCH 09:41 Z3 554  TASTE: [E] Edda einstellen (213): Fleißig, wird nur halb so schnell müde / Edda reads while walking (kauf helfer)
+MELD 129.7 klein |  | Edda gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.
+MENSCH 09:41 Z3 341  GEKAUFT helfer für 213
+MENSCH 09:41 Z3 341  MELDUNG: Edda gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.
+MELD 129.7 klein |  | Edda gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.
+MENSCH 09:06 Z3 341  MELDUNG: Edda gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.
+MENSCH 09:42 Z3 341  KARTE2: You are saving for: Better sawmill / Only 3 more trees! You can afford: Hire a helper (Bench at the campfire)
+MENSCH 09:06 Z3 341  KARTE2: Du sparst für: Bessere Sägemühle / Nur noch 2 Bäume! Schon bezahlbar: Stell einen Helfer ein (Bank am Lagerfeuer)
+MENSCH 09:42 Z3 341  KARTE2: You are saving for: Better sawmill / Only 3 more trees! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 09:06 Z3 341  KARTE2: Du sparst für: Bessere Sägemühle / Nur noch 2 Bäume! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MELD 129.7 klein |  | Lumberjack65 hat 2 Holz verkauft: +79 Geld
+MENSCH 09:09 Z3 420  KARTE2: Du sparst für: Bessere Sägemühle / Nur noch 1 Baum! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 09:10 Z3 420  MELDUNG: Lumberjack65 hat 2 Holz verkauft: +79 Geld
+MENSCH 09:47 Z3 420  STUMMES GELD +79
+MENSCH 09:47 Z3 420  TASTE: [E] Rucksackladen (kauf bag6)
+MENSCH 09:47 Z3 100  GEKAUFT bag für 320
+MENSCH 09:12 Z3 100  KARTE2: Du sparst für: Größerer Rucksack / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 09:48 Z3 100  LUMI: This is your own tree. Do not chop it! Press  E  for upgrades.
+MENSCH 09:48 Z3 100  KARTE2: You are saving for: Bigger backpack / Only 2 more trees! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 09:49 Z3 100  KARTE2: You are saving for: Fine Finish / Only 1 more tree! You can afford: Sharp Edge (Your tree in camp)
+MENSCH 09:13 Z3 100  KARTE2: Du sparst für: Feiner Schliff / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Scharfe Schneide (Dein Baum im Camp)
+MENSCH 09:53 Z3 100  TASTE: [E] Edda absetzen (hier gibt es keine Arbeit, trag ihn in den Wald) (lumi upgbaum)
+MELD 129.9 klein |  | Edda hat noch keine Arbeit. Trag ihn an einen Arbeitsort oder in den Wald.
+MELD 129.9 klein |  | Edda hat noch keine Arbeit. Trag ihn an einen Arbeitsort oder in den Wald.
+MENSCH 09:17 Z3 100  MELDUNG: Edda hat noch keine Arbeit. Trag ihn an einen Arbeitsort oder in den Wald.
+MENSCH 09:53 Z3 100  MELDUNG: Edda hat noch keine Arbeit. Trag ihn an einen Arbeitsort oder in den Wald.
+MENSCH 09:18 Z3 100  TASTE: nichts zu drücken (kauf upg_schaerfe0)
+MENSCH 09:18 Z3 100  KAUF GING NICHT upg_schaerfe
+MENSCH 09:54 Z3 100  TASTE: nichts zu drücken (lumi upgbaum)
+MENSCH 09:19 Z3 100  KAUF GING NICHT upg_schaerfe
+MENSCH 10:00 Z3 100  MINUTE 10  Axt 10  Level 4  Rucksack 0/19  gelaufen 353 m  tut 13  macht hacken  bei (-28, 0, 255)  noch 174 Bäume  Bilder/s 120
+MELD 130.0 klein |  | NEU IM SAMMELBUCH: Holzfällerlehrling!  (+2% Geld für immer, jetzt +22%)
+MENSCH 10:00 Z3 100  MELDUNG: NEU IM SAMMELBUCH: Holzfällerlehrling!  (+2% Geld für immer, jetzt +22%)
+MELD 130.3 klein |  | Fertig gebaut: Hütten für Freunde!
+MELD 130.3 klein |  | Fertig gebaut: Hütten für Freunde!
+MENSCH 10:18 Z3 100  MELDUNG: Fertig gebaut: Hütten für Freunde!
+MENSCH 09:42 Z3 100  MELDUNG: Fertig gebaut: Hütten für Freunde!
+MELD 130.4 klein |  | MEISTERSCHLAG! Holzfäller8 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MELD 130.4 klein |  | MEISTERSCHLAG! Holzfäller8 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MENSCH 09:45 Z3 100  MELDUNG: MEISTERSCHLAG! Holzfäller8 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MENSCH 10:21 Z3 100  MELDUNG: MEISTERSCHLAG! Holzfäller8 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!
+MENSCH 10:00 Z3 100  MINUTE 10  Axt 10  Level 4  Rucksack 14/19  gelaufen 335 m  tut 999  macht hacken  bei (30, 0, 125)  noch 168 Bäume  Bilder/s 120
+MENSCH 10:15 Z3 100  KARTE: Dein Rucksack ist voll. Bring das Holz zu einem grünen Kreis und verkauf es. [Abgabe]
+MENSCH 11:00 Z3 100  MINUTE 11  Axt 10  Level 4  Rucksack 0/19  gelaufen 343 m  tut 999  macht kauf upg_schaerfe0  bei (-38, 0, 250)  noch 165 Bäume  Bilder/s 120
+MENSCH 11:03 Z3 100  TASTE: nichts zu drücken (kauf upg_schaerfe0)
+MENSCH 11:03 Z3 20  GEKAUFT upg_schaerfe für 80
+MELD 131.1 klein |  | Lumberjack65: Scharfe Schneide Stufe 1
+MENSCH 10:27 Z3 20  MELDUNG: Lumberjack65: Scharfe Schneide Stufe 1
+MENSCH 11:03 Z3 20  KARTE2: You are saving for: Sharp Edge / Only 1 more tree! You can afford: Sharp Edge (Your tree in camp)
+MENSCH 10:28 Z3 20  KARTE2: Du sparst für: Scharfe Schneide / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Scharfe Schneide (Dein Baum im Camp)
+MENSCH 11:04 Z3 20  KARTE2: You are saving for: Fine Finish / Only 1 more tree! 
+MENSCH 10:28 Z3 20  KARTE2: Du sparst für: Feiner Schliff / Verkauf dein Holz, dann reicht es! 
+MELD 131.1 klein |  | Holzfäller8 hat 19 Holz verkauft: +1.80 K Geld
+MENSCH 11:08 Z3 1.82 K  MELDUNG: Holzfäller8 hat 19 Holz verkauft: +1.80 K Geld
+MENSCH 11:08 Z3 1.82 K  KARTE2: You are saving for: Build Photo Wall / Only 1 more tree! 
+MENSCH 10:32 Z3 1.82 K  KARTE: Fäll Bäume in Zone 3. Noch 165 Bäume, dann reicht dein Level für Zone 4. [Zone 3]
+MENSCH 10:32 Z3 1.82 K  KARTE2: Du sparst für: Fotowand bauen / Nur noch 1 Baum! 
+MENSCH 11:08 Z3 1.82 K  KARTE2: You are saving for: Build Photo Wall / Only 1 more tree! You can afford: Build Fishing Pond (Building Plot)
+MENSCH 10:33 Z3 1.82 K  KARTE2: Du sparst für: Fotowand bauen / Nur noch 1 Baum! Schon bezahlbar: Angelteich bauen (Bauplatz)
+MENSCH 10:35 Z3 1.82 K  STUMMES GELD +1.80 K
+MENSCH 11:17 Z3 1.82 K  TASTE: [E] Fishing Pond bauen lassen für 770 (kauf bau_teich)
+MENSCH 10:42 Z3 1.05 K  KARTE2: Du sparst für: Spitzhacke / Nur noch 5 Bäume! Schon bezahlbar: Angelteich bauen (Bauplatz)
+MENSCH 11:18 Z3 1.05 K  KARTE2: You are saving for: Pickaxe / Only 5 more trees! You can afford: Build Fishing Pond (Building Plot)
+MENSCH 10:42 Z3 1.05 K  KARTE2: Du sparst für: Fotowand bauen Schon bezahlbar: Angelteich bauen (Bauplatz)
+MENSCH 11:18 Z3 1.05 K  KARTE2: You are saving for: Build Photo Wall You can afford: Better sawmill (Sawmill)
+MENSCH 10:43 Z3 1.05 K  KARTE2: Du sparst für: Fotowand bauen Schon bezahlbar: Bessere Sägemühle (Sägemühle)
+MENSCH 11:29 Z3 1.05 K  TASTE: nichts zu drücken (kauf mill6)
+MENSCH 11:29 Z3 277  GEKAUFT mill für 775
+MENSCH 10:54 Z3 277  KARTE2: Du sparst für: Bessere Sägemühle Schon bezahlbar: Bessere Sägemühle (Sägemühle)
+MENSCH 11:29 Z3 277  KARTE2: You are saving for: Better sawmill You can afford: Better sawmill (Sawmill)
+MENSCH 10:54 Z3 277  KARTE2: Du sparst für: Größerer Rucksack / Nur noch 3 Bäume! Schon bezahlbar: Feiner Schliff (Dein Baum im Camp)
+MENSCH 11:31 Z3 277  KARTE2: You are saving for: Bigger backpack / Only 3 more trees! You can afford: Fine Finish (Your tree in camp)
+MENSCH 11:33 Z3 277  LUMI: Every upgrade makes crystals grow here. Fancy, right?
+MENSCH 11:00 Z3 277  MINUTE 11  Axt 10  Level 4  Rucksack 0/19  gelaufen 380 m  tut 999  macht kauf upg_preis2  bei (9, 0, 280)  noch 165 Bäume  Bilder/s 120
+MENSCH 11:13 Z3 277  TASTE: nichts zu drücken (kauf upg_preis2)
+MENSCH 11:13 Z3 277  KAUF GING NICHT upg_preis
+MENSCH 11:14 Z3 277  KAUF GING NICHT upg_preis
+MENSCH 12:00 Z3 277  MINUTE 12  Axt 10  Level 4  Rucksack 0/19  gelaufen 291 m  tut 999  macht kauf upg_preis2  bei (8, 0, 281)  noch 165 Bäume  Bilder/s 120
+MELD 132.2 klein |  | Eure Axt "Hedwig" ist jetzt Level 6!  +3 % Schaden für immer.
+MENSCH 11:36 Z3 277  MELDUNG: Eure Axt "Hedwig" ist jetzt Level 6!  +3 % Schaden für immer.
+MENSCH 12:21 Z3 277  TASTE: nichts zu drücken (kauf upg_preis2)
+MENSCH 12:21 Z3 166  GEKAUFT upg_preis für 111
+MELD 132.4 klein |  | Lumberjack65: Feiner Schliff Stufe 3
+MENSCH 11:45 Z3 166  MELDUNG: Lumberjack65: Feiner Schliff Stufe 3
+MENSCH 11:46 Z3 166  KARTE2: Du sparst für: Feiner Schliff / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Scharfe Schneide (Dein Baum im Camp)
+MENSCH 12:22 Z3 166  KARTE2: You are saving for: Fine Finish / Only 1 more tree! You can afford: Sharp Edge (Your tree in camp)
+MENSCH 12:22 Z3 166  TASTE: nichts zu drücken (kauf upg_schaerfe1)
+MENSCH 12:22 Z3 45  GEKAUFT upg_schaerfe für 121
+MELD 132.4 klein |  | Lumberjack65: Scharfe Schneide Stufe 2
+MENSCH 12:22 Z3 45  KARTE2: You are saving for: Sharp Edge / Only 1 more tree! You can afford: Sharp Edge (Your tree in camp)
+MENSCH 11:47 Z3 45  KARTE2: Du sparst für: Feiner Schliff / Verkauf dein Holz, dann reicht es! 
+MENSCH 12:23 Z3 45  KARTE2: You are saving for: Fine Finish / Only 2 more trees! 
+MENSCH 11:48 Z3 45  MELDUNG: Lumberjack65: Scharfe Schneide Stufe 2
+MENSCH 12:25 Z3 45  FENSTER: inventar
+MENSCH 12:28 Z3 407  KARTE2: You are saving for: Bigger backpack / Only 2 more trees! 
+MELD 132.5 klein |  | Ziel geschafft: Verdient 7.97 K Geld (+242 Geld)
+MENSCH 12:29 Z3 649  MELDUNG: Ziel geschafft: Verdient 7.97 K Geld (+242 Geld)
+MELD 132.5 klein |  | Ziel geschafft: Verdient 7.97 K Geld (+242 Geld)
+MENSCH 11:53 Z3 649  MELDUNG: Ziel geschafft: Verdient 7.97 K Geld (+242 Geld)
+MENSCH 11:53 Z3 649  KARTE2: Du sparst für: Bessere Sägemühle 
+MENSCH 12:29 Z3 1.10 K  KARTE2: You are saving for: Better sawmill / Only 2 more trees! 
+MENSCH 12:29 Z3 1.10 K  KARTE2: You are saving for: Better sawmill / Only 2 more trees! You can afford: Fine Finish (Your tree in camp)
+MENSCH 11:53 Z3 649  KARTE2: Du sparst für: Bessere Sägemühle Schon bezahlbar: Feiner Schliff (Dein Baum im Camp)
+MENSCH 12:30 Z3 1.10 K  KARTE2: You are saving for: Better sawmill / Only 2 more trees! You can afford: Bigger backpack (Backpack Shop)
+MENSCH 11:54 Z3 649  KARTE2: Du sparst für: Bessere Sägemühle Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 12:31 Z3 1.10 K  STUMMES GELD +363
+MENSCH 11:56 Z3 1.10 K  STUMMES GELD +363
+MENSCH 11:56 Z3 1.10 K  KARTE2: Du sparst für: Bessere Sägemühle / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 12:32 Z3 1.10 K  STUMMES GELD +450
+MENSCH 12:33 Z3 1.10 K  TASTE: [E] Rucksackladen (kauf bag7)
+MENSCH 12:33 Z3 603  GEKAUFT bag für 497
+MENSCH 12:33 Z3 603  KARTE2: You are saving for: Better sawmill You can afford: Bigger backpack (Backpack Shop)
+MENSCH 11:57 Z3 603  KARTE2: Du sparst für: Bessere Sägemühle Schon bezahlbar: Größerer Rucksack (Rucksackladen)
+MENSCH 12:33 Z3 603  KARTE2: You are saving for: Bigger backpack / Only 2 more trees! You can afford: Fine Finish (Your tree in camp)
+MENSCH 11:58 Z3 603  KARTE2: Du sparst für: Größerer Rucksack / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Feiner Schliff (Dein Baum im Camp)
+MENSCH 11:59 Z3 603  STUMMES GELD +450
+MENSCH 12:00 Z3 603  MINUTE 12  Axt 10  Level 4  Rucksack 4/21  gelaufen 325 m  tut 999  macht kauf upg_preis3  bei (23, 0, 163)  noch 162 Bäume  Bilder/s 120
+MENSCH 12:37 Z3 603  TASTE: nichts zu drücken (kauf upg_preis3)
+MENSCH 12:37 Z3 436  GEKAUFT upg_preis für 167
+MELD 132.6 klein |  | Lumberjack65: Feiner Schliff Stufe 4
+MENSCH 12:01 Z3 436  MELDUNG: Lumberjack65: Feiner Schliff Stufe 4
+MENSCH 12:02 Z3 436  KARTE2: Du sparst für: Größerer Rucksack / Nur noch 2 Bäume! Schon bezahlbar: Feiner Schliff (Dein Baum im Camp)
+MENSCH 12:38 Z3 185  GEKAUFT upg_preis für 251
+MELD 132.6 klein |  | Lumberjack65: Feiner Schliff Stufe 5
+MENSCH 12:03 Z3 185  KARTE2: Du sparst für: Feiner Schliff / Verkauf dein Holz, dann reicht es! Schon bezahlbar: Feiner Schliff (Dein Baum im Camp)
+MENSCH 12:39 Z3 185  KARTE2: You are saving for: Sharp Edge / Only 2 more trees! 
+MENSCH 12:03 Z3 185  KARTE2: Du sparst für: Scharfe Schneide / Verkauf dein Holz, dann reicht es! 
+MELD 132.9 klein |  | Fertig gebaut: Angelteich!
+MELD 132.9 klein |  | Fertig gebaut: Angelteich!
+MENSCH 12:53 Z3 185  MELDUNG: Fertig gebaut: Angelteich!
+MENSCH 12:17 Z3 185  MELDUNG: Fertig gebaut: Angelteich!
+MENSCH 13:00 Z3 185  MINUTE 13  Axt 10  Level 4  Rucksack 0/21  gelaufen 385 m  tut 999  macht hacken  bei (80, 0, 285)  noch 159 Bäume  Bilder/s 120
+MENSCH 13:13 Z3 185  LUMI: In the master builder's hut you make your stations bigger.
+MENSCH 13:00 Z3 185  MINUTE 13  Axt 10  Level 4  Rucksack 18/21  gelaufen 198 m  tut 999  macht hacken  bei (49, 0, 133)  noch 153 Bäume  Bilder/s 120
+MENSCH 13:38 Z3 185  KARTE2: You are saving for: Sharp Edge / Only 1 more tree! 
+MENSCH 13:12 Z3 185  KARTE: Dein Rucksack ist voll. Bring das Holz zu einem grünen Kreis und verkauf es. [Abgabe]
+MENSCH 13:52 Z3 185  KARTE2: You are saving for: Sharp Edge / Sell your wood, then it is enough! 
+MELD 133.9 klein |  | Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+MENSCH 13:57 Z3 185  MELDUNG: Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.
+MENSCH 14:00 Z3 185  MINUTE 14  Axt 10  Level 4  Rucksack 4/21  gelaufen 279 m  tut 999  macht hacken  bei (135, 0, 303)  noch 148 Bäume  Bilder/s 120
+MENSCH 14:00 Z3 185  ENDE, 0 Mal feststeckend versetzt
+Menü: 
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+ERROR: The multiplayer instance isn't currently active.
+   at: get_unique_id (modules/enet/enet_multiplayer_peer.cpp:436)
+Dschungelsäge Version 223
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=869
