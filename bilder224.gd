@@ -53,15 +53,14 @@ func los() -> void:
 	tu.ruhe_t = 99.0
 	await _tipp(KEY_F4)
 	await _w(1.5)
-	print("L224 F4 holt zurück ", tu.tafel.visible, " ", tu.tafel_text.get_parsed_text())
+	print("L224 F4: holt zurück ", tu.tafel.visible, " ", tu.tafel_text.get_parsed_text())
 	await _foto("lumi_f4")
 	tu.setze(0)
 	await _w(0.5)
 	await _t(KEY_F4, true)
-	await _w(0.6)
 	await _foto("f4_halten")
 	await _w(0.6)
-	print("L224 F4 halten überspringt ", tu.fertig())
+	print("L224 F4: halten überspringt ", tu.fertig())
 	await _t(KEY_F4, false)
 	var lp: Node3D = main.local_player
 	var o := lp.global_position
@@ -72,15 +71,17 @@ func los() -> void:
 		await _tipp(KEY_E)
 	print("L224 Film nach Tippen noch an ", main.film.an)
 	await _t(KEY_SPACE, true)
-	await _w(0.5)
 	await _foto("film_halten")
 	await _w(0.7)
 	print("L224 Film nach Halten aus ", not main.film.an)
 	await _t(KEY_SPACE, false)
 	main.tor.gefragt_ms = -99999
 	main.open_overlay("ende")
-	await _w(0.5)
+	print("L224 auf ", main.overlay_kind, " ", main.tor.dauer, " ", main.tor.art)
+	await _w(0.3)
+	print("L224 vor Esc ", main.overlay_kind, " ", main.tor.seit(main.tor.ab_ms), " ", main.tor.zu_frueh())
 	await _tipp(KEY_ESCAPE)
+	print("L224 nach Esc ", main.overlay_kind)
 	await _tipp(KEY_E)
 	print("L224 Fenster noch da ", main.overlay_kind, " Dauer ", main.tor.dauer)
 	await _foto("fenster_halb")
@@ -88,8 +89,12 @@ func los() -> void:
 	await _foto("fenster_voll")
 	await _tipp(KEY_ESCAPE)
 	print("L224 Fenster zu ", main.overlay_kind == "")
-	await _tipp(KEY_TAB)
-	await _tipp(KEY_TAB)
+	for an in [true, false, true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = KEY_TAB
+		e.pressed = an
+		Input.parse_input_event(e)
+	await _w(0.1)
 	print("L224 Rucksack nach Doppeldruck offen ", main.overlay_kind)
 	await _w(0.5)
 	await _foto("rucksack")

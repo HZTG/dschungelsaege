@@ -69,7 +69,7 @@ func _input(e: InputEvent) -> void:
 	if not frisch(e):
 		return
 	var klick: bool = e is InputEventMouseButton and e.button_index <= MOUSE_BUTTON_MIDDLE or e is InputEventScreenTouch
-	var taste: bool = not klick and ZU_TASTEN.any(func(a): return InputMap.has_action(a) and e.is_action(a))
+	var taste: bool = e is InputEventKey and e.physical_keycode == KEY_ESCAPE or not klick and ZU_TASTEN.any(func(a): return InputMap.has_action(a) and e.is_action(a))
 	if not klick and not taste:
 		return
 	if zu_frueh():
@@ -99,7 +99,7 @@ class Halten:
 	var ab := -1
 
 	func druck(e: InputEvent, handy: bool) -> bool:
-		var passt: bool = e.is_action("jump") or e.is_action("ui_cancel") or handy and (e is InputEventScreenTouch or e is InputEventMouseButton)
+		var passt: bool = e.is_action("jump") or e.is_action("ui_cancel") or e is InputEventKey and e.physical_keycode == KEY_ESCAPE or handy and (e is InputEventScreenTouch or e is InputEventMouseButton)
 		if passt and not e.is_echo():
 			ab = Time.get_ticks_msec() if e.is_pressed() else -1
 		return passt
@@ -172,11 +172,11 @@ func selbsttest() -> Array:
 	var h := Halten.new()
 	h.druck(e, false)
 	if frisch(e) or h.ab >= 0:
-		f.append("gehaltene Taste zählt")
+		f.append("lesetor: gehalten zählt")
 	e.echo = false
 	h.druck(e, false)
 	if not frisch(e) or h.ab < 0 or h.anteil() >= 1.0:
-		f.append("frische Taste zählt nicht")
+		f.append("lesetor: frisch zählt nicht")
 	h.ab -= int(HALTEN_S * 1000.0)
 	if h.anteil() < 1.0:
 		f.append("halten reicht nicht")
@@ -186,7 +186,7 @@ func selbsttest() -> Array:
 	k.button_index = MOUSE_BUTTON_LEFT
 	k.pressed = true
 	if h.ab >= 0 or h.druck(k, false):
-		f.append("loslassen oder Maus beim Halten")
+		f.append("lesetor: losgelassen zählt weiter")
 	# Fenster: zu früh gedrückt bleibt es offen, danach geht es zu
 	var war: String = main.overlay_kind
 	for w in [["ende", LESEN_MIN], ["team", SELBST_S]]:
