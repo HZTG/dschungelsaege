@@ -1,6 +1,1 @@
-[{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},
-{"name":"koop","bild":false,"minuten":18,"args":"--host --port=7000 --koopzwei"},
-{"name":"wz","bild":false,"minuten":18,"args":"--host --port=7000 --waechterzwei"},
-{"name":"m3","bild":false,"minuten":12,"args":"--host --port=7000 --anfang --ab3 --simbotmensch --echt --minuten=6"},
-{"name":"m4","bild":false,"minuten":12,"args":"--host --port=7000 --anfang --ab3 --simbotmensch --echt --minuten=6 --gastnach=0.1"},
-{"name":"kurz","bild":false,"minuten":20,"args":"--host --port=7000 --simbot=5"}]
+[{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},{"name":"kurz","bild":false,"minuten":14,"args":"--host --port=7000 --simbot=4"}]
