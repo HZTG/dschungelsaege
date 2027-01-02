@@ -99,6 +99,8 @@ static func pruef(main: Node) -> Array:
 	for z in kand:
 		if z.tiefe <= BERUEHR and z.art != "ZFIGHT":
 			continue
+		if (_name(main, z.a) + _name(main, z.b)).contains("Waescheleine") and [String(z.a.g.name), String(z.b.g.name)].any(func(n): return n.begins_with("Waesche") and not n.begins_with("Waescheleine")):
+			continue   # Update 224: die Wäsche hängt auf ihrer Leine (regenleute.gd)
 		var k := "%s|%s|%s" % [z.art, z.a.g.get_instance_id(), z.b.g.get_instance_id()]
 		if not treffer.has(k) or float(treffer[k].tiefe) < float(z.tiefe):
 			treffer[k] = z
