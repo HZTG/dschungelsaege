@@ -105,6 +105,19 @@ func _hand() -> void:
 			await _foto("%s_%s_%s" % [teil, e[0], h[0]])
 
 func _waffen() -> void:
+	var pk: Node = main.bauwerk.park
+	pk.set_process(false)
+	pk._beginnen(0.2, 0.0)
+	p.view_pivot.visible = false
+	pk.ego_messer.visible = false
+	await _foto("s_saege")
+	pk.ego_messer.visible = true
+	pk.ego_saege.visible = false
+	await _foto("s_messer")
+	pk.ego_messer.position = Vector3(-0.1, -0.33, -0.55)
+	pk.ego_messer.rotation = Vector3(-0.8, 0, 0.3)
+	await _foto("s_messer2")
+	pk._ende(false)
 	var af: Node = main.affen
 	af.set_process(false)
 	for w in main.WEAPONS.size():
@@ -174,6 +187,16 @@ func _kam() -> void:
 			p.pitch = -0.1
 			for i in 6:
 				await get_tree().physics_frame
+			var kq := PhysicsShapeQueryParameters3D.new()
+			var kk := CapsuleShape3D.new()
+			kk.radius = 0.33
+			kk.height = 1.4
+			kq.shape = kk
+			kq.collision_mask = 1
+			kq.exclude = [p.get_rid()]
+			kq.transform.origin = p.global_position + Vector3(0, 1.0, 0)
+			if w.intersect_shape(kq, 1) or p.global_position.distance_to(e[0]) > 0.5:
+				continue
 			await get_tree().process_frame
 			var qs := PhysicsShapeQueryParameters3D.new()
 			qs.shape = kugel

@@ -304,7 +304,9 @@ func _ready() -> void:
 		spring.position.x = 0.9  # Kamera leicht ueber die Schulter
 		spring.spring_length = 5.0
 		spring.collision_mask = 1
-		spring.margin = KAM_LUFT
+		var luft := SphereShape3D.new()   # eine Kugel statt des Bildrands: so bleibt ringsum Abstand
+		luft.radius = KAM_LUFT
+		spring.shape = luft
 		spring.add_excluded_object(get_rid())
 		pivot.add_child(spring)
 		cam = Camera3D.new()
