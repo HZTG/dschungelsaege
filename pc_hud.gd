@@ -149,9 +149,9 @@ static func _lagen(m: Node) -> Dictionary:
 		"laden": func():
 			m._pose(m.station_nodes.schmiede.global_transform * Vector3(2.5, 0.5, 4.9), m.station_nodes.schmiede.global_transform * m.schmiede2.P_AMBOSS, -0.5)
 			await warte.call(2.5),
-		"tisch": func():  # Kärtchen am Ausbau-Tisch
-			var t: Node3D = m.stationen.tische.values()[0].node
-			m._pose(t.global_transform * Vector3(0, 0.3, -2.4), t.global_position, -0.25)
+		"tisch": func():  # beim Baumeister
+			var t: Node3D = m.stationen.hut
+			m._pose(t.global_transform * Vector3(0, 0.3, -5.5), t.global_position, -0.1)
 			await warte.call(2.0),
 		"nacht": func():
 			camp.call()

@@ -12,13 +12,11 @@ const TEMPO := 1.5
 const SICHT := 60.0
 const SING_S := 15.0            # so lang ist eine Strophe
 const SING_TAKT := 34.0
-const HAUS := Vector3(4.6, 0, 61.2)     # Tür der Gäste-Hütte, neben der Mitte
+const HAUS := "GastHuette"              # dort wohnt er
 const FEUER := Vector3(-1.4, 0, 11.2)   # dort steht er morgens
 const RUF := 5.0
-const RUNDE := [
-	[Vector3(-1.4, 0, 11.2), RUF], [Vector3(-3.4, 0, 8.8), 0.0], [Vector3(-7.4, 0, 5.6), 0.0], [Vector3(-13, 0, 1.4), 0.0], [Vector3(-36, 0, 1.4), RUF], [Vector3(-73, 0, 0), RUF],
-	[Vector3(-72.4, 0, -15.4), 0.0], [Vector3(-67.6, 0, -30), 0.0], [Vector3(-28, 0, -30.8), RUF], [Vector3(0, 0, -29.5), RUF], [Vector3(30, 0, -30.8), RUF], [Vector3(67.6, 0, -30), 0.0],
-	[Vector3(72.4, 0, -15.4), 0.0], [Vector3(73, 0, 1.2), RUF], [Vector3(36, 0, -1.2), RUF], [Vector3(13.4, 0, 1.5), 0.0], [Vector3(11.8, 0, 6.0), 0.0], [Vector3(7.7, 0, 6.7), 0.0], [Vector3(1.6, 0, 9.6), 0.0]]
+const RUNDE := [  # über die Straßen: Westen, Nordwesten, Norden, Osten und zurück
+	[Vector3(-1.4, 0, 11.2), RUF, []], ["rucksack", RUF, []], ["Grundstueck2", RUF, []], ["Taverne", RUF, []], ["Museum", RUF, []], ["schmiede", RUF, []], ["Lagerhalle", RUF, []]]
 const RUFE := ["Hört, ihr Leute, lasst euch sagen: Der Pilz da drüben hat Magen!", "Alles ruhig! Nur ich nicht!", "Die Uhr hat geschlagen! Ich habe nicht zurückgeschlagen!", "Alles schläft, einer wacht. Und der hat kalte Füße!",
 	"Löscht das Licht! Meins nicht, ich fürchte mich sonst!", "Wer jetzt noch hackt, hackt im Dunkeln!"]
 const STROPHE := ["La la laaa, der Mond ist auf-ge-wa-ha-hacht!", "Trallala, ich hab an dich ge-da-ha-hacht!", "Schlaf, Dschungel, schlahahaaf!", "Hmm hmmm, wie ging das wei-hei-ter?"]
@@ -40,10 +38,8 @@ var schau_t := 0.0
 
 
 func bauen() -> void:
-	for r in RUNDE:
-		runde.append([LP.MITTE + r[0], r[1]])
-	runde.append([runde[0][0], 0.0])
-	hin_weg = [[LP.MITTE + HAUS, 1.0], [LP.MITTE + Vector3(1.6, 0, 59.5), 0.0], [LP.MITTE + Vector3(1.2, 0, 14.0), 0.0], [LP.MITTE + FEUER, 0.0]]
+	runde = LP.rundgang(RUNDE, true)
+	hin_weg = LP.rundgang([[HAUS, 1.0, []], [FEUER, 0.0, []]])
 	# Die Runde füllt genau die Zeit zwischen Heimweg-Ende und Morgen
 	var nacht := fposmod(ENDE - AUF, 1.0) * TAG_S - weg_lang(hin_weg) / TEMPO - 1.0
 	tempo_r = weg_lang(runde) / (nacht - halte_s(runde))
