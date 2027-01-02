@@ -4,6 +4,7 @@ extends "res://zielmodul.gd"
 
 const N := 22
 const WEIT := [12.0, 40.0]
+const SPAR := [[7, 0.6], [14, 0.85]]   # Grafik-Stufe Flüssig und Mittel: weniger Schwaden, dünner (jede kostet viele Bildpunkte)
 
 var schwaden: MultiMeshInstance3D
 var stoff := ShaderMaterial.new()
@@ -57,7 +58,9 @@ func _process(delta: float) -> void:
 	schwaden.visible = staerke > 0.01
 	if not schwaden.visible:
 		return
-	stoff.set_shader_parameter("dicht", 0.62 * staerke)
+	var spar: Array = SPAR[main.cfg.quality] if int(main.cfg.quality) < SPAR.size() else [N, 1.0]
+	schwaden.multimesh.visible_instance_count = spar[0]
+	stoff.set_shader_parameter("dicht", 0.62 * staerke * float(spar[1]))
 	stoff.set_shader_parameter("sonne", main.sun.global_basis.z)
 	for k in 3:
 		_legen(pp)
@@ -65,7 +68,7 @@ func _process(delta: float) -> void:
 
 ## Eine Schwade, die hinter einem liegt, kommt vorn wieder in den Wald
 func _legen(pp: Vector3) -> void:
-	i = (i + 1) % N
+	i = (i + 1) % schwaden.multimesh.visible_instance_count
 	var hier: Vector3 = main._flat(pp)
 	if schwaden.multimesh.get_instance_transform(i).origin.distance_to(hier) < WEIT[1] + 4.0:
 		return
