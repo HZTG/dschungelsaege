@@ -123,7 +123,7 @@ func _bilder_frisch() -> void:
 
 ## So lange darf die Karte je Bild rechnen: nebenbei merkt man nichts, offen ist sie schnell da
 func _schritt() -> int:
-	return 8000 if offen else 1500
+	return clampi(int(get_process_delta_time() * 400000.0), 12000, 60000) if offen else 1500  # langsame Bilder dürfen mehr schaffen, sonst bleibt der Rand lange leer
 
 
 ## Zeit für dieses Bild vorbei? Dann im nächsten weiter

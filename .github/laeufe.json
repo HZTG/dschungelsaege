@@ -1,1 +1,1 @@
-[{"name":"a","bild":true,"minuten":20,"args":"--shot --host --port=7000 --fensterbild=weltkarte"},{"name":"b","bild":true,"minuten":20,"args":"--shot --host --port=7000 --u107gui --posen=gui_weltkarte"}]
+[{"name":"b","bild":true,"minuten":20,"args":"--shot --host --port=7000 --u107gui --posen=gui_weltkarte"},{"name":"s","minuten":20,"args":"--selftest --host --port=7000"}]
