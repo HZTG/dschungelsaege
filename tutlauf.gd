@@ -195,6 +195,8 @@ func _pc() -> void:
 			"ausbau":
 				if main.overlay_kind == "":
 					await _pc_e(tu.ziel, 4.2)
+				elif main.overlay_kind != "truhe":
+					main.open_overlay("")
 				else:
 					await _bild("lagerfenster")
 					_pc_knopf("Ausbauen")
@@ -296,6 +298,8 @@ func _tu(bed: String, zk: String) -> void:
 		"ausbau":
 			if main.overlay_kind == "":
 				await _benutzen(tu.ziel)
+			elif main.overlay_kind != "truhe":  # danebengegriffen (Kapitel-Tafel)
+				await _tipp("zurueck")
 			else:
 				_pc_knopf("Ausbauen")
 				await _warte(0.5)
