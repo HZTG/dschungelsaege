@@ -770,6 +770,7 @@ func neues() -> void:
 	if range(3).any(func(i): return SPEICHER.gibt_es(main._slot_path(i))):  # wer neu anfängt, kennt das Alte nicht
 		_neu_seite(d)
 		zeig("neu")
+		main.tor.auf("neu", true, seiten.neu)
 
 
 func _neu_seite(d: Dictionary) -> void:
