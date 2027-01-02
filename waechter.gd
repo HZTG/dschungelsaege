@@ -990,6 +990,7 @@ func selbsttest_lauf() -> String:
 
 const SCHILD_S := 28.0
 const SCHILD_MULT := 0.15
+const SCHILDE := 4              # so oft in einem Kampf, sonst wartete man bei den späten länger, als man hackte
 var schild_acc := 0.0
 var schild_an := false
 var schild_mesh: MeshInstance3D
@@ -1018,9 +1019,10 @@ func _schild(delta: float) -> void:
 	if float(s.hp) <= 0.0 or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000 or trick.laeuft() or not knoten_ids().is_empty():
 		return
 	schild_acc += delta
-	if schild_acc < SCHILD_S:
+	if schild_acc < SCHILD_S or int(s.get("schilde", 0)) >= SCHILDE:
 		return
 	schild_acc = 0.0
+	s["schilde"] = int(s.get("schilde", 0)) + 1
 	if not trick.start(id):
 		schild_hoch(id)
 
