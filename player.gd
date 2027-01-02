@@ -1297,7 +1297,9 @@ func _idle_anim(delta: float, moved: float) -> void:
 		if idle_next <= 0.0:
 			idle_next = randf_range(3.0, 5.0)
 			idle_kind = bew.pause_neu(idle_t > 18.0) if idle_kind == "" or idle_t > 18.0 else ""  # dazwischen steht er einfach da
-			if idle_kind == "pfeifen" and main.has_method("float_text"):
+			if self == main.local_player:
+				pass  # Update 224: über dem eigenen Kopf schwebt nichts, das Gähnen und Pfeifen sehen nur die anderen
+			elif idle_kind == "pfeifen" and main.has_method("float_text"):
 				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
 				main.float_text(global_position + Vector3(0.3, 2.8, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
