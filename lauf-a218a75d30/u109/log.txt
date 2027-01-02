@@ -1,0 +1,27 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 224
+Bäume: 222700  ms: 7712
+Welt gebaut in 18041 ms
+U109CHECK BAUM [Tauziehen|spass169:TauPfostenBlau 0.3x2.1x0.7 @(76.0, 1.0, 243.4)] bei (82.6, 1.1, 244.9)
+U109CHECK IN [@Node3D@2497/station_rucksack|ausbau:Wand 5.1x3.0x2.0 @(-29.8, 3.6, 278.5)] <-> [AbreissKalender|freunde217:KalBrett 2.3x2.2x1.0 @(-34.5, 1.6, 275.9)] tiefe 0.72 bei (-34.4, 1.1, 275.8)
+U109CHECK IN [@Node3D@2497/station_trophaeen|ausbau:Wand 3.6x3.0x4.2 @(47.1, 2.7, 210.4)] <-> [Bowling|spass169:Bowlingbahn 12.9x1.5x15.5 @(39.3, 0.8, 216.9)] tiefe 1.16 bei (44.4, 0.8, 210.1)
+U109CHECK IN [iese/@Node3D@10636/@MeshInstance3D@10637|festwiese:ZirkusDach 17.8x7.1x17.8 @(-28.8, 3.6, 298.4)] <-> [iese/@Node3D@10636/@MeshInstance3D@10638|festwiese:ZirkusMast 9.3x8.1x9.3 @(-30.3, 4.1, 299.9)] tiefe 6.11 bei (-30.3, 3.6, 299.9)
+U109CHECK IN [iese/@Node3D@10636/@MeshInstance3D@10637|festwiese:ZirkusDach 17.8x7.1x17.8 @(-28.8, 3.6, 298.4)] <-> [iese/@Node3D@10636/@MeshInstance3D@10640|festwiese:ZirkusBank 9.1x0.8x9.2 @(-27.0, 0.4, 296.6)] tiefe 0.76 bei (-27.0, 0.4, 296.6)
+U109CHECK IN [iese/@Node3D@10636/@MeshInstance3D@10637|festwiese:ZirkusDach 17.8x7.1x17.8 @(-28.8, 3.6, 298.4)] <-> [iese/@Node3D@10636/@MeshInstance3D@10641|festwiese:ZirkusSeil 4.0x1.8x4.0 @(-27.8, 0.9, 297.4)] tiefe 1.75 bei (-27.8, 0.9, 297.4)
+U109CHECK IN [iese/@Node3D@10636/@MeshInstance3D@10638|festwiese:ZirkusMast 9.3x8.1x9.3 @(-30.3, 4.1, 299.9)] <-> [iese/@Node3D@10636/@MeshInstance3D@10639|festwiese:Manege 7.6x0.4x7.6 @(-28.8, 0.2, 298.4)] tiefe 0.44 bei (-29.2, 0.2, 298.7)
+U109CHECK IN [iese/@Node3D@10636/@MeshInstance3D@10640|festwiese:ZirkusBank 9.1x0.8x9.2 @(-27.0, 0.4, 296.6)] <-> [iese/@Node3D@10636/@MeshInstance3D@10641|festwiese:ZirkusSeil 4.0x1.8x4.0 @(-27.8, 0.9, 297.4)] tiefe 0.79 bei (-27.8, 0.4, 297.4)
+U109CHECK STAT 1922 Teile, 0 Wegstücke, 18 Kandidaten
+U109CHECK ende 8 Treffer, ohne Weg: []
+U109CHECK laternen an Wegen 109 am Platz 11
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=47
