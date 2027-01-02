@@ -1,9 +1,0 @@
-Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
-
-Dschungelsäge Version 223
-Bäume: 223350  ms: 10454
-Welt gebaut in 22089 ms
-TUTLAUF     4 s  Schritt 1/29    Awake at last! I am Lumi. Drag on the left to walk.
-SCRIPT ERROR: Invalid access to property or key 'global_position' on a base object of type 'Nil'.
-          at: _ready (res://tutlauf.gd:62)
-FERTIG code=124 sekunden=2400
