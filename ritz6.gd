@@ -94,7 +94,7 @@ func dazu(s: int, idx: int) -> Array:
 		return []
 	e.append(wer)
 	rz[str(idx)] = e
-	main._send_team(0, "%s hat sich zu %s in die Rinde geritzt: Herzbaum, Holzgeld x%s!" % [wer, " & ".join(namen(e).slice(0, -1)), main.SPRACHE.komma(str(MULT[namen(e).size()]))])
+	main._send_team(0, "%s hat sich zu %s in die Rinde geritzt: Herzbaum, Holzgeld x%s!" % [wer, " & ".join(namen(e).slice(0, -1)), str(MULT[namen(e).size()])])
 	return e
 
 

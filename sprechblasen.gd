@@ -15,6 +15,7 @@ const ZIPFEL := 16.0
 const FERN := 11.0            # ab hier kleinere Schrift
 const TAKT := 0.1
 const HART := INF
+const ZAHL := ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
 var main: Node
 var flaeche: Control
@@ -91,10 +92,10 @@ static func weite(b: Label3D) -> float:
 func _suchen(cam: Camera3D) -> void:
 	var kand := []
 	for b: Label3D in get_tree().get_nodes_in_group(GRUPPE):
-		if not b.visible or b.text == "":
+		if (not b.visible or b.text == "") and not _haelt(b):
 			continue
 		var d := b.global_position.distance_to(cam.global_position)
-		if d < weite(b) and b.is_visible_in_tree() and not cam.is_position_behind(b.global_position):
+		if d < weite(b) and (b.is_visible_in_tree() or _haelt(b)) and not cam.is_position_behind(b.global_position):
 			kand.append([d - (2.0 if an.has(b) else 0.0), b])
 	kand.sort_custom(func(x, y): return x[0] < y[0])
 	var soll := {}
@@ -103,11 +104,22 @@ func _suchen(cam: Camera3D) -> void:
 			soll[k[1]] = true
 	for b in soll:
 		if not an.has(b):
-			an[b] = {"a": 0.0, "i": 0, "v": Vector2.INF, "key": "", "r": Rect2()}
+			an[b] = {"a": 0.0, "da": 0.0, "i": 0, "v": Vector2.INF, "key": "", "r": Rect2()}
 	for b in an:
 		an[b].zu = not soll.has(b)
-		if not an[b].zu:
+		if not an[b].zu and not _haelt(b):
 			brabbeln.neu(b, b.global_position.distance_to(cam.global_position))
+
+
+## Update 224: dieser Satz ist noch nicht zu Ende gelesen, aber die Figur schweigt schon oder sagt das Nächste (jeder Druck auf [E] gibt
+## einen neuen Spruch). Dann bleibt er stehen, der nächste kommt danach. Zahlen und kurze Rufe (Countdown, Takt) gehen sofort weiter.
+func _haelt(b: Label3D) -> bool:
+	var e: Dictionary = an.get(b, {})
+	var satz: String = e.get("satz", "")
+	if satz.length() < 16 or e.da > minf(main.tor.lesezeit(satz.length()), 4.0) or b.visible and b.atr(b.text) == satz:
+		return false
+	var p := b.get_parent() as Node3D
+	return (p == null or p.is_visible_in_tree()) and not ZAHL.any(func(z): return z in satz)
 
 
 ## Steht eine Wand oder ein Stamm dazwischen? Was dicht vor der Figur ist, zählt nicht: das ist meist sie selbst
@@ -170,7 +182,7 @@ func _verboten(cam: Camera3D) -> Array:
 		if r.has_area():
 			aus.append([r, HART if r.size.y > 20.0 and r.get_area() < flaeche.size.x * flaeche.size.y * 0.2 else 16.0])
 	if main.ui_root.visible:
-		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar, main.minikarte.karte if main.minikarte else null]
+		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar, main.minikarte.karte if main.minikarte else null, main.overlay, main.holztafel.wurzel if main.holztafel else null]
 		teile.append_array(get_tree().get_nodes_in_group("schau"))   # Spieltafeln (spassort.schau_zeigen)
 		if main.hud2:
 			teile.append_array([main.hud2.pill, main.hud2.quests.kasten])
@@ -198,12 +210,14 @@ func _setzen(cam: Camera3D, delta: float) -> void:
 			_mund(b, e, 0.0, true)
 			an.erase(b)
 			continue
-		var weg: bool = e.zu or not b.is_visible_in_tree() or b.text == ""
+		var haelt := _haelt(b)
+		var weg: bool = e.zu or not haelt and (not b.is_visible_in_tree() or b.text == "")
+		e.da = e.get("da", 0.0) + delta
 		e.a = move_toward(e.a, 0.0 if weg else 1.0, delta * 7.0)
 		if weg and (e.a <= 0.0 or not e.has("tp")):
 			an.erase(b)
 			continue
-		if not weg:
+		if not weg and not haelt:
 			_text(b, e, b.global_position.distance_to(cam.global_position))
 		_mund(b, e, delta, weg)
 		e.s = _punkt(cam, b.global_position - Vector3(0, 0.22, 0))
@@ -287,6 +301,7 @@ func _text(b: Label3D, e: Dictionary, d: float) -> void:
 		return
 	if e.get("satz", "") != s:
 		e.satz = s
+		e.da = 0.0
 		e.mund = 0.4 + s.length() * 0.05  # so lange redet er
 	e.key = key
 	e.gr = gross

@@ -185,11 +185,15 @@ func lied_bild(t: String) -> String:
 	return "lied_%d" % i if i >= 0 else ["mu_banjo", "mu_akkordeon", "mu_geige", "mu_floete", "mu_trommel", "mu_trichter"][absi(t.hash()) % 6]
 
 
+var noten_da := {}
+
 func _noten(i: int) -> PackedInt32Array:
 	if i >= FEST:
 		return fk.waldlieder.noten(fk.waldlieder.gebracht()[i - FEST])
 	var n: int = main.juke.SONGS.size()
-	return main.juke.text_notes(main.juke.SONGS[i].n, main.juke.SONGS[i].bpm) if i < n else fk.karaoke.als_lied(i - n)
+	if not noten_da.has(i):  # Fritz fragt zweimal hintereinander nach demselben Lied
+		noten_da[i] = main.juke.text_notes(main.juke.SONGS[i].n, main.juke.SONGS[i].bpm) if i < n else fk.karaoke.als_lied(i - n)
+	return noten_da[i].duplicate()
 
 
 ## Ein Lied, das bald dran ist (main._start_next_song): spielt jemand mit, hat es mehr Strophen

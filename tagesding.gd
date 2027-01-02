@@ -408,7 +408,8 @@ func selbsttest() -> Array:
 	var arten := {}
 	for i in 5:
 		main.prog["klima"] = {"tage": 40 + i}
-		_host()
+		for v in 5:   # 400 zufällige Punkte treffen nicht immer, im Spiel fragt er auch wieder
+			_host()
 		if not _da():
 			f.append("tagesding fehlt an tag %d" % i)
 			continue

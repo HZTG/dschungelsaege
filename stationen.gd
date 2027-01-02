@@ -13,7 +13,7 @@ const GLB := "res://models/stationen.glb"
 const KAT_ST := ["schmiede", "rucksack", "muehle", "garage", "werkbank", "huette", "trophaeen"]  # Index = main.UPG_CATS
 const MAX_STUFE := 5
 const ST_ZONE := [0, 1, 2, 5, 8, 14]        # Zone, ab der Stufe i gebaut werden kann
-const ST_HOLZ := [0, 0, 40, 120, 320, 800]  # Holz aus dem Lager für Stufe i
+const ST_HOLZ := [0, 0, 25, 45, 200, 500]  # Holz aus dem Lager für Stufe i
 const BLICK := 0.965                        # wie genau man hinschauen muss (cos)
 const REICH := 4.2
 
@@ -71,7 +71,7 @@ func upgs(st: String) -> Array:
 
 func ausbau_preis(st: String) -> float:
 	var n := stufe(st) + 1
-	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 * main.helfer2.rabatt() if n <= MAX_STUFE else 0.0
+	return main.zone_preis_fest(ST_ZONE[n]) * (0.25 if n == 3 else 0.5) * main.helfer2.rabatt() if n <= MAX_STUFE else 0.0  # Stufe 3: in Zone 5 war sie das Billigste, was es noch gab, und alles andere hängt daran (eine Viertelstunde ohne Kauf)
 
 
 ## "" = kann ausgebaut werden, sonst der Grund

@@ -12,7 +12,7 @@ const ICH_R := 0.4           # halbe Breite des Spielers
 const KLEMMT_S := 1.0
 const HOCH := 2.5            # steht einer auf dem Dach, läuft das Tier unten ungestört
 const KOPF := "(Kopf|Head|_Kunde\\d|_Helfer\\d|_Opa|_Baeckerin|_Ausrufer)"   # daran erkennt man Leute, die nur dastehen
-const LEUTE_S := 3.0         # wer so lange gegen einen drückt, will wirklich durch
+const LEUTE_S := 1.0         # wer so lange gegen einen drückt, will wirklich durch
 const SEITE := [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]
 
 var main: Node

@@ -1395,7 +1395,9 @@ func _idle_anim(delta: float, moved: float) -> void:
 		if idle_next <= 0.0:
 			idle_next = randf_range(3.0, 5.0)
 			idle_kind = bew.pause_neu(idle_t > 18.0) if idle_kind == "" or idle_t > 18.0 else ""  # dazwischen steht er einfach da
-			if idle_kind == "pfeifen" and main.has_method("float_text"):
+			if self == main.local_player:
+				pass  # Update 224: über dem eigenen Kopf schwebt nichts, das Gähnen und Pfeifen sehen nur die anderen
+			elif idle_kind == "pfeifen" and main.has_method("float_text"):
 				main.float_text(global_position + Vector3(0.3, 2.8, 0), "♪ ♫", Color(1, 1, 0.7), 60)
 			elif idle_kind == "gaehnen":
 				main.float_text(global_position + Vector3(0.3, 2.8, 0), "*gähn*", Color(0.9, 0.9, 1.0), 48)
@@ -1578,6 +1580,7 @@ func _local_move(delta: float) -> void:
 	if boden and hook_t <= 0.0 and not kopf:
 		_stufe_hoch(dir)
 	_nicht_hochheben(delta)
+	_freikommen(delta, soll)
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 	if position.y < -20.0:
@@ -1600,6 +1603,45 @@ func _stufe_hoch(dir: Vector3) -> void:
 	global_position += vor + Vector3(0, h, 0)
 	stufe_y -= h
 	tick_vor.y += h  # sonst nickt das Bild in der Ich-Sicht (weich)
+
+
+const KLEMM_S := 3.0            # so lange will einer laufen und kommt keinen Schritt voran
+var klemm_t := 0.0
+var klemm_ort := Vector3.INF
+
+
+## Update 224: Wer läuft und trotzdem nicht wegkommt, wird von selbst frei. An einer Wand lehnen zählt nicht, da geht es ja in eine andere Richtung weiter.
+func _freikommen(delta: float, soll: Vector2) -> void:
+	if soll.length() < 0.5 or not global_position.distance_to(klemm_ort) < 0.3:
+		klemm_t = 0.0
+		klemm_ort = global_position
+		return
+	klemm_t += delta
+	if klemm_t < KLEMM_S:
+		return
+	klemm_t = 0.0
+	var hier := global_transform.translated(Vector3(0, 0.05, 0))
+	if range(8).any(func(w): return not test_move(hier, Vector3(0, 0, 0.3).rotated(Vector3.UP, w * PI / 4.0))):
+		if not is_on_wall():   # nichts im Weg und doch kein Schritt: alter Schwung, der nicht mehr stimmt
+			lauf = Vector2.ZERO
+			push = Vector3.ZERO
+			velocity = Vector3.ZERO
+			global_position = hier.origin
+		return
+	global_position = freier_platz()
+	velocity = Vector3.ZERO
+	main.play_sfx("pop", null, -6.0, 0.8)
+
+
+## Der nächste Fleck daneben, auf dem man stehen kann, sonst der nächste Weg
+func freier_platz() -> Vector3:
+	for r in [0.6, 1.0, 1.5, 2.2, 3.0]:
+		for w in 12:
+			var t := global_transform.translated(Vector3(0, 0.1, r).rotated(Vector3.UP, w * PI / 6.0))
+			if main.zone_at(t.origin) <= main.unlocked_zone and not test_move(t, Vector3(0, 0.01, 0), null, 0.001, true) and test_move(t, Vector3(0, -1.0, 0)) \
+					and range(8).any(func(k): return not test_move(t, Vector3(0, 0, 0.8).rotated(Vector3.UP, k * PI / 4.0))):
+				return t.origin
+	return main.pause.weg_bei(global_position)
 
 
 ## Zwei Spieler an derselben Stelle: jeder steht auf dem Kopf des anderen (Verzögerung im Netz), beide steigen endlos.

@@ -141,16 +141,15 @@ func _baeume(a: Vector3, b: Vector3) -> PackedInt32Array:
 
 func _reihe_roden() -> void:
 	gerodet_reihe = int(main.season)
-	var ids := PackedInt32Array()
 	for i in punkte.size():
-		for t in _baeume(punkte[i], punkte[i + 1] if i + 1 < punkte.size() else gong_p):
-			if not t in ids:
-				ids.append(t)
-	if ids.is_empty():
-		return
-	for i in ids:
-		main.t_state[i] = 2
-	main.set_tree_states.rpc(ids, 2)
+		if i >= punkte.size():
+			return
+		var ids := _baeume(punkte[i], punkte[i + 1] if i + 1 < punkte.size() else gong_p)
+		if not ids.is_empty():
+			for t in ids:
+				main.t_state[t] = 2
+			main.set_tree_states.rpc(ids, 2)
+		await get_tree().process_frame  # jedes Bild ein Stein, am Stück waren es 30 ms
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -165,15 +164,15 @@ func host(_delta: float) -> void:
 			return
 		if such.is_empty():
 			_anfang()
-		for i in 2:
-			if _such_schritt():
-				var l := []
-				for p in such.best:
-					l.append_array([snappedf(p.x, 0.01), snappedf(p.z, 0.01)])
-				main.prog["domino214"] = l if l.size() > 4 else [0.0, 0.0]
-				main.sync_prog.rpc(main.prog)
-				such = {}
-				break
+		if not such.weg.is_empty() and not main.zonen.ringsum_bekannt(such.weg.back()[0], Time.get_ticks_usec() + 2000):
+			return
+		if _such_schritt():
+			var l := []
+			for p in such.best:
+				l.append_array([snappedf(p.x, 0.01), snappedf(p.z, 0.01)])
+			main.prog["domino214"] = l if l.size() > 4 else [0.0, 0.0]
+			main.sync_prog.rpc(main.prog)
+			such = {}
 	_lies()
 	if punkte.is_empty():
 		return

@@ -43,9 +43,18 @@ var spar_naechste := 600.0
 var reihe: Array = []
 var helfer_alt := 0.0
 var waechter_id := -1
-var waechter_ab := 0.0            # Uhr am Anfang des Kampfs
+var waechter_ab := 0.0            # Uhr, als er losging (der Weg zählt mit, spät sind das Minuten)
+var kampf := [0.0, 0.0, 0.0, 0.0, 0]  # Update 224: Weg, Stamm, Knoten, Tricks in Sekunden, Zahl der Tricks
 var letzter_ort := Vector3.ZERO
-const KRIT := 0.3       # so oft trifft ein guter Spieler den leuchtenden Ring
+## Update 224: so schnell wie ein normaler Mensch, nicht wie ein perfekter. Vorher holte er Stämme ohne Weg, kaufte im Vorbeigehen und stand nie still,
+## das waren 7,7 Bäume in der Minute. Der Prüfer mit Beinen (mensch.gd, läuft, sammelt und kauft wirklich) ist die Bremse nach unten.
+const KRIT := 0.25      # so oft trifft man den leuchtenden Ring
+const ZIELEN := 1.0     # Sekunden je Baum: hinstellen, hinschauen, um den Stamm herum
+const STAMM := 0.7      # je Stamm, den man holt
+const LADEN := 8.0     # am Verkaufs-Kreis: hinein, schauen, was es gab, wieder los
+const KAUF := 6.0       # je Kauf: durchs Lager zum Gebäude, lesen, drücken
+const PAUSE := 1.1     # Lumi zuhören, Meldungen, sich umsehen
+const AUSWEICHEN := 1.25  # am Wächter: Wellen und Nüssen aus dem Weg gehen
 const SCHRITT := 0.4     # so viel Spielzeit rechnet ein Bild
 const MAX_SCALE := 150.0
 var neu_t := 0.0          # wann zuletzt etwas Neues kam
@@ -136,7 +145,7 @@ func _process(delta: float) -> void:
 	if uhr >= stunden * 3600.0 or main.won or runden > 1 and main.season >= runden and uhr - ab > 3600.0:
 		_ende()
 		return
-	warte -= delta
+	warte -= delta / PAUSE
 	for _n in 30:  # mehrere Schritte je Bild, die Zeit dazwischen geht nicht verloren
 		if warte > 0.0:
 			break
@@ -160,7 +169,7 @@ func _brett_kauf() -> void:
 	var w: Node = main.funktionen.wuensche
 	for id in w.offen():
 		if main.money >= w.preis(id):
-			w.kaufen(id, "Bot")
+			w.kaufen(id, main._pname(1))
 			neu("Wunsch %s %d" % [id, w.teile(id)])
 			spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
 			spar_t = uhr
@@ -175,6 +184,13 @@ func _brett_kauf() -> void:
 		nichts_t = uhr
 
 
+func _kaufpause(was: String) -> void:
+	var k := (uhr - kauf_t) / 60.0
+	if k > float(kauf_leer.get(main.unlocked_zone, [0.0])[0]):
+		kauf_leer[main.unlocked_zone] = [k, was]
+	kauf_t = uhr
+
+
 ## etwas Neues für den Spieler: merkt sich die längste Strecke ohne Neues in jeder Zone
 func neu(was: String) -> void:
 	var m := (uhr - neu_t) / 60.0
@@ -182,10 +198,7 @@ func neu(was: String) -> void:
 	if m > float(leer.get(z, [0.0])[0]):
 		leer[z] = [m, neu_was, was]
 	if ["Bau ", "Wunsch", "Upgrade", "Ausbau", "Waffe", "Fähig", "Transport"].any(func(x): return was.begins_with(x)):  # vv-mitte: so lange wartet man auf den nächsten Kauf
-		var k := (uhr - kauf_t) / 60.0
-		if k > float(kauf_leer.get(main.unlocked_zone, [0.0])[0]):
-			kauf_leer[main.unlocked_zone] = [k, was]
-		kauf_t = uhr
+		_kaufpause(was)
 	print("SIMBOT NEU %.2f Std Zone %d: %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, was, m])
 	neu_t = uhr
 	neu_was = was
@@ -430,6 +443,7 @@ func _suchen() -> void:
 	_spieler().global_position = stand + Vector3(0, 1, 0)
 	letzter_ort = stand
 	schlaege = 0
+	main.combo.erase(1)  # auf dem Weg reißt die Serie ab, im Zeitraffer hielt sie ewig
 	zustand = "hacken"
 
 
@@ -437,7 +451,7 @@ func _hacken() -> void:
 	_spieler().global_position = letzter_ort + Vector3(0, 1, 0)
 	if main.t_state[ziel] != 0:
 		schlaege_liste.append(schlaege)
-		warte += main.fall_time(ziel) + 2.0
+		warte += main.fall_time(ziel) + 2.0 + ZIELEN
 		zustand = "sammeln"
 		return
 	warte += main.tool_cd()
@@ -452,6 +466,7 @@ func _sammeln() -> void:
 		var d: Dictionary = main.drops[id]
 		if d.type == "holz" and is_instance_valid(d.node) and main._flat(d.node.global_position).distance_to(ziel_pos) < 16.0:
 			main._server_take(1, id)
+			warte += STAMM
 	if int(main.carry.get(1, 0)) >= main.bag_cap(1):
 		_verkaufen()
 	zustand = "suchen"
@@ -465,7 +480,7 @@ func _verkaufen() -> void:
 		if d < bd:
 			bd = d
 			best = main._flat(p)
-	warte += bd / _tempo() + 4.0
+	warte += bd / _tempo() + LADEN
 	_spieler().global_position = best + Vector3(0, 1, 0)
 	lager_dran = not lager_dran
 	if lager_noetig > 0 and lager_dran:  # für den Stations-Ausbau: jede zweite Ladung ins Holzlager, den Rest verkauft er
@@ -506,21 +521,26 @@ func _kaufen() -> void:
 		if opt.is_empty():
 			return
 		opt.sort_custom(func(a, b): return a[0] * (0.5 if a.size() > 2 else 1.0) < b[0] * (0.5 if b.size() > 2 else 1.0))  # für etwas Neues spart ein Mensch lieber
-		var o: Array = opt[0]
-		if main.money < float(o[0]):
-			return
 		var vor: float = main.money
 		var stand := _kaufstand()
-		(o[1] as Callable).call()
+		for o in opt:
+			if main.money < float(o[0]):
+				return
+			(o[1] as Callable).call()
+			if main.money < vor:
+				break  # Update 224: sonst ging es nicht (eine Sperre, die der Prüf-Spieler nicht kennt), dann nimmt er das Nächste
+			print("SIMBOT SPERRE %.2f Std Zone %d Preis %s %s" % [uhr / 3600.0, main.unlocked_zone, main.fmt(float(o[0])), main.UPGRADES.keys().filter(func(k): return main.upg_price(k) == float(o[0]))])
 		if main.money < vor:
 			var nun := _kaufstand()
+			_kaufpause("einer Stufe")  # Update 224: auch Rucksack, Mühle und Karten sind ein Kauf, vorher sahen die Pausen doppelt so lang aus
 			print("SIMBOT KAUF %.2f Std Zone %d: %s für %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, ", ".join(nun.keys().filter(func(k): return nun[k] != stand.get(k, 0)).map(func(k): return "%s %s" % [k, nun[k]])), main.fmt(vor - main.money), (uhr - spar_t) / 60.0])
 		if main.money >= vor:
-			return  # ging nicht (eine Sperre, die der Prüf-Spieler nicht kennt)
+			return
 		spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
 		spar_t = uhr
 		nichts_t = uhr
 		geld_alt = main.money
+		warte += KAUF
 
 
 ## Runde 212: für die Zeile "SIMBOT KAUF", auch Schleifen und höhere Stufen
@@ -561,7 +581,7 @@ func _optionen() -> Array:
 		main.prog.get_or_add("spaet", {}).get_or_add("e", {})["6"] = 1  # der Prüf-Spieler sucht das Schiff im Baum nicht selbst
 	for id in main.funktionen.wuensche.offen():  # vv-mitte: Sachen nur zum Spaß, erst wenn nichts Nützliches billiger ist
 		o.append([main.funktionen.wuensche.preis(id), func():
-			main.funktionen.wuensche.kaufen(id, "Bot")
+			main.funktionen.wuensche.kaufen(id, main._pname(1))
 			neu("Wunsch %s %d" % [id, main.funktionen.wuensche.teile(id)])])
 	if nz <= main.MAX_ZONE:
 		if main.lvl_fehlt(nz) > 0:
@@ -672,12 +692,16 @@ func _waechter() -> void:
 		if waechter_id >= 0:
 			neu("Wächter")
 			print("SIMBOT %.2f Std: Wächter vor Zone %d gefällt nach %.0f s" % [uhr / 3600.0, main.unlocked_zone + 1, uhr - waechter_ab])
+			print("SIMBOT KAMPF Zone %d: Weg dorthin %.0f s, dann Stamm %.0f s, Knoten %.0f s, %d Tricks %.0f s" % [main.unlocked_zone + 1, kampf[0], kampf[1], kampf[2], kampf[4], kampf[3]])
+			kampf = [0.0, 0.0, 0.0, 0.0, 0]
 		waechter_id = -1
 		zustand = "suchen"
 		main.req_buy("zone")  # Update 200: die Hecke ist gleich daneben, da geht ein Mensch sofort durch
 		return
 	if main.waechter.trick.laeuft():  # Update 199: der Trick kostet so viel Zeit wie ein Mensch dafür braucht
 		warte += main.waechter.trick.bot_sekunden()
+		kampf[3] += main.waechter.trick.bot_sekunden()
+		kampf[4] += 1
 		main.waechter.trick.schluss(true)
 		return
 	var ziel_id := waechter_id
@@ -685,13 +709,15 @@ func _waechter() -> void:
 	if not kn.is_empty():
 		ziel_id = int(kn[0])
 	var s: Dictionary = main.specials[ziel_id]
-	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 1.5, 0, 0)
+	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 2.8, 0, 0)
 	if letzter_ort.distance_to(stand) > 3.0:
 		warte += letzter_ort.distance_to(stand) / _tempo()
+		kampf[0 if kampf[1] + kampf[2] == 0.0 else 2] += letzter_ort.distance_to(stand) / _tempo()
 		letzter_ort = stand
 		return
 	_spieler().global_position = stand + Vector3(0, 1, 0)
-	warte += main.tool_cd()
+	warte += main.tool_cd() * AUSWEICHEN
+	kampf[2 if ziel_id != waechter_id else 1] += main.tool_cd() * AUSWEICHEN
 	main.last_hit[1] = 0
 	main.req_chop_special(ziel_id, randf() < KRIT)
 

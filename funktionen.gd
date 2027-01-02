@@ -611,7 +611,7 @@ const SPASS_TIPPS := [
 	["kostuem", "Tipp: Im Kuhkostüm hilft Zählen: links, rechts, links, rechts. Beide zur gleichen Zeit!"],
 	["yeti", "Tipp: Hat der Yeti einen kalten Fuß, dann folge dem roten Wollfaden. An seinem Ende liegt die Socke."],
 	["ufo", "Tipp: Manchmal holt ein Ufo alle Affen ab. Fünf Minuten lang klaut dann niemand euer Holz."],
-	["witzbaum", "Tipp: Es gibt zwölf verrückte Äxte. Jede bekommst du für etwas anderes, zum Beispiel für einen Baum in deinem Bett. In der Schmiede steht, was noch fehlt."],
+	["witzbaum", "Tipp: Es gibt zwölf verrückte Äxte, zum Beispiel für einen Baum in deinem Bett. In der Schmiede steht, was noch fehlt."],
 	["karaoke", "Tipp: Beim Karaoke hält man die langen Balken fest, bis sie zu Ende sind. Dann geben die Frösche mehr Punkte."],
 	["bowling", "Tipp: Beim Bowling rollt der Stamm am besten, wenn der Zeiger in der grünen Mitte steht. Zu fest geworfen läuft er krumm."],
 	["teamtag", "Tipp: Bei Blau gegen Rot zählt nicht nur die Menge. Klopf den Stapel gerade und steck Blumen an."],
@@ -640,14 +640,14 @@ const SPASS_TIPPS := [
 	["konzert", "Tipp: Für das große Konzert dürft ihr euch zwei Lieder aussuchen. Kennt ihr ein Lied aus dem Kapitel, kommt sein Musiker als Vorgruppe."],
 	["trudeband", "Tipp: Wenn die Band auf Tour geht, trägt Trude die Trommeln. Auf ihrem Rücken ist Platz für zwei."],
 	["waldlieder", "Tipp: Lern im Wald bei den Musikern neue Lieder und bring die Noten zur Bühne. Danach spielt die Band sie, und du kannst sie mitspielen."],
-	["bandheld", "Tipp: Neben der Tafel vor der Bühne liegt das Bandbuch. Dort siehst du alle Lieder. Fünf Sterne auf einer ganzen Seite geben Schmuck für dein Instrument."],
+	["bandheld", "Tipp: Im Bandbuch vor der Bühne siehst du alle Lieder. Fünf Sterne auf einer ganzen Seite geben Schmuck für dein Instrument."],
 	["bandheld", "Tipp: Siehst du beim Mitspielen Augen im Dunkeln leuchten? Im Bandbuch steht, wie du jedes Tier hervorlockst."],
 	["buehne", "Tipp: Mit jedem neuen Teil der Bühne holt Fritz vier Lieder aus seiner Notenkiste. Danach könnt ihr sie mitspielen."],
 	["buehne", "Tipp: Jeder Stern an der Notenbahn und beim Konzert zählt für die Bühne. Fritz hängt bald etwas Neues an den Bogen."],
 	["bandheld", "Tipp: Spielst du mit der Band, werfen die Leute Münzen in den Hut vor der Bühne. Wer gut trifft, bekommt mehr, und verschiedene Lieder lohnen sich."],
 	["klangholz", "Tipp: Jedes Instrument spielt sich vor der Bühne anders. Die Harfe läuft über alle Saiten, das Horn hält lange Töne. Probier sie alle aus."],
 	["bandheld", "Tipp: Spielt ihr zusammen in der Band, trefft dieselbe goldene Stelle. Nach vier Mal brennt das Harz bei allen, und das Trinkgeld wird mehr."],
-	["wunschabend", "Tipp: Hält abends jemand vor der Bühne ein Schild hoch? Geh hin und spiel sein Lied. Ab drei Sternen schenkt er euch etwas für die Bühne."],
+	["wunschabend", "Tipp: Hält abends jemand vor der Bühne ein Schild hoch? Spiel sein Lied! Ab drei Sternen schenkt er euch etwas für die Bühne."],
 	["bandheld", "Tipp: Nach jedem Lied der Band stehen drei Knöpfe da: Noch einmal, Aussuchen oder Überrasch uns. Wer zuerst drückt, bestimmt."],
 	["ringnacht", "Tipp: Einmal im Monat ist der Mond riesig. Dann leuchten nachts die Ringe in jedem Stumpf, und jeder klingt anders."],
 	["wegdinge", "Tipp: An den Waldwegen stehen komische Sachen. Fass sie ruhig mehrmals an, beim dritten Mal passiert oft etwas Besonderes."],
@@ -700,24 +700,24 @@ const SPASS_TIPPS := [
 	["bandmehr", "Tipp: Nimm vor der Bühne den Taktstock. Dann singen die Tiere vom Waldrand, und du dirigierst sie."],
 	["bandmehr", "Tipp: Spielt mit der Band, wenn es draußen regnet. Bringt die Töpfe vor der Bühne zum Überlaufen, dann kommt ein Regenbogen."],
 	["bandmehr", "Tipp: Bei Frage und Antwort spielt der Affe an der Bühne etwas vor, und du spielst es nach. Wie viele Runden schaffst du?"],
-	["goldplatten", "Tipp: Spiel ein Lied mit der Band ganz durch und verpass höchstens zwei Scheiben. Dann hängt eine Goldene Schallplatte in deinem Haus, und du kannst sie anhören."],
+	["goldplatten", "Tipp: Spiel ein Lied mit der Band ganz durch und verpass höchstens zwei Scheiben. Dann hängt eine Goldene Schallplatte in deinem Haus."],
 	["glutaxt", "Tipp: Schaffst du zehn Hiebe genau im Takt, glüht deine Axt. Dann klatscht der ganze Wald mit."],
 	["stumpf", "Tipp: Halt [E] an einem Stumpf. Dann reißt der Wurzelhaken ringsum alle Stümpfe heraus und räumt die Stämme weg. Zu zweit reicht er weiter."],
 	["stumpfsitz", "Tipp: Mit [Strg] setzt du dich auf einen Stumpf. Die Axt steckt so lange im Holz, und deine Stämme liegen daneben."],
 	["hutwind", "Tipp: Wenn der Wind deinen Hut nimmt, lauf hinterher. Beim dritten Mal erwischst du ihn. Außer jemand anderes ist schneller."],
-	["tagesbaum", "Tipp: Jeden Tag ist irgendwo im Wald ein Baum geschmückt. Auf der Weltkarte steht, wo."],
+	["tagesbaum", "Tipp: Ab und zu ist irgendwo im Wald ein Baum geschmückt. Dann zeigt ihn dir die Weltkarte."],
 	["wanderer", "Tipp: Kommt dir im Wald jemand Komisches entgegen? Sprich ihn an. Beim nächsten Mal erzählt er weiter."],
-	["wanderer", "Tipp: Jeden Tag kommt ein seltener Besucher durch den Wald. Er bleibt stehen, wenn du nah genug bist."],
+	["wanderer", "Tipp: Ab und zu kommt ein seltener Besucher durch den Wald. Er bleibt stehen, wenn du nah genug bist."],
 	["waldregie", "Tipp: Weht der Wind einen Hut vorbei, dann lauf hinein. Zwei Hüte übereinander gehen auch."],
 	["fern_telefon", "Tipp: In Zone 2 klingelt eine Wurzel. Geh ruhig ran, der ganze Wald möchte dich sprechen."],
 	["fern_maulwurf", "Tipp: In Zone 1 bringt ein Maulwurf Pakete. Er kommt immer am falschen Hügel heraus. Lauf schnell hin und wink!"],
-	["fern_brief", "Tipp: In Zone 2 schreibt ein Baum Briefe. Jeden Tag kommen drei neue Beschwerden über seine Nachbarn."],
+	["fern_brief", "Tipp: In Zone 2 schreibt ein Baum Briefe. Jedes Mal beschwert er sich über andere Nachbarn."],
 	["fern_pilzlift", "Tipp: Stell dich in Zone 3 auf den kleinen Pilz am großen Pilz. Er bringt dich elf Meter nach oben."],
 	["fern_klettern", "Tipp: Auf drei besondere Bäume kannst du hinaufklettern. Sie stehen in Zone 4, 9 und 13. Oben wartet ein Nest."],
 	["fern_windrad", "Tipp: Das Windrad in Zone 5 schläft immer ein. Kitzle es wach und stell dich davor, dann pustet es dich hoch."],
 	["fern_hecken", "Tipp: Schneide in Zone 6 die drei Büsche. Nachts laufen sie herum, und du darfst auf ihnen reiten."],
 	["fern_treibsand", "Tipp: Der Sand in Zone 7 kitzelt. Lauf ruhig hinein, er spuckt dich wieder aus."],
-	["fern_froesche", "Tipp: In Zone 8 singen vier Frösche jeden Tag ein neues Lied. Tipp sie in derselben Reihenfolge an."],
+	["fern_froesche", "Tipp: In Zone 8 singen vier Frösche jedes Mal ein neues Lied. Tipp sie in derselben Reihenfolge an."],
 	["fern_loch", "Tipp: In Zone 8, 10 und 13 gibt es kleine Höhlen. Hinten führt ein Gang zur nächsten."],
 	["gaertner", "Tipp: Im Labyrinth in Zone 10 irrt Gustav herum. Er hat es selbst gepflanzt. Führ ihn hinaus!"],
 	["fern_krimi", "Tipp: In Zone 11 hat jemand einen Kuchen gegessen. Frag alle drei, dann zeig auf den Dieb."],
@@ -746,7 +746,7 @@ const NEUORT_TIPPS := [
 	["laden", "Tipp: Im kleinen Laden kannst du handeln. Ein guter Witz macht Kunden großzügig, zu viel Gier vertreibt sie."],
 	["festwiese", "Tipp: Auf der Festwiese wechseln sich Zirkus und Holzfällerwettkampf ab. Die Tafel dort sagt dir, was als Nächstes kommt."],
 	["rivale", "Tipp: Kasimir von Span gibt gern an. Wer seine Aufgaben schafft, merkt irgendwann, dass er eigentlich nett ist."],
-	["kasduell", "Tipp: Alle paar Camptage fordert Kasimir euch heraus. Wer verliert, trägt bis zum nächsten Mal ein Huhn auf dem Kopf."],
+	["kasduell", "Tipp: Ab und zu fordert Kasimir euch heraus. Wer verliert, trägt danach ein Huhn auf dem Kopf."],
 	["biber", "Tipp: Legt den Bibern Holz hin. Jeden Tag bauen sie ein Stück weiter, bis ein richtiger See mit Fischen da ist."],
 	["seefische", "Tipp: Im Bibersee schwimmen zehn eigene Fische. Bei Regen, bei Nacht und in jeder Jahreszeit kommen andere. Der Schatten verrät, wer da ist."],
 	["rathaus", "Tipp: In jedem Kapitel wählt das Camp einen neuen Bürgermeister im Rathausbaum. Auch ein Huhn darf antreten."],
@@ -781,7 +781,7 @@ const NEUORT_TIPPS := [
 	["schmuckplatz", "Tipp: Auf den acht runden Steinen mit Blumen stellt ihr eigene Sachen auf. Geht nah heran, dann machen sie ihren Trick."],
 	["campwurf", "Tipp: Gerade liegen am Platz Haufen zum Werfen. Fünfzehn Treffer bringen ein Schmuckstück. Pass auf, die Schneemänner und Melonenmänner werfen zurück."],
 	["dorffest", "Tipp: Im Camp gibt es Sommerfest, Laternenfest und Halloween. Wer mitmacht, bekommt ein Andenken für die runden Steine."],
-	["sondertag", "Tipp: Manche Tage sind verrückt: Riesenköpfe, Stummfilm oder Musical. Morgen ist alles wieder normal. Abschalten geht in den Einstellungen unter Komfort."],
+	["sondertag", "Tipp: Manche Tage sind verrückt: Riesenköpfe, Stummfilm oder Musical. Abschalten geht in den Einstellungen unter Komfort."],
 	["dackel", "Tipp: Inspektor Wurst hat jeden Tag einen neuen Fall. Lauf dem Dackel hinterher, er riecht die Spuren schon."],
 	["dackel", "Tipp: Huhn Erna sagt immer das Gegenteil. Das macht sie zu einer sehr guten Zeugin."],
 	["hochzeit", "Tipp: Am Traubogen im Camp kannst du mit einem Freund heiraten. Ein Nein ist auch in Ordnung, dann bleibt ihr Freunde."],
@@ -809,7 +809,7 @@ const NEUORT_TIPPS := [
 	["pizza", "Tipp: In der Köhlerei steht ein Tisch für Pizza. Du darfst wirklich alles darauflegen, sogar einen alten Stiefel."],
 	["erfinder215", "Tipp: Auf der Erfinderbühne lernst du den Beruf Erfinder. Bau eine Maschine und schau, was sie wirklich tut."],
 	["rudi", "Tipp: Pumpel, das Eichhörnchen, hat Schulden. Fast jeden Camptag geht seine Geschichte weiter. Schau unter Was wartet auf dich."],
-	["campstreit", "Tipp: Am Vormittag zanken nördlich vom Feuer oft zwei Leute um ein Ding. Kitzle sie, dann vertragen sie sich."],
+	["campstreit", "Tipp: Zanken sich am Vormittag zwei Leute nördlich vom Feuer? Kitzle sie, dann vertragen sie sich."],
 	["marotten", "Tipp: Jeder Helfer hat eine Marotte. Schau dir die Bewerber auf der Bank an, bevor du einen einstellst."],
 	["campkatze", "Tipp: Fräulein Quer liegt immer dort, wo du gerade hinwillst. Sieh sie genau an, dann kannst du sie streicheln."],
 	["zucht", "Tipp: Aus zwei verschiedenen Samen wächst im Zuchtgarten ein Baum, den es sonst nirgends gibt."],
@@ -833,7 +833,7 @@ func spass_tipps() -> Array:
 	if int(main.unlocked_zone) >= 11:  # Runde 196
 		t.append("Tipp: Bei Kullers Turm in Zone 11 darfst du die Hebel auch umlegen, während er schon rollt.")
 	if tagesding._da():  # Update 168
-		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
+		t.append("Tipp: Ab und zu steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
 	if campbesuch.offen():
 		t.append("Tipp: Wem du im Wald geholfen hast, der besucht dich vielleicht im Camp. Red mit ihm, er hat etwas dabei.")
 	if radiospur.offen():
@@ -1012,7 +1012,8 @@ func nah(n: Node3D, r: float) -> bool:
 ## Freien Platz im Camp suchen: nichts darf ineinander stecken, auch nicht mit den anderen Orten von hier.
 ## Der Host sucht einmal (endgueltig) und merkt sich den Platz in prog.fk_platz: alle sehen dasselbe, auch nach dem Laden.
 ## Bäume auf dem Bauplatz werden gerodet (der Host), der Ewige Hain bleibt frei.
-func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF, grosse := false) -> void:
+## stueck: nach so vielen µs erst im nächsten Bild weiter. INF = alles sofort
+func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF, grosse := false, stueck := INF) -> void:
 	if main.lager_platz(n, p, true):  # Update 132: fester Platz oder freier Bauplatz aus dem Lagerplan
 		return
 	var fest: Array = main.prog.get("fk_platz", {}).get(n.name, [])
@@ -1029,7 +1030,14 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 		var o: Node3D = m.get("node")
 		if o and o != n and o.is_inside_tree():
 			andere.append(o.global_transform * m.PLATZ)
+	if stueck < INF:
+		await get_tree().process_frame
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	if stueck < INF:
+		await get_tree().process_frame
+		alle = alle.filter(func(mi): return is_instance_valid(mi) and mi.mesh and mi.is_visible_in_tree())
+		await get_tree().process_frame
+		alle = alle.filter(func(mi): return is_instance_valid(mi))
 	if grosse:  # lange Stege und Bäche (über 8 m) übersieht _treffer
 		for mi in alle:
 			if mi.mesh and mi.is_visible_in_tree() and not n.is_ancestor_of(mi):
@@ -1043,8 +1051,15 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 	var best := 1e12
 	var wahl := c
 	var dw := 0.0
+	var los := 0  # erster Platz: gleich ins nächste Bild
 	for abst in ringe:
 		for w in 24:
+			if Time.get_ticks_usec() - los > stueck:
+				n.position.y = -60.0  # so lange wieder unter den Boden
+				await get_tree().process_frame
+				los = Time.get_ticks_usec()
+				if main.stationen._tc_n == n and is_same(main.stationen._tc_src, alle):
+					main.stationen._tc_frame = Engine.get_process_frames()  # seine Kisten gelten für die ganze Suche
 			var ang := w * TAU / 24.0
 			var q: Vector3 = c + Vector3(cos(ang), 0, sin(ang)) * float(abst)
 			q.y = 0
@@ -1132,6 +1147,7 @@ func _process(_delta: float) -> void:
 
 # ---------------------------------------------------------------- Spaß-Ecke: gemeinsame Helfer
 
+var sucht := false              # gerade sucht ein Ort seinen Platz
 var _alter := {}                # Modul -> Sekunden im Spiel
 var schritt := 0.0              # handytempo.gd: so viel Zeit ist vergangen, wenn ein ferner Ort nur jedes vierte Bild dran ist
 
@@ -1140,19 +1156,24 @@ var schritt := 0.0              # handytempo.gd: so viel Zeit ist vergangen, wen
 func verstecken(m: Node) -> void:
 	m.node.position.y = -60.0
 	m.node.visible = false
+	m.node.remove_meta("gesetzt")
 
 
 ## Jeden Frame: Platz suchen (Host, einmal, nach t Sekunden, wenn das ganze Camp steht) und dann zeigen
 func setzen(m: Node, t: float) -> void:
 	var n: Node3D = m.node
-	if n.visible:
+	if n.visible or n.has_meta("gesetzt"):  # steht schon, baustellen.gd zeigt ihn erst, wenn er gebaut ist (er blitzte alle 10 s auf und malte die Wiese neu)
 		return
 	_alter[m] = float(_alter.get(m, 0.0)) + (schritt if schritt > 0.0 else get_process_delta_time())
 	var da: bool = main.prog.get("fk_platz", {}).get(n.name, []).size() == 4
 	if multiplayer.is_server():
 		if not da and float(_alter[m]) < t or main.prog.is_empty():
 			return
-		platz(n, m.PLATZ, m.RINGE, true, Vector3.INF, true)
+		if sucht:  # einer nach dem anderen
+			return
+		sucht = true  # am Stück hielt die Suche das Bild 90 ms an, mitten beim Fällen
+		await platz(n, m.PLATZ, m.RINGE, true, Vector3.INF, true, 2000.0)
+		sucht = false
 		var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
 		var hier := [snappedf(n.position.x, 0.01), snappedf(n.position.z, 0.01), snappedf(n.rotation.y, 0.0001), 113]
 		if fp.get(n.name, []) != hier:  # Update 161: auch Orte aus dem Lagerplan melden, sonst sehen Gäste sie nie
@@ -1160,6 +1181,7 @@ func setzen(m: Node, t: float) -> void:
 			main.sync_prog.rpc(main.prog)
 		n.visible = true
 		main.baustellen.wiese_neu = true  # jetzt liegt hier auch Kies
+		n.set_meta("gesetzt", true)
 		pflanzen_neu(n.position)
 	elif da:
 		var f: Array = main.prog.fk_platz[n.name]
@@ -1167,6 +1189,7 @@ func setzen(m: Node, t: float) -> void:
 		n.rotation.y = float(f[2])
 		n.visible = true
 		main.baustellen.wiese_neu = true  # jetzt liegt hier auch Kies
+		n.set_meta("gesetzt", true)
 		pflanzen_neu(n.position)
 
 

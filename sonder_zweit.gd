@@ -78,6 +78,27 @@ func _tu(wer: Array, pfad: String, methode: String, args := [], ort := Vector3.I
 	await _warte(2.0 if ort.is_finite() else 1.0)
 
 
+## Wer Netz-Aufrufe hat, muss auf jedem Rechner gleich heißen, sonst kommen sie nie an
+func netz_orte() -> Array:
+	var l := []
+	for n in main.find_children("*", "", true, false):
+		var s: Script = n.get_script()
+		while s:
+			if "\n@rpc" in s.source_code:
+				l.append(str(main.get_path_to(n)))
+				break
+			s = s.get_base_script()
+	l.sort()
+	return l
+
+
+func _gleiche_orte(gast: int) -> void:
+	var meine := netz_orte()
+	var seine = await _sieht(gast, "netz_orte()")
+	_pruef(seine is Array and seine == meine, "%d Netz-Orte heißen bei %s genauso. Nur hier: %s, nur dort: %s" % [meine.size(), main._pname(gast),
+		meine.filter(func(x): return not x in seine) if seine is Array else [], seine.filter(func(x): return not x in meine) if seine is Array else seine])
+
+
 func _nr(name_: String) -> int:
 	for p in main.players_node.get_children():
 		if p.peer_id != 1 and p.bekannt() and main._pname(p.peer_id) == name_:

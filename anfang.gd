@@ -26,6 +26,7 @@ const FILM_TEXT := [[0.6, "Opa: Die Axt und ich, wir haben alles gefällt."], [6
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 var neu := false            # diese Welt fängt gerade an (startmenu.gd oder --anfang)
+var figur_ms := 0
 var phase := ""             # "", "warten", "figur", "film"
 var baum := -1              # der erste Baum
 var saegt := false          # Figur sägt in der Szene (player.gd)
@@ -315,6 +316,7 @@ func _ausweichen(ich: int) -> void:
 
 func _figur_auf() -> void:
 	phase = "figur"
+	figur_ms = Time.get_ticks_msec()
 	_ausweichen(multiplayer.get_unique_id())
 	_hinstellen(true)
 	var p: Vector3 = main.local_player.global_position
@@ -397,7 +399,7 @@ func _brett_groesse() -> void:
 func _input(event: InputEvent) -> void:
 	if phase != "figur" or not event is InputEventKey:
 		return
-	if event.pressed and event.physical_keycode == KEY_ESCAPE:
+	if event.physical_keycode == KEY_ESCAPE and main.tor.frisch(event) and main.tor.seit(figur_ms) > main.tor.LESEN_MIN:
 		_figur_zu()
 	if not event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_TAB, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
 		get_viewport().set_input_as_handled()

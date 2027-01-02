@@ -127,6 +127,13 @@ func _zeigen(an: bool) -> void:
 		main.play_sfx("klack", null, -12.0, 0.6)
 
 
+## Hinter dem Ladebild (netze.laden): das erste Aufklappen hielt sonst das Bild an
+func vorab() -> void:
+	if wurzel == null and main.local_player:
+		_bauen()
+		fuellen()
+
+
 func _bauen() -> void:
 	wurzel = Control.new()
 	wurzel.name = "Holztafel"
@@ -255,8 +262,7 @@ func _lage() -> void:
 	if fein != schrift_fein:
 		schrift_fein = fein
 		for f in [schrift, schrift_fett]:
-			if f is FontFile:
-				f.oversampling = fein
+			main.ZEICHEN.scharf(f, fein)
 	if vp:
 		var px := Vector2i((GR * s * main.get_window().content_scale_factor).ceil()).clamp(Vector2i(64, 64), Vector2i(2400, 3180))
 		if vp.size != px:

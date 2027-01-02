@@ -109,6 +109,7 @@ func _bilder() -> void:
 	if fk.stumpf.zieht.has(77):
 		fk.stumpf.zieht[77][1] = Time.get_ticks_msec() + 200   # beim Foto ist er mitten im Ruck
 	await _knips("haken", bo + Vector3(3.2, 1.8, 3.2), bo + Vector3(0, 0.8, 0.9))
+	await _meister(ada, hin)
 	var w: Vector3 = fk.stumpf.wegstelle(2, 1.0)
 	main.local_player.global_position = w + Vector3(5, 0.3, 3)
 	hin.call(w + Vector3(1.6, 0, 0), PI / 2)
@@ -120,6 +121,8 @@ func _bilder() -> void:
 	var g: Node = fk.stimmung.guss
 	var heim: Vector3 = g.LP.MITTE
 	main.local_player.global_position = heim + Vector3(260, 0.3, 0)
+	main.set_event.rpc("", 0.0)   # hat es vorhin schon von selbst geregnet, war der Tänzer schon da
+	await _bis("es ist trocken", func(): return not g.nass, 20.0)
 	await _warte(2.0)
 	main.set_event.rpc("regen", 300.0)
 	await _bis("es regnet", func(): return g.nass, 20.0)
@@ -145,6 +148,36 @@ func _bilder() -> void:
 		fk.stimmung.wach.los(ada, art)
 		await _warte(1.2)
 		await _knips("morgen_%d" % art, p + ab.normalized().rotated(Vector3.UP, 0.5) * 3.6 + Vector3(0, 1.7, 0), p + Vector3(0, 0.8, 0))
+
+
+## Adas Meisterschlag, wie ihn ein Freund daneben sieht: ausholen, treffen, der Baum fällt
+func _meister(ada: Node3D, hin: Callable) -> void:
+	var o: Vector3 = fk.stumpf.wegstelle(3, 1.0)
+	var l: Array = main._trees_near(o, 40.0).filter(func(i): return main.t_state[i] == 0 and main.t_size[i] == 2)
+	if l.is_empty():
+		_pruef(false, "kein dicker Baum für den Meisterschlag")
+		return
+	l.sort_custom(func(a, b): return main.tree_pos(a).distance_to(o) < main.tree_pos(b).distance_to(o))
+	var i: int = l[0]
+	var tp: Vector3 = main.tree_pos(i)
+	var d: Vector3 = (o - tp).normalized()
+	var bei: Vector3 = tp + d * (main.tree_r(i) + 1.2)
+	hin.call(bei, atan2(d.x, d.z))
+	main.local_player.global_position = bei + d * 6.0 + Vector3(0, 0.3, 0)
+	await _warte(3.0)
+	var ms_: Node = main.hs.ms
+	ms_.los(77, i)
+	_pruef(ms_.laeufe.has(77), "Adas Meisterschlag läuft beim Freund")
+	var k: Vector3 = bei + d.rotated(Vector3.UP, 1.0) * 4.5 + Vector3(0, 1.8, 0)
+	await _bis("sie holt aus", func(): return not ms_.laeufe.has(77) or ms_.laeufe[77].t > 1.9, 20.0)
+	await _knips("meister_1", k, bei + Vector3(0, 1.3, 0))
+	await _bis("sie schlägt", func(): return not ms_.laeufe.has(77) or ms_.laeufe[77].t >= 3.0, 20.0)
+	main.hs.meister_fx(77, i)
+	main.fell_tree(i, -d)
+	await _knips("meister_2", k, bei + Vector3(0, 1.3, 0))
+	await _warte(0.8)
+	await _knips("meister_3", k + d * 4.0, bei + Vector3(0, 2.0, 0))
+	await _bis("und es ist wieder vorbei", func(): return not ms_.laeufe.has(77), 30.0)
 
 
 func _gleich(wer: Array, ausdruck: String, soll: Variant, was: String) -> void:
@@ -173,6 +206,7 @@ func _host() -> void:
 	await _warte(6.0)
 	var ada := _nr("Ada")
 	var ben := _nr("Ben")
+	await _gleiche_orte(ada)
 	# Fallarten
 	await _gleich([ada, ben], "baeume()", baeume(), "welcher Baum wie fällt und wo der Wald still wird")
 	# ein Platz mit Stümpfen
@@ -191,6 +225,7 @@ func _host() -> void:
 	await _gleich([ada, ben], "stuempfe(%s)" % [gruppe], stuempfe(gruppe), "die Stümpfe")
 	# sitzen mit vollem Rucksack
 	var voll: int = main.bag_cap(ada)
+	main.buffs.get_or_add(ada, {})["monkey"] = 1e9   # sonst klauen zwei Affen ihr in zwei Sekunden zwei Stämme, das gehört zum Spiel
 	main._set_carry_list(ada, range(voll).map(func(_k): return [1, 5.0, 1]))
 	await _sieht(ada, "main.local_player.set(\"global_position\", %s)" % var_to_str(bo + Vector3(0, 0.3, 3.0)))
 	await _warte(2.0)
@@ -220,6 +255,7 @@ func _host() -> void:
 	if cleo == 0:
 		return
 	await _warte(6.0)
+	await _gleiche_orte(cleo)
 	await _gleich([cleo], "hutlage()", hutlage(), "spät dazu, der Hut")
 	await _gleich([cleo], "fk.stumpfsitz.sitzt", fk.stumpfsitz.sitzt, "spät dazu, wer sitzt")
 	await _gleich([cleo], "stuempfe(%s)" % [gruppe], stuempfe(gruppe), "spät dazu, die Stümpfe")

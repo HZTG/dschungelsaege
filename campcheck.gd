@@ -17,9 +17,9 @@ const ERLAUBT := ["Hallenbau", "Laub", "Eichhoernchen", "QuadMesh", "kunden:", "
 	"Arbeiter", "KranArm", "KranLast", "halle:Hebel", "halle:TischTafel", "SternAn", "SternAus"]  # Gelenke und angeschraubte Teile
 
 
-static func pruef(main: Node) -> Array:
+static func pruef(main: Node, um = null, weite := R) -> Array:
 	await main.get_tree().process_frame  # erst abräumen lassen, was gerade neu gebaut wurde (alte Wege)
-	var mitte: Vector3 = main.CENTER
+	var mitte: Vector3 = main.CENTER if um == null else um
 	if main.fab_root:
 		main.fab_root.set_meta("camp_ding", true)  # Fabrik-Halle ist offen und als Ganzes gebaut: Maschinen stehen drin
 	var teile := []  # {mi, g (Ding-Knoten), xf, box (lokal), welt, gw (Welt-Box des Dings), flach}
@@ -36,7 +36,7 @@ static func pruef(main: Node) -> Array:
 		if not mi.is_visible_in_tree() or mi.mesh == null or lose.has(mi):
 			continue
 		var w: AABB = mi.global_transform * mi.get_aabb()
-		if w.size.length() > 40.0 or Vector2(w.get_center().x - mitte.x, w.get_center().z - mitte.z).length() > R:
+		if w.size.length() > 40.0 or Vector2(w.get_center().x - mitte.x, w.get_center().z - mitte.z).length() > weite:
 			continue
 		if (main.players_node and main.players_node.is_ancestor_of(mi)) or (main.piece_root and main.piece_root.is_ancestor_of(mi)):
 			continue  # Spieler und selbst Gebautes

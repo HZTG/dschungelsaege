@@ -37,6 +37,8 @@ var bar_t := 0.0
 var flug_cam: Camera3D
 var credits: CanvasLayer
 var flug_t := -1.0
+var skip: Control             # Brett "halten: überspringen" (lesetor.gd)
+var halten: RefCounted
 var flug_tw: Tween
 
 
@@ -122,6 +124,8 @@ func _build_lanterns() -> void:
 		var n := MeshInstance3D.new()
 		n.mesh = m
 		n.position = lantern_pos(z)
+		if preload("res://zonentor.gd").ART.get(z) == "TorStamm":  # Update 224: der hohle Stamm ist länger, sie stand halb darin
+			n.position.z -= 1.0
 		n.rotation.y = PI  # Lampe haengt zum Weg hin
 		n.set_meta("eigen", true)  # das Glas wechselt den Stoff: netze.gd fasst es nicht zusammen
 		add_child(n)
@@ -174,6 +178,9 @@ func _process(delta: float) -> void:
 		bar_box.visible = bar_t > 0.0 and flug_t < 0.0
 	if flug_t >= 0.0:
 		flug_t += delta
+		skip.setze(halten.anteil())
+		if halten.anteil() >= 1.0:
+			_end_flight()
 
 
 func _mega() -> Dictionary:
@@ -280,7 +287,7 @@ func _welle_tick(delta: float) -> void:
 			lp.push = off.normalized() * 16.0
 			lp.velocity.y = 5.0
 			lp.shake(0.4)
-			main.float_text(lp.global_position + Vector3(0, 2.5, 0), "Weggeschubst! (Springen hilft)", Color(0.85, 0.6, 1.0), 48)
+			main.float_text(lp.global_position + Vector3(0, 2.5, 0), "Weggeschubst! (Springen hilft)", Color(1.0, 0.92, 0.5), 110)  # groß: man fliegt davon weg
 	if k >= 1.0:
 		welle.node.queue_free()
 		welle = {}
@@ -557,10 +564,9 @@ func _build_credits() -> void:
 		l.add_theme_constant_override("outline_size", 8)
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		v.add_child(l)
-	var skip := Label.new()
-	skip.text = "[Leertaste] überspringen"
-	skip.add_theme_font_size_override("font_size", 16)
-	skip.position = Vector2(vs.x - 240, vs.y - 40)
+	halten = main.tor.Halten.new()
+	skip = main.tor.neues_brett("Halten: überspringen" if main.mobile else "[Leertaste] halten: überspringen", 16)
+	skip.position = Vector2(vs.x - 24, vs.y - 48) - Vector2(skip.custom_minimum_size.x, 0)
 	credits.add_child(skip)
 	var tw := v.create_tween()
 	tw.tween_interval(0.1)
@@ -569,9 +575,8 @@ func _build_credits() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if flug_t > 0.8 and event.is_pressed() and (event.is_action("jump") or event.is_action("ui_cancel")):
+	if flug_t >= 0.0 and halten and halten.druck(event, false):
 		get_viewport().set_input_as_handled()
-		_end_flight()
 
 
 func _end_flight() -> void:
