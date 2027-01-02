@@ -12,13 +12,17 @@ extends Node
 ## [F4] überspringt. Nur lokal (jeder Spieler hat sein eigenes Tutorial).
 
 var main: Node
+var lf: Node                # lehrfilm.gd: Filme, Seil und große Tasten der ersten Schritte
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/tutorial.glb"
 const FERTIG := 999
+const LehrFilm := preload("res://lehrfilm.gd")
 const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
+const HILFE_S := 90.0             # so lange an einem Schritt: dann hilft [F4] weiter
+const ERSTE := 11                 # so viele erste Schritte stehen in SCHRITTE vorn
 const LEER_S := 6.0                # so lange darf Holz fehlen (es fällt noch), dann geht es einen Schritt zurück
-const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
-const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
+const RUHE := 150.0               # Sekunden zwischen zwei Hinweisen
+const FRECH_PAUSE := 40.0         # in den ersten Schritten, danach dreimal so lange
 const SEITE := Vector2(600, 800)  # eine Buchseite (buch.gd)
 const HANDY_LINKS := 124.0
 const HANDY_LEISTE := 124.0
@@ -28,30 +32,25 @@ const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfe
 const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Wissen"]
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling, Auslöser (nur bei Hinweisen)]
 const SCHRITTE := [
-	[0, "Na endlich wach! Ich bin Lumi. Hau den Baum um: [Linksklick]!", "baum", "felled", "hacken"],
+	[0, "Na endlich wach! Ich bin Lumi. Beweg die Maus, schau dich um.", "", "schauen", "folgen"],
+	[0, "Und jetzt die Beine: Mit W, A, S und D läufst du.", "", "laufen", "folgen"],
+	[0, "Jetzt du! Hau den Baum um: [Linksklick]!", "baum", "felled", "hacken"],
 	[0, "Geht doch! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
-	[0, "Jetzt der Dicke da! Trau dich, er beißt nicht.", "dick", "dick", "hacken"],
-	[0, "Oh oh, da kommt Opa. Steh gerade und lächle!", "", "opa", "folgen"],
 	[0, "Rucksack voll? Ab in den grünen Kreis am Sägebock!", "muehle", "sold", "verkaufen"],
 	[0, "Schleif die Axt am Amboss mit [E]. Nicht den Finger!", "schmiede", "tool", "zeigen"],
+	[0, "Jetzt der Dicke da! Mit der scharfen Axt geht das ruckzuck.", "dick", "dick", "hacken"],
+	[0, "Oh oh, da kommt Opa. Steh gerade und lächle!", "", "opa", "folgen"],
+	[0, "Bring Holz ins Holzlager. Lauf einfach in den blauen Kreis!", "truhe", "store", "zeigen"],
+	[0, "Mach das Holzlager größer. Geh hin und drück [E]!", "lagerhaus", "ausbau", "zeigen"],
 	[0, "Den Rest schaffst du allein. Hoffe ich. Ich passe auf!", "", "zeit", "hacken"],
-	[1, "Holzlager! Lauf in den blauen Kreis, dann stapelt es sich.", "truhe", "store", "zeigen", "lager"],
 	[1, "Rückenweh? Im Holzlager steht eine Schubkarre. Schieb sie mit [E]!", "karre", "karre", "zeigen", "lager"],
 	[1, "Du hast was Neues gefunden! Schau mit [Tab] in den Rucksack.", "", "inv", "folgen", "fund"],
 	[1, "Der Holzhof steht! Hier kommt jetzt alles Holz an.", "holzhof", "nah", "zeigen", "holzhof"],
 	[1, "Der Hebel hier: Verkaufen oder Einlagern. Such dir was aus.", "hebel", "hebel", "zeigen", "holzhof"],
-	[1, "Liefer auf vielen Wegen, dann gibt es einen Bonus!", "holzhof", "zeit", "zeigen", "holzhof"],
 	[2, "Das ist dein eigener Baum. Nicht fällen! Drück [E] für Upgrades.", "meinbaum", "upgbaum", "zeigen", "geld"],
-	[2, "Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?", "meinbaum", "zeit", "zeigen", "geld"],
 	[2, "Du hast einen freien Punkt! Drück [O] und verteil ihn.", "", "werte", "folgen", "werte"],
-	[2, "In der Baumeisterhütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
-	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln", "werkstatt"],
-	[2, "Ein Juwel! In der Schmiede machst du damit Runen für die Axt.", "schmiede", "nah", "zeigen", "juwel"],
 	[3, "An der Bank warten Bewerber. [E] stellt einen ein.", "bank", "nah", "zeigen", "huette"],
-	[3, "Setz den Helfer irgendwo ab. Genau da arbeitet er dann.", "werkplatz", "nah", "tragen", "helfer"],
 	[4, "Mit [B] baust du Fließbänder. Dann läuft das Holz selbst!", "", "bauen", "folgen", "zone2"],
-	[4, "Der Talentbaum! Für jedes goldene Sägeblatt lernst du hier etwas.", "talent", "nah", "zeigen", "altar"],
-	[4, "Ganz hinten im Wald steht der Mega-Baum. Opa träumt nachts von ihm.", "mega", "zeit", "folgen", "zone3"],
 	[4, "Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.", "buch", "nah", "zeigen", "spaeter"],
 ]
 ## Lumi, wenn etwas schiefgeht. Auslöser siehe _frech_tick
@@ -60,10 +59,12 @@ const FRECH := {
 	"luft": ["Die Luft ist jetzt tot. Der Baum lebt noch.", "Daneben! Der Baum ist das große Ding aus Holz.", "Toll, du hast eine Mücke erschreckt."],
 	"steht": ["Schläfst du? Der Baum ist schon wach.", "Soll ich dir ein Kissen holen?", "Ich zähle bis drei. Eins. Zwei. Zweieinhalb."],
 	"falsch": ["Falsche Richtung! Ich leuchte extra. Hallo?", "Schöner Spaziergang. Das Ziel ist hinter dir.", "Soll ich dir einen Kompass malen?"],
+	"seil": ["Hiergeblieben! Draußen wird's erst nach dem Üben lustig.", "Opa pfeift. Das heißt: umdrehen.", "Hinter dem Seil ist auch nur Wald. Erst üben!"],
+	"taste": ["Das kommt später dran. Eins nach dem anderen!", "Finger weg, das zeig ich dir noch."],
 	"voll": ["Dein Rucksack platzt gleich! Verkauf erst mal was.", "Voll ist voll. Auch wenn du ganz lieb guckst."],
 }
 ## Höchstens so lange wartet ein Schritt, dann geht es von allein weiter (Bedingungen ohne Eintrag: nie)
-const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "freund": 90.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "bauen": 30.0, "inv": 40.0, "werte": 40.0, "nah": 60.0}
+const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "freund": 90.0, "zeit": 10.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "bauen": 30.0, "inv": 40.0, "werte": 40.0, "nah": 60.0}
 const NAH := {"holzhof": 9.0, "meinbaum": 7.0, "buch": 4.0}
 ## Tipps-Buch: Kapitel -> [Überschrift, Text]
 const BUCH := [
@@ -79,7 +80,7 @@ const BUCH := [
 	 ["Holz tragen", "Lauf über die Stämme, dann landen sie in deinem Rucksack."],
 	 ["Stämme werfen [Q]", "Drück [Q] und ein Stamm fliegt nach vorn. Halten wirft mehrere. Freunde können sie aufheben."],
 	 ["Das Camp wächst", "Am Anfang steht fast nur das Lagerfeuer. An jeder Bautafel lässt du mit [E] ein Gebäude bauen. Hämmer mit [E] mit, dann ist es schneller fertig. In jeder neuen Zone kommen Bauplätze dazu."],
-	 ["Was soll ich als Nächstes machen?", "Die Karte rechts oben sagt es dir immer. Darunter steht, wofür du gerade sparst. Im Camp führen dich Pfeile am Boden hin. Die ganze Liste steht auf der Holztafel."],
+	 ["Was soll ich als Nächstes machen?", "Die Karte rechts oben sagt es dir immer. Darunter steht, wofür du gerade sparst. Im Camp führen dich Pfeile am Boden hin. Der drehbare Holzpfeil beim Tipps-Buch zeigt auch dorthin, und Opa hat immer eine Meinung dazu. Die ganze Liste steht auf der Holztafel."],
 	 ["Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen oder von hinten. [F1] blendet alle Anzeigen aus und wieder ein."],
 	 ["Helfer holen dein Holz", "Lass gefälltes Holz einfach liegen. Nach ein paar Sekunden kommen deine freien Helfer, sammeln es ein und verkaufen es für den halben Preis. Selbst tragen bringt mehr. Nachts schlafen sie."],
 	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
@@ -100,7 +101,7 @@ const BUCH := [
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
 	 ["Teamziele", "Jede Woche 3 Ziele für alle zusammen, unten auf der Tafel Wettbewerb. Die Tafel könnt ihr ab Zone 12 bauen. Jedes Ziel gibt allen eine Axttruhe."],
 	 ["Essen", "Früchte liegen unten in der Leiste auf [3] bis [9]. Zahl drücken nimmt eine in die Hand, [Linksklick] isst sie. Brot von Bäckerin Berta gibt mehr Schaden."],
-	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] überspringt."]],
+	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] zeigt meinen letzten Satz noch einmal, [F4] halten überspringt."]],
 	[["Rucksack [Tab]", "Neues hat einen roten Punkt. Oben kannst du suchen: Woher kommt Kohle? Das Ziel oben rechts bringt dich hin."],
 	 ["Alles erklärt", "Halt [Alt] und zeig mit der Maus auf etwas. Dann steht da, was es ist."],
 	 ["Opas Notizbuch [J]", "Ab Zone 3. Ziele für heute, Kapitel, Karte, Rucksack und Freunde in einem Buch."],
@@ -251,6 +252,7 @@ var war_arm := false
 var leer_t := 0.0
 var bau_k := ""            # Baustelle, auf die der Schritt wartet
 var bau_satz := ""
+var holz_holen := false
 var step_t := 0.0
 var weiter := false
 var ziel := Vector3.INF
@@ -259,6 +261,12 @@ var ziel_t := 0.0
 var spur_t := 0.0
 var gesagt := ""           # Lumis letzter Satz nach dem Tutorial
 var warten: Array = []     # der nächste, wenn der fertig gelesen ist
+var lese_t := 0.0          # so lange steht der Satz sichtbar da
+var getan := false         # Schritt erledigt, der Satz aber noch nicht gelesen
+var letzter := ""          # Lumis letzter Satz, [F4] zeigt ihn wieder
+var f4_ms := -1
+var brett: Control         # "[E] Weiter", füllt sich (lesetor.gd)
+const TALK_S := 10.0
 var talk_t := 0.0          # nach dem Tutorial: Sprechtafel so lange
 # ---- Welt
 const RAND := Color(0.45, 0.28, 0.12)
@@ -356,6 +364,9 @@ func _migrieren() -> void:
 func von_vorn() -> void:
 	main.tut_flags.clear()
 	_migrieren()
+	if int(main.cfg.tut) >= basis or not (main.cfg.tutg as Array).is_empty():
+		main.cfg.tutk = true
+	lf.neu()
 	main.cfg.tut = 0
 	main.cfg.tutg = []
 	hinweis = -1
@@ -405,9 +416,64 @@ func tut_merken() -> int:
 	return gast_tut if gast != "" and int(main.cfg.tut) < basis else int(main.cfg.tut)
 
 
+## [F4] tippen: Lumis letzten Satz noch einmal zeigen. Halten: überspringen. Am Handy ist es ein eigener Knopf unter [Mehr], der springt gleich
+func f4(an: bool) -> void:
+	if main.mobile:
+		if an and not fertig():
+			ueberspringen()
+	elif an:
+		f4_ms = Time.get_ticks_msec()
+	elif f4_ms >= 0:
+		f4_ms = -1
+		nochmal()
+
+
+func _f4_tick() -> void:
+	if f4_ms >= 0 and not fertig() and main.tor.seit(f4_ms) >= main.tor.HALTEN_S:
+		f4_ms = -1
+		ueberspringen()
+
+
+## Weggedrückt oder verpasst: den letzten Satz wieder zeigen (auch Tipp auf die Ziel-Karte am Handy)
+func nochmal() -> void:
+	if not fertig():
+		if gelesen():
+			shown = -1
+	elif letzter != "":
+		_sagen(letzter, "")
+		talk_t = TALK_S
+	else:
+		main.notify_local("Alle Tipps stehen im Buch am Lagerfeuer.")
+
+
+## Stand der Satz lange genug da?
+func gelesen() -> bool:
+	return lese_t >= main.tor.lesezeit(tafel_text.get_total_character_count()) if tafel_text else true
+
+
+## Ein Druck auf "weiter": der erste zeigt den ganzen Satz, zu früh wackelt nur das Brett
+func _darf_weiter() -> bool:
+	if tafel_text == null or not tafel.visible:
+		return true
+	if tafel_text.visible_ratio < 1.0:
+		tafel_text.visible_ratio = 1.0
+		return false
+	if not gelesen():
+		main.tor.stups(brett)
+		return false
+	return true
+
+
 func ueberspringen() -> void:
 	if hinweis >= 0:  # nur diesen einen Hinweis
 		_geschafft(schritt())
+		return
+	if not darf_weg():  # wer das Spiel noch nicht kennt, lässt höchstens den Schritt aus, an dem er hängt
+		if step_t > HILFE_S:
+			_geschafft(schritt())
+		else:
+			frech_ab = 0.0
+			frech("taste")
 		return
 	_alles_gesehen()
 	main._save_settings()
@@ -415,6 +481,16 @@ func ueberspringen() -> void:
 
 
 ## [E] bei Lumi: nur bei Pausen und Info-Sätzen (sonst würde sie das [E] an Stationen schlucken)
+## Bei den ersten Schritten bezahlt Opa Schmiede, Holzlager und dessen ersten Ausbau (baustellen.gd, lagerhaus.gd)
+func opa_zahlt(k: String) -> bool:
+	return lf != null and lf.opa_zahlt(k)
+
+
+## Die ganze Einführung auslassen: nur wer sie schon einmal hinter sich hat (oder bei einem Freund spielt)
+func darf_weg() -> bool:
+	return main.mobile or not lf.voll() or bool(main.cfg.get("tutk", false))
+
+
 func will_e() -> bool:
 	return not fertig() and main.lumi_near() and str(schritte[schritt()][3]) == "zeit"
 
@@ -428,7 +504,9 @@ func lumi_prompt() -> String:
 ## Lumi angesprochen (Klick oder [E]). true = im Tutorial erledigt
 func reden() -> bool:
 	if fertig():
-		return false
+		return talk_t > 0.0 and not _darf_weiter()
+	if not _darf_weiter():
+		return true
 	if str(schritte[schritt()][3]) == "zeit":
 		weiter = true
 	else:
@@ -447,6 +525,7 @@ func sagen(txt: String) -> void:
 		return
 	_sagen(txt, "")
 	gesagt = txt
+	letzter = txt
 	main.meld.merken("lumi", "Lumi", tr(txt), true)
 	talk_t = main.meld.lesezeit(tr(txt).length())
 	main.play_sfx("coin", null, -10.0, 2.2)
@@ -456,11 +535,16 @@ func sagen(txt: String) -> void:
 
 func bauen() -> void:
 	if main.mobile:
-		schritte = HANDY_SCHRITTE + SCHRITTE.slice(1, 4) + [HANDY_RENNEN] + SCHRITTE.slice(4, 7) + [HANDY_SICHT] + SCHRITTE.slice(7)
+		schritte = HANDY_SCHRITTE + SCHRITTE.slice(3, 4) + [HANDY_RENNEN] + SCHRITTE.slice(4, ERSTE) + [HANDY_SICHT] + SCHRITTE.slice(ERSTE)
 		kapitel = ["Am Handy"] + KAPITEL
 		kurz = ["Handy"] + KURZ
 		buch = [HANDY_BUCH] + BUCH
 	basis = schritte.filter(func(d): return d.size() < 6).size()
+	lf = LehrFilm.new()
+	lf.name = "LehrFilm"
+	lf.main = main
+	lf.tu = self
+	add_child(lf)
 	alles = "--tutlauf" in OS.get_cmdline_user_args()
 	pult = Node3D.new()
 	pult.name = "TippsPult"
@@ -586,8 +670,16 @@ func _tafel_bauen() -> void:
 	tafel_fuss.add_theme_color_override("font_color", Color(0.42, 0.29, 0.15))
 	tafel_fuss.add_theme_constant_override("outline_size", 0)
 	tafel_fuss.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	inner.add_child(tafel_fuss)
+	tafel_fuss.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var unten := HBoxContainer.new()
+	unten.add_theme_constant_override("separation", 12)
+	unten.add_child(tafel_fuss)
+	brett = main.tor.neues_brett("Weiter" if main.mobile else "[E] Weiter", 20 if main.mobile else 16, reden if main.mobile else Callable())
+	brett.visible = false
+	unten.add_child(brett)
+	inner.add_child(unten)
 	main.ui_root.add_child(tafel)
+	lf.bauen()
 
 
 func _sagen(txt: String, fuss: String) -> void:
@@ -597,11 +689,20 @@ func _sagen(txt: String, fuss: String) -> void:
 	tafel_text.visible_ratio = 0.0
 	tafel_fuss.text = fuss
 	tafel_fuss.visible = fuss != ""
+	lese_t = 0.0
 	neu_t = 2.5
 
 
 ## Tippt den Satz, lässt den Rand bei einem neuen Satz golden leuchten und schiebt die anderen Anzeigen oben darunter
 func _tafel_tick(delta: float) -> void:
+	_f4_tick()
+	if tafel.is_visible_in_tree():  # nur was man sieht, kann man lesen: hinter Fenstern und Filmen steht die Zeit
+		lese_t += delta
+	var halt := 0.0 if f4_ms < 0 or fertig() else clampf((main.tor.seit(f4_ms) - 0.2) / (main.tor.HALTEN_S - 0.2), 0.0, 1.0)
+	brett.visible = halt > 0.0 or not fertig() and bau_k == "" and frech_t <= 0.0 and str(schritte[schritt()][3]) == "zeit" and (main.mobile or main.lumi_near())
+	if brett.visible:
+		brett.text = "Überspringen" if halt > 0.0 else "Weiter" if main.mobile else "[E] Weiter"
+		brett.setze(halt if halt > 0.0 else clampf(lese_t / main.tor.lesezeit(tafel_text.get_total_character_count()), 0.0, 1.0))
 	if tafel.visible:
 		neu_t = maxf(0.0, neu_t - delta)
 		var puls := absf(sin(neu_t * 5.0)) if neu_t > 0.0 else 0.0
@@ -714,8 +815,10 @@ func _process(delta: float) -> void:
 	else:
 		_schritt_tick(delta)
 	_frech_tick(delta)
-	_lehr_tick(delta)
+	if not lf.laeuft:  # im Film führt ihn lehrfilm.gd
+		_lehr_tick(delta)
 	_tafel_tick(delta)
+	lf.tick(delta)
 
 
 func _alles_weg() -> void:
@@ -744,6 +847,13 @@ func _schritt_tick(delta: float) -> void:
 	var d: Array = schritte[i]
 	var bed: String = d[3]
 	bau_k = main.baustellen.fehlt(str(d[2]))
+	if shown != i and (shown != -2 or bau_k == ""):
+		step_t = 0.0
+		lf.geld_ab = main.money
+	lf.hilfe(bed)
+	if not arm() and lf.dran(bed, str(d[2]), delta):
+		main.tut_fee.visible = false
+		return
 	if bau_k != "":  # Update 149: das Gebäude dafür muss erst gebaut werden
 		_bau_tick(delta)
 		return
@@ -752,6 +862,7 @@ func _schritt_tick(delta: float) -> void:
 		war_arm = arm()
 		step_t = 0.0
 		weiter = false
+		getan = false
 		ziel_baum = -1
 		ziel_t = 0.0
 		ab_yaw = main.local_player.yaw
@@ -759,21 +870,24 @@ func _schritt_tick(delta: float) -> void:
 		ab_sicht = main.touch.ansicht() if main.touch else 0
 		_sagen(_satz(), _fuss())
 		main.play_sfx("coin", null, -10.0, 2.2)
-	step_t += delta
 	main.tut_fee.visible = true
 	tafel.visible = main.overlay_kind == "" and not _schmiedet()
+	if tafel.is_visible_in_tree():  # hinter einem Fenster oder Film läuft kein Schritt von allein ab
+		step_t += delta
 	ziel_t -= delta
 	if ziel_t <= 0.0:
 		ziel_t = 0.25
 		ziel = ziel_pos(str(d[2])) if not war_arm else Vector3.INF
 	_lumi_fliegen(delta)
-	if _erfuellt(bed, str(d[2])):
+	getan = getan or _erfuellt(bed, str(d[2]))
+	if getan and (gelesen() or not tafel.visible):  # schneller als der Satz: er bleibt stehen, bis man ihn lesen konnte
 		_geschafft(i)
 		return
 	leer_t = leer_t + delta if _ohne_holz(bed) >= 0 else 0.0
 	if leer_t > LEER_S:
 		leer_t = 0.0
 		main.tut_flags.erase("felled")
+		holz_holen = bed == "store" or holz_holen  # verkauft hat man schon, jetzt fehlt Holz fürs Lager
 		setze(_ohne_holz(bed))
 
 
@@ -783,16 +897,23 @@ func _ohne_holz(bed: String) -> int:
 		return _nr("felled")
 	if bed == "sold" and int(main.carry.get(main._my_id(), 0)) == 0 and not main.kreise._karre_voll():
 		return _nr("carry")
+	if bed == "store" and int(main.carry.get(main._my_id(), 0)) == 0 and bau_k == "":
+		return _nr("carry")
 	return -1
 
 
 func _fuss() -> String:
 	var i := schritt()
-	return "Lumi  %d/%d   ·   [F4] überspringen" % [i + 1, basis] if i < basis else "Lumi   ·   [F4] überspringen"
+	if i < basis and not darf_weg():
+		return "Lumi  %d/%d" % [i + 1, basis]
+	return tr("Lumi  %d/%d   ·   [F4] nochmal, halten: überspringen") % [i + 1, basis] if i < basis else "Lumi   ·   [F4] nochmal, halten: überspringen"
 
 
 func _geschafft(i: int) -> void:
+	letzter = _satz()
 	if i < basis:
+		lf.lohn(str(schritte[i][3]))
+		holz_holen = holz_holen and str(schritte[i][3]) != "store"
 		main.cfg.tut = i + 1 if i + 1 < basis else FERTIG
 	else:
 		_gesehen().append(_schluessel(schritte[i]))
@@ -812,7 +933,7 @@ func _hinweis_suchen(delta: float) -> void:
 	ruhe_t -= delta
 	if main.meld._waechter_nah():
 		ruhe_t = maxf(ruhe_t, 20.0)  # auch nicht in der Sekunde, in der er fällt
-	if (ruhe_t > 0.0 or not main.meld.frei() or main.hud2.quests.ziel.get("id", "") == "zone") and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
+	if (ruhe_t > 0.0 or not main.meld.frei() or (main.hud2.quests and main.hud2.quests.ziel.get("id", "") == "zone")) and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
 		return
 	ruhe_t = maxf(ruhe_t, 1.0)
 	for i in range(basis, n()):
@@ -898,14 +1019,16 @@ func _frech_tick(delta: float) -> void:
 
 
 func frech(k: String) -> void:
-	if frech_ab > 0.0 or tafel == null:
+	if frech_ab > 0.0 or tafel == null or (not fertig() or talk_t > 0.0) and not gelesen():  # nicht mitten in einen Satz hinein
 		return
 	var l: Array = FRECH[k]
 	frech_nr[k] = int(frech_nr.get(k, -1)) + 1
 	var satz: String = l[int(frech_nr[k]) % l.size()]
 	frech_ab = FRECH_PAUSE * (1.0 if int(main.cfg.tut) < basis else 3.0)
 	if fertig():
+		var merk := letzter  # [F4] soll den Tipp zeigen, nicht die Frechheit
 		sagen(satz)
+		letzter = merk
 	else:
 		_sagen(satz, "Lumi")
 		frech_t = 4.5
@@ -930,7 +1053,7 @@ func _bau_tick(delta: float) -> void:
 
 
 func _erfuellt(bed: String, zk: String) -> bool:
-	if step_t > float(ZEIT_MAX.get(bed, 1e9)):
+	if step_t > float(ZEIT_MAX.get(bed, 1e9)) and (bed in ["opa", "zeit"] or not lf.voll()):  # Update 225: bei den ersten Schritten zählt nur, was man wirklich gemacht hat
 		return true
 	var lp = main.local_player
 	var me: int = main._my_id()
@@ -952,13 +1075,15 @@ func _erfuellt(bed: String, zk: String) -> bool:
 		"opa":
 			return main.beute.aexte_von(main._pname(me)).any(func(x): return int(x.m) == main.beute.OPA_M) and not main.film.an
 		"carry":
-			return int(main.carry.get(me, 0)) > 0 or main.tut_flags.get("sold", false)
+			return int(main.carry.get(me, 0)) > 0 or main.tut_flags.get("sold", false) and not holz_holen
 		"sold":
 			return main.tut_flags.get("sold", false)
 		"tool":
 			return main.tool_level >= 1
 		"store":
 			return main.wood_store > 0
+		"ausbau":
+			return main.funktionen.lagerhaus.stufe() >= 1
 		"inv":
 			return main.overlay_kind == "inventar" or main.overlay_kind == "rucksack3d"
 		"werte":
@@ -1014,6 +1139,8 @@ func ziel_pos(k: String) -> Vector3:
 			return best
 		"karre":
 			return main.holz2.stand_pos() if main.holz2 else Vector3.INF
+		"lagerhaus":
+			return main.station_pos.get("truhe", Vector3.INF)
 		"schmiede":  # Update 201: genau auf den Amboss, sonst schwebt der Pfeil über dem Dach und man steht vor dem Waffen-Regal
 			if main.schmiede2 and main.schmiede2.st:
 				return main.schmiede2.st.global_transform * main.schmiede2.P_AMBOSS
@@ -1114,6 +1241,8 @@ func _fertig_tick(delta: float) -> void:
 			main.meld.gelesen("Lumi", tr(gesagt))
 	elif talk_t <= 0.0 and not warten.is_empty() and main.overlay_kind == "":
 		sagen(warten.pop_front())
+	if main.mobile and not tisch and gelesen() and talk_t < 4.0 and not main.interact.ziel.is_empty():
+		talk_t = 0.0  # Handy: Sprechblasen und Hinweise der Leute lägen sonst unter Lumis Tafel
 	tafel.visible = talk_t > 0.0 and main.overlay_kind == "" and not tisch
 
 
@@ -1126,7 +1255,7 @@ func _lehr_modus() -> String:
 
 
 func _lehr_tick(delta: float) -> void:
-	lehr.visible = true
+	lehr.visible = not main.film.an  # Opas Szene: sonst steht er vor der Kamera
 	var lp = main.local_player
 	var p: Vector3 = lp.global_position
 	var modus := _lehr_modus()
@@ -1772,7 +1901,7 @@ func selbsttest() -> Array:
 	var f := []
 	if tafel_text and tafel_text.custom_minimum_size.x < 300.0:
 		f.append("Lumis Tafel hat keine feste Textbreite, sie wird haushoch")
-	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "werte", "karre", "hebel", "upgbaum", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht", "freund"]
+	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "ausbau", "inv", "werte", "karre", "hebel", "upgbaum", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht", "freund"]
 	for d in GAST_SCHRITTE:
 		if d[1].split(" ", false).size() > 12 or not d[3] in bed_ok:
 			f.append("gast " + d[1])
@@ -1854,7 +1983,19 @@ func selbsttest() -> Array:
 	_hinweis_suchen(0.1)
 	if hinweis != basis or fertig():
 		f.append("hinweis %d" % hinweis)
+	var satz_b := _satz()
 	_geschafft(basis)
+	if tafel:  # Update 224: nicht aus Versehen weg, und [F4] holt ihn wieder
+		tafel.visible = true
+		nochmal()
+		if letzter != satz_b or talk_t != TALK_S or tafel_text.text != main._tut_bbcode(satz_b):
+			f.append("letzter Satz kommt nicht wieder")
+		if not reden() or not reden() or tafel_text.visible_ratio < 1.0:
+			f.append("Lumis Satz ist mit zwei Drückern weg")
+		lese_t = 99.0
+		if reden():
+			f.append("Lumis Satz geht nach dem Lesen nicht weiter")
+		talk_t = 0.0
 	ruhe_t = 0.0
 	_hinweis_suchen(0.1)
 	if hinweis != basis + 1:

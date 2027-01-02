@@ -10,7 +10,8 @@ const WICHTIG_AB := 1.0    # Käufe unter diesem Wert sind Kleinkram, der steht 
 const DA := 7.0            # so nah gilt man als angekommen
 const NAH := 45.0          # Entdeckungen erst, wenn man fast davor steht
 ## Lumis Schritte in kurz (Bedingung aus tutorial.SCHRITTE). Ihr Satz steht nur oben auf ihrer Tafel, nie noch einmal hier.
-const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", "Sammle die Stämme ein"], "sold": ["st_muehle", "Verkauf das Holz"],
+const LUMI := {"schauen": ["fee", "Schau dich um"], "laufen": ["fee", "Lauf ein Stück"], "ausbau": ["st_holzlager", "Mach das Holzlager größer"],
+	"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", "Sammle die Stämme ein"], "sold": ["st_muehle", "Verkauf das Holz"],
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
 	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"],
 	"dick": ["tool0", "Fäll den dicken Baum"], "opa": ["opa", "Warte auf Opa"], "hebel": ["st_holzlager", "Stell den Hebel"], "nah": ["fee", "Schau dir das an"],
@@ -318,7 +319,9 @@ func bauen() -> void:
 		kasten.mouse_filter = MOUSE_FILTER_STOP
 		kasten.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and modulate.a > 0.5:
-				tippen())
+				tippen()
+				if not zu() and main.tutor:  # aufgeklappt: Lumis letzter Satz kommt mit
+					main.tutor.nochmal())
 
 
 ## [Balken, Schrift darauf]
@@ -696,7 +699,7 @@ func posen(liste: Array) -> void:
 		m.notify_local("Ein Affe klaut Holz am Lager!")])
 	liste.append(["hinweis", func():  # Update 197: Lumi zeigt etwas, das große Ziel bleibt stehen
 		lage.call(3, 4, 900.0, 4, 999, 0)
-		m.tutor.setze(m.tutor.n() - 12)
+		m.tutor.setze(m.tutor.basis)
 		m._pose(m.FIRE_POS + Vector3(0, 0.3, 11), m.FIRE_POS + Vector3(0, 1.5, 0), -0.05)
 		await get_tree().create_timer(3.0).timeout])
 	liste.append(["kaufen", func():

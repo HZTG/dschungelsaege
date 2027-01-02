@@ -104,10 +104,10 @@ func _suchen(cam: Camera3D) -> void:
 			soll[k[1]] = true
 	for b in soll:
 		if not an.has(b):
-			an[b] = {"a": 0.0, "i": 0, "v": Vector2.INF, "key": "", "r": Rect2()}
+			an[b] = {"a": 0.0, "da": 0.0, "i": 0, "v": Vector2.INF, "key": "", "r": Rect2()}
 	for b in an:
 		an[b].zu = not soll.has(b)
-		if not an[b].zu:
+		if not an[b].zu and not _haelt(b):
 			brabbeln.neu(b, b.global_position.distance_to(cam.global_position))
 
 

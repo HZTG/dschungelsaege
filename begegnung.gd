@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 	if next_t > 0.0:
 		return
 	next_t = randf_range(35.0, 75.0)
-	if main.overlay_kind == "" and not main.build_mode:
+	if main.overlay_kind == "" and not main.build_mode and not main.tutor.lf.voll():
 		_start(pl)
 
 

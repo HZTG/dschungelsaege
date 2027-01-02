@@ -93,7 +93,7 @@ func _process(delta: float) -> void:
 		uhr.queue_redraw()
 	_erklaeren()
 	if leiste:
-		leiste.visible = not main.build_mode and main.overlay_kind != "tippbuch"  # dort liegen die Lesezeichen
+		leiste.visible = not main.build_mode and main.overlay_kind != "tippbuch" and not _uebt()  # dort liegen die Lesezeichen
 		if not main.mobile:  # dort durchsichtig, siehe _bau()
 			leiste.modulate.a = move_toward(leiste.modulate.a, leiste_a, delta * 1.5)
 			if leiste.modulate.a > 0.0 and malen:
@@ -296,10 +296,15 @@ func _ort_tick() -> void:
 	uhr.offset_bottom = y + 33.0
 
 
+## Die allerersten Schritte am PC: diese Fenster sind noch zu (lehrfilm.gd), also stehen ihre Knöpfe auch nicht da
+func _uebt() -> bool:
+	return not main.mobile and main.tutor != null and main.tutor.lf != null and main.tutor.lf.voll()
+
+
 ## Der Gastgeber sieht unten links seinen Code zum Einladen, aber nur in den ersten Minuten und solange er allein ist.
 ## Danach steht er im Pausenmenü (main._invite_row).
 func _code_zeile() -> void:
-	code_lbl.visible = not main.mobile and t0 < CODE_S and not main.build_mode and multiplayer.is_server() and main.players_node.get_child_count() < 2
+	code_lbl.visible = not _uebt() and not main.mobile and t0 < CODE_S and not main.build_mode and multiplayer.is_server() and main.players_node.get_child_count() < 2
 	if not code_lbl.visible:
 		return
 	var code: String = main.einladen.mein_code()

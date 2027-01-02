@@ -167,6 +167,8 @@ const KNOPF := [
 	["mit \\[WASD\\]", "mit dem Joystick", "with \\[WASD\\]", "with the joystick"],
 	["\\s*\\[Tab\\] zu\\b", " ", "\\s*\\[Tab\\] (?:to close|close|closes)\\b", " "],
 	["Schließen:?  (?:\\[E\\]|Esc  oder  \\[?E\\]?)", "Schließen", "(Close|Shut):?  (?:\\[E\\]|Esc  or  \\[?E\\]?)", "$1"],
+	["\\[F4\\] zeigt meinen letzten Satz noch einmal, \\[F4\\] halten überspringt", "[Mehr > Überspringen] macht Schluss", "\\[F4\\] shows my last line again, hold \\[F4\\] to skip", "[More > Skip] ends it"],
+	["\\[F4\\] nochmal, halten: überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] again, hold: skip", "Skip: under [More]"],
 	["\\[F4\\] überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] skip(?!s)", "Skip: under [More]"],
 	[" \\(oder Leertaste\\)", "", " \\(or (?:the )?(?:space ?bar|Space)\\)", ""],
 	["\\[Leertaste\\] überspringen|\\[Leertaste\\] oder \\[Esc\\]", "[Weiter]", "\\[Space\\] (?:to )?skip|\\[Space\\] or \\[Esc\\]", "[Next]"],

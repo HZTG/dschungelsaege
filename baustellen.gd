@@ -79,7 +79,7 @@ const BAU := {
 const SPASS := ["wippe", "karussell", "klausi", "elefant"]
 const KREIS := {"hof": "Holzhof", "truhe": "Lagerhalle", "auktion": "Markthalle", "hafen": "hafen"}  # Kreis (kreise.gd) -> Platz
 ## Ziel im Tutorial -> Baustelle
-const TUT := {"schmiede": "schmiede", "truhe": "lager", "karre": "lager", "holzhof": "holzhof", "hebel": "holzhof", "erfinder": "erfinder",
+const TUT := {"schmiede": "schmiede", "truhe": "lager", "lagerhaus": "lager", "karre": "lager", "holzhof": "holzhof", "hebel": "holzhof", "erfinder": "erfinder",
 	"werkbank": "werkstatt", "bank": "huette", "werkplatz": "huette", "talent": "altar"}
 const TAFELN := 3          # Update 178: so viele Bautafeln und Baustellen stehen höchstens gleichzeitig da, die nächste kommt, wenn ein Gebäude steht
 const STAFFEL := [3, 4]
@@ -92,6 +92,7 @@ const NAH := 90.0
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
+var schau := {}            # Update 225: im Hauptmenü das Gebaute aus deiner letzten Welt (menuebuehne.gd), im Spiel leer
 var alle := false          # Prüfungen und Bilder: alles steht schon
 var stellen := {}          # Schlüssel -> {n, art, ...}: Tafel oder Baustelle in der Welt
 var name_zu := {}          # Name im Lagerplan -> Schlüssel in BAU
@@ -127,7 +128,39 @@ func _init() -> void:
 # ---------------------------------------------------------------- Stand
 
 func _gebaut() -> Dictionary:
-	return main.prog.get("gebaut", {})
+	return schau if main.menue_camp and not main.in_game else main.prog.get("gebaut", {})
+
+
+## Hauptmenü: dein Camp, wie es im Spielstand steht. d = Spielstand
+func im_menue(d: Dictionary) -> void:
+	var p: Dictionary = d.get("prog") if d.get("prog") is Dictionary else {}
+	schau = {}
+	if p.get("gebaut") is Dictionary:
+		schau = p.gebaut.duplicate()
+	else:  # Welt von vor Update 149, wie _migrieren
+		for k in BAU:
+			if int(BAU[k][1]) < int(d.get("zone", 1)):
+				schau[k] = true
+	main.menue_camp = true
+	_flaechen()
+	_verstecken()
+	_gang(1000000000)
+	_bock()
+	main.schilder.setzen()
+	var stufen: Dictionary = p.get("st_lvl") if p.get("st_lvl") is Dictionary else {}
+	for st in main.stationen.tische:
+		main.stationen._deko(st, clampi(int(stufen.get(st, 1)), 1, main.stationen.MAX_STUFE))
+
+
+## Jetzt gilt die echte Welt. Was zu viel versteckt war, deckt _abgleich auf
+func _menue_ende() -> void:
+	main.menue_camp = false
+	schau = {}
+	zu_flaechen = []
+	letzte_zone = -1
+	suche_nr = 0
+	suche_in = 0.0
+	main.stationen.auffrischen()
 
 
 func offen() -> Dictionary:
@@ -153,11 +186,13 @@ func zu_bei(p: Vector3, rand := 0.3) -> bool:
 
 
 func preis(k: String) -> float:
+	if main.tutor and main.tutor.opa_zahlt(k):
+		return 0.0
 	return maxf(20.0, snappedf(main.zone_preis_fest(BAU[k][1]) * float(BAU[k][2]), 10.0))
 
 
 func dauer(k: String) -> float:
-	return 20.0 if k == "schmiede" else minf(60.0 + 12.0 * int(BAU[k][1]), 180.0)
+	return 20.0 if k == "schmiede" or main.tutor and main.tutor.opa_zahlt(k) else minf(60.0 + 12.0 * int(BAU[k][1]), 180.0)
 
 
 ## Ausbau einer Station auf Stufe n
@@ -361,6 +396,8 @@ func fertig_fx(k: String, n: int) -> void:
 func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.prog.is_empty():
 		return
+	if main.menue_camp:
+		_menue_ende()
 	if multiplayer.is_server():
 		_host(delta)
 	else:
@@ -488,6 +525,10 @@ func _abgleich() -> void:
 	for k in soll:
 		if not stellen.has(k):
 			stellen[k] = _neu(k, soll[k])
+		if stellen[k].has("preis"):  # Opa zahlt nur, so lange man übt
+			var was: String = main.fmt(preis(k)) + " " + tr("Geld") if preis(k) > 0.0 else tr("Opa zahlt!")
+			if stellen[k].preis.text != was:
+				_text(stellen[k].preis, was, 2.0, 0.38)
 	if not main.film.an:  # steht schon, aber ohne eigenes fertig_fx (Kreativ-Modus beim Mitspieler): aufdecken
 		for k in versteckt.keys():
 			if steht(k) and not filme.any(func(e): return e[0] == k):
@@ -735,7 +776,7 @@ func _neu(k: String, art: String) -> Dictionary:
 	_schrift(tafel, titel(k), Vector3(0, 1.98, -0.112), 2.0, 0.36)
 	if art == "leer":
 		_schrift(tafel, str(BAU[k][4]), Vector3(0, 1.64, -0.112), 2.0, 0.22, Color(0.35, 0.22, 0.1))
-		s["preis"] = _schrift(tafel, main.fmt(preis(k)) + " " + tr("Geld"), Vector3(0, 1.26, -0.112), 2.0, 0.38, Color(0.12, 0.42, 0.1))
+		s["preis"] = _schrift(tafel, "", Vector3(0, 1.26, -0.112), 2.0, 0.38, Color(0.12, 0.42, 0.1))
 		_absperrung(n, b, t, tl)
 		var xb := []  # Update 159: Balken zeigen, wie groß das Haus wird
 		for r in [[b - 1.6, t * 0.5 - 0.8, 0.0], [t - 1.6, b * 0.5 - 0.8, PI / 2]]:
@@ -1163,6 +1204,8 @@ func prompt(t: Array) -> String:
 		return ""
 	if main.money < preis(k):
 		return "%s: es fehlen noch %s Geld" % [tr(titel(k)), main.fmt(preis(k) - main.money)]
+	if preis(k) <= 0.0:
+		return "[E] %s bauen lassen (Opa zahlt)" % tr(titel(k))
 	return "[E] %s bauen lassen für %s" % [tr(titel(k)), main.fmt(preis(k))]
 
 

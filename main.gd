@@ -536,6 +536,8 @@ var zunft: Node  # Update 113: zunft.gd (Rollen-Karriere, Abzeichen, Zunft-Tafel
 var handwerk: Node  # Update 113: handwerk.gd (Axt zurückrufen, Riesenbäume, Kettensägen-Pflege, Handgriffe)
 var campleben: Node  # Update 114: campleben.gd (Stammkunden, Feierabend am Feuer, Nachtleben, Abschied beim Neustart)
 var helfer2: Node  # Update 106: helfer2.gd (Werkplatz am Sägebock, Namen beim Hinschauen, Gesichter)
+var zonenblick: Node  # Update 225: erster Blick in jede neue Zone
+var rat: Node  # Update 225: Opas Satz und der Holzpfeil am Lesepult
 var tutor: Node  # Update 108: tutorial.gd (Lumi-Tutorial ohne Textwand, Lehrling, Tipps-Buch)
 var guistil: Node  # Update 107: guistil.gd (Holz-Stil für die alten Fenster, Fabrik-Fenster)
 var minikarte: Node  # Update 107: minikarte.gd (kleine Karte unten rechts)
@@ -567,6 +569,7 @@ var boden_bild: Node  # nur am Handy
 var boden_breite := 0.0
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
+var tor: Node = preload("res://lesetor.gd").new()  # Update 224: das eine Tor für "weiter" und "schließen"
 var rueckgabe: Node = preload("res://rueckgabe.gd").new()  # Update 158: Kauf kurz zurücknehmen
 var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?)
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
@@ -724,6 +727,7 @@ var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
 var menu_buehne: Node3D
+var menue_camp := false    # Update 225: im Hauptmenü steht gerade dein echtes Camp
 var menu_dummy: Node3D
 var skin_pick: OptionButton
 var stats_panel: Control
@@ -1201,8 +1205,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if funktionen:
 				funktionen.gepaeck.suche = ""
 		open_overlay("" if overlay_kind == "inventar" else "inventar")
-	elif event.is_action_pressed("tut_skip") and tutor and not tutor.fertig():  # Update 108
-		tutor.ueberspringen()
+	elif event.is_action("tut_skip") and not event.is_echo() and tutor:  # Update 224: tippen = noch einmal lesen, halten = überspringen
+		tutor.f4(event.is_pressed())
 	elif event.is_action_pressed("werte") or event.is_action_pressed("aufgaben"):  # Update 112: [O] Werte, [L] Aufgaben
 		var tab_neu := 1 if event.is_action_pressed("werte") else 2
 		if overlay_kind == "inventar" and inv_tab == tab_neu:
@@ -2133,6 +2137,7 @@ func _build_world() -> void:
 	rueckgabe.name = "Rueckgabe"
 	rueckgabe.main = self
 	add_child(rueckgabe)
+	add_child(tor)
 	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
 	kreise.main = self
 	add_child(kreise)
@@ -2422,6 +2427,13 @@ func _build_world() -> void:
 	campleben.bauen()  # Update 114
 	helfer2.bauen()
 	tutor.bauen()
+	zonenblick = preload("res://zonenblick.gd").new()
+	zonenblick.name = "ZonenBlick"
+	rat = preload("res://rat.gd").new()
+	rat.name = "Rat"
+	for n225 in [zonenblick, rat]:
+		n225.main = self
+		add_child(n225)
 	rangtafel.bauen()  # Update 106
 	laster.bauen()
 	schmiede2.bauen()  # Update 106
@@ -2695,8 +2707,8 @@ func zone_preis_fest(z: int) -> float:
 ## 15 bis 30 Sekunden, der Rest der gemessenen Zeit war der Weg dorthin. Bosse weniger (_spawn_random_special). Was hier fehlt, zählt 1.
 ## Sekunden am Stamm allein, ohne weiche Treffer: mindestens und höchstens, egal mit welcher Axt. Mit einer schlechten dauerte der erste Wächter fast
 ## eine halbe Stunde, mit einer guten fielen die späten nach 15 Sekunden und die Bosse in alten Zonen nach drei.
-const KAMPF_S := {"waechter": [130.0, 200.0], "boss": [45.0, 200.0], "ent": [25.0, 120.0], "juwel": [8.0, 60.0], "gold": [6.0, 40.0]}
-const WAECHTER_ZAEH := {2: 0.5, 3: 0.7, 4: 0.75, 5: 1.4, 6: 1.3, 7: 1.5, 8: 1.45, 9: 2.1, 10: 2.5, 11: 3.1, 12: 3.6, 13: 3.6, 14: 3.5, 15: 3.4, 16: 3.5, 17: 3.2, 18: 3.0, 19: 3.2, 20: 3.6, 21: 3.4, 22: 3.5, 23: 3.5, 24: 3.5}
+const KAMPF_S := {"waechter": [130.0, 165.0], "boss": [45.0, 200.0], "ent": [25.0, 120.0], "juwel": [8.0, 60.0], "gold": [6.0, 40.0]}
+const WAECHTER_ZAEH := {2: 0.5, 3: 0.6, 4: 0.65, 5: 1.2, 6: 1.1, 7: 1.3, 8: 1.25, 9: 2.1, 10: 2.5, 11: 3.1, 12: 3.6, 13: 3.6, 14: 3.5, 15: 3.4, 16: 3.5, 17: 3.2, 18: 3.0, 19: 3.2, 20: 3.6, 21: 3.4, 22: 3.5, 23: 3.5, 24: 3.5}
 const ERSTE_HECKE := 1.0  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
 
@@ -5628,10 +5640,10 @@ func _build_ui() -> void:
 	overlay_body.add_theme_constant_override("separation", 8)
 	overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_scroll.add_child(overlay_body)
-	var foot := _lbl(ov, 16, Color(0.85, 0.85, 0.78))
-	foot.text = "Schließen:  Zurück" if mobile else "Schließen:  Esc  oder  [E]"
-	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	foot.visible = not mobile  # der Zurück-Knopf steht daneben
+	tor.main = self
+	tor.brett = tor.neues_brett("Schließen:  Esc  oder  [E]", 16, func(): open_overlay(""))
+	tor.brett.size_flags_horizontal = Control.SIZE_SHRINK_END
+	ov.add_child(tor.brett)
 	overlay.visible = false
 
 	for c in [stats_panel, info_label, crosshair, prompt_label, goal_panel]:
@@ -5798,6 +5810,8 @@ func open_overlay(kind: String) -> void:
 		_set_ghost("")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if kind != "" or not in_game or mobile else Input.MOUSE_MODE_CAPTURED
 	_fill_overlay()
+	if kind != was:
+		tor.fenster(kind)
 	if seele and kind != "" and kind != was:
 		seele.appear(kind)
 		if menues:
@@ -10863,7 +10877,7 @@ const QUALITY_TEXT := ["Ohne Schatten und ohne Gras, die Welt ist etwas gröber 
 	"Schatten, Gras, Dunst zwischen den Bäumen und glatte Kanten. Für Rechner mit eigener Grafikkarte.",
 	"Wie Hoch, dazu feinere Schatten, doppelt so weit, und die glattesten Kanten. Für starke Grafikkarten."]
 const FPS_CHOICES := [30, 60, 75, 90, 120, 144, 165, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "maus_tipp": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "tage": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "tier_stumm": [], "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look_zuletzt": {}, "look_plaetze": [], "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "stumm_hg": false, "brabbeln": true, "waldmusik": true, "sfx": 100.0, "umgebung": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "sens_pad": 1.0, "maus_um": false, "maus_tipp": false, "sens_fest": true, "fenster": [], "fov": 75.0, "shake": true, "sanft": false, "schaerfe": 100.0, "filme": true, "tage": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": false, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "tutk": false, "farb": 0, "tts": false, "streamer": false, "neu_gesehen": 0, "gemuet": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "ich": false, "rucksack_da": false, "knopf": 100.0, "vibr_kauf": false, "runden": false, "auto_q": true, "auto_q_hoch": 0, "spar": 0, "takt": 0, "upd_handy": 0, "ruhe": false, "einfach": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "tier_stumm": [], "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 var hintergrund := false     # ein anderes Fenster ist vorne
 var maus_war := false        # da war die Maus schon gefangen (darum kümmert sich Godot)
 var maus_holen := false      # sie sollte im Hintergrund gefangen werden: erst, wenn das Spiel wieder vorne ist
@@ -11327,7 +11341,7 @@ const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"]
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Rucksack"], ["build", "Bauen"], ["drehen", "Bauteil drehen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["vollbild", "Vollbild an / aus"], ["ping", "Zeigen (halten: Sprüche)"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprallaxt"], ["ab_sog", "Holzsog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfällerwut"], ["ab_riese", "Riesenaxt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team (halten: Sprüche)"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"],
-	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affenabwehr wechseln"], ["tut_skip", "Einführung überspringen"],
+	["werte", "Deine Werte"], ["aufgaben", "Aufgaben"], ["namen", "Namen und Erklärungen (halten)"], ["affensache", "Affenabwehr wechseln"], ["tut_skip", "Lumi nochmal (halten: überspringen)"],
 	["item1", "Leiste 1"], ["item2", "Leiste 2"], ["item3", "Leiste 3"], ["item4", "Leiste 4"], ["item5", "Leiste 5"], ["item6", "Leiste 6"], ["item7", "Leiste 7"], ["item8", "Leiste 8"], ["item9", "Leiste 9"]]
 var rebinding := ""
 const EINST_ZWEI := 1100.0 # ab dieser Fenster-Breite stehen die Einstellungen in zwei Spalten
@@ -11489,7 +11503,7 @@ func _input(event: InputEvent) -> void:
 		maus_ms = Time.get_ticks_msec()
 	if event is InputEventMouseButton and event.pressed:
 		last_click_ms = Time.get_ticks_msec()
-		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (not mobile or event.device == touch.GERAET) and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
+		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (event.device == touch.GERAET if mobile else tutor == null or tutor.fertig()) and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken. Am PC nicht in der Einführung: da hackt er gerade
 			lumi_talk()
 			get_viewport().set_input_as_handled()
 			return
@@ -12230,6 +12244,7 @@ func _selftest() -> void:
 		add_child(geh)
 		fails.append_array(await geh.selbsttest())
 		geh.queue_free()
+		fails.append_array(tor.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(komfort.hund.selbsttest())  # Update 195
 		fails.append_array(await netzwelt.selbsttest())
@@ -12239,6 +12254,10 @@ func _selftest() -> void:
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in await tutor.selbsttest():
 				fails.append("tutorial " + str(f108))
+			fails.append_array(tutor.lf.selbsttest())
+		fails.append_array(zonenblick.selbsttest())
+		fails.append_array(rat.selbsttest())
+		fails.append_array(karte.feder.selbsttest(karte))
 		_selftest112(fails)  # Update 106: Laster, Ranglisten-Tafel, Pokal-Regal, Radio
 		# Update 115: Äxte als Beute (würfeln, geben, ausrüsten, verbessern, umschmieden, zerlegen, Schläge-Zielwert)
 		var f115: String = beute.selbsttest(1)
@@ -13938,6 +13957,11 @@ func _shot() -> void:
 		print("U106CHECK done")
 	if "--posen=frage" in " ".join(args):  # ihr Fenster und der zweite Spieler standen sonst in allen Bildern danach
 		frage.posen()
+	for a225 in args:
+		if a225.begins_with("--blickbild="):
+			zonenblick.posen(Array(a225.split("=")[1].split(",")).map(func(x): return int(x)))
+		elif a225 == "--bild225":
+			tutor.lf.posen()
 	if "--startbild" in args and local_player and tutor:
 		tutor.start_posen()
 	if "--u108tut" in args and local_player and tutor:  # Update 108: Kontrollbilder Tutorial
@@ -14282,7 +14306,7 @@ func _shot() -> void:
 			preload("res://weltschau.gd").posen(self, ar.get_slice("=", 1))
 		elif ar == "--camp0" and "--anfangbild" in args:
 			anfang.posen(shot_posen)
-		elif ar == "--camp0":
+		elif ar == "--camp0" and local_player:
 			baustellen.posen(shot_posen)
 	if "--tafelbild" in args and local_player:
 		holztafel.posen()
@@ -16819,7 +16843,7 @@ const XP_KNICK := 19      # Update 178: 19 statt 18, weil alle Wunder aufwachen 
 const XP_SPAET := 1.012
 const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 5 soll etwa 3 Stunden dauern
 
-const XP_GLATT := {1: 0.81, 2: 0.81, 3: 0.56, 4: 0.56, 5: 0.93, 6: 0.93, 7: 1.26, 8: 1.26, 9: 1.74, 10: 1.74, 11: 1.24, 12: 1.24, 13: 1.49, 14: 1.49, 15: 1.23, 16: 1.23, 17: 1.02, 18: 1.02, 19: 0.96, 20: 0.96, 21: 1.3, 22: 1.3, 23: 0.95, 24: 0.95, 25: 1.24, 26: 1.24, 27: 0.81, 28: 0.81, 29: 0.72, 30: 0.72, 31: 0.82, 32: 0.82, 33: 0.64, 34: 0.64, 35: 0.9, 36: 0.9, 37: 0.73, 38: 0.73, 39: 1.18, 40: 1.18, 41: 0.74, 42: 0.74, 43: 1.03, 44: 1.03, 45: 1.03, 46: 1.03, 47: 0.92, 48: 0.92}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang. Update 224: Zone 7, 8 und 11 waren nach einer halben Stunde vorbei, 16 und 17 dauerten dreimal so lange
+const XP_GLATT := {1: 0.87, 2: 0.87, 3: 0.62, 4: 0.62, 5: 1.01, 6: 1.01, 7: 1.45, 8: 1.45, 9: 2.24, 10: 2.24, 11: 1.76, 12: 1.76, 13: 1.92, 14: 1.92, 15: 1.33, 16: 1.33, 17: 1.09, 18: 1.09, 19: 1.32, 20: 1.32, 21: 1.49, 22: 1.49, 23: 1.11, 24: 1.11, 25: 1.32, 26: 1.32, 27: 0.88, 28: 0.88, 29: 0.71, 30: 0.71, 31: 0.99, 32: 0.99, 33: 0.9, 34: 0.9, 35: 0.74, 36: 0.74, 37: 0.64, 38: 0.64, 39: 1.19, 40: 1.19, 41: 0.86, 42: 0.86, 43: 0.78, 44: 0.78, 45: 0.75, 46: 0.75, 47: 0.92, 48: 0.92}  # Update 200: Zone 22 dauerte doppelt so lange wie die daneben. Update 206: Zone 3 dauerte 61 Minuten, so lange wie keine andere am Anfang. Update 224: Zone 7, 8 und 11 waren nach einer halben Stunde vorbei, 16 und 17 dauerten dreimal so lange
 
 ## Ein Mensch fällt in der Minute nur etwa 0,63 mal so viele Bäume, wie der Prüf-Spieler früher (Update 224, simbot.gd): er läuft, sammelt, kauft und
 ## schaut. Damit die Zonen trotzdem so lang dauern wie geplant, braucht jedes Level weniger Bäume, und jeder Stamm bringt mehr (STAMM_MEHR).
@@ -20108,7 +20132,7 @@ func im_rand(ebene: CanvasLayer) -> Control:
 
 ## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen
 func steuert() -> bool:
-	return (in_game and overlay_kind == "") if mobile else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return (in_game and overlay_kind == "") if mobile or Engine.has_meta("tutspiel") else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 func von_oben() -> bool:

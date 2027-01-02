@@ -17,6 +17,8 @@ var item: Node3D
 var glow_mat: StandardMaterial3D
 var sparks: CPUParticles3D
 var title: Label
+var brett: Control         # Leertaste halten (lesetor.gd)
+var halten: RefCounted
 var style := "schmieden"
 var t := 0.0
 var hit_done := 0
@@ -139,7 +141,10 @@ func setup(m: Node, model: String, text: String, st: String) -> void:
 	title = _label(text, 40, 70, Control.PRESET_CENTER_TOP)
 	title.add_theme_color_override("font_color", Color(1, 0.86, 0.35))
 	title.modulate.a = 0.0
-	_label("Tippen = weiter" if main.mobile else "Klick = weiter", 18, -60, Control.PRESET_CENTER_BOTTOM)
+	brett = main.tor.neues_brett("Halten: überspringen" if main.mobile else "[Leertaste] halten: überspringen", 16)
+	brett.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 30)
+	add_child(brett)
+	halten = main.tor.Halten.new()
 	modulate.a = 0.0
 	_pose(0.0)
 
@@ -177,18 +182,21 @@ func _hand(key: String, pos: Vector3, rot: Vector3, mirror: bool) -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed:
-		t = maxf(t, DUR - 0.25)
+	if e is InputEventMouseButton:
+		halten.druck(e, main.mobile)
 		accept_event()
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
-	if e.is_pressed():
-		t = maxf(t, DUR - 0.25)
+	if halten.druck(e, false):
+		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
 	t = freeze if freeze >= 0.0 else t + delta
+	brett.setze(halten.anteil())
+	if halten.anteil() >= 1.0:
+		t = maxf(t, DUR - 0.25)
 	spark_acc -= delta
 	modulate.a = clampf(minf(t / 0.25, (DUR - t) / 0.25), 0.0, 1.0)
 	_pose(t)

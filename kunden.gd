@@ -227,7 +227,7 @@ func _tick(key: String, f: Dictionary, delta: float) -> void:
 		var d: Vector3 = main._flat(blick - n.global_position)
 		if d.length() > 0.1:
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 4.0))
-		if nah and not gegruesst.has(key):
+		if nah and not gegruesst.has(key) and not main.tutor.lf.voll():  # beim ersten Lernen spricht nur Lumi
 			gegruesst[key] = true
 			var nm: String = main.ITEMS[f.i].name if main.ITEMS.has(f.i) else f.i
 			var hallo: String = SPRUECHE[f.k].pick_random()

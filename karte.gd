@@ -4,6 +4,7 @@ extends Node
 ## Je naeher man zoomt, desto mehr steht drauf: Zonen-Namen, Stationen im Camp, Laster, Spezialbaeume,
 ## ganz nah sogar jeder einzelne Baum. Leertaste springt zurueck zu dir.
 
+var feder := preload("res://kartenfeder.gd").new()  # Update 225: zeichnet sich selbst, mit Opas Notizen
 var main: Node
 var layer: CanvasLayer
 var blatt: Control
@@ -41,6 +42,8 @@ func _process(delta: float) -> void:
 				_bilder_frisch()
 		return
 	acc += delta
+	if feder.tick(delta):
+		blatt.queue_redraw()
 	if acc > 0.25:  # Mitspieler wandern
 		acc = 0.0
 		blatt.queue_redraw()
@@ -66,6 +69,7 @@ func zeigen(an: bool) -> void:
 		_zu_mir()
 		zoom = 3.0
 		_bilder_frisch()
+		feder.los(self)
 		blatt.queue_redraw()
 
 
@@ -793,6 +797,7 @@ func _malen() -> void:
 				if v != "mitte":
 					var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
 					_schild(str(m.LP.VIERTEL[v][0]), _s(m.CENTER + Vector3(cos(vw), 0, sin(vw)) * 50.0), 14, TINTE)
+	feder.malen(self)
 	_kompass(Vector2(sz.x - 70, 110))
 	_massstab(Vector2(40, sz.y - 70), sc)
 	_marken_leiste()
