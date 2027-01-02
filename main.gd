@@ -2674,7 +2674,7 @@ func zone_preis_fest(z: int) -> float:
 ## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
 ## Update 224: Lebenspunkte je Zone nach dem Prüf-Spieler (drei Läufe). Zone 5 bis 8 fielen nach 75 bis 120 Sekunden, der in Zone 24 erst nach 377.
 ## Jetzt wächst es gleichmäßig von zweieinhalb auf fünf Minuten. Bossbäume genauso. Was hier fehlt, zählt 1.
-const WAECHTER_ZAEH := {2: 0.56, 3: 0.7, 4: 0.85, 5: 1.35, 6: 1.25, 7: 1.35, 8: 1.3, 10: 1.25, 11: 1.2, 12: 1.07, 13: 1.15, 14: 0.85, 15: 0.95, 16: 1.05, 17: 0.95, 18: 0.88, 20: 0.87, 21: 0.87, 22: 0.9, 23: 0.92, 24: 0.8}
+const WAECHTER_ZAEH := {2: 0.62, 3: 0.7, 4: 0.85, 5: 1.7, 6: 1.45, 7: 1.4, 8: 1.75, 9: 1.15, 10: 1.25, 11: 1.4, 12: 1.15, 13: 1.05, 14: 0.9, 15: 0.9, 16: 0.98, 17: 0.82, 18: 0.95, 19: 0.87, 20: 0.78, 21: 0.84, 22: 0.77, 23: 0.72, 24: 0.65}
 const ERSTE_HECKE := 1.5  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
 
 
@@ -8534,6 +8534,14 @@ func _affen_schritt() -> void:
 			m["fern"] = fern
 
 
+## Update 224: drei Affen nahmen in einer Sekunde drei Stämme. Jetzt verliert jeder Spieler höchstens einen in 20 Sekunden, egal an welchen Affen
+const KLAU_PAUSE := 20.0
+var klau_zeit := {}   # Host: Spieler -> Spielzeit beim letzten Diebstahl
+
+func _gerade_beklaut(peer: int) -> bool:
+	return klau_zeit.has(peer) and absf(float(prog.get("spielzeit", 0.0)) - float(klau_zeit[peer])) < KLAU_PAUSE
+
+
 func _monkey_step(i: int, dt: float) -> void:
 	if shot_freeze and (i < 3 or i == 7):  # Screenshot: Affen bleiben stehen, animieren aber weiter
 		return
@@ -8575,7 +8583,7 @@ func _monkey_step(i: int, dt: float) -> void:
 				var best := 0
 				var best_d := 16.0
 				for pl in players_node.get_children():
-					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey") or funktionen.affenbande.mag_ruhe(pl.peer_id) or not schleichen.sieht(m, pl) or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
+					if int(carry.get(pl.peer_id, 0)) <= 0 or _gerade_beklaut(pl.peer_id) or _srv_buff(pl.peer_id, "monkey") or funktionen.affenbande.mag_ruhe(pl.peer_id) or not schleichen.sieht(m, pl) or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
 						continue
 					var d: float = _flat(pl.global_position).distance_to(m.pos)
 					if d < best_d and zone_at(pl.global_position) == m.zone:
@@ -8589,12 +8597,13 @@ func _monkey_step(i: int, dt: float) -> void:
 		"chase":
 			speed = 6.0
 			var v := _player(m.victim)
-			if v == null or int(carry.get(m.victim, 0)) <= 0 or funktionen.affenbande.mag_ruhe(m.victim) or _flat(v.global_position).distance_to(m.pos) > 24.0:
+			if v == null or int(carry.get(m.victim, 0)) <= 0 or _gerade_beklaut(m.victim) or funktionen.affenbande.mag_ruhe(m.victim) or _flat(v.global_position).distance_to(m.pos) > 24.0:
 				m.state = "wander"
 				m.cd = 4.0
 			else:
 				m.target = _flat(v.global_position)
 				if m.pos.distance_to(m.target) < 1.6:
+					klau_zeit[m.victim] = float(prog.get("spielzeit", 0.0))
 					var lst: Array = carry_list.get(m.victim, [[0, 10.0]])
 					var log: Array = lst.pop_back() if not lst.is_empty() else [0, 10.0]
 					m.stolen = float(log[1])

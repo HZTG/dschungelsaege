@@ -382,6 +382,30 @@ func use(_t: Array) -> void:
 
 # ---------------------------------------------------------------- Prüfen
 
+## Update 224: drei Affen stehen direkt am Spieler, trotzdem fehlt danach nur ein Stamm. Nach der Pause wieder einer
+func _klau_test() -> Array:
+	var me = main._player(1)
+	var drei: Array = main.monkeys.slice(0, 3)
+	var alt := [drei.map(func(m): return m.duplicate()), main.carry_list.get(1, []), main.prog.get("spielzeit", 0.0), main.klau_zeit]
+	main.klau_zeit = {}
+	main.prog["spielzeit"] = 5000.0
+	main._set_carry_list(1, [[1, 5.0], [1, 5.0], [1, 5.0], [1, 5.0], [1, 5.0]])
+	var da := []
+	for zeit_ in [5000.0, 5000.0 + main.KLAU_PAUSE + 1.0]:
+		main.prog["spielzeit"] = zeit_
+		for i in 3:
+			main.monkeys[i].merge({"state": "chase", "victim": 1, "hold": false, "pos": main._flat(me.global_position)}, true)
+			main._monkey_step(i, 0.05)
+		da.append(main.carry_list[1].size())
+	for i in 3:
+		main.monkeys[i].clear()
+		main.monkeys[i].merge(alt[0][i])
+	main._set_carry_list(1, alt[1])
+	main.prog["spielzeit"] = alt[2]
+	main.klau_zeit = alt[3]
+	return [] if da == [4, 3] else ["affenbande: drei Affen auf einmal, danach noch %s Stämme statt 4 und 3" % [da]]
+
+
 func selbsttest() -> Array:
 	var f := []
 	var alt = main.prog.get("affendorf", null)
@@ -391,6 +415,7 @@ func selbsttest() -> Array:
 	req_ruhe(false)
 	if mag_ruhe(1):
 		f.append("affenbande: ruhiger Modus geht nicht aus")
+	f.append_array(_klau_test())
 	main.prog["affendorf"] = {"q": 3}
 	var m: Dictionary = main.monkeys[1]
 	var merk := [m.state, m.pos, m.hold, main.last_hit.get(1, -99999), m.cd]
