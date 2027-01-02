@@ -8608,7 +8608,8 @@ const KLAU_PAUSE := 20.0
 var klau_zeit := {}   # Host: Spieler -> Spielzeit beim letzten Diebstahl
 
 func _gerade_beklaut(peer: int) -> bool:
-	return klau_zeit.has(peer) and absf(float(prog.get("spielzeit", 0.0)) - float(klau_zeit[peer])) < KLAU_PAUSE
+	var seit := float(prog.get("spielzeit", 0.0)) - float(klau_zeit.get(peer, -1e9))
+	return seit < KLAU_PAUSE and seit > -netzwelt.NEU_RUHE  # weiter vorn: eine andere Welt
 
 
 func _monkey_step(i: int, dt: float) -> void:

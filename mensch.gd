@@ -30,6 +30,7 @@ var geld_alt := 0.0
 var offen := []
 var alle_meld := ""
 var drop_t := {}
+var sprung_ort := Vector3.INF
 var leer := {}             # Ziel -> wie oft vergeblich
 
 
@@ -312,6 +313,12 @@ func _geh(o: Vector3, nah: float, delta: float) -> bool:
 		haengt = 0.0
 		haengt_ort = lp.global_position
 	elif haengt > 1.0 and umweg <= 0.0:
+		if haengt_ort.distance_to(sprung_ort) > 1.5:  # erst einmal hüpfen, ein niedriger Zaun hält keinen Menschen auf
+			sprung_ort = haengt_ort
+			haengt = 0.0
+			Input.action_press("jump")
+			get_tree().create_timer(0.3).timeout.connect(func(): Input.action_release("jump"))
+			return false
 		umweg = randf_range(0.8, 2.2)
 		seite = -seite if randf() < 0.6 else seite
 	if tat_t > 75.0:
