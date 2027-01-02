@@ -186,7 +186,7 @@ func _riese() -> void:
 	await _warte(1.0)
 	var r: float = main.specials[id].r
 	for i in alle.size():
-		var p := o + Vector3(r + 2.8, 0.3, 0).rotated(Vector3.UP, i * TAU / 4.0)
+		var p := o + Vector3(r + 1.5, 0.3, 0).rotated(Vector3.UP, i * TAU / 4.0)
 		if alle[i] == 1:
 			main.local_player.global_position = p
 		else:

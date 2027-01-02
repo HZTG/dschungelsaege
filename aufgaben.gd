@@ -26,9 +26,8 @@ func _gross(ob: Control) -> void:
 	var spar: Dictionary = main.hud2.quests.sparen()
 	if spar.is_empty() or spar.ort == "Hecke" or main.raten.nur_holz(spar, main.money):
 		return
+	g.absatz(g.spalte(k), tr("Du sparst für: %s" % spar.name))
 	g.balken(g.spalte(k), main.money, spar.preis, tr("%s von %s Geld" % [main.fmt(main.money), main.fmt(spar.preis)]))
-	var reihe: Control = g.spalte(k).get_child(-1)   # alles in einer Zeile, sonst rutschen die Ziele für heute aus dem Fenster
-	reihe.move_child(g._label(reihe, tr("Du sparst für: %s" % spar.name), 17, g.INK), 0)
 
 
 ## Runde 210: wofür sich die nächste Zone lohnt, als Bilderreihe. Auch im Fenster an der Hecke
@@ -46,13 +45,9 @@ func vorschau(ob: Control, nz: int) -> void:
 	if l.is_empty():
 		return
 	var g: Node = main.guistil
-	var satz := tr("Das ist neu in Zone %d:" % nz)
+	g.absatz(ob, tr("Das ist neu in Zone %d:" % nz))
 	var r := HFlowContainer.new()
 	r.add_theme_constant_override("h_separation", 6)
-	if l.size() > 2:
-		g.absatz(ob, satz)
-	else:   # wenige Bilder: der Satz steht davor
-		g._label(r, satz, 17, g.INK).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ob.add_child(r)
 	for i in mini(l.size(), VORSCHAU):
 		var v := VBoxContainer.new()

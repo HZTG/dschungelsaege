@@ -97,7 +97,7 @@ func ping_zahl(s: int) -> int:
 func req_dazu(s_: int) -> void:
 	var s: int = main._sender()
 	var p = main._player(s)
-	if not multiplayer.is_server() or not offen() or not phase in ["", "warte"] or not s_ in [0, 1] or p == null or im_ort(p.global_position).length() > 15.0:
+	if not multiplayer.is_server() or not offen() or not phase in ["", "warte"] or not s_ in [0, 1] or p == null or not insel.fahrt.is_empty() or im_ort(p.global_position).length() > 15.0:
 		return
 	var l := leute.filter(func(x): return int(x[0]) != s)
 	if l.filter(func(x): return int(x[1]) == s_).size() >= JE_SEITE:
@@ -237,7 +237,7 @@ func _pinguine_host(d: float) -> void:
 func _host(delta: float) -> void:
 	var vorher := leute.size()
 	leute = leute.filter(func(l): return main._player(l[0]) != null and im_ort(main._player(l[0]).global_position).length() < 24.0)
-	if leute.is_empty():
+	if leute.is_empty() or not insel.fahrt.is_empty():
 		stand.rpc("", [], [0, 0])
 		return
 	if leute.size() != vorher:

@@ -135,7 +135,7 @@ func _breite_setzen() -> void:
 
 func _scharf(f: Font) -> Font:
 	var ff := f as FontFile
-	return main.ZEICHEN.an(ff.duplicate()) if ff else f
+	return ff.duplicate() if ff else f
 
 
 ## Fette Schrift der Fenster, auch für die Bücher
@@ -175,7 +175,8 @@ func anpassen() -> float:
 	var g := groesse()
 	var fein := ceilf(g * main.get_window().content_scale_factor * 2.0) * 0.5
 	for f in [schrift, schrift_fett]:
-		main.ZEICHEN.scharf(f, fein)
+		if f is FontFile and f.oversampling != fein:
+			f.oversampling = fein
 	return g
 
 
@@ -226,7 +227,7 @@ func lesbar(n: Node, unten: Color) -> void:
 				c.add_theme_color_override("default_color", neu)
 			var t := bunt(c.text, u)
 			if t != c.text:
-				c.text = bunt(c.tr(c.text), u)   # erst übersetzen, siehe absatz()
+				c.text = t
 		lesbar(c, u)
 
 
@@ -264,8 +265,6 @@ func grund(n: Node) -> Color:
 
 
 func _grund_mit(c: Node, unten: Color) -> Color:
-	if c.has_meta("grund"):   # selbst gemaltes Brett (startmenu._brett)
-		return c.get_meta("grund")
 	var sb: StyleBox
 	if c is PanelContainer or c is Panel:
 		sb = c.get_theme_stylebox("panel")
@@ -853,7 +852,7 @@ func absatz(parent: Node, text: String, gr := 17) -> RichTextLabel:
 	tx.add_theme_color_override("default_color", INK)
 	tx.add_theme_font_size_override("normal_font_size", gr)
 	tx.add_theme_font_size_override("bold_font_size", gr + 1)
-	tx.text = bunt(tr(text))   # erst übersetzen: mit getauschter Farbe findet das Wörterbuch den Satz nicht mehr
+	tx.text = bunt(text)
 	parent.add_child(tx)
 	return tx
 

@@ -207,20 +207,13 @@ func bauen(z: int, k: int) -> void:
 	var ta: MeshInstance3D = w.teil("RegelTafel", n, z, Vector3(b.t[0], 0, b.t[1]), 0.25)
 	ta.scale = Vector3.ONE * 1.3
 	var probe: Array = main.probe.tafel(z)  # Update 167
-	# Update 224: feine Buchstaben (vorher nur 17 Bildpunkte hoch, aus der Nähe waren sie krumm) und so groß, wie das Papier erlaubt
-	var kopf: Label3D = w.schrift(ta, probe[0] if probe else "HIER GILT", Vector3(0, 1.81, -0.15), 72, false, 1.5)
-	var rl: Label3D = w.schrift(ta, probe[1] if probe else w.regel_text(z), Vector3(0, 1.36, -0.15), 72, false)
-	kopf.pixel_size = minf(kopf.pixel_size, 0.0021)
+	var kopf: Label3D = w.schrift(ta, probe[0] if probe else "HIER GILT", Vector3(0, 1.83, -0.15), 15 if probe else 19, false)
+	var rl: Label3D = w.schrift(ta, probe[1] if probe else w.regel_text(z), Vector3(0, 1.36, -0.15), 17, false)
 	for l in [kopf, rl]:  # Tinte auf Papier
 		l.modulate = Color(0.62, 0.2, 0.1) if l == kopf else Color(0.2, 0.12, 0.06)
 		l.outline_size = 0
-	rl.line_spacing = -12.0
+	rl.width = 1.62 / rl.pixel_size
 	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for hoch in [0.0025, 0.0023, 0.0021, 0.0019, 0.0017]:
-		rl.pixel_size = hoch
-		rl.width = 1.62 / hoch
-		if rl.font == null or rl.font.get_multiline_string_size(rl.text, HORIZONTAL_ALIGNMENT_CENTER, rl.width, 72).y * hoch < 0.7:
-			break
 	var kisten := []
 	for ki in b.k:
 		if ki is String:

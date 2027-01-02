@@ -89,14 +89,16 @@ static func posen(m: Node, teil: String) -> void:
 				m.zonen.sofort(a[0])
 				if i in m.ITEMS:
 					m.inv[1] = {i: 3}
-					await warte.call(2.0)
-					for p in m.hotbar.FELDER:
-						if p >= m.hotbar.ERSTE and m.hotbar.item(p) == i:
-							m.hotbar.waehlen(p)
+					m.my_inv = {i: 3}
+					m.hotbar.legen(i, 2)
+					await warte.call(0.5)
+					m.my_inv = {i: 3}
+					m.hotbar.waehlen(0)
+					m.hotbar.waehlen(2)
 				await warte.call(2.0)
 				print("HAND ", i, " ", m.hotbar.hand))
 	if teil == "wand":
-		for o in ["taverne", "werkstatt", "schmiede", "holzhof", "lager", "huette"]:
+		for o in ["schreinerei", "erfinder", "huette", "rucksack", "muehle", "garage", "schmiede"]:
 			if not m.station_pos.has(o):
 				print("WAND ohne ", o)
 				continue
@@ -114,7 +116,7 @@ static func posen(m: Node, teil: String) -> void:
 				m.local_player.velocity = Vector3.ZERO
 				await warte.call(2.5))
 	if teil == "fenster":
-		for o in ["pause", "inventar"]:
+		for o in ["einstellungen", "inventar"]:
 			bild.call("f_" + o, func():
 				preload("res://fensterbild.gd").stand(m)
 				ruhig.call(0.45)
@@ -133,6 +135,20 @@ static func posen(m: Node, teil: String) -> void:
 				m.meld.jetzt = {}
 				m.meld.sofort(t)
 				await warte.call(0.5))
+		bild.call("text_mitte", func():
+			var a: Array = weg.call(1, 0, 0.5)
+			var d: Vector3 = (a[1] - a[0]).normalized()
+			m._pose(a[0] + Vector3(0, 0.2, 0), a[0] + d.cross(Vector3.UP) * 20.0, -0.05)
+			await warte.call(9.0)
+			m.meld.schlange = []
+			m.meld.jetzt = {}
+			m.meld.sofort("Tipp: Gerade liegen am Platz Haufen zum Werfen. Fünfzehn Treffer bringen ein Schmuckstück. Pass auf, die Schneemänner und Melonenmänner werfen zurück.")
+			await warte.call(0.5)
+			print("TEXT seite ", m.meld.seite, " ", m.meld.karte.get_global_rect(), " von ", m.ui_root.size))
+	if teil == "dorf":
+		for v in [["abend", 0.765], ["tag", 0.45], ["nacht", 0.95]]:
+			blick.call("dorf_%s_a" % v[0], v[1], c + Vector3(-7, 8, 21), c, c + Vector3(-3, 0.5, 9))
+			blick.call("dorf_%s_b" % v[0], v[1], c + Vector3(5, 3.2, 12), c + Vector3(-1, 1.4, 0), c + Vector3(2.5, 0.5, 8))
 	if teil == "schoen":
 		var q := func(l: Array) -> Vector3: return (l[1] - l[0]).normalized()
 		for v in [["bambus", 1, 2, 0.5, 0.74], ["kiefern", 2, 1, 0.55, 0.3], ["bruecke", 2, 3, 0.9, 0.76], ["farn", 3, 2, 0.4, 0.3], ["zone5", 5, 0, 0.5, 0.74], ["zone8", 8, 1, 0.5, 0.45], ["zone12", 12, 2, 0.5, 0.95]]:

@@ -667,7 +667,7 @@ func _ego_bauen() -> void:
 	ego = Node3D.new()
 	ego.position = Vector3(-0.36, -0.4, -0.7)
 	ego.rotation = Vector3(0.1, -0.3, 0)
-	lp.nah.add_child(ego)
+	lp.cam.add_child(ego)
 	for t in [["topf", "Topf"], ["kelle", "Kelle"], ["rohr", "SpritzeRohr"], ["kolben", "SpritzeKolben"], ["koeder", "Koeder"]]:
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.glb_mesh(GLB, t[1])
@@ -680,24 +680,6 @@ func _ego_bauen() -> void:
 	w.visible = false
 	ego.add_child(w)
 	ego_teile["waffe"] = w
-	ego_teile["faust2"] = main.haende.neue_hand(true, ego)   # rechts an der Kelle
-	ego_teile["faust"] = main.haende.neue_hand(true, ego)   # Update 224: vorher schwebten Waffe, Topf und Spritze ohne Hand im Bild
-
-
-## Auf den Topf schlagen braucht beide Hände, so lange ist die Axt weg (hotbar.gd)
-func klopft() -> bool:
-	return ego_art == "topf" and ego_t < 0.8 and ego != null and is_instance_valid(ego) and ego.visible
-
-
-## Die Hand am Griff: so wie am Axtstiel (player.gd), links gespiegelt
-func _ego_faust(lp: Node, rechts: bool) -> void:
-	var s := 1.0 if rechts else -1.0
-	var f: Node3D = ego_teile.faust
-	f.visible = true
-	f.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0 * s)), not rechts)
-	f.scale *= 1.3
-	f.position = Vector3(0.035 * s, -0.02, 0.085)
-	main.haende.ellbogen(f, Vector3(1.3 * s, -0.95, -0.45))
 
 
 func _ego(delta: float) -> void:
@@ -725,8 +707,6 @@ func _ego(delta: float) -> void:
 	tt.kolben.visible = zeigt == "spritze"
 	tt.koeder.visible = zeigt == "koeder"
 	tt.waffe.visible = zeigt == "wurf"
-	_ego_faust(lp, rechts)
-	tt.faust2.visible = art == "topf"
 	var a := ego_t
 	var k := minf(1.0, delta * 12.0)
 	ego.position = ego.position.lerp(Vector3(0.36 if rechts else -0.36, -0.4, -0.7), k)
@@ -735,17 +715,14 @@ func _ego(delta: float) -> void:
 		"topf":
 			tt.topf.position = Vector3(0, -0.05, 0)
 			tt.topf.rotation = Vector3(0.5, 0, 0)
+			tt.kelle.position = Vector3(0.22, 0.1, 0.02)
 			if art == "topf":  # drei Schläge, Topf wackelt
 				var s := absf(sin(a * 17.0))
-				tt.kelle.position = Vector3(0.22, 0.1, 0.02)
 				tt.kelle.rotation = Vector3(-0.3 - s * 1.3, 0, 0.5)
-				tt.faust2.transform = Transform3D(main.haende.hand_basis(Basis.from_euler(Vector3(0.3, 0, 0.5)), false), tt.kelle.position)
-				main.haende.ellbogen(tt.faust2, Vector3(1.1, -0.95, -0.3))
 				tt.topf.position.y = -0.05 - (1.0 - s) * 0.03
 				tt.topf.rotation.z = sin(a * 40.0) * 0.12 * exp(-a * 3.0)
 			else:
-				tt.kelle.position = Vector3(0.13, 0.22, -0.16)   # steht im Topf, die rechte Hand hält ja die Axt
-				tt.kelle.rotation = Vector3(0, 0, PI - 0.5)
+				tt.kelle.rotation = Vector3(-0.3, 0, 0.5)
 		"spritze":
 			tt.rohr.position = Vector3(0.1, 0.05, 0)
 			tt.rohr.rotation = Vector3(0.05, 0.3, 0)

@@ -691,101 +691,12 @@ func geh(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float, mus
 		d["nah"] = main.players_node.get_children().any(func(pl): return main._flat(pl.global_position).distance_to(main._flat(von)) < 100.0)
 	d["durch_t"] = maxf(0.0, float(d.get("durch_t", 0.0)) - dt)
 	d["fest"] = false
-	if muss and float(d.durch_t) > 0.0 and ziel.distance_to(d.get("durch_z", ziel)) > 3.0:   # schon wieder woandershin unterwegs
-		d["durch_t"] = 0.0
-	if not d.nah or muss and float(d.durch_t) > 0.0:
-		return von + (ziel - von).limit_length(weit)
-	if main.wegnetz.gilt(von, ziel):
-		return _netz(d, von, ziel, weit, dt, muss)
-	if muss and von.distance_to(ziel) < 2.0 and _steckt(ziel):
+	if not d.nah or muss and (float(d.durch_t) > 0.0 or von.distance_to(ziel) < 2.0 and _steckt(ziel)):
 		return von + (ziel - von).limit_length(weit)
 	var p := schritt(d, von, ziel, weit, dt)
 	if muss and d.fest:
 		d["durch_t"] = 2.5
 	return p
-
-
-## Im Lager: geradeaus, solange nichts im Weg steht, sonst einmal wegnetz.gd fragen und den Punkten folgen.
-## d.netz = {weg, zelle: Ziel beim Fragen, alt: Sekunden seit dem Fragen, sicht: bis zum nächsten Nachsehen}
-func _netz(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float, muss: bool) -> Vector3:
-	var o: Vector3 = main._flat(von)
-	var z: Vector3 = main._flat(ziel)
-	var l := o.distance_to(z)
-	if l < 0.05:
-		return von
-	var n: Dictionary = d.get_or_add("netz", {"weg": [], "zelle": Vector2i.ZERO, "alt": 9.0, "sicht": 0.0})
-	n.alt += dt
-	n.sicht -= dt
-	if n.has("auftrag") and n.auftrag.fertig:
-		if not _annehmen(d, n, o, ziel, muss):
-			return von
-	if n.weg.is_empty():
-		if not _wand(o, (z - o) / l, minf(FUEHLER, l)):
-			return von + (z - o).limit_length(weit)
-		return _fragen(d, n, von, ziel, weit, dt)
-	if n.sicht <= 0.0:
-		n.sicht = 0.25
-		if frei_bis(o, z):
-			n.weg = []
-			return von + (z - o).limit_length(weit)
-		if n.alt > 0.7 and main.wegnetz.zelle(ziel) != n.zelle:
-			_bestelle(n, von, ziel)      # bis der neue Weg da ist, geht es auf dem alten weiter
-		var v: Vector3 = n.weg[0] - o
-		if n.alt > 0.7 and v.length() > 0.1 and _wand(o, v.normalized(), minf(FUEHLER, v.length())):   # hier steht etwas Neues
-			main.wegnetz.neu_bei(o + v.limit_length(0.8))
-			n.weg = []
-			n.erase("auftrag")           # falls schon einer unterwegs ist: der kennt das Neue noch nicht
-			return _fragen(d, n, von, ziel, weit, dt)
-	var hin: Vector3 = n.weg[0] - o
-	if hin.length() <= weit + 0.02:
-		n.weg.pop_front()
-		if n.weg.is_empty() and l > weit + 0.05 and not frei_bis(o, z):   # weiter geht es nur hinein
-			_hinein(d, ziel, muss)
-	return von + hin.limit_length(weit)
-
-
-## Auf den bestellten Weg warten, so lange tastet er sich an der Wand entlang
-func _fragen(d: Dictionary, n: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float) -> Vector3:
-	_bestelle(n, von, ziel)
-	n.auftrag.warte += dt
-	if n.auftrag.warte > 3.0:        # kommt im Spiel nicht vor, nur wenn eine Prüfung Minuten in einem einzigen Bild rechnet
-		main.wegnetz.sofort()
-	var p := schritt(d, von, ziel, weit, dt)
-	d["fest"] = false
-	return p
-
-
-func _bestelle(n: Dictionary, von: Vector3, ziel: Vector3) -> void:
-	if not n.has("auftrag"):
-		n.auftrag = main.wegnetz.bestelle(von, ziel)
-
-
-## Der bestellte Weg ist da. false: er steht schon so nah, wie es geht
-func _annehmen(d: Dictionary, n: Dictionary, o: Vector3, ziel: Vector3, muss: bool) -> bool:
-	var a: Dictionary = n.auftrag
-	n.erase("auftrag")
-	n.weg = a.weg
-	n.zelle = main.wegnetz.zelle(a.b)
-	n.alt = 0.0
-	n.sicht = 0.25
-	if n.weg.is_empty() or n.weg.size() < 3 and o.distance_to(n.weg[-1]) < 0.4:
-		n.weg = []
-		if main._flat(a.b).distance_to(main._flat(ziel)) > 1.0:   # das galt für ein anderes Ziel
-			return true
-		_hinein(d, ziel, muss)
-		return false
-	if n.weg.size() > 1 and frei_bis(o, n.weg[1]):   # beim Warten schon weitergegangen: nicht zum Anfang zurück
-		n.weg.pop_front()
-	return true
-
-
-## Das Ziel liegt in etwas Festem: wer ankommen muss, geht das letzte Stück gerade hinein, die anderen drehen um
-func _hinein(d: Dictionary, ziel: Vector3, muss: bool) -> void:
-	if muss:
-		d["durch_t"] = 2.5
-		d["durch_z"] = ziel
-	else:
-		d["fest"] = true
 
 
 func affe(m: Dictionary, weit: float, dt: float) -> Vector3:

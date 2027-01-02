@@ -15,22 +15,7 @@ class Wasserfall extends "res://ecke.gd":
 		fest("FallFels")
 		teil("FallBecken")
 		var w := teil("FallWasser")
-		var fliesst := ShaderMaterial.new()  # Update 224: vorher hing da eine blaue Platte, jetzt fällt Wasser wie am Mega-Baum
-		fliesst.shader = Shader.new()
-		fliesst.shader.code = preload("res://mega_bau.gd").WASSER
-		w.material_override = fliesst
-		var see := MeshInstance3D.new()
-		var sm := CylinderMesh.new()
-		sm.top_radius = 1.9
-		sm.bottom_radius = 1.9
-		sm.height = 0.1
-		sm.radial_segments = 12
-		see.mesh = sm
-		see.material_override = main.water_mat(0.0)
-		see.position = Vector3(0, 0.1, -5.3)
-		see.scale = Vector3(1.25, 1, 0.8)
-		see.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		w.add_child(see)
+		w.material_override = main.water_mat(0.02).duplicate()
 		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		main.eigenklang.dauer("l_fall", w, Vector3(0, 1.0, -4.0), -6.0)
 		teil("Wanne", WANNE)
@@ -261,13 +246,6 @@ class Huegel extends "res://ecke.gd":
 	var schau := 0
 	var n_ := 0
 	var ruck := 0.0
-	static var fertig_: ConvexPolygonShape3D
-
-	## einmal beim Laden (ecken.gd): mitten im Wald hielt das Rechnen das Bild 50 ms an
-	func huelle() -> ConvexPolygonShape3D:
-		if fertig_ == null:
-			fertig_ = main.glb_mesh(EGLB, "Huegel").create_convex_shape(true, true)
-		return fertig_
 
 	func bauen() -> void:
 		h = gelenk(Vector3.ZERO)
@@ -278,7 +256,8 @@ class Huegel extends "res://ecke.gd":
 			zu.append(teil("HuegelZu", Vector3(s, 1.78, -3.75), 0.0, h))
 			auf_.append(teil("HuegelAuf", Vector3(s, 1.72, -3.32), 0.0, h))
 			auf_[-1].scale = Vector3.ONE * 0.9
-		form(huelle())
+		var sh: ConvexPolygonShape3D = main.glb_mesh(EGLB, "Huegel").create_convex_shape(true, true)
+		form(sh)
 
 	func nah(delta: float) -> void:
 		wach_t = maxf(0.0, wach_t - delta)

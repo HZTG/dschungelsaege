@@ -101,11 +101,6 @@ func wecken(idx: int, sender: int) -> void:
 		hiebe = r[0]
 		rest = hiebe
 		plan = r[1]
-	var davor := PackedInt32Array()  # Update 224: junge Bäume direkt vor seinem Gesicht weichen
-	for i in main._clear_ids(main.tree_pos(idx), main.tree_r(idx) + 3.5):
-		if i != idx and main.t_size[i] == 0:
-			davor.append(i)
-	main.set_tree_states.rpc(davor, 2)
 	main.t_hp[idx] = main.tree_max_hp(idx) * 0.45
 	main.set_tree_hp.rpc(idx, main.t_hp[idx])
 	stur_wach.rpc(idx, sender)

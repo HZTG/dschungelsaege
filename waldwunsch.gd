@@ -86,7 +86,6 @@ func errichten(feiern := true) -> void:
 	node.name = str(name)
 	main.add_child(node)
 	node.global_transform = xf()
-	main.unterholz.platz_da(ort().p, radius() + 0.5)
 	fk.orte.append(node)
 	_ort()
 	if feiern and not headless:

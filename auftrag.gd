@@ -419,7 +419,7 @@ func fill() -> void:
 		return
 	g.hinweis(body, "Jeder zieht einen lustigen Auftrag, von dem die anderen nichts wissen. Leute aus dem Camp machen auch mit. Abends wird geraten, wer was tun musste.")
 	var geht: bool = ph() == "tag" or main.day_time >= VON and main.day_time <= BIS
-	g.kachel(body, "item_seite", g.GOLD, "Umschlag ziehen", "Schau genau hin, wer sich seltsam benimmt." if geht else "Für heute ist der Kasten zu. Morgen früh gibt es neue Aufträge.", [["Nehmen", geht, func(): req_ziehen.rpc_id(1)]], "card", -1, true)
+	g.kachel(body, "item_seite", g.GOLD, "Umschlag ziehen", "Schau genau hin, wer sich seltsam benimmt." if geht else "Für heute ist der Kasten zu. Morgen früh gibt es neue Aufträge.", [["Ziehen", geht, func(): req_ziehen.rpc_id(1)]], "card", -1, true)
 	if d.has("ende"):
 		g.leiste(body, "Das war beim letzten Mal")
 		var ra: GridContainer = g.raster(body)

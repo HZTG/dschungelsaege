@@ -119,10 +119,9 @@ func _fenster_frei() -> void:
 		w.append(m.upgf.panel.get_global_rect())
 	if not w.is_empty() and m.meld.karte and m.meld.karte.visible:
 		w.append(m.meld.karte.get_global_rect())
-	var tafel: Rect2 = m.holztafel.wurzel.get_global_rect() if m.overlay_kind == "holztafel" and m.holztafel.wurzel else Rect2()   # ihr Dach ragt nur ein Stück vor den Kompass
 	for c: Control in [m.compass, m.stats_panel, m.info_label, m.hotbar.bar, quests.kasten, uhr, code_lbl]:
 		var r := c.get_global_rect()
-		c.modulate.a = 0.0 if w.any(func(f): return f.intersects(r)) or c != m.compass and tafel.intersects(r) else 1.0
+		c.modulate.a = 0.0 if w.any(func(f): return f.intersects(r)) else 1.0
 	for c: Control in [leiste, m.komfort.save_lbl]:  # modulate gehört hier schon dem Ausblenden
 		if c:
 			c.self_modulate.a = 0.0 if w.any(func(f): return f.intersects(c.get_global_rect())) else 1.0
@@ -674,7 +673,7 @@ func _ring_draw() -> void:
 	if tex:
 		m.guistil.bild_eng(ring, tex, Rect2(10, 9, 32, 32))
 	# Name und Leben stehen zusammen hier, unter dem Fadenkreuz nur noch, was man tun soll
-	var stand: String = m.SPRACHE.komma("%s / %s" % [m.fmt(inf.hp), m.fmt(inf.max)])
+	var stand: String = "%s / %s" % [m.fmt(inf.hp), m.fmt(inf.max)]
 	var sb: float = m.font_bold.get_string_size(stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	ring.draw_string(m.font_bold, Vector2(w - 12.0 - sb, 22), stand, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.85))
 	var name: String = m.tr(str(inf.get("name", "")).get_slice("  (", 0))  # "(Wächter der Zone 4)" passt nicht hinein und steht über seinem Kopf

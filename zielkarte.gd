@@ -51,19 +51,13 @@ func _z(id: String, icon: String, titel: String, was: String, pos := Vector3.INF
 	return {"id": id, "icon": icon, "titel": titel, "text": was, "pos": pos, "ort": wo, "wichtig": wichtig}
 
 
-## Der Wächter liegt, sein Holz füllt den Rucksack: dann geht es zuerst durchs Tor, nicht zurück zum Lager (ab Zone 3 kostet die Hecke nichts)
-func _tor_frei() -> bool:
-	var nz: int = main.unlocked_zone + 1
-	return nz >= main.waechter.AB_ZONE and nz <= main.MAX_ZONE and not main.probe.zu() and main.lvl_fehlt(nz) <= 0 and not main.waechter.blockiert(nz)
-
-
 ## Immer genau ein Ziel, nie leer. Von oben nach unten: das Dringendste zuerst.
 func naechstes() -> Dictionary:
 	var m = main
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var tut: Node = m.tutor
 	var lernt: bool = tut != null and not tut.fertig()
-	if lernt and (tut.hinweis < 0 or tut.schritte[tut.schritt()][3] == "store"):  # Update 197: ein Hinweis unterwegs verdrängt das große Ziel nicht, er steht als kleine Zeile darunter. Nur beim Einlagern doch: sonst sagt Lumi "blauer Kreis" und die Karte "grüner Kreis"
+	if lernt and tut.hinweis < 0:  # Update 197: ein Hinweis unterwegs verdrängt das große Ziel nicht, er steht als kleine Zeile darunter
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
@@ -80,7 +74,7 @@ func naechstes() -> Dictionary:
 		var iz: Dictionary = m.draussen.insel.zielkarte()
 		if not iz.is_empty():
 			return _z("insel_" + iz.titel, iz.icon, iz.titel, iz.text, iz.pos, iz.ort, true)
-	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap() and not _tor_frei():
+	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap():
 		var bau := sparen()
 		if m.raten.nur_holz(bau, m.money):  # Update 207
 			return _z("voll_lager", "st_holzlager", "Dein Rucksack ist voll", m.raten.holz_satz(bau), m.kreise.lager(), "Holzlager", true)
@@ -440,7 +434,7 @@ func _zeigen() -> void:
 	if ziel.id != kennung:
 		gleich_s = 0.0
 	var klein := zu()
-	heute.text = m.SPRACHE.komma(m.funktionen.rueckkehr.kurz(klein))
+	heute.text = m.funktionen.rueckkehr.kurz(klein)
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
 	var schritt_: bool = lernt and str(ziel.id).begins_with("lumi") and ziel.id != "lumi_bau"  # Runde 217: Lumis Tafel sagt schon alles, hier reichen Wort und Richtung
@@ -484,7 +478,7 @@ func _zeigen() -> void:
 		_huepfen()
 	kasten.reset_size()
 	if heute.visible and m.mobile and not klein and not _passt():  # der Satz ist lang und die Knöpfe darunter sind groß: dann nur, wie viele
-		heute.text = m.SPRACHE.komma(m.funktionen.rueckkehr.kurz(true))
+		heute.text = m.funktionen.rueckkehr.kurz(true)
 		kasten.reset_size()
 		if not _passt():
 			heute.visible = false
@@ -605,7 +599,7 @@ func selbsttest() -> Array:
 	var gross := str(naechstes().id)
 	for i in range(m.tutor.basis, m.tutor.schritte.size()):
 		m.tutor.setze(i)
-		if m.tutor.schritte[i][3] != "store" and str(naechstes().id) != gross:
+		if str(naechstes().id) != gross:
 			f.append("zielkarte: Lumis Hinweis %d verdrängt das große Ziel" % i)
 	m.tutor.setze(999)
 	m.money = 0.0

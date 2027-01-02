@@ -222,8 +222,6 @@ func _brett(parent: Node, text: String, gr: int, hoch: int, zeichen: String, cb:
 	b.set_meta("finger", main.FINGER_ENG)
 	b.set_meta("juice", true)  # die Bretter bewegen sich selbst (_beruehrt)
 	b.add_theme_font_size_override("font_size", gr)
-	if los:
-		b.set_meta("grund", Color("f0b23c"))
 	var eng: bool = main.mobile and not los
 	var bild := hoch * (0.8 if los else (0.62 if eng else 0.74))
 	var rand := 26.0 if los else (17.0 if eng else 22.0)

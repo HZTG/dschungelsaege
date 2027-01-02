@@ -71,7 +71,7 @@ func _host(delta: float) -> void:
 	var l := im_wald()
 	if l.is_empty():
 		return
-	var a := "wanderer" if main.ereignisse.vorrang() == "wanderer" or not fk.wanderer.heute_da() and randf() < 0.5 else naechstes()  # der seltene Besucher kommt früh am Tag
+	var a := "wanderer" if not fk.wanderer.heute_da() and randf() < 0.5 else naechstes()  # der seltene Besucher kommt früh am Tag
 	if not a in ["szene", "wanderer"] and not main.ereignisse.darf("wald:" + a):   # die zwei fragen selbst: es gibt viele davon
 		zuletzt.pop_back()
 	elif starte(a, l.pick_random()):
@@ -125,7 +125,7 @@ func _zwei_baeume(pp: Vector3) -> Array:
 # ---------------------------------------------------------------- Sturm: Früchte und Hüte
 
 func _sturm(delta: float) -> void:
-	if main.unwetter == null or float(main.unwetter.ziel()[1]) < 0.5 or main.anfangs_ruhe():
+	if main.unwetter == null or float(main.unwetter.ziel()[1]) < 0.5:
 		sturm_t = minf(sturm_t, 14.0)
 		return
 	sturm_t -= delta

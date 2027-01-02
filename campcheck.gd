@@ -17,9 +17,9 @@ const ERLAUBT := ["Hallenbau", "Laub", "Eichhoernchen", "QuadMesh", "kunden:", "
 	"Arbeiter", "KranArm", "KranLast", "halle:Hebel", "halle:TischTafel", "SternAn", "SternAus"]  # Gelenke und angeschraubte Teile
 
 
-static func pruef(main: Node, um = null, weite := R) -> Array:
+static func pruef(main: Node) -> Array:
 	await main.get_tree().process_frame  # erst abräumen lassen, was gerade neu gebaut wurde (alte Wege)
-	var mitte: Vector3 = main.CENTER if um == null else um
+	var mitte: Vector3 = main.CENTER
 	if main.fab_root:
 		main.fab_root.set_meta("camp_ding", true)  # Fabrik-Halle ist offen und als Ganzes gebaut: Maschinen stehen drin
 	var teile := []  # {mi, g (Ding-Knoten), xf, box (lokal), welt, gw (Welt-Box des Dings), flach}
@@ -36,7 +36,7 @@ static func pruef(main: Node, um = null, weite := R) -> Array:
 		if not mi.is_visible_in_tree() or mi.mesh == null or lose.has(mi):
 			continue
 		var w: AABB = mi.global_transform * mi.get_aabb()
-		if w.size.length() > 40.0 or Vector2(w.get_center().x - mitte.x, w.get_center().z - mitte.z).length() > weite:
+		if w.size.length() > 40.0 or Vector2(w.get_center().x - mitte.x, w.get_center().z - mitte.z).length() > R:
 			continue
 		if (main.players_node and main.players_node.is_ancestor_of(mi)) or (main.piece_root and main.piece_root.is_ancestor_of(mi)):
 			continue  # Spieler und selbst Gebautes
@@ -99,8 +99,6 @@ static func pruef(main: Node, um = null, weite := R) -> Array:
 	for z in kand:
 		if z.tiefe <= BERUEHR and z.art != "ZFIGHT":
 			continue
-		if (_name(main, z.a) + _name(main, z.b)).contains("Waescheleine") and [String(z.a.g.name), String(z.b.g.name)].any(func(n): return n.begins_with("Waesche") and not n.begins_with("Waescheleine")):
-			continue   # Update 224: die Wäsche hängt auf ihrer Leine (regenleute.gd)
 		var k := "%s|%s|%s" % [z.art, z.a.g.get_instance_id(), z.b.g.get_instance_id()]
 		if not treffer.has(k) or float(treffer[k].tiefe) < float(z.tiefe):
 			treffer[k] = z

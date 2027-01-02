@@ -692,9 +692,10 @@ func _ort() -> void:
 func target(_p: Vector3) -> Array:
 	if headless or fk.tierhof.node == null or not fk.nah(fk.tierhof.node, 12.0):
 		return []
-	var da: Array = napf.keys().filter(func(a): return is_instance_valid(napf[a].n))
-	var i: int = main.interact.bester(da.map(func(a): return [napf[a].n.global_position + Vector3(0, 0.25, 0), 4.2, 0.93]), self)   # stehen zwei hintereinander, gilt der angesehene
-	return ["napf", da[i]] if i >= 0 else []
+	for art in napf:
+		if is_instance_valid(napf[art].n) and fk.schaut(napf[art].n.global_position + Vector3(0, 0.25, 0), 4.2, 0.93):
+			return ["napf", art]
+	return []
 
 
 func prompt(z: Array) -> String:

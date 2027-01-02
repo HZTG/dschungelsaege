@@ -188,7 +188,8 @@ func _folgen(delta: float) -> void:
 	if fein != schrift_fein:
 		schrift_fein = fein
 		for f in [schrift, schrift_fett]:
-			main.ZEICHEN.scharf(f, fein)
+			if f is FontFile:
+				f.oversampling = fein
 	if panel.get_index() < panel.get_parent().get_child_count() - 1:  # Meldungen laufen hinter dem Fenster, nie quer über den Text
 		linie.move_to_front()
 		panel.move_to_front()

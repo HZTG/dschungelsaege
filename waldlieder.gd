@@ -74,7 +74,7 @@ func kiste(k := 0) -> Array:
 
 
 static func namen(l: Array) -> String:
-	return ", ".join(l.map(func(z): return TranslationServer.translate("„%s“") % TranslationServer.translate(titel(z))))
+	return ", ".join(l.map(func(z): return "„%s“" % TranslationServer.translate(titel(z))))
 
 
 ## Was die Band als Nächstes lernt, als Satz ("" = sie kann alle)

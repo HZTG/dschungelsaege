@@ -243,10 +243,6 @@
 "HOLZFIEBER",
 "WOOD FEVER"
 ],
-"Holzrausch": [
-"Holzfieber",
-"Wood Fever"
-],
 "Einarmiger Bandit": [
 "Kokos-Klopfer",
 "Coconut Pounder"
@@ -951,9 +947,9 @@
 "Bruno: \"Lass es dir schmecken!\"  %s: %s für %d Minuten.",
 "Bruno: \"Enjoy!\"  %s: %s for %d minutes."
 ],
-"Tipp: In der Taverne gibt es Getränke, die lange halten: Kokospunsch gibt Schaden, Bananenlimo Tempo. Abends gibt es mehr.": [
-"Tipp: In der Taverne gibt es Säfte, die lange halten: Kokos-Saft gibt Schaden, Bananenlimo Tempo. Abends gibt es mehr.",
-"Tip: The tavern has long-lasting juices: coconut juice gives damage, banana lemonade speed. There is more in the evening."
+"Tipp: In der Taverne gibt es Getränke, die lange halten: Kokospunsch (Schaden), Bananenlimo (Tempo). Abends ist es voll und es gibt das Spezial vom Wirt.": [
+"Tipp: In der Taverne gibt es Säfte, die lange halten: Kokos-Saft (Schaden), Bananenlimo (Tempo). Abends ist es voll und es gibt das Spezial vom Wirt.",
+"Tip: The tavern has long-lasting juices: coconut juice (damage), banana soda (speed). It's busy in the evening and there's the innkeeper's special."
 ],
 "Braust du im Hexenkessel der geheimen Hütte. Der sture Baum hat auch einen.": [
 "Braust du im Hexenkessel der geheimen Naschküche. Der sture Baum hat auch einen.",

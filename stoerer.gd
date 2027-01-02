@@ -538,8 +538,6 @@ func _animieren(delta: float) -> void:
 		b.position = Vector3.ZERO
 		match v.art:
 			"tukan":
-				var ich = main.local_player
-				n.visible = not (ich and ich.first_person and ich.cam.global_position.distance_to(n.global_position) < 0.9)   # auf dem eigenen Rucksack sieht man ihn nicht
 				var sitzt: bool = v.st == AKTION or (v.st == MAMPF and n.position.y < 0.2)
 				var flap := 0.15 if sitzt else sin(t * 28.0) * 0.9
 				p.fl.rotation.z = flap

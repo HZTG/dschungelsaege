@@ -355,7 +355,8 @@ func fertig_fx(k: String, n: int) -> void:
 	var o: Vector3 = g[0].origin
 	var lp = main.local_player
 	if lp and is_instance_valid(lp) and lp.global_position.distance_to(o) > FILM_NAH:
-		_aufdecken(k)  # weit weg: steht schon, die Szene kommt, wenn man wieder vorbeischaut. "Fertig gebaut" hat der Host schon allen gesagt
+		_aufdecken(k)  # weit weg: steht schon, die Szene kommt, wenn man wieder vorbeischaut
+		main.show_banner("FERTIG: " + tr(titel(k)).to_upper(), "Schau vorbei, der Baumeister wartet auf dich!")
 
 
 func _process(delta: float) -> void:
@@ -409,7 +410,6 @@ func _wiese() -> void:
 	if main.draussen == null or main.draussen.megawelt.laube == null:
 		ohne.append("BlattLaube")
 	var plan: Dictionary = LP.PLAN.duplicate(true)
-	wiese_aufgaben = wiese_aufgaben.filter(func(a): return not WorkerThreadPool.is_task_completed(a) or WorkerThreadPool.wait_for_task_completion(a) != OK)  # Fertige abholen
 	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
 		var bild: Image = LP.maske_bild(ohne, plan)
 		(func(): main.boden_mat.set_shader_parameter("lager", ImageTexture.create_from_image(bild))).call_deferred()))

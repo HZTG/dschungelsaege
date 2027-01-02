@@ -11,7 +11,7 @@ const WENIG_DATEI := ["schrift.gd", "hud2.gd", "raten.gd", "campschmuck.gd", "me
 const HIMMEL_S := 5.0        # so selten rechnet der Himmel neu
 const SPEICHERN_MAX := 330.0  # länger wartet das Speichern auch auf ein Lied nicht (Sekunden)
 const IMMER := [  # dazu alles, was mit "band" anfängt
-	"jukebox.gd", "campmusik.gd", "musikanten.gd", "main.gd", "touch.gd", "player.gd", "ruckel.gd", "ruckelmess.gd", "handytest.gd", "wachhund.gd", "menues.gd", "einladen.gd", ""]
+	"jukebox.gd", "campmusik.gd", "musikanten.gd", "main.gd", "touch.gd", "player.gd", "ruckel.gd", "handytest.gd", "wachhund.gd", "menues.gd", "einladen.gd", ""]
 
 var main: Node
 var an := false

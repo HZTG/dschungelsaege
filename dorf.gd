@@ -547,7 +547,7 @@ func _spot_tick(delta: float) -> void:
 		spot_disc.scale = Vector3(sc, 1, sc)
 	# die ersten Male zeigt Lumi den Platz, wenn man in die Naehe der Buehne kommt (einmal pro Spielstart)
 	spielzeit += delta
-	if spot.visible and not war_an and spielzeit > 40.0 and not main.anfangs_ruhe() and main.tutor and main.tutor.fertig() and main.local_player and main.local_player.global_position.distance_to(spot_pos()) < 14.0:
+	if spot.visible and not war_an and spielzeit > 40.0 and main.tutor and main.tutor.fertig() and main.local_player and main.local_player.global_position.distance_to(spot_pos()) < 14.0:
 		var n := int(main.cfg.get("mitspiel_hinweis", 0))
 		if n < 3:
 			war_an = true

@@ -178,7 +178,7 @@ func _beginn(nm: String, o: Vector3) -> bool:
 ## Host, jedes Bild solange gesucht wird
 func _weitersuchen() -> void:
 	var nm: String = such.nm
-	var o := _suchen(1.5 * maxf(1.0, Engine.time_scale))  # im Zeitraffer (Prüf-Spieler) gleich viel je Spielsekunde
+	var o := _suchen()
 	if o == Vector3.INF:
 		return
 	var m := modul_(nm)
@@ -281,7 +281,7 @@ func selbsttest() -> Array:
 			f.append("nachtregie: %s statt %s" % [aussuchen(), a])
 		merke("nacht", a, 1)
 	for a in REIHE_N:
-		if not starte(a, wegstelle(2)) and not starte(a, wegstelle(3)):   # der Wald ist jede Welt anders, im Spiel sucht es auch später woanders weiter
+		if not starte(a, wegstelle(2)):
 			f.append("nachtregie: %s geht nicht los" % a)
 			continue
 		f.append_array(modul_(a).spielprobe())

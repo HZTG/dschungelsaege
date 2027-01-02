@@ -210,7 +210,6 @@ func _drin(k: Dictionary, delta: float) -> void:
 	drin_t += delta
 	if drin_t >= float(k.halt):
 		drin_t = -0.6  # kurze Pause, bis das Geld angekommen ist
-		hinweis_ab = 1 << 60  # wer einmal abgegeben hat, braucht den Satz nie mehr
 		k.tun.call()
 
 

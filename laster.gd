@@ -557,7 +557,7 @@ func besetzt(f: int, b: int, h: Array = []) -> void:
 		if lp.first_person:
 			lp.toggle_view()
 		cam_alt = [lp.spring.spring_length, lp.spring.position.x]
-		lp.arm_ausser(body.get_rid(), true)
+		lp.spring.add_excluded_object(body.get_rid())
 		lp.spring.spring_length = 11.0
 		lp.spring.position.x = 0.0
 		lp.pitch = -0.3
@@ -569,7 +569,7 @@ func besetzt(f: int, b: int, h: Array = []) -> void:
 	else:  # ausgestiegen: neben die Tür stellen
 		if not cam_alt.is_empty():
 			lp.kamera_normal()
-		lp.arm_ausser(body.get_rid(), false)
+		lp.spring.remove_excluded_object(body.get_rid())
 		lp.global_position = node.global_transform * (TUER[vorher] if vorher < 2 else HINTEN) + Vector3(0, 0.3, 0)
 		lp.velocity = Vector3.ZERO
 		if vorher == 0:

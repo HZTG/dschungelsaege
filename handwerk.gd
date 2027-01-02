@@ -31,7 +31,7 @@ const KS_PFLEGE_AB := 0.7
 
 var riesen_hits := {}         # Host: special-id -> {peer: ms}
 var riesen_n := {}            # Host: special-id -> letzte Anzahl (für die Meldung)
-var riese_tipp := {}          # Host: peer -> special-id, für die der Tipp schon kam
+var riese_tipp := {}          # Host: peer -> ms
 var srv_axt := {}             # Host: peer -> {idx, hit, ms}
 var srv_axt_cd := {}          # Host: peer -> ms
 var axt := {}                 # alle: peer -> {node, wm, stuck, idx}
@@ -67,9 +67,9 @@ func riese_mult(id: int, typ: String, sender: int, now: int) -> float:
 		riesen_n[id] = n
 		if n >= 2:
 			riese_fx.rpc(main.specials[id].pos + Vector3(0, 4.0, 0), n)
-	if n == 1 and int(riese_tipp.get(sender, -1)) != id:  # einmal je Baum reicht
-		riese_tipp[sender] = id
-		main._tell(sender, "Der Wächter ist zäh, aber du schaffst ihn allein. Mit einem Freund geht es dreimal so schnell!" if typ == "waechter" else "Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell!")
+	if n == 1 and now - int(riese_tipp.get(sender, -60000)) > 45000:
+		riese_tipp[sender] = now
+		main._tell(sender, "Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell!")
 	return RIESE_MULT[n]
 
 

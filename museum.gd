@@ -174,8 +174,7 @@ func fund_fx(id: String, wo: Vector3) -> void:
 	var lp = main.local_player
 	var neben := Vector3.ZERO
 	if lp:  # neben den Stamm, zum Spieler hin
-		neben = main._flat(lp.global_position - wo)
-		neben = neben.limit_length(clampf(neben.length() - 1.4, 0.0, 1.4))   # aber nicht direkt vor seine Augen
+		neben = main._flat(lp.global_position - wo).limit_length(1.4)
 	var mi: MeshInstance3D = fk.teil(main, "funde", "Fund_" + id, wo + neben + Vector3(0, 0.2, 0))
 	mi.set_meta("baustelle", true)
 	mi.scale = Vector3.ONE * 0.1

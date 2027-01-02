@@ -170,7 +170,7 @@ func _verboten(cam: Camera3D) -> Array:
 		if r.has_area():
 			aus.append([r, HART if r.size.y > 20.0 and r.get_area() < flaeche.size.x * flaeche.size.y * 0.2 else 16.0])
 	if main.ui_root.visible:
-		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar, main.minikarte.karte if main.minikarte else null, main.overlay, main.holztafel.wurzel if main.holztafel else null]
+		var teile := [main.meld.karte if main.meld else null, main.tutor.tafel if main.tutor else null, main.stats_panel, main.info_label, main.hotbar.bar, main.minikarte.karte if main.minikarte else null]
 		teile.append_array(get_tree().get_nodes_in_group("schau"))   # Spieltafeln (spassort.schau_zeigen)
 		if main.hud2:
 			teile.append_array([main.hud2.pill, main.hud2.quests.kasten])

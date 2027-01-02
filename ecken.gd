@@ -280,8 +280,6 @@ func aufstellen(saat: int) -> void:
 		zahl[arten[i]] = n.nr + 1
 		add_child(n)
 		dinge.append(n)
-		if arten[i] == "huegel":
-			n.huelle()
 		if arten[i] == "unbekannt":
 			n.spuren_legen()
 		_fernrohr_ziel(i)

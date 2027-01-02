@@ -311,7 +311,7 @@ func geben(peer: int, a: Dictionary, pos: Vector3, quelle: String, still := fals
 	if not still:
 		beute_fx.rpc(pn, a, pos, quelle)
 	if quelle == "verrueckt":
-		main._tell(peer, "Deine neue Axt: %s. %s" % [name_von(a), verrueckt.LISTE[int(a.m) - verrueckt.AB][1]])
+		main._tell(peer, "%s" % verrueckt.LISTE[int(a.m) - verrueckt.AB][1])
 
 
 ## Host: diese Axt hat man schon. Die bessere bleibt (am selben Platz, also auch in der Hand), die andere wird zu Splittern.
@@ -322,7 +322,7 @@ func _nochmal(peer: int, d: Dictionary, alt: Dictionary, a: Dictionary, pos: Vec
 		a["id"] = int(alt.id)
 		(d.a as Array)[(d.a as Array).find(alt)] = a
 	elif not still:
-		main._tell(peer, "Deine Axt %s ist schon stärker. Aus dem Fund werden Axtsplitter." % name_von(alt))
+		main._tell(peer, "Deine %s ist schon stärker. Aus dem Fund werden Axtsplitter." % name_von(alt))
 	main._send_team(0, "")
 	if besser and not still:
 		beute_fx.rpc(main._pname(peer), a, pos, quelle)

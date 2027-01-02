@@ -225,12 +225,7 @@ func _bauen(z: int) -> void:
 			mi.scale = Vector3(0.6, 0.45, 1)
 	w.teil(LEUTE[z][1], gesicht, z)
 	# Tafel zwischen Baum und Weg
-	var tp := Vector3(r + 1.7, 0, -r - 1.6)
-	for k in [tp, tp * Vector3(-1, 1, 1), tp * Vector3(0.5, 1, 1.15), tp * Vector3(-0.5, 1, 1.15), tp * Vector3(1.7, 1, 1), tp * Vector3(-1.7, 1, 1), tp * Vector3(1, 1, 1.7), tp * Vector3(-1, 1, 1.7)]:  # Update 224: nicht im Nachbarbaum
-		if not main.draussen.spaet.stamm_da(node.to_global(k), 1.3):
-			tp = k
-			break
-	var ta: MeshInstance3D = w.teil("RiesenTafel", node, z, tp, 0.0)
+	var ta: MeshInstance3D = w.teil("RiesenTafel", node, z, Vector3(r + 1.7, 0, -r - 1.6), 0.0)
 	w.schrift(ta, LEUTE[z][0], Vector3(0, 1.62, -0.18), 40, false, 2.0)
 	var wer: String = str(main.prog.get("wald", {}).get("r", {}).get(str(z), ""))
 	w.schrift(ta, tr(LEUTE[z][2]) if wer == "" else tr("Gefällt von %s") % wer, Vector3(0, 1.28, -0.18), 26, false, 2.0)

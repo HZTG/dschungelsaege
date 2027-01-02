@@ -300,7 +300,7 @@ static func lift_oben() -> Vector3:
 func req_dazu() -> void:
 	var s: int = main._sender()
 	var p = main._player(s)
-	if not multiplayer.is_server() or not offen() or not phase in ["", "warte"] or p == null or s in leute or leute.size() >= 4 \
+	if not multiplayer.is_server() or not offen() or not phase in ["", "warte"] or p == null or s in leute or leute.size() >= 4 or not insel.fahrt.is_empty() \
 			or p.global_position.distance_to(insel.ort.M + LIFT) > 9.0:
 		return
 	if phase == "":
@@ -318,8 +318,8 @@ func req_ziel(sek: float, gl: int) -> void:
 
 
 func _host() -> void:
-	leute = leute.filter(func(p): return main._player(p) != null and main._player(p).global_position.distance_to(insel.SEE) > 30.0)   # wer mit dem Schiff fährt, ist raus, die anderen rodeln weiter
-	if leute.is_empty():
+	leute = leute.filter(func(p): return main._player(p) != null)
+	if leute.is_empty() or not insel.fahrt.is_empty():
 		stand.rpc("", [], [])
 		return
 	match phase:

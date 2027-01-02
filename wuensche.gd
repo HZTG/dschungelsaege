@@ -1,8 +1,8 @@
 extends Node
 ## vv-mitte: Wünsche für viel Geld. Ab Zone 7 ist alles Nützliche bezahlt, hier kauft man Sachen nur zum Spaß: man sieht sie in der Welt
 ## und benutzt sie zusammen. Nichts davon macht stärker oder reicher. Neben jedem Ding steht ein Holzbrett mit dem nächsten Wunsch.
-## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Man bezahlt in fünf bis zehn Teilen: Nach jedem Teil hämmern die
-## Bau-Kapis acht Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Wer mithämmert, macht es schneller.
+## Ab Zone 15 stehen die großen Dinge draußen im Wald (waldwunsch.gd). Man bezahlt in drei bis fünf Teilen: Nach jedem Teil hämmern die
+## Bau-Kapis zwölf Minuten, erst dann kommt das nächste. So hat man immer etwas Nahes zum Sparen und sieht es wachsen. Wer mithämmert, macht es schneller.
 ## Update 197: jedes Brett hat seine eigene Uhr. Stand: prog.wubau {teil: {id: n}, uhr: {wo: Rest in s}}
 ## Die großen Stücke im Camp (Wippe, Klausi, Karussell, Elefant) sind Bauplätze in baustellen.gd, hier stehen ihre Zugaben.
 ## Der Host nimmt das Geld, alle sehen es sofort. Stand: prog.wuensche {id: true}
@@ -15,13 +15,13 @@ const REICH := 6.5
 const LISTE := {
 	"ziel1": ["Blütenkissen", 7, 1.8, "schiff", "Ein neues Ziel für die Kanone", "sz_21"],
 	"ziel2": ["Planschfass", 8, 1.5, "schiff", "Ein nasses Ziel für die Kanone", "ein_zuber"],
-	"ziel3": ["Riesentrommel", 8, 1.2, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
+	"ziel3": ["Riesentrommel", 8, 1.5, "schiff", "Von hier hüpft ihr noch einmal hoch", "ww_trommel"],
 	"tanzboden": ["Bunter Tanzboden", 7, 0.5, "tanzboden", "Er leuchtet im Takt vor der Bühne", "mu_banjo"],
 	"glitzerkugel": ["Glitzerkugel", 8, 0.45, "tanzboden", "Sie dreht sich über dem Tanzboden", "mu_banjo"],
 	"tier_tukan": ["Holztukan", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier2"],
-	"tier_krokodil": ["Holzkrokodil", 9, 1.1, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
+	"tier_krokodil": ["Holzkrokodil", 9, 1.3, "karussell", "Noch ein Tier fürs Karussell", "wd_tier3"],
 	"tier_affe": ["Holzaffe", 10, 1.0, "karussell", "Noch ein Tier fürs Karussell", "wd_tier4"],
-	"tier_schildkroete": ["Holzschildkröte", 12, 0.6, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
+	"tier_schildkroete": ["Holzschildkröte", 11, 0.8, "karussell", "Noch ein Tier fürs Karussell", "wd_tier5"],
 	"seifenblasen": ["Seifenblasen", 11, 0.8, "elefant", "Der Elefant pustet Seifenblasen", "wd_elefant"],
 	"regenbogen": ["Regenbogen", 14, 0.25, "elefant", "Leuchtet hinter dem Elefanten, wenn er spritzt", "ww_regenbogen"],
 	"klopsine": ["Klopsine", 13, 0.4, "wippe", "Noch ein dickes Kapi für die Wippe", "wd_klops"],
@@ -32,7 +32,7 @@ const LISTE := {
 	"drachen_baby": ["Drachenkind", 17, 0.11, "blechdrache", "Es flattert neben Funki her", "ww_drache"],
 	"drachen_feuer": ["Regenbogenfeuer", 19, 0.075, "blechdrache", "Funki spuckt in allen Farben", "ww_drache"],
 	"schaukelstuhl": ["Riesenschaukelstuhl", 17, 0.12, "schaukelstuhl", "Fünf Freunde passen nebeneinander", "ww_stuhl"],
-	"riesen_katze": ["Riesenkatze", 17, 0.13, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
+	"riesen_katze": ["Riesenkatze", 18, 0.1, "schaukelstuhl", "Sie schläft neben dem Stuhl und schnurrt", "ww_stuhl"],
 	"riesen_lampe": ["Riesenstehlampe", 18, 0.1, "schaukelstuhl", "So hoch wie ein Haus, zum Anknipsen", "ww_stuhl"],
 	"kettenflieger": ["Pilzkettenflieger", 19, 0.1, "kettenflieger", "Acht Sitze fliegen um einen Riesenpilz", "ww_flieger"],
 	"gluehglas": ["Glühwürmchengläser", 19, 0.09, "kettenflieger", "Vier Gläser leuchten rund um den Pilz", "ww_flieger"],
@@ -58,7 +58,6 @@ const LISTE := {
 	"burg_schleuder": ["Riesenschleudern", 17, 12.0, "burg", "Vier Stück, sie schießen Zapfen", "ww_burg"],
 	"burg_drache": ["Holzdrache Fauchi", 20, 8.6, "burg", "Er hilft euch bei der Zapfenschlacht", "ww_burg"],
 }
-const TEILE := {7: 7, 10: 7, 11: 8, 12: 9, 13: 7, 14: 8, 16: 7, 17: 7, 20: 10, 21: 7, 24: 10}  # Zone -> Teile, damit es bis zur nächsten Zone reicht
 const BURG_AB := 2           # Runde, ab der es die Holzburg gibt
 ## Update 195: ab Runde 2 ist alles schon gekauft. Dann bemalen die Bau-Kapis die großen Dinge, von unten nach oben, Teil für Teil.
 ## Jede Runde hat eine eigene Farbe. Wo: [Name, ab Zone, Preis, wo, wozu, Bild], die Nummer ist "glanz_" + wo. Stand: prog.wuglanz {wo: Runde}
@@ -76,9 +75,9 @@ const GLANZ := {
 	"holzriese": ["Glanz für Hugo", 25, 0.065, "holzriese", "Jede Runde bekommt er eine neue Farbe", "ww_riese"],
 }
 const GLANZ_BUNT := [Color(0.95, 0.25, 0.12), Color(0.62, 0.3, 0.9), Color(0.95, 0.93, 0.85)]  # dazu fürs Karussell: Rot, Lila, Creme
-const GLANZ_TEILE := 6
+const GLANZ_TEILE := 4
 const GLANZ_FARBEN := [Color(1.0, 0.62, 0.05), Color(0.2, 0.7, 0.95), Color(1.0, 0.3, 0.5), Color(0.3, 0.8, 0.25)]  # Runde 2 Gold, dann Eisblau, Rosa, Grün, wieder Gold
-const BAUZEIT := 480.0         # Update 224: 8 statt 12 Minuten und dafür mehr, kleinere Teile. Vorher gab es ab Zone 8 oft 12 bis 18 Minuten nichts zu kaufen
+const BAUZEIT := 720.0
 const SCHLAG := 2.0          # Sekunden, die ein Hammerschlag spart: allein ist ein Teil nach gut einer Minute fertig, zu zweit in der Hälfte
 const SCHLAG_MS := 200
 const ORT := {"schiff": "Schiff im Baum", "karussell": "Tierkarussell", "elefant": "Riesenelefant", "wippe": "Kapiwippe", "tanzboden": "Tanzplatz vor der Bühne"}
@@ -155,7 +154,7 @@ func alle_teile(id: String) -> int:
 	if id.begins_with("glanz_"):
 		return GLANZ_TEILE
 	var z := int(LISTE[id][1])
-	return int(TEILE.get(z, 5 if z < 15 or z > 21 else 6))
+	return 3 if z < 15 or z > 21 else 4 if z < 20 else 5
 
 
 ## So viele Teile sind schon bezahlt
@@ -276,7 +275,6 @@ func _brett(wo: String, id: String) -> void:
 	main.baustellen._klotz(n, Vector3(1.9, 2.2, 0.35), Vector3(0, 1.1, 0))
 	if WALD.has(wo) and id == wo:
 		_plane(wo, n)
-		main.unterholz.platz_da(fk.get(wo).ort().p, float(WALD[wo][1]) + 0.5)
 	if headless:
 		return
 	if teile(id) > 0:
@@ -555,7 +553,7 @@ func selbsttest() -> Array:
 			req_kaufen(id)
 			main.money += preis(id)
 			req_kaufen(id)  # die Bau-Kapis arbeiten noch
-			if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or id in offen() or bau_min(wo) != roundi(BAUZEIT / 60.0):
+			if hat(id) or teile(id) != n + 1 or absf(main.money - preis(id) - 5.0) > 0.01 or id in offen() or bau_min(wo) != 12:
 				f.append("wunsch %s Teil %d" % [id, n + 1])
 			_bauen(BAUZEIT)
 			if bau_min(wo) > 0 or not id in offen():
