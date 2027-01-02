@@ -44,7 +44,7 @@ const SCHRITTE := [
 	[2, "Das ist dein eigener Baum. Nicht fällen! Drück [E] für Upgrades.", "meinbaum", "upgbaum", "zeigen", "geld"],
 	[2, "Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?", "meinbaum", "zeit", "zeigen", "geld"],
 	[2, "Du hast einen freien Punkt! Drück [O] und verteil ihn.", "", "werte", "folgen", "werte"],
-	[2, "In der Baumeisterhütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
+	[2, "Sag dem Baumeister, was er größer machen soll. Er freut sich!", "erfinder", "nah", "zeigen", "erfinder"],
 	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln", "werkstatt"],
 	[2, "Ein Juwel! In der Schmiede machst du damit Runen für die Axt.", "schmiede", "nah", "zeigen", "juwel"],
 	[3, "An der Bank warten Bewerber. [E] stellt einen ein.", "bank", "nah", "zeigen", "huette"],
@@ -114,7 +114,7 @@ const BUCH := [
 	 ["Holzturm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
-	 ["Baumeisterhütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
+	 ["Baumeister", "Drück [E] bei ihm und sag ihm, was er bauen soll. Er läuft hin und hämmert los. Stationen baust du auch direkt dort aus."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Runen", "[K] hebt deine Axt vor die Augen. Zieh die Runen in andere Fassungen."],
 	 ["Dominokraft", "Gibt es an deinem eigenen Baum im Camp. Jede Stufe reißt mehr Bäume mit um."]],
@@ -137,13 +137,13 @@ const BUCH := [
 	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Gesicht, Körper, Kleidung, Haare und Hut. Drei Aussehen kannst du dir merken."],
 	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
 	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],
-	 ["Abends am Feuer", "Jeden Abend sitzt ein anderer Gast am Feuer und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
+	 ["Abends am Feuer", "Jeden Abend kommt ein anderer Gast ins Dorf und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
 	 ["Tiere im Camp", "Gans Gerda bewacht das Holzlager. Schildkröte Moosi trägt einen Garten auf dem Panzer: Gieß ihn jeden Tag, dann wächst er. Und im Wald von Zone 2 braucht jemand Hilfe."],
 	 ["Dein Tagebuch", "Es liegt auf dem Lesepult am Platz. Darin steht, was du jeden Tag angestellt hast. In die Bücher der anderen darfst du auch gucken."],
 	 ["Geheime Orte", "Sie sind nur an manchen Tagen da und jedes Mal woanders. Siehst du etwas Komisches im Wald, dann geh gleich hin."],
 	 ["Lieblingsplatz", "Steh oft an derselben Stelle im Camp. Dann bekommst du dort deinen eigenen Stuhl."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
-	 ["Tafeln am Feuer", "Es gibt vier Gruppen: Teamwand, Aufgabenwand, Erinnerungsecke und Postecke. Über jeder Gruppe hängt ein Schild."],
+	 ["Tafeln im Dorf", "Teamwand, Aufgabenwand und Postecke stehen am Dorfplatz, die Erinnerungsecke steht im Westen. Über jeder Gruppe hängt ein Schild."],
 	 ["Möbel aufstellen", "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber."],
 	 ["Glückshalle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink. An der Tafel am Badehaus baust du es aus. Die Wetterstation zeigt Regen und Ereignisse vorher."],
@@ -216,7 +216,7 @@ const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läu
 	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
 ## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei
-const WO := {"Axtständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Holzturm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeisterhütte": "erfinder", "Werkbank": "werkbank",
+const WO := {"Axtständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Holzturm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister": "erfinder", "Werkbank": "werkbank",
 	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Taverne": "Taverne", "Glückshalle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetterwette": "WetterWette", "Holzfällerduell": "DuellPlatz", "Affenflohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
 
 # ---- Zustand
@@ -1788,7 +1788,7 @@ func selbsttest() -> Array:
 	for w in ["Holzhof", "Hebel", "viele Wege", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerberbank", "Fließbänder", "Schubkarre", "Baumeister", "Runen"]:
 		if not w in text:
 			f.append("buch ohne " + w)
-	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:
+	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 32.0:
 		f.append("pult")
 	if lt.size() != 8:
 		f.append("lehrling %d" % lt.size())

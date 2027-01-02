@@ -5,9 +5,9 @@ extends Node
 ## Kaufen: Karre im Fenster vom Holzlager, Laster hinten an der Ladefläche (ohne Holz auf dem Rücken).
 
 const D := {
-	"karre": {"name": "Schubkarre", "bau": "lager", "icon": "st_karre", "platz": [12, 16, 22, 30, 40], "holz": [0, 25, 80, 200, 500], "zone": [0, 2, 4, 7, 11], "teil": 0.1,
+	"karre": {"name": "Schubkarre", "bau": "lager", "icon": "st_karre", "platz": [12, 16, 22, 30, 40], "holz": [0, 15, 50, 130, 320], "zone": [0, 2, 4, 7, 11], "teil": 0.1,
 		"neu": ["", "Höhere Bretter", "Breite Wanne und zwei Räder", "Lange Wanne, vier Räder und Laterne", "Hohe Wände mit Gold und Sägeblatt"]},
-	"laster": {"name": "Holzlaster", "bau": "holzhof", "icon": "st_laster", "platz": [40, 55, 75, 100, 130], "holz": [0, 50, 150, 400, 900], "zone": [0, 3, 6, 10, 16], "teil": 0.12,
+	"laster": {"name": "Holzlaster", "bau": "holzhof", "icon": "st_laster", "platz": [40, 55, 75, 100, 130], "holz": [0, 30, 95, 250, 570], "zone": [0, 3, 6, 10, 16], "teil": 0.12,
 		"neu": ["", "Hohe Rungen", "Bordwände und Werkzeugkästen", "Bügel mit Lampen", "Gold und Sägeblätter"]},
 }
 const GLB := "res://models/fuhrpark.glb"

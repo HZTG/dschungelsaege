@@ -1157,6 +1157,6 @@ func posen() -> void:
 		setzling_fx(i)
 		await get_tree().create_timer(1.8).timeout])
 	main.shot_posen.append(["k_tisch", func():
-		var n: Node3D = main.stationen.tische["huette"].node
-		main._pose(n.global_transform * Vector3(0.2, 0.2, -2.0), n.global_position, -0.35)
+		var n: Node3D = main.stationen.hut
+		main._pose(n.global_transform * Vector3(0.2, 0.2, -5.0), n.global_position, -0.1)
 		await get_tree().create_timer(1.0).timeout])

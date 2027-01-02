@@ -29,6 +29,7 @@ const TEMPO := {"winzig": 0.34, "affe": 1.35}
 const SPRUNG := {"winzig": 0.56, "affe": 1.45}
 const KLETTERN := 4.6
 const BETT := Vector2i(8, 11)              # Update 220: "affe" kommt nur beim Aufwachen, jedes so vielte Mal
+const QUER := 20.0                       # weg[0] ab hier: kein Waldweg, sondern geradeaus in diese Richtung (Winkel + QUER)
 const BETT_WEIT := 125.0
 const TIPPS := [
 	"Tipp: Ganz selten passiert im Wald etwas Großes. Siehst du eine Säule aus leuchtenden Blättern? Lauf hin!",
@@ -186,7 +187,11 @@ func starten(k: String) -> bool:
 		draus = [test_ort]
 	if draus.is_empty():
 		return false
-	var o := suche(k, main._flat(draus[randi() % draus.size()]))
+	draus.shuffle()
+	var o := {}
+	for p in draus:
+		if o.is_empty():
+			o = suche(k, main._flat(p))
 	if o.is_empty():
 		return false
 	var neu := {"k": k, "saat": randi() % 100000000, "p": o.p, "ry": o.ry, "z": o.z, "weg": o.weg, "dauer": 200.0, "st": [], "wer": {}}
@@ -221,19 +226,29 @@ func _ausstatten(neu: Dictionary) -> void:
 
 
 ## Ein Stück Waldweg: weit genug weg, dass man hinläuft, nah genug, dass man es sieht. Nichts Gebautes, kein geheimer Ort, keine Grenze.
+## Update 224: später liegen die sieben Waldwege Hunderte Meter auseinander. Dann geht es auch quer durch den Wald (die Bäume machen Platz)
+## oder auf einem Weg, der weiter weg ist.
 func suche(k: String, pp: Vector3) -> Dictionary:
+	var nah := _suche_auf(k, pp, range(main.TRAILS), 110.0, 0.62)
+	if nah.is_empty():
+		var w := atan2(pp.z - main.CENTER.z, pp.x - main.CENTER.x)
+		nah = _suche_auf(k, pp, range(-90, 91, 18).map(func(m): return QUER + fposmod(w + m / maxf(main._eucl_c(pp), 60.0), TAU)), 110.0, 0.4)
+	return nah if not nah.is_empty() else _suche_auf(k, pp, range(main.TRAILS), 260.0, 0.45)
+
+
+func _suche_auf(k: String, pp: Vector3, wege: Array, fern: float, knapp: float) -> Dictionary:
 	var a: Dictionary = ARTEN[k]
 	var best := {}
 	var guete := 1e9
 	var q0: float = main._dist_c(pp)
 	var qmax: float = float(main.ZR[main.unlocked_zone]) - 7.0
-	for i in main.TRAILS:
-		var q := maxf(float(main.ZR[0]) + 9.0, q0 - 90.0)
-		while q < minf(qmax, q0 + 90.0):
+	for i: float in wege:
+		var q := maxf(float(main.ZR[0]) + 9.0, q0 - maxf(90.0, fern))
+		while q < minf(qmax, q0 + maxf(90.0, fern)):
 			var p := punkt(i, q)
 			q += 6.0
 			var weit := pp.distance_to(p)
-			if weit < 24.0 or weit > 110.0:
+			if weit < 24.0 or weit > fern:
 				continue
 			var z: int = main.zone_at(p)
 			var r: float = maxf(float(a.r), 2.0)
@@ -252,9 +267,12 @@ func suche(k: String, pp: Vector3) -> Dictionary:
 							von = maxf(von, float(main.ZR[zz - 1]) + 9.0)
 						else:
 							bis = minf(bis, float(main.ZR[zz - 1]) - 11.0)
+				if i >= QUER:  # quer bleibt es in der Zone, an der Grenze steht die Hecke
+					von = maxf(von, float(main.ZR[z - 1]) + 6.0)
+					bis = minf(bis, float(main.ZR[z]) - 6.0)
 				var hinten := _vor_tor(_frei_bis(i, qr, maxf(von, qr - halb), breit), 1.0)
 				weg = [i, hinten, _vor_tor(_frei_bis(i, qr, minf(bis, hinten + float(a.lang)), breit), -1.0)]
-				if weg[2] - weg[1] < float(a.lang) * 0.62:
+				if weg[2] - weg[1] < float(a.lang) * knapp:
 					continue
 			var wert := absf(weit - 45.0) + randf() * 8.0 + 2.5 * _im_kreis(p, r).size()
 			if wert < guete:
@@ -265,10 +283,12 @@ func suche(k: String, pp: Vector3) -> Dictionary:
 
 
 ## Weltpunkt auf dem Waldweg i beim Zonen-Abstand q
-func punkt(i: int, q: float) -> Vector3:
-	var a: float = main.trail_angle(i, q)
+func punkt(i: float, q: float) -> Vector3:
+	if i >= QUER:
+		return main._at_q(i - QUER, q)
+	var a: float = main.trail_angle(int(i), q)
 	for w in 3:
-		a = main.trail_angle(i, main._eucl_c(main._at_q(a, q)))
+		a = main.trail_angle(int(i), main._eucl_c(main._at_q(a, q)))
 	return main._at_q(a, q)
 
 
@@ -296,7 +316,7 @@ func _steht_was(p: Vector3, r: float) -> bool:
 
 
 ## So weit kommt man auf dem Waldweg von q bis hin, ohne dass etwas Gebautes im Weg steht (sonst ein Stück davor)
-func _frei_bis(i: int, q: float, hin: float, r: float) -> float:
+func _frei_bis(i: float, q: float, hin: float, r: float) -> float:
 	var s := signf(hin - q) * 3.0
 	while absf(hin - q) > 3.0:
 		if _steht_was(punkt(i, q + s), r):
@@ -333,7 +353,7 @@ func _bahn(a: Dictionary) -> void:
 		bahn.reverse()
 	tore = PackedFloat32Array()
 	for z in main.draussen.wald.tor.ART:
-		if float(main.ZR[z - 1]) > float(a.weg[1]) and float(main.ZR[z - 1]) < float(a.weg[2]):
+		if float(a.weg[0]) < QUER and float(main.ZR[z - 1]) > float(a.weg[1]) and float(main.ZR[z - 1]) < float(a.weg[2]):
 			var o: Vector3 = main.draussen.wald.tor.ort(z, a.weg[0]).origin
 			tore.append(range(bahn.size()).reduce(func(x, y): return y if bahn[y].distance_to(o) < bahn[x].distance_to(o) else x, 0))
 
@@ -384,9 +404,10 @@ func _baeume_weg() -> void:
 	if float(a.r) > 0.0:
 		for i in _im_kreis(akt.p, a.r):
 			weg[i] = main.t_state[i]
-	if float(a.breit) > 0.0:
+	var breit: float = maxf(a.breit, 1.9) if float(akt.weg[0]) >= QUER and float(a.lang) > 0.0 else float(a.breit)
+	if breit > 0.0:
 		for s in range(0, bahn.size(), 2):
-			for i in _im_kreis(bahn[s], a.breit):
+			for i in _im_kreis(bahn[s], breit):
 				weg[i] = main.t_state[i]
 	for i in weg:
 		baeume[i] = weg[i]
@@ -624,6 +645,7 @@ func stand_rpc(s: Array, wer: Dictionary, zeit: float, dauer: float) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func ende_rpc() -> void:
+	print("GROSSMOMENT %s zu Ende nach %.0f s" % [akt.get("k", ""), t])
 	_schluss()
 
 
@@ -946,6 +968,12 @@ func selbsttest() -> Array:
 			gefunden += 0 if suche(k, punkt(1, q)).is_empty() else 1
 		if gefunden < 2 and k != "affe":
 			f.append("grossmomente %s findet nur %d Plätze" % [k, gefunden])
+		main.unlocked_zone = 18   # mitten zwischen zwei Waldwegen, der nächste ist 400 m weit weg
+		var tief: Array = [0, 1, 2, 3, 4, 5].map(func(i): return suche(k, punkt(i, 920.0).lerp(punkt(i + 1, 920.0), 0.5)))
+		main.unlocked_zone = 8
+		print("GROSSMOMENT %s: %d von 4 am Weg, %d von 6 im tiefen Wald" % [k, gefunden, tief.filter(func(x): return not x.is_empty()).size()])
+		if tief.filter(func(x): return not x.is_empty()).size() < 4:
+			f.append("grossmomente %s findet im tiefen Wald keinen Platz" % k)
 		test_ort = punkt(2, 200.0)
 		var kinder: int = orte.call()
 		var zu: int = main.t_state.count(2)

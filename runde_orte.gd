@@ -31,9 +31,9 @@ const TIPPS := [
 	"Tipp: In jeder neuen Runde nach dem Mega-Baum stehen andere große Dinge im Wald. Und eine neue kleine Geschichte zieht durch vier Zonen.",
 	"Tipp: Auch ganz hinten im Wald steht in jeder neuen Runde etwas anderes. Schau in Zone 18 und in Zone 22 nach.",
 	"Tipp: Knospe, Goldkäfer, Sternenschmiede und Kristallorgel haben in jeder neuen Runde noch einmal etwas für euch zu tun, und zwar etwas ganz anderes als beim ersten Mal.",
-	"Tipp: Ab Runde 2 melden sich alte Freunde aus Zone 13 bis 25 und brauchen euch noch einmal. Wer es ist und in welcher Zone, steht beim Chor am Platz.",
-	"Tipp: Der Chor am Platz bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
-	"Tipp: Ab Runde 2 öffnet euer Rundenlevel die Hecken. Es fängt in jeder Runde bei 1 an und wächst mit jedem gefällten Baum. Was noch fehlt, steht auf der Zielkarte.",
+	"Tipp: Ab Runde 2 melden sich alte Freunde aus Zone 13 bis 25 und brauchen euch noch einmal. Wer es ist und in welcher Zone, steht beim Chor am Westtor.",
+	"Tipp: Der Chor am Westtor bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
+	"Tipp: Ab Runde 2 öffnet euer Rundenlevel die Hecken. Es fängt jede Runde bei 1 an und wächst mit jedem gefällten Baum.",
 	"Tipp: In jeder neuen Runde kosten Axt, Rucksack, Sägemühle und Upgrades mehr. Mit euren goldenen Sägeblättern verdient ihr dafür viel mehr Geld.",
 ]
 

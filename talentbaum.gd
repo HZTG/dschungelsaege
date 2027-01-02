@@ -3,7 +3,7 @@ extends Node
 ## an seinen Ästen wachsen die Fähigkeiten, der Baum wird mit jeder größer). Steht neben dem Ur-Altar.
 ## Jedes Talent ist eine Knospe an einem Ast. Gelernt wird sie zur goldenen Frucht, die mit jeder Stufe wächst,
 ## und um sie herum treibt Laub aus. Der ganze Baum wird mit jedem gelernten Punkt größer.
-## Hinschauen zeigt die Holzkarte (wie in der Baumeister-Hütte), [E] lernt. Ersetzt das Talentbaum-Fenster am Altar.
+## Hinschauen zeigt die Holzkarte, [E] lernt. Ersetzt das Talentbaum-Fenster am Altar.
 ## Daten: main.talents (wie bisher). Modelle: art/talentbaum.py -> models/talentbaum.glb.
 ## Update 132: derselbe Zauberbaum wie die Upgrade-Bäume (art/upgbaum.py), drei geschwungene Äste mit je drei
 ## Talenten: gelernt = goldene Leuchtfrucht, lernbar = Blüte, gesperrt = Knospe.

@@ -19,8 +19,8 @@ const WER := "user://netz_wer.txt"
 ## static var statt const, was Hintergrund-Aufgaben lesen: feste Listen sind in Godot 4.4 nicht fadensicher (falsche Werte, Absturz)
 static var KAMMER := {"h": [1, 1, 1, 1], "s": 4, "z": ""}
 static var FORM := {
-	"ereignisse": {"t": 0, "g": 0, "gl": "", "n": {"*": 0}},
-	"eck": {"w": {"*": ""}},
+	"ereignisse": {"t": 0, "g": 0, "camp": 0, "gl": "", "n": {"*": 0}},
+	"eck": {"w": {"*": ""}}, "bauamt": {"gut": {"*": 0}},
 	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3, "burg": 0, "hw": {"tag": 0, "art": 5, "n": 99, "f": 63, "ok": 1}},
 	"spaet": {"wd": {"*": [0, [0]]}, "kn": {"*": 1}, "zier": {"*": {"da": [7], "an": 0}}},
 	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1, "orte": [["", 25]]},
@@ -41,6 +41,7 @@ static var FORM := {
 	"tagesgabe": {"tag": "", "ding": "", "n": 2, "wer": [""], "geld": 0},
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
 	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
+	"hausmorgen": {"*": 0}, "statuen": {"*": 0}, "hausgast": {"*": {"tag": 0, "wer": "", "mit": [""], "dank": ""}}, "auftragwelt": {"*": {"i": "", "n": "", "t": 0, "x": 0, "z": 0, "r": 0}},   # Update 224
 	"andenken": {"o": 3, "f": 1, "m": 1, "fest": [""]},
 	"mieter": {"*": [3, 0, 0]},
 	"bettbaum": {"*": {"tag": 0, "n": 0, "w": 0}},

@@ -96,7 +96,7 @@ func start(sid: int) -> bool:
 	n_trick += 1
 	if a == "wurzel":
 		return false
-	var anz: int = clampi(main.funktionen.team.quatsch.hier(s.pos), 1, 4)
+	var anz: int = clampi(main.funktionen.team.quatsch.hier(s.pos) - 1, 1, 3)  # zu zweit so viel wie allein
 	var r: float = s.r
 	var o := []
 	var fehlt := 1 + anz
@@ -761,7 +761,7 @@ func selbsttest(sid: int) -> String:
 			var kopf := "%s mit %d" % [a, 1 + da.size()]
 			if art != a or w.schild_mult("waechter") != w.SCHILD_MULT or not w.schild_an:
 				fehler = "%s geht nicht an" % kopf
-			elif viele and a in ["trommel", "eicheln", "sterne", "lichter", "panzer"] and n < 5:
+			elif viele and a in ["trommel", "eicheln", "sterne", "lichter", "panzer"] and n < 4:
 				fehler = "%s ist nicht mehr als allein (%d)" % [kopf, n]
 			for schritt in 80:
 				if art == "":

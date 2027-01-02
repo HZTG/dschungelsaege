@@ -274,10 +274,10 @@ func on_fell(s: Dictionary, who: String) -> void:
 	var z: int = int(s.zone)
 	var nz: int = mini(z + 1, main.MAX_ZONE)
 	main.prog["waechter"] = maxi(int(main.prog.get("waechter", main.unlocked_zone)), nz)
-	var g: float = main.zone_value(z) * 60.0 * main.lohn_mult()
+	var g: float = main.zone_value(z) * 30.0 * main.lohn_mult()  # Update 224: halb so viel, es war ein Drittel von allem, was die ganze Zone bringt, und gleich danach wird alles billiger
 	main.money += g
 	for k in 20:
-		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 3.0, z)
+		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 1.5, z)
 	for k in 2:
 		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "harz", 0)
 	main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "juwel", 0)
@@ -995,6 +995,7 @@ func selbsttest_lauf() -> String:
 
 const SCHILD_S := 28.0
 const SCHILD_MULT := 0.15
+const SCHILDE := 4              # so oft in einem Kampf, sonst wartete man bei den späten länger, als man hackte
 var schild_acc := 0.0
 var schild_an := false
 var schild_mesh: MeshInstance3D
@@ -1023,16 +1024,17 @@ func _schild(delta: float) -> void:
 	if float(s.hp) <= 0.0 or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000 or trick.laeuft() or not knoten_ids().is_empty():
 		return
 	schild_acc += delta
-	if schild_acc < SCHILD_S:
+	if schild_acc < SCHILD_S or int(s.get("schilde", 0)) >= SCHILDE:
 		return
 	schild_acc = 0.0
+	s["schilde"] = int(s.get("schilde", 0)) + 1
 	if not trick.start(id):
 		schild_hoch(id)
 
 
 func schild_hoch(id: int) -> void:
 	var s: Dictionary = main.specials[id]
-	var n: int = 1 + mini(main.funktionen.team.quatsch.hier(s.pos), 3)
+	var n: int = clampi(main.funktionen.team.quatsch.hier(s.pos), 2, 4)  # zu zweit nicht mehr als allein, sonst dauert es mit Freund länger
 	var z: int = maxi(1, int(s.zone))
 	var mx: float = main.zone_hp(z) * 0.5
 	var orte: Array = trick._plaetze(s, n, float(s.r) + 4.5)
