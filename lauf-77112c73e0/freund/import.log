@@ -2721,10 +2721,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 195: fern_tilda.gd
 	update_script_paths_documentation: step 196: fern_treibsand.gd
 	update_script_paths_documentation: step 197: fern_windrad.gd
-SCRIPT ERROR: Parse Error: The function signature doesn't match the parent. Parent signature is "_merken(Dictionary) -> bool".
-          at: GDScript::reload (res://fern_zeit.gd:63)
-ERROR: Failed to load script "res://fern_zeit.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 198: fern_zeit.gd
 	update_script_paths_documentation: step 199: fern_zweit.gd
 	update_script_paths_documentation: step 200: feste.gd
@@ -2922,10 +2918,6 @@ ERROR: Failed to load script "res://fern_zeit.gd" with error "Parse error".
 	update_script_paths_documentation: step 392: menuebuehne.gd
 	update_script_paths_documentation: step 393: menues.gd
 	update_script_paths_documentation: step 394: messen.gd
-SCRIPT ERROR: Parse Error: The function signature doesn't match the parent. Parent signature is "_merken(Dictionary) -> bool".
-          at: GDScript::reload (res://mieter.gd:75)
-ERROR: Failed to load script "res://mieter.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 395: mieter.gd
 	update_script_paths_documentation: step 396: mikro.gd
 	update_script_paths_documentation: step 397: minen2.gd
@@ -3189,10 +3181,6 @@ ERROR: Failed to load script "res://mieter.gd" with error "Parse error".
 	update_script_paths_documentation: step 655: vierer_zweit.gd
 	update_script_paths_documentation: step 656: viersaiten.gd
 	update_script_paths_documentation: step 657: viertel.gd
-SCRIPT ERROR: Parse Error: The function signature doesn't match the parent. Parent signature is "_merken(Dictionary) -> bool".
-          at: GDScript::reload (res://vogelband.gd:231)
-ERROR: Failed to load script "res://vogelband.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 658: vogelband.gd
 	update_script_paths_documentation: step 659: vogelscheuche.gd
 	update_script_paths_documentation: step 660: vollsack.gd
