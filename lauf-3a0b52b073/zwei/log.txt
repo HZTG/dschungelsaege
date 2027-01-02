@@ -1,0 +1,79 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 223350  ms: 16854
+Welt gebaut in 31763 ms
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+MELD 0.1 klein |  | Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt.
+MELD 0.1 klein |  | Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+MELD 0.1 klein |  | Neuer Fensterlook: Stein! Einstellungen, Reiter Anzeige.
+MELD 0.1 klein |  | Neuer Fensterlook: Dschungeltempel! Einstellungen, Reiter Anzeige.
+MELD 0.1 klein |  | Neuer Fensterlook: Gold! Einstellungen, Reiter Anzeige.
+MELD 0.1 klein |  | KAPITEL 1 GESCHAFFT: Die erste Axt! +39 Geld
+MELD 0.1 klein |  | Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.
+MELD 0.1 klein |  | KAPITEL 2 GESCHAFFT: Der Affenkönig! +39 Geld
+MELD 0.1 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 16! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+Dschungelsäge Version 223
+MELD 0.4 klein |  | Das bleibt für immer dran: Rotes Halstuch, dein Stück aus Kapitel 1. Ablegen kannst du es am Kleiderschrank.
+MELD 0.4 klein |  | Das bleibt für immer dran: Affenorden, dein Stück aus Kapitel 2. Ablegen kannst du es am Kleiderschrank.
+MELD 0.5 klein |  | Fritz spielt: Alle hüpfen, Baum fällt  (Wunsch von Fritz)   +10 % Geld solange Musik läuft
+Bäume: 223350  ms: 17341
+Welt gebaut in 33561 ms
+MELD 0.7 klein |  | Lumberjack10 2 gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.
+MELD 0.7 klein |  | Hier gibt es schon Lumberjack10. Damit euch niemand verwechselt, heißt du in dieser Welt Lumberjack10 2.
+MELD 0.7 klein |  | Lumberjack10 2 gehört jetzt dazu! Sein Bild hängt am Lagerfeuer an der Wand Unsere Gesichter.
+MELD 0.7 klein |  | Lumberjack10 2 ist neu hier. Sagt Hallo und fällt zusammen einen Baum!
+MELD 0.8 klein |  | Von Lumberjack10 für dich: eine gute Axt für Zone 1!
+WUNSCHZWEI Gast ok   Teil 1 ist dran
+MELD 0.9 klein |  | Lumberjack10 2 hat Teil 1 von 6 bezahlt: Krabbe Ottilie. Die Baukapis legen los!
+WUNSCHZWEI Host ok   Teil 1: 2300.00 abgezogen, Preis 2300.00
+MELD 0.9 klein |  | Die Baukapis arbeiten noch 8 Minuten.
+WUNSCHZWEI Host ok   Teil 1 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 1 gleicher Stand: Gast [1, false, 8, 1047852.22, ["tanzboden"]], Host [1, false, 8, 1047852.22, ["tanzboden"]]
+WUNSCHZWEI Gast ok   Mithämmern: 477.9 vorher, 471.0 nachher
+WUNSCHZWEI Gast ok   Teil 2 ist dran
+MELD 1.0 klein |  | Lumberjack10 2 hat Teil 2 von 6 bezahlt: Krabbe Ottilie. Die Baukapis legen los!
+WUNSCHZWEI Host ok   Teil 2: 2300.00 abgezogen, Preis 2300.00
+MELD 1.0 klein |  | Die Baukapis arbeiten noch 8 Minuten.
+WUNSCHZWEI Host ok   Teil 2 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 2 gleicher Stand: Gast [2, false, 8, 1045552.22, ["tanzboden"]], Host [2, false, 8, 1045552.22, ["tanzboden"]]
+MELD 1.0 klein |  | Fritz spielt: Alle hüpfen, Baum fällt  (Wunsch von Fritz)   +10 % Geld solange Musik läuft
+WUNSCHZWEI Gast ok   Teil 3 ist dran
+MELD 1.0 klein |  | Lumberjack10 2 hat Teil 3 von 6 bezahlt: Krabbe Ottilie. Die Baukapis legen los!
+WUNSCHZWEI Host ok   Teil 3: 2300.00 abgezogen, Preis 2300.00
+WUNSCHZWEI Host ok   Teil 3 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 3 gleicher Stand: Gast [3, false, 8, 1043252.22, ["tanzboden"]], Host [3, false, 8, 1043252.22, ["tanzboden"]]
+WUNSCHZWEI Gast ok   Teil 4 ist dran
+MELD 1.1 klein |  | Lumberjack10 2 hat Teil 4 von 6 bezahlt: Krabbe Ottilie. Die Baukapis legen los!
+WUNSCHZWEI Host ok   Teil 4: 2300.00 abgezogen, Preis 2300.00
+WUNSCHZWEI Host ok   Teil 4 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 4 gleicher Stand: Gast [4, false, 8, 1040952.22, ["tanzboden"]], Host [4, false, 8, 1040952.22, ["tanzboden"]]
+WUNSCHZWEI Gast ok   Teil 5 ist dran
+MELD 1.2 klein |  | Lumberjack10 2 hat Teil 5 von 6 bezahlt: Krabbe Ottilie. Die Baukapis legen los!
+WUNSCHZWEI Host ok   Teil 5: 2300.00 abgezogen, Preis 2300.00
+WUNSCHZWEI Host ok   Teil 5 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 5 gleicher Stand: Gast [5, false, 8, 1038652.22, ["tanzboden"]], Host [5, false, 8, 1038652.22, ["tanzboden"]]
+WUNSCHZWEI Gast ok   Teil 6 ist dran
+MELD 1.2 klein |  | Lumberjack10 2 hat etwas für alle gekauft: Krabbe Ottilie!
+WUNSCHZWEI Host ok   Teil 6: 2300.00 abgezogen, Preis 2300.00
+WUNSCHZWEI Host ok   Teil 6 nur einmal bezahlt
+WUNSCHZWEI Gast ok   Teil 6 gleicher Stand: Gast [0, true, 8, 1036352.22, ["tanzboden"]], Host [0, true, 8, 1036352.22, ["tanzboden"]]
+MELD 1.3 klein |  | Lumberjack10 2 hat die Verbindung verloren. Die Stämme sind sicher aufgehoben.
+WUNSCHZWEI Host ok   Gast hat alles gesehen
+WUNSCHZWEI ENDE OK
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=123
