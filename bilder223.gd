@@ -38,10 +38,16 @@ func los() -> void:
 	main.cfg.spar = 0
 	main.cfg.quality = 2
 	main._apply_settings()
+	var nur := []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--nur223="):
+			nur = a.substr(9).split(",")
 	for b in l:
+		if nur and not b[0] in nur:
+			continue
 		get_window().size = Vector2i(480, 270)
 		get_tree().paused = false
-		get_viewport().scaling_3d_scale = 1.0
+		get_viewport().disable_3d = true   # bis zum Foto läuft das Spiel so schnell wie im echten Leben
 		await get_tree().create_timer(0.3).timeout
 		await b[1].call()
 		if b[0] == "baum_faellt" or b[0].begins_with("baum_faellt_"):
@@ -53,6 +59,8 @@ func los() -> void:
 		if b[0] in ["ende", "zu"]:
 			continue
 		get_tree().paused = true
+		get_viewport().disable_3d = false
+		get_viewport().scaling_3d_scale = 1.0
 		get_window().size = Vector2i(1600, 900)
 		get_viewport().msaa_3d = Viewport.MSAA_4X
 		var buch: bool = b[0].begins_with("tagebuch")

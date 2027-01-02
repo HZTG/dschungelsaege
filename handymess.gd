@@ -1561,8 +1561,17 @@ func _vergleich() -> void:
 			main._apply_settings()
 			main.day_time = o[1]
 			await get_tree().create_timer(4.0).timeout
-			for an in ([true, false] if morgen and o[0] == "wald_morgen" else [true]):
-				if morgen and not an:
+			for an in ([true, false] if morgen and o[0] != "baeume_fallen" else [true]):
+				var guss: Node = main.funktionen.stimmung.guss if morgen else null
+				if guss and o[0] == "dorf_regen":  # mitten im Laufen anhalten und zählen
+					if an:
+						guss.schauer(5)
+						for i in 60:
+							guss.leute.tick(0.05, 0.0, 0.0, true)
+						guss.set_process(false)
+					for f in guss.leute.liste + ([guss.taenzer.f] if guss.taenzer else []):
+						f.n.visible = an
+				elif morgen and not an:
 					morgen.set_process(false)
 					morgen.schwaden.visible = false
 				for i in 4:
@@ -1570,10 +1579,11 @@ func _vergleich() -> void:
 				var t := Time.get_ticks_usec()
 				for i in TAKTE:
 					await get_tree().process_frame
-				print("VERGLEICH %s q%d%s aufrufe=%d dreiecke=%d knoten=%d bild_ms=%.1f" % [o[0], q, "" if an else " ohne Nebel", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				print("VERGLEICH %s q%d%s aufrufe=%d dreiecke=%d knoten=%d bild_ms=%.1f" % [o[0], q, "" if an else " ohne das Neue", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), (Time.get_ticks_usec() - t) / 1000.0 / TAKTE])
 			if morgen:
 				morgen.set_process(true)
+				main.funktionen.stimmung.guss.set_process(true)
 	if morgen and _dran("erstmals"):
 		_erstmals()
 	print("VERGLEICH ende")
@@ -1647,7 +1657,7 @@ func _erstmals() -> void:
 	l += [["pfad.meiden", wp.meiden.bind(7)], ["spaet.kreise", main.draussen.spaet.kreise], ["spaet._meiden", main.draussen.spaet._meiden.bind(7)], ["bahn.kreise", main.draussen.bahn.kreise]]
 	for w in ["stiel", "haken", "strang", "seil"]:
 		l.append(["stumpf " + w, f.stumpf._netz.bind(w)])
-	l += [["blatt.auf", st.blatt.auf], ["hut.flug", f.hutwind.flug.bind(main._my_id(), o + Vector3(0, 2, 0), o, 2, "kapi", 0)], ["raus", f.stumpf._raus.bind(main._trees_near(o, 30.0)[0], o, 0)]]
+	l += [["blatt.auf", st.blatt.auf], ["hut.flug", f.hutwind.flug.bind(main._my_id(), o + Vector3(0, 2, 0), o, 2, "kapi", 0)], ["raus", f.stumpf._raus.bind(main.t_zone.find(1), o, 0)]]
 	var aus := []
 	for x in l:
 		var t := Time.get_ticks_usec()
