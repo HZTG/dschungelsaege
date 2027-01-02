@@ -27,6 +27,7 @@ const NEBEN := 100.0         # so weit sind Goldbaum, Boss und Luftschiff mindes
 ## Wer so viele Camp-Tage nicht da war, hat Vorrang. Die anderen warten dann höchstens HALTEN Sekunden. Zeitfenster als Tageszeit, über 1 = nach Mitternacht
 const VORRANG := {"nacht": [2, 0.5, 1.08], "wanderer": [5, 0.1, 0.45]}
 const HALTEN := 330.0
+const IM_CAMP := ["gast", "hausgast", "kasduell", "campstreit"]  # können nur fragen, solange jemand tagsüber im Camp ist: dann sind sie zuerst dran
 const HALTEN_GROSS := 1800.0  # die großen Momente gehen nur zu ihrer Tageszeit und brauchen viel Platz
 
 var main: Node
@@ -134,7 +135,7 @@ func darf(k: String, gross := false) -> bool:
 	var d := stand()
 	if not main.multiplayer.is_server() or not reif(k) or gross and float(d.g) > 0.0 or float(schlaeft.get(g, 0.0)) > uhr or _wartet(g, gross):
 		return false
-	var ich: Array = [uhr, int(d.n.get(k, -1)) - (1000000 if gross else 0), fragt[g][2] if fragt.has(g) else randf()]
+	var ich: Array = [uhr, int(d.n.get(k, -1)) - (1000000 if gross else 1000 if g in IM_CAMP else 0), fragt[g][2] if fragt.has(g) else randf()]
 	fragt[g] = ich
 	if ruht() or offen_s < SAMMELN:
 		return false
