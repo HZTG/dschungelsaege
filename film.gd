@@ -80,23 +80,39 @@ func _los(titel: String, unter: String, tick: Callable, ende: Callable) -> void:
 	kam.current = true
 
 
-## Seite, von der die ganze Fahrt über nichts im Weg steht (sonst höher hinauf)
+## Seite, von der die ganze Fahrt über nichts im Weg steht (sonst höher hinauf). Ist keine ganz frei, die mit dem wenigsten davor
 func _bester_winkel(vorn: Vector3) -> float:
 	var a := atan2(vorn.x, vorn.z)
-	var raum: PhysicsDirectSpaceState3D = main.get_viewport().world_3d.direct_space_state
+	var best := a
+	var best_n := 1 << 30
+	var best_hoch := hoch
 	for h in [hoch, hoch * 1.7]:
 		hoch = h
 		for ab in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, PI]:
-			var frei := true
+			var n := 0
 			for f in [-0.5, 0.0, 0.5]:
-				var p := _ort(a + ab + f * BOGEN)
-				var naeher := mitte + (p - mitte) * 0.45  # was am Gebäude selbst liegt, zählt nicht
-				if main._tree_near(p, 1.0) or not raum.intersect_ray(PhysicsRayQueryParameters3D.create(p, naeher, 1)).is_empty():
-					frei = false
-					break
-			if frei:
-				return a + ab
-	return a
+				n += _davor(_ort(a + ab + f * BOGEN))
+			if n < best_n:
+				best_n = n
+				best = a + ab
+				best_hoch = h
+			if n == 0:
+				return best
+	hoch = best_hoch
+	return best
+
+
+## So viel steht zwischen der Kamera und dem Gebäude. Dächer haben oft keinen Körper, darum zählt auch, was man nur sieht (Update 225)
+func _davor(p: Vector3) -> int:
+	var naeher := mitte + (p - mitte) * 0.45  # was am Gebäude selbst liegt, zählt nicht
+	var welt: World3D = main.get_viewport().world_3d
+	var n := 10 if main._tree_near(p, 1.0) or not welt.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, naeher, 1)).is_empty() else 0
+	for id in RenderingServer.instances_cull_ray(mitte + (p - mitte) * 1.12, naeher, welt.scenario):
+		var m := instance_from_id(id) as MeshInstance3D
+		if m and m.is_visible_in_tree():
+			var gr: Vector3 = (m.global_transform * m.get_aabb()).size
+			n += int(gr.y > 0.6 and maxf(gr.x, gr.z) < 16.0)   # ohne Boden, Wege und was über das halbe Dorf reicht
+	return n
 
 
 func _ort(w: float) -> Vector3:
