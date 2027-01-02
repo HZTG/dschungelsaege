@@ -276,6 +276,7 @@ func _brett(wo: String, id: String) -> void:
 	main.baustellen._klotz(n, Vector3(1.9, 2.2, 0.35), Vector3(0, 1.1, 0))
 	if WALD.has(wo) and id == wo:
 		_plane(wo, n)
+		main.unterholz.platz_da(fk.get(wo).ort().p, float(WALD[wo][1]) + 0.5)
 	if headless:
 		return
 	if teile(id) > 0:

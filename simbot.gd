@@ -43,7 +43,8 @@ var spar_naechste := 600.0
 var reihe: Array = []
 var helfer_alt := 0.0
 var waechter_id := -1
-var waechter_ab := 0.0            # Uhr am Anfang des Kampfs
+var waechter_ab := 0.0            # Uhr, als er losging (der Weg zählt mit, spät sind das Minuten)
+var kampf := [0.0, 0.0, 0.0, 0.0, 0]  # Update 224: Weg, Stamm, Knoten, Tricks in Sekunden, Zahl der Tricks
 var letzter_ort := Vector3.ZERO
 const KRIT := 0.3       # so oft trifft ein guter Spieler den leuchtenden Ring
 const SCHRITT := 0.4     # so viel Spielzeit rechnet ein Bild
@@ -106,6 +107,7 @@ func _process(delta: float) -> void:
 	meld_n[int(uhr / 600.0)] = main.meld.gezaehlt
 	Engine.time_scale = lerpf(Engine.time_scale, clampf(SCHRITT * Engine.time_scale / maxf(delta, 0.0001), 5.0, MAX_SCALE), 0.1)
 	_buchen()
+	_laeuft()
 	if main.unlocked_zone != zone_alt:
 		zone_alt = main.unlocked_zone
 		zonen_t[zone_alt] = uhr / 3600.0
@@ -383,7 +385,47 @@ func _liste(z: int) -> Array:
 	return l
 
 
+var _camp_t := 3600.0
+var _b := -1
+var _b_t := 0.0
+var _b_d := {}
+func _boss() -> bool:
+	if _b >= 0 and (not main.specials.has(_b) or float(main.specials[_b].hp) <= 0.0):
+		print("BOSS %.2f h offen %d Zone %d wert %d %s: %.0f s" % [uhr / 3600.0, main.unlocked_zone, _b_d.zone, _b_d.wert, _b_d.type, _b_t])
+		_b = -1
+	if _b < 0:
+		for id in main.specials:
+			if main.specials[id].type in ["boss", "gold", "juwel", "ent"] and float(main.specials[id].hp) > 0.0:
+				_b = id
+				_b_t = 0.0
+				_b_d = {"zone": int(main.specials[id].get("zone", -1)), "wert": int(main.specials[id].get("wert", -1)), "type": str(main.specials[id].type)}
+				break
+		if _b < 0:
+			return false
+	var s: Dictionary = main.specials[_b]
+	var st: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 2.8, 0, 0)
+	_spieler().global_position = st + Vector3(0, 1, 0)
+	letzter_ort = st
+	warte += main.tool_cd()
+	_b_t += main.tool_cd()
+	main.last_hit[1] = 0
+	main.req_chop_special(_b, randf() < KRIT)
+	if _b_t > 900.0:
+		print("BOSS %.2f h offen %d Zone %d wert %d %s: UEBER 900 s, %.2f Rest" % [uhr / 3600.0, main.unlocked_zone, _b_d.zone, _b_d.wert, _b_d.type, float(s.hp) / float(s.max)])
+		main.remove_special(_b)
+	return true
 func _suchen() -> void:
+	if "--simcamp" in OS.get_cmdline_user_args() and uhr > _camp_t:
+		_camp_t = uhr + 3600.0
+		if main.unlocked_zone > 7 and not main.prog.has("kasi"):
+			main.prog["kasi"] = {}
+		for z in main.funktionen.campbesuch.LEUTE:
+			if z <= main.unlocked_zone:
+				main.prog.get_or_add("zq", {})[str(z)] = [1, 0, 0]
+		_spieler().global_position = Vector3(0, 1, 275)
+		letzter_ort = Vector3(0, 0, 275)
+		warte += 500.0
+		return
 	for k in main.draussen.spaet.EREIGNISSE:  # Update 165: große Ereignisse und der lange Mega-Baum
 		if main.draussen.spaet.zn(k) <= main.unlocked_zone and not main.won:
 			var dg: Node = main.draussen.spaet.dinge[k]
@@ -395,6 +437,8 @@ func _suchen() -> void:
 				if alt != nun:
 					neu("%s %s" % [main.draussen.spaet.DINGE[k][1], nun])
 				return
+	if _boss():
+		return
 	var zh: Node = main.draussen.neu.teile.zwischen  # vv-spaet: die kleinen Szenen in Zone 16 bis 20
 	var zh_id: String = zh.akt.get("id", "")
 	var zh_s: float = zh.bot()
@@ -510,18 +554,21 @@ func _kaufen() -> void:
 		if opt.is_empty():
 			return
 		opt.sort_custom(func(a, b): return a[0] * (0.5 if a.size() > 2 else 1.0) < b[0] * (0.5 if b.size() > 2 else 1.0))  # für etwas Neues spart ein Mensch lieber
-		var o: Array = opt[0]
-		if main.money < float(o[0]):
-			return
 		var vor: float = main.money
 		var stand := _kaufstand()
-		(o[1] as Callable).call()
+		for o in opt:
+			if main.money < float(o[0]):
+				return
+			(o[1] as Callable).call()
+			if main.money < vor:
+				break  # Update 224: sonst ging es nicht (eine Sperre, die der Prüf-Spieler nicht kennt), dann nimmt er das Nächste
+			print("SIMBOT SPERRE %.2f Std Zone %d Preis %s %s" % [uhr / 3600.0, main.unlocked_zone, main.fmt(float(o[0])), main.UPGRADES.keys().filter(func(k): return main.upg_price(k) == float(o[0]))])
 		if main.money < vor:
 			var nun := _kaufstand()
 			_kaufpause("einer Stufe")  # Update 224: auch Rucksack, Mühle und Karten sind ein Kauf, vorher sahen die Pausen doppelt so lang aus
 			print("SIMBOT KAUF %.2f Std Zone %d: %s für %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, ", ".join(nun.keys().filter(func(k): return nun[k] != stand.get(k, 0)).map(func(k): return "%s %s" % [k, nun[k]])), main.fmt(vor - main.money), (uhr - spar_t) / 60.0])
 		if main.money >= vor:
-			return  # ging nicht (eine Sperre, die der Prüf-Spieler nicht kennt)
+			return
 		spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
 		spar_t = uhr
 		nichts_t = uhr
@@ -677,12 +724,16 @@ func _waechter() -> void:
 		if waechter_id >= 0:
 			neu("Wächter")
 			print("SIMBOT %.2f Std: Wächter vor Zone %d gefällt nach %.0f s" % [uhr / 3600.0, main.unlocked_zone + 1, uhr - waechter_ab])
+			print("SIMBOT KAMPF Zone %d: Weg dorthin %.0f s, dann Stamm %.0f s, Knoten %.0f s, %d Tricks %.0f s" % [main.unlocked_zone + 1, kampf[0], kampf[1], kampf[2], kampf[4], kampf[3]])
+			kampf = [0.0, 0.0, 0.0, 0.0, 0]
 		waechter_id = -1
 		zustand = "suchen"
 		main.req_buy("zone")  # Update 200: die Hecke ist gleich daneben, da geht ein Mensch sofort durch
 		return
 	if main.waechter.trick.laeuft():  # Update 199: der Trick kostet so viel Zeit wie ein Mensch dafür braucht
 		warte += main.waechter.trick.bot_sekunden()
+		kampf[3] += main.waechter.trick.bot_sekunden()
+		kampf[4] += 1
 		main.waechter.trick.schluss(true)
 		return
 	var ziel_id := waechter_id
@@ -690,13 +741,15 @@ func _waechter() -> void:
 	if not kn.is_empty():
 		ziel_id = int(kn[0])
 	var s: Dictionary = main.specials[ziel_id]
-	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 1.5, 0, 0)
+	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 2.8, 0, 0)
 	if letzter_ort.distance_to(stand) > 3.0:
 		warte += letzter_ort.distance_to(stand) / _tempo()
+		kampf[0 if kampf[1] + kampf[2] == 0.0 else 2] += letzter_ort.distance_to(stand) / _tempo()
 		letzter_ort = stand
 		return
 	_spieler().global_position = stand + Vector3(0, 1, 0)
 	warte += main.tool_cd()
+	kampf[2 if ziel_id != waechter_id else 1] += main.tool_cd()
 	main.last_hit[1] = 0
 	main.req_chop_special(ziel_id, randf() < KRIT)
 
@@ -772,3 +825,65 @@ func _aexte() -> void:
 	var p: Array = b.verbessern_preis(best)
 	if int(best.st) < b.MAX_ST and main.money >= float(p[0]) * 3.0 and int(main.inv.get(1, {}).get("splitter", 0)) >= int(p[1]):
 		b.req_verbessern(int(best.id), 0.7)
+
+
+var _l_alt := {}
+var _l_t := 0.0
+var _topf_tag := -1
+var _alter := {}
+func _laeuft() -> void:
+	if uhr < _l_t:
+		return
+	_l_t = uhr + 5.0
+	var fk: Node = main.funktionen
+	var jetzt_ := {}
+	if main.world_event != "":
+		jetzt_["welt:" + main.world_event] = 1
+	if main.draussen.karawane.phase() in ["kommt", "aufbau"]:
+		jetzt_["KARAWANE zieht ein"] = 1
+	if main.grossmomente and main.grossmomente.laeuft():
+		jetzt_["gross:" + str(main.grossmomente.akt.get("k", ""))] = 1
+	if main.grossmomente and main.grossmomente.belegt() and not main.grossmomente.laeuft():
+		jetzt_["(grossmomente belegt, laeuft nicht)"] = 1
+	if fk.riesenspecht.t >= 0.0:
+		jetzt_["riesenspecht"] = 1
+	if fk.wanderer.da():
+		jetzt_["wanderer"] = 1
+	if not fk.hutwind.st.is_empty():
+		jetzt_["hutwind"] = 1
+	if fk.ringnacht.an():
+		jetzt_["ringnacht"] = 1
+	for m in fk.module:
+		var nm: String = str(m.get_script().resource_path).get_file().get_basename()
+		if nm == "nachtregie" and m.dran != "":
+			jetzt_["nacht:" + m.dran] = 1
+		elif nm == "hausgast" and not m.b.is_empty():
+			jetzt_["hausgast"] = 1
+		elif nm == "schwein" and not m.p.is_empty():
+			jetzt_["schwein"] = 1
+		elif nm == "kasduell" and m.phase != "":
+			jetzt_["kasduell"] = 1
+		elif nm == "ufo" and m.phase != "":
+			jetzt_["ufo"] = 1
+		elif nm == "campbesuch" and not m.gaeste.is_empty():
+			jetzt_["gast"] = 1
+		elif nm == "riesen217" and m.has_method("ph") and int(m.ph()) > 0:
+			jetzt_["riese"] = 1
+	if not main.prog.get("haendler", {}).is_empty():
+		jetzt_["haendler"] = 1
+	for id in main.specials:
+		var s: Dictionary = main.specials[id]
+		if s.type in ["boss", "gold", "juwel", "ent"]:
+			jetzt_["%s %d Zone %d wert %d" % [s.type, id, int(s.get("zone", -1)), int(s.get("wert", -1))]] = 1
+	var tag: int = main.draussen.klima.tage()
+	for k in jetzt_:
+		if not _l_alt.has(k):
+			print("LAUF + %.1f min Tag %d Zone %d %s" % [uhr / 60.0, tag, main.unlocked_zone, k])
+			_l_alt[k] = uhr
+	for k in _l_alt.keys():
+		if not jetzt_.has(k):
+			print("LAUF - %.1f min %s (%.1f min)" % [uhr / 60.0, k, (uhr - _l_alt[k]) / 60.0])
+			_l_alt.erase(k)
+	if tag != _topf_tag:
+		_topf_tag = tag
+		print("VERSTECKT Tag %d %.1f min: %s" % [tag, uhr / 60.0, range(1, main.unlocked_zone + 1).map(func(z): return main.fundplan.wahl(z))])

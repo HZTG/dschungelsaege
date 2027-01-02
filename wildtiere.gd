@@ -59,7 +59,7 @@ func _naechster(p: Vector3) -> Node:
 
 
 func kommen(art: String, bei: Vector3) -> bool:
-	var o := stelle(bei, 9.0, 16.0, 0.8)
+	var o := stelle(bei, 9.0, 16.0, 0.8, Vector3.ZERO, 15)
 	if o == Vector3.INF:
 		return false
 	h[art] = {"pos": o, "t": 2.0, "rest": SCHRITTE, "was": ""}
@@ -93,7 +93,7 @@ func _zug(art: String, von: float, bis: float, was: String, ri: Vector3, rast: A
 	var w: Dictionary = h[art]
 	var z: Vector3 = w.pos
 	for v in 8:  # möglichst ohne Baum im Weg, zur Not ein kürzeres Stück
-		var q := stelle(w.pos, von * (1.0 - v * 0.1), bis * (1.0 - v * 0.1), 0.8, ri if v < 6 else Vector3.ZERO)
+		var q := stelle(w.pos, von * (1.0 - v * 0.1), bis * (1.0 - v * 0.1), 0.8, ri if v < 6 else Vector3.ZERO, 5)  # wenige Versuche: findet es nichts, ruht das Tier eben noch einmal
 		if q == Vector3.INF:
 			continue
 		z = q

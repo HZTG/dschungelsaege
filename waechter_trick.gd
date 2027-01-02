@@ -75,6 +75,11 @@ func laeuft() -> bool:
 	return art != ""
 
 
+## So dick ist der Stamm in Augenhöhe (gemessen an waechterarten.glb), bis dahin kommt man heran
+func dick(z: int) -> float:
+	return {"wurzel": 5.7, "panzer": 5.4, "trommel": 5.4}.get(arten(z)[0], 5.0)
+
+
 ## main._make_special: der ganze Körper dieser Art
 func kleid(pivot: Node3D, z: int) -> void:
 	var k: MeshInstance3D = main._part(pivot, main.glb_mesh(GLB, "W_" + str(arten(z)[0])), main.zonen.blick_stoff, Vector3.ZERO)
@@ -137,7 +142,7 @@ func start(sid: int) -> bool:
 			if i == recht:
 				y = [kid]
 	stand.rpc(sid, a, 0.0, o, fehlt, y)
-	main._send_team(0, ARTEN[a].an)
+	sag.rpc(ARTEN[a].an)
 	return true
 
 
@@ -216,7 +221,7 @@ func schluss(geschafft: bool) -> void:
 	aus.rpc(geschafft)
 	w.schild_acc = 0.0
 	if geschafft:
-		main._send_team(0, "Der Wächter schaut ganz verdutzt! Jetzt trifft jeder Hieb besonders gut.")
+		sag.rpc("Der Wächter schaut ganz verdutzt! Jetzt trifft jeder Hieb besonders gut.")
 
 
 ## Der Wächter fällt oder ist weg
@@ -241,7 +246,7 @@ func host_tick(delta: float) -> void:
 	if t > TIPP_NACH and not tipp_da:
 		tipp_da = true
 		for p in da:
-			main._tell(p.peer_id, ARTEN[art].tipp)
+			sag.rpc_id(p.peer_id, ARTEN[art].tipp)
 	match art:
 		"trommel":
 			for i in orte.size():
@@ -475,6 +480,15 @@ const FARBE := {"trommel": Color(0.95, 0.88, 0.7), "eicheln": Color(0.7, 0.45, 0
 	"versteck": Color(0.95, 0.5, 0.75), "hitzkopf": Color(0.4, 0.75, 1.0), "lichter": Color(0.6, 0.95, 1.0), "sterne": Color(1.0, 0.85, 0.3)}
 
 
+## Update 224: was er gerade tut und was hilft, kommt vor allen anderen Meldungen. Früher kam es oft erst, wenn es schon vorbei war
+@rpc("authority", "call_local", "reliable")
+func sag(text: String) -> void:
+	if main.specials.has(id) and main.local_player and main.local_player.global_position.distance_to(main.specials[id].pos) < 60.0:
+		main.meld.warnung(text)
+	else:
+		main.notify_local(text)
+
+
 @rpc("authority", "call_local", "reliable")
 func schubs(v: Vector3) -> void:
 	if main.local_player:
@@ -489,7 +503,7 @@ func puste(s: Dictionary) -> void:
 	var lp: Node3D = main.local_player
 	var f: Node3D = s.face
 	if lp and main._flat(lp.global_position).distance_to(main._flat(s.pos)) < 40.0:
-		main.notify_local("Der Wächter holt tief Luft! Geh neben ihn, sonst pustet er dich weg.")
+		main.meld.warnung("Geh zur Seite! Der Wächter holt tief Luft.")
 	main.play_sfx("z_wind", s.pos + Vector3(0, 6, 0), 2.0, 0.8)
 	var mund: Node3D = f.get_node_or_null("mouth")
 	if mund:
@@ -507,7 +521,7 @@ func puste(s: Dictionary) -> void:
 	if hin.length() < float(s.r) + 12.0 and vorn.angle_to(hin.normalized()) < deg_to_rad(65.0):
 		schubs(hin.normalized() * 15.0)
 		lp.shake(0.3)
-		main.float_text(lp.global_position + Vector3(0, 2.5, 0), "PUUUST!", Color(0.85, 0.95, 1.0), 56)
+		main.float_text(lp.global_position + Vector3(0, 2.5, 0), "PUUUST!", Color(0.85, 0.95, 1.0), 120)  # groß: man fliegt davon weg
 
 
 # ---------------------------------------------------------------- Bild
@@ -784,7 +798,7 @@ func _vormachen(s: Dictionary, lp: Node3D) -> void:
 					lp.global_position = eichel(s, i) + Vector3(0, s.pos.y, 0)
 					return
 		"panzer":
-			lp.global_position = s.pos - Vector3(sin(x[0]), 0, cos(x[0])) * 5.0
+			lp.global_position = s.pos - Vector3(sin(x[0]), 0, cos(x[0])) * 6.3
 			hieb(1)
 		"wolke":
 			var a := t * 0.9
@@ -795,7 +809,7 @@ func _vormachen(s: Dictionary, lp: Node3D) -> void:
 			main.fell_special.rpc(kid, Vector3.FORWARD)
 			knospe(kid, wo)
 		"hitzkopf":
-			lp.global_position = s.pos + Vector3(0, 0, 5) if 1 in x else orte[0] + Vector3(0, s.pos.y, 0)
+			lp.global_position = s.pos + Vector3(0, 0, 6.3) if 1 in x else orte[0] + Vector3(0, s.pos.y, 0)
 		"lichter":
 			lp.global_position = orte[int(x[0])] + Vector3(0, s.pos.y, 0)
 		"sterne":

@@ -327,9 +327,11 @@ func _gaeste_tick(delta: float) -> void:
 					gaeste.remove_at(k)
 					continue
 				g.da = true
-			var u := d.normalized()
-			n.position += u * minf(d.length(), delta * 3.2)
-			n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 8.0))
+			var vor := n.position
+			n.position = main.lplan.geh(g, vor, vor + d, delta * 3.2, delta, true)   # um Häuser herum statt hindurch
+			var u := n.position - vor
+			if u.length_squared() > 0.000001:
+				n.rotation.y = lerp_angle(n.rotation.y, atan2(-u.x, -u.z), minf(1.0, delta * 8.0))
 			g.f.k.position.y = absf(sin(t * 9.0 + k)) * 0.1
 		else:
 			var mein: bool = spielt and main.juke.title == g.titel

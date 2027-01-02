@@ -218,6 +218,18 @@ func sofort(t: String) -> void:
 	_naechste()
 
 
+## Gleich passiert dir etwas (Wächter): ganz nach vorn, eine kleine Meldung macht dafür Platz. Nach OFT Mal kennt man es (genug)
+func warnung(t: String) -> void:
+	main.notify_local(t)
+	var i := schlange.find_custom(func(d): return d.text == t)
+	if i < 0:
+		return
+	schlange.push_front(schlange.pop_at(i))
+	if jetzt.is_empty() or jetzt.art == "klein":
+		jetzt = {}
+		_naechste()
+
+
 func _fern() -> bool:
 	return main != null and main.draussen != null and main.draussen.insel != null and main.draussen.insel.winterlich()
 
@@ -283,6 +295,8 @@ func zone_weg() -> void:
 
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
+	if main and main.prog:
+		print("MELD %.1f %s | %s | %s" % [float(main.prog.get("spielzeit", 0.0)) / 60.0, d.art, d.titel, str(d.text).replace("\n", " ").left(140)])
 	if not "Holz verkauft" in d.text:
 		gezaehlt += 1
 	d.n = 1
@@ -479,7 +493,7 @@ func platz() -> Rect2:
 		if mess and mess.visible:  # die Ruckel-Messung steht am selben Rand
 			oben_l = maxf(oben_l, mess.get_global_rect().end.y + 6.0)
 		return Rect2(sp.position.x, oben_l, breit, u.y * 0.3)
-	if main.overlay_kind == "" and main.stats_panel and main.stats_panel.visible:
+	if (main.overlay_kind == "" or not main.mobile) and main.stats_panel and main.stats_panel.visible:   # auch neben der Holztafel
 		links = maxf(links, main.stats_panel.get_global_rect().end.x - main.ui_root.global_position.x + 10.0)
 	var rechts: float = u.x - 16.0
 	if main.overlay_kind == "holztafel":
