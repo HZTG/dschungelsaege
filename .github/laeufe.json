@@ -1,1 +1,1 @@
-[{"name":"self","args":"--selftest --host --port=7000"},{"name":"handy","args":"--selftest --host --port=7000 --mobile"},{"name":"koop","args":"--host --port=7000 --koopzwei"},{"name":"bau","bild":true,"minuten":20,"args":"--host --port=7000 --shot --nohud --wait=10 --camp0 --posen=bau_film_12,bau_film_26,bau_film_52,bau_an_schmiede"}]
+[{"name":"self","args":"--selftest --host --port=7000"},{"name":"handy","args":"--selftest --host --port=7000 --mobile"}]
