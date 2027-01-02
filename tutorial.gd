@@ -803,7 +803,7 @@ func _hinweis_suchen(delta: float) -> void:
 	ruhe_t -= delta
 	if main.meld._waechter_nah():
 		ruhe_t = maxf(ruhe_t, 20.0)  # auch nicht in der Sekunde, in der er fällt
-	if (ruhe_t > 0.0 or not main.meld.frei() or main.hud2.quests.ziel.get("id", "") == "zone") and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
+	if (ruhe_t > 0.0 or not main.meld.frei() or (main.hud2.quests and main.hud2.quests.ziel.get("id", "") == "zone")) and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
 		return
 	ruhe_t = maxf(ruhe_t, 1.0)
 	for i in range(basis, n()):
