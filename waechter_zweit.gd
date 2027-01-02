@@ -319,14 +319,14 @@ func _schritt_loesen(sid: int) -> void:
 					return
 		"panzer":
 			var hin: float = tk._winkel(s, lp)
-			if absf(angle_difference(float(tk.x[0]), hin)) > deg_to_rad(140.0) or lp.global_position.distance_to(s.pos) < float(s.r) + 3.4 and tk.hinten(s, lp):   # erst ganz herum, dann hin
+			if absf(angle_difference(float(tk.x[0]), hin)) > deg_to_rad(140.0) or lp.global_position.distance_to(s.pos) < float(s.r) + 3.0 and tk.hinten(s, lp):   # erst ganz herum, dann hin
 				await _gehen(s.pos, float(s.r) + 2.8, 1.0)
 				if tk.hinten(s, lp):
 					main.req_chop_special.rpc_id(1, sid, false)
 					await _warte(0.15)
 			else:
 				var w: float = hin - 0.5 * signf(angle_difference(hin, float(tk.x[0])))
-				await _gehen(s.pos + Vector3(sin(w), 0, cos(w)) * (float(s.r) + 2.9), 0.5, 0.2)
+				await _gehen(s.pos + Vector3(sin(w), 0, cos(w)) * (float(s.r) + 4.0), 0.5, 0.2)
 		"wolke":
 			var w: float = tk._winkel(s, lp) + 0.5
 			await _gehen(s.pos + Vector3(sin(w), 0, cos(w)) * (float(s.r) + 5.0), 0.5, 0.2)
