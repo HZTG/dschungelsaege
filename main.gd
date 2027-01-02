@@ -960,6 +960,10 @@ func _ready() -> void:
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
 			add_child(gz)
+		elif arg == "--simbotmensch":  # Update 224: die erste Stunde wie ein Mensch, mit Protokoll
+			var me: Node = load("res://mensch.gd").new()
+			me.main = self
+			add_child(me)
 		elif arg == "--spielezwei":  # Update 224: Bowling, Kürbisball, Rodeln, Schneeball mit Freunden
 			var spz: Node = load("res://spiele_zweit.gd").new()
 			spz.main = self
@@ -8085,6 +8089,9 @@ func verkauf_buchen(sender: int, earned: float, satz: String) -> void:
 		sold_fx(earned)
 	else:
 		sold_fx.rpc_id(sender, earned)
+	if players_node.get_child_count() < 2 and satz.begins_with("%s hat "):  # allein liest man nicht dauernd den eigenen Namen
+		_send_team(0, "%d Holz verkauft: +%s Geld" % [n, fmt(earned)])
+		return
 	_send_team(0, satz % [_pname(sender), n, fmt(earned)])
 
 

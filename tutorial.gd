@@ -873,6 +873,8 @@ func _frech_tick(delta: float) -> void:
 		if ab > naechste + 30.0:
 			naechste = ab
 			frech("falsch")
+	else:
+		naechste = INF  # solange das Geld fehlt, darf man überall hin: danach zählt der Weg neu
 
 
 func frech(k: String) -> void:

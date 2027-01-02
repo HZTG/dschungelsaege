@@ -1,1 +1,1 @@
-[{"name":"bildrunde","bild":true,"minuten":30,"args":"--host --port=7000 --rundezwei"}]
+[{"name":"bilda","bild":true,"minuten":70,"args":"--host --port=7000 --deutsch --anfang --simbotmensch --echt --minuten=32 --fotos"},{"name":"mobil","bild":true,"minuten":40,"args":"--host --port=7000 --deutsch --mobile --anfang --simbotmensch --echt --minuten=12 --fotos"}]
