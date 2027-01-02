@@ -63,7 +63,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	stufen = Stufen.new(self, "badehaus", "Badehaus", icon, [0, 40, 120, 300, 700], [2, 3, 6, 11, 16], ["",
+	stufen = Stufen.new(self, "badehaus", "Badehaus", icon, [0, 25, 75, 190, 440], [2, 3, 6, 11, 16], ["",
 		"Eine zweite Wanne vor dem Haus. Zu zweit baden!",
 		"Ein Dampfbad im Obergeschoss. Dreh am roten Rad!",
 		"Eine Riesenente auf dem Dach. Zieh an der Kette!",

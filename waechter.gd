@@ -269,10 +269,10 @@ func on_fell(s: Dictionary, who: String) -> void:
 	var z: int = int(s.zone)
 	var nz: int = mini(z + 1, main.MAX_ZONE)
 	main.prog["waechter"] = maxi(int(main.prog.get("waechter", main.unlocked_zone)), nz)
-	var g: float = main.zone_value(z) * 60.0 * main.lohn_mult()
+	var g: float = main.zone_value(z) * 30.0 * main.lohn_mult()  # Update 224: halb so viel, es war ein Drittel von allem, was die ganze Zone bringt, und gleich danach wird alles billiger
 	main.money += g
 	for k in 20:
-		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 3.0, z)
+		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 1.5, z)
 	for k in 2:
 		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "harz", 0)
 	main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "juwel", 0)
@@ -1029,7 +1029,7 @@ func _schild(delta: float) -> void:
 
 func schild_hoch(id: int) -> void:
 	var s: Dictionary = main.specials[id]
-	var n: int = 1 + mini(main.funktionen.team.quatsch.hier(s.pos), 3)
+	var n: int = clampi(main.funktionen.team.quatsch.hier(s.pos), 2, 4)  # zu zweit nicht mehr als allein, sonst dauert es mit Freund länger
 	var z: int = maxi(1, int(s.zone))
 	var mx: float = main.zone_hp(z) * 0.5
 	var orte: Array = trick._plaetze(s, n, float(s.r) + 4.5)
