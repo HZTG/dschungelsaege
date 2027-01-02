@@ -279,6 +279,12 @@ func _handeln(delta: float) -> void:
 		_hacken(delta, schritt)
 
 
+func _im_blick() -> String:
+	var lp = main.local_player
+	var c: Object = lp._fest_oder(lp._magnet(lp._aim(8.0))).get("collider")
+	return "%s %s, hackt %s, Hand %s, Axt frei %s" % [(c as Node).get_path() if c is Node else "nichts", c.get_meta_list() if c else [], lp.chopping, main.haende._trage_zustand(), lp._axt_frei()]
+
+
 func headless() -> bool:
 	return DisplayServer.get_name() == "headless"
 
@@ -404,10 +410,12 @@ func _waechter(delta: float) -> void:
 	var w: int = main.waechter._waechter_id()
 	var r: float = maxf(main.specials[w].r, main.waechter.trick.dick(main.unlocked_zone)) if w >= 0 else 1.0
 	var dick := r
+	var wen := w
 	for k in main.waechter.knoten_ids():  # erst die Wurzelknoten
 		var q: Vector3 = main.specials[k].pos
 		if r > 1.0 or main._flat(q).distance_to(main._flat(lp.global_position)) < main._flat(o).distance_to(main._flat(lp.global_position)):
 			o = q
+			wen = k
 			r = 0.6
 	var ab: Vector3 = main._flat(lp.global_position - main.specials[w].pos) if w >= 0 else Vector3.ZERO
 	var hin: Vector3 = main._flat(o - main.specials[w].pos) if w >= 0 else Vector3.ZERO
@@ -416,14 +424,14 @@ func _waechter(delta: float) -> void:
 		_geh(o, 0.5, delta)
 		return
 	if _geh(o, r + 1.6, delta):
-		_hau(o, delta)
+		_hau(o, delta, "s%d" % wen)
 	elif main._flat(o).distance_to(main._flat(lp.global_position)) < r + 1.7:
-		_hau(o, delta)
+		_hau(o, delta, "s%d" % wen)
 
 
-func _hau(o: Vector3, delta: float) -> void:
+func _hau(o: Vector3, delta: float, wer: String) -> void:
 	var lp = main.local_player
-	_blick(lp.weak.global_position if is_instance_valid(lp.weak) and lp.weak.visible and lp.weak.global_position.distance_to(o) < 9.0 else o + Vector3(0, 1.3, 0), delta, main.local_player.cam.global_position)  # die Kamera steht neben der Schulter
+	_blick(lp.weak.global_position if is_instance_valid(lp.weak) and lp.weak.visible and lp.weak_key == wer else o + Vector3(0, 1.3, 0), delta, main.local_player.cam.global_position)  # die Kamera steht neben der Schulter
 	main.local_player.set_meta("autochop", true)
 	Input.action_press("chop")
 
@@ -432,7 +440,7 @@ func _hacken(delta: float, schritt: String) -> void:
 	var lp = main.local_player
 	if baum < 0 or main.t_state[baum] != 0 or tat_t > 60.0 or schritt in ["felled", "dick"] and main.tutor.ziel_baum >= 0 and main.tutor.ziel_baum != baum:
 		if tat == "hacken" and tat_t > 60.0:
-			sag("60 s am selben Baum %d, Leben %.0f, %.1f m weg, im Blick: %s" % [baum, main.t_hp[baum], main._flat(lp.global_position).distance_to(main._flat(main.tree_pos(baum))), main.aim_text.left(40)])
+			sag("60 s am selben Baum %d, Leben %.0f, %.1f m weg, im Blick: %s" % [baum, main.t_hp[baum], main._flat(lp.global_position).distance_to(main._flat(main.tree_pos(baum))), _im_blick()])
 		tat_t = 0.0
 		var z: int = main.unlocked_zone
 		var hier: Vector3 = lp.global_position
@@ -450,4 +458,4 @@ func _hacken(delta: float, schritt: String) -> void:
 	else:
 		Input.action_release("move_forward")
 		Input.action_release("sprint")
-		_hau(o, delta)
+		_hau(o, delta, "t%d" % baum)
