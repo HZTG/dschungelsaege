@@ -174,6 +174,8 @@ func _hut(ada: int) -> void:
 		fk.waldregie.sturm_t = minf(fk.waldregie.sturm_t, 3.0)
 		main.world_event = ""
 		main.tutor.hinweis = -1
+		if hw.st.is_empty():
+			uhr.stand()["t"] = 0.0   # kommt ihm der Gnom zuvor, ist gleich wieder Platz
 		wind_ = maxf(wind_, main.unwetter.ziel()[1])
 	_pruef(not hw.st.is_empty(), "im Sturm klaut der Wind einen Hut (Wind %.1f, Uhr %s, stört %s %s)" % [wind_, uhr.stand(), fk.waldregie.stoert(), [main.world_event, main.grossmomente.belegt(), main.tutor.fertig(), fk.im_lied(), fk.riesenspecht.t, fk.wanderer.da(), fk.waldregie.st, fk.ringnacht.has_method("laeuft") and fk.ringnacht.laeuft()]])
 	uhr.frei = true
@@ -248,6 +250,7 @@ func _haken(ada: int) -> void:
 		main.wood_store = 0
 		for p in [1, ada]:
 			main._set_carry_list(p, [])
+			main.klau_zeit[p] = float(main.prog.get("spielzeit", 0.0)) + 600.0   # kein Affe zählt hier mit
 		for k in 14:
 			main._server_spawn_drop(o + Vector3(2.0 + 0.4 * (k % 5), 0.3, 0.5 * (k / 5)), "holz", 10.0, 2)
 		var neben: Vector3 = o + Vector3(0, 0.2, main.tree_r(i) + 1.0)
