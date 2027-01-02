@@ -95,6 +95,16 @@ func waehlen() -> String:
 	return moeglich[randi() % moeglich.size()]
 
 
+## Wartet ein Moment nur noch auf seine Tageszeit? (ereignisuhr.gd)
+func faellig() -> bool:
+	return float(daten().t) <= 0.0 and main.unlocked_zone >= AB_ZONE
+
+
+## Ist seine Tageszeit gerade oder gleich? Dann lassen ihm die kleinen Ereignisse den Vortritt
+func bald() -> bool:
+	return main.day_time > 0.55 or main.day_time < 0.02 if daten().get("kommt", "") == "stille" else main.day_time < 0.62
+
+
 ## Passt es gerade? (kein Boss, keine Szene, kein anderes Ereignis, Einführung vorbei)
 func passt() -> bool:
 	if main.kreativ.an or main.world_event != "" or main.unlocked_zone < AB_ZONE:

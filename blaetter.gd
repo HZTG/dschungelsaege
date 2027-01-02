@@ -92,10 +92,10 @@ func blatt_fx(peer: int, z: int, b: int, von: Vector3) -> void:
 	tw.tween_method(func(t: float):
 		if not is_instance_valid(p):
 			return
-		var o := von.lerp(p.global_position + Vector3(0, 1.3, 0), t * t)
+		var o := von.lerp(p.global_position + Vector3(0, 0.6, 0), t * t)   # in die Tasche, nicht ins Gesicht
 		sp.global_position = o + Vector3(sin(t * 16.0), 0, cos(t * 13.0)) * (1.0 - t) * 0.9
 		sp.rotation = Vector3(sin(t * 14.0) * 0.8, t * 7.0, cos(t * 11.0) * 0.6)
-		sp.scale = Vector3.ONE * (1.0 - t * 0.45), 0.0, 1.0, 2.4)
+		sp.scale = Vector3.ONE * (1.0 - t * 0.8), 0.0, 1.0, 2.4)
 	tw.tween_callback(func():
 		main.play_sfx("pop", sp.global_position, -4.0, 1.5)
 		sp.queue_free())
@@ -138,10 +138,20 @@ func bild(z: int, b: int) -> ImageTexture:
 	if _bilder.has(key):
 		return _bilder[key]
 	var im := Image.create(PX, PX, false, Image.FORMAT_RGBA8)
-	var c: Color = Color(1.0, 0.45, 0.34) if b == 3 else main.ZONES[z].leaf
-	var gr: float = [0.62, 0.8, 0.98, 0.9][b]
-	var form: String = FORM[z]
+	_bilder[key] = ImageTexture.create_from_image(im)
+	var nr := [0]  # malt nebenbei, 20 ms je Blatt: fünf auf einer Seite hielten das Bild an
+	nr[0] = WorkerThreadPool.add_task(_malen.bind(im, FORM[z], Color(1.0, 0.45, 0.34) if b == 3 else main.ZONES[z].leaf, [0.62, 0.8, 0.98, 0.9][b], b == 3, _gemalt.bind(key, im, nr)))
+	return _bilder[key]
+
+
+func _gemalt(key: int, im: Image, nr: Array) -> void:
+	WorkerThreadPool.wait_for_task_completion(nr[0])
+	_bilder[key].update(im)
+
+
+func _malen(im: Image, form: String, c: Color, gr: float, rot: bool, danach := Callable()) -> void:
 	var stiel := c.darkened(0.45)
+	var adern := form == "oval" or form == "saege" or form == "herz" or form == "paddel" or form == "ahorn"  # keine feste Liste: das läuft im Faden
 	for py in PX:
 		for px in PX:
 			var x := ((px + 0.5) / PX * 2.0 - 1.0) / gr
@@ -149,15 +159,15 @@ func bild(z: int, b: int) -> ImageTexture:
 			if _drin(form, x, y):
 				var hell := 0.12 * x + 0.1 * y + 0.06 * sin(px * 1.7 + py * 2.3)
 				var col := c.lightened(hell) if hell > 0.0 else c.darkened(-hell)
-				if absf(x) < 0.045 or (fposmod((y - absf(x) * 0.8) * 3.4, 1.0) < 0.14 and form in ["oval", "saege", "herz", "paddel", "ahorn"]):
+				if absf(x) < 0.045 or (fposmod((y - absf(x) * 0.8) * 3.4, 1.0) < 0.14 and adern):
 					col = c.darkened(0.25)  # Adern
-				if b == 3 and (px * 7 + py * 5) % 11 == 0:
+				if rot and (px * 7 + py * 5) % 11 == 0:
 					col = Color(1.0, 0.86, 0.6)
 				im.set_pixel(px, py, col)
 			elif absf(x) < 0.06 and y < -0.5 and y > -1.05:
 				im.set_pixel(px, py, stiel)
-	_bilder[key] = ImageTexture.create_from_image(im)
-	return _bilder[key]
+	if danach.is_valid():
+		danach.call_deferred()
 
 
 # ---------------------------------------------------------------- Buch
@@ -228,9 +238,8 @@ func selbsttest() -> Array:
 	if g2 <= geld or main.money != g2 or zahl(who) != 4 or not hat_zone(who, 5) or hat_zone(who, 6):
 		f.append("blatt seite voll")
 	for z in range(1, FORM.size()):  # jede Form malt wirklich ein Blatt
-		var im := bild(z, 1).get_image()
-		if im == null:
-			break  # ohne Bildschirm gibt es keine Texturen
+		var im := Image.create(PX, PX, false, Image.FORMAT_RGBA8)
+		_malen(im, FORM[z], Color.GREEN, 0.8, false)
 		var n := 0
 		for x in PX:
 			for y in PX:

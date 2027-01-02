@@ -339,9 +339,9 @@ func reit_fx(r: int, c: int, art: String) -> void:
 				z[0].remove_collision_exception_with(z[1])
 			if z[0].spring:
 				if c != 0:
-					z[0].spring.add_excluded_object(z[1].get_rid())
+					z[0].arm_ausser(z[1].get_rid(), true)
 				else:
-					z[0].spring.remove_excluded_object(z[1].get_rid())
+					z[0].arm_ausser(z[1].get_rid(), false)
 	if c == 0:
 		if rp.is_local() and cp:
 			rp.global_position = main._flat(cp.global_position) + Vector3(0, cp.global_position.y + 0.2, 0) + Basis(Vector3.UP, cp.yaw) * Vector3(1.0, 0, 0.2)

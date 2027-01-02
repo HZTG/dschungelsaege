@@ -30,6 +30,8 @@ const PILZ_SAGT := ["Hihihi! Nicht da!", "Hahaha! Aufhören! Weitermachen!", "Hi
 const WEG_SAGT := ["Zum Mond: geradeaus und dann hoch", "Nach Hause: andere Richtung", "Hier lang. Oder da lang.", "Zum Onkel vom Affen: 3 Bananen weit", "Nach gestern: rückwärts laufen", "Achtung, frisch gestrichen. Vor 80 Jahren."]
 const HAMPEL_SAGT := ["Und hopp!", "Noch mal! Noch mal!", "Ich mache Sport. Und du?"]
 
+const LANG := {1: [0.72], 3: [-1.2, 1.2]}  # Glockenblume und Trommelstamm ragen zur Seite
+
 var anfass := {}              # Host: Vector2i -> wie oft (diese Sitzung)
 var zuletzt := {}             # Host: Vector2i -> ms, für den Auftrag
 
@@ -48,6 +50,10 @@ func aufbau(k: Vector2i, d: Dictionary) -> void:
 	d.art = a
 	d.t = randf() * 9.0
 	var n: Node3D = d.n
+	for dreh in 8 if LANG.has(a) else 0:  # Update 224: so drehen, dass die Enden in keinem Stamm stecken
+		n.rotation.y = float(d.o[1]) + dreh * PI / 4.0
+		if not LANG[a].any(func(x): return main.draussen.spaet.stamm_da(n.to_global(Vector3(x, 0, 0)), 0.4)):
+			break
 	if ARTEN[a][2] > 0.0:
 		saeule(n, ARTEN[a][2], ARTEN[a][1])
 	match a:

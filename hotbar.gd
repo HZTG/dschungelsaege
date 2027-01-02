@@ -323,8 +323,9 @@ func _in_hand(p: Node, k: String) -> void:
 	var ist: bool = k != "" and k != "#waffe" and k != "gitarre" and not arbeitet and not affe and not main.rauchen.zeigt(p.peer_id, k)  # Gitarre: gitarre.gd hält sie mit beiden Händen
 	_modell(p.arm_r, k if ist else "", Vector3(0, -0.5, -0.12), 0.3, Vector3(PI / 2, 0, 0))
 	if p.view_pivot:
-		p.vtool.visible = p.tool_pivot.visible
-		p.hand.visible = k != "#waffe" or arbeitet   # die Waffe hat ihre eigene Hand (affen.gd)
+		var klopft: bool = main.affen and main.affen.klopft()
+		p.vtool.visible = p.tool_pivot.visible and not klopft
+		p.hand.visible = (k != "#waffe" or arbeitet) and not klopft   # die Waffe hat ihre eigene Hand (affen.gd)
 		var isst: bool = main.haende and main.haende.anim == "essen"
 		_modell(p.view_pivot, k if ist and not isst else "", Vector3(0, 0.0, -0.05), 0.26, Vector3(0.1, 0.6, 0))
 

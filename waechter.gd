@@ -166,9 +166,9 @@ func _process(delta: float) -> void:
 
 func _host_tick(delta: float) -> void:
 	spawn_acc -= delta
-	if spawn_acc <= 0.0:
+	var nz: int = main.unlocked_zone + 1
+	if spawn_acc <= 0.0 and (nz > main.MAX_ZONE or spawn_acc < -5.0 or main.zonen.ringsum_bekannt(waechter_pos(nz), Time.get_ticks_usec() + 2000)):  # erst die Orte rundherum rechnen, in Stücken
 		spawn_acc = 4.0
-		var nz: int = main.unlocked_zone + 1
 		if nz <= main.MAX_ZONE and blockiert(nz) and _waechter_id() < 0:
 			_weiterkaempfen(main._spawn_random_special("waechter", waechter_pos(nz)), nz)
 	var wid := _waechter_id()
@@ -255,7 +255,7 @@ func angriff(id: int, kind: String, spots: Array) -> void:
 	main.play_sfx("creak", s.pos + Vector3(0, 4, 0), 3.0, 0.5)
 	if kind == "welle":
 		if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(s.pos)) < 40.0:
-			main.notify_local("Der Wächter wehrt sich: WURZELWELLE! Spring drüber!" if s.type == "waechter" else "Der Nebelriese wehrt sich: WURZELWELLE! Spring drüber!")
+			main.meld.warnung("Der Wächter wehrt sich: WURZELWELLE! Spring drüber!" if s.type == "waechter" else "Der Nebelriese wehrt sich: WURZELWELLE! Spring drüber!")
 		main.finale._start_welle(s)
 	elif kind == "puste":
 		trick.puste(s)
@@ -767,8 +767,8 @@ func _nebeltal() -> void:
 	hud.add_theme_constant_override("outline_size", 8)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	hud.offset_top = 150
-	hud.offset_left = -300
-	hud.offset_right = 300
+	hud.offset_left = -200  # Update 224: zwei kurze Zeilen, eine lange lag über der Meldung links und der Ziel-Tafel rechts
+	hud.offset_right = 200
 	hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud.visible = false
 
@@ -885,7 +885,7 @@ func _vis() -> void:
 				was = "Karte in der Mitte wählen!"
 			elif stufe >= STUFEN:
 				was = "Fällt den NEBELRIESEN!"
-			hud.text = "NEBELTAL  Stufe %d/%d   %d:%02d   %s" % [stufe, STUFEN, int(rest) / 60, int(rest) % 60, was]
+			hud.text = "NEBELTAL  Stufe %d/%d   %d:%02d\n%s" % [stufe, STUFEN, int(rest) / 60, int(rest) % 60, was]
 
 
 ## Update 116: Selbsttest für den Nebeltal-Lauf (Host). "" = alles gut.
@@ -1220,7 +1220,7 @@ func _selbsttest_laden() -> String:
 		if a != "alt":
 			main.prog["waechter_kampf"] = k
 		main.local_player.global_position = s.pos + Vector3(300, 1, 0)
-		spawn_acc = 0.0
+		spawn_acc = -6.0
 		_host_tick(0.01)
 		id = _waechter_id()
 		if id < 0:

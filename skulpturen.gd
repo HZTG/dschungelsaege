@@ -437,6 +437,15 @@ func _faust(an: Node3D, ort: Vector3, links: bool) -> void:
 	h.position = ort
 	h.visible = true
 	h.set_meta("ellbogen", Vector3(-0.6 if links else 0.7, -1.0, 0.0))
+	h.set_meta("grund", h.basis)
+
+
+## Der Arm bleibt unten, auch wenn die Hand schnitzt. Kippt das Messer nach vorn, kippt die Hand nicht mit, sonst ragt der Ellbogen ins Bild
+func _halten(an: Node3D) -> void:
+	for h in an.get_children():
+		if an == ego_messer:
+			h.basis = Basis(Vector3.RIGHT, -an.rotation.x) * (h.get_meta("grund") as Basis)
+		main.haende.ellbogen(h, h.get_meta("ellbogen"))
 
 
 func _ende(pause: bool) -> void:
@@ -472,8 +481,7 @@ func _schnitzen(delta: float) -> void:
 	ego_saege.rotation.x = -0.25 if saege else 0.0
 	ego_messer.position = Vector3(-0.1, -0.3, -0.5) + (Vector3(sin(t * 9.0) * 0.08, -absf(sin(t * 9.0)) * 0.06, -0.05) if messer else Vector3.ZERO)
 	ego_messer.rotation = Vector3(-0.4 - (absf(sin(t * 9.0)) * 0.5 if messer else 0.0), 0.0, sin(t * 9.0) * 0.3 if messer else 0.0)
-	for h in (ego_messer if messer else ego_saege).get_children():
-		main.haende.ellbogen(h, h.get_meta("ellbogen"))   # der Arm bleibt unten, auch wenn die Hand schnitzt
+	_halten(ego_messer if messer else ego_saege)
 	var dazu := delta / SAEGE_S if saege else (delta / MESSER_S if messer else 0.0)
 	if hilft:
 		hilfe = [hilfe[0] + dazu, hilfe[1] + (dazu if messer else 0.0)]
