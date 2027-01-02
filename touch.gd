@@ -764,7 +764,7 @@ func _tippbare_messen(wo: String) -> Array:
 			if not b.is_empty():
 				f.append("touch %s liegt unter dem Knopf %s" % [name_c, b.id])
 			elif oben != c and not c.is_ancestor_of(oben):
-				f.append("touch %s liegt unter %s" % [name_c, oben])
+				f.append("touch %s liegt unter %s %s" % [name_c, main.get_path_to(oben) if oben else "nichts", str(oben.get("text")) if oben else ""])
 			elif c != main.hotbar.bar and _darf_laufen() and not _finger_kommt_an(p):
 				f.append("touch %s: der Finger kommt nicht an" % name_c)
 	return f
@@ -1681,7 +1681,10 @@ func selbsttest() -> Array:
 	_wisch(1, size * Vector2(0.6, 0.35), Vector2(120, 0))
 	var axt := _finde("axt")
 	_tipp(2, axt, true)
-	await warte.call(0.5)
+	for i in 20:   # so lange, bis er losläuft: auf einem langsamen Rechner sind 0,5 s nur ein paar Bilder
+		await warte.call(0.1)
+		if i >= 4 and lp.global_position.distance_to(ab) >= 0.4:
+			break
 	if lp.global_position.distance_to(ab) < 0.4:
 		f.append("touch: Joystick bewegt nicht (%.2f m)" % lp.global_position.distance_to(ab))
 	if not Input.is_action_pressed("sprint"):

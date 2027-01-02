@@ -15,7 +15,22 @@ class Wasserfall extends "res://ecke.gd":
 		fest("FallFels")
 		teil("FallBecken")
 		var w := teil("FallWasser")
-		w.material_override = main.water_mat(0.02).duplicate()
+		var fliesst := ShaderMaterial.new()  # Update 224: vorher hing da eine blaue Platte, jetzt fällt Wasser wie am Mega-Baum
+		fliesst.shader = Shader.new()
+		fliesst.shader.code = preload("res://mega_bau.gd").WASSER
+		w.material_override = fliesst
+		var see := MeshInstance3D.new()
+		var sm := CylinderMesh.new()
+		sm.top_radius = 1.9
+		sm.bottom_radius = 1.9
+		sm.height = 0.1
+		sm.radial_segments = 12
+		see.mesh = sm
+		see.material_override = main.water_mat(0.0)
+		see.position = Vector3(0, 0.1, -5.3)
+		see.scale = Vector3(1.25, 1, 0.8)
+		see.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		w.add_child(see)
 		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		main.eigenklang.dauer("l_fall", w, Vector3(0, 1.0, -4.0), -6.0)
 		teil("Wanne", WANNE)

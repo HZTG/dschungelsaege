@@ -1,1 +1,11 @@
-[{"name":"m1","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile --deutsch"},{"name":"m3","bild":false,"minuten":30,"args":"--host --port=7000 --selftest --mobile --deutsch"}]
+[
+{"name":"handyself","bild":false,"minuten":40,"args":"--host --port=7000 --selftest --mobile --deutsch"},
+{"name":"ganz","bild":true,"minuten":40,"args":"--shot --host --port=7000 --nohud --lowq --deutsch --wait=15 --zonenschau=meinung"},
+{"name":"hud","bild":true,"minuten":30,"args":"--shot --host --port=7000 --lowq --deutsch --wait=15 --zonenschau=meinung --posen=tag_z01_ego,tag_z01_hinten,tag_dorf0,tag_dorf1,nacht_dorf0,regen_z03_ego"},
+{"name":"wege","bild":true,"minuten":40,"args":"--shot --host --port=7000 --nohud --lowq --deutsch --wait=20 --zonenschau=weg1-5"},
+{"name":"kampfa","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=15 --zonenschau=kampf1"},
+{"name":"kampfb","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --wait=15 --zonenschau=kampf2"},
+{"name":"anfang","bild":true,"minuten":40,"args":"--shot --host --port=7000 --lowq --deutsch --camp0 --anfangbild"},
+{"name":"tut","bild":false,"minuten":40,"args":"--host --port=7000 --mobile --tutlauf --deutsch"},
+{"name":"sim","bild":false,"minuten":40,"args":"--host --port=7000 --simbot=6 --deutsch"},
+{"name":"laut","bild":false,"minuten":40,"args":"--shot --host --port=7000 --deutsch --campschau=laut"}]
