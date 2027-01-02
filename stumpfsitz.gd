@@ -120,7 +120,8 @@ func _hinlegen(s: int) -> void:
 	axt.scale = Vector3.ONE * 1.3
 	main.add_child(axt)
 	var wo: Vector3 = main.tree_pos(i) + oben + (o.origin - main.tree_pos(i)) * Vector3(0.3, 0, 0.3) + rechts * clampf(r - 0.05, 0.28, 0.6)
-	axt.rotation = Vector3(-PI / 2 - 0.75, o.basis.get_euler().y + PI / 2, 0)  # Klinge (-Z) nach unten, der Stiel zeigt schräg nach oben weg
+	var dreh := Vector3(-PI / 2 - 0.75, o.basis.get_euler().y + PI / 2, 0)
+	axt.rotation = dreh  # Klinge (-Z) nach unten, der Stiel zeigt schräg nach oben weg
 	var kopf: AABB = axt.mesh.get_aabb()
 	wo -= axt.basis * Vector3(0, kopf.end.y - 0.12, kopf.position.z + 0.07)  # die Schneide steckt im Holz
 	bogen(axt, p.global_position + Vector3(0, 1.3, 0), wo, 0.7, 0.35, func():
@@ -146,6 +147,14 @@ func _hinlegen(s: int) -> void:
 		l.rotation.x = PI / 2
 		var hin := st.to_global(Vector3(-0.29 * ((k % 3) + 0.5 * (k / 3)), 0.14 + 0.25 * (k / 3), 0))
 		bogen(l, p.global_position + Vector3(0, 1.2, 0), hin, 0.5, 0.3 + 0.07 * k, func(): main.play_sfx("plumps", hin, -8.0, 1.3))
+	var gepaeck: Dictionary = fk.stimmung.sack.wer.get(s, {})
+	if not gepaeck.is_empty() and is_instance_valid(gepaeck.sack) and gepaeck.z > fk.stimmung.sack.AB:  # der dicke Sack steht dahinter
+		var sack: Node3D = gepaeck.sack.duplicate()
+		st.add_child(sack)
+		sack.visible = true
+		sack.rotation = Vector3.ZERO
+		var ab_: Vector3 = st.to_global(Vector3(-0.5, 0.1 * sack.scale.y, 1.3))
+		bogen(sack, p.global_position + Vector3(0, 0.6, 0), ab_, 0.4, 0.45, func(): main.play_sfx("plumps", ab_, -4.0, 0.8))
 	bild[s] = [axt, st]
 	main.play_sfx("stoff", p.global_position, 0.0, 0.8)
 	if s == main._my_id() and Time.get_ticks_msec() > ruf_ms:
@@ -171,6 +180,9 @@ func haltung(p: Node3D) -> void:
 		return
 	for l in p.back_logs:
 		l.visible = false
+	var gepaeck: Dictionary = fk.stimmung.sack.wer.get(p.peer_id, {})  # auch der dicke Sack ist abgelegt
+	if not gepaeck.is_empty() and is_instance_valid(gepaeck.sack):
+		gepaeck.sack.visible = false
 	if p.emote_t <= 0.0:
 		p.arm_l.rotation.x = 0.75
 		p.arm_r.rotation.x = 0.75
@@ -204,7 +216,7 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	for w in [["duenn", 1, 3], ["dick", 2, 6]]:
+	for w in [["duenn", 1, 3], ["dick", 2, 6], ["ich", 2, 6]]:
 		main.shot_posen.append(["stumpfsitz_" + w[0], func():
 			main.day_time = 0.45
 			main.draussen.klima.force = "trocken"
@@ -219,7 +231,10 @@ func posen() -> void:
 			var v: Vector3 = (o - main.tree_pos(i)).normalized()
 			main._pose(main.tree_pos(i) + v * (main.tree_r(i) + 1.2), main.tree_pos(i), -0.25)
 			main._set_carry_list(main._my_id(), range(int(w[2])).map(func(_k): return [2, 1.0, 1]))
-			aussen(main.tree_pos(i) + v.rotated(Vector3.UP, 0.5) * (main.tree_r(i) + 4.2) + Vector3(0, 1.8, 0), main.tree_pos(i) + Vector3(0, 0.8, 0))
+			if w[0] == "ich":
+				main.local_player.cam.current = true
+			else:
+				aussen(main.tree_pos(i) + v.rotated(Vector3.UP, 0.5) * (main.tree_r(i) + 4.2) + Vector3(0, 1.8, 0), main.tree_pos(i) + Vector3(0, 0.8, 0))
 			await get_tree().create_timer(1.5).timeout
 			main.local_player.global_position = main.tree_pos(i) + v * (main.tree_r(i) + 1.0) + Vector3(0, 0.1, 0)
 			ms.clear()

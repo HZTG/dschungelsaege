@@ -1189,10 +1189,10 @@ func frei_halten(p: Vector3) -> bool:
 
 
 ## Pflanzen rund um einen neuen Ort neu setzen lassen (main baut fehlende Blöcke in der Nähe von selbst wieder auf)
-func pflanzen_neu(p: Vector3) -> void:
+func pflanzen_neu(p: Vector3, r := 6.0) -> void:
 	main.pflanz_stand += 1
-	for x in [-6.0, 6.0]:
-		for z in [-6.0, 6.0]:
+	for x in [-r, r]:
+		for z in [-r, r]:
 			var k := Vector2i(floori((p.x + x) / main.CHUNK), floori((p.z + z) / main.CHUNK))
 			for mmi in main.plant_vis.get(k, []):
 				mmi.queue_free()

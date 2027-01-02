@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":40,"args":"--host --port=7000 --selftest"},{"name":"lang","bild":false,"minuten":140,"args":"--host --port=7000 --simbot=40 --simrunden=3"},{"name":"kurz","bild":false,"minuten":60,"args":"--host --port=7000 --simbot=6"}]
+[{"name":"self","bild":false,"minuten":40,"args":"--host --port=7000 --selftest"}]

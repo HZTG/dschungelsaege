@@ -301,6 +301,7 @@ const WELT149 := "res://models/welt149.glb"  # art/welt149.py: Bauteile, Zäune,
 const HAIN_HALF := 13.0
 const HAIN_PRICE := 25000.0
 const SIZE_R := [0.75, 1.0, 1.4]     # klein, mittel, dick
+const BAUM_R_MAX := 4.0              # dicker wird kein Baum (Zone 25, dick, Riese: 3,5), für die Suche in _tree_near
 const SIZE_HP := [0.6, 1.0, 2.2]
 const SIZE_WOOD := [1, 2, 3]
 # Zonen: Gebiet, Holzart, Rinde, Blaetter, Kronenform
@@ -951,10 +952,18 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
+		elif arg == "--seltenzwei":  # Update 223: Boss in alter Zone, Hutjagd, Wurzelhaken und Stumpf-Sitz zu zweit
+			var se2: Node = load("res://selten_zweit.gd").new()
+			se2.main = self
+			add_child(se2)
 		elif arg == "--gastzwei":  # Runde 217: ein ganz neuer Freund kommt in eine Welt, die schon läuft
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
 			add_child(gz)
+		elif arg == "--ruhezwei":  # Update 223: Hut, Sitzen, Haken, Aufwachen und Regen mit Freunden
+			var ruz: Node = load("res://ruhe_zweit.gd").new()
+			ruz.main = self
+			add_child(ruz)
 		elif arg == "--freundezwei":  # Runde 217: Kalender, Schlafbaum, Maulwurf-Tunnel, Faulpelz, Macher und Wochenend-Fest zu zweit
 			var fz7: Node = load("res://freunde217_zweit.gd").new()
 			fz7.main = self
@@ -3893,6 +3902,14 @@ func spawn_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		return
 	_make_special(id, type, boss, pos, mx, hp)
 	play_sfx("funkeln", null, -6.0)
+	if type == "boss" and hp >= mx and local_player and _flat(local_player.global_position).distance_to(pos) < 90.0:  # Update 223: er wacht auf und steht nicht einfach da
+		var pv: Node3D = specials[id].pivot
+		pv.scale = Vector3(1.0, 0.04, 1.0)
+		var tw := pv.create_tween()
+		tw.tween_property(pv, "scale", Vector3.ONE, 1.8).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		play_sfx("hk_aechz_1", pos + Vector3(0, 4, 0), 4.0, 0.6, false, "Hacken")
+		_shake_near(pos, 0.5, 60.0)
+		chips(pos + Vector3(0, 0.6, 0), Color(0.36, 0.24, 0.14), 40)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -9323,13 +9340,16 @@ func _new_piece_node(type: int, pos: Vector3, rot: float, collide: bool) -> Node
 
 
 func _tree_near(p: Vector3, r: float) -> bool:
-	var key := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
 	var q := Vector2(p.x, p.z)
-	for dx in [-1, 0, 1]:
-		for dz in [-1, 0, 1]:
-			var ids: PackedInt32Array = chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array())
+	var weit := r + BAUM_R_MAX
+	# Update 223: nur die Blöcke in Reichweite und erst der billige Abstand. Vorher rechnete jede Frage die Dicke von rund 800 Bäumen aus,
+	# Opas Film (1300 Fragen) hielt das Bild eine halbe Sekunde an
+	for cx in range(floori((q.x - weit) / CHUNK), floori((q.x + weit) / CHUNK) + 1):
+		for cz in range(floori((q.y - weit) / CHUNK), floori((q.y + weit) / CHUNK) + 1):
+			var ids: PackedInt32Array = chunk_trees.get(Vector2i(cx, cz), PackedInt32Array())
 			for i in ids:
-				if t_state[i] == 0 and q.distance_to(t_pos[i]) < r + tree_r(i):
+				var ab := q.distance_to(t_pos[i])
+				if ab < weit and t_state[i] == 0 and ab < r + tree_r(i):
 					return true
 	return false
 
@@ -13663,6 +13683,8 @@ func _shot() -> void:
 		if "=" in a132:
 			var nur := a132.get_slice("=", 1).split(",")
 			shot_posen = shot_posen.filter(func(po): return Array(nur).any(func(x): return str(po[0]).begins_with(x)))
+	if "--seltenbilder" in args and local_player and funktionen:  # Update 223: Plätze, an denen heute nichts steht
+		load("res://selten_zweit.gd").posen(self)
 	for a_spass in args:  # Kontrollbilder: --spass=wetterwette,brunnen,duell,flohmarkt,musikanten,messen
 		if a_spass.begins_with("--spass=") and local_player and funktionen:
 			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
@@ -19328,14 +19350,14 @@ func _ability_input(event: InputEvent) -> bool:
 
 func _trees_near(pos: Vector3, r: float) -> Array:
 	var out := []
-	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
-	var n := ceili(r / CHUNK)
-	for dx in range(-n, n + 1):
-		for dz in range(-n, n + 1):
-			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
-				if t_state[i] != 0 or _tz_locked(i):
-					continue
-				if _flat(pos).distance_to(tree_pos(i)) < r + tree_r(i):
+	var q := Vector2(pos.x, pos.z)
+	var weit := r + BAUM_R_MAX
+	for cx in range(floori((q.x - weit) / CHUNK), floori((q.x + weit) / CHUNK) + 1):  # wie in _tree_near
+		for cz in range(floori((q.y - weit) / CHUNK), floori((q.y + weit) / CHUNK) + 1):
+			var ids: PackedInt32Array = chunk_trees.get(Vector2i(cx, cz), PackedInt32Array())
+			for i in ids:
+				var ab := q.distance_to(t_pos[i])
+				if ab < weit and t_state[i] == 0 and not _tz_locked(i) and ab < r + tree_r(i):
 					out.append(i)
 	return out
 
