@@ -387,7 +387,7 @@ func _hand(griff: Node3D, arm: Node3D, beugt: float, seite: float) -> void:
 	var u := Transform3D(Basis(Vector3.RIGHT, beugt), Vector3(0, ELLE, 0))
 	var o: Vector3 = p.BAU.hand(p.bau, seite)
 	griff.position = u * (o - Vector3(0, ELLE, 0))
-	griff.rotation.x = -PI / 2 + beugt
+	griff.rotation.x = -PI / 2 + beugt + (0.85 * p.pose_w if p.idle_kind == "sitzen" else 0.0)   # Update 224: beim Sitzen steckte der Axtkopf im Boden
 	if _takt == 0 or not _dabei.has(seite):   # was hängt sonst noch am Arm? Nur ab und zu nachsehen
 		_dabei[seite] = arm.get_children().filter(func(n): return n != griff and n is Node3D and n.name != &"ArmL" and n.name != &"ArmR")
 	for n in _dabei[seite]:

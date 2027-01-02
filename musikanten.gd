@@ -184,13 +184,6 @@ func _host_platz() -> void:
 # ---------------------------------------------------------------- Figur bauen
 
 func _bauen(z: int) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__bauen(z)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  musikanten._bauen"] = int(main.mt_log.get("  musikanten._bauen", 0)) + __k
-
-
-func _x__bauen(z: int) -> void:
 	var o: Array = orte()[str(z)]
 	if frei_z.get(z) != pos(z):  # Büsche, die schon standen, bevor der Platz bekannt war (Mitspieler, alter Spielstand)
 		frei_z[z] = pos(z)
@@ -202,14 +195,6 @@ func _x__bauen(z: int) -> void:
 
 ## Figur mit Instrument und Ton, im Wald und als Vorgruppe auf dem Platz (konzertschau.gd)
 func figur_bauen(z: int, eltern: Node, ort_: Vector3, dreh: float) -> Dictionary:
-	var __a := Time.get_ticks_usec()
-	var __r = _x_figur_bauen(z, eltern, ort_, dreh)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  musikanten.figur_bauen"] = int(main.mt_log.get("  musikanten.figur_bauen", 0)) + __k
-	return __r
-
-
-func _x_figur_bauen(z: int, eltern: Node, ort_: Vector3, dreh: float) -> Dictionary:
 	var L: Array = LEUTE[z]
 	var n := Node3D.new()
 	n.name = "Musikant%d" % z
@@ -350,13 +335,6 @@ func _haende(z: int) -> Array:
 
 
 func _spielen(z: int, ab_s: float) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__spielen(z, ab_s)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  musikanten._spielen"] = int(main.mt_log.get("  musikanten._spielen", 0)) + __k
-
-
-func _x__spielen(z: int, ab_s: float) -> void:
 	for h in da[z].haende:
 		h.i = 0
 	da[z].pause = PAUSE_S

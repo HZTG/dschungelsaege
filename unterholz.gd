@@ -252,13 +252,6 @@ var leer_ := {}                # Mitte -> Radius²
 
 
 func platz_da(p: Vector3, r: float) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_platz_da(p, r)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  unterholz.platz_da"] = int(main.mt_log.get("  unterholz.platz_da", 0)) + __k
-
-
-func _x_platz_da(p: Vector3, r: float) -> void:
 	if leer_.erase(p):
 		main.funktionen.pflanzen_neu(p, r)
 
@@ -277,13 +270,14 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 		if main.draussen and z >= main.draussen.posten.AB_ZONE:
 			alle.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
 	if main.draussen:  # Update 149
-		var leer: Array = main.draussen.ecken.leere() + main.draussen.verborgen.leere()
+		var leer: Array = main.draussen.ecken.leere() + main.draussen.verborgen.leere() + main.draussen.spaet.wald_leer()
 		for k in main.draussen.spaet.kreise():
 			if not k[0] in leer:
 				alle.append(k)
 			elif main._flat(k[0]).distance_to(mitte) < float(k[1]) + 29.0:
 				leer_[k[0]] = float(k[1]) * float(k[1])
 		alle.append_array(main.draussen.bahn.nahe(mitte, 29.0))
+		alle.append_array(main.draussen.spaet.schild_kreise())
 	var mu: Node = main.funktionen.musikanten if main.funktionen else null
 	if mu:
 		for z in mu.orte():

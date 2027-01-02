@@ -425,9 +425,9 @@ func req_ente(i: int) -> void:
 	if have.size() >= ENTEN_N:
 		main.money += bonus * 5.0
 		main.play_fanfare.rpc()
-		main._send_team(0, "QUAAAK! %s hat die letzte Gummiente gefunden! Alle 10! Die goldene Ente sitzt jetzt auf dem Sockel am Lagerfeuer. +%s" % [main._pname(s), main.fmt(bonus * 6.0)])
+		main._send_team(0, "QUAAAK! %s hat die letzte Gummiente gefunden! Alle 10! Die goldene Ente sitzt jetzt auf ihrem Sockel im Westen vom Dorf. +%s" % [main._pname(s), main.fmt(bonus * 6.0)])
 	else:
-		main._send_team(0, "Quak! %s hat eine Gummiente gefunden (%d / %d). Sie sitzt jetzt am Lagerfeuer. +%s" % [main._pname(s), have.size(), ENTEN_N, main.fmt(bonus)])
+		main._send_team(0, "Quak! %s hat eine Gummiente gefunden (%d / %d). Sie sitzt jetzt auf dem Sockel im Westen vom Dorf. +%s" % [main._pname(s), have.size(), ENTEN_N, main.fmt(bonus)])
 
 
 # ---------------------------------------------------------------- Gnom Gustav

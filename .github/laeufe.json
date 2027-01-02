@@ -1,1 +1,1 @@
-[{"name":"faellen","bild":true,"minuten":25,"args":"--host --port=7000 --ladetest --ruckelmess=faellen"},{"name":"wege","bild":true,"minuten":25,"args":"--host --port=7000 --ladetest --ruckelmess=wege"},{"name":"selbst","minuten":30,"args":"--selftest --host --port=7000"}]
+[{"name":"self","args":"--selftest --host --port=7000"}]

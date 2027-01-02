@@ -44,7 +44,7 @@ const SCHRITTE := [
 	[2, "Das ist dein eigener Baum. Nicht fällen! Drück [E] für Upgrades.", "meinbaum", "upgbaum", "zeigen", "geld"],
 	[2, "Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?", "meinbaum", "zeit", "zeigen", "geld"],
 	[2, "Du hast einen freien Punkt! Drück [O] und verteil ihn.", "", "werte", "folgen", "werte"],
-	[2, "In der Baumeisterhütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
+	[2, "Sag dem Baumeister, was er größer machen soll. Er freut sich!", "erfinder", "nah", "zeigen", "erfinder"],
 	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln", "werkstatt"],
 	[2, "Ein Juwel! In der Schmiede machst du damit Runen für die Axt.", "schmiede", "nah", "zeigen", "juwel"],
 	[3, "An der Bank warten Bewerber. [E] stellt einen ein.", "bank", "nah", "zeigen", "huette"],
@@ -68,7 +68,7 @@ const NAH := {"holzhof": 9.0, "meinbaum": 7.0, "buch": 4.0}
 ## Tipps-Buch: Kapitel -> [Überschrift, Text]
 const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Die weiche Stelle in der Rinde macht dreifachen Schaden."],
-	 ["Im Takt hacken", "Hau genau dann zu, wenn der Rand der weichen Stelle hell aufblitzt. Das macht mehr Schaden. Einfach gedrückt halten geht genauso gut wie früher."],
+	 ["Im Takt hacken", "Hau genau dann zu, wenn der Rand der weichen Stelle hell aufblitzt. Das macht mehr Schaden. Einfach gedrückt halten geht aber auch."],
 	 ["Rinde sprengen", "Triff bei dicken Bäumen dreimal die weiche Stelle, dann platzt die Rinde auf."],
 	 ["Meisterschlag", "Hau bei einem dicken Baum im Takt auf die weiche Stelle. Einmal am Tag fällt er dann mit einem einzigen Hieb, und du siehst es wie im Film. Mit der Leertaste überspringst du das."],
 	 ["Der sture Baum", "Manchmal wacht ein dicker Baum auf und ärgert dich. Hack einfach weiter. In seiner Nase steckt ein Krafttrank."],
@@ -80,7 +80,7 @@ const BUCH := [
 	 ["Stämme werfen [Q]", "Drück [Q] und ein Stamm fliegt nach vorn. Halten wirft mehrere. Freunde können sie aufheben."],
 	 ["Das Camp wächst", "Am Anfang steht fast nur das Lagerfeuer. An jeder Bautafel lässt du mit [E] ein Gebäude bauen. Hämmer mit [E] mit, dann ist es schneller fertig. In jeder neuen Zone kommen Bauplätze dazu."],
 	 ["Was soll ich als Nächstes machen?", "Die Karte rechts oben sagt es dir immer. Darunter steht, wofür du gerade sparst. Im Camp führen dich Pfeile am Boden hin. Die ganze Liste steht auf der Holztafel."],
-	 ["Neue Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen oder von hinten. [F1] blendet alle Anzeigen aus und wieder ein."],
+	 ["Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen oder von hinten. [F1] blendet alle Anzeigen aus und wieder ein."],
 	 ["Helfer holen dein Holz", "Lass gefälltes Holz einfach liegen. Nach ein paar Sekunden kommen deine freien Helfer, sammeln es ein und verkaufen es für den halben Preis. Selbst tragen bringt mehr. Nachts schlafen sie."],
 	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
 	 ["Fähigkeiten", "In späteren Zonen lernst du sie in der Schmiede und verbesserst sie dort bis Stufe 5. Unten siehst du, welche Taste welche auslöst."],
@@ -114,7 +114,7 @@ const BUCH := [
 	 ["Holzturm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
-	 ["Baumeisterhütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
+	 ["Baumeister", "Drück [E] bei ihm und sag ihm, was er bauen soll. Er läuft hin und hämmert los. Stationen baust du auch direkt dort aus."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Runen", "[K] hebt deine Axt vor die Augen. Zieh die Runen in andere Fassungen."],
 	 ["Dominokraft", "Gibt es an deinem eigenen Baum im Camp. Jede Stufe reißt mehr Bäume mit um."]],
@@ -137,13 +137,13 @@ const BUCH := [
 	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Gesicht, Körper, Kleidung, Haare und Hut. Drei Aussehen kannst du dir merken."],
 	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
 	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],
-	 ["Abends am Feuer", "Jeden Abend sitzt ein anderer Gast am Feuer und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
+	 ["Abends am Feuer", "Jeden Abend kommt ein anderer Gast ins Dorf und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
 	 ["Tiere im Camp", "Gans Gerda bewacht das Holzlager. Schildkröte Moosi trägt einen Garten auf dem Panzer: Gieß ihn jeden Tag, dann wächst er. Und im Wald von Zone 2 braucht jemand Hilfe."],
 	 ["Dein Tagebuch", "Es liegt auf dem Lesepult am Platz. Darin steht, was du jeden Tag angestellt hast. In die Bücher der anderen darfst du auch gucken."],
 	 ["Geheime Orte", "Sie sind nur an manchen Tagen da und jedes Mal woanders. Siehst du etwas Komisches im Wald, dann geh gleich hin."],
 	 ["Lieblingsplatz", "Steh oft an derselben Stelle im Camp. Dann bekommst du dort deinen eigenen Stuhl."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
-	 ["Tafeln am Feuer", "Es gibt vier Gruppen: Teamwand, Aufgabenwand, Erinnerungsecke und Postecke. Über jeder Gruppe hängt ein Schild."],
+	 ["Tafeln im Dorf", "Teamwand, Aufgabenwand und Postecke stehen am Dorfplatz, die Erinnerungsecke steht im Westen. Über jeder Gruppe hängt ein Schild."],
 	 ["Möbel aufstellen", "Stuhl, Tisch, Fass, Leiter und Hängematte aus dem Rucksack kannst du im Camp aufstellen. Einpacken können sie nur du und der Gastgeber."],
 	 ["Glückshalle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink. An der Tafel am Badehaus baust du es aus. Die Wetterstation zeigt Regen und Ereignisse vorher."],
@@ -216,7 +216,7 @@ const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läu
 	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
 ## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei
-const WO := {"Axtständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Holzturm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeisterhütte": "erfinder", "Werkbank": "werkbank",
+const WO := {"Axtständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlaster": "Laster", "Holzlager": "truhe", "Holzturm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister": "erfinder", "Werkbank": "werkbank",
 	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Taverne": "Taverne", "Glückshalle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetterwette": "WetterWette", "Holzfällerduell": "DuellPlatz", "Affenflohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
 
 # ---- Zustand
@@ -238,6 +238,7 @@ var voll_t := 0.0
 var platt := false
 var letzter_ort := Vector3.ZERO
 var naechste := INF        # so nah war man dem Ziel schon
+var frech_ziel := Vector3.INF
 var kapitel: Array = KAPITEL
 var kurz: Array = KURZ
 var buch: Array = BUCH
@@ -800,10 +801,15 @@ func _hinweis_suchen(delta: float) -> void:
 	if int(main.cfg.tut) == AUS or main.overlay_kind != "" or main.build_mode or main.film.an:
 		return
 	ruhe_t -= delta
-	if ruhe_t > 0.0 and not alles:
+	if main.meld._waechter_nah():
+		ruhe_t = maxf(ruhe_t, 20.0)  # auch nicht in der Sekunde, in der er fällt
+	if (ruhe_t > 0.0 or not main.meld.frei() or main.hud2.quests.ziel.get("id", "") == "zone") and not alles:  # nicht mitten im Kampf, nie zugleich mit einer Meldung ("Fertig gebaut" und Lumi kamen in derselben Sekunde)
 		return
 	ruhe_t = maxf(ruhe_t, 1.0)
 	for i in range(basis, n()):
+		var hat: int = int(main.carry.get(main._my_id(), 0))
+		if not alles and (hat == 0 if schritte[i][3] == "store" else hat >= main.bag_cap() and schritte[i][2] != ""):
+			continue  # leer gibt es nichts einzulagern, und mit vollem Rucksack will man erst verkaufen
 		if not _schluessel(schritte[i]) in _gesehen() and (alles or _dran(str(schritte[i][5]))):
 			hinweis = i
 			shown = -1
@@ -824,8 +830,10 @@ func _dran(k: String) -> bool:
 			return not (main.prog.get("hw", []) as Array).is_empty()
 		"geld":
 			return main.tool_level >= 1 and main.meinbaum != null and main.meinbaum.mein_pos() != null
-		"zone2":
-			return main.unlocked_zone >= 2
+		"huette":  # wer schon einen Helfer hat, weiß, wie man ihn einstellt
+			return main.baustellen.steht(k) and (main.prog.get("hw", []) as Array).is_empty()
+		"zone2":  # erst wenn die Meldungen zur neuen Zone durch sind
+			return main.unlocked_zone >= 2 and main.meld.zeit > main.meld.verteilt_bis
 		"zone3":
 			return main.unlocked_zone >= 3
 		"spaeter":
@@ -868,11 +876,16 @@ func _frech_tick(delta: float) -> void:
 		steh_t = 0.0
 		frech("steht")
 	if ziel != Vector3.INF:
+		if ziel.distance_to(frech_ziel) > 3.0:
+			frech_ziel = ziel
+			naechste = INF  # Lumi zeigt woanders hin: dafür kann keiner etwas
 		var ab: float = main._flat(lp.global_position).distance_to(main._flat(ziel))
 		naechste = minf(naechste, ab)
 		if ab > naechste + 30.0:
 			naechste = ab
 			frech("falsch")
+	else:
+		naechste = INF  # solange das Geld fehlt, darf man überall hin: danach zählt der Weg neu
 
 
 func frech(k: String) -> void:
@@ -1775,7 +1788,7 @@ func selbsttest() -> Array:
 	for w in ["Holzhof", "Hebel", "viele Wege", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerberbank", "Fließbänder", "Schubkarre", "Baumeister", "Runen"]:
 		if not w in text:
 			f.append("buch ohne " + w)
-	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:
+	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 32.0:
 		f.append("pult")
 	if lt.size() != 8:
 		f.append("lehrling %d" % lt.size())

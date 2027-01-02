@@ -154,9 +154,9 @@ func _process(delta: float) -> void:
 		_blaetter()
 		if not erst and force == "" and not d.headless():
 			if z == "regen" and main.unwetter.flocken():
-				main.show_banner("ES SCHNEIT", "Bäume wachsen schneller · Holz wird nass, im Holzhof trocknet es")
+				main.show_banner("ES SCHNEIT", "Nasses Holz ist schwer: 2 Stämme weniger im Rucksack · im Holzhof trocknet es · Bäume wachsen schneller")
 			elif z == "regen":
-				main.show_banner("REGENZEIT", "Bäume wachsen schneller · Holz wird nass, im Holzhof trocknet es")
+				main.show_banner("REGENZEIT", "Nasses Holz ist schwer: 2 Stämme weniger im Rucksack · im Holzhof trocknet es · Bäume wachsen schneller")
 			else:
 				main.show_banner("TROCKENZEIT", "Holz ist leicht: +2 Stämme im Rucksack · +10 % Geld")
 	if d.headless():

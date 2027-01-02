@@ -466,14 +466,6 @@ func ringsum_bekannt(p: Vector3, ende: int) -> bool:
 
 ## main._spawn_random_special: Besondere Bäume nicht mitten in eine Landmarke setzen
 func weg_vom_ort(p: Vector3, r: float) -> Vector3:
-	var __a := Time.get_ticks_usec()
-	var __r = _x_weg_vom_ort(p, r)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zonen.weg_vom_ort"] = int(main.mt_log.get("  zonen.weg_vom_ort", 0)) + __k
-	return __r
-
-
-func _x_weg_vom_ort(p: Vector3, r: float) -> Vector3:
 	if main.draussen:  # Update 149
 		p = main.draussen.spaet.weg_davon(p, r)
 	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
@@ -538,13 +530,6 @@ func _process(delta: float) -> void:
 
 
 func _stream(pp: Vector3, in_hoehle: bool) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__stream(pp, in_hoehle)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zonen._stream"] = int(main.mt_log.get("  zonen._stream", 0)) + __k
-
-
-func _x__stream(pp: Vector3, in_hoehle: bool) -> void:
 	var k0 := Vector2i(floori(pp.x / CELL), floori(pp.z / CELL))
 	var nah: bool = not in_hoehle and main._dist_c(pp) < main.ZR[main.MAX_ZONE]
 	var weg := []
@@ -579,14 +564,6 @@ func _x__stream(pp: Vector3, in_hoehle: bool) -> void:
 
 ## Steht am Platz des Blickfangs schon etwas Festes? (Orte, die erst im Spiel entstehen: Musikanten, Bauwerke, gebaute Sachen)
 func _besetzt(p: Vector3) -> bool:
-	var __a := Time.get_ticks_usec()
-	var __r = _x__besetzt(p)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zonen._besetzt"] = int(main.mt_log.get("  zonen._besetzt", 0)) + __k
-	return __r
-
-
-func _x__besetzt(p: Vector3) -> bool:
 	var mu: Node = main.funktionen.musikanten
 	if mu != null and mu.orte().keys().any(func(z): return mu.pos(int(z)).distance_to(p) < BLICK_R + 2.0):
 		return true
@@ -600,13 +577,6 @@ func _x__besetzt(p: Vector3) -> bool:
 
 
 func _abbau(k: Vector2i) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__abbau(k)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zonen._abbau"] = int(main.mt_log.get("  zonen._abbau", 0)) + __k
-
-
-func _x__abbau(k: Vector2i) -> void:
 	var n = bloecke[k]
 	bloecke.erase(k)
 	if n == null or not is_instance_valid(n):
@@ -619,18 +589,24 @@ func _x__abbau(k: Vector2i) -> void:
 	n.queue_free()
 
 
+## Update 224: die Orte aus prog.fk_platz (Goldschnäbel, Riesenpilz ...) sucht der Host erst später, sie standen manchmal halb in einer Landmarke
+func _verdeckt(s: Array) -> bool:
+	return main.funktionen != null and s[3].any(func(c): return main.funktionen.waldplatz.belegt(c[0], float(c[1]) - 1.5))
+
+
+## einfallort.ort_da: ein neuer Ort steht jetzt, die Blöcke ringsum gleich noch einmal bauen
+func neu_um(p: Vector3) -> void:
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var k := Vector2i(floori(p.x / CELL) + dx, floori(p.z / CELL) + dz)
+			if bloecke.has(k):
+				_abbau(k)
+
+
 func _bau_block(key: Vector2i) -> Node3D:
-	var __a := Time.get_ticks_usec()
-	var __r = _x__bau_block(key)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zonen._bau_block"] = int(main.mt_log.get("  zonen._bau_block", 0)) + __k
-	return __r
-
-
-func _x__bau_block(key: Vector2i) -> Node3D:
 	var m := masse(key)
 	var s := site(key)
-	if not s.is_empty() and s[1] == "blick" and _besetzt(s[0]):
+	if not s.is_empty() and (s[1] == "blick" and _besetzt(s[0]) or _verdeckt(s)):
 		s = []  # hier steht schon etwas (Musikant, Bauwerk ...)
 	if m.is_empty() and s.is_empty():
 		return null
@@ -763,6 +739,8 @@ func _ort_schlucht(o: Node3D) -> void:
 	for sz in [-0.82, 0.82]:  # Geländer: man fällt nicht runter
 		_kiste(o, Vector3(10.4, 1.1, 0.12), Vector3(0, FELS_H + 0.55, sz))
 	_teil(o, "Bach", Vector3.ZERO, PI / 2.0)  # der Bach läuft quer unter der Brücke durch
+	for sz in [-1.0, 1.0]:  # Update 224: an beiden Enden ein Tümpel, vorher hörte das Wasser eckig im Gras auf
+		_teil(o, "Tuempel", Vector3(0, 0.01, 5.0 * sz), sz).scale = Vector3(0.36, 1, 0.36)
 	bruecken.append([br, br.global_position, o.global_basis])
 
 
@@ -834,13 +812,6 @@ func _ort_kristall(o: Node3D) -> void:
 # ---------------------------------------------------------------- Bewegung, Sprungpilze, Glühwürmchen
 
 func _anim(delta: float, pp: Vector3) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__anim(delta, pp)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zonen._anim"] = int(main.mt_log.get("  zonen._anim", 0)) + __k
-
-
-func _x__anim(delta: float, pp: Vector3) -> void:
 	tick_t += delta
 	var t := tick_t
 	for b in bruecken:  # Hängebrücke schwankt, wenn jemand drauf steht
@@ -893,13 +864,6 @@ func _physics_process(delta: float) -> void:
 
 ## Wolkenwald: Glühwürmchen tanzen als Pfad vor dir her zum nächsten Moos-Riesenstamm (sonst den Waldweg entlang)
 func _glueh_pfad(pp: Vector3, z: int) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__glueh_pfad(pp, z)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zonen._glueh_pfad"] = int(main.mt_log.get("  zonen._glueh_pfad", 0)) + __k
-
-
-func _x__glueh_pfad(pp: Vector3, z: int) -> void:
 	if glueh == null:
 		return
 	if z != 20:
@@ -1005,13 +969,6 @@ func licht_ziel(dt: float) -> void:
 
 ## Der Titel kommt erst im Wald: im Camp und auf den Inseln gibt es keine Zonen-Regel
 func _zone_wechsel(z: int, im_wald: bool) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__zone_wechsel(z, im_wald)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zonen._zone_wechsel"] = int(main.mt_log.get("  zonen._zone_wechsel", 0)) + __k
-
-
-func _x__zone_wechsel(z: int, im_wald: bool) -> void:
 	var alt := zone_jetzt
 	zone_jetzt = z
 	var neu := z if im_wald else 0
@@ -1025,6 +982,8 @@ func _x__zone_wechsel(z: int, im_wald: bool) -> void:
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	if jetzt < float(titel_cd.get(z, 0.0)):
 		return  # am Rand hin und her: nicht dauernd
+	if main.meld._lernt():
+		return  # bei den ersten Schritten redet nur Lumi, der Titel kommt beim nächsten Mal
 	titel_cd[z] = jetzt + (600.0 if z > 1 else INF)  # durch Zone 1 geht man bei jedem Weg aus dem Camp
 	main.meld.zone(str(main.ZONES[z].name).to_upper(), main.draussen.wald.regel_text(z))  # Update 160: die Regel der Zone
 
@@ -1035,13 +994,6 @@ const AKZENT := ["vogel", "vogel", "vogel", "tropf", "vogel", "laub", "vogel", "
 
 ## Grundgeräusch + leiser Klang-Teppich (hackgefuehl.gd blendet weich über), dazu ab und zu ein einzelnes Geräusch
 func _klang(delta: float, pp: Vector3, z: int, in_hoehle: bool) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__klang(delta, pp, z, in_hoehle)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zonen._klang"] = int(main.mt_log.get("  zonen._klang", 0)) + __k
-
-
-func _x__klang(delta: float, pp: Vector3, z: int, in_hoehle: bool) -> void:
 	var st: Array = STIMMUNG.get(z, [])
 	main.hg.ton.umgebung(delta, z, in_hoehle, st[2] if not st.is_empty() else [], 0.11 * w * main.klang_regler("bett_"))
 	amb_t -= delta
@@ -1214,7 +1166,7 @@ func ort_von(art: String, zone := 0) -> Array:
 			if absi(main.zone_at(mitte) - zone) > 1:
 				continue
 			var s := site(Vector2i(kx, kz))
-			if s.is_empty() or s[1] != art or main.zone_at(s[0]) != zone:
+			if s.is_empty() or s[1] != art or main.zone_at(s[0]) != zone or _verdeckt(s):
 				continue
 			if irgend.is_empty():
 				irgend = s

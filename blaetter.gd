@@ -92,10 +92,10 @@ func blatt_fx(peer: int, z: int, b: int, von: Vector3) -> void:
 	tw.tween_method(func(t: float):
 		if not is_instance_valid(p):
 			return
-		var o := von.lerp(p.global_position + Vector3(0, 1.3, 0), t * t)
+		var o := von.lerp(p.global_position + Vector3(0, 0.6, 0), t * t)   # in die Tasche, nicht ins Gesicht
 		sp.global_position = o + Vector3(sin(t * 16.0), 0, cos(t * 13.0)) * (1.0 - t) * 0.9
 		sp.rotation = Vector3(sin(t * 14.0) * 0.8, t * 7.0, cos(t * 11.0) * 0.6)
-		sp.scale = Vector3.ONE * (1.0 - t * 0.45), 0.0, 1.0, 2.4)
+		sp.scale = Vector3.ONE * (1.0 - t * 0.8), 0.0, 1.0, 2.4)
 	tw.tween_callback(func():
 		main.play_sfx("pop", sp.global_position, -4.0, 1.5)
 		sp.queue_free())
@@ -177,13 +177,6 @@ func oeffnen(seite := 0) -> void:
 
 
 func _seite(s: Control, i: int) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__seite(s, i)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  blaetter._seite"] = int(main.mt_log.get("  blaetter._seite", 0)) + __k
-
-
-func _x__seite(s: Control, i: int) -> void:
 	var b: Node = natur.buch
 	var who: String = main.local_player.player_name
 	if i == 0:

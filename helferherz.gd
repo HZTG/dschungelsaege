@@ -422,7 +422,7 @@ func tafel_rufe(b: Node) -> Node:
 func tafel_wunsch(b: Node, i: int) -> void:
 	var t: Node = main.holztafel
 	var h: Dictionary = hw()[i]
-	t._text(b, "„%s“" % tr(wunsch_text(h)), 23, t.INK, false)
+	t._text(b, tr("„%s“") % tr(wunsch_text(h)), 23, t.INK, false)
 	var z := HBoxContainer.new()
 	z.add_theme_constant_override("separation", 8)
 	b.add_child(z)

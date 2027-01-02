@@ -70,6 +70,7 @@ var nest: Node                # affennest.gd (Zone 1: Affennest, Opas Stumpf, Sc
 var schleife: Node            # schleife.gd (der Affe bringt den Stamm zurück)
 var gaeste_dinge := {}        # vv-mitte: Nummer ab -10 abwärts -> mitfahrt.gd (Sachen im Camp, auf denen man sitzt)
 var schilder := {}            # Zone -> Node3D
+var _schild_orte := {}       # Zone -> schild_ort()
 var spiegel: ArrayMesh        # das Schild mit dem Pfeil nach links
 var _orte := {}
 var _wald := {}
@@ -135,14 +136,6 @@ func ort(z: int) -> Dictionary:
 
 ## Nichts Festes in der Nähe: Laster, Tempel, Lichtung, Außenposten, Wächter, Laternen und die festen Orte aller Module
 func _meiden(z: int) -> Array:
-	var __a := Time.get_ticks_usec()
-	var __r = _x__meiden(z)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  spaetzonen._meiden"] = int(main.mt_log.get("  spaetzonen._meiden", 0)) + __k
-	return __r
-
-
-func _x__meiden(z: int) -> Array:
 	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 40.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
 		[main.halle.POS, 32.0], [main.VULKAN_POS, main.VULKAN_R + 10.0], [main.MINE_POS, 14.0], [main.FLOSS_POS, 25.0], [main.lichtung_pos(z), 14.0], [d.posten.spot(z).pos, d.posten.FREI_R + 1.5]]
 	for p in main._truck_spots(z):
@@ -261,6 +254,15 @@ func wald_orte() -> Dictionary:
 			w[k] = o
 	_wald = w
 	return _wald
+
+
+## Update 224: Holzburg und Riesen-Ei gibt es erst später, bis dahin war dort eine kahle Wiese. Jetzt wächst Gras wie ringsum
+func wald_leer() -> Array:
+	var w := wald_orte()
+	var fk: Node = main.funktionen
+	if fk == null:
+		return []
+	return ["burg", "riesenei"].filter(func(k): return w.has(k) and not fk.get(k).gekauft() and (k != "burg" or main.season < fk.wuensche.BURG_AB)).map(func(k): return w[k].p)
 
 
 func _feld_dazu(c: Array) -> void:
@@ -438,15 +440,55 @@ static func _spiegeln(m: Mesh) -> ArrayMesh:
 
 
 ## Krummes Holz-Schild am Weg: der Pfeil zeigt zum Platz, lesbar aus beiden Richtungen
-func _schild(z: int) -> void:
+## [Platz, Richtung der Vorderseite, Richtung zum Ort]
+func schild_ort(z: int) -> Array:
+	if _schild_orte.has(z):
+		return _schild_orte[z]
 	var o := ort(z)
 	var zu: Vector3 = main._flat(o.p - o.weg).normalized()
 	var vor := zu.cross(Vector3.UP)  # den Weg entlang
 	if vor.dot(main._flat(main.CENTER - o.weg)) < 0.0:
 		vor = -vor  # die Vorderseite schaut Richtung Camp: von dort kommt man
+	var s := -4.6 if z == 11 else 2.4  # Trude biegt Richtung Camp ab
+	var da: Vector3 = o.weg + zu * 3.3 + vor * s
+	for k in [0.0, 1.2, -1.2, 2.4, -2.4, 3.6, -3.6, 4.8]:  # Update 224: nicht mitten in einem Stamm
+		if not stamm_da(o.weg + zu * 3.3 + vor * (s + k), 1.1):
+			da = o.weg + zu * 3.3 + vor * (s + k)
+			break
+	_schild_orte[z] = [da, vor, zu]
+	return _schild_orte[z]
+
+
+## Steht oder stand hier ein Baum? Anders als main._tree_near ist egal, ob er gerade gefällt ist: er wächst nach
+func stamm_da(p: Vector3, r: float) -> bool:
+	var q := Vector2(p.x, p.z)
+	var c := Vector2i((q / main.CHUNK).floor())
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			for i in main.chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if q.distance_to(main.t_pos[i]) < r + main.tree_r(i):
+					return true
+	return false
+
+
+## Update 224: vor und hinter jedem Schild wächst kein großes Blatt mehr über die Schrift (nur Unterholz, die Bäume bleiben, wie sie sind)
+func schild_kreise() -> Array:
+	var l := []
+	for z in DINGE:
+		if not ort(z).is_empty():
+			var o := schild_ort(z)
+			for k in [-3.6, -1.6, 1.6, 3.6]:
+				l.append([o[0] + o[1] * k, 1.9])
+	return l
+
+
+func _schild(z: int) -> void:
+	var o := schild_ort(z)
+	var vor: Vector3 = o[1]
+	var zu: Vector3 = o[2]
 	var n := Node3D.new()
 	main.add_child(n)
-	n.global_position = o.weg + zu * 3.3 + vor * (-4.6 if z == 11 else 2.4)  # Trude biegt Richtung Camp ab
+	n.global_position = o[0]
 	n.rotation.y = atan2(-vor.x, -vor.z)
 	# zwei Bretter an einem Pfosten, sonst steht er mitten in der Schrift auf der Rückseite. Beide Pfeile zeigen zum Platz, eins davon ist das Spiegelbild
 	var vorn: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)

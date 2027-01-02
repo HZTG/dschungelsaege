@@ -33,13 +33,6 @@ func fertig(z: int) -> bool:
 
 ## Jedes Bild ein Platz, bis die Zone fertig ist: alles auf einmal hielte das Bild an
 func weiter(z: int) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_weiter(z)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  waldplatz.weiter"] = int(main.mt_log.get("  waldplatz.weiter", 0)) + __k
-
-
-func _x_weiter(z: int) -> void:
 	if not fertig(z):
 		_schritt(z, Time.get_ticks_usec() + SCHRITT_US)
 
@@ -90,7 +83,7 @@ func _schritt(z: int, ende := 0) -> void:
 	rng.seed = hash("%s%d,%d" % [w[0], z, n])
 	if w.size() > 6:  # angefangen: gleicher Zufall, also auch derselbe Platz
 		rng.state = w[7]
-	for v in range(int(w[6]) if w.size() > 6 else 0, 220):
+	for v in range(int(w[6]) if w.size() > 6 else 0, 220 if z > 1 else 900):   # Zone 1 ist hinter dem größeren Dorf schmal
 		if ende > 0 and Time.get_ticks_usec() > ende:
 			_arbeit[z].push_front(w.slice(0, 6) + [v, rng.state])
 			return
@@ -99,7 +92,7 @@ func _schritt(z: int, ende := 0) -> void:
 		var k: int = (start + n + (v / 30)) % int(main.TRAILS)
 		var u: float = rng.randf_range(0.1, 0.9) if int(w[1]) <= main.TRAILS or v > 60 else rng.randf_range(0.1, 0.48) + 0.42 * float(n / int(main.TRAILS))
 		var p := WF.auf_pfad(main, k, lerpf(main.ZR[z - 1], main.ZR[z], u))
-		if main._dist_c(p) < main.ZR[0] + 14.0:
+		if main._dist_c(p) < main.LP.AUSSEN_R - 1.5:
 			continue
 		var quer: Vector3 = WF.quer(main, p)[1] * (1.0 if rng.randf() < 0.5 else -1.0)
 		p += quer * (rng.randf_range(w[3], w[4]) + (1.5 if v > 90 else 0.0))
@@ -129,12 +122,12 @@ func _meiden_in(z: int) -> Array:
 
 func _frei(p: Vector3, r: float, z: int) -> bool:
 	for m in _nah.get(z, []):
-		if p.distance_to(m[0]) < ABSTAND + r:
+		if p.distance_to(m[0]) < (ABSTAND if z > 1 else 4.5) + r:
 			return false
 	for m in _meiden[z]:
 		if m[0] != Vector3.INF and p.distance_to(main._flat(m[0])) < float(m[1]) + r + 0.5:
 			return false
-	if main._blocked(p, z) or main._dist_c(p) < main.ZR[0] + 16.0 or main._on_trail(p, r + 1.5):
+	if main._blocked(p, z) or main._dist_c(p) < main.LP.AUSSEN_R - 1.5 or main._on_trail(p, r + 1.5):
 		return false
 	# zone_at an den Rändern: der Schlüssel (gerundet) muss in derselben Zone liegen
 	if main.zone_at(Vector3(roundi(p.x), 0, roundi(p.z))) != z or main.zone_at(p) != z or not _baum_frei(p, r):

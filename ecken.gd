@@ -90,11 +90,11 @@ func _suche(z: int, i: int) -> Dictionary:
 		meiden.append([d.spaet.ort(z).p, float(d.spaet.DINGE[z][2]) + 2.0])
 	for j in _plaetze.size():
 		if int(_plaetze[j].z) >= z - 1:
-			meiden.append([_plaetze[j].p, R + (24.0 if int(_plaetze[j].z) == z else 6.0)])
+			meiden.append([_plaetze[j].p, R + ((24.0 if z > 1 else 12.0) if int(_plaetze[j].z) == z else 6.0)])
 	var best := {}
 	for dk in main.TRAILS:
 		var k: int = (z * 2 + i * 3 + dk) % main.TRAILS
-		for f in [0.5, 0.4, 0.6]:
+		for f in [0.5, 0.4, 0.6] if z > 1 else [0.5, 0.6, 0.55, 0.65, 0.7, 0.45]:   # Runde 224: Zone 1 ist schmaler, dort sucht er feiner
 			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
 			var a: float = main.trail_angle(k, q)
 			for w in 3:
@@ -423,13 +423,6 @@ func _physics_process(delta: float) -> void:
 ## Host: wer an einem Ort im Wald war, findet ihn auf der Karte wieder. Geheime Orte (dinge) kommen erst mit dem Fund dorthin,
 ## vorher höchstens durchs Fernrohr oder von Maus Mila
 func _nah_sehen() -> void:
-	var __a := Time.get_ticks_usec()
-	_x__nah_sehen()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  ecken._nah_sehen"] = int(main.mt_log.get("  ecken._nah_sehen", 0)) + __k
-
-
-func _x__nah_sehen() -> void:
 	var neu := false
 	for w in main.funktionen.module:
 		if not w.get("wild") or not w.node or not w.node.visible or war_dort(w) or w.has_method("liegt_heute") and not w.liegt_heute():
@@ -462,13 +455,6 @@ func neu_fx() -> void:
 
 
 func _strom() -> void:
-	var __a := Time.get_ticks_usec()
-	_x__strom()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  ecken._strom"] = int(main.mt_log.get("  ecken._strom", 0)) + __k
-
-
-func _x__strom() -> void:
 	if headless or main.local_player == null:
 		return
 	var pp: Vector3 = main._flat(main.local_player.global_position)
@@ -488,13 +474,6 @@ func _x__strom() -> void:
 
 
 func errichten(i: int) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_errichten(i)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  errichten "+str(dinge[i].art)] = int(main.mt_log.get("  errichten "+str(dinge[i].art), 0)) + __k
-
-
-func _x_errichten(i: int) -> void:
 	var n: Node = dinge[i]
 	n.node = Node3D.new()
 	n.node.name = "Eck%d" % i

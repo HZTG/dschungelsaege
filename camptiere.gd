@@ -331,6 +331,7 @@ func moosi_lage(dz: float) -> Array:
 
 func _moosi(delta: float, lp: Vector3) -> void:
 	var la := moosi_lage(main.day_time)
+	la[0] = fk.rudi._bogen_um(la[0])   # Update 224: außen um den Totempfahl, nicht mitten durch
 	if lp.distance_to(la[0]) > 70.0:
 		if not moosi.is_empty():
 			moosi.n.visible = false
@@ -418,14 +419,6 @@ func tapir_wartet() -> bool:
 
 ## Freier Fleck neben einem Trampelpfad in Zone 2, auf jedem Rechner derselbe, weit weg von der Geschichten-Figur
 func tapir_ort() -> Vector3:
-	var __a := Time.get_ticks_usec()
-	var __r = _x_tapir_ort()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  camptiere.tapir_ort"] = int(main.mt_log.get("  camptiere.tapir_ort", 0)) + __k
-	return __r
-
-
-func _x_tapir_ort() -> Vector3:
 	var t: Dictionary = main.prog.get("tapir", {})
 	if t.has("x"):
 		return Vector3(t.x, 0, t.z)
