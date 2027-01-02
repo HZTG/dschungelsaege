@@ -7,10 +7,10 @@ extends "res://spaet_ding.gd"
 ## Kapitel und Werkzeug bleiben dabei fertig. Stand: prog.spaet.wd {"21": [Bäume, [Zahlen der Aufgabe]]}, Bäume -1 = in dieser Runde geschafft
 
 const LG := "res://models/letzte.glb"
-const NOETIG := {21: [130, 150, 170], 22: [130, 150, 170], 123: [110, 180, 220], 24: [70, 120, 140], 25: [90, 130, 160]}  # Bäume je Kapitel, nach der Messung mit dem Prüf-Spieler (etwa 420 Bäume je Stunde): das dritte Kapitel liegt noch vor dem Wächter
+const NOETIG := {21: [80, 95, 105], 22: [80, 95, 105], 123: [70, 110, 135], 24: [45, 75, 85], 25: [55, 80, 100]}  # Bäume je Kapitel, nach der Messung mit dem Prüf-Spieler (etwa 250 Bäume je Stunde): das dritte Kapitel liegt noch vor dem Wächter
 const LOHN := [25.0, 25.0, 80.0]   # x Holzwert der Zone
 const REICH := 4.6
-const WD_NOETIG := 90        # so viele Bäume in der Zone, bis die neue Aufgabe da ist
+const WD_NOETIG := 55        # so viele Bäume in der Zone, bis die neue Aufgabe da ist
 
 var n_tun := 0               # so oft hat das Team in diesem Kapitel schon angepackt
 var srv := {}                # Host: Spieler -> letzter Griff (ms)
