@@ -1,0 +1,2820 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 223
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 223350  ms: 11213
+Welt gebaut in 23721 ms
+WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
+     at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
+WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
+     at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
+TM DA 0 klein |  | Fällt Bäume, bringt Holz zur Sägemühle. An Gebäuden mit [E] Upgrades kaufen! | 
+TM zeigt 0 Fällt Bäume, bringt Holz zur Sägemühle. An Gebäuden mit [E] Upgrades kaufen!
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM weg 0 Freunde im selben WLAN oder in deinem Radmin-Netz können zu dir kommen. Dein Code: AFA-CAB2
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 0 klein |  | Fritz' Band spielt!  Jeder hat seine eigene Stimme: Tiki flötet, Rosi singt, Ronny zupft den Bass, Bongo trommelt und Quaki rasselt. | 
+TM zeigt 0 Fritz' Band spielt!  Jeder hat seine eigene Stimme: Tiki flötet, Rosi singt, Ronny zupft den Bass, Bongo trommelt und Quaki rasselt.
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM weg 0 1.00 K Geld verdient!  Bonus +50
+TM weg 0 10.0 K Geld verdient!  Bonus +450
+TM weg 0 100 K Geld verdient!  Bonus +4.50 K
+TM DA 0 klein |  | Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige. | 
+TM zeigt 0 Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+TM DA 0 klein |  | Neuer Fensterlook: Stein! Einstellungen, Reiter Anzeige. | 
+TM zeigt 0 Neuer Fensterlook: Stein! Einstellungen, Reiter Anzeige.
+TM DA 0 klein |  | Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo. | 
+TM zeigt 0 Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo.
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 1 klein |  | Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt. | 
+TM zeigt 1 Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt.
+TM DA 1 klein |  | QUATSCHMEDAILLE: Obstsalat! (Holzfäller28)  +616 Geld | 
+TM zeigt 1 QUATSCHMEDAILLE: Obstsalat! (Holzfäller28)  +616 Geld
+TM DA 1 klein |  | Neu für euer Camp: Flamingo Flora! Stell es auf einen der runden Steine mit Blumen. | 
+TM zeigt 1 Neu für euer Camp: Flamingo Flora! Stell es auf einen der runden Steine mit Blumen.
+TM DA 1 klein |  | Neu für euer Camp: Blumenklo Klodette! Stell es auf einen der runden Steine mit Blumen. | 
+TM zeigt 1 Neu für euer Camp: Blumenklo Klodette! Stell es auf einen der runden Steine mit Blumen.
+TM DA 1 klein |  | Neu für euer Camp: Denkmal des unbekannten Stumpfs! Stell es auf einen der runden Steine mit Blumen. | 
+TM zeigt 1 Neu für euer Camp: Denkmal des unbekannten Stumpfs! Stell es auf einen der runden Steine mit Blumen.
+TM DA 1 klein |  | Neu für euer Camp: Kaktus Carlos! Stell es auf einen der runden Steine mit Blumen. | 
+TM zeigt 1 Neu für euer Camp: Kaktus Carlos! Stell es auf einen der runden Steine mit Blumen.
+TM DA 1 klein |  | Heute in Zone 6: Jemand hat einen Baum mit Lampions geschmückt. Sie gehen erst an, wenn man hackt. | 
+TM zeigt 1 Heute in Zone 6: Jemand hat einen Baum mit Lampions geschmückt. Sie gehen erst an, wenn man hackt.
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 1 klein |  | Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst. | 
+TM zeigt 1 Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.
+TM DA 2 gross | NEUE AXT! | Kuckucksaxt  (Selten, Axt)  ·  Deine Beuteäxte hängen am Axtständer | 
+TM DA 2 klein |  | Tickt bei jedem Schlag. Fällt ein Baum, ruft der Kuckuck, wie spät es ist. | 
+TM zeigt 2 Tickt bei jedem Schlag. Fällt ein Baum, ruft der Kuckuck, wie spät es ist.
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 2 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 2 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 3 klein |  | TAGESBONUS Tag 1 (Serie: 1 Tage)! +411 Geld und Kokosnuss für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr! | 
+TM zeigt 3 TAGESBONUS Tag 1 (Serie: 1 Tage)! +411 Geld und Kokosnuss für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!
+TM DA 4 gross | NEUE AXT! | Meckerliese  (Selten, Axt)  ·  Deine Beuteäxte hängen am Axtständer | 
+TM DA 4 klein |  | Beschwert sich über alles. Auch über dich. | 
+TM zeigt 4 Beschwert sich über alles. Auch über dich.
+TM DA 4 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 9! Erst wenn er fällt, geht es weiter (Kompass: Wächter). | 
+TM zeigt 4 Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 9! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 5 klein |  | ERFOLG: Riesentöter!  +1.54 K | 
+TM zeigt 5 ERFOLG: Riesentöter!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 9 klein |  | ERFOLG: Weiter rein!  +1.54 K | 
+TM zeigt 9 ERFOLG: Weiter rein!  +1.54 K
+TM DA 9 klein |  | Ziel geschafft: Holt zwei Erfolge oder Medaillen (+1.03 K Geld) | 
+TM zeigt 9 Ziel geschafft: Holt zwei Erfolge oder Medaillen (+1.03 K Geld)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 10 klein |  | Schnitzerin Lotte wartet am Holzhoftor und will Orchideenholz-Stämme (Zone 8). | 
+TM zeigt 10 Schnitzerin Lotte wartet am Holzhoftor und will Orchideenholz-Stämme (Zone 8).
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 12 klein |  | ERFOLG: Neuanfang!  +1.54 K | 
+TM zeigt 12 ERFOLG: Neuanfang!  +1.54 K
+TM DA 15 klein |  | ERFOLG: Sammler!  +1.54 K | 
+TM zeigt 15 ERFOLG: Sammler!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+VERHALTEN ok
+TM DA 18 klein |  | ERFOLG: Baumeister!  +1.54 K | 
+TM zeigt 18 ERFOLG: Baumeister!  +1.54 K
+KONTRAST f_verhalten ok
+SNAP f_verhalten
+TM DA 19 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD inventar0  1623x996  Wörter 105  kleinste Schrift 16  rollt 176  
+TM DA 21 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 21 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_inventar0 ok
+SNAP f_inventar0
+TM DA 21 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD inventar1  1314x996  Wörter 162  kleinste Schrift 16  rollt 642  umlaut? 'Klick unten auf +. Jedes Teamlevel gibt 1 neuen Punkt.' | umlaut? 'Pro Stufe: neue Maschinen und Antriebe'
+KONTRAST f_inventar1 ok
+SNAP f_inventar1
+TM DA 24 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 24 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 24 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD inventar2  1170x996  Wörter 228  kleinste Schrift 16  rollt 979  umlaut? 'Ein neuer Brief' | umlaut? 'Neues fürs Museum'
+KONTRAST f_inventar2 ok
+SNAP f_inventar2
+TM weg 26 Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp.
+TM DA 27 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 27 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 27 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD inventar3  1170x996  Wörter 128  kleinste Schrift 16  rollt 442  
+KONTRAST f_inventar3 ok
+SNAP f_inventar3
+TM DA 29 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+TM DA 30 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 30 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD einstellungen-1  1182x996  Wörter 69  kleinste Schrift 16  rollt 45  
+KONTRAST f_einstellungen-1 ok
+SNAP f_einstellungen-1
+TM DA 32 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD einstellungen0  1191x996  Wörter 103  kleinste Schrift 16  rollt 251  umlaut? 'Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_einstellungen0 ok
+SNAP f_einstellungen0
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+TM DA 34 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD einstellungen1  1288x996  Wörter 111  kleinste Schrift 16  rollt 300  
+TM DA 36 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 36 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_einstellungen1 ok
+SNAP f_einstellungen1
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 37 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD einstellungen2  1348x927  Wörter 49  kleinste Schrift 16  rollt 0  
+KONTRAST f_einstellungen2 ok
+SNAP f_einstellungen2
+TM DA 39 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 39 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 39 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD einstellungen3  1191x996  Wörter 64  kleinste Schrift 16  rollt 142  
+KONTRAST f_einstellungen3 ok
+SNAP f_einstellungen3
+TM DA 42 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD einstellungen4  1191x996  Wörter 98  kleinste Schrift 16  rollt 270  umlaut? 'Kurze Filme beim Bauen'
+KONTRAST f_einstellungen4 ok
+SNAP f_einstellungen4
+TM DA 44 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 45 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 45 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD einstellungen5  1464x996  Wörter 208  kleinste Schrift 16  rollt 961  umlaut? 'Klick auf eine Taste und drück dann die neue. Esc bricht ab.' | umlaut? 'Bauen'
+KONTRAST f_einstellungen5 ok
+SNAP f_einstellungen5
+TM DA 47 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD einstellungen6  1170x996  Wörter 132  kleinste Schrift 16  rollt 152  umlaut? '• Blitze und Flackern: Gewitter, Feuerwerk und Blitzlicht. U'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_einstellungen6 ok
+SNAP f_einstellungen6
+TM DA 50 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD einstellungen_lizenz  1170x996  Wörter 132  kleinste Schrift 16  rollt 582  umlaut? '• Blitze und Flackern: Gewitter, Feuerwerk und Blitzlicht. U'
+TM DA 51 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 51 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_einstellungen_lizenz ok
+SNAP f_einstellungen_lizenz
+TM DA 52 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD einstellungen_nachfrage  1348x927  Wörter 54  kleinste Schrift 16  rollt 0  
+TM DA 54 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 54 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_einstellungen_nachfrage ok
+SNAP f_einstellungen_nachfrage
+TM DA 55 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+FBILD einstellungen_liste  1191x996  Wörter 103  kleinste Schrift 16  rollt 251  umlaut? 'Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_einstellungen_liste ok
+SNAP f_einstellungen_liste
+TM DA 58 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+FBILD upgbaum0  1146x969  Wörter 51  kleinste Schrift 14  rollt 0  klein 14 'Werkzeug  5' | klein 14 'Bewegung  2' | klein 14 'Automatik  1' | klein 14 'Allgemein  2'
+TM DA 60 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 60 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 60 klein |  | Ein GOLDBAUM ist in Zone 7 erschienen! Folgt dem goldenen Lichtstrahl! | 
+TM zeigt 60 Ein GOLDBAUM ist in Zone 7 erschienen! Folgt dem goldenen Lichtstrahl!
+KONTRAST f_upgbaum0 ok
+SNAP f_upgbaum0
+TM DA 61 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD upgbaum1  1146x969  Wörter 58  kleinste Schrift 14  rollt 0  klein 14 'Werkzeug  5' | klein 14 'Bewegung  2' | klein 14 'Automatik  1' | klein 14 'Allgemein  2' | umlaut? 'Rucksackladen ausbauen' | umlaut? 'AUSBAUEN'
+KONTRAST f_upgbaum1 ok
+SNAP f_upgbaum1
+TM DA 63 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 63 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 63 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD upgbaum2  1146x969  Wörter 58  kleinste Schrift 14  rollt 0  klein 14 'Werkzeug  5' | klein 14 'Bewegung  2' | klein 14 'Automatik  1' | klein 14 'Allgemein  2' | umlaut? 'Sägemühle ausbauen' | umlaut? 'AUSBAUEN'
+KONTRAST f_upgbaum2 ok
+SNAP f_upgbaum2
+TM DA 66 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 66 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 66 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD altar  1146x928  Wörter 47  kleinste Schrift 16  rollt 0  umlaut? 'Neue Runde und Sonderregeln  ▸'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_altar ok
+SNAP f_altar
+TM DA 68 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD schmiede  1146x928  Wörter 49  kleinste Schrift 16  rollt 0  umlaut? 'Schmiede ausbauen' | umlaut? 'Noch zu teuer'
+TM DA 69 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 69 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_schmiede ok
+SNAP f_schmiede
+TM DA 71 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD rucksack  1146x894  Wörter 23  kleinste Schrift 16  rollt 0  
+TM DA 72 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 72 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_rucksack ok
+SNAP f_rucksack
+TM DA 73 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 73 klein |  | Hier gibst du dein Holz ab. Hack erst ein paar Bäume, dann lauf wieder in den Kreis. | 
+TM zeigt 73 Hier gibst du dein Holz ab. Hack erst ein paar Bäume, dann lauf wieder in den Kreis.
+FBILD muehle  1146x928  Wörter 23  kleinste Schrift 16  rollt 0  
+TM DA 75 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 75 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_muehle ok
+SNAP f_muehle
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 76 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD garage  1146x928  Wörter 28  kleinste Schrift 16  rollt 0  
+KONTRAST f_garage ok
+SNAP f_garage
+TM DA 78 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 78 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 78 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD weg  1146x948  Wörter 46  kleinste Schrift 16  rollt 0  umlaut? 'Neue Holzart Mahagoni, dickere Bäume. Danach ist vieles bill'
+KONTRAST f_weg ok
+SNAP f_weg
+TM DA 81 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD hain  1146x762  Wörter 30  kleinste Schrift 16  rollt 0  
+KONTRAST f_hain ok
+SNAP f_hain
+TM DA 83 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD hacke  1146x894  Wörter 42  kleinste Schrift 16  rollt 0  
+TM DA 84 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 84 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_hacke ok
+SNAP f_hacke
+TM DA 86 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD posten  1146x762  Wörter 30  kleinste Schrift 16  rollt 0  umlaut? 'Zelt, Lagerfeuer und Verkaufskiste: hier draußen verkaufen' | umlaut? 'AUSBAUEN'
+KONTRAST f_posten ok
+SNAP f_posten
+TM DA 89 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD mehr_altar  1170x996  Wörter 240  kleinste Schrift 16  rollt 843  umlaut? 'NEUE RUNDE' | umlaut? 'Ihr bekommt jetzt 8 neue Blätter' | umlaut? 'NEUE RUNDE STARTEN  (+8 Blätter)' | umlaut? 'Die neue Runde geht schneller: Holz bringt das Anderthalbfac'
+TM DA 89 klein |  | Im Wald sind neue Tiere eingezogen: ein Otter, ein Tukan und ein Gürteltier. Schaut euch einmal um! | 
+TM zeigt 89 Im Wald sind neue Tiere eingezogen: ein Otter, ein Tukan und ein Gürteltier. Schaut euch einmal um!
+TM DA 89 klein |  | Lumi: Da vorne schaut jemand ganz traurig auf seine Füße. Auf alle 26. | 
+TM zeigt 89 Lumi: Da vorne schaut jemand ganz traurig auf seine Füße. Auf alle 26.
+TM DA 89 klein |  | Lumi: Hörst du das Poltern? Da vorne steckt ein riesiges Fass im Hügel, und unten lacht jemand! | 
+TM zeigt 89 Lumi: Hörst du das Poltern? Da vorne steckt ein riesiges Fass im Hügel, und unten lacht jemand!
+TM DA 89 klein |  | Lumi: Da vorne wackelt die Erde. Ein Postkasten steht daneben. Wer bringt denn hier Post? | 
+TM zeigt 89 Lumi: Da vorne wackelt die Erde. Ein Postkasten steht daneben. Wer bringt denn hier Post?
+TM DA 90 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 90 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_mehr_altar ok
+SNAP f_mehr_altar
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 91 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 91 klein |  | QUATSCHMEDAILLE: Fensterputzer! (Holzfäller28)  +616 Geld | 
+TM zeigt 91 QUATSCHMEDAILLE: Fensterputzer! (Holzfäller28)  +616 Geld
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD mehr_schmiede  1188x996  Wörter 135  kleinste Schrift 16  rollt 439  umlaut? 'Voll für diese Zone. In der nächsten Zone gibt es 3 neue Stu'
+TM DA 93 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 93 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_mehr_schmiede ok
+SNAP f_mehr_schmiede
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 94 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD mehr_muehle  1170x990  Wörter 59  kleinste Schrift 16  rollt 0  
+KONTRAST f_mehr_muehle ok
+SNAP f_mehr_muehle
+TM DA 96 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 96 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 97 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD mehr_garage  1170x996  Wörter 83  kleinste Schrift 16  rollt 104  
+KONTRAST f_mehr_garage ok
+SNAP f_mehr_garage
+TM DA 99 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fabrik  1608x996  Wörter 119  kleinste Schrift 16  rollt 481  umlaut? 'Bauen  26' | umlaut? 'Ausbauen  26'
+KONTRAST f_fabrik ok
+SNAP f_fabrik
+TM DA 102 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 102 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 102 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD teich  1170x876  Wörter 45  kleinste Schrift 16  rollt 0  umlaut? 'Am Lagerfeuer grillen Bringt 2,6'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_teich ok
+SNAP f_teich
+TM DA 104 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD erfinder  1216x996  Wörter 91  kleinste Schrift 16  rollt 95  
+TM DA 106 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 106 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_erfinder ok
+SNAP f_erfinder
+TM DA 107 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD brief  1170x708  Wörter 55  kleinste Schrift 16  rollt 0  umlaut? 'Jeden Tag kommt ein neuer Brief.' | umlaut? 'Lieber Holzfäller, ich habe ein neues Lied gelernt. Naja, fa' | umlaut? 'Um Mitternacht (echte Uhr) bringt der Tukan einen neuen Brie'
+KONTRAST f_brief ok
+SNAP f_brief
+TM DA 109 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD ende  1170x996  Wörter 242  kleinste Schrift 16  rollt 849  umlaut? 'Je ein Stern: geschafft · alle haben mitgehauen · unter 16 S' | umlaut? 'Schaut heute Nacht in den Himmel. Da steht jetzt ein neues S' | umlaut? 'Die neue Runde geht schneller: Holz bringt das Anderthalbfac' | umlaut? 'Neue Runde: +8 goldene Sägeblätter'
+KONTRAST f_ende ok
+SNAP f_ende
+TM DA 112 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 112 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 112 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD koenig  1170x996  Wörter 85  kleinste Schrift 16  rollt 238  umlaut? 'Mach ihm Geschenke, dann klauen seine Affen weniger.' | umlaut? 'Er ist beleidigt. Seine Affen klauen öfter! Affen lassen euc'
+KONTRAST f_koenig ok
+SNAP f_koenig
+TM DA 114 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD wappen  1170x963  Wörter 17  kleinste Schrift 16  rollt 0  
+KONTRAST f_wappen ok
+SNAP f_wappen
+TM DA 117 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 118 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 118 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD auftraege  1215x996  Wörter 144  kleinste Schrift 16  rollt 415  
+KONTRAST f_auftraege ok
+SNAP f_auftraege
+TM DA 119 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 119 klein |  | Das Exportluftschiff ist gelandet! Es kauft 34 x Nebelholz zum DREIFACHEN Preis (3 Minuten). | 
+TM zeigt 119 Das Exportluftschiff ist gelandet! Es kauft 34 x Nebelholz zum DREIFACHEN Preis (3 Minuten).
+RIESEN217 steht in Zone 7
+TM DA 120 klein |  | In Zone 7 steht ein Riese am Weg: Herr Morgenpost! Die Weltkarte zeigt ihn. | 
+TM zeigt 120 In Zone 7 steht ein Riese am Weg: Herr Morgenpost! Die Weltkarte zeigt ihn.
+FBILD mine  1170x987  Wörter 55  kleinste Schrift 16  rollt 0  
+TM DA 121 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 121 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_mine ok
+SNAP f_mine
+TM DA 122 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD zwerge  1170x996  Wörter 86  kleinste Schrift 16  rollt 38  umlaut? 'Fallende Bäume quetschen dich kaum noch 15 Eisenerz (du hast'
+KONTRAST f_zwerge ok
+SNAP f_zwerge
+TM DA 125 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD puzzle  1170x825  Wörter 45  kleinste Schrift 16  rollt 0  
+KONTRAST f_puzzle ok
+SNAP f_puzzle
+TM DA 127 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 127 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 127 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD denkmal  1170x751  Wörter 47  kleinste Schrift 16  rollt 0  umlaut? '1. Mega-Baum geschafft 2. Alle haben mitgehauen 3. Diese Run'
+KONTRAST f_denkmal ok
+SNAP f_denkmal
+TM DA 130 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tierhaus  1293x996  Wörter 197  kleinste Schrift 16  rollt 571  umlaut? 'Lernt immer mehr: Sachen aus Büschen und Tonnen klauen, Holz' | umlaut? '○ Ameisenstraße anschauen'
+KONTRAST f_tierhaus ok
+SNAP f_tierhaus
+TM DA 132 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 133 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 133 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD bild  1170x984  Wörter 45  kleinste Schrift 16  rollt 0  
+KONTRAST f_bild ok
+SNAP f_bild
+TM DA 135 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD sterne  1170x894  Wörter 34  kleinste Schrift 16  rollt 0  
+KONTRAST f_sterne ok
+SNAP f_sterne
+TM DA 137 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+FBILD schnitzen  1170x996  Wörter 81  kleinste Schrift 16  rollt 140  
+TM DA 139 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 139 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_schnitzen ok
+SNAP f_schnitzen
+TM DA 140 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD bruni  1176x996  Wörter 86  kleinste Schrift 16  rollt 86  
+KONTRAST f_bruni ok
+SNAP f_bruni
+TM DA 142 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fiete  1173x954  Wörter 69  kleinste Schrift 16  rollt 0  
+KONTRAST f_fiete ok
+SNAP f_fiete
+TM DA 145 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 145 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 145 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD truhe  1170x996  Wörter 93  kleinste Schrift 16  rollt 74  umlaut? 'Holz lagern. Das braucht ihr zum Bauen.' | umlaut? 'Ausbauen auf Stufe 1' | umlaut? 'Ausbauen  460' | umlaut? 'Schubkarre ausbauen auf Stufe 1' | umlaut? 'Ausbauen  387'
+KONTRAST f_truhe ok
+SNAP f_truhe
+TM DA 147 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 148 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 148 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD werkbank  1170x996  Wörter 71  kleinste Schrift 16  rollt 21  umlaut? 'Ausbauen  258 K'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_werkbank ok
+SNAP f_werkbank
+TM DA 150 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD portal  1314x762  Wörter 38  kleinste Schrift 16  rollt 0  
+KONTRAST f_portal ok
+SNAP f_portal
+TM DA 152 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD huette  1170x996  Wörter 122  kleinste Schrift 16  rollt 179  umlaut? 'Mehr Plätze: Helfermarkt in der Baumeisterhütte ausbauen.' | umlaut? 'Laune kommt am Feuer doppelt so schnell zurück. Gute Laune m' | umlaut? 'Arbeit: Noch keine Arbeit Träumer: etwas langsamer, erholt s' | umlaut? 'Entlassen: zur Bank am Lagerfeuer tragen und [E] drücken.'
+TM DA 154 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 154 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_huette ok
+SNAP f_huette
+TM DA 155 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD bonsai  1356x996  Wörter 105  kleinste Schrift 16  rollt 301  
+KONTRAST f_bonsai ok
+SNAP f_bonsai
+TM DA 157 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD weltkarte große Karte
+KONTRAST f_weltkarte ok
+SNAP f_weltkarte
+TM DA 160 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 160 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 160 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD beute  1395x996  Wörter 91  kleinste Schrift 16  rollt 542  
+KONTRAST f_beute ok
+SNAP f_beute
+TM DA 162 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tierhaus_leer  1293x996  Wörter 160  kleinste Schrift 16  rollt 307  umlaut? 'Lernt immer mehr: Sachen aus Büschen und Tonnen klauen, Holz' | umlaut? '○ Ameisenstraße anschauen'
+KONTRAST f_tierhaus_leer ok
+SNAP f_tierhaus_leer
+TM DA 165 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 165 klein |  | Hier gibst du dein Holz ab. Hack erst ein paar Bäume, dann lauf wieder in den Kreis. | 
+TM zeigt 165 Hier gibst du dein Holz ab. Hack erst ein paar Bäume, dann lauf wieder in den Kreis.
+FBILD hafen  1285x658  Wörter 54  kleinste Schrift 16  rollt 0  
+TM DA 166 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 166 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_hafen ok
+SNAP f_hafen
+TM DA 168 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD hafen_leer  1285x492  Wörter 35  kleinste Schrift 16  rollt 0  
+KONTRAST f_hafen_leer ok
+SNAP f_hafen_leer
+TM DA 170 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD haendler  1170x987  Wörter 60  kleinste Schrift 16  rollt 0  
+TM DA 172 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 172 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_haendler ok
+SNAP f_haendler
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 173 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tagebuch0  1170x996  Wörter 83  kleinste Schrift 16  rollt 20  
+KONTRAST f_tagebuch0 ok
+SNAP f_tagebuch0
+TM DA 175 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tagebuch1  1170x996  Wörter 141  kleinste Schrift 16  rollt 734  umlaut? 'WAS BAUEN WIR INS CAMP?' | umlaut? 'EUER RUHM'
+KONTRAST f_tagebuch1 ok
+SNAP f_tagebuch1
+TM DA 178 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 178 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 178 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD tagebuch2  1383x996  Wörter 814  kleinste Schrift 16  rollt 3566  umlaut? 'ABENTEUERMEDAILLEN  0 / 40' | umlaut? 'Tanze am Lagerfeuer.' | umlaut? 'Euer Geld besteht nur aus einer Ziffer, zum Beispiel 7777.' | umlaut? 'Affen klauen euch zehn Mützen.'
+KONTRAST f_tagebuch2 ok
+SNAP f_tagebuch2
+TM DA 180 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tagebuch3  1170x996  Wörter 317  kleinste Schrift 16  rollt 1428  umlaut? 'Opa sitzt am Lagerfeuer und hat immer Arbeit.'
+KONTRAST f_tagebuch3 ok
+SNAP f_tagebuch3
+TM DA 183 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tagebuch4  1482x996  Wörter 79  kleinste Schrift 16  rollt 340  umlaut? 'Neuere'
+TM DA 184 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 184 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_tagebuch4 ok
+SNAP f_tagebuch4
+TM DA 185 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tagebuch5  1170x996  Wörter 119  kleinste Schrift 16  rollt 48  umlaut? 'Tag 9. Der Riesenbaum ist weit weg. Dazwischen: Bambus, Kief'
+KONTRAST f_tagebuch5 ok
+SNAP f_tagebuch5
+TM DA 188 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+FBILD schreinerei0  1170x996  Wörter 122  kleinste Schrift 16  rollt 688  umlaut? 'Möbel bauen' | umlaut? 'Bauen  6 Holz' | umlaut? 'Bauen  5 Holz' | umlaut? 'Bauen  12 Holz' | umlaut? 'Bauen  8 Holz' | umlaut? 'Bauen  9 Holz' | umlaut? 'Bauen  10 Holz' | umlaut? 'Neue Möbel und größere Aufträge.' | umlaut? 'Ausbauen  26'
+KONTRAST f_schreinerei0 ok
+SNAP f_schreinerei0
+TM DA 190 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 190 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 190 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD aexte0  1170x996  Wörter 181  kleinste Schrift 16  rollt 1079  umlaut? 'Legendär: beim Start einer neuen Runde am Steinaltar'
+KONTRAST f_aexte0 ok
+SNAP f_aexte0
+TM DA 193 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 193 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 193 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD schreinerei1  1170x996  Wörter 93  kleinste Schrift 16  rollt 173  umlaut? 'Möbel bauen' | umlaut? 'Alle dürfen mitliefern. Treue Kunden zahlen jedes Mal 10 % m'
+KONTRAST f_schreinerei1 ok
+SNAP f_schreinerei1
+TM DA 195 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD aexte1  1170x996  Wörter 189  kleinste Schrift 16  rollt 854  
+KONTRAST f_aexte1 ok
+SNAP f_aexte1
+TM DA 198 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD aexte_takt  1170x864  Wörter 47  kleinste Schrift 16  rollt 0  
+TM DA 199 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 199 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_aexte_takt ok
+SNAP f_aexte_takt
+TM DA 200 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD geheim0  1449x780  Wörter 57  kleinste Schrift 16  rollt 0  
+KONTRAST f_geheim0 ok
+SNAP f_geheim0
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 203 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD geheim1  1170x996  Wörter 79  kleinste Schrift 16  rollt 66  
+KONTRAST f_geheim1 ok
+SNAP f_geheim1
+ERROR: The object does not have any 'meta' values with the key 'maul'.
+   at: get_meta (core/object/object.cpp:1054)
+TM DA 205 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 205 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 205 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD geheim2  1170x996  Wörter 97  kleinste Schrift 16  rollt 176  umlaut? 'Riesiges Feuerwerk für alle! (selten knallt es in der Hand) '
+KONTRAST f_geheim2 ok
+SNAP f_geheim2
+TM DA 208 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fritz0  1170x996  Wörter 345  kleinste Schrift 16  rollt 2255  umlaut? 'Affen klauen keine Noten' | umlaut? 'Dschungel-Blues (Fritz)' | umlaut? 'Kleine Füße, großes Tempo. Wer zuerst da ist, wartet.'
+KONTRAST f_fritz0 ok
+SNAP f_fritz0
+TM DA 211 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 211 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 211 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD team0  1393x996  Wörter 95  kleinste Schrift 16  rollt 330  umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen' | umlaut? 'EUER HANDSCHLAG'
+KONTRAST f_team0 ok
+SNAP f_team0
+TM DA 213 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD opa0  1170x996  Wörter 185  kleinste Schrift 16  rollt 352  umlaut? 'Lagerfeuer' | umlaut? 'Vor langer Zeit kam ein Holzfäller in den Dschungel. Er hatt'
+KONTRAST f_opa0 ok
+SNAP f_opa0
+TM DA 216 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fritz1  1170x834  Wörter 70  kleinste Schrift 16  rollt 0  
+TM DA 217 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 217 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_fritz1 ok
+SNAP f_fritz1
+TM DA 218 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD team1  1170x573  Wörter 30  kleinste Schrift 16  rollt 0  umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen'
+KONTRAST f_team1 ok
+SNAP f_team1
+TM DA 221 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD opa1  1170x781  Wörter 57  kleinste Schrift 16  rollt 0  umlaut? 'Lagerfeuer' | umlaut? 'Danach denkt sich Opa etwas Neues aus.'
+KONTRAST f_opa1 ok
+SNAP f_opa1
+TM DA 223 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 223 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 223 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD fritz2  1170x996  Wörter 473  kleinste Schrift 16  rollt 2312  umlaut? 'Gummiband-Blues' | umlaut? 'Zupf-Zoe. Fritz spielt es euch vor. Zum Mitspielen lernt die' | umlaut? 'Quetsch-Quirin. Fritz spielt es euch vor. Zum Mitspielen ler'
+KONTRAST f_fritz2 ok
+SNAP f_fritz2
+TM DA 226 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD team2  1170x573  Wörter 30  kleinste Schrift 16  rollt 0  umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen' | umlaut? 'Zum Zuschauen muss ein Freund im Spiel sein.'
+KONTRAST f_team2 ok
+SNAP f_team2
+TM DA 228 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD opa2  1170x996  Wörter 80  kleinste Schrift 16  rollt 202  umlaut? 'Lagerfeuer'
+TM DA 230 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 230 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_opa2 ok
+SNAP f_opa2
+TM DA 231 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fritz3  1170x996  Wörter 104  kleinste Schrift 16  rollt 334  
+KONTRAST f_fritz3 ok
+SNAP f_fritz3
+TM DA 233 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD team3  1170x940  Wörter 72  kleinste Schrift 16  rollt 0  umlaut? 'Winken, schenken, tauschen und zuschauen.' | umlaut? 'Zuschauen'
+KONTRAST f_team3 ok
+SNAP f_team3
+TM DA 236 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 236 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 236 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD opa3  1170x573  Wörter 38  kleinste Schrift 16  rollt 0  umlaut? 'Lagerfeuer' | umlaut? 'Geschichten gibt es, wenn es dunkel ist und das Feuer kniste'
+KONTRAST f_opa3 ok
+SNAP f_opa3
+TM DA 238 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD look0  1680x996  Wörter 75  kleinste Schrift 16  rollt 0  umlaut? 'Augenbrauen'
+TM DA 240 klein |  | Im Camp stehen jetzt Bauschilder. Hol dir Bretter am Sägebock und bau dort etwas Schönes! | 
+TM zeigt 240 Im Camp stehen jetzt Bauschilder. Hol dir Bretter am Sägebock und bau dort etwas Schönes!
+TM DA 240 klein |  | BOSSALARM! Kokoskanone ist in Zone 6 erwacht! Alle hin, sonst heilt er sich! | 
+TM zeigt 240 BOSSALARM! Kokoskanone ist in Zone 6 erwacht! Alle hin, sonst heilt er sich!
+KONTRAST f_look0 ok
+SNAP f_look0
+TM DA 241 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 242 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 242 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD look1  1680x996  Wörter 82  kleinste Schrift 16  rollt 0  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_look1 ok
+SNAP f_look1
+TM DA 243 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD look2  1680x996  Wörter 78  kleinste Schrift 16  rollt 0  
+TM DA 245 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 245 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_look2 ok
+SNAP f_look2
+TM DA 246 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD look3  1680x996  Wörter 100  kleinste Schrift 16  rollt 0  
+KONTRAST f_look3 ok
+SNAP f_look3
+TM DA 248 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD look4  1680x996  Wörter 101  kleinste Schrift 16  rollt 0  
+KONTRAST f_look4 ok
+SNAP f_look4
+TM DA 251 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 251 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 251 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD look_ho  1680x996  Wörter 70  kleinste Schrift 16  rollt 0  
+KONTRAST f_look_ho ok
+SNAP f_look_ho
+TM DA 253 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD look_ja  1680x996  Wörter 59  kleinste Schrift 16  rollt 0  
+KONTRAST f_look_ja ok
+SNAP f_look_ja
+TM DA 256 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD look_um  1680x996  Wörter 60  kleinste Schrift 16  rollt 0  
+TM DA 257 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 257 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_look_um ok
+SNAP f_look_um
+TM DA 258 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD karten  1170x813  Wörter 27  kleinste Schrift 16  rollt 0  
+KONTRAST f_karten ok
+SNAP f_karten
+TM DA 261 klein |  | Die Glückskarte liegt im Rucksack [Tab]. Zieh sie, wann du magst! | 
+TM zeigt 261 Die Glückskarte liegt im Rucksack [Tab]. Zieh sie, wann du magst!
+TM DA 261 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD karten_auf  1170x813  Wörter 40  kleinste Schrift 16  rollt 0  
+TM DA 263 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 263 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_karten_auf ok
+SNAP f_karten_auf
+TM DA 264 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD ort_harzkueche  1170x996  Wörter 98  kleinste Schrift 16  rollt 195  
+KONTRAST f_ort_harzkueche ok
+SNAP f_ort_harzkueche
+TM DA 266 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD ort_papier  1170x996  Wörter 82  kleinste Schrift 16  rollt 32  
+KONTRAST f_ort_papier ok
+SNAP f_ort_papier
+TM DA 269 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 269 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 269 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD ort_ruhm  1170x834  Wörter 54  kleinste Schrift 16  rollt 0  
+KONTRAST f_ort_ruhm ok
+SNAP f_ort_ruhm
+TM DA 271 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD ort_wetterhaus  1170x765  Wörter 68  kleinste Schrift 16  rollt 0  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_ort_wetterhaus ok
+SNAP f_ort_wetterhaus
+TM DA 274 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD ort_zeitung  1189x825  Wörter 49  kleinste Schrift 16  rollt -20  
+TM DA 275 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 275 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_ort_zeitung ok
+SNAP f_ort_zeitung
+TM DA 276 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD zonenquest  1180x993  Wörter 70  kleinste Schrift 16  rollt 0  
+KONTRAST f_zonenquest ok
+SNAP f_zonenquest
+TM DA 279 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD zonenquest_raetsel  1237x870  Wörter 61  kleinste Schrift 16  rollt 0  
+KONTRAST f_zonenquest_raetsel ok
+SNAP f_zonenquest_raetsel
+TM DA 281 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 281 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 281 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD musik_stand  1170x996  Wörter 67  kleinste Schrift 16  rollt 48  
+KONTRAST f_musik_stand ok
+SNAP f_musik_stand
+TM DA 284 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 284 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 284 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD musik_fertig  1180x699  Wörter 34  kleinste Schrift 16  rollt 0  
+KONTRAST f_musik_fertig ok
+SNAP f_musik_fertig
+TM DA 286 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD musik_lieder  1170x996  Wörter 192  kleinste Schrift 16  rollt 1465  umlaut? 'Affen klauen keine Noten' | umlaut? 'Dschungel-Blues (Fritz)'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_musik_lieder ok
+SNAP f_musik_lieder
+TM DA 289 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD platz_suchen  1170x996  Wörter 202  kleinste Schrift 16  rollt 1030  umlaut? 'Abenteuer' | umlaut? 'Lagerfeuer' | umlaut? 'Neue Werkzeuge kaufen' | umlaut? 'Basteln und Camp ausbauen' | umlaut? 'Teile einbauen' | umlaut? 'Holz zum Bauen ablegen' | umlaut? 'Möbel für Kunden bauen'
+TM DA 290 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 290 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_platz_suchen ok
+SNAP f_platz_suchen
+TM DA 291 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD platz_farben  1203x996  Wörter 45  kleinste Schrift 16  rollt 50  umlaut? 'Jeder darf streichen. Alle sehen die neuen Farben sofort.'
+KONTRAST f_platz_farben ok
+SNAP f_platz_farben
+TM DA 294 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD platz_bilder  1536x798  Wörter 26  kleinste Schrift 16  rollt 0  umlaut? 'Der erste Tag: ein Feuer, ein Zelt und lauter leere Bauplätz' | umlaut? 'Heute steht hier euer Camp.'
+KONTRAST f_platz_bilder ok
+SNAP f_platz_bilder
+TM DA 296 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 296 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 296 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD leute_brett  1170x783  Wörter 70  kleinste Schrift 16  rollt 0  umlaut? 'Fritz hat gestern 14 Stunden geschlafen. Neuer Rekord.'
+KONTRAST f_leute_brett ok
+SNAP f_leute_brett
+TM DA 299 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 300 klein |  | Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach? | 
+TM zeigt 300 Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach?
+FBILD leute_brief  1170x468  Wörter 23  kleinste Schrift 16  rollt 0  
+TM DA 300 klein |  | Ein JUWELENBAUM ist in Zone 8 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)! | 
+TM zeigt 300 Ein JUWELENBAUM ist in Zone 8 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+TM DA 300 klein |  | BÖRSENGLOCKE!  Bambus ist plötzlich x1.60 wert. Schnell verkaufen! | 
+TM zeigt 300 BÖRSENGLOCKE!  Bambus ist plötzlich x1.60 wert. Schnell verkaufen!
+KONTRAST f_leute_brief ok
+SNAP f_leute_brief
+TM DA 301 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD zusammen_zettel  1170x846  Wörter 33  kleinste Schrift 16  rollt 0  umlaut? 'NEUER ZETTEL'
+TM DA 302 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 302 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_zusammen_zettel ok
+SNAP f_zusammen_zettel
+TM DA 304 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD zusammen_kiste  1236x855  Wörter 60  kleinste Schrift 16  rollt 0  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_zusammen_kiste ok
+SNAP f_zusammen_kiste
+TM DA 306 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD zusammen_barbier  1179x987  Wörter 48  kleinste Schrift 16  rollt 0  
+TM DA 308 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 308 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_zusammen_barbier ok
+SNAP f_zusammen_barbier
+TM DA 309 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD zusammen_griff  1209x996  Wörter 45  kleinste Schrift 16  rollt 216  umlaut? 'Blaue Perlenkette'
+KONTRAST f_zusammen_griff ok
+SNAP f_zusammen_griff
+TM DA 311 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 311 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 311 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD zusammen_foto  1170x657  Wörter 47  kleinste Schrift 16  rollt 0  
+KONTRAST f_zusammen_foto ok
+SNAP f_zusammen_foto
+TM DA 314 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 315 klein |  | Holzmarkt: Bambus ist gerade heiß begehrt (x1.35)! | 
+TM zeigt 315 Holzmarkt: Bambus ist gerade heiß begehrt (x1.35)!
+FBILD zusammen_freund  1170x996  Wörter 108  kleinste Schrift 16  rollt 295  umlaut? 'Entenkinder, Regenwolke, Hut klauen und mehr. Tut nie weh.' | umlaut? 'Euer eigener Gruß. Danach lauft ihr 5 Minuten etwas schnelle' | umlaut? 'Über die Schulter schauen' | umlaut? 'EUER HANDSCHLAG'
+KONTRAST f_zusammen_freund ok
+SNAP f_zusammen_freund
+TM DA 316 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD zusammen_ende  1176x951  Wörter 47  kleinste Schrift 16  rollt 0  
+TM DA 317 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 317 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_zusammen_ende ok
+SNAP f_zusammen_ende
+TM DA 319 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD ins_schiff  1170x777  Wörter 39  kleinste Schrift 16  rollt 0  umlaut? 'EUER SCHIFF'
+KONTRAST f_ins_schiff ok
+SNAP f_ins_schiff
+TM DA 321 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD ins_fiete  1170x996  Wörter 106  kleinste Schrift 16  rollt 608  umlaut? 'Bau eine Feuerstelle' | umlaut? 'Lass alle drei Feuer brennen' | umlaut? 'Ihr habt 0 Scheite. Feuer brennen: 0 von 3.'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 324 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 324 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_ins_fiete ok
+SNAP f_ins_fiete
+TM DA 324 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD kreativ  1170x567  Wörter 40  kleinste Schrift 16  rollt 0  umlaut? 'Bauen und ausprobieren, ohne dass etwas verloren geht.'
+KONTRAST f_kreativ ok
+SNAP f_kreativ
+TM DA 326 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD eckbrief  1170x787  Wörter 50  kleinste Schrift 16  rollt 0  
+KONTRAST f_eckbrief ok
+SNAP f_eckbrief
+TM DA 329 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 330 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 330 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD ort_wunder  1245x996  Wörter 176  kleinste Schrift 16  rollt 464  umlaut? 'Neues Leben: jeder zwölfte Baum gibt einen Stamm mehr Zone 1' | umlaut? 'Altes Wissen: ihr findet öfter neue Äxte Zone 25 noch zu'
+KONTRAST f_ort_wunder ok
+SNAP f_ort_wunder
+TM DA 332 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_hochzeit  1170x996  Wörter 100  kleinste Schrift 16  rollt -14  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_fk_hochzeit ok
+SNAP f_fk_hochzeit
+TM DA 334 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_dackel  1170x996  Wörter 146  kleinste Schrift 16  rollt 349  umlaut? 'Füße: Pfotenabdrücke. Hat oft dabei: graues Fell. Eher groß.'
+TM DA 336 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 336 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_fk_dackel ok
+SNAP f_fk_dackel
+TM DA 337 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_goldplatten  1276x432  Wörter 31  kleinste Schrift 16  rollt 0  
+KONTRAST f_fk_goldplatten ok
+SNAP f_fk_goldplatten
+TM DA 339 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_strassenmusik  1170x846  Wörter 57  kleinste Schrift 16  rollt 0  umlaut? 'Die Spieldose spielt das Lied, du spielst dazu, was du wills'
+KONTRAST f_fk_strassenmusik ok
+SNAP f_fk_strassenmusik
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 342 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 342 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 342 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD fk_vogelband  1698x996  Wörter 95  kleinste Schrift 16  rollt 34  
+KONTRAST f_fk_vogelband ok
+SNAP f_fk_vogelband
+TM DA 344 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_inselkonzert  1620x996  Wörter 172  kleinste Schrift 16  rollt 192  umlaut? 'Euer Weg' | umlaut? 'Neue Musiker wohnen im Wald. Am Konzertbogen hängt ein Zette'
+KONTRAST f_fk_inselkonzert ok
+SNAP f_fk_inselkonzert
+TM DA 347 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_tukanpost  1170x624  Wörter 30  kleinste Schrift 16  rollt 0  umlaut? 'Komm schnell zum Lagerfeuer!'
+TM DA 348 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 348 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_fk_tukanpost ok
+SNAP f_fk_tukanpost
+TM DA 349 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 350 klein |  | Affe Fips will fliegen! Im Südwesten vom Camp dürft ihr ihn werfen. Wer kommt am weitesten? | 
+TM zeigt 350 Affe Fips will fliegen! Im Südwesten vom Camp dürft ihr ihn werfen. Wer kommt am weitesten?
+FBILD fk_fotoraetsel  1170x423  Wörter 36  kleinste Schrift 16  rollt 0  umlaut? 'Mach zuerst irgendwo ein schönes Foto. Dann kannst du es hie'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 351 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 351 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_fk_fotoraetsel ok
+SNAP f_fk_fotoraetsel
+TM DA 352 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_wetterwette  1170x996  Wörter 76  kleinste Schrift 16  rollt 102  
+KONTRAST f_fk_wetterwette ok
+SNAP f_fk_wetterwette
+TM DA 354 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_brunnen  1170x996  Wörter 89  kleinste Schrift 16  rollt 66  
+KONTRAST f_fk_brunnen ok
+SNAP f_fk_brunnen
+TM DA 357 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 357 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 357 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD fk_duell  1170x996  Wörter 72  kleinste Schrift 16  rollt 186  umlaut? 'HOLZFÄLLERDUELL' | umlaut? 'Drück [E] genau auf die Trommel. Wer zuerst durch ist, gewin'
+KONTRAST f_fk_duell ok
+SNAP f_fk_duell
+TM DA 359 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 360 klein |  | Feierabend! Die Helfer sitzen jetzt am Lagerfeuer. | 
+TM zeigt 360 Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.
+TM DA 360 gross | SCHAUT IN DEN HIMMEL | Heute Nacht bekommt jeder von euch ein eigenes Sternbild. | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 360 klein |  | Holzmarkt: Bambus ist gerade heiß begehrt (x1.26)! | 
+TM zeigt 360 Holzmarkt: Bambus ist gerade heiß begehrt (x1.26)!
+TM DA 360 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 360 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD fk_flohmarkt  1170x996  Wörter 75  kleinste Schrift 16  rollt 271  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 361 klein |  | Holzfäller28 steht jetzt am Himmel: das Herz. | 
+TM zeigt 361 Holzfäller28 steht jetzt am Himmel: das Herz.
+KONTRAST f_fk_flohmarkt ok
+SNAP f_fk_flohmarkt
+TM DA 362 klein |  | ABENTEUERMEDAILLE: Für immer am Himmel!  +616 Geld | 
+TM zeigt 362 ABENTEUERMEDAILLE: Für immer am Himmel!  +616 Geld
+TM DA 362 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD fk_musikanten  1170x996  Wörter 68  kleinste Schrift 16  rollt 45  umlaut? 'von Zupf-Zoe'
+TM DA 363 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 363 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_fk_musikanten ok
+SNAP f_fk_musikanten
+TM DA 364 klein |  | Lena steht jetzt am Himmel: die Gitarre. | 
+TM zeigt 364 Lena steht jetzt am Himmel: die Gitarre.
+TM DA 364 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_messen  1170x996  Wörter 82  kleinste Schrift 16  rollt 111  
+TM DA 366 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 366 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_fk_messen ok
+SNAP f_fk_messen
+TM DA 367 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_gitarre  1170x996  Wörter 490  kleinste Schrift 16  rollt 2394  umlaut? 'Hier hört man noch die Band am Feuer. Geh ein Stück in den W' | umlaut? 'Gummiband-Blues' | umlaut? 'Zupf-Zoe. Fritz spielt es euch vor. Zum Mitspielen lernt die' | umlaut? 'Quetsch-Quirin. Fritz spielt es euch vor. Zum Mitspielen ler'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_fk_gitarre ok
+SNAP f_fk_gitarre
+TM DA 369 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD fk_kapitel  1170x996  Wörter 156  kleinste Schrift 16  rollt 816  umlaut? 'So ist euer Camp gewachsen' | umlaut? 'WAS BAUEN WIR INS CAMP?' | umlaut? 'EUER RUHM'
+KONTRAST f_fk_kapitel ok
+SNAP f_fk_kapitel
+TM DA 372 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 372 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 372 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD fk_rueckkehr  1224x741  Wörter 51  kleinste Schrift 16  rollt 0  umlaut? 'Mehr anschauen'
+TM DA 373 klein |  | Die Wetterglocke läutet: gleich kommt Gewitter! Blitze fällen Bäume. Stell dich an dichten Wald. | 
+TM zeigt 373 Die Wetterglocke läutet: gleich kommt Gewitter! Blitze fällen Bäume. Stell dich an dichten Wald.
+KONTRAST f_fk_rueckkehr ok
+SNAP f_fk_rueckkehr
+TM DA 374 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 375 gross | Hört ihr das? Musik im Wald! | Irgendwo feiern die Tiere heimlich. Schleicht euch leise an, dann dürft ihr vielleicht mitfeiern! | 
+TM DA 375 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 375 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD fk_entdeckerwand  1170x996  Wörter 443  kleinste Schrift 16  rollt 2041  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_fk_entdeckerwand ok
+SNAP f_fk_entdeckerwand
+TM DA 377 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD fk_zeitkapsel  1170x789  Wörter 35  kleinste Schrift 16  rollt 0  
+TM DA 378 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 378 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_fk_zeitkapsel ok
+SNAP f_fk_zeitkapsel
+TM DA 379 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_pakete  1170x492  Wörter 30  kleinste Schrift 16  rollt 0  
+KONTRAST f_fk_pakete ok
+SNAP f_fk_pakete
+TM DA 382 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_karaoke  1171x823  Wörter 78  kleinste Schrift 16  rollt 0  umlaut? 'KARAOKE AM FEUER' | umlaut? 'Ruhig und warm. Schön, wenn das Feuer knistert.'
+KONTRAST f_fk_karaoke ok
+SNAP f_fk_karaoke
+TM DA 384 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 384 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 384 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_teamtag  1170x537  Wörter 59  kleinste Schrift 16  rollt 0  umlaut? 'Jeder Baum, den ihr fällt, legt einen Stamm auf den Stapel e'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_fk_teamtag ok
+SNAP f_fk_teamtag
+TM DA 387 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_auftrag  1173x502  Wörter 49  kleinste Schrift 16  rollt 0  umlaut? 'Für heute ist der Kasten zu. Morgen früh gibt es neue Aufträ'
+KONTRAST f_fk_auftrag ok
+SNAP f_fk_auftrag
+TM DA 389 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 390 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 390 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD fk_fotowett  1170x934  Wörter 56  kleinste Schrift 16  rollt 0  
+KONTRAST f_fk_fotowett ok
+SNAP f_fk_fotowett
+TM DA 392 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_flagge  1170x930  Wörter 22  kleinste Schrift 16  rollt 0  
+KONTRAST f_fk_flagge ok
+SNAP f_fk_flagge
+TM DA 394 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_konzert  1215x823  Wörter 66  kleinste Schrift 16  rollt 0  umlaut? 'In jedem Kapitel gibt es ein neues Fest vor vollem Platz. Da'
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 396 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 396 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_fk_konzert ok
+SNAP f_fk_konzert
+TM DA 397 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_bandsuche  1170x996  Wörter 121  kleinste Schrift 16  rollt 49  
+KONTRAST f_fk_bandsuche ok
+SNAP f_fk_bandsuche
+TM DA 400 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_klangholz  1437x996  Wörter 145  kleinste Schrift 16  rollt 166  umlaut? 'NEUES HOLZ  ·  260 HOLZ IM HOLZLAGER' | umlaut? 'Bauen: 30 Holz' | umlaut? 'Bauen: 40 Holz' | umlaut? 'Bauen: 45 Holz' | umlaut? 'Bauen: 55 Holz' | umlaut? 'Bauen: 60 Holz' | umlaut? 'Bauen: 70 Holz' | umlaut? 'Bauen: 80 Holz' | umlaut? 'Bauen: 85 Holz' | umlaut? 'In der nächsten Zone wartet ein neues Holz mit einem neuen K'
+KONTRAST f_fk_klangholz ok
+SNAP f_fk_klangholz
+TM DA 402 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 402 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 402 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD fk_bandtour  1264x789  Wörter 73  kleinste Schrift 16  rollt 45  umlaut? 'Wohin soll es gehen? Zwei Leute dürfen hinten mitfahren. Bis'
+KONTRAST f_fk_bandtour ok
+SNAP f_fk_bandtour
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 405 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_bandwahl  1170x996  Wörter 349  kleinste Schrift 16  rollt 1615  umlaut? 'Ab Zone 8 baut Fritz die Bühne aus. Dann lernt die Band zuer' | umlaut? 'Affen klauen keine Noten' | umlaut? 'Dschungel-Blues (Fritz)'
+KONTRAST f_fk_bandwahl ok
+SNAP f_fk_bandwahl
+TM DA 407 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_bandbuch  1170x996  Wörter 347  kleinste Schrift 16  rollt 2535  umlaut? 'Spielst du mit, leuchten im Dunkeln Augen. Zwölf scheue Tier' | umlaut? 'Graue Lieder kann die Band noch nicht. Ab Zone 8 baut Fritz ' | umlaut? '★★★★★  Hin und her ★★★★★  Kapi in der Badewanne ★★★★★  Der S' | umlaut? '★★★★★  Opas Stiefel tanzen allein ★★★★★  Regen auf dem Banan' | umlaut? 'Lieder vom Lagerfeuer' | umlaut? '★★★★★  Der Bambus-Hüpfer ★★★★★  Wiegenlied der Kiefer ★★★★★ '
+TM DA 408 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 408 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_fk_bandbuch ok
+SNAP f_fk_bandbuch
+TM DA 410 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_flasche  1170x567  Wörter 49  kleinste Schrift 16  rollt 0  umlaut? 'Schreib etwas auf den Zettel. Wer die Flasche findet, weiß k'
+TM DA 412 klein |  | Händler Mo zieht weiter. Bis zum nächsten Mal! | 
+TM zeigt 412 Händler Mo zieht weiter. Bis zum nächsten Mal!
+KONTRAST f_fk_flasche ok
+SNAP f_fk_flasche
+TM DA 412 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_drachen  1170x924  Wörter 15  kleinste Schrift 16  rollt 0  
+TM DA 413 klein |  | Schnitzerin Lotte musste los und kommt später wieder. | 
+TM zeigt 413 Schnitzerin Lotte musste los und kommt später wieder.
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_fk_drachen ok
+SNAP f_fk_drachen
+TM DA 414 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 414 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 415 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD fk_ruhebank  1170x798  Wörter 58  kleinste Schrift 16  rollt 0  
+KONTRAST f_fk_ruhebank ok
+SNAP f_fk_ruhebank
+TM DA 417 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 417 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 417 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 418 klein |  | Die Wetterglocke läutet: gleich kommt Gewitter! Blitze fällen Bäume. Stell dich an dichten Wald. | 
+TM zeigt 418 Die Wetterglocke läutet: gleich kommt Gewitter! Blitze fällen Bäume. Stell dich an dichten Wald.
+FBILD buch_blaetter  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_buch_blaetter ok
+SNAP f_buch_blaetter
+TM DA 420 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 420 gross | GEWITTER | Blitze fällen Bäume! Steht nicht drunter... oder doch, für Domino! | 
+TM DA 420 klein |  | Kicher! Die Affen haben alle Schilder im Camp vertauscht. Gleich hängen sie wieder richtig. | 
+TM zeigt 420 Kicher! Die Affen haben alle Schilder im Camp vertauscht. Gleich hängen sie wieder richtig.
+TM DA 420 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 420 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD buch_fotos  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_buch_fotos ok
+SNAP f_buch_fotos
+TM DA 422 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD buch_tipps  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+TM DA 423 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 423 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_buch_tipps ok
+SNAP f_buch_tipps
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 427 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 427 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 427 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD buch_tipps_0  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_buch_tipps_0 ok
+SNAP f_buch_tipps_0
+TM DA 430 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 430 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 432 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 433 klein |  | ERFOLG: Riesentöter!  +1.54 K | 
+TM zeigt 433 ERFOLG: Riesentöter!  +1.54 K
+FBILD buch_tipps_1  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_buch_tipps_1 4.2 'Erste Schritte' | 4.2 'Erste Schritte'
+SNAP f_buch_tipps_1
+TM DA 436 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 436 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 436 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD buch_tipps_2  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_buch_tipps_2 4.2 'Gut zu wissen'
+SNAP f_buch_tipps_2
+TM DA 439 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 439 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 441 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 442 klein |  | ERFOLG: Riesentöter!  +1.54 K | 
+TM zeigt 442 ERFOLG: Riesentöter!  +1.54 K
+FBILD buch_tipps_3  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_buch_tipps_3 4.2 'Gut zu wissen' | 4.2 'Gut zu wissen'
+SNAP f_buch_tipps_3
+TM DA 444 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD buch_notiz0  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+TM DA 445 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 445 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_buch_notiz0 ok
+SNAP f_buch_notiz0
+TM DA 446 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM zeigt 446 Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6).
+TM DA 446 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD buch_notiz1  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+TM DA 448 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 448 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_buch_notiz1 ok
+SNAP f_buch_notiz1
+TM DA 449 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD buch_notiz2  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+TM DA 451 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 451 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_buch_notiz2 ok
+SNAP f_buch_notiz2
+TM DA 451 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD buch_notiz3  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_buch_notiz3 ok
+SNAP f_buch_notiz3
+TM DA 454 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 454 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 454 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD buch_notiz4  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_buch_notiz4 ok
+SNAP f_buch_notiz4
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 457 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 457 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 457 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tafel_start  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_tafel_start ok
+SNAP f_tafel_start
+TM DA 460 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 460 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 460 klein |  | Alle Schilder hängen wieder richtig. | 
+TM zeigt 460 Alle Schilder hängen wieder richtig.
+TM DA 461 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tafel_besser  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_tafel_besser ok
+SNAP f_tafel_besser
+TM DA 463 klein |  | ERFOLG: Riesentöter!  +1.54 K | 
+TM zeigt 463 ERFOLG: Riesentöter!  +1.54 K
+TM DA 464 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tafel_fotos  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+TM DA 466 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 466 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_tafel_fotos ok
+SNAP f_tafel_fotos
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 468 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tafel_preise  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+TM DA 469 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 469 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_tafel_preise ok
+SNAP f_tafel_preise
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 471 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tafel_kurier  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+TM DA 472 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 472 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_tafel_kurier ok
+SNAP f_tafel_kurier
+TM DA 475 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 475 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 475 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD tafel_heim  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+KONTRAST f_tafel_heim ok
+SNAP f_tafel_heim
+TM DA 478 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 478 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 478 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD tafel_lernen  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_tafel_lernen ok
+SNAP f_tafel_lernen
+TM DA 481 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 481 ERFOLG: Hundert Stämme!  +1.54 K
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 482 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tafel_helfer  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_tafel_helfer ok
+SNAP f_tafel_helfer
+TM DA 484 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 484 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 485 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD tafel_befehle  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+KONTRAST f_tafel_befehle ok
+SNAP f_tafel_befehle
+TM DA 487 klein |  | ERFOLG: Riesentöter!  +1.54 K | 
+TM zeigt 487 ERFOLG: Riesentöter!  +1.54 K
+TM DA 489 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tafel_befehle_unten  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+TM weg 490 Das Ereignis ist vorbei.
+TM DA 490 klein |  | Ein Regenbogen nach dem Gewitter! | 
+TM zeigt 490 Ein Regenbogen nach dem Gewitter!
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 490 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 490 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_tafel_befehle_unten ok
+SNAP f_tafel_befehle_unten
+TM DA 492 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+FBILD tafel_helfer8  1170x798  Wörter 0  kleinste Schrift 99  rollt 0  
+TM DA 493 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 493 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_tafel_helfer8 ok
+SNAP f_tafel_helfer8
+TM DA 495 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM weg 495 NEUER REKORD!  Meistes Geld auf einmal: 113 K von Holzfäller28
+TM weg 495 Holzfäller28 hat 3 Holz verkauft: +113 K Geld
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD welt_holzhof ohne Fenster
+TM DA 496 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 496 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_welt_holzhof ok
+SNAP f_welt_holzhof
+TM DA 497 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD welt_regal ohne Fenster
+TM DA 499 klein |  | Imker Moritz musste los und kommt später wieder. | 
+TM zeigt 499 Imker Moritz musste los und kommt später wieder.
+KONTRAST f_welt_regal ok
+SNAP f_welt_regal
+TM DA 499 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 499 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 500 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD welt_rangtafel ohne Fenster
+KONTRAST f_welt_rangtafel ok
+SNAP f_welt_rangtafel
+TM DA 502 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+TM DA 502 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 502 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD welt_zunft ohne Fenster
+TM DA 504 klein |  | Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach! | 
+TM zeigt 504 Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach!
+TM DA 504 klein |  | Heute in Zone 7: Ein Baum ist verliebt. Er sagt nicht, in wen. Aber er wird ganz rot. | 
+TM zeigt 504 Heute in Zone 7: Ein Baum ist verliebt. Er sagt nicht, in wen. Aber er wird ganz rot.
+KONTRAST f_welt_zunft ok
+SNAP f_welt_zunft
+TM DA 505 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+TM DA 506 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 506 ERFOLG: Hundert Stämme!  +1.54 K
+FBILD welt_affen ohne Fenster
+KONTRAST f_welt_affen ok
+SNAP f_welt_affen
+TM DA 508 klein |  | Imker Moritz wartet am Holzhoftor und will Teak-Stämme (Zone 6). | 
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+FBILD welt_laster ohne Fenster
+TM DA 509 klein |  | ERFOLG: Hundert Stämme!  +1.54 K | 
+TM zeigt 509 ERFOLG: Hundert Stämme!  +1.54 K
+KONTRAST f_welt_laster ok
+SNAP f_welt_laster
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 164: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=1781
