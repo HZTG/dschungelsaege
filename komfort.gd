@@ -79,6 +79,8 @@ func zeichnen() -> void:
 		var f := FileAccess.open("user://grafik.cfg", FileAccess.WRITE)
 		if f:
 			f.store_string(main.HANDYFORMEN.VORGABE)
+	elif DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
+		main.BILDSCHIRM.vorab(bool(main.cfg.vollbild), main.cfg.fenster)
 
 
 func cfg(k: String, d: Variant) -> Variant:
