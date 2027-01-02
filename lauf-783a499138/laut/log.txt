@@ -1,0 +1,107 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 223
+Bäume: 223350  ms: 16830
+Welt gebaut in 31060 ms
+TM DA 0 klein |  | Fällt Bäume, bringt Holz zur Sägemühle. An Gebäuden mit [E] Upgrades kaufen! | 
+TM zeigt 0 Fällt Bäume, bringt Holz zur Sägemühle. An Gebäuden mit [E] Upgrades kaufen!
+LAUT 0 MELDUNG  Fällt Bäume, bringt Holz zur Sägemühle. An Gebäuden mit [E] Upgrades kaufen!
+TM weg 3 1.00 K Geld verdient!  Bonus +50
+TM weg 3 10.0 K Geld verdient!  Bonus +450
+TM weg 3 100 K Geld verdient!  Bonus +4.50 K
+TM DA 3 klein |  | Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige. | 
+TM zeigt 3 Neuer Fensterlook: Bambus! Einstellungen, Reiter Anzeige.
+TM DA 3 klein |  | Neuer Fensterlook: Stein! Einstellungen, Reiter Anzeige. | 
+TM zeigt 3 Neuer Fensterlook: Stein! Einstellungen, Reiter Anzeige.
+TM DA 3 klein |  | Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo. | 
+TM zeigt 3 Heute ist Fest auf der Festwiese: Affenfestessen! Auf der Karte seht ihr, wo.
+TM DA 3 klein |  | Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt. | 
+TM zeigt 3 Es kracht im Wald! Beim Affenkönig ist ein Baumhaus eingestürzt.
+TM DA 3 klein |  | Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst. | 
+TM zeigt 3 Psst... im Teaktal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.
+TM DA 3 klein |  | Tickt bei jedem Schlag. Fällt ein Baum, ruft der Kuckuck, wie spät es ist. | 
+TM zeigt 3 Tickt bei jedem Schlag. Fällt ein Baum, ruft der Kuckuck, wie spät es ist.
+TM DA 3 klein |  | Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 9! Erst wenn er fällt, geht es weiter (Kompass: Wächter). | 
+TM zeigt 3 Ein uralter WÄCHTERBAUM bewacht den Weg in Zone 9! Erst wenn er fällt, geht es weiter (Kompass: Wächter).
+TM weg 4 TAGESBONUS Tag 1 (Serie: 1 Tage)! +411 Geld und Kokosnuss für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!
+TM DA 4 klein |  | Heute in Zone 8: Jemand hat einen Baum mit Lampions geschmückt. Sie gehen erst an, wenn man hackt. | 
+TM zeigt 4 Heute in Zone 8: Jemand hat einen Baum mit Lampions geschmückt. Sie gehen erst an, wenn man hackt.
+LAUT 3 MELDUNG  Tickt bei jedem Schlag. Fällt ein Baum, ruft der Kuckuck, wie spät es ist.
+TM weg 5 ERFOLG: Hundert Stämme!  +1.54 K
+TM DA 5 klein |  | Beschwert sich über alles. Auch über dich. | 
+TM zeigt 5 Beschwert sich über alles. Auch über dich.
+TM weg 9 ERFOLG: Riesentöter!  +1.54 K
+TM DA 9 klein |  | Ziel geschafft: Holt zwei Erfolge oder Medaillen (+1.03 K Geld) | 
+TM zeigt 9 Ziel geschafft: Holt zwei Erfolge oder Medaillen (+1.03 K Geld)
+LAUT 9 MELDUNG  Heute in Zone 8: Jemand hat einen Baum mit Lampions geschmückt. Sie gehen erst an, wenn man hackt.
+TM weg 11 Freunde im selben WLAN oder in deinem Radmin-Netz können zu dir kommen. Dein Code: AFA-CAGQ
+TM weg 12 ERFOLG: Weiter rein!  +1.54 K
+TM weg 15 ERFOLG: Neuanfang!  +1.54 K
+LAUT 15 MELDUNG  Beschwert sich über alles. Auch über dich.
+LAUT 17 MELDUNG  Ziel geschafft: Holt zwei Erfolge oder Medaillen (+1.03 K Geld)
+TM weg 18 ERFOLG: Sammler!  +1.54 K
+TM weg 21 ERFOLG: Baumeister!  +1.54 K
+TM DA 22 klein |  | 100 K Geld verdient!  Bonus +4.50 K | 
+LAUT 22 MELDUNG  100 K Geld verdient!  Bonus +4.50 K
+TM weg 31 Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp.
+TM DA 63 klein |  | Ein GOLDBAUM ist in Zone 7 erschienen! Folgt dem goldenen Lichtstrahl! | 
+TM zeigt 63 Ein GOLDBAUM ist in Zone 7 erschienen! Folgt dem goldenen Lichtstrahl!
+LAUT 65 MELDUNG  Ein GOLDBAUM ist in Zone 7 erschienen! Folgt dem goldenen Lichtstrahl!
+TM DA 119 klein |  | Das Exportluftschiff ist gelandet! Es kauft 32 x Teak zum DREIFACHEN Preis (3 Minuten). | 
+TM zeigt 119 Das Exportluftschiff ist gelandet! Es kauft 32 x Teak zum DREIFACHEN Preis (3 Minuten).
+LAUT 123 MELDUNG  Das Exportluftschiff ist gelandet! Es kauft 32 x Teak zum DREIFACHEN Preis (3 Minuten).
+TM DA 150 klein |  | Im Wald sind neue Tiere eingezogen: ein Otter, ein Tukan und ein Gürteltier. Schaut euch einmal um! | 
+TM zeigt 150 Im Wald sind neue Tiere eingezogen: ein Otter, ein Tukan und ein Gürteltier. Schaut euch einmal um!
+LAUT 153 MELDUNG  Im Wald sind neue Tiere eingezogen: ein Otter, ein Tukan und ein Gürteltier. Schaut euch einmal um!
+RIESEN217 steht in Zone 8
+TM DA 223 klein |  | In Zone 8 steht ein Riese am Weg: Herr Morgenpost! Die Weltkarte zeigt ihn. | 
+TM zeigt 223 In Zone 8 steht ein Riese am Weg: Herr Morgenpost! Die Weltkarte zeigt ihn.
+LAUT 228 MELDUNG  In Zone 8 steht ein Riese am Weg: Herr Morgenpost! Die Weltkarte zeigt ihn.
+TM DA 243 klein |  | BOSSALARM! Opa Eiche ist in Zone 6 erwacht! Alle hin, sonst heilt er sich! | 
+TM zeigt 243 BOSSALARM! Opa Eiche ist in Zone 6 erwacht! Alle hin, sonst heilt er sich!
+LAUT 248 MELDUNG  BOSSALARM! Opa Eiche ist in Zone 6 erwacht! Alle hin, sonst heilt er sich!
+TM DA 290 klein |  | Imker Moritz wartet am Holzhoftor und will Orchideenholz-Stämme (Zone 8). | 
+TM zeigt 290 Imker Moritz wartet am Holzhoftor und will Orchideenholz-Stämme (Zone 8).
+LAUT 295 MELDUNG  Imker Moritz wartet am Holzhoftor und will Orchideenholz-Stämme (Zone 8).
+TM weg 300 Das Luftschiff fliegt weiter (0 von 32 geliefert).
+TM DA 303 klein |  | Ein JUWELENBAUM ist in Zone 8 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)! | 
+TM zeigt 303 Ein JUWELENBAUM ist in Zone 8 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+TM DA 303 klein |  | BÖRSENGLOCKE!  Bambus ist plötzlich x1.60 wert. Schnell verkaufen! | 
+TM zeigt 303 BÖRSENGLOCKE!  Bambus ist plötzlich x1.60 wert. Schnell verkaufen!
+LAUT 307 MELDUNG  Ein JUWELENBAUM ist in Zone 8 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!
+LAUT 313 MELDUNG  BÖRSENGLOCKE!  Bambus ist plötzlich x1.60 wert. Schnell verkaufen!
+TM weg 315 Holzmarkt: Bambus ist gerade heiß begehrt (x1.35)!
+TM DA 322 klein |  | Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp. | 
+LAUT 327 MELDUNG  Der Mega-Baum hat sich gerührt! Ein Riesenblatt segelt ins Camp.
+TM weg 359 Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.
+TM weg 359 Tipp: Der Affenflohmarkt (ab Zone 6) hat jeden Tag andere Sachen. Leg eine Banane drauf, dann kostet es die Hälfte.
+TM weg 360 Holzmarkt: Bambus ist gerade heiß begehrt (x1.34)!
+TM DA 423 gross | HOLZRAUSCH | 60 Sekunden lang ist alles Holz DOPPELT so viel wert! | 
+TM DA 423 klein |  | Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten! | 
+TM zeigt 423 Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!
+LAUT 428 MELDUNG HOLZRAUSCH 60 Sekunden lang ist alles Holz DOPPELT so viel wert!
+LAUT 430 MELDUNG  Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!
+TM DA 461 klein |  | Im Camp stehen jetzt Bauschilder. Hol dir Bretter am Sägebock und bau dort etwas Schönes! | 
+TM zeigt 461 Im Camp stehen jetzt Bauschilder. Hol dir Bretter am Sägebock und bau dort etwas Schönes!
+LAUT 466 MELDUNG  Im Camp stehen jetzt Bauschilder. Hol dir Bretter am Sägebock und bau dort etwas Schönes!
+TM weg 483 Das Ereignis ist vorbei.
+TM DA 504 klein |  | Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach! | 
+TM zeigt 504 Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach!
+TM DA 504 klein |  | Heute in Zone 7: Ein Baum hat Angst vor Regen. Er hat heute zwölf Regenschirme dabei. | 
+TM zeigt 504 Heute in Zone 7: Ein Baum hat Angst vor Regen. Er hat heute zwölf Regenschirme dabei.
+LAUT 509 MELDUNG  Auf der Nordstraße im Camp sitzt ein Eichhörnchen und schnieft sehr laut. Schaut doch mal nach!
+LAUT 514 MELDUNG  Heute in Zone 7: Ein Baum hat Angst vor Regen. Er hat heute zwölf Regenschirme dabei.
+TM DA 587 klein |  | Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach? | 
+TM zeigt 587 Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach?
+LAUT 593 MELDUNG  Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach?
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=164
