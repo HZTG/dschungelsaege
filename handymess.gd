@@ -1657,7 +1657,7 @@ func _erstmals() -> void:
 	l += [["pfad.meiden", wp.meiden.bind(7)], ["spaet.kreise", main.draussen.spaet.kreise], ["spaet._meiden", main.draussen.spaet._meiden.bind(7)], ["bahn.kreise", main.draussen.bahn.kreise]]
 	for w in ["stiel", "haken", "strang", "seil"]:
 		l.append(["stumpf " + w, f.stumpf._netz.bind(w)])
-	l += [["blatt.auf", st.blatt.auf], ["hut.flug", f.hutwind.flug.bind(main._my_id(), o + Vector3(0, 2, 0), o, 2, "kapi", 0)], ["raus", f.stumpf._raus.bind(main.t_zone.find(1), o, 0)]]
+	l += [["notizbuch.auf", f.notizbuch.auf.bind(0)], ["blatt.auf", st.blatt.auf], ["hut.flug", f.hutwind.flug.bind(main._my_id(), o + Vector3(0, 2, 0), o, 2, "kapi", 0)], ["raus", f.stumpf._raus.bind(main.t_zone.find(1), o, 0)]]
 	var aus := []
 	for x in l:
 		var t := Time.get_ticks_usec()

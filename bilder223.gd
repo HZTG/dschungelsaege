@@ -40,6 +40,8 @@ func los() -> void:
 			st.guss.process_mode = Node.PROCESS_MODE_DISABLED
 			var n: Node3D = st.guss.taenzer.f.n
 			st.kamera(n.position + Vector3(0, 1.0, 0) - n.basis.z.normalized() * 3.6 + Vector3(0.9, 0.5, 0), n.position + Vector3(0, 0.9, 0))],
+		["regen_a", _dorf.bind(0.5)], ["regen_b", _dorf.bind(2.0)], ["regen_c", _dorf.bind(3.6)], ["regen_d", _dorf.bind(5.1)],
+		["haken_a", _haken.bind(0.7)], ["haken_b", _haken.bind(2.2)], ["haken_c", _haken.bind(-0.8)], ["haken_d", _haken.bind(3.5)],
 		["tanz_in_der_pfuetze", je.regen_tanz], ["brett_ueber_dem_kopf", je.regen_brett], ["blatt_ueber_dem_kopf", je.regen_blatt], ["eimer_ueber_dem_kopf", je.regen_eimer],
 		["nebel_1_0", _nebel.bind(1, 0.0)],
 		["nebel_1_1", _nebel.bind(1, 0.6)],
@@ -128,3 +130,46 @@ func _nebel(z: int, w: float) -> void:
 	main.local_player.model.visible = true
 	main.local_player.rotation.y = atan2(-hin.x, -hin.z)
 	st.kamera(o - hin * 1.5 + Vector3(0, 2.3, 0) + hin.cross(Vector3.UP) * 1.2, o + hin * 9.0 + Vector3(0, 2.2, 0))
+
+
+func _dorf(w: float) -> void:
+	var g: Node = main.funktionen.stimmung.guss
+	g.process_mode = Node.PROCESS_MODE_INHERIT
+	main.day_time = 0.5
+	g.zeigen = true
+	main.world_event = "regen"
+	main.event_left = 900.0
+	main._pose(LP.MITTE + Vector3(0, 0.1, 12), LP.MITTE, 0.0)
+	await get_tree().create_timer(2.5).timeout
+	g.schauer(5)
+	g.process_mode = Node.PROCESS_MODE_DISABLED
+	var t0: Vector3 = g.taenzer.ort if g.taenzer else LP.MITTE
+	var vor := Vector3(sin(w), 0, cos(w))      # dort steht die Kamera
+	var quer := Vector3(vor.z, 0, -vor.x)
+	var l: Array = g.leute.liste.filter(func(f): return f.has("schutz")).slice(0, 7)
+	for i in g.leute.liste.size():
+		g.leute.liste[i].n.visible = false
+	for i in 4:
+		g.leute.tick(0.03, 0.0, 0.0, true)
+	for i in l.size():
+		var f: Dictionary = l[i]
+		var x: Array = [[-1.9, 1.0], [1.9, 0.7], [-3.4, -1.0], [3.6, -1.4], [-1.2, -2.6], [1.5, -2.9], [0.2, -4.6]][i]
+		f.n.visible = true
+		f.n.position = t0 + quer * x[0] + vor * x[1]
+		f.n.rotation.y = atan2(-vor.x, -vor.z) + 0.5 * sin(i * 2.3)
+		f.bein_l.rotation.x = 0.6 if i % 2 else -0.6
+		f.bein_r.rotation.x = -f.bein_l.rotation.x
+		g._haelt(f)
+	if g.taenzer:
+		g.taenzer.f.n.position = t0 + Vector3(0, 0.3, 0)
+		g.taenzer.f.n.rotation.y = atan2(-vor.x, -vor.z)
+	main.funktionen.stimmung.kamera(t0 + vor * 6.0 + Vector3(0, 2.0, 0), t0 - vor * 1.0 + Vector3(0, 1.0, 0))
+
+
+func _haken(w: float) -> void:
+	main.set_tree_states(PackedInt32Array(Array(main._trees_near(main.local_player.global_position, 14.0))), 1)
+	await main.shot_posen.filter(func(p): return p[0] == "stumpf_haken_raus")[0][1].call()
+	var p: Node3D = main.local_player
+	p.model.visible = true
+	var vor: Vector3 = -p.global_basis.z.rotated(Vector3.UP, w)
+	main.funktionen.stimmung.kamera(p.global_position + vor * 6.5 + Vector3(0, 2.9, 0), p.global_position + Vector3(0, 0.9, 0) + vor * 1.0)
