@@ -12,6 +12,7 @@ var bilder: Array = []
 var jetzt := {}
 var ruf := 0
 var an2 := false
+var modelle := {}
 
 class Uhr extends Node:
 	var o: Node
@@ -35,6 +36,10 @@ class Fahrer extends Node:
 			o.jetzt["_warten"] = a - o.t_n - o.ph - o.ruf
 			o.jetzt["_ganz"] = a - vor - (o.t_n - o.t_v)
 			o.bilder.append(o.jetzt)
+		for k in o.main._glb_cache:
+			if not o.modelle.has(k):
+				o.modelle[k] = true
+				if vor > 0: o.bilder[-1]["neu:" + k.get_file()] = 1
 		vor = a
 		o.ph = 0; o.ruf = 0
 		o.jetzt = {}
@@ -72,7 +77,8 @@ func _los() -> void:
 func _wer(b: Dictionary, n := 5) -> String:
 	var k: Array = b.keys().filter(func(x): return x != "_ganz")
 	k.sort_custom(func(x, y): return b[x] > b[y])
-	return ", ".join(k.slice(0, n).map(func(x): return "%s %.1f" % [x, b[x] / 1000.0]))
+	k = k.slice(0, n) + k.slice(n).filter(func(x): return x.begins_with("neu:"))
+	return ", ".join(k.slice(0).map(func(x): return "%s %.1f" % [x, b[x] / 1000.0]))
 
 func _bericht(nm: String, wieviel := 8) -> void:
 	if bilder.is_empty(): return
@@ -179,7 +185,7 @@ func _rest() -> void:
 	await _w(8.0)
 	_bericht("ins dorf", 6)
 	main.draussen.klima.force = ""
-	_tu("regen", func(): main.set_event.rpc("regen", 40.0) if main.has_method("set_event") else null)
+	_tu("regen", func(): main.set_event("regen", 40.0))
 	await _w(20.0)
 	_bericht("regen", 8)
 	main.world_event = ""
@@ -193,8 +199,21 @@ func _rest() -> void:
 		_tu("band weg", func(): main.funktionen.bandheld.weg(main._my_id()))
 		await _w(3.0)
 		_bericht("band weg %d" % i, 4)
+	for i in 3:
+		var bh: Node = main.funktionen.bandheld
+		var n := PackedInt32Array()
+		_tu("lieder", func(): bh.lieder())
+		_tu("noten", func(): bh._noten(i))
+		n = bh._noten(i)
+		_tu("laenger %d" % n.size(), func(): bh.BN.laenger(n))
+		n = bh.BN.laenger(n)
+		_tu("packen %d" % n.size(), func(): bh.SATZ.packen(n))
+		var z: PackedByteArray = bh.SATZ.packen(n)
+		_tu("auspacken", func(): bh.SATZ.auspacken(z))
+		_tu("play_song", func(): main.play_song("x", n, "y", 0))
+		await _w(1.0)
 	for i in 2:
-		var s: Vector3 = main.station_pos["fabrik"]
+		var s: Vector3 = main.FAB_POS
 		p.global_position = main.lplan.vor(s, 5.0)
 		await _w(3.0)
 		p.global_position = s + Vector3(0, 0.5, 0)
@@ -210,3 +229,19 @@ func _rest() -> void:
 		main.day_time = fposmod(tag + i * 0.01, 1.0)
 		await _w(0.3)
 	_bericht("neuer tag", 10)
+	var l := []
+	var su := 0
+	for d in DirAccess.get_files_at("res://models"):
+		if not d.ends_with(".glb"): continue
+		var a := Time.get_ticks_usec()
+		var la = load("res://models/" + d)
+		var b := Time.get_ticks_usec()
+		var neu: bool = not main._glb_cache.has("res://models/" + d)
+		if neu: main.glb_mesh("res://models/" + d, "")
+		var c := Time.get_ticks_usec()
+		if neu:
+			l.append([c - a, d, b - a])
+			su += c - a
+		await get_tree().process_frame
+	l.sort_custom(func(x, y): return x[0] > y[0])
+	print("RKMODELLE fehlten %d von %d, zusammen %d ms: %s" % [l.size(), main._glb_cache.size(), su / 1000, ", ".join(l.slice(0, 60).map(func(x): return "%s %d(%d)" % [x[1], x[0] / 1000, x[2] / 1000]))])
