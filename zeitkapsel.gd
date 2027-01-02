@@ -86,13 +86,6 @@ func _process(delta: float) -> void:
 
 
 func _abgleich() -> void:
-	var __a := Time.get_ticks_usec()
-	_x__abgleich()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  zeitkapsel._abgleich"] = int(main.mt_log.get("  zeitkapsel._abgleich", 0)) + __k
-
-
-func _x__abgleich() -> void:
 	var soll := "%d %s" % [tag(), str(st())]
 	if soll == stand:
 		return

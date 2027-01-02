@@ -318,13 +318,6 @@ const TC_FELD := 16.0
 
 
 func _treffer_boxen(n: Node3D, alle: Array) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__treffer_boxen(n, alle)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  stationen._treffer_boxen"] = int(main.mt_log.get("  stationen._treffer_boxen", 0)) + __k
-
-
-func _x__treffer_boxen(n: Node3D, alle: Array) -> void:
 	_tc_src = alle
 	_tc_n = n
 	_tc_m = []
@@ -348,14 +341,6 @@ func _x__treffer_boxen(n: Node3D, alle: Array) -> void:
 
 
 func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
-	var __a := Time.get_ticks_usec()
-	var __r = _x__treffer(n, alle, platz)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  stationen._treffer"] = int(main.mt_log.get("  stationen._treffer", 0)) + __k
-	return __r
-
-
-func _x__treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 	var out := []
 	var welt: AABB = n.global_transform * platz
 	var np: Vector3 = n.global_position

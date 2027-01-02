@@ -162,17 +162,10 @@ func _process(delta: float) -> void:
 
 
 func _host_tick(delta: float) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__host_tick(delta)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  waechter._host_tick"] = int(main.mt_log.get("  waechter._host_tick", 0)) + __k
-
-
-func _x__host_tick(delta: float) -> void:
 	spawn_acc -= delta
-	var nz: int = main.unlocked_zone + 1
-	if spawn_acc <= 0.0 and (nz > main.MAX_ZONE or spawn_acc < -5.0 or main.zonen.ringsum_bekannt(waechter_pos(nz), Time.get_ticks_usec() + 2000)):  # erst die Orte rundherum rechnen, in Stücken
+	if spawn_acc <= 0.0:
 		spawn_acc = 4.0
+		var nz: int = main.unlocked_zone + 1
 		if nz <= main.MAX_ZONE and blockiert(nz) and _waechter_id() < 0:
 			_weiterkaempfen(main._spawn_random_special("waechter", waechter_pos(nz)), nz)
 	var wid := _waechter_id()
@@ -202,13 +195,6 @@ func sichern() -> Dictionary:
 
 ## Host: nach dem Laden geht der Kampf dort weiter, wo er war. Er heilt nicht und spielt nichts aus, bis wieder jemand vor ihm steht
 func _weiterkaempfen(id: int, nz: int) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__weiterkaempfen(id, nz)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  waechter._weiterkaempfen"] = int(main.mt_log.get("  waechter._weiterkaempfen", 0)) + __k
-
-
-func _x__weiterkaempfen(id: int, nz: int) -> void:
 	var k: Dictionary = main.prog.get("waechter_kampf", {})
 	main.prog.erase("waechter_kampf")
 	if int(k.get("z", 0)) != nz or float(k.get("hp", 0.0)) <= 0.0:
@@ -814,13 +800,6 @@ func _karten_vis() -> void:
 
 
 func _vis() -> void:
-	var __a := Time.get_ticks_usec()
-	_x__vis()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  waechter._vis"] = int(main.mt_log.get("  waechter._vis", 0)) + __k
-
-
-func _x__vis() -> void:
 	_karten_vis()
 	_schild_vis()
 	if hud and hud.get_parent() == null and main.ui_root:
@@ -1193,7 +1172,7 @@ func _selbsttest_laden() -> String:
 		if a != "alt":
 			main.prog["waechter_kampf"] = k
 		main.local_player.global_position = s.pos + Vector3(300, 1, 0)
-		spawn_acc = -6.0
+		spawn_acc = 0.0
 		_host_tick(0.01)
 		id = _waechter_id()
 		if id < 0:

@@ -41,13 +41,6 @@ func gefallen() -> bool:
 # ---------------------------------------------------------------- Reihe suchen (Host)
 
 func _lies() -> void:
-	var __a := Time.get_ticks_usec()
-	_x__lies()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  fern_domino._lies"] = int(main.mt_log.get("  fern_domino._lies", 0)) + __k
-
-
-func _x__lies() -> void:
 	var a: Array = main.prog.get("domino214", [])
 	if a.size() < 4 or punkte.size() == a.size() / 2 - 1 and Vector2(a[0], a[1]).distance_to(Vector2(punkte[0].x, punkte[0].z)) < 0.05:
 		return
@@ -74,27 +67,12 @@ func frei(p: Vector3, r := 0.0) -> bool:
 
 
 func _anfang() -> void:
-	var __a := Time.get_ticks_usec()
-	_x__anfang()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  fern_domino._anfang"] = int(main.mt_log.get("  fern_domino._anfang", 0)) + __k
-
-
-func _x__anfang() -> void:
 	var o := Vector3(snappedf(node.position.x, 0.01), 0, snappedf(node.position.z, 0.01))
 	such = {"weg": [[o, atan2(node.global_basis.z.x, node.global_basis.z.z), null]], "best": [], "n": 0, "zu": {}}
 
 
 ## Ein Schritt: vom letzten Punkt aus den besten freien nächsten nehmen, sonst zurück. true = fertig
 func _such_schritt() -> bool:
-	var __a := Time.get_ticks_usec()
-	var __r = _x__such_schritt()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  fern_domino._such_schritt"] = int(main.mt_log.get("  fern_domino._such_schritt", 0)) + __k
-	return __r
-
-
-func _x__such_schritt() -> bool:
 	such.n += 1
 	var weg: Array = such.weg
 	if weg.is_empty() or such.n > 900:
@@ -163,15 +141,16 @@ func _baeume(a: Vector3, b: Vector3) -> PackedInt32Array:
 
 func _reihe_roden() -> void:
 	gerodet_reihe = int(main.season)
+	var ids := PackedInt32Array()
 	for i in punkte.size():
-		if i >= punkte.size():
-			return
-		var ids := _baeume(punkte[i], punkte[i + 1] if i + 1 < punkte.size() else gong_p)
-		if not ids.is_empty():
-			for t in ids:
-				main.t_state[t] = 2
-			main.set_tree_states.rpc(ids, 2)
-		await get_tree().process_frame  # jedes Bild ein Stein, am Stück waren es 30 ms
+		for t in _baeume(punkte[i], punkte[i + 1] if i + 1 < punkte.size() else gong_p):
+			if not t in ids:
+				ids.append(t)
+	if ids.is_empty():
+		return
+	for i in ids:
+		main.t_state[i] = 2
+	main.set_tree_states.rpc(ids, 2)
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -186,15 +165,15 @@ func host(_delta: float) -> void:
 			return
 		if such.is_empty():
 			_anfang()
-		if not such.weg.is_empty() and not main.zonen.ringsum_bekannt(such.weg.back()[0], Time.get_ticks_usec() + 2000):
-			return
-		if _such_schritt():
-			var l := []
-			for p in such.best:
-				l.append_array([snappedf(p.x, 0.01), snappedf(p.z, 0.01)])
-			main.prog["domino214"] = l if l.size() > 4 else [0.0, 0.0]
-			main.sync_prog.rpc(main.prog)
-			such = {}
+		for i in 2:
+			if _such_schritt():
+				var l := []
+				for p in such.best:
+					l.append_array([snappedf(p.x, 0.01), snappedf(p.z, 0.01)])
+				main.prog["domino214"] = l if l.size() > 4 else [0.0, 0.0]
+				main.sync_prog.rpc(main.prog)
+				such = {}
+				break
 	_lies()
 	if punkte.is_empty():
 		return
@@ -222,13 +201,6 @@ func dauer() -> float:
 
 
 func aufbau() -> void:
-	var __a := Time.get_ticks_usec()
-	_x_aufbau()
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in main: main.mt_log["  fern_domino.aufbau"] = int(main.mt_log.get("  fern_domino.aufbau", 0)) + __k
-
-
-func _x_aufbau() -> void:
 	staemme = []
 	if not multiplayer.is_server():
 		_lies()

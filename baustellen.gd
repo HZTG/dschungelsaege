@@ -410,7 +410,6 @@ func _wiese() -> void:
 	if main.draussen == null or main.draussen.megawelt.laube == null:
 		ohne.append("BlattLaube")
 	var plan: Dictionary = LP.PLAN.duplicate(true)
-	wiese_aufgaben = wiese_aufgaben.filter(func(a): return not WorkerThreadPool.is_task_completed(a) or WorkerThreadPool.wait_for_task_completion(a) != OK)  # Fertige abholen
 	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
 		var bild: Image = LP.maske_bild(ohne, plan)
 		(func(): main.boden_mat.set_shader_parameter("lager", ImageTexture.create_from_image(bild))).call_deferred()))

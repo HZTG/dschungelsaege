@@ -646,7 +646,6 @@ var t_pos := PackedVector2Array()
 var t_zone := PackedByteArray()      # 0 = Ewiger Hain
 var t_size := PackedByteArray()
 var t_rot := PackedFloat32Array()
-var hain_ids := PackedInt32Array()  # Bäume vom Hain und den Inseln: beim Öffnen einer Zone alle 222 000 durchzugehen hielt das Bild 40 ms an
 var t_hp := PackedFloat32Array()
 var t_state := PackedByteArray()     # 0 steht, 1 Stumpf, 2 weg (Platz fuer Bossbaum)
 var chunk_trees := {}                # Vector2i -> PackedInt32Array
@@ -953,10 +952,6 @@ func _ready() -> void:
 			var tag2: Node = load("res://tage_zweit.gd").new()
 			tag2.main = self
 			add_child(tag2)
-		elif arg.begins_with("--ruckelmess"):  # was hält ein Bild an? (ruckelmess.gd)
-			var rm: Node = load("res://ruckelmess.gd").new()
-			rm.main = self
-			add_child(rm)
 		elif arg == "--seltenzwei":  # Update 223: Boss in alter Zone, Hutjagd, Wurzelhaken und Stumpf-Sitz zu zweit
 			var se2: Node = load("res://selten_zweit.gd").new()
 			se2.main = self
@@ -2826,19 +2821,12 @@ func _blocked(p: Vector3, z: int, pflanzen := false) -> bool:
 
 ## Mauer am Rand der freien Zonen und Laster in jeder freien Zone
 func _rebuild_zone_stuff(uz: int) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__rebuild_zone_stuff(uz)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main._rebuild_zone_stuff"] = int(self.mt_log.get("  main._rebuild_zone_stuff", 0)) + __k
-
-
-func _x__rebuild_zone_stuff(uz: int) -> void:
 	if uz == built_zone:
 		return
 	built_zone = uz
 	get_tree().create_timer(4.0).timeout.connect(func():  # während alle feiern: der Platz der Waldleute drei Zonen weiter, sonst hielt das später beim Laufen das Bild an
 		if funktionen:
-			funktionen.zonenleute.ort_vorab(mini(MAX_ZONE, uz + 3)))
+			funktionen.zonenleute.ort(mini(MAX_ZONE, uz + 3)))
 	if wall_holder:
 		wall_holder.queue_free()
 	if truck_holder:
@@ -2863,17 +2851,9 @@ func _x__rebuild_zone_stuff(uz: int) -> void:
 
 
 const HECKE_BLOCK := 12  # Stücke zu 6 m
-const HECKE_WEIT := 120.0  # so weit weg (Mitte vom Block) reicht das einfache Modell
 
 
 func _build_wall(r: float, color: Color, parent: Node) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__build_wall(r, color, parent)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main._build_wall"] = int(self.mt_log.get("  main._build_wall", 0)) + __k
-
-
-func _x__build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 50: die Mauer folgt dem krummen Zonenrand (r = Zonen-Abstand)
 	var stellen: Array = preload("res://zonentor.gd").hecke(self, r, draussen.wald.tor if draussen else null)
 	var n := stellen.size()
@@ -2901,10 +2881,9 @@ func _x__build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 88 (Adrian: "Die Hecke muss schöner sein"): sichtbar ist eine echte Dschungel-Hecke (art/hecke.py),
 	# drei Varianten, Laub in der Farbe der naechsten Zone. Die Kollision bleibt die 7 m hohe Box.
 	var vars: Array = []
-	for v in 6:  # 0 bis 2 genau, 3 bis 5 für weit weg und fürs Handy: Klötze ohne Kanten, ein Viertel der Dreiecke
-		var hm: Mesh = glb_mesh("res://models/hecke.glb", "Hecke%d" % v) if v < 3 else glb_mesh("res://models/hecke_weit.glb", "HeckeWeit%d" % (v - 3))
+	for v in 3:
+		var hm: Mesh = glb_mesh("res://models/hecke_weit.glb" if mobile else "res://models/hecke.glb", ("HeckeWeit%d" if mobile else "Hecke%d") % v)  # Handy: Klötze ohne Kanten, ein Viertel der Dreiecke
 		if hm == null:
-			vars.clear()
 			break
 		hm = hm.duplicate()
 		for si in hm.get_surface_count():
@@ -2932,25 +2911,20 @@ func _x__build_wall(r: float, color: Color, parent: Node) -> void:
 		var seg := p0.distance_to(p1) + 0.6
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
-		stuecke.get_or_add([i / HECKE_BLOCK, i % 3], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
+		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
 	for b in stuecke:
-		for weit in [true] if mobile else [false, true]:
-			var vm := MultiMesh.new()
-			vm.transform_format = MultiMesh.TRANSFORM_3D
-			vm.mesh = vars[b[1] + (3 if weit else 0)]
-			vm.instance_count = stuecke[b].size()
-			for k in stuecke[b].size():
-				vm.set_instance_transform(k, stuecke[b][k])
-			var vi := MultiMeshInstance3D.new()
-			vi.multimesh = vm
-			vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			if mobile:
-				vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
-			elif weit:  # die Hecken bis zum Horizont waren ein Drittel aller Dreiecke im Bild
-				vi.visibility_range_begin = HECKE_WEIT
-			else:
-				vi.visibility_range_end = HECKE_WEIT
-			parent.add_child(vi)
+		var vm := MultiMesh.new()
+		vm.transform_format = MultiMesh.TRANSFORM_3D
+		vm.mesh = vars[b[1]]
+		vm.instance_count = stuecke[b].size()
+		for k in stuecke[b].size():
+			vm.set_instance_transform(k, stuecke[b][k])
+		var vi := MultiMeshInstance3D.new()
+		vi.multimesh = vm
+		vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mobile:
+			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
+		parent.add_child(vi)
 
 
 func _build_hain() -> void:
@@ -3193,10 +3167,6 @@ func _build_trees() -> void:
 	if not OS.has_feature("template") or not _baumliste_lesen():  # beim Entwickeln immer frisch rechnen
 		_baeume_rechnen()
 		hp_alt = _hp_tabelle()
-	hain_ids.clear()
-	for i in t_zone.size():
-		if t_zone[i] == 0 or t_zone[i] > MAX_ZONE:
-			hain_ids.append(i)
 	print("Bäume: ", t_pos.size(), "  ms: ", Time.get_ticks_msec() - t_start)
 
 
@@ -3556,28 +3526,20 @@ func wobble_tree(i: int) -> void:
 
 ## Baut die Bloecke in Sichtweite nach und nach (damit der Start schnell geht)
 func _stream_chunks(delta: float) -> void:
-	var __t := Time.get_ticks_usec()
 	chunk_acc -= delta
-	__t = _mt("_stream_chunks:chunk_accdelta", __t)
 	if chunk_acc > 0.0:
 		_block_bauen()
 		if mobile:
 			tempo.baeume(Vector3.ZERO, false)
 		return
 	chunk_acc = 0.15
-	__t = _mt("_stream_chunks:chunk_acc015", __t)
 	var cam := get_viewport().get_camera_3d()
-	__t = _mt("_stream_chunks:varcamget_viewportget_came", __t)
 	var cp: Vector3 = cam.global_position if cam else (local_player.global_position if local_player else SPAWN)
-	__t = _mt("_stream_chunks:varcpVector3camglobal_posi", __t)
 	if mobile:
 		tempo.baeume(cp, true)
 	var c := Vector2i(floori(cp.x / CHUNK), floori(cp.z / CHUNK))
-	__t = _mt("_stream_chunks:varcVector2iflooricpxCHUNK", __t)
 	var rad := int(ceil((vis_r + 20.0) / CHUNK))
-	__t = _mt("_stream_chunks:varradintceilvis_r200CHUNK", __t)
 	var todo := []
-	__t = _mt("_stream_chunks:vartodo", __t)
 	for dx in range(-rad, rad + 1):
 		for dz in range(-rad, rad + 1):
 			var k := c + Vector2i(dx, dz)
@@ -3586,20 +3548,14 @@ func _stream_chunks(delta: float) -> void:
 				if d < vis_r + CHUNK:
 					todo.append([d, k])
 	todo.sort_custom(func(a, b): return a[0] < b[0])
-	__t = _mt("_stream_chunks:todosort_customfuncabretur", __t)
 	block_todo = todo
-	__t = _mt("_stream_chunks:block_todotodo", __t)
 	pflanz_todo = []
-	__t = _mt("_stream_chunks:pflanz_todo", __t)
 	_drop_far_chunks(cp)
-	__t = _mt("_stream_chunks:_drop_far_chunkscp", __t)
 	# Update 49: Pflanzen in der Naehe bauen, weit entfernte Bloecke wieder wegwerfen (riesige Karte)
 	if unterholz == null or not plants_root.visible:  # Runde 201: auf der einfachsten Stufe unsichtbar, vorher wurden sie trotzdem gebaut
 		return
 	var prad := int(ceil(PLANT_R / CHUNK))
-	__t = _mt("_stream_chunks:varpradintceilPLANT_RCHUNK", __t)
 	var ptodo := []
-	__t = _mt("_stream_chunks:varptodo", __t)
 	for dx in range(-prad, prad + 1):
 		for dz in range(-prad, prad + 1):
 			var k := c + Vector2i(dx, dz)
@@ -3609,9 +3565,7 @@ func _stream_chunks(delta: float) -> void:
 			if d < PLANT_R and _dist_c(Vector3((k.x + 0.5) * CHUNK, 0, (k.y + 0.5) * CHUNK)) < ZR[MAX_ZONE] + CHUNK:
 				ptodo.append([d, k])
 	ptodo.sort_custom(func(a, b): return a[0] < b[0])
-	__t = _mt("_stream_chunks:ptodosort_customfuncabretu", __t)
 	pflanz_todo = ptodo
-	__t = _mt("_stream_chunks:pflanz_todoptodo", __t)
 
 
 var block_todo := []
@@ -3753,13 +3707,6 @@ func _special_size(type: String) -> Vector2:
 
 
 func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp: float) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__make_special(id, type, boss, pos, mx, hp)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main._make_special"] = int(self.mt_log.get("  main._make_special", 0)) + __k
-
-
-func _x__make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp: float) -> void:
 	var sz := _special_size(type)
 	var r := sz.x
 	var h := sz.y
@@ -4288,14 +4235,6 @@ func _besonderer_frei(pos: Vector3, luft: float, z: int) -> bool:
 
 
 func _spawn_random_special(type: String, near := Vector3.INF) -> int:
-	var __a := Time.get_ticks_usec()
-	var __r = _x__spawn_random_special(type, near)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main._spawn_random_special"] = int(self.mt_log.get("  main._spawn_random_special", 0)) + __k
-	return __r
-
-
-func _x__spawn_random_special(type: String, near := Vector3.INF) -> int:
 	var r := _special_size(type).x
 	var luft := r + (7.0 if type == "boss" else 3.0)
 	var pos := near
@@ -6352,7 +6291,6 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 
 
 func _process(delta: float) -> void:
-	var __t := Time.get_ticks_usec()
 	if mobile and menues and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
 		tempo.sparen(delta)
 	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
@@ -6361,89 +6299,61 @@ func _process(delta: float) -> void:
 		else:
 			_auto_quali(delta, get_window().has_focus())
 	_maus_in_ruhe()
-	__t = _mt("_process:_maus_in_ruhe", __t)
 	_band_anim(delta)
-	__t = _mt("_process:_band_animdelta", __t)
 	var ruhe: RefCounted = funktionen.bandheld.ruhe if funktionen else null
-	__t = _mt("_process:varruheRefCountedfunktione", __t)
 	if ruhe:  # Runde 208: solange ich in der Band spiele, kommt der Rest nur ab und zu dran
 		delta = ruhe.main_dran(delta)
 		if delta < 0.0:
 			return
 	var band_ruhe: bool = ruhe != null and ruhe.an
-	__t = _mt("_process:varband_ruheboolruhenullan", __t)
 	price_acc += delta
-	__t = _mt("_process:price_accdelta", __t)
 	if price_acc > 1.0:
 		price_acc = 0.0
 		_update_price_board()
 	_altar_tick(delta)
-	__t = _mt("_process:_altar_tickdelta", __t)
 	if saw_blade:
 		saw_blade.rotate_z(-delta * (30.0 if saw_busy > 0.0 else 9.0))
 		saw_busy = maxf(0.0, saw_busy - delta)
 	if water_wheel:
 		water_wheel.rotate_x(-delta * 1.2)
 	day_time = fmod(day_time + delta / DAY_SECONDS, 1.0)
-	__t = _mt("_process:day_timefmodday_timedeltaD", __t)
 	if in_game:
 		_workers_visual(get_process_delta_time())
 	licht_dt += delta
-	__t = _mt("_process:licht_dtdelta", __t)
 	if licht_dt >= (ruhe.HIMMEL_S if band_ruhe else (0.25 if int(cfg.quality) > 0 else (0.4 if unwetter.wandelt() else 1.0)) if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > (0.02 if band_ruhe else 0.001):  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
 		_update_daylight()
 		licht_dt = 0.0
 	_feuer_flackern()
-	__t = _mt("_process:_feuer_flackern", __t)
 	if mobile and in_game and (tempo.probe > 0 or DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty()):
 		tempo.takten(delta)
 	_parrot_visuals(delta)
-	__t = _mt("_process:_parrot_visualsdelta", __t)
 	_fish_tick(delta)
-	__t = _mt("_process:_fish_tickdelta", __t)
 	_geheim_tick(delta)
-	__t = _mt("_process:_geheim_tickdelta", __t)
 	_camp2_tick(delta)
-	__t = _mt("_process:_camp2_tickdelta", __t)
 	_rollen_tick(delta)
-	__t = _mt("_process:_rollen_tickdelta", __t)
 	_posten_tick(delta)
-	__t = _mt("_process:_posten_tickdelta", __t)
 	_squirrels_tick(delta)
-	__t = _mt("_process:_squirrels_tickdelta", __t)
 	_erf_tick(delta)
-	__t = _mt("_process:_erf_tickdelta", __t)
 	if compass and in_game and not band_ruhe and (not mobile or _kompass_neu(delta)):
 		compass.queue_redraw()
 	_heat_tick(delta)
-	__t = _mt("_process:_heat_tickdelta", __t)
 	_lan_tick(delta)
-	__t = _mt("_process:_lan_tickdelta", __t)
 	if not band_ruhe:
 		_stream_chunks(delta)
 		_update_bodies(delta)
 	_footprints_tick()
-	__t = _mt("_process:_footprints_tick", __t)
 	_update_pings()
-	__t = _mt("_process:_update_pings", __t)
 	_animate_menu(delta)
-	__t = _mt("_process:_animate_menudelta", __t)
 	_animate_sloth(delta)
-	__t = _mt("_process:_animate_slothdelta", __t)
 	_combo_tick(delta)
-	__t = _mt("_process:_combo_tickdelta", __t)
 	_animate_fab(delta)
-	__t = _mt("_process:_animate_fabdelta", __t)
 	_animate_ship(delta)
-	__t = _mt("_process:_animate_shipdelta", __t)
 	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
 		play_sfx("bird", local_player.global_position + Vector3(randf_range(-25, 25), 8, randf_range(-25, 25)), -6.0, randf_range(0.8, 1.3))
 	var acam := get_viewport().get_camera_3d()
-	__t = _mt("_process:varacamget_viewportget_cam", __t)
 	if mobile and acam:
 		formen_handy.lampen_takt(acam.global_position)
 	affen_bild += 1
-	__t = _mt("_process:affen_bild1", __t)
 	for m in monkeys:  # Update 129: weit weg nicht animieren, mittel nur jedes 3. Bild (75 Affen kosteten jedes Bild fast 1 ms)
 		var ad: float = acam.global_position.distance_to(m.vis.global_position) if acam and is_instance_valid(m.vis) and m.vis.is_inside_tree() else 0.0
 		if ad > 45.0:
@@ -6457,19 +6367,12 @@ func _process(delta: float) -> void:
 		else:
 			_animate_monkey(m, delta)
 	_ents_anim(delta)
-	__t = _mt("_process:_ents_animdelta", __t)
 	_koenig_anim(delta)
-	__t = _mt("_process:_koenig_animdelta", __t)
 	_radio_out_tick()
-	__t = _mt("_process:_radio_out_tick", __t)
 	_jz_tick(delta)
-	__t = _mt("_process:_jz_tickdelta", __t)
 	_insel_tick(delta)
-	__t = _mt("_process:_insel_tickdelta", __t)
 	_mine_tick(delta)
-	__t = _mt("_process:_mine_tickdelta", __t)
 	var mp := multiplayer.multiplayer_peer
-	__t = _mt("_process:varmpmultiplayermultiplaye", __t)
 	if not in_game or mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
 	if multiplayer.is_server():
@@ -6477,16 +6380,12 @@ func _process(delta: float) -> void:
 	elif world_event != "":  # auch bei Gästen läuft die Zeit: davon hängt die Finsternis ab
 		event_left = maxf(0.0, event_left - delta)
 	_local_auto(delta)
-	__t = _mt("_process:_local_autodelta", __t)
 	hud_acc += delta
-	__t = _mt("_process:hud_accdelta", __t)
 	if not band_ruhe and (not mobile or hud_acc >= 0.05):  # Handy: 20-mal pro Sekunde genügt, das war ein Viertel der Skript-Zeit
 		_update_hud(hud_acc)
 		hud_acc = 0.0
 	overlay_acc += delta
-	__t = _mt("_process:overlay_accdelta", __t)
 	_build_tick()
-	__t = _mt("_process:_build_tick", __t)
 	# Update 39 (Adrian: Klicks kamen nicht oder zu spaet an): nicht mitten im Klick neu bauen und seltener
 	# Adrian 18:15 (wieder): Klicks gingen verloren. Jetzt wird nie umgebaut, solange die Maus auf einem Knopf ist oder sich gerade bewegt
 	if overlay_jetzt and overlay_kind != "" and overlay_kind != "einstellungen" and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Time.get_ticks_msec() - last_click_ms > 120:
@@ -6510,26 +6409,19 @@ var hud_acc := 0.0
 
 
 func _update_hud(delta: float) -> void:
-	var __t := Time.get_ticks_usec()
 	var me := _my_id()
-	__t = _mt("_update_hud:varme_my_id", __t)
 	shown_money = lerpf(shown_money, money, minf(1.0, delta * 9.0))  # Zaehler rollt hoch
-	__t = _mt("_update_hud:shown_moneylerpfshown_mone", __t)
 	if absf(shown_money - money) < 0.5 or absf(shown_money - money) > absf(money) * 3.0 + 1e6:
 		shown_money = money
 	money_label.text = fmt(shown_money)
-	__t = _mt("_update_hud:money_labeltextfmtshown_mo", __t)
 	if hud_coin and money > hud_money_shown * 1.002 + 1.0:  # Muenze huepft bei Einnahmen
 		hud_coin.pivot_offset = hud_coin.size * 0.5
 		var tw := hud_coin.create_tween()
 		tw.tween_property(hud_coin, "scale", Vector2(1.35, 1.35), 0.08)
 		tw.tween_property(hud_coin, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 	hud_money_shown = money
-	__t = _mt("_update_hud:hud_money_shownmoney", __t)
 	bag_bar.max_value = bag_cap()
-	__t = _mt("_update_hud:bag_barmax_valuebag_cap", __t)
 	bag_bar.value = carry.get(me, 0)
-	__t = _mt("_update_hud:bag_barvaluecarrygetme0", __t)
 	if xp_bar:
 		var lv := int(prog.get("lvl", 0))
 		xp_label.text = str(lv + 1)
@@ -6537,11 +6429,8 @@ func _update_hud(delta: float) -> void:
 		xp_bar.value = float(prog.get("xp", 0.0))
 	# Update 84: links oben nur noch Geld, Rucksack, Level und aktive Boni. Zone + Uhr stehen klein oben rechts.
 	bag_lbl.text = "%d/%d" % [carry.get(me, 0), bag_cap()] + ("  ·  %s" % fmt(float(carry_val.get(me, 0.0)) * mill_mult() * money_mult()) if int(carry.get(me, 0)) > 0 else "")
-	__t = _mt("_update_hud:bag_lbltextddcarrygetme0ba", __t)
 	var t := ""
-	__t = _mt("_update_hud:vart", __t)
 	var bonus := []
-	__t = _mt("_update_hud:varbonus", __t)
 	if is_night():
 		bonus.append("Nachtschicht +50%")
 	if double_until > 0.0:
@@ -6552,13 +6441,9 @@ func _update_hud(delta: float) -> void:
 	if not bonus.is_empty():
 		t = ", ".join(bonus)
 	hud.text = t
-	__t = _mt("_update_hud:hudtextt", __t)
 	hud.visible = false  # Update 84: Boni zeigt hud2.gd als Symbole
-	__t = _mt("_update_hud:hudvisiblefalseUpdate84Bon", __t)
 	_update_goal()
-	__t = _mt("_update_hud:_update_goal", __t)
 	var info := ("%s · %s" % [_wo_text(), _clock()]).trim_prefix(" · ")
-	__t = _mt("_update_hud:varinfoss_wo_text_clocktri", __t)
 	if players_node.get_child_count() > 1:
 		info += "   ·   " + tr("%d Spieler" % players_node.get_child_count())
 	if cfg.show_fps:
@@ -6576,19 +6461,13 @@ func _update_hud(delta: float) -> void:
 				info = _clock() if mobile else "%s · %s" % [_wo_text(), _clock().left(9)]  # lieber ohne Wetter als ohne Ort
 				info = info.trim_prefix(" · ")
 	info_label.text = info
-	__t = _mt("_update_hud:info_labeltextinfo", __t)
 	aim_label.text = aim_text if not build_mode else ""
-	__t = _mt("_update_hud:aim_labeltextaim_textifnot", __t)
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
-	__t = _mt("_update_hud:aim_labelvisiblein_gameand", __t)
 	var fgr := 19 if build_mode else 26
-	__t = _mt("_update_hud:varfgr19ifbuild_modeelse26", __t)
 	if prompt_label.get_theme_font_size("font_size") != fgr:  # Update 129: nur bei Änderung (löst sonst jedes Bild eine Neuberechnung aus)
 		prompt_label.add_theme_font_size_override("font_size", fgr)
 	_build_bar_tick()
-	__t = _mt("_update_hud:_build_bar_tick", __t)
 	ziel_takt -= delta
-	__t = _mt("_update_hud:ziel_taktdelta", __t)
 	if build_mode:
 		prompt_label.text = build_hint()
 	elif ziel_takt <= 0.0 and (not mobile or ziel_takt < -0.4 or interact.bewegt() and (ziel_takt < -0.12 or interact.vorab_offen.is_empty())):  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
@@ -7448,13 +7327,6 @@ func kicked(msg: String) -> void:
 
 
 func _send_team(to: int, msg: String) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__send_team(to, msg)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main._send_team"] = int(self.mt_log.get("  main._send_team", 0)) + __k
-
-
-func _x__send_team(to: int, msg: String) -> void:
 	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies, blades, talents, season, season_earned]
 	if to == 0:
 		if funktionen and msg != "":
@@ -7468,13 +7340,6 @@ func _x__send_team(to: int, msg: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func sync_team(data: Array, msg: String) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_sync_team(data, msg)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main.sync_team"] = int(self.mt_log.get("  main.sync_team", 0)) + __k
-
-
-func _x_sync_team(data: Array, msg: String) -> void:
 	if data.size() < 9:
 		return
 	if msg != "" and Time.get_ticks_msec() - last_click_ms < 2500:
@@ -7495,8 +7360,8 @@ func _x_sync_team(data: Array, msg: String) -> void:
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
-		for i in hain_ids:
-			if t_state[i] == 0:
+		for i in t_pos.size():
+			if (t_zone[i] == 0 or t_zone[i] > MAX_ZONE) and t_state[i] == 0:
 				t_hp[i] = tree_max_hp(i)
 	_rebuild_zone_stuff(zone)
 	magnet_level = clampi(int(data[5]), 0, 10)
@@ -7806,13 +7671,6 @@ func set_tree_hp(idx: int, hp: float) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func set_tree_states(ids: PackedInt32Array, st: int) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_set_tree_states(ids, st)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main.set_tree_states"] = int(self.mt_log.get("  main.set_tree_states", 0)) + __k
-
-
-func _x_set_tree_states(ids: PackedInt32Array, st: int) -> void:
 	for i in ids:
 		if i >= 0 and i < t_pos.size():
 			t_state[i] = st
@@ -7822,13 +7680,6 @@ func _x_set_tree_states(ids: PackedInt32Array, st: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func fell_tree(idx: int, dir: Vector3) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_fell_tree(idx, dir)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main.fell_tree"] = int(self.mt_log.get("  main.fell_tree", 0)) + __k
-
-
-func _x_fell_tree(idx: int, dir: Vector3) -> void:
 	if idx < 0 or idx >= t_pos.size():
 		return
 	t_state[idx] = 0
@@ -7871,13 +7722,6 @@ func regrow(idx: int) -> void:
 ## Fuer Neue: welche Baeume schon weg oder angehauen sind
 @rpc("authority", "call_local", "reliable")
 func sync_forest(ids: PackedInt32Array, st: PackedByteArray, dids: PackedInt32Array, dhp: PackedFloat32Array) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_sync_forest(ids, st, dids, dhp)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main.sync_forest"] = int(self.mt_log.get("  main.sync_forest", 0)) + __k
-
-
-func _x_sync_forest(ids: PackedInt32Array, st: PackedByteArray, dids: PackedInt32Array, dhp: PackedFloat32Array) -> void:
 	for k in mini(ids.size(), st.size()):
 		var i := ids[k]
 		if i >= 0 and i < t_pos.size():
@@ -8619,9 +8463,7 @@ func sync_temples(r: PackedByteArray) -> void:
 # ---------------------------------------------------------------- Host-Takt: Affen, Fruechte, Speichern
 
 func _server_tick(delta: float) -> void:
-	var __t := Time.get_ticks_usec()
 	autosave_acc += delta
-	__t = _mt("_server_tick:autosave_accdelta", __t)
 	if autosave_acc >= netzwelt.speicher_takt(multiplayer.get_peers().size()) and not funktionen.bandheld.ruhe.wartet(autosave_acc):
 		autosave_acc = 0.0
 		save_game()
@@ -8630,13 +8472,11 @@ func _server_tick(delta: float) -> void:
 		if double_until == 0.0:
 			_send_team(0, "Doppeltes Geld ist vorbei.")
 	stats_acc += delta
-	__t = _mt("_server_tick:stats_accdelta", __t)
 	if stats_acc > 3.0:
 		stats_acc = 0.0
 		sync_stats.rpc(stats)
 		_send_team(0, "")
 	fruit_acc += delta
-	__t = _mt("_server_tick:fruit_accdelta", __t)
 	if fruit_acc > 6.0:  # ab und zu liegt Obst unter Baeumen
 		fruit_acc = 0.0
 		var fruits := 0
@@ -8651,34 +8491,21 @@ func _server_tick(delta: float) -> void:
 					_server_spawn_drop(tree_pos(i) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), "gold" if r < 0.03 else ("melone" if r < 0.4 else "kokos"), 0)
 					break
 	_specials_tick(delta)
-	__t = _mt("_server_tick:_specials_tickdelta", __t)
 	_koenig_tick(delta)
-	__t = _mt("_server_tick:_koenig_tickdelta", __t)
 	ereignisse.tick(delta)
-	__t = _mt("_server_tick:ereignissetickdelta", __t)
 	_event_tick(delta)
-	__t = _mt("_server_tick:_event_tickdelta", __t)
 	_parrot_tick(delta)
-	__t = _mt("_server_tick:_parrot_tickdelta", __t)
 	_interest_tick(delta)
-	__t = _mt("_server_tick:_interest_tickdelta", __t)
 	_track_money()
-	__t = _mt("_server_tick:_track_money", __t)
 	_fab_tick(delta)
-	__t = _mt("_server_tick:_fab_tickdelta", __t)
 	_market_tick(delta)
-	__t = _mt("_server_tick:_market_tickdelta", __t)
 	_workers_tick(delta)
-	__t = _mt("_server_tick:_workers_tickdelta", __t)
 	_ship_tick(delta)
-	__t = _mt("_server_tick:_ship_tickdelta", __t)
 	monkey_acc += delta
-	__t = _mt("_server_tick:monkey_accdelta", __t)
 	while monkey_acc >= 0.05:
 		monkey_acc -= 0.05
 		_affen_schritt()
 	monkey_send_acc += delta
-	__t = _mt("_server_tick:monkey_send_accdelta", __t)
 	if monkey_send_acc >= 0.1:
 		monkey_send_acc = 0.0
 		var nr := PackedByteArray()
@@ -10043,13 +9870,6 @@ func sync_market(m: Array, h: Array) -> void:
 
 
 func _set_carry_list(peer: int, lst: Array) -> void:
-	var __a := Time.get_ticks_usec()
-	_x__set_carry_list(peer, lst)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main._set_carry_list"] = int(self.mt_log.get("  main._set_carry_list", 0)) + __k
-
-
-func _x__set_carry_list(peer: int, lst: Array) -> void:
 	carry_list[peer] = lst
 	var v := 0.0
 	for l in lst:
@@ -15879,13 +15699,6 @@ func confetti_at(pos: Vector3) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func sync_prog(d: Dictionary) -> void:
-	var __a := Time.get_ticks_usec()
-	_x_sync_prog(d)
-	var __k := Time.get_ticks_usec() - __a
-	if __k > 800 and "mt_log" in self: self.mt_log["  main.sync_prog"] = int(self.mt_log.get("  main.sync_prog", 0)) + __k
-
-
-func _x_sync_prog(d: Dictionary) -> void:
 	prog = d
 	boni_frisch()
 	if Time.get_ticks_msec() - last_click_ms < 2500:
@@ -20075,16 +19888,10 @@ func _fill_erfolge() -> void:
 	var done: Array = prog.get("erf", [])
 	overlay_title.text = "ERFOLGE  %d / %d" % [done.size(), ERFOLGE.size()]
 	var grid: GridContainer = guistil.raster(overlay_body, 3)
-	var n := 0
 	for nur in [true, false]:  # geschaffte zuerst
 		for e in ERFOLGE:
 			var got: bool = e[0] in done
 			if got == nur:
-				n += 1
-				if n > 15 and n % 5 == 0:  # was unter dem Rand liegt, kommt in den nächsten Bildern: alle auf einmal hielten das Bild 0,1 s an
-					await get_tree().process_frame
-					if not is_instance_valid(grid) or grid.is_queued_for_deletion():
-						return
 				var c: PanelContainer = guistil.kachel(grid, "", guistil.GOLD, ("✓ " if got else "") + e[1], e[2], [], "card_max" if got else "card_off")
 				c.custom_minimum_size.x = 270
 
@@ -24562,10 +24369,3 @@ func _blick_module() -> Array:
 	return [beute, tutor, laster, berufe, hmarkt, holz2, stationen, regal, holzhof, affen, koehlerei, campleben, schmiede2,
 		welt6, industrie, totems, spiel, haus, forst, funktionen, draussen, bauwerk, meinbaum, werkbank2, tbaum, dorf,
 		schrank, sbau, kunden, welt3, wz2, schleichen, begegnung, waechter, feste, minen2, werkstatt, geschichten, tiere, finale]
-
-
-var mt_log := {}
-func _mt(n: String, ab: int) -> int:
-	var j := Time.get_ticks_usec()
-	if j - ab > 1500: mt_log["  " + n] = int(mt_log.get("  " + n, 0)) + j - ab
-	return Time.get_ticks_usec()

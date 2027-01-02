@@ -386,10 +386,6 @@ func _welt_aufraeumen() -> void:
 		if main.funktionen:
 			main.funktionen.zonenleute.ort(z)
 		await get_tree().process_frame
-	if main.funktionen:
-		main.funktionen.camptiere.tapir_ort()
-		if not main.mobile:
-			main.funktionen.natur.buch.schriften()
 	main.perf_us = main.netze.SCHRITT_EILIG_HANDY if main.mobile else main.netze.SCHRITT_EILIG  # vor dem Warten: ein Durchgang aus dem Menü läuft sonst mit 1,5 ms je Bild zu Ende
 	while main.perf_laeuft:
 		await get_tree().process_frame
