@@ -286,6 +286,26 @@ func _klemmen() -> void:
 			n.queue_free()
 		await _warte(0.5)
 
+	# Update 225: auf den Kanten eines engen Schachts hängen, kein Boden und kein Sprung
+	var lo: Vector3 = main._flat(la[0]) + vor * 7.0
+	var schacht := []
+	for w in 4:
+		var dr := Basis(Vector3.UP, w * PI / 2.0)
+		schacht.append(_mauer(lo + dr * Vector3(0.3, 0.5, 0.65), Vector3(1.3, 1.0, 0.6) if w % 2 == 0 else Vector3(0.6, 1.0, 1.3)))
+	lp.velocity = Vector3.ZERO
+	lp.global_position = lo + Vector3(0, 0.95, 0)
+	var tief := 0.0
+	Input.action_press("move_forward")
+	var zeit := 0.0
+	while zeit < 7.0 and main._flat(lp.global_position - lo).length() < 0.9:
+		await get_tree().process_frame
+		zeit += get_process_delta_time()
+		tief = minf(tief, lp.velocity.y)
+	Input.action_release("move_forward")
+	_meld("Klemmen, im Schacht hängen", zeit < 7.0, "frei nach %.1f s, Fall %.0f" % [zeit, tief])
+	for m in schacht:
+		m.queue_free()
+
 
 # 3) füttern und streicheln
 
@@ -539,7 +559,10 @@ func _umwege() -> void:
 	var st: Vector3 = main.campschmuck.stall        # Hennen laufen nur, wenn man in der Nähe ihres Stalls ist
 	var huhn: Array = main.station_pos.keys().filter(func(k): return not k in ["schreinerei", "schmiede"])
 	huhn.sort_custom(func(x, y): return main.station_pos[x].distance_to(st) < main.station_pos[y].distance_to(st))
-	for h in ["schreinerei", "schmiede"] + huhn.slice(0, 2):
+	var hennen := 0
+	for h in ["schreinerei", "schmiede"] + huhn:
+		if hennen == 2:
+			break
 		var c: Vector3 = main.station_pos.get(h, main.LP.station(h))
 		main.local_player.global_position = _boden(c + Vector3(0, 0, 12))
 		await _warte(2.0)
@@ -549,8 +572,10 @@ func _umwege() -> void:
 			if not ab.is_empty():
 				break
 		if ab.is_empty():
-			_meld("Umweg bei " + h, false, "keine Strecke")
+			if not h in huhn:   # für die Hennen gibt es genug andere Häuser
+				_meld("Umweg bei " + h, false, "keine Strecke")
 			continue
+		hennen += int(h in huhn)
 		await _daneben(ab)
 		var ziel: Vector3 = ab[1]
 		if h == "schreinerei" and not main.kunden.figs.is_empty():

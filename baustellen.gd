@@ -804,6 +804,12 @@ func _viele(n: Node3D, mesh: String, xfs: Array) -> MultiMeshInstance3D:
 func _geruest(s: Dictionary, b: float, t: float) -> void:
 	var stock := clampi(ceili(float(s.puppe.hoch) / 2.1), 1, 4)
 	s["stock"] = []
+	var mitte := Vector3.ZERO
+	var mass: AABB = s.puppe.mass
+	if mass.size != Vector3.ZERO:   # kleiner Stand, kleines Gerüst
+		b = clampf(mass.size.x + 1.4, 2.0, b)
+		t = clampf(mass.size.z + 1.4, 2.0, t)
+		mitte = Vector3(mass.get_center().x, 0, mass.get_center().z)
 	for l in stock:
 		var xf := []
 		for seite in 4:
@@ -815,13 +821,13 @@ func _geruest(s: Dictionary, b: float, t: float) -> void:
 					continue
 				var x := (float(i) + 0.5) / m * lang - lang * 0.5
 				var pos: Vector3 = [Vector3(x, 0, -t * 0.5 + 0.1), Vector3(b * 0.5 - 0.1, 0, x), Vector3(x, 0, t * 0.5 - 0.1), Vector3(-b * 0.5 + 0.1, 0, x)][seite]
-				xf.append(Transform3D(Basis(Vector3.UP, [0.0, -PI / 2, PI, PI / 2][seite]) * Basis.from_scale(Vector3(lang / m / 2.4, 1, 0.75)), pos + Vector3(0, l * 2.1, 0)))
+				xf.append(Transform3D(Basis(Vector3.UP, [0.0, -PI / 2, PI, PI / 2][seite]) * Basis.from_scale(Vector3(lang / m / 2.4, 1, 0.75)), mitte + pos + Vector3(0, l * 2.1, 0)))
 		var st := Node3D.new()
 		s.n.add_child(st)
 		_viele(st, "Geruest", xf)
 		st.visible = false
 		s.stock.append(st)
-	s["leiter"] = _teil(s.n, "Leiter", Vector3(b * 0.5 + 0.35, 0, t * 0.2), PI / 2)
+	s["leiter"] = _teil(s.n, "Leiter", mitte + Vector3(b * 0.5 + 0.35, 0, t * 0.2), PI / 2)
 	s.leiter.rotation.z = 0.12
 
 
@@ -1063,7 +1069,12 @@ func _puppe(k: String, stufe := 0) -> Dictionary:
 				mi.mesh = netze[i]
 				baender[i].add_child(mi)
 				mi.global_transform = v[1]
-	return {"n": wurzel, "baender": baender, "box": box, "hoch": h, "an": 0}
+	# Update 225: so groß ist das Gebäude von seinem Platz aus gesehen, danach richtet sich das Gerüst
+	var mass := AABB()
+	for v in vor:
+		var m: AABB = (g[0] as Transform3D).affine_inverse() * v[1] * (v[0] as Mesh).get_aabb()
+		mass = m if mass.size == Vector3.ZERO else mass.merge(m)
+	return {"n": wurzel, "baender": baender, "box": box, "hoch": h, "an": 0, "mass": mass}
 
 
 ## f = 0..1: so viel vom Gebäude steht. Neue Stücke fallen von oben an ihren Platz.
@@ -1449,6 +1460,19 @@ func posen(sp: Array) -> void:
 			_weg("schmiede")
 			zeigen("schmiede", _grund("schmiede"))
 			while main.film.an and main.film.t < zt:
+				await get_tree().process_frame
+			main.film.set_process(false)])
+	for k in BAU.keys().slice(0, 12):   # Update 225: bei keinem Haus steckt die Filmkamera in einem Dach
+		sp.append(["bau_kino_" + k, func():
+			main.film.set_process(true)
+			if main.film.an:
+				main.film.beenden()
+			main.local_player.position = tafel_ort(k) + Vector3(0, 0.5, -4)
+			await warte.call(0.3)
+			main.prog.gebaut[k] = true
+			_weg(k)
+			zeigen(k, _grund(k))
+			while main.film.an and main.film.t < 3.4:
 				await get_tree().process_frame
 			main.film.set_process(false)])
 	sp.append(["bau_ausbau", func():

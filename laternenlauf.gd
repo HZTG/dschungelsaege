@@ -16,6 +16,8 @@ const SAGT := [["Die nächste!", "Ich bin schneller als Tom!", "Brennst du? Ja, 
 	["Warte, ich komme!", "Mia schummelt!", "Zisch! Und an.", "Opa sagt, rennen verboten. Ups.", "Noch eine. Und noch eine!"]]
 const FERTIG := ["Fertig! Und wer macht sie morgen aus?", "Alle an! Ich hab gewonnen!"]
 
+var strecken := [[], [], [], []]     # je Kind: [Start, [[Punkt, Laterne oder INF]]]
+var fragen := []                     # Stücke, für die wegnetz.gd noch einen Weg sucht
 var wege := [[], [], [], []]         # je Kind: [Punkt, Sekunde an, Sekunde ab, Laterne?]
 var leute: Array = []
 var sek_an := {}             # Laternen-Ort (Vector2i in dm) -> Sekunde, in der sie angeht
@@ -67,7 +69,7 @@ func _frei(a: Vector3, b: Vector3) -> bool:
 
 
 ## Von a nach b, mit einem Bogen um das, was dazwischen steht
-func _strecke(a: Vector3, b: Vector3) -> Array:
+func _strecke(a: Vector3, b: Vector3, tiefe := 0) -> Array:
 	if _frei(a, b):
 		return [b]
 	var d := (b - a).normalized()
@@ -80,7 +82,15 @@ func _strecke(a: Vector3, b: Vector3) -> Array:
 			if _frei(a, c) and _frei(c, b):
 				return [c, b]
 		r += 1.75
-	return LP.strassenweg(b).slice(1) if a.distance_to(b) > 20.0 else [b]  # shortcut: durch ein Haus statt außen herum, wenn kein Bogen passt. Besser mit A*, falls man es sieht
+	if tiefe == 0:   # Runde 225: zwei Ecken statt durchs Haus
+		for s in [1.0, -1.0]:
+			for w in [3.0, 5.0, 8.0]:
+				var c: Vector3 = a + q * w * s
+				if _frei(a, c):
+					var rest := _strecke(c, b, 1)
+					if not rest.is_empty():
+						return [c] + rest
+	return [] if tiefe > 0 else Array(LP.weg(a, b)) + [b]   # sonst über die Straßen
 
 
 ## Alle Laternen auf die vier Kinder verteilen, jedes nimmt ein Viertel vom Dorf, immer die nächste zuerst
@@ -107,27 +117,67 @@ func ordnen(xfs: Array) -> void:
 			for i in teil.size():
 				roh.append([teil[i], l if i == teil.size() - 1 else Vector3.INF])
 			p = halt
-		var laternen := roh.filter(func(e): return e[1] != Vector3.INF).size()
 		for q in _strecke(p, start):
 			roh.append([q, Vector3.INF])
-		var lang := 0.0
-		p = start
-		for e in roh:
-			lang += p.distance_to(e[0])
+		strecken[kind] = [start, roh]
+		_takten(kind)
+	_wege_fragen()
+
+
+## Zeiten für ein Kind: gleichmäßig schnell, an jeder Laterne kurz stehen
+func _takten(kind: int) -> void:
+	var start: Vector3 = strecken[kind][0]
+	var roh: Array = strecken[kind][1]
+	var laternen := roh.filter(func(e): return e[1] != Vector3.INF).size()
+	var lang := 0.0
+	var p := start
+	for e in roh:
+		lang += p.distance_to(e[0])
+		p = e[0]
+	var tempo := lang / maxf(10.0, dauer() * 1.06 - laternen * HALT_S)
+	var t := 0.0
+	p = start
+	var w := [[start, 0.0, 0.0, Vector3.INF]]
+	for e in roh:
+		t += p.distance_to(e[0]) / maxf(tempo, 0.1)
+		var ab := t + (HALT_S if e[1] != Vector3.INF else 0.0)
+		w.append([e[0], t, ab, e[1]])
+		if e[1] != Vector3.INF:
+			sek_an[_k(e[1])] = minf(t + HALT_S * 0.5, dauer())
+		t = ab
+		p = e[0]
+	wege[kind] = w
+
+
+## Wo der grobe Weg durch ein Haus ginge, sucht wegnetz.gd den Weg außen herum. Bis die Antwort da ist, gilt der grobe
+func _wege_fragen() -> void:
+	fragen = []
+	for kind in 4:
+		var p: Vector3 = strecken[kind][0]
+		for e in strecken[kind][1]:
+			if not main.lplan.frei_bis(p, e[0]):
+				fragen.append({"kind": kind, "e": e, "von": p})
 			p = e[0]
-		var tempo := lang / maxf(10.0, dauer() * 1.06 - laternen * HALT_S)
-		var t := 0.0
-		p = start
-		var w := [[start, 0.0, 0.0, Vector3.INF]]
-		for e in roh:
-			t += p.distance_to(e[0]) / maxf(tempo, 0.1)
-			var ab := t + (HALT_S if e[1] != Vector3.INF else 0.0)
-			w.append([e[0], t, ab, e[1]])
-			if e[1] != Vector3.INF:
-				sek_an[_k(e[1])] = minf(t + HALT_S * 0.5, dauer())
-			t = ab
-			p = e[0]
-		wege[kind] = w
+
+
+func _antworten() -> void:
+	if fragen.is_empty() or not main.wegnetz.gilt(LP.MITTE, LP.MITTE):
+		return
+	if not fragen[0].has("auf"):
+		for f in fragen:
+			f["auf"] = main.wegnetz.bestelle(f.von, f.e[0])
+	if not fragen.all(func(f): return f.auf.fertig):
+		return
+	for f in fragen:
+		var roh: Array = strecken[f.kind][1]
+		var k := roh.find(f.e)
+		for q in f.auf.weg.slice(1, -1):   # der letzte Punkt ist die Laterne selbst
+			roh.insert(k, [q, Vector3.INF])
+			k += 1
+	fragen = []
+	sek_an = {}
+	for kind in 4:
+		_takten(kind)
 
 
 ## Wo ist das Kind zur Sekunde s? [Punkt, Richtung, läuft, Laterne, an der es gerade steht]
@@ -151,6 +201,7 @@ func _process(delta: float) -> void:
 			gefragt = true
 			main.viertel._laternen_setzen()
 		return
+	_antworten()
 	var s := jetzt()
 	var da: bool = s > -4.0 and s < dauer() * 1.06 + 5.0 and main.day_time > AUS
 	if leute.is_empty():
@@ -162,6 +213,7 @@ func _process(delta: float) -> void:
 			p.w["stab"] = p.stueck("Zuendstab", p.w.arm_r)
 			p.w.stab.position = Vector3(0, -0.42, 0)
 			_umziehen(p.w.n, BUNT[k])
+			main.laufregel.dazu(p.w.n, 1.1, {"fest": true})
 			leute.append(p)
 	for k in leute.size():
 		_kind(k, s, da, delta)
@@ -239,7 +291,14 @@ func selbsttest() -> Array:
 			var ds: float = wege[k][i][1] - wege[k][i - 1][2]
 			if ds > 0.05:
 				schnell = maxf(schnell, wege[k][i][0].distance_to(wege[k][i - 1][0]) / ds)
-	print("LATERNENLAUF Laternen %d, Tempo %.1f m/s" % [alle.size(), schnell])
+	var durch := []   # Runde 225: kein Kind läuft durch ein Haus
+	for w in wege:
+		for i in range(1, w.size()):
+			if not _frei(w[i - 1][0], w[i][0]):
+				durch.append([w[i - 1][0], w[i][0]])
+	print("LATERNENLAUF Laternen %d, Tempo %.1f m/s, durch Häuser %s" % [alle.size(), schnell, durch])
+	if durch.size() > 2:
+		f.append("laternenlauf durch Häuser %d: %s" % [durch.size(), durch.slice(0, 4)])
 	if schnell > 7.5:
 		f.append("laternenlauf zu schnell %.1f" % schnell)
 	return f

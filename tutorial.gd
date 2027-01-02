@@ -1005,7 +1005,11 @@ func ziel_pos(k: String) -> Vector3:
 						best = (dr.node as Node3D).global_position
 			return best
 		"karre":
-			return main.holz2.stand_pos() if main.holz2 else Vector3.INF
+			if main.holz2 == null:
+				return Vector3.INF
+			var kar: Dictionary = main.holz2.karren.get(main._my_id(), {})   # Update 225: genau auf die eigene Karre, in der Mitte vom Stand gab es nichts zu drücken
+			var mitte: Vector3 = main.holz2.stand_pos()
+			return mitte if kar.is_empty() or main._flat(kar.pos).distance_to(mitte) > 8.0 else main._flat(kar.pos)
 		"schmiede":  # Update 201: genau auf den Amboss, sonst schwebt der Pfeil über dem Dach und man steht vor dem Waffen-Regal
 			if main.schmiede2 and main.schmiede2.st:
 				return main.schmiede2.st.global_transform * main.schmiede2.P_AMBOSS

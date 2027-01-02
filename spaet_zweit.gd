@@ -5,6 +5,7 @@ extends Node
 
 const FELS := 4711
 const RUNEN := ["schatz", "wind", "gier", "blitz"]
+const STUFEN := {"schmiede": 3, "muehle": 2, "garage": 5, "rucksack": 1}   # Update 225: so groß sind die Stationen, wenn der Gast kommt
 var main: Node
 var fk: Node
 var fehler := []
@@ -44,6 +45,12 @@ func weiter(s: String, ort: Vector3) -> void:
 func gast_fertig(f: Array) -> void:
 	fehler.append_array(f)
 	set_meta("fertig", true)
+
+
+## Update 225: Dorf und Stationen sehen beim Gast genauso gewachsen aus wie beim Host
+@rpc("any_peer", "reliable")
+func wuchs(dorf: int, da: Dictionary, was: String) -> void:
+	_pruef(dorf == fk.dorfwuchs.steht_auf and da == fk.stationswuchs.da, "%s: Dorf %d/%d, Stationen %s/%s" % [was, dorf, fk.dorfwuchs.steht_auf, da, fk.stationswuchs.da])
 
 
 func _lauf() -> void:
@@ -96,6 +103,10 @@ func _host() -> void:
 	await _bis("Duellplatz steht", func(): return fk.duell.node.global_position.y > -5.0, 60.0)
 	main.wood_store = 100
 	main.money = 1.0e6
+	main.prog["st_lvl"] = STUFEN.duplicate()
+	main.prog["gebaut"] = {}
+	for k in main.baustellen.BAU.keys().slice(0, 17):
+		main.prog.gebaut[k] = true
 	main.cfg.rune_ord = RUNEN
 	main._give(1, "melone", 1)
 	main.campleben.teil("Feierabend").sitz_fx.rpc(1, 2)
@@ -124,6 +135,8 @@ func _host() -> void:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 	_pruef(has_meta("da"), "Gast hat nachgesehen")
+	main.prog.st_lvl["muehle"] = 4   # und wenn etwas wächst, während beide da sind
+	main.sync_prog.rpc(main.prog)
 	main.song_queue.clear()
 	fk.duell.stand_fx.rpc("", "hacken", 0, 0, "", "")
 	await _bis("Runen des Gastes", func(): return main.rune_reihe(gast) == ["wind", "blitz", "gier", "schatz"])
@@ -196,6 +209,8 @@ func _auf(s: String) -> void:
 
 
 func _gast() -> void:
+	_pruef(fk.stationswuchs.da.get("schmiede") == 3 and fk.stationswuchs.da.get("garage") == 5, "225 Stationen stehen gewachsen da")
+	wuchs.rpc_id(1, fk.dorfwuchs.steht_auf, fk.stationswuchs.da, "225 beim Beitreten")
 	_pruef(main.campleben.teil("Feierabend").sitz == {1: 2}, "14 Freund sitzt am Feuer %s" % main.campleben.teil("Feierabend").sitz)
 	_pruef(main.wz2.s_tot[1] and not main.wz2.steine[1].node.visible and not main.wz2.s_tot[2] and main.wz2.steine[2].hp == 7.0, "15 Steinbaum ist zerbrochen")
 	_pruef(main.welt6.hacke.tot.has(FELS), "15 Erzfels ist zerbrochen")
@@ -220,6 +235,8 @@ func _gast() -> void:
 	main.cfg.rune_ord = ["wind", "blitz", "gier", "schatz"]
 	main.juwelen.reihe.rpc(main.cfg.rune_ord)
 	gast_da.rpc_id(1)
+	await _bis("225 Mühle wächst beim Gast mit", func(): return fk.stationswuchs.da.get("muehle") == 4)
+	wuchs.rpc_id(1, fk.dorfwuchs.steht_auf, fk.stationswuchs.da, "225 danach")
 	await _auf("band")
 	await _warte(1.0)
 	fk.bandheld.req_platz.rpc_id(1, fk.bandheld.SATZ.RONNY, 0, -1, false)
