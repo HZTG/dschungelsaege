@@ -356,8 +356,18 @@ func _sammeln(delta: float, hat: int) -> bool:
 
 
 func _waechter(delta: float) -> void:
-	_geh(main.hud2.quests.ziel.pos, 3.2, delta)
-	_hau(main.hud2.quests.ziel.pos, delta)
+	var lp = main.local_player
+	var o: Vector3 = main.hud2.quests.ziel.pos
+	var r: float = main.specials[main.waechter._waechter_id()].r if main.waechter._waechter_id() >= 0 else 1.0
+	for k in main.waechter.knoten_ids():  # erst die Wurzelknoten
+		var q: Vector3 = main.specials[k].pos
+		if r > 1.0 or main._flat(q).distance_to(main._flat(lp.global_position)) < main._flat(o).distance_to(main._flat(lp.global_position)):
+			o = q
+			r = 0.6
+	if _geh(o, r + 1.6, delta):
+		_hau(o, delta)
+	elif main._flat(o).distance_to(main._flat(lp.global_position)) < r + 1.7:
+		_hau(o, delta)
 
 
 func _hau(o: Vector3, delta: float) -> void:

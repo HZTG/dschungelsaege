@@ -322,7 +322,7 @@ func _nochmal(peer: int, d: Dictionary, alt: Dictionary, a: Dictionary, pos: Vec
 		a["id"] = int(alt.id)
 		(d.a as Array)[(d.a as Array).find(alt)] = a
 	elif not still:
-		main._tell(peer, "Deine %s ist schon stärker. Aus dem Fund werden Axtsplitter." % name_von(alt))
+		main._tell(peer, "Deine Axt %s ist schon stärker. Aus dem Fund werden Axtsplitter." % name_von(alt))
 	main._send_team(0, "")
 	if besser and not still:
 		beute_fx.rpc(main._pname(peer), a, pos, quelle)

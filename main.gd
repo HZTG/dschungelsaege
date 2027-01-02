@@ -7771,6 +7771,7 @@ func squash_player(peer: int) -> void:
 # ---------------------------------------------------------------- Holz und Gegenstaende am Boden
 
 func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 1) -> void:
+	pos = _vor_hecke(pos)
 	pos.y = 0.3
 	var id := next_drop_id
 	next_drop_id += 1
@@ -7786,6 +7787,15 @@ func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 
 	if q != 1:
 		guete.drop_q[id] = q  # Update 121
 	spawn_drop.rpc(id, pos, type, zone, q)
+
+
+## Fällt ein Baum über die geschlossene Hecke, bleibt sein Holz davor liegen. Dahinter kam keiner heran (Update 224)
+func _vor_hecke(p: Vector3) -> Vector3:
+	var rand: float = ZR[unlocked_zone]
+	var d := _dist_c(p)
+	if unlocked_zone >= MAX_ZONE or d < rand - 3.0 or d > rand + 20.0:
+		return p
+	return grenze(atan2(p.z - CENTER.z, p.x - CENTER.x), rand - 3.0)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -11688,6 +11698,9 @@ func _selftest() -> void:
 				await get_tree().create_timer(0.3).timeout
 		if int(carry.get(1, 0)) < 1:
 			fails.append("aufheben")
+		for i in 24:  # Update 224: Holz landet nie hinter der geschlossenen Hecke
+			if unlocked_zone < MAX_ZONE and zone_at(_vor_hecke(grenze(i * TAU / 24.0, ZR[unlocked_zone] + 9.0))) > unlocked_zone:
+				fails.append("holz hinter der hecke %d" % i)
 		me.position = st_ort("muehle", Vector3(0, 0.5, -4))
 		await get_tree().create_timer(1.2).timeout
 		if money < 6:
