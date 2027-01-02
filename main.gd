@@ -963,6 +963,10 @@ func _ready() -> void:
 			var gz: Node = load("res://gast_zweit.gd").new()
 			gz.main = self
 			add_child(gz)
+		elif arg == "--simbotmensch":  # Update 224: die erste Stunde wie ein Mensch, mit Protokoll
+			var me: Node = load("res://mensch.gd").new()
+			me.main = self
+			add_child(me)
 		elif arg == "--spielezwei":  # Update 224: Bowling, Kürbisball, Rodeln, Schneeball mit Freunden
 			var spz: Node = load("res://spiele_zweit.gd").new()
 			spz.main = self
@@ -7347,6 +7351,15 @@ func kicked(msg: String) -> void:
 	_show_menu.call_deferred(msg)
 
 
+## Wer es selbst geschafft hat, sieht dafür schon ein Banner. Allein kommt der Satz nur in die Zeitung, sonst steht dasselbe zweimal da
+func _send_freunde(msg: String) -> void:
+	if players_node.get_child_count() > 1:
+		_send_team(0, msg)
+		return
+	funktionen.zeitung.ereignis(msg)
+	_send_team(0, "")
+
+
 func _send_team(to: int, msg: String) -> void:
 	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies, blades, talents, season, season_earned]
 	if to == 0:
@@ -7787,6 +7800,7 @@ func squash_player(peer: int) -> void:
 # ---------------------------------------------------------------- Holz und Gegenstaende am Boden
 
 func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 1) -> void:
+	pos = _vor_hecke(pos)
 	pos.y = 0.3
 	var id := next_drop_id
 	next_drop_id += 1
@@ -7802,6 +7816,25 @@ func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 
 	if q != 1:
 		guete.drop_q[id] = q  # Update 121
 	spawn_drop.rpc(id, pos, type, zone, q)
+
+
+## Fällt ein Baum über die geschlossene Hecke oder den Zaun der Fabrik, bleibt sein Holz davor liegen. Dahinter kam keiner heran (Update 224)
+func _vor_hecke(p: Vector3) -> Vector3:
+	var rand: float = ZR[unlocked_zone]
+	var d := _dist_c(p)
+	if unlocked_zone < MAX_ZONE and d >= rand - 3.0 and d <= rand + 20.0:
+		p = grenze(atan2(p.z - CENTER.z, p.x - CENTER.x), rand - 3.0)
+	# Der Zaun der Fabrik ist zu hoch zum Springen: das Holz bleibt auf der Seite liegen, auf der einer hackt
+	var f := p - FAB_POS
+	if not is_instance_valid(fab_fence) or absf(f.x) > FAB_HALF + 1.5 or absf(f.z) < 8.0 or absf(f.z) > FAB_HALF + 9.0:
+		return p
+	var innen := false
+	for q in players_node.get_children():
+		var n: Vector3 = q.global_position - FAB_POS
+		innen = innen or absf(n.x) < FAB_HALF + 1.0 and absf(n.z) < FAB_HALF + 1.0 and n.distance_to(f) < 12.0
+	if innen or absf(f.z) < FAB_HALF + 2.0:
+		p.z = FAB_POS.z + signf(f.z) * (FAB_HALF + (-1.0 if innen else 2.2))
+	return p
 
 
 @rpc("authority", "call_local", "reliable")
@@ -8114,6 +8147,9 @@ func verkauf_buchen(sender: int, earned: float, satz: String) -> void:
 		sold_fx(earned)
 	else:
 		sold_fx.rpc_id(sender, earned)
+	if players_node.get_child_count() < 2 and satz.begins_with("%s hat "):  # allein liest man nicht dauernd den eigenen Namen
+		_send_team(0, "%d Holz verkauft: +%s Geld" % [n, fmt(earned)])
+		return
 	_send_team(0, satz % [_pname(sender), n, fmt(earned)])
 
 
@@ -11711,6 +11747,11 @@ func _selftest() -> void:
 				await get_tree().create_timer(0.3).timeout
 		if int(carry.get(1, 0)) < 1:
 			fails.append("aufheben")
+		for i in 24:  # Update 224: Holz landet nie hinter der geschlossenen Hecke
+			if unlocked_zone < MAX_ZONE and zone_at(_vor_hecke(grenze(i * TAU / 24.0, ZR[unlocked_zone] + 9.0))) > unlocked_zone:
+				fails.append("holz hinter der hecke %d" % i)
+		if is_instance_valid(fab_fence) and _vor_hecke(FAB_POS + Vector3(-5, 0, 11)).z < FAB_POS.z + FAB_HALF + 1.5:
+			fails.append("holz hinter dem fabrikzaun")
 		me.position = st_ort("muehle", Vector3(0, 0.5, -4))
 		await get_tree().create_timer(1.2).timeout
 		if money < 6:
@@ -19442,7 +19483,7 @@ func _found_page(sender: int) -> void:
 	sync_prog.rpc(prog)
 	if not prog.book.has("item_seite"):
 		prog.book["item_seite"] = 0
-	_send_team(0, "%s hat eine Tagebuchseite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
+	_send_freunde("%s hat eine Tagebuchseite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
 	page_fx.rpc(b.size())
 
 
@@ -19450,7 +19491,7 @@ func _found_page(sender: int) -> void:
 func page_fx(n: int) -> void:
 	tb_tab = TB_TABS.size() - 1  # [J] schlägt gleich die Legende auf, vor Zone 3 im Tagebuch, danach in Opas Notizbuch
 	funktionen.notizbuch.letzte = 4
-	show_banner("TAGEBUCHSEITE %d" % n, "Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
+	show_banner("TAGEBUCHSEITE %d" % n, "+1 % Geld für immer. Drücke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
 	play_fanfare()
 
 
