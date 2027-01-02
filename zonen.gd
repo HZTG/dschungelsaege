@@ -450,6 +450,15 @@ func masse(key: Vector2i) -> Array:
 	return out
 
 
+## Sucht die Landmarken, die weg_vom_ort(p) braucht, bis zur Uhrzeit ende (Mikrosekunden). true = alle da
+func ringsum_bekannt(p: Vector3, ende: int) -> bool:
+	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+	for i in 9:
+		if not vorrechnen(k0 + Vector2i(i % 3 - 1, i / 3 - 1), ende):
+			return false
+	return true
+
+
 ## main._spawn_random_special: Besondere Bäume nicht mitten in eine Landmarke setzen
 func weg_vom_ort(p: Vector3, r: float) -> Vector3:
 	if main.draussen:  # Update 149
