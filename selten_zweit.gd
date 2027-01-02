@@ -49,7 +49,7 @@ func _starten(geraet: String, ich: String, r: int) -> void:
 
 func _gast() -> void:
 	main.cfg.filme = false
-	main.cfg.tut = main.tutor.FERTIG
+	main.cfg.tut = 99
 	await _bis("darf gehen", func(): return schritt == "weg", 1500.0)
 
 
@@ -76,7 +76,7 @@ func _ruhig() -> void:
 	main.day_time = 0.42
 	main.world_event = ""
 	main.cfg.filme = false
-	main.cfg.tut = main.tutor.FERTIG
+	main.cfg.tut = 99
 	main.draussen.klima.force = "trocken"
 	main.money = 0.0
 	main._send_team(0, "")
@@ -92,6 +92,12 @@ func _host() -> void:
 	if ada == 0:
 		return
 	await _warte(6.0)
+	for k in 20:
+		if await _sieht(ada, "main.anfang.phase") == "figur":
+			await _sieht(ada, "main.anfang.set(\"nur_figur\", true)")
+			await _sieht(ada, "main.anfang._figur_zu()")
+			break
+		await _warte(1.0)
 	await _boss(ada)
 	await _hut(ada)
 	await _haken(ada)
@@ -112,8 +118,9 @@ func _boss(ada: int) -> void:
 	if o == Vector3.INF:
 		return
 	var zum_camp: Vector3 = (main._flat(main.CENTER) - o).normalized()
-	main._pose(o + zum_camp * 24.0 + Vector3(0, 0.3, 0), o, 0.12)
-	await _stell(ada, o + zum_camp.rotated(Vector3.UP, 0.5) * 17.0 + Vector3(0, 0.3, 0), o, 0.2)
+	main.set_tree_states.rpc(PackedInt32Array(main._trees_near(o + zum_camp * 11.0, 8.0)), 2)   # freie Sicht fürs Bild
+	main._pose(o + zum_camp * 15.0 + Vector3(0, 0.3, 0), o, 0.12)
+	await _stell(ada, o + zum_camp.rotated(Vector3.UP, 0.6) * 14.0 + Vector3(0, 0.3, 0), o, 0.2)
 	await _warte(8.0)
 	main.day_time = 0.42
 	await _licht(ada, true)
@@ -184,6 +191,7 @@ func _hut(ada: int) -> void:
 		var z = await _sieht(ada, "[fk.hutwind.st.o, int(fk.hutwind.st.hop), fk.hutwind.ohne_hut(%d)]" % s)
 		_pruef(z is Array and z[2] and z[1] == int(hw.st.hop) and z[0].distance_to(hw.st.o) < 0.1, "Ada sieht denselben Hut, der Kopf ist nackt: %s" % [z])
 		await _stell(ada, hw.st.o + Vector3(0, 0.2, 4.6), hw.st.o, -0.25)
+		main._pose(p.position, hw.st.o, -0.15)
 		await _warte(0.5)
 		await _foto(ada, "hut_hop%d" % k)
 		if faenger == 1:
@@ -254,6 +262,7 @@ func _haken(ada: int) -> void:
 		var weit := 12.0 if wer == 1 else 9.0
 		var nah: Array = l[1].filter(func(k): return main.tree_pos(k).distance_to(o) < weit - 0.1)
 		var fern: Array = l[1].filter(func(k): return main.tree_pos(k).distance_to(o) > weit + 0.1)
+		var vorher: int = main.drops.values().filter(func(d): return d.type == "holz" and main._flat(d.node.global_position).distance_to(o) < weit).size() + int(main.carry.get(1, 0)) + int(main.carry.get(ada, 0)) + main.wood_store   # Affen holen sich manchmal welche
 		if wer == 1:
 			fk.stumpf.req_haken(i)
 		else:
@@ -274,9 +283,10 @@ func _haken(ada: int) -> void:
 			continue
 		var bei_ada = await _sieht(ada, "[" + ", ".join(nah.map(func(k): return "main.t_state[%d]" % k)) + "]")
 		_pruef(bei_ada is Array and bei_ada.all(func(x): return x == 3), "bei Ada sind dieselben Stümpfe weg: %s" % [bei_ada])
+		var liegt: int = main.drops.values().filter(func(d): return d.type == "holz" and main._flat(d.node.global_position).distance_to(o) < weit).size()
 		var ich_hab := int(main.carry.get(1, 0))
 		var ada_hat := int(main.carry.get(ada, 0))
-		_pruef(ich_hab + ada_hat + main.wood_store == 14 and z[1] == ada_hat and z[2] == main.wood_store, "alle 14 Stämme sind da: ich %d, Ada %d, Lager %d (Ada sieht %s)" % [ich_hab, ada_hat, main.wood_store, z])
+		_pruef(ich_hab + ada_hat + main.wood_store == vorher and liegt == 0 and z[1] == ada_hat and z[2] == main.wood_store, "alle %d Stämme sind da: ich %d, Ada %d, Lager %d (Ada sieht %s, %d liegen noch)" % [vorher, ich_hab, ada_hat, main.wood_store, z, liegt])
 		main.set_tree_states.rpc(PackedInt32Array(l[1]), 0)
 
 
